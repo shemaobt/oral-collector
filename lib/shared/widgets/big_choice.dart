@@ -27,7 +27,8 @@ class BigChoice extends StatelessWidget {
     this.initials,
     this.sign,
     this.semanticLabel,
-  }) : _mark = _Mark.person;
+  }) : _mark = _Mark.person,
+       onCard = false;
 
   const BigChoice.genre({
     super.key,
@@ -36,6 +37,7 @@ class BigChoice extends StatelessWidget {
     required this.chosen,
     required this.onTap,
     this.semanticLabel,
+    this.onCard = false,
   }) : _mark = _Mark.genre,
        initials = null;
 
@@ -46,6 +48,7 @@ class BigChoice extends StatelessWidget {
   final String? initials;
   final Sign? sign;
   final _Mark _mark;
+  final bool onCard;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +57,7 @@ class BigChoice extends StatelessWidget {
     final inWindow = AppWindow.contains(context);
     final fill = chosen
         ? colors.primary
-        : inWindow || AppSheet.contains(context)
+        : onCard || inWindow || AppSheet.contains(context)
         ? colors.pale
         : colors.card;
     final shadow = chosen

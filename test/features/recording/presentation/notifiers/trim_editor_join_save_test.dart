@@ -404,7 +404,6 @@ void main() {
     );
     n.setSegmentTaxonomy(
       index: 0,
-      applyToAll: false,
       genreId: 'g-override',
       subcategoryId: 'sub-override',
       registerId: 'reg-override',
