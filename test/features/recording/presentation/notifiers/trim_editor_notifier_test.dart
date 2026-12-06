@@ -822,30 +822,39 @@ void main() {
       ]);
     });
 
-    test('web: waits on the server while it divides, and a status that '
-        'cannot be read is asked again', () async {
-      await seed(serverId: 'srv-9');
-      final c = makeContainer(
-        api: _FakeApiRepo(
-          statuses: [
-            const SplitStatus(state: SplitState.running),
-            const ServerException(statusCode: 503),
-            const SplitStatus(
-              state: SplitState.done,
-              partIds: ['child-1', 'child-2', 'child-3'],
+    for (final failedRequest in const <AppException>[
+      NetworkException(),
+      TimeoutException(),
+      ServerException(statusCode: 503),
+    ]) {
+      test(
+        'web: waits on the server while it divides, and a status request '
+        'that fails with ${failedRequest.runtimeType} is asked again',
+        () async {
+          await seed(serverId: 'srv-9');
+          final c = makeContainer(
+            api: _FakeApiRepo(
+              statuses: [
+                const SplitStatus(state: SplitState.running),
+                failedRequest,
+                const SplitStatus(
+                  state: SplitState.done,
+                  partIds: ['child-1', 'child-2', 'child-3'],
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+          await prepareEditableState(c);
+
+          final outcome = await notifierOf(
+            c,
+          ).saveSplit(isWeb: true, localeTag: 'en');
+
+          expect((outcome as TrimSaveSucceeded).keptCount, 3);
+          expect(outcome.recordingIds, ['child-1', 'child-2', 'child-3']);
+        },
       );
-      await prepareEditableState(c);
-
-      final outcome = await notifierOf(
-        c,
-      ).saveSplit(isWeb: true, localeTag: 'en');
-
-      expect((outcome as TrimSaveSucceeded).keptCount, 3);
-      expect(outcome.recordingIds, ['child-1', 'child-2', 'child-3']);
-    });
+    }
 
     test('web retry: while the server still divides, it waits on the status '
         'and asks for no second division', () async {
