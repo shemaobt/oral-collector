@@ -122,6 +122,9 @@ void main() {
       String? registerId,
       bool askAll = false,
       bool complete = false,
+      String? secondaryGenreId,
+      String? secondarySubcategoryId,
+      String? secondaryRegisterId,
       Future<RecordingMutationResult> Function()? respond,
     }) async {
       final saved = <ClassifyResult>[];
@@ -142,6 +145,9 @@ void main() {
         retryCount: 0,
         uploadedBytes: 0,
         registerId: registerId,
+        secondaryGenreId: secondaryGenreId,
+        secondarySubcategoryId: secondarySubcategoryId,
+        secondaryRegisterId: secondaryRegisterId,
         serverId: registerId == null ? null : 'srv-1',
         reviewFlags: [
           if (registerId != null && !complete)
@@ -560,6 +566,49 @@ void main() {
 
         expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
         expect(dots(2, 2), findsOneWidget);
+      });
+
+      testWidgets('no genre is offered that would make the classification '
+          'equal to the second one', (tester) async {
+        await open(
+          tester,
+          genreId: 'narrative',
+          subcategoryId: 'origin',
+          registerId: 'casual',
+          askAll: true,
+          complete: true,
+          secondaryGenreId: 'discourse',
+          secondaryRegisterId: 'casual',
+        );
+
+        expect(find.text('Discurso'), findsNothing);
+        expect(find.text('Poético'), findsOneWidget);
+      });
+
+      testWidgets('the way that would equal the second classification is not '
+          'offered, so the run ends saved whole', (tester) async {
+        final saved = await open(
+          tester,
+          genreId: 'narrative',
+          subcategoryId: 'origin',
+          registerId: 'casual',
+          askAll: true,
+          complete: true,
+          secondaryGenreId: 'poetic',
+          secondarySubcategoryId: 's-lament',
+          secondaryRegisterId: 'formal',
+        );
+
+        await answer(tester, 'Poético');
+        await answer(tester, pt.sub_lament);
+        expect(find.text(pt.register_formal), findsNothing);
+        await answer(tester, pt.register_consultative);
+
+        expect(
+          (saved.last.genreId, saved.last.subcategoryId, saved.last.registerId),
+          ('poetic', 's-lament', 'consultative'),
+        );
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
       });
     });
   });
