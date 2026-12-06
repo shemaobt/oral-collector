@@ -36,9 +36,12 @@ import 'package:oral_collector/features/recording/presentation/widgets/recording
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
+import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_picker.dart';
 
 import 'package:oral_collector/shared/widgets/app_field.dart';
+import 'package:oral_collector/shared/widgets/app_sheet.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/app_tick.dart';
@@ -49,6 +52,7 @@ import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/router_app.dart';
+import '../../support/system_back.dart';
 
 class _WebLocal extends FakeLocal {
   @override
@@ -651,6 +655,138 @@ void main() {
 
     expect(addressOf(app), '/project/p1/storytellers');
     expect(find.text('Beto Nzinga'), findsOneWidget);
+  });
+
+  group('a sheet from a screen inside a tab, at 600', () {
+    Future<ProviderContainer> openSheet(
+      WidgetTester tester, {
+      bool covered = true,
+      bool dismissible = true,
+    }) async {
+      final app = await _pumpWeb(
+        tester,
+        at: '/recordings',
+        overrides: [
+          projectStorytellersNotifierProvider.overrideWith(_Server.new),
+          recentStorytellersProvider.overrideWith((_) async => const []),
+        ],
+      );
+      tester.view.physicalSize = const Size(600, 900);
+      tester.view.devicePixelRatio = 1;
+      await settle(tester);
+      if (!covered) return app;
+      unawaited(
+        showAppSheet<void>(
+          context: tester.element(find.byType(RecordingsListScreen)),
+          isDismissible: dismissible,
+          builder: (_) => const SizedBox(height: 300, child: Text('in sheet')),
+        ),
+      );
+      await settle(tester);
+      return app;
+    }
+
+    testWidgets('covers the bar, and «Record» there does not answer', (
+      tester,
+    ) async {
+      final app = await openSheet(tester);
+      final record = find.descendant(
+        of: find.byType(FloatingNavBar),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is BrushSign && widget.sign == Sign.mic,
+        ),
+      );
+      expect(record.hitTestable(), findsNothing);
+
+      await tester.tapAt(tester.getCenter(record));
+      await settle(tester);
+
+      expect(addressOf(app), '/recordings');
+    });
+
+    testWidgets('the system back closes it and the page stays', (tester) async {
+      final app = await openSheet(tester);
+
+      await simulateSystemBack();
+      await settle(tester);
+
+      expect(find.text('in sheet'), findsNothing);
+      expect(addressOf(app), '/recordings');
+    });
+
+    testWidgets('it stays when only the query of the page changes', (
+      tester,
+    ) async {
+      final app = await openSheet(tester);
+
+      app.read(routerProvider).go('/recordings?storytellerId=s1');
+      await settle(tester);
+
+      expect(find.text('in sheet'), findsOneWidget);
+    });
+
+    testWidgets('one that cannot be dismissed stays through back and forward', (
+      tester,
+    ) async {
+      final app = await openSheet(tester, dismissible: false);
+
+      for (final to in ['/home', '/recordings']) {
+        app.read(routerProvider).go(to);
+        await settle(tester);
+        expect(find.text('in sheet').hitTestable(), findsOneWidget);
+      }
+    });
+
+    testWidgets('two moves of the address in one breath break nothing', (
+      tester,
+    ) async {
+      final app = await openSheet(tester);
+
+      app.read(routerProvider).go('/home');
+      app.read(routerProvider).go('/recording/r1');
+      await settle(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('in sheet', skipOffstage: false), findsNothing);
+    });
+
+    for (final over in [false, true]) {
+      testWidgets('«New storyteller», picker ${over ? 'over a sheet' : 'alone'}'
+          ', opens a form that takes the tap', (tester) async {
+        final app = await openSheet(tester, covered: over);
+        unawaited(
+          showStorytellerPickerSheet(
+            tester.element(
+              over ? find.text('in sheet') : find.byType(RecordingsListScreen),
+            ),
+            projectId: 'p1',
+            showAddNew: true,
+          ),
+        );
+        await settle(tester);
+
+        await tester.ensureVisible(find.text('New storyteller'));
+        await tester.tap(find.text('New storyteller'));
+        await settle(tester);
+
+        expect(find.byType(AppField).first.hitTestable(), findsOneWidget);
+        expect(addressOf(app), '/recordings');
+      });
+    }
+
+    for (final to in ['/home', '/recording/r1']) {
+      testWidgets('it does not stay when the address goes to $to', (
+        tester,
+      ) async {
+        final app = await openSheet(tester);
+
+        app.read(routerProvider).go(to);
+        await settle(tester);
+
+        expect(addressOf(app), to);
+        expect(find.text('in sheet', skipOffstage: false), findsNothing);
+      });
+    }
   });
 
   testWidgets('the admin opens from Profile at its own address, back returns', (
