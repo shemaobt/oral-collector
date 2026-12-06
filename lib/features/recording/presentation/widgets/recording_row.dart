@@ -54,6 +54,7 @@ class RecordingRow extends ConsumerWidget {
     return Pressable(
       onTap: onTap,
       child: AppRow(
+        kind: reason == null ? AppRowKind.recording : AppRowKind.needsYou,
         lead: AppDisc(
           tone: DiscTone.onCard,
           child: BrushSign(genre == null ? Sign.tag : genreSign(genre.icon)),
