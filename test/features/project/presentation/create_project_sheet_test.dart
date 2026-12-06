@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
+import 'package:oral_collector/core/theme/app_motion.dart';
 import 'package:oral_collector/features/project/data/project_cache.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/language.dart';
@@ -394,6 +395,8 @@ void main() {
       noticeFill(tester, friendlyErrorFor(refusal, _l10n)),
       AppColors.light.error,
     );
+    await tester.pump(MotionScale.noticeStayMax);
+    await tester.pumpAndSettle();
     await add(tester);
     verify(createsLanguage).called(2);
   });

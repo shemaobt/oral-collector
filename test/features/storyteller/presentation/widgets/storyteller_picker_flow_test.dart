@@ -80,10 +80,14 @@ Future<Storyteller? Function()> _open(
           child: const Text('open'),
         ),
       ),
-      GoRoute(
-        path: '/project/:projectId/storytellers/new',
-        builder: (_, _) => const Scaffold(body: _Form()),
-      ),
+      for (final path in [
+        '/project/:projectId/storytellers/new',
+        '/new-storyteller/:projectId',
+      ])
+        GoRoute(
+          path: path,
+          builder: (_, _) => const Scaffold(body: _Form()),
+        ),
     ],
   );
   await t.pumpWidget(
