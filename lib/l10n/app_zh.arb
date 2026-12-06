@@ -127,7 +127,6 @@
   "project_noProjectsTitle": "暂无项目",
   "project_noProjectsSubtitle": "创建您的第一个项目，开始收集口述故事。",
   "project_newProject": "新建项目",
-  "project_projectName": "项目名称",
   "project_projectNameRequired": "请填写项目名称。",
   "project_description": "描述",
   "project_descriptionHint": "这个项目讲什么",
@@ -158,10 +157,6 @@
     }
   },
   "project_searchLanguages": "搜索语言",
-  "projectSettings_title": "项目设置",
-  "projectSettings_details": "详情",
-  "projectSettings_saving": "保存中...",
-  "projectSettings_saveChanges": "保存更改",
   "projectSettings_updated": "项目已更新",
   "projectSettings_edit": "编辑",
   "projectSettings_editTitle": "编辑项目",
@@ -177,19 +172,7 @@
   "projectSettings_memberYou": "{name}（你）",
   "projectSettings_takeOut": "移出",
   "projectSettings_takeOutLabel": "将 {name} 移出团队",
-  "projectSettings_removeMember": "移除成员",
-  "projectSettings_removeMemberConfirm": "确定要将 {name} 从此项目中移除吗？",
-  "@projectSettings_removeMemberConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "projectSettings_memberRemoved": "成员已移除",
-  "projectSettings_memberRemoveFailed": "移除成员失败",
   "projectSettings_inviteSent": "邀请已成功发送",
-  "projectSettings_noMembers": "暂无成员",
   "recording_selectGenre": "选择体裁",
   "recording_selectRegisterSubtitle": "选择语言语域",
   "recording_recordingStep": "录音",
@@ -852,11 +835,6 @@
   "projectPage_hoursRecorded": "已录时长",
   "projectPage_incomplete": "无记录",
   "projectPage_incompleteSpoken": "{count, plural, =1{1 条录音记录不完整} other{{count} 条录音记录不完整}}",
-  "projectStats_recordings": "录音",
-  "projectStats_duration": "时长",
-  "projectStats_members": "成员",
-  "projectStats_needsDetails": "待完善",
-  "projectStats_showPendency": "查看录音 — {label}（{count}）",
   "project_active": "活跃",
   "recording_paused": "已暂停",
   "recording_menuKeepsRecording": "录音时可以使用菜单。录音会继续。",
@@ -997,7 +975,6 @@
   "error_generic": "出了点问题。请稍后重试。",
   "storyteller_title": "讲述者",
   "storyteller_singular": "讲述者",
-  "storyteller_manageAction": "管理讲述者",
   "storyteller_addNew": "添加讲述者",
   "storyteller_createTitle": "新讲述者",
   "storyteller_editTitle": "编辑讲述者",
@@ -1008,7 +985,6 @@
   "storyteller_age": "年龄（选填）",
   "storyteller_location": "地点（选填）",
   "storyteller_dialect": "方言（选填）",
-  "storyteller_externalAcceptanceTitle": "外部接受验证",
   "storyteller_externalAcceptanceDescription": "我确认此人已同意被录音，有签署的同意书或口头说出并录下的同意。",
   "storyteller_externalAcceptanceInfo": "录音前，请征得本人同意：签署的同意书，或大声说出并录下的同意。请将该记录交给项目负责人保管。",
   "storyteller_createRequiresConnection": "创建讲述者需要联网。",
@@ -1146,8 +1122,6 @@
     }
   },
   "a11y_minimapScrubber": "音频概览。点击或拖动以跳转到某个位置。",
-  "projectSettings_offlineTitle": "您处于离线状态",
-  "projectSettings_offlineDescription": "没有互联网连接无法加载项目详情。重新连接后会自动加载。",
   "projectSettings_noInternet": "没有网络",
   "projectSettings_noInternetDescription": "网络恢复后项目就会打开。",
   "recording_noAudioAvailable": "没有可用的音频",

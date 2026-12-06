@@ -423,9 +423,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_newProject => '新建项目';
 
   @override
-  String get project_projectName => '项目名称';
-
-  @override
   String get project_projectNameRequired => '请填写项目名称。';
 
   @override
@@ -497,18 +494,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_searchLanguages => '搜索语言';
 
   @override
-  String get projectSettings_title => '项目设置';
-
-  @override
-  String get projectSettings_details => '详情';
-
-  @override
-  String get projectSettings_saving => '保存中...';
-
-  @override
-  String get projectSettings_saveChanges => '保存更改';
-
-  @override
   String get projectSettings_updated => '项目已更新';
 
   @override
@@ -562,24 +547,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => '移除成员';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return '确定要将 $name 从此项目中移除吗？';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => '成员已移除';
-
-  @override
-  String get projectSettings_memberRemoveFailed => '移除成员失败';
-
-  @override
   String get projectSettings_inviteSent => '邀请已成功发送';
-
-  @override
-  String get projectSettings_noMembers => '暂无成员';
 
   @override
   String get recording_selectGenre => '选择体裁';
@@ -2582,23 +2550,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => '录音';
-
-  @override
-  String get projectStats_duration => '时长';
-
-  @override
-  String get projectStats_members => '成员';
-
-  @override
-  String get projectStats_needsDetails => '待完善';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return '查看录音 — $label（$count）';
-  }
-
-  @override
   String get project_active => '活跃';
 
   @override
@@ -2954,9 +2905,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_singular => '讲述者';
 
   @override
-  String get storyteller_manageAction => '管理讲述者';
-
-  @override
   String get storyteller_addNew => '添加讲述者';
 
   @override
@@ -2985,9 +2933,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyteller_dialect => '方言（选填）';
-
-  @override
-  String get storyteller_externalAcceptanceTitle => '外部接受验证';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3315,13 +3260,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get error_downloadFailed => '下载失败。';
-
-  @override
-  String get projectSettings_offlineTitle => '您处于离线状态';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      '没有互联网连接无法加载项目详情。重新连接后会自动加载。';
 
   @override
   String get projectSettings_noInternet => '没有网络';
