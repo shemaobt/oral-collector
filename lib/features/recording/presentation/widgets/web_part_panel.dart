@@ -146,6 +146,7 @@ class _WebPartPanelState extends ConsumerState<WebPartPanel> {
                       onChanged: (v) => setState(() => _toAll = v),
                       label: l10n.trim_applyToAllParts,
                       sentence: true,
+                      onCard: true,
                     ),
                   ),
                   AppButton(
@@ -225,6 +226,7 @@ class PartChoices extends ConsumerWidget {
                         sign: genreSign(g.icon),
                         chosen: g.id == chosen.genreId,
                         onTap: () => onChosen(_withGenre(g.id)),
+                        onCard: true,
                       ),
                   ],
                 ),
