@@ -724,6 +724,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une fois enregistré, il part directement au projet.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Si vous fermez l’onglet, vous reprenez plus tard dans Enregistrements.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'L’envoi s’est arrêté à $percent %. L’audio est gardé dans ce navigateur.';
+  }
+
+  @override
   String get saveForm_savedAndSent => 'Enregistrement sauvegardé et envoyé';
 
   @override

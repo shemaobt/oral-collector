@@ -201,7 +201,7 @@ Path: @/lib/features/recording/data
 - `services/direct_recording_uploader.dart` (`DirectRecordingUploader`) is
   the web file-import upload path: it creates the server metadata, then
   branches on a 5 MB threshold. Files under the threshold PUT in a single
-  shot with **no Drift row**. Files at or above it go resumable via
+  shot, also under the shadow row below. Files at or above it go resumable via
   `ResumableUploadService.uploadFromSource`, and for the duration of that
   upload a `web_<serverId>` shadow row (`uploadStatus='web_uploading'`)
   exists in Drift to carry resume state; it is deleted on success and left

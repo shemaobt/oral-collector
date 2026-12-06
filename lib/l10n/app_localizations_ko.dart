@@ -679,6 +679,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_sendsToProject => '저장하면 바로 프로젝트로 갑니다.';
 
   @override
+  String get saveForm_closeTabHint => '탭을 닫아도 나중에 녹음 목록에서 이어서 할 수 있어요.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return '$percent%에서 전송이 멈췄어요. 오디오는 이 브라우저에 보관되어 있어요.';
+  }
+
+  @override
   String get saveForm_savedAndSent => '녹음을 저장하고 보냈어요';
 
   @override

@@ -50,6 +50,8 @@ class SaveRecordingState {
     this.title = '',
     this.classifying = false,
     this.sending = false,
+    this.sentPercent = 0,
+    this.stoppedAt,
   });
 
   final String? storytellerId;
@@ -60,6 +62,8 @@ class SaveRecordingState {
   final String title;
   final bool classifying;
   final bool sending;
+  final int sentPercent;
+  final int? stoppedAt;
 
   SaveRecordingState copyWith({
     String? storytellerId,
@@ -73,6 +77,9 @@ class SaveRecordingState {
     String? title,
     bool? classifying,
     bool? sending,
+    int? sentPercent,
+    int? stoppedAt,
+    bool clearStoppedAt = false,
   }) => SaveRecordingState(
     storytellerId: storytellerId ?? this.storytellerId,
     description: description ?? this.description,
@@ -84,6 +91,8 @@ class SaveRecordingState {
     title: title ?? this.title,
     classifying: classifying ?? this.classifying,
     sending: sending ?? this.sending,
+    sentPercent: sentPercent ?? this.sentPercent,
+    stoppedAt: clearStoppedAt ? null : (stoppedAt ?? this.stoppedAt),
   );
 
   bool get canSave =>
@@ -126,6 +135,18 @@ class SaveRecordingNotifier
       registerId: draft.registerId,
       title: ref.read(isWebPlatformProvider) ? draft.title : '',
     );
+  }
+
+  Future<int?> _stoppedAt() async {
+    final sends = await ref
+        .read(localRecordingRepositoryProvider)
+        .getPendingWebUploads();
+    final stopped = sends
+        .where((r) => r.localFilePath == arg.filePath && r.userId == _owner)
+        .firstOrNull;
+    if (stopped == null) return null;
+    final size = stopped.fileSizeBytes;
+    return size > 0 ? stopped.uploadedBytes * 100 ~/ size : 0;
   }
 
   void choose(String storytellerId) =>
@@ -187,12 +208,12 @@ class SaveRecordingNotifier
   Future<void> save({required String locale}) async {
     if (_busy || !state.canSave) return;
     _busy = true;
-    state = state.copyWith(sending: true);
+    state = state.copyWith(sending: true, sentPercent: 0, clearStoppedAt: true);
     try {
       await _write(locale);
     } catch (_) {
       _busy = false;
-      state = state.copyWith(sending: false);
+      state = state.copyWith(sending: false, stoppedAt: await _stoppedAt());
       rethrow;
     }
   }
@@ -365,6 +386,9 @@ class SaveRecordingNotifier
         .upload(
           source: source,
           meta: meta,
+          onProgress: (sent, total) => state = state.copyWith(
+            sentPercent: total > 0 ? sent * 100 ~/ total : 0,
+          ),
           onDetailsNotSaved: () => unsaved = true,
         );
     if (unsaved) throw _changeRefused;

@@ -1346,6 +1346,18 @@ abstract class AppLocalizations {
   /// **'Once saved, it goes straight to the project.'**
   String get saveForm_sendsToProject;
 
+  /// No description provided for @saveForm_closeTabHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you close the tab, you can carry on later in Recordings.'**
+  String get saveForm_closeTabHint;
+
+  /// No description provided for @saveForm_sendStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The upload stopped at {percent}%. The audio is kept in this browser.'**
+  String saveForm_sendStopped(int percent);
+
   /// No description provided for @saveForm_savedAndSent.
   ///
   /// In en, this message translates to:

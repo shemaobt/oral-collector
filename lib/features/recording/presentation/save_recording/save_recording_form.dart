@@ -214,7 +214,8 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
           l10n.saveForm_titleTaken,
           tone: QuickNoticeTone.failed,
         );
-      } else {
+      } else if (ref.read(saveRecordingProvider(widget.target)).stoppedAt ==
+          null) {
         showErrorNotice(context, e, template: l10n.recording_uploadFailed);
       }
       return;

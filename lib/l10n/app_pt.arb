@@ -206,6 +206,8 @@
   "saveForm_recordedWhen": "Gravada {when}",
   "saveForm_saveAndSend": "Salvar e enviar",
   "saveForm_sendsToProject": "Ao salvar, ela vai direto para o projeto.",
+  "saveForm_closeTabHint": "Se fechar a aba, você continua depois em Gravações.",
+  "saveForm_sendStopped": "O envio parou em {percent}%. O áudio está guardado neste navegador.",
   "saveForm_savedAndSent": "Gravação salva e enviada",
   "saveForm_titleTaken": "Já existe uma gravação com esse nome. Escolha outro.",
   "saveForm_genre": "Gênero",

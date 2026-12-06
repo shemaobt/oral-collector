@@ -699,6 +699,15 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Taim yu sevim, em i go stret long projek.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Sapos yu pasim tab, yu ken go het bihain long Ol Rekoding.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'Salim i stop long $percent%. Odio i stap long dispela brausa.';
+  }
+
+  @override
   String get saveForm_savedAndSent => 'Rekoding i sev na i go pinis';
 
   @override
