@@ -3,7 +3,6 @@ import 'dart:io' show FileSystemException;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../../core/auth/auth_notifier.dart';
@@ -25,6 +24,7 @@ import '../../data/recording_heal_companion.dart';
 import '../../data/repositories/local_recording_repository.dart';
 import '../../data/server_to_local_recording.dart';
 import '../../data/services/audio_downloader.dart';
+import '../../data/services/audio_path_resolver.dart';
 import '../../data/services/recording_file_importer.dart';
 import '../../data/services/recording_trash.dart';
 import '../../data/services/waveform_extractor.dart';
@@ -73,7 +73,6 @@ final recordingDetailProvider = NotifierProvider.autoDispose
 
 class RecordingDetailNotifier
     extends AutoDisposeFamilyNotifier<RecordingDetailState, String> {
-  static final _log = Logger('RecordingDetailNotifier');
   bool _disposed = false;
 
   @override
@@ -996,40 +995,33 @@ class RecordingDetailNotifier
     }
     final seconds = await durationOf();
     if (seconds <= 0) return const AudioRefused(AudioRefusal.unreadable);
+    final oldPath =
+        await resolveRecordingPath(recording.localFilePath) ??
+        recording.localFilePath;
     try {
       final imported = await _fileImporter(
         sourcePath: sourcePath,
         fileName: fileName,
-        oldPath: recording.localFilePath,
+        oldPath: oldPath,
         recordingId: recording.id,
         format: recording.format,
       );
       final replaced = AudioReplaced(
         recordingId: recording.id,
-        oldPath: recording.localFilePath,
+        oldPath: oldPath,
         oldDurationSeconds: recording.durationSeconds,
         oldSizeBytes: recording.fileSizeBytes,
         newPath: imported.path,
         trashedPath: imported.trashedPath,
       );
       if (_disposed) return replaced;
-      await _localRepo.replaceAudio(
-        recordingId: recording.id,
-        newFilePath: imported.path,
-        newDurationSeconds: seconds,
-        newFileSizeBytes: imported.sizeBytes,
+      await _swapAudio(
+        recording.id,
+        imported.path,
+        seconds,
+        imported.sizeBytes,
       );
       if (_disposed) return replaced;
-      if (recording.uploadStatus == 'uploaded' ||
-          recording.uploadStatus == 'verified') {
-        await _resendAudio(
-          recording.id,
-          recording.serverId ?? recording.id,
-          seconds,
-          imported.sizeBytes,
-        );
-        if (_disposed) return replaced;
-      }
       await load();
       return replaced;
     } on FileSystemException {
@@ -1044,11 +1036,11 @@ class RecordingDetailNotifier
       return false;
     }
     if (_disposed) return true;
-    await _localRepo.replaceAudio(
-      recordingId: replaced.recordingId,
-      newFilePath: replaced.oldPath,
-      newDurationSeconds: replaced.oldDurationSeconds,
-      newFileSizeBytes: replaced.oldSizeBytes,
+    await _swapAudio(
+      replaced.recordingId,
+      replaced.oldPath,
+      replaced.oldDurationSeconds,
+      replaced.oldSizeBytes,
     );
     await RecordingTrash.putInTrash(
       sourcePath: replaced.newPath,
@@ -1056,45 +1048,24 @@ class RecordingDetailNotifier
     );
     WaveformExtractor.invalidate(replaced.newPath);
     if (_disposed) return true;
-    final row = await _localRepo.getRecordingById(replaced.recordingId);
-    final serverId = row?.serverId;
-    if (serverId != null && serverId.isNotEmpty) {
-      await _resendAudio(
-        replaced.recordingId,
-        serverId,
-        replaced.oldDurationSeconds,
-        replaced.oldSizeBytes,
-      );
-      if (_disposed) return true;
-    }
     await load();
     return true;
   }
 
-  Future<void> _resendAudio(
+  Future<void> _swapAudio(
     String recordingId,
-    String serverId,
+    String path,
     double seconds,
     int sizeBytes,
   ) async {
-    try {
-      await _apiRepo.updateRecording(
-        serverId,
-        UpdateRecordingRequest(
-          durationSeconds: seconds,
-          fileSizeBytes: sizeBytes,
-        ),
-      );
-    } on Exception catch (e) {
-      _log.warning('replace: failed to sync new metadata to server', e);
-      if (_disposed) return;
-      await _localRepo.markMetadataPending(recordingId, const {
-        PendingMetadataField.audio,
-      }, editedBy: ref.read(authNotifierProvider).currentUser?.id);
-    }
-    if (_disposed) return;
-    unawaited(
-      ref.read(syncNotifierProvider.notifier).resetAndRetry(recordingId),
+    await _localRepo.replaceAudioAndQueueResend(
+      recordingId: recordingId,
+      newFilePath: path,
+      newDurationSeconds: seconds,
+      newFileSizeBytes: sizeBytes,
+      editedBy: ref.read(authNotifierProvider).currentUser?.id,
     );
+    if (_disposed) return;
+    unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
   }
 }

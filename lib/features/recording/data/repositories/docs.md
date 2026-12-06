@@ -307,8 +307,7 @@ Path: @/lib/features/recording/data/repositories
   persister
   ([../services/recording_split_persister.dart](../services/recording_split_persister.dart))
   calls this — see Things to Know and [../docs.md](../docs.md).
-- `replaceAudio` is used by the "replace audio" flow on the detail screen
-  to swap the file and reset upload state (`md5Hash`, `uploadedBytes`,
+- `replaceAudio` swaps the file and resets upload state (`md5Hash`, `uploadedBytes`,
   `resumableSessionUri`, `retryCount` → defaults; `uploadStatus` →
   `'local'`).
 - `replaceAudioAndQueueResend({recordingId, newFilePath, newDurationSeconds,
@@ -317,8 +316,7 @@ Path: @/lib/features/recording/data/repositories
   row already has a `serverId`. It backs the trim editor's gain-only
   ("boost") save path
   ([../services/recording_boost_persister.dart](../services/recording_boost_persister.dart))
-  rather than the detail screen's manual replace-audio flow, which uses the
-  plain `replaceAudio` and its own `resetAndRetry` call instead. The two
+  and the detail screen's «Trocar o áudio» and its undo (ENG-3161). The two
   writes are one intent: the server confirms an uploaded blob against the
   `duration_seconds`/`file_size_bytes` it already has on file, so a row
   re-queued for upload without also owing the new duration/size would upload

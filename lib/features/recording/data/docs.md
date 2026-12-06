@@ -381,13 +381,13 @@ Path: @/lib/features/recording/data
   them; `giveBackRecording` restores files and status, all or nothing (ENG-3120).
   Discards of one session that overlap share a single run, so a second tap
   can neither write an empty note nor delete the first one's.
-- `RecordingTrash.putInTrash` returns where the file went; `giveBackFile` moves
-  it back to a path that is free, never over a file (ENG-3161). Reuse it to
-  undo any single-file trash.
   The row is the commit mark: at launch `tidyAtLaunch` moves back every trashed
   session whose row is not `discarded`, prunes, then runs the recovery scan; a
   kill mid-discard or mid-give-back loses nothing. A filesystem error there is
   reported and skips the prune and the scan, never the rest of the boot.
+- `RecordingTrash.putInTrash` returns where the file went; `giveBackFile` moves
+  it back to a path that is free, never over a file (ENG-3161). Reuse it to
+  undo any single-file trash.
 - `services/web_audio_sweeper.dart` exposes `sweepOrphanWebAudio`, the
   browser's counterpart to `RecordingTrash.pruneOldTrash` — same 24-hour
   window, same unawaited call from the startup microtask in
