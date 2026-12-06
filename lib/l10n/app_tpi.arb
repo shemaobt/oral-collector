@@ -221,6 +221,8 @@
   "saveForm_sendsToProject": "Taim yu sevim, em i go stret long projek.",
   "saveForm_savedAndSent": "Rekoding i sev na i go pinis",
   "saveForm_titleTaken": "I gat rekoding wantaim dispela nem pinis. Makim narapela.",
+  "saveForm_genre": "Kain",
+  "saveForm_speech": "Tok i bin olsem wanem",
   "saveForm_subcategoryOf": "Sabkategori bilong {genre}",
   "saveForm_incompleteNote": "Sapos klasifikesen i no pinis, rekoding bai stap long «I no pinis» inap yu pinisim.",
   "saveForm_titleOptional": "Nem (sapos yu laik)",

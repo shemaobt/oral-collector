@@ -747,6 +747,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'يوجد تسجيل بهذا الاسم بالفعل. اختر اسمًا آخر.';
 
   @override
+  String get saveForm_genre => 'النوع';
+
+  @override
+  String get saveForm_speech => 'كيف كان الكلام';
+
+  @override
   String saveForm_subcategoryOf(String genre) {
     return 'الفئة الفرعية لـ $genre';
   }

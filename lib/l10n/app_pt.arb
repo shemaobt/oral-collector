@@ -221,6 +221,8 @@
   "saveForm_sendsToProject": "Ao salvar, ela vai direto para o projeto.",
   "saveForm_savedAndSent": "Gravação salva e enviada",
   "saveForm_titleTaken": "Já existe uma gravação com esse nome. Escolha outro.",
+  "saveForm_genre": "Gênero",
+  "saveForm_speech": "Como foi a fala",
   "saveForm_subcategoryOf": "Subcategoria de {genre}",
   "saveForm_incompleteNote": "Sem a classificação completa, a gravação fica em «Falta algo» até você completar.",
   "saveForm_titleOptional": "Título (opcional)",

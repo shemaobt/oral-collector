@@ -752,6 +752,12 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस नाम की रिकॉर्डिंग पहले से है। कोई दूसरा नाम चुनें।';
 
   @override
+  String get saveForm_genre => 'विधा';
+
+  @override
+  String get saveForm_speech => 'बोली कैसी थी';
+
+  @override
   String saveForm_subcategoryOf(String genre) {
     return '$genre की उपश्रेणी';
   }

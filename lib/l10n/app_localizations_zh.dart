@@ -725,6 +725,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveForm_titleTaken => '已有同名录音。请换一个名称。';
 
   @override
+  String get saveForm_genre => '体裁';
+
+  @override
+  String get saveForm_speech => '说话方式';
+
+  @override
   String saveForm_subcategoryOf(String genre) {
     return '$genre的子类别';
   }

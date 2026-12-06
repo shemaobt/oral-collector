@@ -747,6 +747,12 @@ class AppLocalizationsId extends AppLocalizations {
       'Sudah ada rekaman dengan nama itu. Pilih nama lain.';
 
   @override
+  String get saveForm_genre => 'Genre';
+
+  @override
+  String get saveForm_speech => 'Bagaimana tuturannya';
+
+  @override
   String saveForm_subcategoryOf(String genre) {
     return 'Subkategori $genre';
   }

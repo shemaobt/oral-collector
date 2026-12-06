@@ -345,6 +345,8 @@
   "saveForm_sendsToProject": "Once saved, it goes straight to the project.",
   "saveForm_savedAndSent": "Recording saved and sent",
   "saveForm_titleTaken": "A recording with that name already exists. Choose another.",
+  "saveForm_genre": "Genre",
+  "saveForm_speech": "How the speech was",
   "saveForm_subcategoryOf": "Subcategory of {genre}",
   "@saveForm_subcategoryOf": {
     "placeholders": {

@@ -762,6 +762,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Já existe uma gravação com esse nome. Escolha outro.';
 
   @override
+  String get saveForm_genre => 'Gênero';
+
+  @override
+  String get saveForm_speech => 'Como foi a fala';
+
+  @override
   String saveForm_subcategoryOf(String genre) {
     return 'Subcategoria de $genre';
   }

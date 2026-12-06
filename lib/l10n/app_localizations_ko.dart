@@ -727,6 +727,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_titleTaken => '같은 이름의 녹음이 이미 있어요. 다른 이름을 고르세요.';
 
   @override
+  String get saveForm_genre => '장르';
+
+  @override
+  String get saveForm_speech => '말하기 방식';
+
+  @override
   String saveForm_subcategoryOf(String genre) {
     return '$genre의 하위 분류';
   }
