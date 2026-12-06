@@ -69,31 +69,26 @@ class AppTick extends StatelessWidget {
     ).textTheme.bodyLarge?.copyWith(color: colors.foreground);
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: _minHeight),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        widthFactor: 1,
-        heightFactor: 1,
-        child: Padding(
-          padding: EdgeInsets.only(top: sentence ? _sentenceTop : 0),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: sentence
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.center,
-            spacing: _gap,
-            children: [
-              box,
-              if (text != null)
-                Expanded(
-                  child: Text(
-                    text,
-                    style: sentence
-                        ? style?.copyWith(fontSize: 15, height: 1.4)
-                        : style,
-                  ),
+      child: Padding(
+        padding: EdgeInsets.only(top: sentence ? _sentenceTop : 0),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: sentence
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          spacing: _gap,
+          children: [
+            box,
+            if (text != null)
+              Expanded(
+                child: Text(
+                  text,
+                  style: sentence
+                      ? style?.copyWith(fontSize: 15, height: 1.4)
+                      : style,
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );

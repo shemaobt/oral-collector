@@ -11,9 +11,7 @@ import 'package:oral_collector/features/recording/presentation/part_classificati
 import 'package:oral_collector/features/recording/presentation/widgets/web_part_panel.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
-import 'package:oral_collector/shared/widgets/app_tick.dart';
 import 'package:oral_collector/shared/widgets/app_tile.dart';
-import 'package:oral_collector/shared/widgets/hand_cut_rect.dart';
 
 class _FakeGenreNotifier extends GenreNotifier {
   @override
@@ -213,27 +211,14 @@ void main() {
     });
 
     testWidgets('the back disc sits 18 inside the card and 14 before the '
-        'title', (tester) async {
+        'title; the tick\'s words share the centre of «Done»', (tester) async {
       await _openPanel(tester, _twoParts(), 1);
       final disc = tester.getRect(find.byType(AppDisc));
+      double centre(String text) => tester.getCenter(find.text(text)).dy;
 
       expect(disc.left - tester.getRect(find.byType(AppTile)).left, 18);
       expect(tester.getRect(find.text('Part 2')).left - disc.right, 14);
-    });
-
-    testWidgets('the tick sits on the centre line of «Done»', (tester) async {
-      await _openPanel(tester, _twoParts(), 1);
-      final box = find.descendant(
-        of: find.byType(AppTick),
-        matching: find.byWidgetPredicate(
-          (w) => w is CustomPaint && w.painter is HandCutRectPainter,
-        ),
-      );
-
-      expect(
-        tester.getCenter(box).dy,
-        moreOrLessEquals(tester.getCenter(find.text('Done')).dy, epsilon: 1),
-      );
+      expect(centre('Apply to all the parts'), closeTo(centre('Done'), 1));
     });
   });
 

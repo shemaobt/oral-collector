@@ -50,6 +50,8 @@ class _WebPartPanelState extends ConsumerState<WebPartPanel> {
   TrimEditorNotifier get _notifier =>
       ref.read(trimEditorProvider(widget.recordingId).notifier);
 
+  void _tick(bool on) => setState(() => _toAll = on);
+
   void _close() {
     if (_toAll) _notifier.classifyAllLike(widget.index);
     widget.onClose();
@@ -155,12 +157,32 @@ class _WebPartPanelState extends ConsumerState<WebPartPanel> {
                       spacing: SpacingScale.s12,
                       children: [
                         Expanded(
-                          child: AppTick(
-                            marked: _toAll,
-                            onChanged: (v) => setState(() => _toAll = v),
+                          child: Semantics(
+                            checked: _toAll,
                             label: l10n.trim_applyToAllParts,
-                            sentence: true,
-                            onCard: true,
+                            onTap: () => _tick(!_toAll),
+                            excludeSemantics: true,
+                            child: Row(
+                              spacing: SpacingScale.s12,
+                              children: [
+                                AppTick(
+                                  marked: _toAll,
+                                  onChanged: _tick,
+                                  onCard: true,
+                                ),
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => _tick(!_toAll),
+                                    child: Text(
+                                      l10n.trim_applyToAllParts,
+                                      style: text.bodyMedium!.copyWith(
+                                        color: colors.foreground,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         AppButton(

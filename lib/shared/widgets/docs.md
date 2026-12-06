@@ -367,7 +367,7 @@ Path: @/lib/shared/widgets
   typed text at large type. It takes `helper` as `AppField` does.
 
 - `AppTick(sentence: true)` is a consent: the tick at the top of a sentence at
-  15, line height 1.4. A sentence shorter than the 44 row sits on its centre.
+  15, line height 1.4.
 
 - **`AppTick` and `AppSwitch`** ([app_tick.dart](app_tick.dart),
   [app_switch.dart](app_switch.dart)) are the kit's hand-cut tick (26 square,
