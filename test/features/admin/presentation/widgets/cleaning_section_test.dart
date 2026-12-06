@@ -79,7 +79,10 @@ Future<ProviderContainer> _show(
 void main() {
   testWidgets('the phone only reads the queue: where to clean, how many, and '
       'each title, length, size and format', (tester) async {
-    await _show(tester, [_recording('a', title: 'A criação'), _recording('b')]);
+    await _show(tester, [
+      _recording('a', title: 'A criação'),
+      _recording('b', title: '  '),
+    ]);
 
     expect(find.text(_band), findsOneWidget);
     expect(find.text('Na fila'), findsOneWidget);

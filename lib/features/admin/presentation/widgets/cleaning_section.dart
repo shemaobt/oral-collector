@@ -427,23 +427,33 @@ class _PhoneQueue extends ConsumerWidget {
           const SizedBox(height: _headingGap),
           RowGroup(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-            children: [
-              for (final r in recordings)
-                AppRow(
-                  lead: const AppDisc(
-                    tone: DiscTone.onCard,
-                    child: BrushSign(Sign.file),
-                  ),
-                  title: r.title ?? l10n.common_untitled,
-                  muted: r.title == null,
-                  detail:
-                      '${formatLength(r.durationSeconds)} · '
-                      '${formatSizeAndFormat(r.fileSizeBytes, r.format, locale: l10n.localeName)}',
-                ),
-            ],
+            children: [for (final r in recordings) _QueueRow(r)],
           ),
         ],
       ],
+    );
+  }
+}
+
+class _QueueRow extends StatelessWidget {
+  const _QueueRow(this.recording);
+
+  final Recording recording;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final title = recording.title?.trim() ?? '';
+    final size = formatSizeAndFormat(
+      recording.fileSizeBytes,
+      recording.format,
+      locale: l10n.localeName,
+    );
+    return AppRow(
+      lead: const AppDisc(tone: DiscTone.onCard, child: BrushSign(Sign.file)),
+      title: title.isEmpty ? l10n.common_untitled : title,
+      muted: title.isEmpty,
+      detail: '${formatLength(recording.durationSeconds)} · $size',
     );
   }
 }
