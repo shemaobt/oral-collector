@@ -97,7 +97,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     final now = _now.value;
     final answer = ClassifyResult(
       genreId: genreId ?? now.genreId,
-      subcategoryId: genreId != null
+      subcategoryId: genreId != null && genreId != now.genreId
           ? null
           : subcategoryId ?? now.subcategoryId,
       registerId: registerId ?? now.registerId,
@@ -106,21 +106,31 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
       secondaryRegisterId: now.secondaryRegisterId,
     );
     _saving = true;
-    final outcome = await widget.onAnswer(answer);
-    _saving = false;
-    if (!mounted || !page.mounted) return;
-    if (outcome != RecordingMutationResult.success &&
-        outcome != RecordingMutationResult.savedLocallyOnly) {
+    final RecordingMutationResult outcome;
+    try {
+      outcome = await widget.onAnswer(answer);
+    } finally {
+      _saving = false;
+    }
+    final saved =
+        outcome == RecordingMutationResult.success ||
+        outcome == RecordingMutationResult.savedLocallyOnly;
+    if (saved && mounted) _now.value = answer;
+    if (!mounted || !page.mounted || !_isShowing(page)) return;
+    if (!saved) {
       return showQuickNotice(
         page,
         AppLocalizations.of(page).recording_updateFailed,
         tone: QuickNoticeTone.failed,
       );
     }
-    _now.value = answer;
     if (next == null) return Navigator.of(context).pop();
     await Navigator.of(page).push(_route(next));
   }
+
+  bool _isShowing(BuildContext page) =>
+      (ModalRoute.of(context)?.isCurrent ?? false) &&
+      (ModalRoute.of(page)?.isCurrent ?? false);
 
   Widget _page(_Ask ask) => ValueListenableBuilder(
     valueListenable: _now,
@@ -190,6 +200,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                     l10n,
                     subcategory.name,
                   ),
+                  chosen: subcategory.id == now.subcategoryId,
                   onTap: () => _answer(
                     page,
                     subcategoryId: subcategory.id,
@@ -201,6 +212,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
               for (final register in kRegisters)
                 SaveChoiceRow(
                   name: localizedRegisterName(l10n, register.name),
+                  chosen: register.id == now.registerId,
                   onTap: () =>
                       _answer(page, registerId: register.id, next: null),
                 ),

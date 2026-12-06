@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
@@ -25,6 +26,7 @@ import 'package:oral_collector/features/recording/domain/entities/server_recordi
 import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/move_category_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_edit_buttons.dart';
@@ -35,6 +37,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/pump_until.dart';
 import '../../../support/signed_in.dart';
 import '../../../support/text_scale.dart';
 
@@ -173,12 +176,14 @@ void main() {
     ValueListenable<bool>? shown,
     AudioCacheDownloader? downloader,
     RecordingApiRepository? api,
+    Map<String, String>? storytellerNames,
   }) async {
     const screen = RecordingDetailScreen(recordingId: recordingId);
     await pumpAtTextScale(
       tester,
       size: size,
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         // The real Drift watch stream leaves a pending Timer that flutter_test
         // flags on teardown; the screen reads the row directly during load, so
@@ -187,6 +192,10 @@ void main() {
           recordingId,
         ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
         recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
+        if (storytellerNames != null)
+          storytellerNamesProvider.overrideWith(
+            (ref) async => storytellerNames,
+          ),
         syncNotifierProvider.overrideWith(sync),
         genreNotifierProvider.overrideWith(_Genres.new),
         signedInAs(as),
@@ -414,12 +423,12 @@ void main() {
     Future<LocalRecording> stored() async =>
         (await repo.getRecordingById(recordingId))!;
 
-    Future<void> answer(WidgetTester tester, String label) async {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    Future<void> answer(WidgetTester tester, String label, String next) async {
       await tester.tap(find.text(label));
-      for (var i = 0; i < 12; i++) {
-        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
+      await pumpUntil(tester, () => find.text(next).evaluate().isNotEmpty);
+      await tester.pump(const Duration(seconds: 1));
     }
 
     Future<void> openFicha(WidgetTester tester) async {
@@ -428,6 +437,7 @@ void main() {
       await repo.updateRecording(
         recordingId,
         LocalRecordingsCompanion(
+          storytellerId: const Value('st-1'),
           genreId: const Value(kUnclassifiedGenreId),
           reviewFlagsJson: Value(
             encodeReviewFlags(const [
@@ -436,33 +446,56 @@ void main() {
           ),
         ),
       );
-      await pumpScreen(tester, sync: _ReconnectingSyncNotifier.new, api: api);
-      for (var i = 0; i < 12; i++) {
-        await tester.pump(const Duration(milliseconds: 20));
-      }
+      await pumpScreen(
+        tester,
+        sync: _ReconnectingSyncNotifier.new,
+        api: api,
+        storytellerNames: {'st-1': 'Dona Iraci'},
+      );
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.recording_completeFicha).evaluate().isNotEmpty,
+      );
       (ProviderScope.containerOf(
                 tester.element(find.byType(RecordingDetailScreen)),
               ).read(syncNotifierProvider.notifier)
               as _ReconnectingSyncNotifier)
           .reconnect();
-      await answer(tester, l10n.recording_completeFicha);
+      await answer(
+        tester,
+        l10n.recording_completeFicha,
+        l10n.saveForm_whatGenre,
+      );
     }
+
+    testWidgets('the question names who told the story', (tester) async {
+      await openFicha(tester);
+
+      expect(find.textContaining('Dona Iraci · 8:02'), findsOneWidget);
+      await unmount(tester);
+    });
 
     testWidgets('each answer is on the device and the server before the next '
         'question shows', (tester) async {
       await openFicha(tester);
 
-      await answer(tester, l10n.genre_narrative);
+      await answer(
+        tester,
+        l10n.genre_narrative,
+        l10n.saveForm_whatKind('narrative'),
+      );
       expect((await stored()).genreId, 'narrative');
       expect(api.sent.single.genreId, 'narrative');
-      expect(find.text(l10n.saveForm_whatKind('narrative')), findsOneWidget);
 
-      await answer(tester, l10n.sub_originStory);
+      await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
       expect((await stored()).subcategoryId, 'origin');
       expect(api.sent.last.subcategoryId, 'origin');
-      expect(find.text(l10n.saveForm_howWasSpeech), findsOneWidget);
 
-      await answer(tester, l10n.register_casual);
+      await tester.tap(find.text(l10n.register_casual));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_howWasSpeech).evaluate().isEmpty,
+      );
       final saved = await stored();
       expect(
         (saved.genreId, saved.subcategoryId, saved.registerId),
@@ -477,11 +510,16 @@ void main() {
         'missing', (tester) async {
       await openFicha(tester);
 
-      await answer(tester, l10n.genre_narrative);
-      expect(find.text(l10n.saveForm_whatKind('narrative')), findsOneWidget);
+      await answer(
+        tester,
+        l10n.genre_narrative,
+        l10n.saveForm_whatKind('narrative'),
+      );
       await tester.tap(find.bySemanticsLabel(l10n.common_close).last);
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whatKind('narrative')).evaluate().isEmpty,
+      );
 
       final saved = await stored();
       expect(

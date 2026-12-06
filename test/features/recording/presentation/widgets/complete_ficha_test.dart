@@ -7,6 +7,7 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,7 @@ import 'package:oral_collector/features/genre/presentation/notifiers/genre_notif
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
@@ -67,6 +69,12 @@ Widget host(Widget child) => MaterialApp(
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: child),
 );
+
+void expectChosen(WidgetTester tester, String label, {bool chosen = true}) =>
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^$label'))),
+      isSemantics(isSelected: chosen),
+    );
 
 void main() {
   group('the pill', () {
@@ -269,7 +277,8 @@ void main() {
     Future<List<ClassifyResult>> open(
       WidgetTester tester, {
       String genreId = kUnclassifiedGenreId,
-      Future<RecordingMutationResult>? outcome,
+      String? registerId,
+      Future<RecordingMutationResult> Function()? respond,
     }) async {
       final saved = <ClassifyResult>[];
       final recording = LocalRecordingEntity(
@@ -287,6 +296,12 @@ void main() {
         createdAt: DateTime(2026, 11, 3),
         retryCount: 0,
         uploadedBytes: 0,
+        registerId: registerId,
+        serverId: registerId == null ? null : 'srv-1',
+        reviewFlags: [
+          if (registerId != null)
+            const ReviewFlag(code: 'missing_classification', origin: 'server'),
+        ],
       );
       await pumpAtTextScale(
         tester,
@@ -298,19 +313,29 @@ void main() {
         ],
         child: Builder(
           builder: (context) => TextButton(
-            onPressed: () => showCompleteFichaSteps(
-              context,
-              recording: recording,
-              storyteller: null,
-              onAnswer: (answer) async {
-                saved.add(answer);
-                return outcome ?? RecordingMutationResult.success;
-              },
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (page) => TextButton(
+                  onPressed: () => showCompleteFichaSteps(
+                    page,
+                    recording: recording,
+                    storyteller: null,
+                    onAnswer: (answer) {
+                      saved.add(answer);
+                      return respond?.call() ??
+                          Future.value(RecordingMutationResult.success);
+                    },
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
             ),
-            child: const Text('open'),
+            child: const Text('page'),
           ),
         ),
       );
+      await tester.tap(find.text('page'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       return saved;
@@ -375,7 +400,7 @@ void main() {
       await open(
         tester,
         genreId: 'narrative',
-        outcome: Future.value(RecordingMutationResult.savedLocallyOnly),
+        respond: () => Future.value(RecordingMutationResult.savedLocallyOnly),
       );
 
       await answer(tester, pt.register_casual);
@@ -412,7 +437,10 @@ void main() {
     testWidgets('an answer that was not saved does not move on', (
       tester,
     ) async {
-      await open(tester, outcome: Future.value(RecordingMutationResult.failed));
+      await open(
+        tester,
+        respond: () => Future.value(RecordingMutationResult.failed),
+      );
 
       await answer(tester, pt.genre_narrative);
 
@@ -424,7 +452,7 @@ void main() {
       tester,
     ) async {
       final saving = Completer<RecordingMutationResult>();
-      await open(tester, outcome: saving.future);
+      await open(tester, respond: () => saving.future);
 
       await answer(tester, pt.genre_narrative);
       expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
@@ -433,6 +461,97 @@ void main() {
       saving.complete(RecordingMutationResult.success);
       await tester.pumpAndSettle();
       expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    });
+
+    testWidgets('closing while the last answer saves leaves the page open', (
+      tester,
+    ) async {
+      final saving = Completer<RecordingMutationResult>();
+      await open(tester, genreId: 'narrative', respond: () => saving.future);
+
+      await tester.tap(find.text(pt.register_casual));
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(pt.common_close));
+      saving.complete(RecordingMutationResult.success);
+      await tester.pumpAndSettle();
+
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('back while an answer saves stays on the previous question', (
+      tester,
+    ) async {
+      var calls = 0;
+      final saving = Completer<RecordingMutationResult>();
+      await open(
+        tester,
+        respond: () => calls++ == 0
+            ? Future.value(RecordingMutationResult.success)
+            : saving.future,
+      );
+      await answer(tester, pt.genre_narrative);
+
+      await tester.tap(find.text(pt.sub_originStory));
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Voltar'));
+      saving.complete(RecordingMutationResult.success);
+      await tester.pumpAndSettle();
+
+      expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
+      expect(find.text(pt.saveForm_howWasSpeech), findsNothing);
+
+      await answer(tester, pt.genre_narrative);
+      expectChosen(tester, pt.sub_originStory);
+    });
+
+    testWidgets('a save that throws still lets the next tap save', (
+      tester,
+    ) async {
+      var calls = 0;
+      final saved = await open(
+        tester,
+        genreId: 'narrative',
+        respond: () => calls++ == 0
+            ? Future.error(const SocketException('down'))
+            : Future.value(RecordingMutationResult.success),
+      );
+
+      Object? thrown;
+      await runZonedGuarded(
+        () => answer(tester, pt.register_casual),
+        (error, _) => thrown = error,
+      );
+      expect(thrown, isA<SocketException>());
+      await answer(tester, pt.register_casual);
+
+      expect(saved, hasLength(2));
+      expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+    });
+
+    testWidgets('answers already given read as chosen, also after back, and '
+        'the same genre again keeps its kind', (tester) async {
+      final saved = await open(
+        tester,
+        genreId: 'narrative',
+        registerId: 'casual',
+      );
+      await answer(tester, pt.genre_narrative);
+      await answer(tester, pt.sub_originStory);
+
+      expectChosen(tester, pt.register_casual);
+      expectChosen(tester, pt.register_formal, chosen: false);
+
+      await tester.tap(find.bySemanticsLabel('Voltar').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+      expectChosen(tester, pt.sub_originStory);
+
+      await tester.tap(find.bySemanticsLabel('Voltar').last);
+      await tester.pumpAndSettle();
+      await answer(tester, pt.genre_narrative);
+
+      expect(saved.last.subcategoryId, 'origin');
     });
   });
 }
