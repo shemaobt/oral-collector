@@ -12,6 +12,7 @@ import 'package:oral_collector/features/admin/presentation/widgets/cleaning_sect
 import 'package:oral_collector/features/admin/presentation/widgets/overview_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/projects_section.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -60,15 +61,18 @@ class _OneProject extends FakeAdminData {
 Future<void> _open(
   WidgetTester tester,
   FakeAdminData data, {
+  Size size = kPhoneSize,
+  bool web = false,
   SyncNotifier Function() sync = OnlineSync.new,
   _Network? network,
 }) async {
-  tester.view.physicalSize = kPhoneSize;
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        isWebPlatformProvider.overrideWithValue(web),
         authNotifierProvider.overrideWith(PlatformAdmin.new),
         syncNotifierProvider.overrideWith(sync),
         adminRepositoryProvider.overrideWithValue(data),
@@ -101,10 +105,7 @@ void main() {
   testWidgets('each part that did not load is said in its own sentence', (
     tester,
   ) async {
-    await _open(
-      tester,
-      FakeAdminData(failing: {#stats, #projects, #cleaning, #genres}),
-    );
+    await _open(tester, FakeAdminData(failing: {#stats, #projects, #cleaning}));
 
     final said = <String>[];
     while (find.textContaining('Pull to try again').evaluate().isNotEmpty) {
@@ -357,5 +358,70 @@ void main() {
     expect(find.byType(CleaningSection), findsOneWidget);
     expect(find.byType(OverviewSection), findsNothing);
     expect(tester.getTopLeft(find.byType(TabBar)), tabs);
+  });
+
+  for (final (layout, size) in [
+    ('wide', const Size(1200, 800)),
+    ('narrow', kPhoneSize),
+  ]) {
+    testWidgets('on the $layout web the admin screen has no Genres, and '
+        'Cleaning still opens', (tester) async {
+      await _open(tester, FakeAdminData(), size: size, web: true);
+
+      expect(find.text('Genres'), findsNothing);
+
+      await tester.ensureVisible(find.text('Cleaning'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cleaning'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CleaningSection), findsOneWidget);
+    });
+  }
+
+  testWidgets('on the phone the first load of the queue is still rows, and a '
+      'pull on an empty queue keeps saying it is empty', (tester) async {
+    final data = FakeAdminData()..hold = Completer<void>();
+    await _open(tester, data);
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StillRows), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+    data.hold = Completer<void>();
+    await tester.fling(
+      find.byType(CleaningSection),
+      const Offset(0, 400),
+      1000,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(data.asked.where((part) => part == #cleaning), hasLength(2));
+    expect(find.byType(StillRows), findsNothing);
+    expect(find.text('No recordings flagged for cleaning'), findsOneWidget);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('on the web the first load of the queue never reads empty', (
+    tester,
+  ) async {
+    final data = FakeAdminData()..hold = Completer<void>();
+    await _open(tester, data, web: true);
+    await tester.ensureVisible(find.text('Cleaning'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Cleaning'));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(CleaningSection), findsNothing);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
   });
 }

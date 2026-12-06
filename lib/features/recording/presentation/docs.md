@@ -163,6 +163,10 @@ Path: @/lib/features/recording/presentation
   replaces the whole stack, with the quick notice «Dividida em N
   gravações». On the phone «Cortar»'s «Salvar» never asks «Salvar
   alterações?»: with nothing taken out (only the volume) it saves at once.
+  On the web the second column lists the parts (`WebPartRow`): a click on
+  the disc plays only that part, «Tirar» takes it out and «Voltar» keeps it
+  again; «Juntar tudo de novo» removes every division; with no division the
+  column holds only «Cancelar» and «Salvar».
   The load is split deliberately —
   the notifier resolves the recording *row* (web fetch + map, or local
   resolution with a 404-vs-error fallback), then the widget wires the

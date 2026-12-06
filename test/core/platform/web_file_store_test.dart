@@ -5,6 +5,13 @@ import 'package:idb_shim/idb_client_memory.dart';
 
 import 'package:oral_collector/core/platform/web_file_store.dart';
 
+class _ClosedBeforeTidying extends WebFileStore {
+  _ClosedBeforeTidying(super.factory);
+
+  @override
+  Future<void> delete(String path) async {}
+}
+
 /// The in-memory idb factory is a complete implementation of the same
 /// IndexedDB API the browser exposes, so it stands in for the browser's
 /// storage engine: it outlives every [WebFileStore] built on it, exactly as
@@ -21,6 +28,18 @@ void main() {
   Uint8List bytes(List<int> values) => Uint8List.fromList(values);
 
   group('WebFileStore', () {
+    test(
+      'a storage check cut short leaves nothing after the next one',
+      () async {
+        await _ClosedBeforeTidying(browserStorage).keepsTestFile();
+        final store = WebFileStore(browserStorage);
+
+        expect(await store.keepsTestFile(), isTrue);
+
+        expect(await store.listKeys(), isEmpty);
+      },
+    );
+
     test('reads back exactly the bytes it was given', () async {
       final store = WebFileStore(browserStorage);
       final audio = bytes([0x1a, 0x45, 0xdf, 0xa3, 0x00, 0xff, 0x7f]);

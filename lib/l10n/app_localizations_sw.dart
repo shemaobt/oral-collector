@@ -1425,6 +1425,32 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_partTakenOut => 'Imeondolewa: haiwi rekodi';
 
   @override
+  String get trim_partsHeading => 'Sehemu';
+
+  @override
+  String get trim_joinAll => 'Unganisha yote tena';
+
+  @override
+  String get trim_partsHint =>
+      'Bofya sehemu ili kuipa uainishaji mwingine. Kila sehemu inakuwa rekodi.';
+
+  @override
+  String trim_listenPart(int n) {
+    return 'Sikiliza sehemu ya $n';
+  }
+
+  @override
+  String get trim_partTakeOut => 'Ondoa';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'Ondoa sehemu ya $n';
+  }
+
+  @override
+  String get trim_partOut => 'Imeondolewa';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1570,34 +1596,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_importAndSave => 'Ingiza na Uhifadhi';
 
   @override
-  String get import_setForAll => 'Weka kwa faili zote';
-
-  @override
-  String get import_applyToAll => 'Tumia kwa zote';
-
-  @override
-  String get import_fieldRequired => 'Inahitajika';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Faili $count hazina sehemu zinazohitajika',
-      one: 'Faili 1 haina sehemu zinazohitajika',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'Ondoa faili';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'Miundo inayotumika: $formats. Faili zisizotumika au zisizosomeka zinarukwa.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1606,17 +1604,6 @@ class AppLocalizationsSw extends AppLocalizations {
       one: 'Faili 1',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'faili $count',
-      one: 'faili 1',
-    );
-    return 'Ingiza $_temp0';
   }
 
   @override
@@ -2272,6 +2259,13 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get admin_noCleaningRecordings =>
       'Hakuna rekodi zilizowekwa alama za usafishaji';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'Fungua kwenye kompyuta ili kusafisha sauti. Hapa unaona foleni.';
+
+  @override
+  String get admin_inQueue => 'Kwenye foleni';
 
   @override
   String get admin_cleaningTitle => 'Kichwa';
@@ -2953,6 +2947,14 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_micRefusedWebHint =>
       'Ruhusu maikrofoni kwenye kufuli kando ya anwani.';
+
+  @override
+  String get recording_browserCannotKeepTitle =>
+      'Kivinjari hiki hakiwezi kuhifadhi rekodi';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Ondoka kwenye dirisha la faragha, futa nafasi kwenye kifaa au tumia kivinjari kingine.';
 
   @override
   String get recording_finalizationFailedBody =>

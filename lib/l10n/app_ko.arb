@@ -405,6 +405,13 @@
   "trim_partsLead": "각 부분이 녹음 하나가 됩니다. 듣거나 바꾸려면 하나를 누르세요.",
   "trim_partSameAsRecording": "녹음과 같음",
   "trim_partTakenOut": "뺌: 녹음이 되지 않음",
+  "trim_partsHeading": "부분",
+  "trim_joinAll": "모두 다시 합치기",
+  "trim_partsHint": "다른 분류를 주려면 부분을 클릭하세요. 각 부분이 녹음 하나가 됩니다.",
+  "trim_listenPart": "{n}부분 듣기",
+  "trim_partTakeOut": "빼기",
+  "trim_partTakeOutLabel": "{n}부분 빼기",
+  "trim_partOut": "뺌",
   "trim_saveParts": "{count, plural, =1{1부분 저장} other{{count}부분 저장}}",
   "trim_divideQuestion": "{count, plural, =1{녹음 1개로 나눌까요?} other{녹음 {count}개로 나눌까요?}}",
   "trim_divideBody": "{count, plural, =1{원래 녹음은 사라지고 이 부분이 녹음으로 남습니다. 이 작업은 취소할 수 없습니다.} other{원래 녹음은 사라지고 {count}부분이 각각 녹음으로 남습니다. 이 작업은 취소할 수 없습니다.}}",
@@ -440,36 +447,8 @@
   "import_accessFailed": "선택한 파일에 접근할 수 없습니다",
   "import_unknownFile": "알 수 없는 파일",
   "import_importAndSave": "가져오기 및 저장",
-  "import_setForAll": "모든 파일에 설정",
-  "import_applyToAll": "모두에 적용",
-  "import_fieldRequired": "필수",
-  "import_validationBanner": "{count, plural, =1{1개 파일에 필수 항목이 누락됨} other{{count}개 파일에 필수 항목이 누락됨}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "파일 제거",
-  "import_supportedFormats": "지원되는 형식: {formats}. 지원되지 않거나 읽을 수 없는 파일은 건너뜁니다.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1개 파일} other{{count}개 파일}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "{count, plural, =1{1개 파일} other{{count}개 파일}} 가져오기",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -602,6 +581,8 @@
   "admin_refreshCleaning": "클리닝 대기열 새로고침",
   "admin_cleaningWebOnly": "오디오 클리닝은 웹 전용 기능입니다. 클리닝 작업은 서버에서 실행됩니다.",
   "admin_noCleaningRecordings": "클리닝이 필요한 녹음이 없습니다",
+  "admin_cleanOnComputer": "오디오를 클리닝하려면 컴퓨터에서 여세요. 여기에서는 대기열을 볼 수 있습니다.",
+  "admin_inQueue": "대기 중",
   "admin_cleaningTitle": "제목",
   "admin_cleaningDuration": "길이",
   "admin_cleaningSize": "크기",
@@ -834,6 +815,8 @@
   "recording_recordAnew": "다시 녹음",
   "recording_micRefusedWeb": "브라우저에서 마이크 사용을 허용하지 않았습니다.",
   "recording_micRefusedWebHint": "주소 옆의 자물쇠에서 마이크를 허용하세요.",
+  "recording_browserCannotKeepTitle": "이 브라우저는 녹음을 저장할 수 없습니다",
+  "recording_browserCannotKeepBody": "시크릿 창에서 나가거나, 기기의 저장 공간을 비우거나, 다른 브라우저를 사용하세요.",
   "recording_finalizationFailedBody": "오디오 복구를 시도했지만 사용 가능한 구간이 없었습니다.",
   "recording_finalizationFailedBodyPipeline": "이 녹음의 처리를 끝내지 못했습니다. 저장되지 않은 녹음에 보관되어 있습니다.",
   "recording_finalizationErrorBack": "뒤로",

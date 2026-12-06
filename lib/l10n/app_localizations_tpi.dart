@@ -1408,6 +1408,32 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_partTakenOut => 'Rausim pinis: i no kamap rekoding';
 
   @override
+  String get trim_partsHeading => 'Ol hap';
+
+  @override
+  String get trim_joinAll => 'Joinim olgeta gen';
+
+  @override
+  String get trim_partsHint =>
+      'Klikim wanpela hap long givim narapela klasifikesen. Olgeta hap i kamap wanpela rekoding.';
+
+  @override
+  String trim_listenPart(int n) {
+    return 'Harim hap $n';
+  }
+
+  @override
+  String get trim_partTakeOut => 'Rausim';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'Rausim hap $n';
+  }
+
+  @override
+  String get trim_partOut => 'Rausim pinis';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1555,34 +1581,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_importAndSave => 'Importim na Sevim';
 
   @override
-  String get import_setForAll => 'Makim long olgeta fail';
-
-  @override
-  String get import_applyToAll => 'Yusim long olgeta';
-
-  @override
-  String get import_fieldRequired => 'Mas i gat';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fail i nogat ol samting i mas stap',
-      one: '1 fail i nogat ol samting i mas stap',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'Rausim fail';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'Ol gutpela kain fail: $formats. Ol fail ol i no save kisim o i no redim em i lusim.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1591,17 +1589,6 @@ class AppLocalizationsTpi extends AppLocalizations {
       one: '1 fail',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fail',
-      one: '1 fail',
-    );
-    return 'Importim $_temp0';
   }
 
   @override
@@ -2251,6 +2238,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get admin_noCleaningRecordings =>
       'I no gat rekoding i makim bilong klining';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'Opim long kompyuta bilong klinim audio. Long hia yu lukim lain.';
+
+  @override
+  String get admin_inQueue => 'I stap long lain';
 
   @override
   String get admin_cleaningTitle => 'Nem';
@@ -2931,6 +2925,14 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_micRefusedWebHint =>
       'Larim maikrofon long lok klostu long adres.';
+
+  @override
+  String get recording_browserCannotKeepTitle =>
+      'Dispela brausa i no inap holim rekoding';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Lusim praivet windo, mekim spes long fon o yusim narapela brausa.';
 
   @override
   String get recording_finalizationFailedBody =>
