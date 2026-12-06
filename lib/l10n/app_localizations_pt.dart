@@ -1216,16 +1216,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'Herdar';
-
-  @override
-  String get trim_applyToAll => 'Aplicar a todos';
-
-  @override
   String get trim_copyFromPrevious => 'Copiar do anterior';
-
-  @override
-  String get trim_classifySegment => 'Classificar segmento';
 
   @override
   String get trim_volume => 'Volume';
@@ -1392,6 +1383,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trim_partSameAsRecording => 'Igual à gravação';
+
+  @override
+  String get trim_backToParts => 'Voltar para as partes';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return 'Igual à parte $n';
+  }
+
+  @override
+  String get trim_applyToAllParts => 'Aplicar a todas as partes';
+
+  @override
+  String get trim_partDone => 'Pronto';
 
   @override
   String get trim_partTakenOut => 'Tirada: não vira gravação';
