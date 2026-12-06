@@ -1186,11 +1186,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_saveConfirmTitle => 'حفظ التغييرات؟';
 
   @override
-  String trim_saveConfirmBody(int count) {
-    return 'سيؤدي هذا إلى استبدال التسجيل الأصلي بـ $count مقطع. لا يمكن التراجع عن هذا الإجراء.';
-  }
-
-  @override
   String get trim_copyFromPrevious => 'نسخ من السابق';
 
   @override
@@ -1510,6 +1505,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'يجب أن يبقى جزء من التسجيل.';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'يُحذف الأصل، ويبقى $count جزء كتسجيلات. لا يمكن التراجع عن هذا الإجراء.',
+      many:
+          'يُحذف الأصل، ويبقى $count جزءًا كتسجيلات. لا يمكن التراجع عن هذا الإجراء.',
+      few:
+          'يُحذف الأصل، وتبقى $count أجزاء كتسجيلات. لا يمكن التراجع عن هذا الإجراء.',
+      two:
+          'يُحذف الأصل، ويبقى الجزآن كتسجيلين. لا يمكن التراجع عن هذا الإجراء.',
+      one: 'يُحذف الأصل، ويبقى الجزء كتسجيل. لا يمكن التراجع عن هذا الإجراء.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يُحذف الأصل، ويبقى $count جزء كتسجيلات.',
+      many: 'يُحذف الأصل، ويبقى $count جزءًا كتسجيلات.',
+      few: 'يُحذف الأصل، وتبقى $count أجزاء كتسجيلات.',
+      two: 'يُحذف الأصل، ويبقى الجزآن كتسجيلين.',
+      one: 'يُحذف الأصل، ويبقى الجزء كتسجيل.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'تُستبعد الأجزاء $parts.',
+      one: 'يُستبعد الجزء $parts.',
+    );
+    return '$_temp0 $_temp1 لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'حفظ مستوى الصوت؟';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'يُستبدل التسجيل بتسجيل جديد بمستوى صوت مُعدَّل. لا يمكن التراجع عن هذا الإجراء.';
 
   @override
   String trim_recordedOn(String date) {
