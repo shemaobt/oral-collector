@@ -75,7 +75,7 @@ class _StorytellerPickerSheetState
       return;
     }
     final created = await context.push<Storyteller>(
-      '/project/${widget.projectId}/storytellers/new',
+      '/new-storyteller/${widget.projectId}',
     );
     if (created != null && mounted) Navigator.of(context).pop(created);
   }

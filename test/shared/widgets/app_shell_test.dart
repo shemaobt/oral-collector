@@ -516,7 +516,13 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(AppButton).hitTestable(), findsOneWidget);
+      for (final at in [const Alignment(0, -0.9), const Alignment(0, 0.9)]) {
+        expect(find.byType(AppButton).hitTestable(at: at), findsOneWidget);
+      }
+      expect(
+        tester.getBottomLeft(find.byType(AppButton)).dy,
+        lessThanOrEqualTo(800),
+      );
     });
 
     Widget list(BuildContext context) => Scaffold(

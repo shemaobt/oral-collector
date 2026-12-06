@@ -36,7 +36,9 @@ import 'package:oral_collector/features/recording/presentation/widgets/recording
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
+import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_picker.dart';
 
 import 'package:oral_collector/shared/widgets/app_field.dart';
 import 'package:oral_collector/shared/widgets/app_sheet.dart';
@@ -656,11 +658,22 @@ void main() {
   });
 
   group('a sheet from a screen inside a tab, at 600', () {
-    Future<ProviderContainer> openSheet(WidgetTester tester) async {
-      final app = await _pumpWeb(tester, at: '/recordings');
+    Future<ProviderContainer> openSheet(
+      WidgetTester tester, {
+      bool covered = true,
+    }) async {
+      final app = await _pumpWeb(
+        tester,
+        at: '/recordings',
+        overrides: [
+          projectStorytellersNotifierProvider.overrideWith(_Server.new),
+          recentStorytellersProvider.overrideWith((_) async => const []),
+        ],
+      );
       tester.view.physicalSize = const Size(600, 900);
       tester.view.devicePixelRatio = 1;
       await settle(tester);
+      if (!covered) return app;
       unawaited(
         showAppSheet<void>(
           context: tester.element(find.byType(RecordingsListScreen)),
@@ -709,6 +722,43 @@ void main() {
 
       expect(find.text('in sheet'), findsOneWidget);
     });
+
+    testWidgets('two moves of the address in one breath break nothing', (
+      tester,
+    ) async {
+      final app = await openSheet(tester);
+
+      app.read(routerProvider).go('/home');
+      app.read(routerProvider).go('/recording/r1');
+      await settle(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('in sheet', skipOffstage: false), findsNothing);
+    });
+
+    for (final over in [false, true]) {
+      testWidgets('«New storyteller», picker ${over ? 'over a sheet' : 'alone'}'
+          ', opens a form that takes the tap', (tester) async {
+        final app = await openSheet(tester, covered: over);
+        unawaited(
+          showStorytellerPickerSheet(
+            tester.element(
+              over ? find.text('in sheet') : find.byType(RecordingsListScreen),
+            ),
+            projectId: 'p1',
+            showAddNew: true,
+          ),
+        );
+        await settle(tester);
+
+        await tester.ensureVisible(find.text('New storyteller'));
+        await tester.tap(find.text('New storyteller'));
+        await settle(tester);
+
+        expect(find.byType(AppField).first.hitTestable(), findsOneWidget);
+        expect(addressOf(app), '/recordings');
+      });
+    }
 
     for (final to in ['/home', '/recording/r1']) {
       testWidgets('it does not stay when the address goes to $to', (

@@ -51,7 +51,7 @@ Future<T?> showAppSheet<T>({
       isScrollControlled: isScrollControlled,
       useSafeArea: useSafeArea,
       constraints: constraints,
-      router: GoRouter.maybeOf(context)?.routerDelegate,
+      routerDelegate: GoRouter.maybeOf(context)?.routerDelegate,
     ),
   );
 }
@@ -90,7 +90,7 @@ class _AppSheetRoute<T> extends PopupRoute<T> {
     required this.isScrollControlled,
     required this.useSafeArea,
     required this.constraints,
-    required this.router,
+    required this.routerDelegate,
   });
 
   final WidgetBuilder builder;
@@ -100,24 +100,24 @@ class _AppSheetRoute<T> extends PopupRoute<T> {
   final bool isScrollControlled;
   final bool useSafeArea;
   final BoxConstraints? constraints;
-  final GoRouterDelegate? router;
+  final GoRouterDelegate? routerDelegate;
   late final String? _openedOn;
 
   @override
   final String barrierLabel;
 
-  String? get _page => router?.currentConfiguration.uri.path;
+  String? get _page => routerDelegate?.currentConfiguration.uri.path;
 
   @override
   void install() {
     super.install();
     _openedOn = _page;
-    router?.addListener(_leaveWithThePage);
+    routerDelegate?.addListener(_leaveWithThePage);
   }
 
   @override
   void dispose() {
-    router?.removeListener(_leaveWithThePage);
+    routerDelegate?.removeListener(_leaveWithThePage);
     super.dispose();
   }
 
