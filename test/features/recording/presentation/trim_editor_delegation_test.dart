@@ -77,6 +77,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
   _FakeTrimEditorNotifier({
     required LocalRecordingEntity recording,
     required TrimSaveOutcome outcome,
+    TrimSaveOutcome? retried,
     bool isSaving = false,
     List<double> splitPoints = const [0.5],
     Set<int> excludedSegments = const {},
@@ -86,6 +87,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
        _excludedRanges = excludedRanges,
        _gainDb = gainDb,
        _outcome = outcome,
+       _retried = retried,
        _isSaving = isSaving,
        _splitPoints = splitPoints,
        _excludedSegments = excludedSegments;
@@ -93,6 +95,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
   // Private to satisfy avoid_public_notifier_properties; read in-file by tests.
   final LocalRecordingEntity _recording;
   final TrimSaveOutcome _outcome;
+  final TrimSaveOutcome? _retried;
   final bool _isSaving;
   final List<double> _splitPoints;
   final Set<int> _excludedSegments;
@@ -130,7 +133,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
     bool withDivisions = true,
   }) async {
     _saveCalls++;
-    return _outcome;
+    return _saveCalls > 1 ? _retried ?? _outcome : _outcome;
   }
 
   @override
@@ -678,6 +681,51 @@ void main() {
     await settle(tester);
 
     expect(fake._saveCalls, 2);
+  });
+
+  testWidgets('on the web, a retry the server refuses as already dividing '
+      'lands on Gravações as saved', (tester) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveFailed(ServerException(statusCode: 504)),
+      retried: const TrimSaveFailed(ConflictException()),
+    );
+    final router = await pumpRouted(tester, fake);
+
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_saveParts(2)));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_divide));
+    await settle(tester);
+    await tester.tap(find.text(l10n.common_retry));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_divide));
+    await settle(tester);
+
+    expect(location(router), '/recordings');
+    expect(find.text(l10n.trim_dividedInto(2)), findsOneWidget);
+    expect(find.text(l10n.trim_notSaved), findsNothing);
+  });
+
+  testWidgets('on the web, «Tentar de novo» after leaving the editor does '
+      'nothing', (tester) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
+    );
+    final router = await pumpRouted(tester, fake);
+
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_saveParts(2)));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_divide));
+    await settle(tester);
+    router.go('/recordings');
+    await settle(tester);
+    await tester.tap(find.text(l10n.common_retry));
+    await settle(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(location(router), '/recordings');
+    expect(fake._saveCalls, 1);
   });
 
   testWidgets('«Salvar 2 partes» › «Cancelar» saves nothing and «As partes» '

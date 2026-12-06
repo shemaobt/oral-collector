@@ -11,6 +11,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -396,8 +397,8 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (mounted) setState(() => _playingSegment = null);
   }
 
-  Future<void> _saveSplit() async {
-    if (_saving) return;
+  Future<void> _saveSplit({bool retry = false}) async {
+    if (_saving || !mounted) return;
     final recording = _state.recording;
     if (recording == null) return;
     final withDivisions = ref.read(isWebPlatformProvider);
@@ -410,12 +411,13 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         ? _askBeforeServerSave(decision)
         : Future.value(decision.mode));
     if (chosenMode == null || !mounted) return;
-    await _runSave(chosenMode, withDivisions: withDivisions);
+    await _runSave(chosenMode, withDivisions: withDivisions, retry: retry);
   }
 
   Future<void> _runSave(
     TrimSaveMode chosenMode, {
     required bool withDivisions,
+    bool retry = false,
   }) async {
     if (_saving || !mounted) return;
     _saving = true;
@@ -459,12 +461,25 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         } else {
           context.go('/recordings');
         }
+      case TrimSaveFailed(error: ConflictException())
+          when withDivisions && retry:
+        _landOnRecordings(
+          l10n,
+          TrimSaveSucceeded(
+            mode: chosenMode,
+            keptCount: _state.decision.keptCount,
+            excludedCount: 0,
+          ),
+        );
       case TrimSaveFailed() when withDivisions:
         showQuickNotice(
           context,
           l10n.trim_notSaved,
           tone: QuickNoticeTone.failed,
-          action: QuickNoticeAction(l10n.common_retry, _saveSplit),
+          action: QuickNoticeAction(
+            l10n.common_retry,
+            () => unawaited(_saveSplit(retry: true)),
+          ),
         );
       case TrimSaveFailed(:final error):
         final friendly = friendlyErrorFor(error, l10n);
