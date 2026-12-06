@@ -230,6 +230,18 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get common_retry;
 
+  /// No description provided for @projectHours_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours by subcategory'**
+  String get projectHours_title;
+
+  /// No description provided for @projectHours_lead.
+  ///
+  /// In en, this message translates to:
+  /// **'How much has been recorded in each kind of story.'**
+  String get projectHours_lead;
+
   /// No description provided for @projectHours_recordings.
   ///
   /// In en, this message translates to:

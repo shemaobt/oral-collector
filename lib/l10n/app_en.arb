@@ -19,6 +19,8 @@
   "common_continue": "Continue",
   "common_next": "Next",
   "common_retry": "Retry",
+  "projectHours_title": "Hours by subcategory",
+  "projectHours_lead": "How much has been recorded in each kind of story.",
   "projectHours_recordings": "{count, plural, =1{1 recording} other{{count} recordings}}",
   "@projectHours_recordings": {
     "placeholders": {"count": {"type": "int"}}

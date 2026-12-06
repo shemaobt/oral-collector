@@ -66,6 +66,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_retry => 'Tentar de novo';
 
   @override
+  String get projectHours_title => 'Horas por subcategoria';
+
+  @override
+  String get projectHours_lead =>
+      'Quanto já foi gravado em cada tipo de história.';
+
+  @override
   String projectHours_recordings(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -13,6 +13,7 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/kit_catalogue/presentation/kit_catalogue_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/project/presentation/notifiers/project_notifier.dart';
+import '../../features/project/presentation/project_hours_screen.dart';
 import '../../features/project/presentation/project_settings_screen.dart';
 import '../../features/recording/domain/entities/review_pendency.dart';
 import '../../features/recording/presentation/divide_screen.dart';
@@ -197,6 +198,11 @@ List<RouteBase> _routesFor(
           ProjectSettingsScreen(projectId: state.pathParameters['id'] ?? ''),
     ),
     GoRoute(
+      path: '/project/:id/hours',
+      builder: (context, state) =>
+          ProjectHoursScreen(projectId: state.pathParameters['id'] ?? ''),
+    ),
+    GoRoute(
       path: '/project/:projectId/storytellers',
       builder: (context, state) => StorytellersListScreen(
         projectId: state.pathParameters['projectId'] ?? '',
@@ -257,6 +263,11 @@ List<RouteBase> _homeRoutes({required bool isWeb}) => [
       path: '/project/:id/settings',
       builder: (context, state) =>
           ProjectSettingsScreen(projectId: state.pathParameters['id'] ?? ''),
+    ),
+    GoRoute(
+      path: '/project/:id/hours',
+      builder: (context, state) =>
+          ProjectHoursScreen(projectId: state.pathParameters['id'] ?? ''),
     ),
     GoRoute(
       path: '/project/:projectId/storytellers',

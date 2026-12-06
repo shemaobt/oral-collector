@@ -66,6 +66,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_retry => '重试';
 
   @override
+  String get projectHours_title => '按子类别统计的时长';
+
+  @override
+  String get projectHours_lead => '每种故事类型已录制的内容。';
+
+  @override
   String projectHours_recordings(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

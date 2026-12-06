@@ -13,6 +13,8 @@
   "common_continue": "Lanjutkan",
   "common_next": "Berikutnya",
   "common_retry": "Coba Lagi",
+  "projectHours_title": "Jam per subkategori",
+  "projectHours_lead": "Berapa banyak yang sudah direkam untuk setiap jenis cerita.",
   "projectHours_recordings": "{count, plural, other{{count} rekaman}}",
   "projectHours_none": "Belum ada rekaman",
   "common_move": "Pindahkan",

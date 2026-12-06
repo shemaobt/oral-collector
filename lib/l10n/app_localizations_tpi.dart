@@ -67,6 +67,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get common_retry => 'Traim gen';
 
   @override
+  String get projectHours_title => 'Aua long olgeta liklik grup';
+
+  @override
+  String get projectHours_lead =>
+      'Hamas i go pinis long rekodim long olgeta kain stori.';
+
+  @override
   String projectHours_recordings(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
