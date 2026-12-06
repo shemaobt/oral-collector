@@ -26,6 +26,7 @@ class RecordingPlayerNotifier
   String? _lastKey;
   Future<void>? _inFlight;
   bool _disposed = false;
+  Duration? _tappedAfterEnd;
 
   @override
   RecordingPlayerState build(String arg) {
@@ -137,8 +138,11 @@ class RecordingPlayerNotifier
 
   Future<void> togglePlay() async {
     final current = _player.playerState;
+    final tappedAfterEnd = _tappedAfterEnd;
+    _tappedAfterEnd = null;
     if (current.processingState == ProcessingState.completed) {
-      await _player.seek(Duration.zero);
+      await _player.pause();
+      await _player.seek(tappedAfterEnd ?? Duration.zero);
       await _player.play();
     } else if (current.playing) {
       await _player.pause();
@@ -148,6 +152,10 @@ class RecordingPlayerNotifier
   }
 
   Future<void> seek(Duration position) async {
+    if (_player.processingState == ProcessingState.completed) {
+      await _player.pause();
+      _tappedAfterEnd = position;
+    }
     await _player.seek(position);
   }
 

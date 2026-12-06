@@ -34,10 +34,45 @@ class _RecordingObserver extends ProviderObserver {
   }
 }
 
+class _EndedPlayer extends Fake implements AudioPlayer {
+  _EndedPlayer({required this.seekLeavesEnd});
+
+  final bool seekLeavesEnd;
+  var _playing = true;
+  var _state = ProcessingState.completed;
+  var _position = const Duration(seconds: 10);
+  Duration? playedFrom;
+
+  @override
+  PlayerState get playerState => PlayerState(_playing, _state);
+
+  @override
+  ProcessingState get processingState => _state;
+
+  @override
+  Future<void> seek(Duration? position, {int? index}) async {
+    _position = position!;
+    if (!seekLeavesEnd) _state = ProcessingState.ready;
+  }
+
+  @override
+  Future<void> pause() async => _playing = false;
+
+  @override
+  Future<void> play() async {
+    if (_playing) return;
+    _playing = true;
+    playedFrom = _position;
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
 const _recordingId = 'rec-test';
 
 ProviderContainer _container({
-  required _MockAudioPlayer mockPlayer,
+  required AudioPlayer mockPlayer,
   Future<String?> Function(String)? resolver,
 }) {
   final container = ProviderContainer(
@@ -240,24 +275,29 @@ void main() {
       verify(() => mockPlayer.pause()).called(1);
     });
 
-    test('after completion, seeks to zero and plays from start', () async {
-      final mockPlayer = _MockAudioPlayer();
-      _stubBasicPlayerStubs(mockPlayer);
-      when(
-        () => mockPlayer.playerState,
-      ).thenReturn(PlayerState(false, ProcessingState.completed));
-      when(() => mockPlayer.seek(any())).thenAnswer((_) async {});
-      when(() => mockPlayer.play()).thenAnswer((_) async {});
+    for (final (browser, seekLeavesEnd) in [
+      ('Chrome', false),
+      ('WebKit', true),
+    ]) {
+      for (final (tapped, from) in [
+        (null, Duration.zero),
+        (const Duration(seconds: 3), const Duration(seconds: 3)),
+      ]) {
+        test('in $browser, ▶ after the end with ${tapped ?? 'no'} tap on the '
+            'wave plays from $from', () async {
+          final player = _EndedPlayer(seekLeavesEnd: seekLeavesEnd);
+          final container = _container(mockPlayer: player);
+          final notifier = container.read(
+            recordingPlayerProvider(_recordingId).notifier,
+          );
 
-      final container = _container(mockPlayer: mockPlayer);
-      final notifier = container.read(
-        recordingPlayerProvider(_recordingId).notifier,
-      );
-      await notifier.togglePlay();
+          if (tapped != null) await notifier.seek(tapped);
+          await notifier.togglePlay();
 
-      verify(() => mockPlayer.seek(Duration.zero)).called(1);
-      verify(() => mockPlayer.play()).called(1);
-    });
+          expect(player.playedFrom, from);
+        });
+      }
+    }
   });
 
   group('RecordingPlayerNotifier lifecycle', () {
