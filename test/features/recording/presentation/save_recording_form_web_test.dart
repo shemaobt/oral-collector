@@ -1132,7 +1132,7 @@ void main() {
       expect(find.text('Subcategoria de Narrativa'), findsOneWidget);
       expect(find.text('História de Origem / Criação'), findsOneWidget);
 
-      await scrollAndTap(tester, 'Discurso Oral');
+      await scrollAndTap(tester, 'Discurso');
       expect(find.text('Subcategoria de Narrativa'), findsNothing);
       expect(find.text('Subcategoria de Discurso Oral'), findsOneWidget);
       expect(find.text('História de Origem / Criação'), findsNothing);

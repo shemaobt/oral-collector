@@ -45,6 +45,12 @@ Path: @/lib/core/l10n
 
 ### Things to Know
 
+- **A genre has one short name** (`localizedGenreShortName`), the word that
+  fits that language's «What kind of … is it?», written as it reads mid-sentence.
+  It serves both that question and every genre square (`genreChoice`, which
+  capitalises its first letter). A genre the catalogue lacks falls back to its
+  name in lower case.
+
 - **`unclassified` is a real taxonomy row, not a client-side state.** One
   migration on the server seeds *two* of them — a genre and a subcategory, both
   `id: 'unclassified'`, `name: 'Unclassified'`, `sort_order: 9999` — and the
