@@ -1927,7 +1927,7 @@ void main() {
       final c = makeContainer(api: api);
 
       final replaced = await replace(c, recording, seconds: 7.0);
-      await drain(makeContainer(api: api, engine: drainTo(api)));
+      await drainTo(api).processQueue();
 
       expect(api.lastUpdate['durationSeconds'], 7.0);
       expect(api.lastUpdate['fileSizeBytes'], 5);
@@ -1939,7 +1939,7 @@ void main() {
       final undone = await notifierOf(
         c,
       ).undoReplaceAudio(replaced as AudioReplaced);
-      await drain(makeContainer(api: api, engine: drainTo(api)));
+      await drainTo(api).processQueue();
 
       expect(undone, isTrue);
       final row = (await repo.getRecordingById(recordingId))!;
