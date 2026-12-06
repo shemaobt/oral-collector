@@ -57,9 +57,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_remove => 'إزالة';
 
   @override
-  String get common_create => 'إنشاء';
-
-  @override
   String get common_continue => 'متابعة';
 
   @override
@@ -440,9 +437,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_newProject => 'مشروع جديد';
 
   @override
-  String get project_projectName => 'اسم المشروع';
-
-  @override
   String get project_projectNameRequired => 'اكتب اسم المشروع.';
 
   @override
@@ -514,18 +508,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_searchLanguages => 'البحث عن لغة';
 
   @override
-  String get projectSettings_title => 'إعدادات المشروع';
-
-  @override
-  String get projectSettings_details => 'التفاصيل';
-
-  @override
-  String get projectSettings_saving => 'جارٍ الحفظ...';
-
-  @override
-  String get projectSettings_saveChanges => 'حفظ التغييرات';
-
-  @override
   String get projectSettings_updated => 'تم تحديث المشروع';
 
   @override
@@ -580,24 +562,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => 'إزالة العضو';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return 'إزالة $name من هذا المشروع؟';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => 'تمت إزالة العضو';
-
-  @override
-  String get projectSettings_memberRemoveFailed => 'فشل في إزالة العضو';
-
-  @override
   String get projectSettings_inviteSent => 'تم إرسال الدعوة بنجاح';
-
-  @override
-  String get projectSettings_noMembers => 'لا يوجد أعضاء بعد';
 
   @override
   String get recording_selectGenre => 'اختيار النوع';
@@ -2147,9 +2112,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_projects => 'المشاريع';
 
   @override
-  String get admin_genres => 'الأنواع';
-
-  @override
   String get admin_cleaning => 'التنظيف';
 
   @override
@@ -2262,73 +2224,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_noRecordings => 'لا تسجيلات';
 
   @override
-  String get admin_genresAndSubcategories => 'الأنواع والفئات الفرعية';
-
-  @override
-  String get admin_addGenre => 'إضافة نوع';
-
-  @override
-  String get admin_noGenres => 'لم يتم العثور على أنواع';
-
-  @override
-  String get admin_genreName => 'اسم النوع';
-
-  @override
-  String get admin_required => 'مطلوب';
-
-  @override
   String get admin_descriptionOptional => 'الوصف (اختياري)';
-
-  @override
-  String get admin_genreCreated => 'تم إنشاء النوع';
-
-  @override
-  String get admin_editGenre => 'تعديل النوع';
-
-  @override
-  String get admin_deleteGenre => 'حذف النوع';
-
-  @override
-  String get admin_addSubcategory => 'إضافة فئة فرعية';
-
-  @override
-  String get admin_editGenreTitle => 'تعديل النوع';
-
-  @override
-  String get admin_genreUpdated => 'تم تحديث النوع';
-
-  @override
-  String get admin_deleteGenreTitle => 'حذف النوع';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return 'حذف \"$name\" وجميع فئاته الفرعية؟';
-  }
-
-  @override
-  String get admin_genreDeleted => 'تم حذف النوع';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return 'إضافة فئة فرعية إلى $name';
-  }
-
-  @override
-  String get admin_subcategoryName => 'اسم الفئة الفرعية';
-
-  @override
-  String get admin_subcategoryCreated => 'تم إنشاء الفئة الفرعية';
-
-  @override
-  String get admin_deleteSubcategory => 'حذف الفئة الفرعية';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return 'حذف \"$name\"؟';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'تم حذف الفئة الفرعية';
 
   @override
   String get admin_cleaningQueue => 'قائمة انتظار تنظيف الصوت';
@@ -2746,23 +2642,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => 'التسجيلات';
-
-  @override
-  String get projectStats_duration => 'المدة';
-
-  @override
-  String get projectStats_members => 'الأعضاء';
-
-  @override
-  String get projectStats_needsDetails => 'بيانات ناقصة';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return 'عرض التسجيلات — $label ($count)';
-  }
-
-  @override
   String get project_active => 'نشط';
 
   @override
@@ -3145,9 +3024,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_singular => 'راوٍ';
 
   @override
-  String get storyteller_manageAction => 'إدارة الرواة';
-
-  @override
   String get storyteller_addNew => 'إضافة راوٍ';
 
   @override
@@ -3176,9 +3052,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyteller_dialect => 'اللهجة (اختياري)';
-
-  @override
-  String get storyteller_externalAcceptanceTitle => 'تأكيد الموافقة الخارجية';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3521,13 +3394,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get error_downloadFailed => 'فشل التنزيل.';
-
-  @override
-  String get projectSettings_offlineTitle => 'أنت غير متصل';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      'لا يمكن تحميل تفاصيل المشروع بدون اتصال بالإنترنت. ستُحمَّل تلقائيًا عند إعادة الاتصال.';
 
   @override
   String get projectSettings_noInternet => 'لا يوجد إنترنت';
