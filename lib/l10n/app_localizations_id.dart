@@ -2323,7 +2323,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Pidato, pengajaran, doa, dan bentuk wacana lisan';
 
   @override
-  String get genre_narrativeShort => 'naratif';
+  String get genre_narrativeShort => 'narasi';
 
   @override
   String get genre_poeticSongShort => 'puisi';

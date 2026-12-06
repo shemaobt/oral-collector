@@ -2332,7 +2332,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get genre_poeticSongShort => 'singsing';
 
   @override
-  String get genre_instructionalShort => 'skulim';
+  String get genre_instructionalShort => 'lo';
 
   @override
   String get genre_oralDiscourseShort => 'tok';

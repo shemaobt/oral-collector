@@ -2361,10 +2361,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get genre_narrativeShort => 'narrativa';
 
   @override
-  String get genre_poeticSongShort => 'poético';
+  String get genre_poeticSongShort => 'poesía';
 
   @override
-  String get genre_instructionalShort => 'instructivo';
+  String get genre_instructionalShort => 'instrucción';
 
   @override
   String get genre_oralDiscourseShort => 'discurso';

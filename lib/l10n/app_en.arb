@@ -1345,8 +1345,8 @@
   "@genre_narrativeShort": {
     "description": "One lower-case word for the genre, read inside saveForm_whatKind."
   },
-  "genre_poeticSongShort": "poetic",
-  "genre_instructionalShort": "instructional",
+  "genre_poeticSongShort": "poetry",
+  "genre_instructionalShort": "instruction",
   "genre_oralDiscourseShort": "discourse",
   "sub_historicalNarrative": "Historical Narrative",
   "sub_personalAccount": "Personal Account / Testimony",

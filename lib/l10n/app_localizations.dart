@@ -3767,13 +3767,13 @@ abstract class AppLocalizations {
   /// No description provided for @genre_poeticSongShort.
   ///
   /// In en, this message translates to:
-  /// **'poetic'**
+  /// **'poetry'**
   String get genre_poeticSongShort;
 
   /// No description provided for @genre_instructionalShort.
   ///
   /// In en, this message translates to:
-  /// **'instructional'**
+  /// **'instruction'**
   String get genre_instructionalShort;
 
   /// No description provided for @genre_oralDiscourseShort.
