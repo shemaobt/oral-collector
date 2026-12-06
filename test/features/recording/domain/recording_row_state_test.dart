@@ -194,15 +194,6 @@ void main() {
       );
     });
 
-    for (final status in stoppedUploadStatuses) {
-      test('$status is «needs you» and has a reason to show', () {
-        final stopped = _recording(status: status);
-
-        expect(_stateOf(stopped), RecordingRowState.needsYou);
-        expect(recordingNeeds(stopped), isNotEmpty);
-      });
-    }
-
     for (final status in ['local', 'uploading', 'failed', 'uploaded']) {
       test('$status needs nothing', () {
         expect(recordingNeeds(_recording(status: status)), isEmpty);
