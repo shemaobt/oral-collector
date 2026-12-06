@@ -2470,6 +2470,18 @@ void main() {
       });
     }
 
+    test('offline, a classification fails and writes nothing', () async {
+      final c = makeContainer(api: _FakeApiRepo());
+
+      final result = await notifierOf(c).classify(
+        serverRecordingToEntity(server),
+        const ClassifyResult(genreId: 'genre-2', registerId: 'reg-1'),
+      );
+
+      expect(result, RecordingMutationResult.failed);
+      expect(await repo.getRecordingById(recordingId), isNull);
+    });
+
     test('a name the server took stays on the page when the description does '
         'not get there', () async {
       final api = _FakeApiRepo(

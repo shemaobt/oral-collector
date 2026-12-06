@@ -2290,6 +2290,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Discursos, ensinamentos, orações e formas discursivas orais';
 
   @override
+  String get genre_narrativeShort => 'narrativa';
+
+  @override
+  String get genre_poeticSongShort => 'poético';
+
+  @override
+  String get genre_instructionalShort => 'instrucional';
+
+  @override
+  String get genre_oralDiscourseShort => 'discurso';
+
+  @override
   String get sub_historicalNarrative => 'Narrativa Histórica';
 
   @override

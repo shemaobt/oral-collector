@@ -2257,6 +2257,18 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Ol toktok, skulim, beten, na ol kain tok bilong maus';
 
   @override
+  String get genre_narrativeShort => 'stori';
+
+  @override
+  String get genre_poeticSongShort => 'singsing';
+
+  @override
+  String get genre_instructionalShort => 'lo';
+
+  @override
+  String get genre_oralDiscourseShort => 'tok';
+
+  @override
   String get sub_historicalNarrative => 'Stori bilong Bipo';
 
   @override

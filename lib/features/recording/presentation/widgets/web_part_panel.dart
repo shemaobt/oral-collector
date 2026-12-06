@@ -6,7 +6,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
-import '../../../../shared/utils/genre_helpers.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_filter_choice.dart';
 import '../../../../shared/widgets/app_labelled.dart';
@@ -18,6 +17,7 @@ import '../../../../shared/widgets/big_choice.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
+import '../../../genre/presentation/widgets/genre_choices.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/register.dart';
 import '../notifiers/trim_editor_notifier.dart';
@@ -240,9 +240,9 @@ class PartChoices extends ConsumerWidget {
                 BigChoiceRow(
                   choices: [
                     for (final g in genres.skip(i).take(4))
-                      BigChoice.genre(
-                        label: localizedGenreName(l10n, g.name, id: g.id),
-                        sign: genreSign(g.icon),
+                      genreChoice(
+                        l10n,
+                        g,
                         chosen: g.id == chosen.genreId,
                         onTap: () => onChosen(_withGenre(g.id)),
                         onCard: true,

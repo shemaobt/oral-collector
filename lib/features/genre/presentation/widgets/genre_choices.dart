@@ -12,6 +12,23 @@ import '../notifiers/genre_notifier.dart';
 
 const double _gap = 10;
 
+BigChoice genreChoice(
+  AppLocalizations l10n,
+  Genre genre, {
+  required bool chosen,
+  required VoidCallback? onTap,
+  bool onCard = false,
+}) {
+  final name = localizedGenreShortName(l10n, genre.name, id: genre.id);
+  return BigChoice.genre(
+    label: name.isEmpty ? name : name[0].toUpperCase() + name.substring(1),
+    sign: genreSign(genre.icon),
+    chosen: chosen,
+    onTap: onTap,
+    onCard: onCard,
+  );
+}
+
 class GenreChoices extends ConsumerWidget {
   const GenreChoices({
     super.key,
@@ -38,9 +55,9 @@ class GenreChoices extends ConsumerWidget {
           BigChoiceRow(
             choices: [
               for (final g in genres.skip(i).take(4))
-                BigChoice.genre(
-                  label: localizedGenreName(l10n, g.name, id: g.id),
-                  sign: genreSign(g.icon),
+                genreChoice(
+                  l10n,
+                  g,
                   chosen: g.id == chosenId,
                   onTap: () => onChanged(g.id == chosenId ? null : g.id),
                 ),
