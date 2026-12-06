@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
+import 'package:oral_collector/shared/widgets/app_option.dart';
 import 'package:oral_collector/shared/widgets/app_switch.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/record_button.dart';
@@ -156,5 +157,32 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.getRect(track).width, closeTo(52, 0.01));
+  });
+
+  testWidgets('an option shrinks under the finger and springs back', (
+    tester,
+  ) async {
+    await pumpPiece(
+      tester,
+      SizedBox(
+        width: 300,
+        child: AppOption(
+          title: 'Igual à gravação',
+          selected: false,
+          onTap: () {},
+        ),
+      ),
+    );
+    final option = find.byType(AppOption);
+    final shape = find
+        .descendant(of: option, matching: find.byType(CustomPaint))
+        .first;
+
+    final finger = await hold(tester, option);
+    expect(tester.getRect(shape).width, closeTo(300 * 0.95, 0.05));
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(shape).width, closeTo(300, 0.01));
   });
 }
