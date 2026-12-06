@@ -67,6 +67,20 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get common_retry => 'Traim gen';
 
   @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekod',
+      one: '1 rekod',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'I no gat rekod yet';
+
+  @override
   String get common_move => 'Muvim';
 
   @override

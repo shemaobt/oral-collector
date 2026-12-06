@@ -13,6 +13,8 @@
   "common_continue": "Lanjutkan",
   "common_next": "Berikutnya",
   "common_retry": "Coba Lagi",
+  "projectHours_recordings": "{count, plural, other{{count} rekaman}}",
+  "projectHours_none": "Belum ada rekaman",
   "common_move": "Pindahkan",
   "common_invite": "Undang",
   "common_download": "Unduh",

@@ -66,6 +66,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_retry => '重试';
 
   @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 段录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => '还没有录音';
+
+  @override
   String get common_move => '移动';
 
   @override

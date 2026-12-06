@@ -13,6 +13,8 @@
   "common_continue": "متابعة",
   "common_next": "التالي",
   "common_retry": "إعادة المحاولة",
+  "projectHours_recordings": "{count, plural, =0{لا تسجيلات} =1{تسجيل واحد} =2{تسجيلان} few{{count} تسجيلات} many{{count} تسجيلًا} other{{count} تسجيل}}",
+  "projectHours_none": "لا تسجيلات بعد",
   "common_move": "نقل",
   "common_invite": "دعوة",
   "common_download": "تحميل",

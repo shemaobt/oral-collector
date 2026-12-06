@@ -66,6 +66,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_retry => '재시도';
 
   @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 녹음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => '아직 녹음 없음';
+
+  @override
   String get common_move => '이동';
 
   @override

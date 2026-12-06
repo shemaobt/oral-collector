@@ -13,6 +13,8 @@
   "common_continue": "继续",
   "common_next": "下一步",
   "common_retry": "重试",
+  "projectHours_recordings": "{count, plural, other{{count} 段录音}}",
+  "projectHours_none": "还没有录音",
   "common_move": "移动",
   "common_invite": "邀请",
   "common_download": "下载",
