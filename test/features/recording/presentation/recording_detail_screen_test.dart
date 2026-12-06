@@ -154,7 +154,7 @@ class _CountingPicker extends FilePicker {
     return path == null
         ? null
         : FilePickerResult([
-            PlatformFile(name: 'new.m4a', path: path, size: 1),
+            PlatformFile(name: path.split('/').last, path: path, size: 1),
           ]);
   }
 }
@@ -722,6 +722,28 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(picker.opened, 1);
+      await unmount(tester);
+    });
+
+    testWidgets('«Trocar» and a picked file ask nothing a second time', (
+      tester,
+    ) async {
+      final picker = await tapReplace(tester);
+      FilePicker.platform = _CountingPicker(
+        meanwhile: () async => '/picked/new.wav',
+      );
+
+      await tester.tap(find.text(l10n.recording_replaceForGoodConfirm));
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(picker.opened, 0);
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      expect(find.text(l10n.recording_replaceFormatMismatch('M4A')), findsOne);
       await unmount(tester);
     });
 

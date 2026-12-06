@@ -2145,18 +2145,60 @@ void main() {
         'for good once confirmed', () async {
       final recording = await sentWhilePicking();
       final c = makeContainer();
+      var asked = 0;
 
       final outcome = await replace(
         c,
         recording,
-        confirmForGood: () async => true,
+        confirmForGood: () async => ++asked > 0,
       );
 
+      expect(asked, 1);
       expect((outcome as AudioReplaced).trashedPath, isNull);
       expect(
         [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
         [recordingId],
       );
+    });
+
+    test('a recording sent and cleared while the new file is read asks '
+        'before it is replaced, and «Cancelar» leaves no copy', () async {
+      final recording = await seed(
+        uploadStatus: 'uploading',
+        serverId: 'srv-1',
+        localFilePath: oldPath,
+      );
+      final c = makeContainer();
+      c.listen(recordingDetailProvider(recordingId), (_, _) {});
+      var asked = 0;
+
+      final outcome = await notifierOf(c).replaceAudio(
+        recording,
+        sourcePath: pickedPath,
+        fileName: 'picked.m4a',
+        durationOf: () async {
+          await repo.updateRecording(
+            recordingId,
+            const LocalRecordingsCompanion(uploadStatus: Value('uploaded')),
+          );
+          File(oldPath).deleteSync();
+          return 42.0;
+        },
+        confirmForGood: () async {
+          asked++;
+          return false;
+        },
+      );
+
+      expect(
+        (asked, (outcome as AudioRefused).reason),
+        (1, AudioRefusal.declined),
+      );
+      expect(
+        (await repo.getRecordingById(recordingId))!.localFilePath,
+        oldPath,
+      );
+      expect(Directory('${docs.path}/recordings').listSync(), isEmpty);
     });
 
     test('a file of another format changes nothing', () async {
