@@ -1519,31 +1519,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_importAndSave => '导入并保存';
 
   @override
-  String get import_setForAll => '为所有文件设置';
-
-  @override
-  String get import_applyToAll => '应用到全部';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '有 $count 个文件缺少必填字段',
-      one: '有 1 个文件缺少必填字段',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => '移除文件';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return '支持的格式：$formats。不支持或无法读取的文件将被跳过。';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1552,17 +1527,6 @@ class AppLocalizationsZh extends AppLocalizations {
       one: '1 个文件',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个文件',
-      one: '1 个文件',
-    );
-    return '导入 $_temp0';
   }
 
   @override
