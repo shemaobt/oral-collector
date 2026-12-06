@@ -2142,10 +2142,49 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_projectCreated => 'बनाया गया';
 
   @override
-  String get admin_noProjects => 'कोई प्रोजेक्ट नहीं मिला';
+  String get admin_noProjects => 'अभी कोई प्रोजेक्ट नहीं है।';
 
   @override
   String get admin_unknownLanguage => 'अज्ञात भाषा';
+
+  @override
+  String get admin_allProjects => 'सभी प्रोजेक्ट';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रोजेक्ट',
+      one: '1 प्रोजेक्ट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सदस्य',
+      one: '1 सदस्य',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग',
+      one: '1 रिकॉर्डिंग',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'कोई रिकॉर्डिंग नहीं';
 
   @override
   String get admin_genresAndSubcategories => 'विधाएँ और उपश्रेणियाँ';

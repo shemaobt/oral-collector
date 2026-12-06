@@ -3413,7 +3413,7 @@ abstract class AppLocalizations {
   /// No description provided for @admin_noProjects.
   ///
   /// In en, this message translates to:
-  /// **'No projects found'**
+  /// **'No projects yet.'**
   String get admin_noProjects;
 
   /// No description provided for @admin_unknownLanguage.
@@ -3421,6 +3421,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown language'**
   String get admin_unknownLanguage;
+
+  /// No description provided for @admin_allProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All projects'**
+  String get admin_allProjects;
+
+  /// No description provided for @admin_projectCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 project} other{{count} projects}}'**
+  String admin_projectCount(int count);
+
+  /// No description provided for @admin_memberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String admin_memberCount(int count);
+
+  /// No description provided for @admin_recordingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
+  String admin_recordingCount(int count);
+
+  /// No description provided for @admin_noRecordings.
+  ///
+  /// In en, this message translates to:
+  /// **'no recordings'**
+  String get admin_noRecordings;
 
   /// No description provided for @admin_genresAndSubcategories.
   ///

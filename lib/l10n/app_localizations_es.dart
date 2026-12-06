@@ -2153,10 +2153,49 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admin_projectCreated => 'Creado';
 
   @override
-  String get admin_noProjects => 'No se encontraron proyectos';
+  String get admin_noProjects => 'Aún no hay proyectos.';
 
   @override
   String get admin_unknownLanguage => 'Idioma desconocido';
+
+  @override
+  String get admin_allProjects => 'Todos los proyectos';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count proyectos',
+      one: '1 proyecto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count miembros',
+      one: '1 miembro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grabaciones',
+      one: '1 grabación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'ninguna grabación';
 
   @override
   String get admin_genresAndSubcategories => 'Géneros y Subcategorías';
