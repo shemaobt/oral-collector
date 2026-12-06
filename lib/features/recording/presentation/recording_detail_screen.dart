@@ -621,6 +621,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     return runNeedAction(
       context,
       ref,
+      widget.recordingId,
       recording,
       action,
       delete: _deleteRecording,
@@ -660,7 +661,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     }
     if (missing.contains(MissingDetail.storyteller)) return _pickStoryteller();
     if (missing.contains(MissingDetail.description)) {
-      return openEditDetails(context, ref, recording);
+      return openEditDetails(context, ref, widget.recordingId, recording);
     }
   }
 
@@ -773,7 +774,12 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
               RecordingEditButtons(
                 onEditAudio: _canEditRecording ? _handleTrim : null,
                 onEditDetails: _canEditRecording
-                    ? () => openEditDetails(context, ref, recording)
+                    ? () => openEditDetails(
+                        context,
+                        ref,
+                        widget.recordingId,
+                        recording,
+                      )
                     : null,
               ),
               if (RecordingNeedsBlock.showsFor(recording))

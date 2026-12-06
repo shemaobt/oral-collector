@@ -40,11 +40,12 @@ void showSavedOnDeviceOnly(BuildContext context) {
 Future<void> openEditDetails(
   BuildContext context,
   WidgetRef ref,
+  String detailId,
   LocalRecordingEntity recording, {
   bool forDescription = false,
 }) async {
   final tried = <PendingMetadataField>{};
-  final provider = recordingDetailProvider(recording.id);
+  final provider = recordingDetailProvider(detailId);
   await showEditRecordingDetailsSheet(
     context,
     initialTitle: recording.title ?? '',
@@ -68,10 +69,11 @@ Future<void> openEditDetails(
 Future<void> clearSecondaryClassification(
   BuildContext context,
   WidgetRef ref,
+  String detailId,
   LocalRecordingEntity recording,
 ) async {
   final outcome = await ref
-      .read(recordingDetailProvider(recording.id).notifier)
+      .read(recordingDetailProvider(detailId).notifier)
       .saveSecondary(recording, null);
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
@@ -96,9 +98,13 @@ Future<void> clearSecondaryClassification(
   }
 }
 
-Future<void> retryUpload(WidgetRef ref, LocalRecordingEntity recording) async {
+Future<void> retryUpload(
+  WidgetRef ref,
+  String detailId,
+  LocalRecordingEntity recording,
+) async {
   await ref.read(syncNotifierProvider.notifier).resetAndRetry(recording.id);
-  await ref.read(recordingDetailProvider(recording.id).notifier).load();
+  await ref.read(recordingDetailProvider(detailId).notifier).load();
 }
 
 Future<bool> deleteRecording(
@@ -163,23 +169,26 @@ Future<bool> deleteRecording(
 Future<void> runNeedAction(
   BuildContext context,
   WidgetRef ref,
+  String detailId,
   LocalRecordingEntity recording,
   RecordingNeedAction action, {
   required Future<void> Function() delete,
 }) => switch (action) {
-  RecordingNeedAction.rename ||
-  RecordingNeedAction.editAgain => openEditDetails(context, ref, recording),
+  RecordingNeedAction.rename || RecordingNeedAction.editAgain =>
+    openEditDetails(context, ref, detailId, recording),
   RecordingNeedAction.writeDescription => openEditDetails(
     context,
     ref,
+    detailId,
     recording,
     forDescription: true,
   ),
-  RecordingNeedAction.retry => retryUpload(ref, recording),
+  RecordingNeedAction.retry => retryUpload(ref, detailId, recording),
   RecordingNeedAction.delete => delete(),
   RecordingNeedAction.removeSecondary => clearSecondaryClassification(
     context,
     ref,
+    detailId,
     recording,
   ),
 };
