@@ -54,7 +54,6 @@ import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
 import 'package:oral_collector/shared/widgets/app_labelled.dart';
 import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
-import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/waveform_visualizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1314,13 +1313,8 @@ void main() {
         [pressOf<AppButton>('Enviando 42%'), pressOf<AppButton>('Depois')],
         [null, null],
       );
-      expect(
-        find.descendant(
-          of: find.widgetWithText(AppButton, 'Enviando 42%'),
-          matching: find.byType(BrushSign),
-        ),
-        findsNothing,
-      );
+      final sending = find.widgetWithText(AppButton, 'Enviando 42%');
+      expect(tester.widget<AppButton>(sending).sign, isNull);
       expect(
         find.text('Se fechar a aba, você continua depois em Gravações.'),
         findsOneWidget,
