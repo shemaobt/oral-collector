@@ -74,7 +74,7 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
     final player = ref.watch(recordingPlayerProvider(_playerKey).notifier);
     final seconds = widget.session.totalDuration.inMilliseconds / 1000;
     final canContinue = !ref.watch(isWebPlatformProvider);
-    final window = AppWindow.contains(context);
+    final window = AppWindow.contains(context) && !canContinue;
     final disc = PlayPauseDisc(
       player: player.audioPlayer(),
       onTap: player.togglePlay,

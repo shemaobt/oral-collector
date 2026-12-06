@@ -387,6 +387,14 @@ void main() {
     expect(find.text('Continuar gravando'), findsNWidgets(2));
   });
 
+  testWidgets('on a 1180 px tablet «Continuar gravando» still shows on both', (
+    tester,
+  ) async {
+    await _open(tester, screen: const Size(1180, 820));
+
+    expect(find.text('Continuar gravando'), findsNWidgets(2));
+  });
+
   testWidgets('on the web no row offers «Continuar gravando»', (tester) async {
     await _open(tester, web: true);
 
