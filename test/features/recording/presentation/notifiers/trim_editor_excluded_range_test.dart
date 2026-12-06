@@ -165,7 +165,6 @@ void main() {
     n.setSplitPoints([fraction(40)]);
     n.setSegmentTaxonomy(
       index: 0,
-      applyToAll: false,
       genreId: 'g9',
       subcategoryId: null,
       registerId: null,

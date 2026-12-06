@@ -1191,16 +1191,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'وراثة';
-
-  @override
-  String get trim_applyToAll => 'تطبيق على الكل';
-
-  @override
   String get trim_copyFromPrevious => 'نسخ من السابق';
-
-  @override
-  String get trim_classifySegment => 'تصنيف المقطع';
 
   @override
   String get trim_volume => 'مستوى الصوت';
@@ -1373,6 +1364,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_partSameAsRecording => 'مثل التسجيل';
+
+  @override
+  String get trim_backToParts => 'العودة إلى الأجزاء';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return 'مثل الجزء $n';
+  }
+
+  @override
+  String get trim_applyToAllParts => 'تطبيق على كل الأجزاء';
+
+  @override
+  String get trim_partDone => 'تم';
 
   @override
   String get trim_partTakenOut => 'مُزال: لا يصبح تسجيلًا';
