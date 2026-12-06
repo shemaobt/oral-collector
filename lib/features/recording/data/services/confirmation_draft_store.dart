@@ -13,7 +13,7 @@ class ConfirmationDraft {
     this.genreId,
     this.subcategoryId,
     this.registerId,
-    this.sentTitle,
+    this.sentTitles = const [],
   });
 
   final String title;
@@ -22,7 +22,7 @@ class ConfirmationDraft {
   final String? genreId;
   final String? subcategoryId;
   final String? registerId;
-  final String? sentTitle;
+  final List<String> sentTitles;
 
   /// Nothing worth surviving a process death.
   bool get isBlank =>
@@ -39,7 +39,7 @@ class ConfirmationDraft {
     'genreId': genreId,
     'subcategoryId': subcategoryId,
     'registerId': registerId,
-    'sentTitle': sentTitle,
+    'sentTitles': sentTitles,
   };
 
   static ConfirmationDraft? _fromJson(Map<String, dynamic> json) {
@@ -50,7 +50,7 @@ class ConfirmationDraft {
       genreId: json['genreId'] as String?,
       subcategoryId: json['subcategoryId'] as String?,
       registerId: json['registerId'] as String?,
-      sentTitle: json['sentTitle'] as String?,
+      sentTitles: [...?(json['sentTitles'] as List?)?.cast<String>()],
     );
     return draft.isBlank ? null : draft;
   }

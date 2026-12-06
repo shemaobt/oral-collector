@@ -103,4 +103,10 @@ void main() {
       expect(json, {'duration_seconds': 12.5, 'file_size_bytes': 2048});
     });
   });
+
+  test('clearing the register sends it as an explicit null', () {
+    expect(const UpdateRecordingRequest(clearRegister: true).toJson(), {
+      'register_id': null,
+    });
+  });
 }

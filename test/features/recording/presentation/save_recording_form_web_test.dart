@@ -33,6 +33,7 @@ import 'package:oral_collector/features/recording/data/services/direct_recording
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
+import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
@@ -128,6 +129,8 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   int lostAnswers = 0;
   Completer<void>? answer;
   int cutShort = 0;
+  int refusedChanges = 0;
+  bool lookupsFail = false;
   late LocalRecordingRepository local;
 
   @override
@@ -179,6 +182,10 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
     id: id,
     projectId: meta.projectId,
     genreId: meta.genreId,
+    subcategoryId: meta.subcategoryId,
+    registerId: meta.registerId,
+    storytellerId: meta.storytellerId,
+    description: meta.description,
     userId: userId ?? meta.userId,
     title: title,
     durationSeconds: meta.durationSeconds,
@@ -199,9 +206,59 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
     String search = '',
-  }) async => [
+  }) async {
+    if (lookupsFail) throw const NetworkException();
+    return [
+      for (final r in held)
+        if (r.title == title && r.uploadStatus == (uploadStatus ?? 'uploaded'))
+          r,
+    ];
+  }
+
+  @override
+  Future<UpdateRecordingOutcome> updateRecording(
+    String serverId,
+    UpdateRecordingRequest request,
+  ) async {
+    if (refusedChanges-- > 0) return (success: false, reviewFlags: null);
+    if (held.any((r) => r.id != serverId && r.title == request.title)) {
+      throw const ConflictException();
+    }
+    final at = held.indexWhere((r) => r.id == serverId);
+    final old = held[at];
+    held[at] = ServerRecording(
+      id: old.id,
+      projectId: old.projectId,
+      genreId: request.genreId ?? old.genreId,
+      subcategoryId: request.subcategoryId ?? old.subcategoryId,
+      registerId: request.clearRegister
+          ? null
+          : request.registerId ?? old.registerId,
+      storytellerId: request.storytellerId ?? old.storytellerId,
+      description: request.description ?? old.description,
+      userId: old.userId,
+      title: request.title ?? old.title,
+      durationSeconds: old.durationSeconds,
+      fileSizeBytes: old.fileSizeBytes,
+      format: old.format,
+      uploadStatus: old.uploadStatus,
+      cleaningStatus: old.cleaningStatus,
+      recordedAt: old.recordedAt,
+    );
+    return (success: true, reviewFlags: null);
+  }
+
+  List<List<String?>> get mine => [
     for (final r in held)
-      if (r.title == title) r,
+      if (r.userId == 'u1')
+        [
+          r.title,
+          r.genreId,
+          r.subcategoryId,
+          r.registerId,
+          r.storytellerId,
+          r.description,
+        ],
   ];
 
   @override
@@ -494,22 +551,98 @@ void main() {
     expect([row.serverId, row.uploadStatus], ['srv-1', 'uploaded']);
   });
 
-  test('a send whose answer was lost is found again from a reopened page, '
-      'even under another title, and is not sent twice', () async {
-    final result = await stopped();
+  const other = 'A pescaria do avô no igarapé grande';
+
+  Future<SaveRecordingNotifier> lostWith(RecordingResult result) async {
     server.lostAnswers = 1;
-    await expectLater(filled(result).save(locale: 'pt'), throwsException);
-    final notifier = await cameBack(result);
-    notifier.retitle('Chegada ao rio');
+    final notifier = filled(result)
+      ..chooseGenre('g-narrative')
+      ..chooseSubcategory('s-origin')
+      ..chooseRegister('casual')
+      ..retitle('Chegada ao rio');
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    return notifier;
+  }
+
+  Future<List<String?>> keptRow() async {
+    final row = (await savedRows()).single;
+    return [row.title, row.genreId, row.registerId, row.uploadStatus];
+  }
+
+  test('what the form shows after a lost answer is what the one recording on '
+      'the server holds, even from a reopened page', () async {
+    final result = await stopped();
+    await lostWith(result);
+    final notifier = await cameBack(result)
+      ..choose('st-benedito')
+      ..describe(other)
+      ..chooseGenre('g-discourse')
+      ..chooseRegister(null)
+      ..retitle('A pescaria');
 
     await notifier.save(locale: 'pt');
 
-    expect(server.sent.single.recordedAt, DateTime(2026, 11, 23, 14, 32));
-    final row = (await savedRows()).single;
-    expect(
-      [row.serverId, row.uploadStatus, row.title],
-      ['srv-1', 'uploaded', '23 nov, 14:32'],
+    expect(server.sent, hasLength(1));
+    expect(server.mine, [
+      ['A pescaria', 'g-discourse', 'unclassified', null, 'st-benedito', other],
+    ]);
+    expect(await keptRow(), ['A pescaria', 'g-discourse', null, 'uploaded']);
+  });
+
+  test('a change that does not go through stops the send, and the next try '
+      'asks again', () async {
+    final notifier = await lostWith(await stopped());
+    notifier.retitle('A pescaria');
+    server.refusedChanges = 1;
+
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    expect(await savedRows(), isEmpty);
+    await notifier.save(locale: 'pt');
+
+    expect([for (final r in server.mine) r.first], ['A pescaria']);
+    expect(server.sent, hasLength(1));
+  });
+
+  test('a new title a colleague holds is reported, and another one then '
+      'names the same recording', () async {
+    final notifier = await lostWith(await stopped());
+    server.colleagueHolds('A pescaria', _like);
+    notifier.retitle('A pescaria');
+
+    await expectLater(
+      notifier.save(locale: 'pt'),
+      throwsA(predicate(isDuplicateRecordingTitle)),
     );
+    expect(await savedRows(), isEmpty);
+    notifier.retitle('A pescaria grande');
+    await notifier.save(locale: 'pt');
+
+    expect([for (final r in server.mine) r.first], ['A pescaria grande']);
+    expect(server.sent, hasLength(1));
+  });
+
+  test('a title cleared after a lost answer becomes the date title, with '
+      'seconds when a colleague holds it', () async {
+    final notifier = await lostWith(await stopped());
+    server.colleagueHolds('23 nov, 14:32', _like);
+    notifier.retitle('');
+
+    await notifier.save(locale: 'pt');
+
+    expect([for (final r in server.mine) r.first], ['23 nov, 14:32:00']);
+    expect((await savedRows()).single.title, '23 nov, 14:32:00');
+  });
+
+  test('when the earlier send cannot be looked up nothing is sent '
+      'again', () async {
+    final notifier = await lostWith(await stopped());
+    notifier.retitle('A pescaria');
+    server.lookupsFail = true;
+
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+
+    expect(server.sent, hasLength(1));
+    expect(await savedRows(), isEmpty);
   });
 
   test('a large send cut short is sent again under the same name, and '
