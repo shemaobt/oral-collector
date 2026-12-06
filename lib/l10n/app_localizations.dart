@@ -2432,6 +2432,48 @@ abstract class AppLocalizations {
   /// **'Taken out: does not become a recording'**
   String get trim_partTakenOut;
 
+  /// No description provided for @trim_partsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get trim_partsHeading;
+
+  /// No description provided for @trim_joinAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Join it all again'**
+  String get trim_joinAll;
+
+  /// No description provided for @trim_partsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a part to give it another classification. Each part becomes a recording.'**
+  String get trim_partsHint;
+
+  /// No description provided for @trim_listenPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to part {n}'**
+  String trim_listenPart(int n);
+
+  /// No description provided for @trim_partTakeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out'**
+  String get trim_partTakeOut;
+
+  /// No description provided for @trim_partTakeOutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out part {n}'**
+  String trim_partTakeOutLabel(int n);
+
+  /// No description provided for @trim_partOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out'**
+  String get trim_partOut;
+
   /// No description provided for @trim_saveParts.
   ///
   /// In en, this message translates to:

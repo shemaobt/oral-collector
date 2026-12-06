@@ -36,6 +36,7 @@ class AppLink extends StatelessWidget {
             foregroundColor: c.foreground,
             disabledForegroundColor: c.secondary,
             minimumSize: const Size(0, 44),
+            visualDensity: VisualDensity.standard,
             padding: flush
                 ? const EdgeInsets.symmetric(horizontal: flushInset)
                 : null,
