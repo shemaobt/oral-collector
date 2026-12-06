@@ -404,7 +404,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     final decision = withDivisions ? _state.decision : _state.cutDecision;
     if (!decision.canSave) return;
 
-    final chosenMode = await (decision.offersJoinChoice(isWeb: kIsWeb)
+    final chosenMode = await (decision.offersJoinChoice(isWeb: withDivisions)
         ? showTrimSaveChoiceDialog(context)
         : withDivisions
         ? _askBeforeServerSave(decision)

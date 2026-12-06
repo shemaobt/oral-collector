@@ -594,6 +594,26 @@ void main() {
     expect(location(router), '/recording/child-1');
   });
 
+  testWidgets('on the web, with part 3 taken out, the question says part 3 '
+      'is discarded', (tester) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveAborted(),
+      splitPoints: const [0.3, 0.6],
+      excludedSegments: const {2},
+    );
+    await pump(tester, fake);
+
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_saveParts(2)));
+    await tester.pump();
+
+    expect(find.text(l10n.trim_divideQuestion(2)), findsOneWidget);
+    expect(
+      find.text(l10n.trim_webDivideBodyTakenOut(2, 1, '3')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('on the web, a change of volume alone asks «Salvar o volume?» '
       'and lands on Gravações with «Volume salvo»', (tester) async {
     final fake = _FakeTrimEditorNotifier(
