@@ -1,12 +1,11 @@
-import 'dart:convert';
-
 import 'package:http/http.dart' as http;
 
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/errors/app_exception.dart' show ParseException;
 import '../../../../core/network/api_error_handler.dart';
 import '../../../../core/network/authenticated_client.dart';
-import '../../../../core/network/error_boundary.dart' show throwForResponse;
+import '../../../../core/network/error_boundary.dart'
+    show guard, throwForResponse;
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/serialization/parse_list.dart';
@@ -15,6 +14,7 @@ import '../../domain/entities/recording_filter.dart';
 import '../../domain/entities/review_flag.dart';
 import '../../domain/entities/server_recording.dart';
 import '../../domain/entities/split_segment_request.dart';
+import '../../domain/entities/split_status.dart';
 import '../../domain/entities/update_recording_request.dart';
 import '../../domain/repositories/recording_api_repository.dart';
 
@@ -152,7 +152,7 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
   }
 
   @override
-  Future<List<String>> splitRecording({
+  Future<void> splitRecording({
     required String serverId,
     required List<SplitSegmentRequest> segments,
   }) async {
@@ -168,17 +168,14 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
         'Split failed (${response.statusCode}): ${response.body}',
       );
     }
-    final data = jsonDecode(response.body);
-    if (data is! Map<String, dynamic>) return const [];
-    final ids = data['recording_ids'];
-    if (ids is! List) return const [];
-    return ids.map((e) {
-      if (e is String) return e;
-      throw ParseException(
-        field: 'recording_ids',
-        expected: 'String',
-        cause: e,
-      );
-    }).toList();
   }
+
+  @override
+  Future<SplitStatus> splitStatus(String serverId) => guard(
+    () async => SplitStatus.fromJson(
+      decodeObject(
+        await _client.get('/api/oc/recordings/$serverId/split-status'),
+      ),
+    ),
+  );
 }
