@@ -416,6 +416,13 @@
   "trim_partsLead": "Cada parte vira uma gravação. Toque numa para ouvir ou mudar.",
   "trim_partSameAsRecording": "Igual à gravação",
   "trim_partTakenOut": "Tirada: não vira gravação",
+  "trim_partsHeading": "Partes",
+  "trim_joinAll": "Juntar tudo de novo",
+  "trim_partsHint": "Clique numa parte para dar outra classificação. Cada parte vira uma gravação.",
+  "trim_listenPart": "Ouvir a parte {n}",
+  "trim_partTakeOut": "Tirar",
+  "trim_partTakeOutLabel": "Tirar a parte {n}",
+  "trim_partOut": "Tirada",
   "trim_saveParts": "{count, plural, =1{Salvar 1 parte} other{Salvar {count} partes}}",
   "trim_divideQuestion": "{count, plural, =1{Dividir em 1 gravação?} other{Dividir em {count} gravações?}}",
   "trim_divideBody": "{count, plural, =1{A gravação original sai e fica a parte, como uma gravação. Não dá para desfazer.} other{A gravação original sai e ficam as {count} partes, cada uma como uma gravação. Não dá para desfazer.}}",
@@ -451,36 +458,8 @@
   "import_accessFailed": "Não foi possível acessar o arquivo selecionado",
   "import_unknownFile": "Arquivo desconhecido",
   "import_importAndSave": "Importar e Salvar",
-  "import_setForAll": "Definir para todos os arquivos",
-  "import_applyToAll": "Aplicar a todos",
-  "import_fieldRequired": "Obrigatório",
-  "import_validationBanner": "{count, plural, =1{1 arquivo está sem campos obrigatórios} other{{count} arquivos estão sem campos obrigatórios}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "Remover arquivo",
-  "import_supportedFormats": "Formatos suportados: {formats}. Arquivos não suportados ou ilegíveis são ignorados.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 arquivo} other{{count} arquivos}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "Importar {count, plural, =1{1 arquivo} other{{count} arquivos}}",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -654,7 +633,9 @@
   "admin_cleanSelected": "Limpar Selecionados ({count})",
   "admin_refreshCleaning": "Atualizar fila de limpeza",
   "admin_cleaningWebOnly": "A limpeza de áudio é um recurso exclusivo para web. Os processos de limpeza são executados no servidor.",
-  "admin_noCleaningRecordings": "Nenhuma gravação marcada para limpeza",
+  "admin_noCleaningRecordings": "Nenhuma gravação na fila de limpeza.",
+  "admin_cleanOnComputer": "Abra no computador para limpar áudio. Aqui você vê a fila.",
+  "admin_inQueue": "Na fila",
   "admin_cleaningTitle": "Título",
   "admin_cleaningDuration": "Duração",
   "admin_cleaningSize": "Tamanho",
@@ -887,6 +868,8 @@
   "recording_recordAnew": "Gravar de novo",
   "recording_micRefusedWeb": "O navegador não deixou usar o microfone.",
   "recording_micRefusedWebHint": "Permita o microfone no cadeado ao lado do endereço.",
+  "recording_browserCannotKeepTitle": "Este navegador não consegue guardar a gravação",
+  "recording_browserCannotKeepBody": "Saia da janela anônima, libere espaço no aparelho ou use outro navegador.",
   "recording_finalizationFailedBody": "Tentamos recuperar o áudio, mas nenhum segmento estava disponível.",
   "recording_finalizationFailedBodyPipeline": "Não foi possível terminar de processar esta gravação. Ela está guardada nas suas gravações não salvas.",
   "recording_finalizationErrorBack": "Voltar",

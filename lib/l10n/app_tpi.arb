@@ -405,6 +405,13 @@
   "trim_partsLead": "Olgeta hap i kamap wanpela rekoding. Presim wanpela long harim o senisim.",
   "trim_partSameAsRecording": "Wankain olsem rekoding",
   "trim_partTakenOut": "Rausim pinis: i no kamap rekoding",
+  "trim_partsHeading": "Ol hap",
+  "trim_joinAll": "Joinim olgeta gen",
+  "trim_partsHint": "Klikim wanpela hap long givim narapela klasifikesen. Olgeta hap i kamap wanpela rekoding.",
+  "trim_listenPart": "Harim hap {n}",
+  "trim_partTakeOut": "Rausim",
+  "trim_partTakeOutLabel": "Rausim hap {n}",
+  "trim_partOut": "Rausim pinis",
   "trim_saveParts": "{count, plural, =1{Sevim 1 hap} other{Sevim {count} hap}}",
   "trim_divideQuestion": "{count, plural, =1{Brukim i go long 1 rekoding?} other{Brukim i go long {count} rekoding?}}",
   "trim_divideBody": "{count, plural, =1{Orijinel rekoding i go na hap i stap olsem wanpela rekoding. Yu no inap tanim bek.} other{Orijinel rekoding i go na {count} hap i stap, wanwan olsem rekoding. Yu no inap tanim bek.}}",
@@ -440,36 +447,8 @@
   "import_accessFailed": "No inap opim fail yu makim",
   "import_unknownFile": "Fail i no save",
   "import_importAndSave": "Importim na Sevim",
-  "import_setForAll": "Makim long olgeta fail",
-  "import_applyToAll": "Yusim long olgeta",
-  "import_fieldRequired": "Mas i gat",
-  "import_validationBanner": "{count, plural, =1{1 fail i nogat ol samting i mas stap} other{{count} fail i nogat ol samting i mas stap}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "Rausim fail",
-  "import_supportedFormats": "Ol gutpela kain fail: {formats}. Ol fail ol i no save kisim o i no redim em i lusim.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 fail} other{{count} fail}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "Importim {count, plural, =1{1 fail} other{{count} fail}}",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -602,6 +581,8 @@
   "admin_refreshCleaning": "Rifresim klu bilong klining",
   "admin_cleaningWebOnly": "Klining bilong audio em bilong web tasol. Klining proses i ran long seva.",
   "admin_noCleaningRecordings": "I no gat rekoding i makim bilong klining",
+  "admin_cleanOnComputer": "Opim long kompyuta bilong klinim audio. Long hia yu lukim lain.",
+  "admin_inQueue": "I stap long lain",
   "admin_cleaningTitle": "Nem",
   "admin_cleaningDuration": "Hamas longpela taim",
   "admin_cleaningSize": "Sais",
@@ -834,6 +815,8 @@
   "recording_recordAnew": "Rekodim gen",
   "recording_micRefusedWeb": "Brausa i no larim yumi yusim maikrofon.",
   "recording_micRefusedWebHint": "Larim maikrofon long lok klostu long adres.",
+  "recording_browserCannotKeepTitle": "Dispela brausa i no inap holim rekoding",
+  "recording_browserCannotKeepBody": "Lusim praivet windo, mekim spes long fon o yusim narapela brausa.",
   "recording_finalizationFailedBody": "Mipela traim long kisim bek audio tasol i nogat ol hap.",
   "recording_finalizationFailedBodyPipeline": "Mipela i no inap pinisim wok long dispela rekoding. Em i stap long ol rekoding yu no bin sevim.",
   "recording_finalizationErrorBack": "Go bek",

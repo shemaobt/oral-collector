@@ -405,6 +405,13 @@
   "trim_partsLead": "كل جزء يصبح تسجيلًا. انقر على أحدها للاستماع إليه أو تغييره.",
   "trim_partSameAsRecording": "مثل التسجيل",
   "trim_partTakenOut": "مُزال: لا يصبح تسجيلًا",
+  "trim_partsHeading": "الأجزاء",
+  "trim_joinAll": "اجمع الكل من جديد",
+  "trim_partsHint": "انقر على جزء لتعطيه تصنيفًا آخر. كل جزء يصبح تسجيلًا.",
+  "trim_listenPart": "استمع إلى الجزء {n}",
+  "trim_partTakeOut": "أزِل",
+  "trim_partTakeOutLabel": "أزِل الجزء {n}",
+  "trim_partOut": "مُزال",
   "trim_saveParts": "{count, plural, zero{حفظ {count} جزء} one{حفظ جزء واحد} two{حفظ جزأين} few{حفظ {count} أجزاء} many{حفظ {count} جزءًا} other{حفظ {count} جزء}}",
   "trim_divideQuestion": "{count, plural, zero{تقسيم إلى {count} تسجيل؟} one{تقسيم إلى تسجيل واحد؟} two{تقسيم إلى تسجيلين؟} few{تقسيم إلى {count} تسجيلات؟} many{تقسيم إلى {count} تسجيلًا؟} other{تقسيم إلى {count} تسجيل؟}}",
   "trim_divideBody": "{count, plural, zero{يُحذف التسجيل الأصلي ويبقى {count} جزء، كل منها كتسجيل. لا يمكن التراجع عن هذا الإجراء.} one{يُحذف التسجيل الأصلي ويبقى الجزء كتسجيل. لا يمكن التراجع عن هذا الإجراء.} two{يُحذف التسجيل الأصلي ويبقى الجزآن، كل منهما كتسجيل. لا يمكن التراجع عن هذا الإجراء.} few{يُحذف التسجيل الأصلي وتبقى {count} أجزاء، كل منها كتسجيل. لا يمكن التراجع عن هذا الإجراء.} many{يُحذف التسجيل الأصلي ويبقى {count} جزءًا، كل منها كتسجيل. لا يمكن التراجع عن هذا الإجراء.} other{يُحذف التسجيل الأصلي ويبقى {count} جزء، كل منها كتسجيل. لا يمكن التراجع عن هذا الإجراء.}}",
@@ -440,36 +447,8 @@
   "import_accessFailed": "تعذر الوصول إلى الملف المحدد",
   "import_unknownFile": "ملف غير معروف",
   "import_importAndSave": "استيراد وحفظ",
-  "import_setForAll": "تعيين لجميع الملفات",
-  "import_applyToAll": "تطبيق على الكل",
-  "import_fieldRequired": "مطلوب",
-  "import_validationBanner": "{count, plural, =1{ملف واحد يفتقد حقول مطلوبة} other{{count} ملفات تفتقد حقول مطلوبة}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "إزالة الملف",
-  "import_supportedFormats": "الصيغ المدعومة: {formats}. يتم تخطي الملفات غير المدعومة أو غير القابلة للقراءة.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{ملف واحد} other{{count} ملفات}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "استيراد {count, plural, =1{ملف واحد} other{{count} ملفات}}",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -602,6 +581,8 @@
   "admin_refreshCleaning": "تحديث قائمة التنظيف",
   "admin_cleaningWebOnly": "تنظيف الصوت ميزة للويب فقط. عمليات التنظيف تعمل على الخادم.",
   "admin_noCleaningRecordings": "لا توجد تسجيلات مُعلّمة للتنظيف",
+  "admin_cleanOnComputer": "افتح على الحاسوب لتنظيف الصوت. هنا ترى قائمة الانتظار.",
+  "admin_inQueue": "في قائمة الانتظار",
   "admin_cleaningTitle": "العنوان",
   "admin_cleaningDuration": "المدة",
   "admin_cleaningSize": "الحجم",
@@ -834,6 +815,8 @@
   "recording_recordAnew": "سجّل من جديد",
   "recording_micRefusedWeb": "لم يسمح المتصفح باستخدام الميكروفون.",
   "recording_micRefusedWebHint": "اسمح بالميكروفون من القفل بجانب العنوان.",
+  "recording_browserCannotKeepTitle": "لا يستطيع هذا المتصفح حفظ التسجيل",
+  "recording_browserCannotKeepBody": "اخرج من النافذة الخاصة أو وفّر مساحة على الجهاز أو استخدم متصفحًا آخر.",
   "recording_finalizationFailedBody": "حاولنا استرداد الصوت لكن لم تكن هناك أجزاء متاحة.",
   "recording_finalizationFailedBodyPipeline": "لم نتمكن من إنهاء معالجة هذا التسجيل. إنه محفوظ ضمن تسجيلاتك غير المحفوظة.",
   "recording_finalizationErrorBack": "رجوع",

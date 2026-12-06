@@ -128,8 +128,7 @@ Path: @/lib/features/recording/domain
 - [`UpdateRecordingRequest`](entities/update_recording_request.dart) (ENG-205)
   is the PATCH-body params object for `updateRecording`: a plain `const` class
   with the thirteen optional update fields and a `toJson()` that builds the
-  wire body. It is the idiomatic mirror of the genre feature's `GenreUpdate`
-  (which backs `updateGenre`) and of
+  wire body. It is the idiomatic mirror of
   [`SplitSegmentRequest`](entities/split_segment_request.dart) — no
   freezed/equatable, no `==`/`copyWith`. `toJson()` omits a null field (leaves
   it untouched), except the secondary classification, which travels as one

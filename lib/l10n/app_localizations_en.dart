@@ -1422,6 +1422,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_partTakenOut => 'Taken out: does not become a recording';
 
   @override
+  String get trim_partsHeading => 'Parts';
+
+  @override
+  String get trim_joinAll => 'Join it all again';
+
+  @override
+  String get trim_partsHint =>
+      'Click a part to give it another classification. Each part becomes a recording.';
+
+  @override
+  String trim_listenPart(int n) {
+    return 'Listen to part $n';
+  }
+
+  @override
+  String get trim_partTakeOut => 'Take out';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'Take out part $n';
+  }
+
+  @override
+  String get trim_partOut => 'Taken out';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1568,34 +1594,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_importAndSave => 'Import & Save';
 
   @override
-  String get import_setForAll => 'Set for all files';
-
-  @override
-  String get import_applyToAll => 'Apply to all';
-
-  @override
-  String get import_fieldRequired => 'Required';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count files are missing required fields',
-      one: '1 file is missing required fields',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'Remove file';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'Supported formats: $formats. Unsupported or unreadable files are skipped.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1604,17 +1602,6 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 file',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count files',
-      one: '1 file',
-    );
-    return 'Import $_temp0';
   }
 
   @override
@@ -2269,6 +2256,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_noCleaningRecordings => 'No recordings flagged for cleaning';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'Open this on a computer to clean audio. Here you see the queue.';
+
+  @override
+  String get admin_inQueue => 'In the queue';
 
   @override
   String get admin_cleaningTitle => 'Title';
@@ -2956,6 +2950,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recording_micRefusedWebHint =>
       'Allow the microphone in the padlock next to the address.';
+
+  @override
+  String get recording_browserCannotKeepTitle =>
+      'This browser can\'t keep the recording';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Leave the private window, free up space on the device or use another browser.';
 
   @override
   String get recording_finalizationFailedBody =>

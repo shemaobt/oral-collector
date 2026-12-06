@@ -230,12 +230,34 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     await notifier.startRecording(
       widget.genreId,
       widget.subcategoryId,
-      stillWanted: () =>
-          mounted &&
-          TickerMode.getValuesNotifier(context).value.enabled &&
-          ModalRoute.of(context)?.isActive != false,
+      stillWanted: _stillWanted,
     );
     _openBlockedScreenIfRefused(notifier);
+    if (_stillWanted() &&
+        ref.read(recordingSessionNotifierProvider).browserCannotKeepAudio) {
+      await _showCannotKeepNotice();
+    }
+  }
+
+  bool _stillWanted() =>
+      mounted &&
+      TickerMode.getValuesNotifier(context).value.enabled &&
+      ModalRoute.of(context)?.isActive != false;
+
+  Future<void> _showCannotKeepNotice() {
+    final l10n = AppLocalizations.of(context);
+    return showAppQuestion<void>(
+      context: context,
+      title: l10n.recording_browserCannotKeepTitle,
+      message: l10n.recording_browserCannotKeepBody,
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_close,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(),
+        ),
+      ],
+    );
   }
 
   Future<void> _handleResume(RecordingSessionNotifier notifier) async {

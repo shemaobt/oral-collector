@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
+import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/shared/widgets/app_row.dart';
 
 const _detail =
@@ -40,6 +42,20 @@ void main() {
     );
 
     expect(t.getSize(find.byType(AppRow)).height, 56);
+  });
+
+  testWidgets('a muted row writes its name in the muted colour', (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const Scaffold(body: AppRow(title: 'Untitled', muted: true)),
+      ),
+    );
+
+    expect(
+      t.widget<Text>(find.text('Untitled')).style?.color,
+      AppColors.of(t.element(find.byType(AppRow))).secondary,
+    );
   });
 
   testWidgets('a status row wraps its words and sets what is below', (t) async {
