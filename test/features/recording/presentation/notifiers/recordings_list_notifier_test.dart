@@ -2973,8 +2973,8 @@ void main() {
         r.id,
     };
 
-    test('a recording only on the device leaves the block as soon as its send '
-        'starts again', () async {
+    test('a recording only on the device leaves the block as its send starts '
+        'again, then reads sent', () async {
       await onDevice('r1', uploadStatus: 'failed_exhausted');
       onServer(anyMissing: false, answer: () async => []);
       missingOnServer(0);
@@ -2991,6 +2991,9 @@ void main() {
         [for (final r in list().listed) (r.id, r.uploadStatus)],
         [('r1', 'uploading')],
       );
+
+      await realLocal.markAsUploaded('r1', 'srv-1', null, DateTime(2026, 1, 2));
+      await pumpUntil(() => list().listed.single.uploadStatus == 'uploaded');
     });
 
     test('«Falta algo» lists the server\'s flagged recordings and the '

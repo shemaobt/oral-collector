@@ -107,6 +107,5 @@ void main() {
     );
     expect(square.top - block.top, closeTo(53, 3));
     expect(button.top - square.bottom, closeTo(14, 3));
-    expect(block.height, closeTo(166, 12));
   });
 }

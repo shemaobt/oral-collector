@@ -108,7 +108,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       }
       _remarkDevice();
     });
-    ref.listen(unsettledUploadsProvider, (_, _) => _remarkDevice());
+    ref.listen(unsettledUploadsProvider, (previous, next) {
+      _remarkDevice();
+      unawaited(_rereadSettled(previous?.valueOrNull, next.valueOrNull));
+    });
     ref.listen(
       projectNotifierProvider.select((s) => s.activeProject?.id),
       (_, _) => unawaited(fetchRecordings()),
@@ -155,6 +158,31 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     // anything.
     if (!_anyRemarked(remarked)) return;
     state = state.copyWith(recordings: remarked);
+  }
+
+  Future<void> _rereadSettled(
+    Map<String, UnsettledUpload>? before,
+    Map<String, UnsettledUpload>? now,
+  ) async {
+    if (before == null || now == null) return;
+    final settled = {
+      for (final r in state.recordings)
+        if (r.serverUploadStatus == null &&
+            before.containsKey(r.id) &&
+            !now.containsKey(r.id))
+          r.id,
+    };
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    if (settled.isEmpty || projectId == null) return;
+    final gen = _fetchGeneration;
+    final local = await _loadLocal(projectId) ?? const <LocalRecordingEntity>[];
+    final rows = {for (final r in local) r.id: r};
+    if (gen != _fetchGeneration) return;
+    final reread = [
+      for (final r in state.recordings)
+        settled.contains(r.id) ? rows[r.id] ?? r : r,
+    ];
+    if (_anyRemarked(reread)) state = state.copyWith(recordings: reread);
   }
 
   bool _anyRemarked(List<LocalRecordingEntity> remarked) {

@@ -86,7 +86,8 @@ Path: @/lib/features/recording/data
   non-family `StreamProvider<Map<String, MetadataOutboxEntry>>` over
   `LocalRecordingRepository.watchMetadataOutbox`, carrying every recording that
   still owes the server a metadata write the signed-in person made (ENG-3308;
-  `unsettledUploadsProvider` likewise carries only that person's resends), keyed by **both** the local id and
+  `unsettledUploadsProvider` likewise carries only that person's unconfirmed
+  sends, first ones included), keyed by **both** the local id and
   the server id so a caller can look one up whichever it holds. One stream for
   the whole list rather than one per card — the answer is almost always an
   empty map, and a subscription per row would pay a Drift query each. The entry
