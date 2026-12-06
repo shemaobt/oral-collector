@@ -823,7 +823,6 @@ Future<void> _openFilters(BuildContext context, String projectId) =>
       isScrollControlled: true,
       scrollable: false,
       useSafeArea: true,
-      useRootNavigator: true,
       builder: (_) => RecordingsFilterSheet(projectId: projectId),
     );
 
