@@ -472,6 +472,28 @@ class TrimEditorNotifier
     removed: removed,
   );
 
+  Future<TrimSaveOutcome?> resumeServerSave() async {
+    final recording = state.recording;
+    if (recording == null) return null;
+    final read = ref.read(recordingApiRepositoryProvider).splitStatus;
+    final awaitSplit = _splitAwaiter(
+      recording,
+      state.decision.mode,
+      state.excludedStretchCount,
+    );
+    final SplitStatus status;
+    try {
+      status = await read(recording.serverId ?? recording.id);
+    } on Object catch (e) {
+      return TrimSaveFailed(e);
+    }
+    if (status.state case SplitState.failed || SplitState.notStarted) {
+      return null;
+    }
+    if (!_disposed) state = state.copyWith(isSaving: true);
+    return awaitSplit();
+  }
+
   Future<TrimSaveOutcome> Function() _splitAwaiter(
     LocalRecordingEntity recording,
     TrimSaveMode mode,

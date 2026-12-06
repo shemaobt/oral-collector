@@ -847,6 +847,43 @@ void main() {
       expect(outcome.recordingIds, ['child-1', 'child-2', 'child-3']);
     });
 
+    test('web retry: while the server still divides, it waits on the status '
+        'and asks for no second division', () async {
+      await seed(serverId: 'srv-9');
+      final api = _FakeApiRepo(
+        statuses: [
+          const SplitStatus(state: SplitState.running),
+          const SplitStatus(
+            state: SplitState.done,
+            partIds: ['child-1', 'child-2'],
+          ),
+        ],
+      );
+      final c = makeContainer(api: api);
+      await prepareEditableState(c);
+
+      final outcome = await notifierOf(c).resumeServerSave();
+
+      expect(api.splitServerId, isNull);
+      expect((outcome! as TrimSaveSucceeded).recordingIds, [
+        'child-1',
+        'child-2',
+      ]);
+    });
+
+    test('web retry: after a failed division nothing is in flight, and '
+        'nothing is asked of the server', () async {
+      await seed(serverId: 'srv-9');
+      final api = _FakeApiRepo(
+        statuses: [const SplitStatus(state: SplitState.failed)],
+      );
+      final c = makeContainer(api: api);
+      await prepareEditableState(c);
+
+      expect(await notifierOf(c).resumeServerSave(), isNull);
+      expect(api.splitServerId, isNull);
+    });
+
     test('web: leaving the editor stops asking the server about the '
         'division', () async {
       await seed(serverId: 'srv-9');
