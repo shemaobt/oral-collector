@@ -67,6 +67,34 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get common_retry => 'Traim gen';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'Ol aua bai kamap taim intanet i kam bek.';
+
+  @override
+  String get projectHours_loadFailed => 'I no inap lodim ol aua.';
+
+  @override
+  String get projectHours_title => 'Aua long olgeta liklik grup';
+
+  @override
+  String get projectHours_lead =>
+      'Hamas i go pinis long rekodim long olgeta kain stori.';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekod',
+      one: '1 rekod',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'I no gat rekod yet';
+
+  @override
   String get common_move => 'Muvim';
 
   @override
@@ -1112,14 +1140,15 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'Audio URL i no stap bilong dispela rekoding.';
+      'Odio bilong dispela rekoding i no redi yet.';
 
   @override
   String get trim_localNotAvailable =>
       'Lokal audio fail i no stap. Kisim rekoding i kam daun pastaim.';
 
   @override
-  String get trim_atLeastOneSegment => 'Wanpela segment i mas stap';
+  String get trim_atLeastOneSegment =>
+      'Wanpela hap bilong rekoding i mas stap.';
 
   @override
   String get trim_segments => 'Ol Segment';
@@ -1132,7 +1161,7 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Presim long wevfom antap bilong putim\nol maka bilong brukim dispela rekoding';
 
   @override
-  String get trim_splitting => 'Brukim...';
+  String get trim_splitting => 'Brukim i go long hap';
 
   @override
   String trim_saveSegments(int count) {
@@ -1476,6 +1505,23 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Sampela hap bilong rekoding i mas stap.';
 
   @override
+  String get trim_dividingDontClose => 'Brukim i go long hap, no ken pasim tab';
+
+  @override
+  String get trim_savingDontClose => 'Sevim i wok, no ken pasim tab';
+
+  @override
+  String get trim_stillRunning =>
+      'I no pinis yet. Senis bai i kamap hia taim em i redi.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'Narapela klasifikesen bilong dispela rekoding i wankain olsem namba wan. Stretim pastaim long brukim.';
+
+  @override
+  String get common_fix => 'Stretim';
+
+  @override
   String trim_webDivideBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1509,6 +1555,15 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get trim_saveVolumeBody =>
       'Rekoding i senis i go long nupela, wantaim volium i senis. Yu no inap tanim bek.';
+
+  @override
+  String get trim_volumeSaved => 'Volium i sev pinis';
+
+  @override
+  String get trim_notSaved => 'I no inap sevim.';
+
+  @override
+  String get common_see => 'Lukim';
 
   @override
   String trim_recordedOn(String date) {

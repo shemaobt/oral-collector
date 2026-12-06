@@ -67,6 +67,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_retry => 'Réessayer';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'Les heures apparaîtront au retour d\'internet.';
+
+  @override
+  String get projectHours_loadFailed => 'Impossible de charger les heures.';
+
+  @override
+  String get projectHours_title => 'Heures par sous-catégorie';
+
+  @override
+  String get projectHours_lead =>
+      'Ce qui a déjà été enregistré pour chaque type d\'histoire.';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enregistrements',
+      one: '1 enregistrement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'Aucun enregistrement pour l\'instant';
+
+  @override
   String get common_move => 'Déplacer';
 
   @override
@@ -1142,14 +1170,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'URL audio non disponible pour cet enregistrement.';
+      'L\'audio de cet enregistrement n\'est pas encore disponible.';
 
   @override
   String get trim_localNotAvailable =>
       'Fichier audio local non disponible. Téléchargez l\'enregistrement d\'abord.';
 
   @override
-  String get trim_atLeastOneSegment => 'Au moins un segment doit être conservé';
+  String get trim_atLeastOneSegment =>
+      'Une partie de l\'enregistrement doit rester.';
 
   @override
   String get trim_segments => 'Segments';
@@ -1162,7 +1191,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Appuyez sur la forme d\'onde ci-dessus pour placer\ndes marqueurs de division et diviser cet enregistrement';
 
   @override
-  String get trim_splitting => 'Division en cours...';
+  String get trim_splitting => 'Découpage';
 
   @override
   String trim_saveSegments(int count) {
@@ -1516,6 +1545,25 @@ class AppLocalizationsFr extends AppLocalizations {
       'Il doit rester un morceau de l\'enregistrement.';
 
   @override
+  String get trim_dividingDontClose =>
+      'Découpage en cours, ne fermez pas l\'onglet';
+
+  @override
+  String get trim_savingDontClose =>
+      'Enregistrement en cours, ne fermez pas l\'onglet';
+
+  @override
+  String get trim_stillRunning =>
+      'Pas encore terminé. La modification apparaîtra ici une fois prête.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'La classification alternative de cet enregistrement est identique à la principale. Corrigez-la avant de découper.';
+
+  @override
+  String get common_fix => 'Corriger';
+
+  @override
   String trim_webDivideBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1552,6 +1600,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trim_saveVolumeBody =>
       'L\'enregistrement est remplacé par un nouveau, avec le volume modifié. Cette action est irréversible.';
+
+  @override
+  String get trim_volumeSaved => 'Volume enregistré';
+
+  @override
+  String get trim_notSaved => 'Impossible d\'enregistrer.';
+
+  @override
+  String get common_see => 'Voir';
 
   @override
   String trim_recordedOn(String date) {

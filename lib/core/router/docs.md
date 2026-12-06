@@ -91,7 +91,7 @@ Path: @/lib/core/router
   its own would bypass the per-platform map.
 - **Every route is declared exactly once conceptually, but appears twice in
   the file.** `/recording/:id`, `/recording/:id/trim`,
-  `/import-file`, `/project/:id/settings`, the storyteller routes, and
+  `/import-file`, `/project/:id/settings`, `/project/:id/hours`, the storyteller routes, and
   `/admin` are each declared under `if (!isWeb)` **outside** the
   shell, and again under `if (isWeb)` **inside** a branch, where `isWeb` is
   `isWebPlatformProvider` (so a test can run the web table). So is `/record`,
@@ -116,7 +116,7 @@ Path: @/lib/core/router
   belongs to, under `isWeb`. There is no list of projects (ENG-3103): the
   project's page and its storytellers open from Home's «Trocar projeto», so
   on the web they sit in Home's list. The project's page falls back to
-  `/home`, its storytellers to the project's page.
+  `/home`, its storytellers and its hours to the project's page.
 - Routes that need an active project (`/record`, `/recovery-confirm`, and the
   device-side `/import-file`)
   share `_requireActiveProject`: no active project, back to `/home`. The web

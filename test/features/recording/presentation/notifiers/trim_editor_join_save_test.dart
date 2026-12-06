@@ -15,6 +15,7 @@ import 'package:oral_collector/features/recording/data/services/local_segment_ex
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/entities/split_segment_request.dart';
+import 'package:oral_collector/features/recording/domain/entities/split_status.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
@@ -51,13 +52,18 @@ class _ServerCallLog implements RecordingApiRepository {
   }
 
   @override
-  Future<List<String>> splitRecording({
+  Future<void> splitRecording({
     required String serverId,
     required List<SplitSegmentRequest> segments,
   }) async {
     calls.add('splitRecording');
     splitSegments = segments;
-    return segments.map((_) => 'child').toList();
+  }
+
+  @override
+  Future<SplitStatus> splitStatus(String serverId) async {
+    calls.add('splitStatus');
+    return const SplitStatus(state: SplitState.done);
   }
 
   @override
@@ -158,6 +164,7 @@ void main() {
       overrides: [
         localRecordingRepositoryProvider.overrideWithValue(repo),
         recordingApiRepositoryProvider.overrideWithValue(server),
+        splitWaitProvider.overrideWithValue((every: Duration.zero, asks: 1)),
         signedInAs('user-a'),
         syncNotifierProvider.overrideWith(
           () => _CountingSyncNotifier(() => uploadKicks++),
@@ -182,6 +189,7 @@ void main() {
     bool isWeb = false,
     Duration editorDuration = _total,
   }) async {
+    c.listen(trimEditorProvider(_recordingId), (_, _) {});
     final notifier = c.read(trimEditorProvider(_recordingId).notifier);
     await notifier.load(isWeb: isWeb);
     notifier.completeLoad(totalDuration: editorDuration);
@@ -280,7 +288,7 @@ void main() {
       await n.saveSplit(isWeb: true, localeTag: 'pt');
 
       expect(decision.offersJoinChoice(isWeb: true), isFalse);
-      expect(server.calls, ['splitRecording']);
+      expect(server.calls, ['splitRecording', 'splitStatus']);
       expect(server.splitSegments!.map((s) => (s.startSeconds, s.endSeconds)), [
         (0.0, 20.0),
         (30.0, 60.0),
@@ -452,7 +460,7 @@ void main() {
       mode: TrimSaveMode.removeStretch,
     );
 
-    expect(server.calls, ['splitRecording']);
+    expect(server.calls, ['splitRecording', 'splitStatus']);
     final row = (await repo.getRecordingById(_recordingId))!;
     expect(row.localFilePath, sourcePath);
     expect(row.durationSeconds, 60.0);

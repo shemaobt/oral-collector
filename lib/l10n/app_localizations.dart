@@ -230,6 +230,42 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get common_retry;
 
+  /// No description provided for @projectHours_noInternetDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The hours appear when the internet is back.'**
+  String get projectHours_noInternetDescription;
+
+  /// No description provided for @projectHours_loadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the hours.'**
+  String get projectHours_loadFailed;
+
+  /// No description provided for @projectHours_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours by subcategory'**
+  String get projectHours_title;
+
+  /// No description provided for @projectHours_lead.
+  ///
+  /// In en, this message translates to:
+  /// **'How much has been recorded in each kind of story.'**
+  String get projectHours_lead;
+
+  /// No description provided for @projectHours_recordings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
+  String projectHours_recordings(int count);
+
+  /// No description provided for @projectHours_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings yet'**
+  String get projectHours_none;
+
   /// No description provided for @common_move.
   ///
   /// In en, this message translates to:
@@ -2003,7 +2039,7 @@ abstract class AppLocalizations {
   /// No description provided for @trim_audioUrlNotAvailable.
   ///
   /// In en, this message translates to:
-  /// **'Audio URL not available for this recording.'**
+  /// **'This recording\'s audio is not available yet.'**
   String get trim_audioUrlNotAvailable;
 
   /// No description provided for @trim_localNotAvailable.
@@ -2015,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @trim_atLeastOneSegment.
   ///
   /// In en, this message translates to:
-  /// **'At least one segment must be kept'**
+  /// **'A part of the recording has to remain.'**
   String get trim_atLeastOneSegment;
 
   /// No description provided for @trim_segments.
@@ -2039,7 +2075,7 @@ abstract class AppLocalizations {
   /// No description provided for @trim_splitting.
   ///
   /// In en, this message translates to:
-  /// **'Splitting...'**
+  /// **'Dividing'**
   String get trim_splitting;
 
   /// No description provided for @trim_saveSegments.
@@ -2492,6 +2528,36 @@ abstract class AppLocalizations {
   /// **'A piece of the recording has to remain.'**
   String get trim_somethingMustRemain;
 
+  /// No description provided for @trim_dividingDontClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividing, don\'t close the tab'**
+  String get trim_dividingDontClose;
+
+  /// No description provided for @trim_savingDontClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving, don\'t close the tab'**
+  String get trim_savingDontClose;
+
+  /// No description provided for @trim_stillRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished yet. The change shows up here when it is ready.'**
+  String get trim_stillRunning;
+
+  /// No description provided for @trim_secondaryEqualsPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'This recording\'s alternative classification is the same as its main one. Fix it before dividing.'**
+  String get trim_secondaryEqualsPrimary;
+
+  /// No description provided for @common_fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get common_fix;
+
   /// No description provided for @trim_webDivideBody.
   ///
   /// In en, this message translates to:
@@ -2515,6 +2581,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The recording is replaced by a new one, with the volume changed. This cannot be undone.'**
   String get trim_saveVolumeBody;
+
+  /// No description provided for @trim_volumeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume saved'**
+  String get trim_volumeSaved;
+
+  /// No description provided for @trim_notSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save.'**
+  String get trim_notSaved;
+
+  /// No description provided for @common_see.
+  ///
+  /// In en, this message translates to:
+  /// **'See'**
+  String get common_see;
 
   /// No description provided for @trim_recordedOn.
   ///
