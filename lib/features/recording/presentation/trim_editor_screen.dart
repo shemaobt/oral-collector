@@ -37,6 +37,7 @@ import 'part_classification.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/cut_header.dart';
 import 'widgets/cut_phone_body.dart';
+import 'widgets/cut_saving_row.dart';
 import 'widgets/cut_top.dart';
 import 'widgets/cut_waiting.dart';
 import 'widgets/divide_where_listening.dart';
@@ -639,16 +640,19 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       body: SafeArea(
         bottom: false,
         child: PlaybackKeyHandler(
-          onSpace: _toggleTransport,
-          child: TrimWebColumns(
-            first: _webWaveColumn(l10n, state, playheadFraction),
-            second: _openPart != null
-                ? WebPartPanel(
-                    recordingId: widget.recordingId,
-                    index: _openPart!,
-                    onClose: () => setState(() => _openPart = null),
-                  )
-                : partsColumn,
+          onSpace: state.isSaving ? () {} : _toggleTransport,
+          child: AbsorbPointer(
+            absorbing: state.isSaving,
+            child: TrimWebColumns(
+              first: _webWaveColumn(l10n, state, playheadFraction),
+              second: _openPart != null
+                  ? WebPartPanel(
+                      recordingId: widget.recordingId,
+                      index: _openPart!,
+                      onClose: () => setState(() => _openPart = null),
+                    )
+                  : partsColumn,
+            ),
           ),
         ),
       ),
@@ -656,6 +660,12 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   }
 
   Widget _webActions(AppLocalizations l10n, TrimEditorState state) {
+    if (state.isSaving) {
+      return CutSavingRow(
+        heard: l10n.trim_splitting,
+        label: l10n.trim_dividingDontClose,
+      );
+    }
     final divided = state.splitPoints.isNotEmpty;
     return Row(
       spacing: SpacingScale.s12,
@@ -665,21 +675,17 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           child: AppButton(
             label: l10n.common_cancel,
             tone: HandCutButtonTone.quiet,
-            onPressed: state.isSaving ? null : _leave,
+            onPressed: _leave,
           ),
         ),
         Expanded(
           flex: 3,
           child: AppButton(
-            label: state.isSaving
-                ? l10n.trim_splitting
-                : divided
+            label: divided
                 ? l10n.trim_saveParts(state.keptCount)
                 : l10n.common_save,
             sign: divided ? Sign.scissors : null,
-            onPressed: state.isSaving || !state.decision.canSave
-                ? null
-                : _saveSplit,
+            onPressed: state.decision.canSave ? _saveSplit : null,
           ),
         ),
       ],

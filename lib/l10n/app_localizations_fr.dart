@@ -1149,7 +1149,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Fichier audio local non disponible. Téléchargez l\'enregistrement d\'abord.';
 
   @override
-  String get trim_atLeastOneSegment => 'Au moins un segment doit être conservé';
+  String get trim_atLeastOneSegment =>
+      'Une partie de l\'enregistrement doit rester.';
 
   @override
   String get trim_segments => 'Segments';
@@ -1162,7 +1163,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Appuyez sur la forme d\'onde ci-dessus pour placer\ndes marqueurs de division et diviser cet enregistrement';
 
   @override
-  String get trim_splitting => 'Division en cours...';
+  String get trim_splitting => 'Découpage';
 
   @override
   String trim_saveSegments(int count) {
@@ -1514,6 +1515,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Il doit rester un morceau de l\'enregistrement.';
+
+  @override
+  String get trim_dividingDontClose =>
+      'Découpage en cours, ne fermez pas l\'onglet';
 
   @override
   String get trim_secondaryEqualsPrimary =>

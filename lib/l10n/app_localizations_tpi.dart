@@ -1119,7 +1119,8 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Lokal audio fail i no stap. Kisim rekoding i kam daun pastaim.';
 
   @override
-  String get trim_atLeastOneSegment => 'Wanpela segment i mas stap';
+  String get trim_atLeastOneSegment =>
+      'Wanpela hap bilong rekoding i mas stap.';
 
   @override
   String get trim_segments => 'Ol Segment';
@@ -1132,7 +1133,7 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Presim long wevfom antap bilong putim\nol maka bilong brukim dispela rekoding';
 
   @override
-  String get trim_splitting => 'Brukim...';
+  String get trim_splitting => 'Brukim i go long hap';
 
   @override
   String trim_saveSegments(int count) {
@@ -1474,6 +1475,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Sampela hap bilong rekoding i mas stap.';
+
+  @override
+  String get trim_dividingDontClose => 'Brukim i go long hap, no ken pasim tab';
 
   @override
   String get trim_secondaryEqualsPrimary =>

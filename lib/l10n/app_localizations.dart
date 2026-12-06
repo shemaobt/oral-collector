@@ -2015,7 +2015,7 @@ abstract class AppLocalizations {
   /// No description provided for @trim_atLeastOneSegment.
   ///
   /// In en, this message translates to:
-  /// **'At least one segment must be kept'**
+  /// **'A part of the recording has to remain.'**
   String get trim_atLeastOneSegment;
 
   /// No description provided for @trim_segments.
@@ -2039,7 +2039,7 @@ abstract class AppLocalizations {
   /// No description provided for @trim_splitting.
   ///
   /// In en, this message translates to:
-  /// **'Splitting...'**
+  /// **'Dividing'**
   String get trim_splitting;
 
   /// No description provided for @trim_saveSegments.
@@ -2491,6 +2491,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A piece of the recording has to remain.'**
   String get trim_somethingMustRemain;
+
+  /// No description provided for @trim_dividingDontClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividing, don\'t close the tab'**
+  String get trim_dividingDontClose;
 
   /// No description provided for @trim_secondaryEqualsPrimary.
   ///

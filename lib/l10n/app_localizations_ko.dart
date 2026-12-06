@@ -1078,7 +1078,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_localNotAvailable => '로컬 오디오 파일을 사용할 수 없습니다. 먼저 녹음을 다운로드하세요.';
 
   @override
-  String get trim_atLeastOneSegment => '최소 한 개의 세그먼트를 유지해야 합니다';
+  String get trim_atLeastOneSegment => '녹음의 한 부분은 남아야 해요.';
 
   @override
   String get trim_segments => '세그먼트';
@@ -1090,7 +1090,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_instructions => '위의 파형을 탭하여 분할 지점을\n설정하고 이 녹음을 나누세요';
 
   @override
-  String get trim_splitting => '분할 중...';
+  String get trim_splitting => '나누는 중';
 
   @override
   String trim_saveSegments(int count) {
@@ -1422,6 +1422,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => '녹음의 일부는 남아 있어야 합니다.';
+
+  @override
+  String get trim_dividingDontClose => '나누는 중이에요. 탭을 닫지 마세요';
 
   @override
   String get trim_secondaryEqualsPrimary =>

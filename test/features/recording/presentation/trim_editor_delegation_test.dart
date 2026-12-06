@@ -655,6 +655,32 @@ void main() {
     expect(fake._saveCalls, 2);
   });
 
+  testWidgets('on the web, while dividing, the clay disc says «Dividindo» '
+      'beside «Dividindo, não feche a aba» switched off, and nothing in the '
+      'editor answers', (tester) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveAborted(),
+      isSaving: true,
+    );
+    await pump(tester, fake);
+
+    expect(find.bySemanticsLabel(l10n.trim_splitting), findsOneWidget);
+    expect(
+      tester
+          .widget<AppButton>(
+            find.widgetWithText(AppButton, l10n.trim_dividingDontClose),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    await tester.tap(find.byType(WebPartRow).first, warnIfMissed: false);
+    await tester.pump();
+
+    expect(find.text(l10n.trim_partsHeading), findsOneWidget);
+  });
+
   testWidgets('«Salvar 2 partes» › «Cancelar» saves nothing and «As partes» '
       'still lists the three parts', (tester) async {
     final fake = _FakeTrimEditorNotifier(
