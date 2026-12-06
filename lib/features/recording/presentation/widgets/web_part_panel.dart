@@ -225,6 +225,7 @@ class PartChoices extends ConsumerWidget {
                         sign: genreSign(g.icon),
                         chosen: g.id == chosen.genreId,
                         onTap: () => onChosen(_withGenre(g.id)),
+                        onCard: true,
                       ),
                   ],
                 ),

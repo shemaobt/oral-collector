@@ -21,6 +21,7 @@ class AppTick extends StatelessWidget {
     required this.onChanged,
     this.label,
     this.sentence = false,
+    this.onCard = false,
   });
 
   static const double textInset = _size + _gap;
@@ -29,6 +30,7 @@ class AppTick extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   final String? label;
   final bool sentence;
+  final bool onCard;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +43,11 @@ class AppTick extends StatelessWidget {
       dimension: _size,
       child: CustomPaint(
         painter: HandCutRectPainter(
-          fill: marked ? colors.primary : colors.card,
+          fill: marked
+              ? colors.primary
+              : onCard
+              ? colors.pale
+              : colors.card,
           radius: _radius,
           shadow: printed ? shadow : null,
           shadowOffset: markShadowOffset,
