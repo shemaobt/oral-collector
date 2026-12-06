@@ -50,8 +50,11 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
+import 'package:oral_collector/shared/widgets/app_labelled.dart';
 import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
+import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/waveform_visualizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
@@ -1128,6 +1131,28 @@ void main() {
       expect(find.text('Subcategoria de Narrativa'), findsNothing);
       expect(find.text('Subcategoria de Discurso Oral'), findsOneWidget);
       expect(find.text('História de Origem / Criação'), findsNothing);
+    });
+
+    testWidgets('wrapped rows of choices show 10 apart and each keeps a 44 '
+        'touch height', (tester) async {
+      await openPage(tester);
+      final choices = find.descendant(
+        of: find.widgetWithText(AppLabelled, 'Como foi a fala'),
+        matching: find.byType(AppFilterChoice),
+      );
+      Iterable<Rect> rects(Type part) => [
+        for (var i = 0; i < choices.evaluate().length; i++)
+          tester.getRect(
+            find.descendant(of: choices.at(i), matching: find.byType(part)),
+          ),
+      ];
+
+      final chips = rects(CustomPaint);
+      final tops = {for (final r in chips) r.top}.toList()..sort();
+      expect(tops.length, greaterThan(1));
+      final firstRow = chips.firstWhere((r) => r.top == tops[0]);
+      expect(tops[1] - firstRow.bottom, 10);
+      expect({for (final r in rects(Pressable)) r.height}, {44});
     });
 
     testWidgets('an empty title field offers the date title', (tester) async {
