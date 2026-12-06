@@ -31,7 +31,7 @@ class RecordingsNeedsYouBlock extends StatelessWidget {
         for (final recording in recordings)
           _Entry(
             recording: recording,
-            need: recordingNeeds(recording).firstOrNull,
+            need: recordingNeeds(recording).first,
             canEdit: canEdit(recording),
             onOpen: () => onOpen(recording),
             onAction: (action) => onAction(recording, action),
@@ -51,7 +51,7 @@ class _Entry extends StatelessWidget {
   });
 
   final LocalRecordingEntity recording;
-  final RecordingNeed? need;
+  final RecordingNeed need;
   final bool canEdit;
   final VoidCallback onOpen;
   final ValueChanged<RecordingNeedAction> onAction;
@@ -59,7 +59,6 @@ class _Entry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final need = this.need;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
@@ -67,12 +66,9 @@ class _Entry extends StatelessWidget {
         RecordingRow(
           recording: recording,
           onTap: onOpen,
-          reason: need == null
-              ? l10n.sendState_needsYou
-              : needSentence(l10n, need),
+          reason: needSentence(l10n, need),
         ),
-        if (need != null)
-          needActionButton(l10n, need, canEdit: canEdit, onAction: onAction),
+        needActionButton(l10n, need, canEdit: canEdit, onAction: onAction),
       ],
     );
   }
