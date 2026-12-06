@@ -412,6 +412,7 @@
   "trim_somethingMustRemain": "Tiene que quedar un pedazo de la grabación.",
   "trim_dividingDontClose": "Dividiendo, no cierres la pestaña",
   "trim_savingDontClose": "Guardando, no cierres la pestaña",
+  "trim_stillRunning": "Todavía no terminó. El cambio aparece aquí cuando esté listo.",
   "trim_secondaryEqualsPrimary": "La clasificación alternativa de esta grabación es igual a la principal. Corrígela antes de dividir.",
   "common_fix": "Corregir",
   "trim_webDivideBody": "{count, plural, =1{La original sale, y la parte queda como grabación. No se puede deshacer.} other{La original sale, y las {count} partes quedan como grabaciones. No se puede deshacer.}}",

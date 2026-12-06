@@ -2504,6 +2504,12 @@ abstract class AppLocalizations {
   /// **'Saving, don\'t close the tab'**
   String get trim_savingDontClose;
 
+  /// No description provided for @trim_stillRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished yet. The change shows up here when it is ready.'**
+  String get trim_stillRunning;
+
   /// No description provided for @trim_secondaryEqualsPrimary.
   ///
   /// In en, this message translates to:

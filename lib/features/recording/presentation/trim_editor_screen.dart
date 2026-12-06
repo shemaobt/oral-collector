@@ -490,6 +490,9 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           l10n.trim_splitError(friendly),
           tone: QuickNoticeTone.failed,
         );
+      case TrimSaveStillRunning():
+        showQuickNotice(context, l10n.trim_stillRunning);
+        context.go('/recordings');
       case TrimSaveAborted():
         break;
     }

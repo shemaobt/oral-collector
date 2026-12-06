@@ -1421,6 +1421,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_savingDontClose => '正在保存，请勿关闭标签页';
 
   @override
+  String get trim_stillRunning => '尚未完成。准备好后，更改会显示在这里。';
+
+  @override
   String get trim_secondaryEqualsPrimary => '此录音的备选分类与主分类相同。请先更正再分割。';
 
   @override
