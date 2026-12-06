@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +15,8 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
 
 import '../../../support/text_scale.dart';
+
+final _l10n = AppLocalizationsPt();
 
 const _genres = [
   Genre(
@@ -47,67 +51,96 @@ const _answer = {
   ),
 };
 
+var _genresHeld = true;
+String? _statsHeldFor;
+var _serverAnswers = true;
+var _online = true;
+Completer<void>? _gate;
+
 class _Genres extends GenreNotifier {
   @override
-  GenreState build() => const GenreState(genres: _genres);
+  GenreState build() =>
+      GenreState(genres: _genresHeld ? _genres : const <Genre>[]);
 
   @override
-  Future<void> fetchGenres() async {}
+  Future<void> fetchGenres() async {
+    await _gate?.future;
+    if (_serverAnswers) state = const GenreState(genres: _genres);
+  }
 }
 
 class _Stats extends StatsNotifier {
   @override
-  StatsState build() => const StatsState();
+  StatsState build() => StatsState(
+    genreStats: _statsHeldFor == null ? const {} : _answer,
+    answeredFor: _statsHeldFor,
+  );
 
   @override
-  Future<void> fetchGenreStats(String projectId) async =>
+  Future<void> fetchGenreStats(String projectId) async {
+    await _gate?.future;
+    if (_serverAnswers) {
       state = const StatsState(genreStats: _answer, answeredFor: 'p1');
+    }
+  }
 }
 
-class _Online extends SyncNotifier {
+class _Sync extends SyncNotifier {
   @override
-  SyncState build() => const SyncState(isOnline: true, connectivityKnown: true);
+  SyncState build() => SyncState(isOnline: _online, connectivityKnown: true);
+
+  void comeBack() => state = state.copyWith(isOnline: true);
+}
+
+Future<void> _pump(
+  WidgetTester tester, {
+  bool genresHeld = true,
+  String? statsHeldFor,
+  bool serverAnswers = true,
+  bool online = true,
+  bool slow = false,
+}) async {
+  _genresHeld = genresHeld;
+  _statsHeldFor = statsHeldFor;
+  _serverAnswers = serverAnswers;
+  _online = online;
+  _gate = slow ? Completer<void>() : null;
+  await pumpAtTextScale(
+    tester,
+    locale: const Locale('pt'),
+    overrides: [
+      genreNotifierProvider.overrideWith(_Genres.new),
+      statsNotifierProvider.overrideWith(_Stats.new),
+      syncNotifierProvider.overrideWith(_Sync.new),
+    ],
+    child: const ProjectHoursScreen(projectId: 'p1'),
+  );
+  await tester.pump();
+}
+
+void _expectHours() {
+  expect(find.text('18 gravações'), findsOneWidget);
+  expect(find.text('2 h 5 min'), findsNWidgets(2));
 }
 
 void main() {
-  testWidgets('the hours show once the server answers on open', (tester) async {
-    await pumpAtTextScale(
-      tester,
-      locale: const Locale('pt'),
-      overrides: [
-        genreNotifierProvider.overrideWith(_Genres.new),
-        statsNotifierProvider.overrideWith(_Stats.new),
-        syncNotifierProvider.overrideWith(_Online.new),
-      ],
-      child: const ProjectHoursScreen(projectId: 'p1'),
-    );
-    await tester.pump();
-
-    expect(find.text('18 gravações'), findsOneWidget);
-    expect(find.text('2 h 5 min'), findsNWidgets(2));
-  });
-
   testWidgets('the line under the title scrolls with the sections', (
     tester,
   ) async {
-    await pumpAtTextScale(
-      tester,
-      locale: const Locale('pt'),
-      overrides: [
-        genreNotifierProvider.overrideWith(_Genres.new),
-        statsNotifierProvider.overrideWith(_Stats.new),
-        syncNotifierProvider.overrideWith(_Online.new),
-      ],
-      child: const ProjectHoursScreen(projectId: 'p1'),
-    );
-    await tester.pump();
+    await _pump(tester);
 
     expect(
       find.descendant(
         of: find.byType(Scrollable),
-        matching: find.text(AppLocalizationsPt().projectHours_lead),
+        matching: find.text(_l10n.projectHours_lead),
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the hours show once the server answers on open', (tester) async {
+    await _pump(tester);
+
+    _expectHours();
   });
 }
