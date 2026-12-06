@@ -21,6 +21,7 @@ class TrimWaveformPanel extends StatefulWidget {
     this.playheadFraction,
     this.onPlayheadSeek,
     this.onSeekAndPlay,
+    this.chosenPart,
   });
 
   final List<double> waveformBars;
@@ -33,6 +34,7 @@ class TrimWaveformPanel extends StatefulWidget {
   final double? playheadFraction;
   final ValueChanged<double>? onPlayheadSeek;
   final ValueChanged<double>? onSeekAndPlay;
+  final int? chosenPart;
 
   @override
   State<TrimWaveformPanel> createState() => _TrimWaveformPanelState();
@@ -95,6 +97,7 @@ class _TrimWaveformPanelState extends State<TrimWaveformPanel> {
                     playheadFraction: widget.playheadFraction,
                     onPlayheadSeek: widget.onPlayheadSeek,
                     onSeekAndPlay: widget.onSeekAndPlay,
+                    chosenPart: widget.chosenPart,
                   ),
                 ),
               ),
