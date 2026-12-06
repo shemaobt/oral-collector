@@ -66,6 +66,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_retry => 'إعادة المحاولة';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'تظهر الساعات عند عودة الإنترنت.';
+
+  @override
+  String get projectHours_loadFailed => 'تعذّر تحميل الساعات.';
+
+  @override
+  String get projectHours_title => 'الساعات حسب الفئة الفرعية';
+
+  @override
+  String get projectHours_lead => 'مقدار ما سُجّل من كل نوع من القصص.';
+
+  @override
   String projectHours_recordings(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1136,7 +1149,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'ملف الصوت المحلي غير متاح. قم بتحميل التسجيل أولاً.';
 
   @override
-  String get trim_atLeastOneSegment => 'يجب الاحتفاظ بمقطع واحد على الأقل';
+  String get trim_atLeastOneSegment => 'يجب أن يبقى جزء من التسجيل.';
 
   @override
   String get trim_segments => 'المقاطع';
@@ -1149,7 +1162,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'انقر على شكل الموجة أعلاه لوضع\nعلامات التقسيم وتقسيم هذا التسجيل';
 
   @override
-  String get trim_splitting => 'جارٍ التقسيم...';
+  String get trim_splitting => 'جارٍ التقسيم';
 
   @override
   String trim_saveSegments(int count) {
@@ -1523,6 +1536,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'يجب أن يبقى جزء من التسجيل.';
+
+  @override
+  String get trim_dividingDontClose => 'جارٍ التقسيم، لا تغلق علامة التبويب';
+
+  @override
+  String get trim_savingDontClose => 'جارٍ الحفظ، لا تغلق علامة التبويب';
+
+  @override
+  String get trim_stillRunning =>
+      'لم ينتهِ بعد. سيظهر التغيير هنا عندما يصبح جاهزًا.';
 
   @override
   String get trim_secondaryEqualsPrimary =>

@@ -67,6 +67,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_retry => 'Coba Lagi';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'Jam akan muncul saat internet kembali.';
+
+  @override
+  String get projectHours_loadFailed => 'Jam tidak dapat dimuat.';
+
+  @override
+  String get projectHours_title => 'Jam per subkategori';
+
+  @override
+  String get projectHours_lead =>
+      'Berapa banyak yang sudah direkam untuk setiap jenis cerita.';
+
+  @override
   String projectHours_recordings(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1126,8 +1140,7 @@ class AppLocalizationsId extends AppLocalizations {
       'File audio lokal tidak tersedia. Unduh rekaman terlebih dahulu.';
 
   @override
-  String get trim_atLeastOneSegment =>
-      'Setidaknya satu segmen harus dipertahankan';
+  String get trim_atLeastOneSegment => 'Harus tersisa satu bagian rekaman.';
 
   @override
   String get trim_segments => 'Segmen';
@@ -1140,7 +1153,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Ketuk pada gelombang suara di atas untuk menempatkan\npenanda pembagian dan membagi rekaman ini';
 
   @override
-  String get trim_splitting => 'Membagi...';
+  String get trim_splitting => 'Sedang membagi';
 
   @override
   String trim_saveSegments(int count) {
@@ -1481,6 +1494,16 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Harus ada bagian rekaman yang tersisa.';
+
+  @override
+  String get trim_dividingDontClose => 'Sedang membagi, jangan tutup tab';
+
+  @override
+  String get trim_savingDontClose => 'Sedang menyimpan, jangan tutup tab';
+
+  @override
+  String get trim_stillRunning =>
+      'Belum selesai. Perubahan akan muncul di sini setelah siap.';
 
   @override
   String get trim_secondaryEqualsPrimary =>
