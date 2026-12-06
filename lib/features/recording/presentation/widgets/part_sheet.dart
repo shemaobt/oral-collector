@@ -60,7 +60,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
   Future<void> _listen(Duration start, Duration end) async {
     if (_untilEnd != null) return _stop();
     await _player.seek(start);
-    if (!mounted) return;
+    if (!mounted || _untilEnd != null) return;
     setState(() {
       _untilEnd = _player.positionStream.listen((at) {
         if (at >= end) unawaited(_stop());

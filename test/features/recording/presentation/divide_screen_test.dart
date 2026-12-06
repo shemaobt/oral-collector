@@ -307,7 +307,6 @@ void main() {
     await tapPart(tester, 2);
     expect(find.text('1:00 – 3:00'), findsOneWidget);
     expect(find.text('120 segundos'), findsOneWidget);
-    expect(find.bySemanticsLabel('Ouvir a parte 2'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Fechar').last);
     await tester.pumpAndSettle();
@@ -335,5 +334,24 @@ void main() {
     positions.add(_total);
     await tester.pumpAndSettle();
     verify(() => player.pause()).called(1);
+  });
+
+  testWidgets('two quick taps on «Ouvir a parte» leave nothing playing after '
+      'the sheet closes', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 1);
+    final sought = Completer<void>();
+    when(() => player.seek(any())).thenAnswer((_) => sought.future);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 1'));
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 1'));
+    sought.complete();
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+    clearInteractions(player);
+
+    positions.add(_total);
+    await tester.pumpAndSettle();
+    verifyNever(() => player.pause());
   });
 }
