@@ -8,12 +8,33 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/theme/app_theme.dart';
+import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_pill.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_sheet.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_steps.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+
+import '../../../../support/text_scale.dart';
+
+class _MockPlayer extends Mock implements AudioPlayer {}
+
+AudioPlayer _player() {
+  final player = _MockPlayer();
+  when(() => player.dispose()).thenAnswer((_) async {});
+  when(
+    () => player.playerStateStream,
+  ).thenAnswer((_) => Stream.value(PlayerState(false, ProcessingState.ready)));
+  return player;
+}
 
 Widget host(Widget child) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -209,6 +230,96 @@ void main() {
       await tester.pump();
 
       expect(opened, [PendencyKind.description]);
+    });
+  });
+
+  group('one question per sheet', () {
+    late AppLocalizations pt;
+
+    setUpAll(() async {
+      pt = await AppLocalizations.delegate.load(const Locale('pt'));
+    });
+
+    Future<List<ClassifyResult>> open(
+      WidgetTester tester, {
+      String genreId = 'narrative',
+      RecordingMutationResult outcome = RecordingMutationResult.success,
+    }) async {
+      final saved = <ClassifyResult>[];
+      final recording = LocalRecordingEntity(
+        id: 'rec-1',
+        projectId: 'p1',
+        genreId: genreId,
+        title: 'O rio',
+        durationSeconds: 760,
+        fileSizeBytes: 1000,
+        format: 'm4a',
+        localFilePath: '',
+        uploadStatus: 'local',
+        cleaningStatus: 'none',
+        recordedAt: DateTime(2026, 11, 3),
+        createdAt: DateTime(2026, 11, 3),
+        retryCount: 0,
+        uploadedBytes: 0,
+      );
+      await pumpAtTextScale(
+        tester,
+        locale: const Locale('pt'),
+        theme: AppTheme.lightTheme,
+        overrides: [audioPlayerFactoryProvider.overrideWithValue(_player)],
+        child: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showCompleteFichaSteps(
+              context,
+              recording: recording,
+              storyteller: null,
+              onAnswer: (answer) async {
+                saved.add(answer);
+                return outcome;
+              },
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return saved;
+    }
+
+    Future<void> answer(WidgetTester tester, String label) async {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    Finder dots(int step, int total) =>
+        find.bySemanticsLabel(pt.saveForm_stepOf(step, total));
+
+    testWidgets('a genre and no register: only the way of speaking', (
+      tester,
+    ) async {
+      final saved = await open(tester);
+      expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
+      expect(dots(1, 1), findsOneWidget);
+
+      await answer(tester, pt.register_casual);
+
+      expect(
+        [for (final s in saved) (s.genreId, s.registerId)],
+        [('narrative', 'casual')],
+      );
+      expect(find.text(pt.saveForm_howWasSpeech), findsNothing);
+    });
+
+    testWidgets('an answer that was not saved does not move on', (
+      tester,
+    ) async {
+      await open(tester, outcome: RecordingMutationResult.failed);
+
+      await answer(tester, pt.register_casual);
+
+      expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
+      expect(find.text(pt.recording_updateFailed), findsOneWidget);
     });
   });
 }
