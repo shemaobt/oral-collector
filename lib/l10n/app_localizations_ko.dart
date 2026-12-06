@@ -66,6 +66,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_retry => '재시도';
 
   @override
+  String get projectHours_noInternetDescription => '인터넷이 다시 연결되면 시간이 표시됩니다.';
+
+  @override
+  String get projectHours_loadFailed => '시간을 불러오지 못했습니다.';
+
+  @override
+  String get projectHours_title => '하위 범주별 시간';
+
+  @override
+  String get projectHours_lead => '이야기 종류마다 지금까지 녹음한 양입니다.';
+
+  @override
   String projectHours_recordings(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1101,7 +1113,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_localNotAvailable => '로컬 오디오 파일을 사용할 수 없습니다. 먼저 녹음을 다운로드하세요.';
 
   @override
-  String get trim_atLeastOneSegment => '최소 한 개의 세그먼트를 유지해야 합니다';
+  String get trim_atLeastOneSegment => '녹음의 한 부분은 남아야 해요.';
 
   @override
   String get trim_segments => '세그먼트';
@@ -1113,7 +1125,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_instructions => '위의 파형을 탭하여 분할 지점을\n설정하고 이 녹음을 나누세요';
 
   @override
-  String get trim_splitting => '분할 중...';
+  String get trim_splitting => '나누는 중';
 
   @override
   String trim_saveSegments(int count) {
@@ -1445,6 +1457,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => '녹음의 일부는 남아 있어야 합니다.';
+
+  @override
+  String get trim_dividingDontClose => '나누는 중이에요. 탭을 닫지 마세요';
+
+  @override
+  String get trim_savingDontClose => '저장하는 중이에요. 탭을 닫지 마세요';
+
+  @override
+  String get trim_stillRunning => '아직 끝나지 않았어요. 준비되면 여기에 변경 사항이 나타나요.';
 
   @override
   String get trim_secondaryEqualsPrimary =>
