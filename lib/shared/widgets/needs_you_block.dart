@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/theme/tokens.dart';
 import 'hand_cut_rect.dart';
 
@@ -26,7 +27,7 @@ class NeedsYouBlock extends StatelessWidget {
     final colors = AppColors.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return CustomPaint(
+    final block = CustomPaint(
       painter: HandCutRectPainter(fill: colors.soft, radius: _radius),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -60,25 +61,32 @@ class NeedsYouBlock extends StatelessWidget {
                   minWidth: double.infinity,
                   minHeight: _buttonHeight,
                 ),
-                child: isDark ? _darkInk(theme, colors, action!) : action,
+                child: action,
               ),
             ],
           ],
         ),
       ),
     );
+    return isDark ? _notePalette(theme, colors, block) : block;
   }
 
-  Widget _darkInk(ThemeData theme, AppColorSet colors, Widget action) => Theme(
-    data: theme.copyWith(
-      extensions: {
-        ...theme.extensions,
-        AppColorSet: colors.copyWith(
-          primary: colors.background,
-          onPrimary: colors.primary,
+  Widget _notePalette(ThemeData theme, AppColorSet colors, Widget block) =>
+      Theme(
+        data: theme.copyWith(
+          extensions: {
+            ...theme.extensions,
+            AppColorSet: colors.copyWith(
+              foreground: colors.noteInk,
+              primary: colors.noteInk,
+              onPrimary: colors.primary,
+              secondary: AppColors.secondary,
+            ),
+          }.values,
         ),
-      }.values,
-    ),
-    child: action,
-  );
+        child: PrintedShadowsOverride(
+          shadows: PrintedShadows.onSoft,
+          child: block,
+        ),
+      );
 }
