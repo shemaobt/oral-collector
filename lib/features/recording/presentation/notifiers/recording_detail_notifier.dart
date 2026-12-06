@@ -26,6 +26,8 @@ import '../../data/repositories/local_recording_repository.dart';
 import '../../data/server_to_local_recording.dart';
 import '../../data/services/audio_downloader.dart';
 import '../../data/services/recording_file_importer.dart';
+import '../../data/services/recording_trash.dart';
+import '../../data/services/waveform_extractor.dart';
 import '../../data/shown_to.dart';
 import '../../data/use_cases/save_recording_description.dart';
 import '../../data/use_cases/save_recording_title.dart';
@@ -1033,6 +1035,40 @@ class RecordingDetailNotifier
     } on FileSystemException {
       return const AudioRefused(AudioRefusal.failed);
     }
+  }
+
+  Future<bool> undoReplaceAudio(AudioReplaced replaced) async {
+    final trashed = replaced.trashedPath;
+    if (trashed == null) return false;
+    if (!await RecordingTrash.giveBackFile(trashed, to: replaced.oldPath)) {
+      return false;
+    }
+    if (_disposed) return true;
+    await _localRepo.replaceAudio(
+      recordingId: replaced.recordingId,
+      newFilePath: replaced.oldPath,
+      newDurationSeconds: replaced.oldDurationSeconds,
+      newFileSizeBytes: replaced.oldSizeBytes,
+    );
+    await RecordingTrash.putInTrash(
+      sourcePath: replaced.newPath,
+      metadata: {'recordingId': replaced.recordingId, 'reason': 'undone'},
+    );
+    WaveformExtractor.invalidate(replaced.newPath);
+    if (_disposed) return true;
+    final row = await _localRepo.getRecordingById(replaced.recordingId);
+    final serverId = row?.serverId;
+    if (serverId != null && serverId.isNotEmpty) {
+      await _resendAudio(
+        replaced.recordingId,
+        serverId,
+        replaced.oldDurationSeconds,
+        replaced.oldSizeBytes,
+      );
+      if (_disposed) return true;
+    }
+    await load();
+    return true;
   }
 
   Future<void> _resendAudio(

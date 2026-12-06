@@ -1865,7 +1865,25 @@ void main() {
       ]);
     });
 
-    test('a sent recording sends the new audio', () async {
+    test('undone, the row points again to the old audio and the new one is '
+        'gone', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+      final replaced = await replace(c, recording) as AudioReplaced;
+      final newPath = (await repo.getRecordingById(recordingId))!.localFilePath;
+
+      final undone = await notifierOf(c).undoReplaceAudio(replaced);
+
+      expect(undone, isTrue);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(File(row.localFilePath).readAsBytesSync(), [1, 2, 3]);
+      expect(row.durationSeconds, 30);
+      expect(row.fileSizeBytes, 1000);
+      expect(File(newPath).existsSync(), isFalse);
+    });
+
+    test('a sent recording sends the new audio, and undone sends the old '
+        'audio back', () async {
       final recording = await seed(
         uploadStatus: 'uploaded',
         serverId: 'srv-1',
@@ -1874,11 +1892,30 @@ void main() {
       final api = _FakeApiRepo();
       final c = makeContainer(api: api);
 
-      await replace(c, recording, seconds: 7.0);
+      final replaced = await replace(c, recording, seconds: 7.0);
 
       expect(api.lastServerId, 'srv-1');
       expect(api.lastUpdate['durationSeconds'], 7.0);
       expect(api.lastUpdate['fileSizeBytes'], 5);
+      expect(
+        [for (final r in await repo.getPendingUploadsOf('u1')) r.id],
+        [recordingId],
+      );
+
+      await repo.updateRecording(
+        recordingId,
+        const LocalRecordingsCompanion(uploadStatus: Value('uploaded')),
+      );
+      final undone = await notifierOf(
+        c,
+      ).undoReplaceAudio(replaced as AudioReplaced);
+
+      expect(undone, isTrue);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(File(row.localFilePath).readAsBytesSync(), [1, 2, 3]);
+      expect(api.lastServerId, 'srv-1');
+      expect(api.lastUpdate['durationSeconds'], 30);
+      expect(api.lastUpdate['fileSizeBytes'], 1000);
       expect(
         [for (final r in await repo.getPendingUploadsOf('u1')) r.id],
         [recordingId],
