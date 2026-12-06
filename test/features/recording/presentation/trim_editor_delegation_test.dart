@@ -631,7 +631,7 @@ void main() {
   });
 
   testWidgets('on the web, a failed save keeps the editor and says «Não deu '
-      'para salvar.»; «Tentar de novo» saves again without asking', (
+      'para salvar.»; «Tentar de novo» asks again before saving', (
     tester,
   ) async {
     final fake = _FakeTrimEditorNotifier(
@@ -651,7 +651,12 @@ void main() {
     await tester.tap(find.text(l10n.common_retry));
     await settle(tester);
 
-    expect(find.text(l10n.trim_divideQuestion(2)), findsNothing);
+    expect(find.text(l10n.trim_divideQuestion(2)), findsOneWidget);
+    expect(fake._saveCalls, 1);
+
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_divide));
+    await settle(tester);
+
     expect(fake._saveCalls, 2);
   });
 
