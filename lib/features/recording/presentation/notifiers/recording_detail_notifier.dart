@@ -1087,8 +1087,14 @@ class RecordingDetailNotifier
       );
     } on Exception catch (e) {
       _log.warning('replace: failed to sync new metadata to server', e);
+      if (_disposed) return;
+      await _localRepo.markMetadataPending(recordingId, const {
+        PendingMetadataField.audio,
+      }, editedBy: ref.read(authNotifierProvider).currentUser?.id);
     }
     if (_disposed) return;
-    await ref.read(syncNotifierProvider.notifier).resetAndRetry(recordingId);
+    unawaited(
+      ref.read(syncNotifierProvider.notifier).resetAndRetry(recordingId),
+    );
   }
 }
