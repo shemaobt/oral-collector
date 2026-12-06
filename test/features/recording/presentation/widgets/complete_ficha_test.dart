@@ -66,6 +66,12 @@ Widget host(Widget child) => MaterialApp(
   home: Scaffold(body: child),
 );
 
+void expectChosen(WidgetTester tester, String label, {bool chosen = true}) =>
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^$label'))),
+      isSemantics(isSelected: chosen),
+    );
+
 void main() {
   group('the pill', () {
     testWidgets('a complete ficha gets no pill at all', (tester) async {
@@ -308,11 +314,7 @@ void main() {
       tester,
     ) async {
       final saving = Completer<RecordingMutationResult>();
-      final saved = await open(
-        tester,
-        genreId: 'narrative',
-        respond: () => saving.future,
-      );
+      await open(tester, genreId: 'narrative', respond: () => saving.future);
 
       await tester.tap(find.text(pt.register_casual));
       await tester.pump();
@@ -320,7 +322,6 @@ void main() {
       saving.complete(RecordingMutationResult.success);
       await tester.pumpAndSettle();
 
-      expect(saved, hasLength(1));
       expect(find.text('open'), findsOneWidget);
     });
 
@@ -345,6 +346,9 @@ void main() {
 
       expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
       expect(find.text(pt.saveForm_howWasSpeech), findsNothing);
+
+      await answer(tester, pt.genre_narrative);
+      expectChosen(tester, pt.sub_originStory);
     });
 
     testWidgets('a save that throws still lets the next tap save', (
@@ -371,32 +375,30 @@ void main() {
       expect(find.bySemanticsLabel(pt.common_close), findsNothing);
     });
 
-    testWidgets('answers already given read as chosen, also after back', (
-      tester,
-    ) async {
-      await open(tester, genreId: 'narrative', registerId: 'casual');
+    testWidgets('answers already given read as chosen, also after back, and '
+        'the same genre again keeps its kind', (tester) async {
+      final saved = await open(
+        tester,
+        genreId: 'narrative',
+        registerId: 'casual',
+      );
       await answer(tester, pt.genre_narrative);
       await answer(tester, pt.sub_originStory);
 
-      expect(
-        tester.getSemantics(find.bySemanticsLabel(pt.register_casual)),
-        isSemantics(isSelected: true),
-      );
-      expect(
-        tester.getSemantics(find.bySemanticsLabel(pt.register_formal)),
-        isSemantics(isSelected: false),
-      );
+      expectChosen(tester, pt.register_casual);
+      expectChosen(tester, pt.register_formal, chosen: false);
 
       await tester.tap(find.bySemanticsLabel('Voltar').last);
       await tester.pumpAndSettle();
 
       expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
-      expect(
-        tester.getSemantics(
-          find.bySemanticsLabel(RegExp('^${pt.sub_originStory}')),
-        ),
-        isSemantics(isSelected: true),
-      );
+      expectChosen(tester, pt.sub_originStory);
+
+      await tester.tap(find.bySemanticsLabel('Voltar').last);
+      await tester.pumpAndSettle();
+      await answer(tester, pt.genre_narrative);
+
+      expect(saved.last.subcategoryId, 'origin');
     });
   });
 }

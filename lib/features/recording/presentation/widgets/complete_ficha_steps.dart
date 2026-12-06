@@ -97,7 +97,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     final now = _now.value;
     final answer = ClassifyResult(
       genreId: genreId ?? now.genreId,
-      subcategoryId: genreId != null
+      subcategoryId: genreId != null && genreId != now.genreId
           ? null
           : subcategoryId ?? now.subcategoryId,
       registerId: registerId ?? now.registerId,
@@ -112,16 +112,18 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     } finally {
       _saving = false;
     }
+    final saved =
+        outcome == RecordingMutationResult.success ||
+        outcome == RecordingMutationResult.savedLocallyOnly;
+    if (saved && mounted) _now.value = answer;
     if (!mounted || !page.mounted || !_isShowing(page)) return;
-    if (outcome != RecordingMutationResult.success &&
-        outcome != RecordingMutationResult.savedLocallyOnly) {
+    if (!saved) {
       return showQuickNotice(
         page,
         AppLocalizations.of(page).recording_updateFailed,
         tone: QuickNoticeTone.failed,
       );
     }
-    _now.value = answer;
     if (next == null) return Navigator.of(context).pop();
     await Navigator.of(page).push(_route(next));
   }
