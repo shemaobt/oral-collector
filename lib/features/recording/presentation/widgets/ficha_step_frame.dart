@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/context_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/brush_sign.dart';
@@ -14,7 +15,7 @@ import 'recording_player_controls.dart';
 
 const _slot = SizedBox(width: 44);
 
-class FichaStepFrame extends StatelessWidget {
+class FichaStepFrame extends StatefulWidget {
   const FichaStepFrame({
     super.key,
     required this.step,
@@ -37,14 +38,83 @@ class FichaStepFrame extends StatelessWidget {
   final Widget answers;
 
   @override
+  State<FichaStepFrame> createState() => _FichaStepFrameState();
+}
+
+class _FichaStepFrameState extends State<FichaStepFrame>
+    with SingleTickerProviderStateMixin {
+  var _forward = true;
+  late final AnimationController _sliding;
+
+  @override
+  void initState() {
+    super.initState();
+    _sliding = AnimationController(vsync: this);
+  }
+
+  @override
+  void didUpdateWidget(FichaStepFrame old) {
+    super.didUpdateWidget(old);
+    if (widget.step == old.step) return;
+    _forward = widget.step > old.step;
+    if (context.motion.still) return;
+    _sliding
+      ..duration = context.motion.base
+      ..forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _sliding.dispose();
+    super.dispose();
+  }
+
+  Widget _slide(Widget child, Animation<double> run) {
+    final motion = context.motion;
+    final side = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+    return AnimatedBuilder(
+      animation: run,
+      child: child,
+      builder: (_, child) {
+        final leaving = run.status == AnimationStatus.reverse;
+        final away = (leaving == _forward ? -1 : 1) * side * motion.slide;
+        final shown = motion.enter.transform(run.value);
+        return IgnorePointer(
+          ignoring: !run.isCompleted,
+          child: Opacity(
+            opacity: shown,
+            child: Transform.translate(
+              offset: Offset(away * (1 - shown), 0),
+              child: child,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final back = onBack;
+    final motion = context.motion;
+    final FichaStepFrame(:step, :total, :onClose, :question, :answers) = widget;
+    final back = widget.onBack;
+    final content = Column(
+      key: ValueKey(step),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        Text(question, style: Theme.of(context).textTheme.displayMedium),
+        Flexible(child: SingleChildScrollView(child: answers)),
+      ],
+    );
     return ColoredBox(
       color: AppColors.of(context).card,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
@@ -53,14 +123,21 @@ class FichaStepFrame extends StatelessWidget {
                 if (back == null)
                   _slot
                 else
-                  RoundButton.sign(
-                    sign: Sign.back,
-                    semanticLabel: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                    onPressed: back,
-                    size: RoundButtonSize.small,
-                    tone: RoundButtonTone.onCard,
+                  AnimatedBuilder(
+                    animation: _sliding,
+                    child: RoundButton.sign(
+                      sign: Sign.back,
+                      semanticLabel: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
+                      onPressed: back,
+                      size: RoundButtonSize.small,
+                      tone: RoundButtonTone.onCard,
+                    ),
+                    builder: (_, child) => IgnorePointer(
+                      ignoring: _sliding.isAnimating,
+                      child: child,
+                    ),
                   ),
                 Expanded(
                   child: Center(
@@ -81,9 +158,28 @@ class FichaStepFrame extends StatelessWidget {
                 ),
               ],
             ),
-            _RecordingLine(recording: recording, storyteller: storyteller),
-            Text(question, style: Theme.of(context).textTheme.displayMedium),
-            Flexible(child: SingleChildScrollView(child: answers)),
+            _RecordingLine(
+              recording: widget.recording,
+              storyteller: widget.storyteller,
+            ),
+            Flexible(
+              child: motion.still
+                  ? content
+                  : AnimatedSize(
+                      duration: motion.base,
+                      curve: motion.enter,
+                      alignment: Alignment.topCenter,
+                      child: AnimatedSwitcher(
+                        duration: motion.base,
+                        transitionBuilder: _slide,
+                        layoutBuilder: (current, leaving) => Stack(
+                          alignment: Alignment.topCenter,
+                          children: [...leaving, ?current],
+                        ),
+                        child: content,
+                      ),
+                    ),
+            ),
           ],
         ),
       ),
@@ -115,6 +211,7 @@ class _RecordingLine extends ConsumerWidget {
       children: [
         PlayPauseDisc(
           player: player.audioPlayer(),
+          tone: RoundButtonTone.onCard,
           onTap: () async {
             await player.load(
               filePath: kIsWeb ? null : recording.localFilePath,

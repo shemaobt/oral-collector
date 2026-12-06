@@ -51,6 +51,9 @@ class _FakeApiRepo implements RecordingApiRepository {
 }
 
 class _SavingApi extends _FakeApiRepo {
+  _SavingApi({this.unreachableAfter});
+
+  final Future<void>? unreachableAfter;
   final sent = <UpdateRecordingRequest>[];
 
   @override
@@ -59,6 +62,10 @@ class _SavingApi extends _FakeApiRepo {
     UpdateRecordingRequest request,
   ) async {
     sent.add(request);
+    if (unreachableAfter case final gate?) {
+      await gate;
+      throw const SocketException('down');
+    }
     return (success: true, reviewFlags: null);
   }
 }
@@ -431,8 +438,12 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
 
-    Future<void> openFicha(WidgetTester tester) async {
-      api = _SavingApi();
+    Future<void> openFicha(
+      WidgetTester tester, {
+      bool online = true,
+      Future<void>? unreachableAfter,
+    }) async {
+      api = _SavingApi(unreachableAfter: unreachableAfter);
       await seedRecording();
       await repo.updateRecording(
         recordingId,
@@ -456,11 +467,13 @@ void main() {
         tester,
         () => find.text(l10n.recording_completeFicha).evaluate().isNotEmpty,
       );
-      (ProviderScope.containerOf(
-                tester.element(find.byType(RecordingDetailScreen)),
-              ).read(syncNotifierProvider.notifier)
-              as _ReconnectingSyncNotifier)
-          .reconnect();
+      if (online) {
+        (ProviderScope.containerOf(
+                  tester.element(find.byType(RecordingDetailScreen)),
+                ).read(syncNotifierProvider.notifier)
+                as _ReconnectingSyncNotifier)
+            .reconnect();
+      }
       await answer(
         tester,
         l10n.recording_completeFicha,
@@ -503,6 +516,53 @@ void main() {
       );
       expect(api.sent.last.registerId, 'casual');
       expect(api.sent, hasLength(3));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(l10n.recording_savedOnDeviceOnly), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('answers kept only on the device are told once, when the '
+        'sheet closes', (tester) async {
+      await openFicha(tester, online: false);
+
+      await answer(
+        tester,
+        l10n.genre_narrative,
+        l10n.saveForm_whatKind('narrative'),
+      );
+      await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
+      expect(find.text(l10n.recording_savedOnDeviceOnly), findsNothing);
+
+      await tester.tap(find.text(l10n.register_casual));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_howWasSpeech).evaluate().isEmpty,
+      );
+
+      expect(find.text(l10n.recording_savedOnDeviceOnly), findsOneWidget);
+      expect((await stored()).registerId, 'casual');
+      await unmount(tester);
+    });
+
+    testWidgets('an answer still saving when the sheet closes is told too, '
+        'once it stays on the device', (tester) async {
+      final network = Completer<void>();
+      await openFicha(tester, unreachableAfter: network.future);
+
+      await tester.tap(find.text(l10n.genre_narrative));
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(l10n.common_close).last);
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whatGenre).evaluate().isEmpty,
+      );
+      network.complete();
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.recording_savedOnDeviceOnly).evaluate().isNotEmpty,
+      );
+
+      expect((await stored()).genreId, 'narrative');
       await unmount(tester);
     });
 

@@ -765,7 +765,8 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     final missing = whatIsMissing(recording);
     if (missing.contains(MissingDetail.genre) ||
         missing.contains(MissingDetail.register)) {
-      return showCompleteFichaSteps(
+      final saves = <Future<RecordingMutationResult>>[];
+      await showCompleteFichaSteps(
         context,
         recording: recording,
         storyteller: storytellerNameOf(
@@ -773,11 +774,21 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           resolved: _state.resolvedStoryteller,
           names: ref.read(storytellerNamesProvider).valueOrNull,
         ),
-        onAnswer: (answer) async => switch (_state.recording) {
-          final now? => _notifier.classify(now, answer),
-          null => RecordingMutationResult.failed,
+        onAnswer: (answer) {
+          final save = switch (_state.recording) {
+            final now? => _notifier.classify(now, answer),
+            null => Future.value(RecordingMutationResult.failed),
+          };
+          saves.add(save);
+          return save;
         },
       );
+      final outcomes = await Future.wait(saves);
+      if (outcomes.contains(RecordingMutationResult.savedLocallyOnly) &&
+          mounted) {
+        _showSavedOnDeviceOnly();
+      }
+      return;
     }
     if (missing.contains(MissingDetail.storyteller)) return _pickStoryteller();
     if (missing.contains(MissingDetail.description)) return _openEditDetails();
