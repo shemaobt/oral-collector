@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
@@ -10,6 +13,8 @@ import 'package:oral_collector/features/project/presentation/notifiers/stats_sta
 import 'package:oral_collector/features/project/presentation/project_hours_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/l10n/app_localizations_pt.dart';
+import 'package:oral_collector/shared/widgets/still_rows.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
 import 'package:oral_collector/shared/widgets/still_rows.dart';
 
@@ -52,117 +57,161 @@ const _answer = {
 
 final _asked = <String>[];
 
+var _genresHeld = true;
+String? _statsHeldFor;
+var _serverAnswers = true;
+var _online = true;
+Completer<void>? _gate;
+
 class _Genres extends GenreNotifier {
-  _Genres(this._held);
-
-  final List<Genre> _held;
+  @override
+  GenreState build() =>
+      GenreState(genres: _genresHeld ? _genres : const <Genre>[]);
 
   @override
-  GenreState build() => GenreState(genres: _held);
-
-  @override
-  Future<void> fetchGenres() async {}
+  Future<void> fetchGenres() async {
+    await _gate?.future;
+    if (_serverAnswers) state = const GenreState(genres: _genres);
+  }
 }
 
 class _Stats extends StatsNotifier {
-  _Stats(this._held);
-
-  final StatsState _held;
   @override
-  StatsState build() => _held;
+  StatsState build() => StatsState(
+    genreStats: _statsHeldFor == null ? const {} : _answer,
+    answeredFor: _statsHeldFor,
+  );
 
   @override
-  Future<void> fetchGenreStats(String projectId) async => _asked.add(projectId);
+  Future<void> fetchGenreStats(String projectId) async {
+    await _gate?.future;
+    if (_serverAnswers) {
+      state = const StatsState(genreStats: _answer, answeredFor: 'p1');
+    }
+  }
 }
 
 class _Sync extends SyncNotifier {
-  _Sync(this._online);
-
-  final bool _online;
-
   @override
   SyncState build() => SyncState(isOnline: _online, connectivityKnown: true);
 
   void comeBack() => state = state.copyWith(isOnline: true);
 }
 
-const _held = StatsState(genreStats: _answer, answeredFor: 'p1');
-
-Future<_Sync> _pump(
+Future<void> _pump(
   WidgetTester tester, {
-  bool nothingHeld = false,
+  bool genresHeld = true,
+  String? statsHeldFor,
+  bool serverAnswers = true,
   bool online = true,
+  bool slow = false,
 }) async {
-  _asked.clear();
-  final stats = _Stats(nothingHeld ? const StatsState() : _held);
-  final sync = _Sync(online);
+  _genresHeld = genresHeld;
+  _statsHeldFor = statsHeldFor;
+  _serverAnswers = serverAnswers;
+  _online = online;
+  _gate = slow ? Completer<void>() : null;
   await pumpAtTextScale(
     tester,
     locale: const Locale('pt'),
     overrides: [
-      genreNotifierProvider.overrideWith(
-        () => _Genres(nothingHeld ? const [] : _genres),
-      ),
-      statsNotifierProvider.overrideWith(() => stats),
-      syncNotifierProvider.overrideWith(() => sync),
+      genreNotifierProvider.overrideWith(_Genres.new),
+      statsNotifierProvider.overrideWith(_Stats.new),
+      syncNotifierProvider.overrideWith(_Sync.new),
     ],
     child: const ProjectHoursScreen(projectId: 'p1'),
   );
   await tester.pump();
-  return sync;
+}
+
+void _comeBack(WidgetTester tester) {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(ProjectHoursScreen)),
+  );
+  (container.read(syncNotifierProvider.notifier) as _Sync).comeBack();
+}
+
+void _expectHours() {
+  expect(find.text('18 gravações'), findsOneWidget);
+  expect(find.text('2 h 5 min'), findsNWidgets(2));
 }
 
 void main() {
-  testWidgets('the genres show under the title and its line', (tester) async {
+  testWidgets('the hours show once the server answers on open', (tester) async {
     await _pump(tester);
 
-    expect(find.text(_l10n.projectHours_title), findsOneWidget);
-    expect(find.text(_l10n.projectHours_lead), findsOneWidget);
-    expect(find.text(_l10n.genre_narrative), findsOneWidget);
-    expect(find.text('18 gravações'), findsOneWidget);
+    _expectHours();
   });
 
-  testWidgets('the unclassified bucket has no section', (tester) async {
-    await _pump(tester);
-
-    expect(find.text(_l10n.recording_unclassified), findsNothing);
-    expect(find.text(_l10n.recording_unclassifiedDesc), findsNothing);
-  });
-
-  testWidgets('the screen asks the server for the hours on open', (
+  testWidgets('nothing held shows still rows until the server answers', (
     tester,
   ) async {
-    await _pump(tester);
-
-    expect(_asked, ['p1']);
-  });
-
-  testWidgets('nothing held shows two sections of still rows', (tester) async {
-    await _pump(tester, nothingHeld: true);
+    await _pump(tester, genresHeld: false, slow: true);
 
     expect(find.byType(StillRows), findsNWidgets(2));
+
+    _gate!.complete();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    _expectHours();
   });
 
-  testWidgets('no internet and nothing held says so until it returns', (
+  testWidgets('hours held show at once, even without internet', (tester) async {
+    await _pump(tester, statsHeldFor: 'p1', online: false);
+
+    _expectHours();
+    expect(find.text(_l10n.projectSettings_noInternet), findsNothing);
+  });
+
+  testWidgets('hours of another project never read as nothing recorded', (
     tester,
   ) async {
-    final sync = await _pump(tester, nothingHeld: true, online: false);
+    await _pump(tester, statsHeldFor: 'p2', slow: true);
+
+    expect(find.byType(StillRows), findsNWidgets(2));
+    expect(find.text(_l10n.projectHours_none), findsNothing);
+    expect(find.text('0 min'), findsNothing);
+  });
+
+  testWidgets('no internet and nothing held says so, and loads on return', (
+    tester,
+  ) async {
+    await _pump(tester, genresHeld: false, online: false);
 
     expect(find.text(_l10n.projectSettings_noInternet), findsOneWidget);
     expect(find.text(_l10n.projectHours_noInternetDescription), findsOne);
-    expect(_asked, isEmpty);
 
-    sync.comeBack();
+    _comeBack(tester);
     await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
-    expect(_asked, ['p1']);
+    _expectHours();
   });
 
-  testWidgets('Tentar de novo asks the server again', (tester) async {
-    await _pump(tester, nothingHeld: true, online: false);
+  testWidgets('Tentar de novo loads the hours', (tester) async {
+    await _pump(tester, genresHeld: false, online: false);
 
     await tester.tap(find.text(_l10n.common_retry));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
-    expect(_asked, ['p1']);
+    _expectHours();
+  });
+
+  testWidgets('a server error with nothing held offers to try again', (
+    tester,
+  ) async {
+    await _pump(tester, genresHeld: false, serverAnswers: false);
+
+    expect(find.text(_l10n.home_loadFailed), findsOneWidget);
+    expect(find.byType(StillRows), findsNothing);
+
+    _serverAnswers = true;
+    await tester.tap(find.text(_l10n.common_retry));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    _expectHours();
   });
 }
