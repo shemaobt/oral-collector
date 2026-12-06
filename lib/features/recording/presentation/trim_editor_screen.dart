@@ -123,18 +123,14 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       secondaryGenreId: recording.secondaryGenreId,
       secondarySubcategoryId: recording.secondarySubcategoryId,
     )) {
-      _notifier.setUnavailable(
-        AppLocalizations.of(context).recording_secondaryCollisionBanner,
-      );
+      _notifier.setUnavailable(TrimUnavailable.secondaryEqualsPrimary);
       return;
     }
 
     try {
       if (kIsWeb) {
         if (recording.gcsUrl == null) {
-          _notifier.setUnavailable(
-            'Audio URL not available for this recording.',
-          );
+          _notifier.setUnavailable(TrimUnavailable.noAudio);
           return;
         }
         try {
@@ -143,9 +139,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       } else {
         if (recording.localFilePath.isEmpty ||
             !await ref.read(fileExistsProvider)(recording.localFilePath)) {
-          _notifier.setUnavailable(
-            'Local audio file not available. Download the recording first.',
-          );
+          _notifier.setUnavailable(TrimUnavailable.noAudio);
           return;
         }
         await _player!.setFilePath(recording.localFilePath);
@@ -185,7 +179,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       if (kIsWeb) {
         _notifier.loadFailed();
       } else {
-        _notifier.setUnavailable(AppLocalizations.of(context).trim_openFailed);
+        _notifier.setUnavailable(TrimUnavailable.noAudio);
       }
     }
   }
@@ -562,7 +556,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     final isWeb = ref.watch(isWebPlatformProvider);
 
     if (state.isLoading ||
-        state.errorMessage != null ||
+        state.unavailable != null ||
         state.loadError != null ||
         state.recording == null) {
       return isWeb
@@ -702,7 +696,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     final Widget card;
     if (state.isLoading) {
       card = const CutOpeningCard.web();
-    } else if (state.errorMessage == l10n.recording_secondaryCollisionBanner) {
+    } else if (state.unavailable == TrimUnavailable.secondaryEqualsPrimary) {
       card = NeedsYouBlock(
         title: l10n.sendState_needsYou,
         text: l10n.trim_secondaryEqualsPrimary,
@@ -712,7 +706,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           onPressed: _leave,
         ),
       );
-    } else if (state.errorMessage != null || state.loadError != null) {
+    } else if (state.unavailable != null || state.loadError != null) {
       card = CutNotOpenedCard(
         message: l10n.trim_audioUrlNotAvailable,
         onRetry: _load,
@@ -743,14 +737,12 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   }
 
   Widget _phoneWaitingScaffold(AppLocalizations l10n, TrimEditorState state) {
-    final cannotSplit =
-        state.errorMessage == l10n.recording_secondaryCollisionBanner;
     final Widget card;
     if (state.isLoading) {
       card = const CutOpeningCard();
-    } else if (cannotSplit) {
-      card = CutNotOpenedCard(message: state.errorMessage!);
-    } else if (state.errorMessage != null || state.loadError != null) {
+    } else if (state.unavailable == TrimUnavailable.secondaryEqualsPrimary) {
+      card = CutNotOpenedCard(message: l10n.recording_secondaryCollisionBanner);
+    } else if (state.unavailable != null || state.loadError != null) {
       card = CutNotOpenedCard(message: l10n.trim_openFailed, onRetry: _load);
     } else {
       card = CutNotOpenedCard(message: l10n.trim_notFound);
