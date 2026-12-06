@@ -146,6 +146,7 @@ class _WebPartPanelState extends ConsumerState<WebPartPanel> {
                       onChanged: (v) => setState(() => _toAll = v),
                       label: l10n.trim_applyToAllParts,
                       sentence: true,
+                      onCard: true,
                     ),
                   ),
                   AppButton(
