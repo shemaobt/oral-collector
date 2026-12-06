@@ -597,6 +597,8 @@
   "admin_refreshCleaning": "Actualizar cola de limpieza",
   "admin_cleaningWebOnly": "La limpieza de audio es una función exclusiva de la web. Los procesos de limpieza se ejecutan en el servidor.",
   "admin_noCleaningRecordings": "No hay grabaciones marcadas para limpieza",
+  "admin_cleanOnComputer": "Ábrelo en una computadora para limpiar audio. Aquí ves la cola.",
+  "admin_inQueue": "En la cola",
   "admin_cleaningTitle": "Título",
   "admin_cleaningDuration": "Duración",
   "admin_cleaningSize": "Tamaño",

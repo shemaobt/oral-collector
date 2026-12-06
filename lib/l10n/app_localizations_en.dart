@@ -2253,6 +2253,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_noCleaningRecordings => 'No recordings flagged for cleaning';
 
   @override
+  String get admin_cleanOnComputer =>
+      'Open this on a computer to clean audio. Here you see the queue.';
+
+  @override
+  String get admin_inQueue => 'In the queue';
+
+  @override
   String get admin_cleaningTitle => 'Title';
 
   @override

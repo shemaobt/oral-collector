@@ -2292,6 +2292,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun enregistrement signalé pour nettoyage';
 
   @override
+  String get admin_cleanOnComputer =>
+      'Ouvrez sur un ordinateur pour nettoyer l\'audio. Ici, vous voyez la file.';
+
+  @override
+  String get admin_inQueue => 'Dans la file';
+
+  @override
   String get admin_cleaningTitle => 'Titre';
 
   @override

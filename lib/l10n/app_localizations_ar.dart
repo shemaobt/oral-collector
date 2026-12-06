@@ -2330,6 +2330,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_noCleaningRecordings => 'لا توجد تسجيلات مُعلّمة للتنظيف';
 
   @override
+  String get admin_cleanOnComputer =>
+      'افتح على الحاسوب لتنظيف الصوت. هنا ترى قائمة الانتظار.';
+
+  @override
+  String get admin_inQueue => 'في قائمة الانتظار';
+
+  @override
   String get admin_cleaningTitle => 'العنوان';
 
   @override

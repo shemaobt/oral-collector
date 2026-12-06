@@ -597,6 +597,8 @@
   "admin_refreshCleaning": "تحديث قائمة التنظيف",
   "admin_cleaningWebOnly": "تنظيف الصوت ميزة للويب فقط. عمليات التنظيف تعمل على الخادم.",
   "admin_noCleaningRecordings": "لا توجد تسجيلات مُعلّمة للتنظيف",
+  "admin_cleanOnComputer": "افتح على الحاسوب لتنظيف الصوت. هنا ترى قائمة الانتظار.",
+  "admin_inQueue": "في قائمة الانتظار",
   "admin_cleaningTitle": "العنوان",
   "admin_cleaningDuration": "المدة",
   "admin_cleaningSize": "الحجم",

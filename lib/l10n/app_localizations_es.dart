@@ -2267,6 +2267,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay grabaciones marcadas para limpieza';
 
   @override
+  String get admin_cleanOnComputer =>
+      'Ábrelo en una computadora para limpiar audio. Aquí ves la cola.';
+
+  @override
+  String get admin_inQueue => 'En la cola';
+
+  @override
   String get admin_cleaningTitle => 'Título';
 
   @override

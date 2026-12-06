@@ -1284,6 +1284,8 @@
   "admin_refreshCleaning": "Refresh cleaning queue",
   "admin_cleaningWebOnly": "Audio cleaning is a web-only feature. Cleaning processes run on the server.",
   "admin_noCleaningRecordings": "No recordings flagged for cleaning",
+  "admin_cleanOnComputer": "Open this on a computer to clean audio. Here you see the queue.",
+  "admin_inQueue": "In the queue",
   "admin_cleaningTitle": "Title",
   "admin_cleaningDuration": "Duration",
   "admin_cleaningSize": "Size",

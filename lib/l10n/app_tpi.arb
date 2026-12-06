@@ -597,6 +597,8 @@
   "admin_refreshCleaning": "Rifresim klu bilong klining",
   "admin_cleaningWebOnly": "Klining bilong audio em bilong web tasol. Klining proses i ran long seva.",
   "admin_noCleaningRecordings": "I no gat rekoding i makim bilong klining",
+  "admin_cleanOnComputer": "Opim long kompyuta bilong klinim audio. Long hia yu lukim lain.",
+  "admin_inQueue": "I stap long lain",
   "admin_cleaningTitle": "Nem",
   "admin_cleaningDuration": "Hamas longpela taim",
   "admin_cleaningSize": "Sais",

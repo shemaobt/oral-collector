@@ -2263,7 +2263,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get admin_noCleaningRecordings =>
-      'Nenhuma gravação marcada para limpeza';
+      'Nenhuma gravação na fila de limpeza.';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'Abra no computador para limpar áudio. Aqui você vê a fila.';
+
+  @override
+  String get admin_inQueue => 'Na fila';
 
   @override
   String get admin_cleaningTitle => 'Título';

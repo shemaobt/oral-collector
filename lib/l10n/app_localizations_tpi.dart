@@ -2235,6 +2235,13 @@ class AppLocalizationsTpi extends AppLocalizations {
       'I no gat rekoding i makim bilong klining';
 
   @override
+  String get admin_cleanOnComputer =>
+      'Opim long kompyuta bilong klinim audio. Long hia yu lukim lain.';
+
+  @override
+  String get admin_inQueue => 'I stap long lain';
+
+  @override
   String get admin_cleaningTitle => 'Nem';
 
   @override

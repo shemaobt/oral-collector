@@ -7,10 +7,22 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_disc.dart';
+import '../../../../shared/widgets/app_row.dart';
+import '../../../../shared/widgets/app_tile.dart';
+import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
+import '../../../../shared/widgets/row_group.dart';
+import '../../../../shared/widgets/section_header.dart';
+import '../../../../shared/widgets/status_banner.dart';
+import '../../../../shared/widgets/still_rows.dart';
 import '../../../recording/domain/entities/recording.dart';
+import '../../../recording/presentation/notifiers/recording_session_notifier.dart';
+import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../notifiers/admin_notifier.dart';
 import 'admin_mini_stat.dart';
+
+const double _headingGap = 6;
 
 class CleaningSection extends ConsumerStatefulWidget {
   const CleaningSection({super.key, required this.recordings});
@@ -86,6 +98,9 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
 
   @override
   Widget build(BuildContext context) {
+    if (!ref.watch(isWebPlatformProvider)) {
+      return _PhoneQueue(widget.recordings);
+    }
     final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
     final isWide = MediaQuery.of(context).size.width >= 800;
@@ -353,6 +368,81 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
             ),
           );
         }),
+      ],
+    );
+  }
+}
+
+class _PhoneQueue extends ConsumerWidget {
+  const _PhoneQueue(this.recordings);
+
+  final List<Recording> recordings;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final muted = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: AppColors.of(context).secondary);
+    final isOffline = ref.watch(
+      syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
+    );
+    final isLoading = ref.watch(
+      adminNotifierProvider.select((s) => s.isLoading),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (isOffline)
+          StatusBanner(
+            sign: Sign.offline,
+            text: l10n.admin_offline,
+            margin: const EdgeInsets.only(bottom: SpacingScale.s12),
+          ),
+        StatusBanner(
+          sign: Sign.info,
+          text: l10n.admin_cleanOnComputer,
+          margin: const EdgeInsets.only(bottom: SpacingScale.s12),
+        ),
+        if (recordings.isEmpty)
+          AppTile(
+            padding: const EdgeInsets.all(18),
+            child: isLoading
+                ? const StillRows()
+                : Text(
+                    l10n.admin_noCleaningRecordings,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.of(context).secondary,
+                    ),
+                  ),
+          )
+        else ...[
+          SectionHeader(
+            title: l10n.admin_inQueue,
+            trailing: Text(
+              l10n.admin_recordingCount(recordings.length),
+              style: muted,
+            ),
+          ),
+          const SizedBox(height: _headingGap),
+          RowGroup(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            children: [
+              for (final r in recordings)
+                AppRow(
+                  lead: const AppDisc(
+                    tone: DiscTone.onCard,
+                    child: BrushSign(Sign.file),
+                  ),
+                  title: r.title ?? l10n.common_untitled,
+                  muted: r.title == null,
+                  detail:
+                      '${formatLength(r.durationSeconds)} · '
+                      '${formatSizeAndFormat(r.fileSizeBytes, r.format, locale: l10n.localeName)}',
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }
