@@ -1527,6 +1527,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'The recording is replaced by a new one, with the volume changed. This cannot be undone.';
 
   @override
+  String get trim_volumeSaved => 'Volume saved';
+
+  @override
+  String get trim_notSaved => 'Couldn\'t save.';
+
+  @override
+  String get common_see => 'See';
+
+  @override
   String trim_recordedOn(String date) {
     return 'recorded on $date';
   }

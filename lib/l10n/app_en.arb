@@ -855,6 +855,9 @@
   },
   "trim_saveVolumeQuestion": "Save the volume?",
   "trim_saveVolumeBody": "The recording is replaced by a new one, with the volume changed. This cannot be undone.",
+  "trim_volumeSaved": "Volume saved",
+  "trim_notSaved": "Couldn't save.",
+  "common_see": "See",
   "trim_recordedOn": "recorded on {date}",
   "@trim_recordedOn": {
     "placeholders": {

@@ -2516,6 +2516,24 @@ abstract class AppLocalizations {
   /// **'The recording is replaced by a new one, with the volume changed. This cannot be undone.'**
   String get trim_saveVolumeBody;
 
+  /// No description provided for @trim_volumeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume saved'**
+  String get trim_volumeSaved;
+
+  /// No description provided for @trim_notSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save.'**
+  String get trim_notSaved;
+
+  /// No description provided for @common_see.
+  ///
+  /// In en, this message translates to:
+  /// **'See'**
+  String get common_see;
+
   /// No description provided for @trim_recordedOn.
   ///
   /// In en, this message translates to:
