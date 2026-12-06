@@ -213,4 +213,8 @@ void main() {
 
     expect(formatDayMonthYear(date, 'pt'), '23 nov 2026');
   });
+
+  test('a language intl does not know reads in English months', () {
+    expect(formatDayMonthYear(DateTime(2026, 3, 12), 'tpi'), '12 Mar 2026');
+  });
 }
