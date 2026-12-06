@@ -71,17 +71,20 @@ class SaveChoiceRow extends StatelessWidget {
     super.key,
     required this.name,
     this.explanation,
+    this.chosen = false,
     required this.onTap,
   });
 
   final String name;
   final String? explanation;
+  final bool chosen;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      selected: chosen,
       enabled: onTap != null,
       label: [name, ?explanation].join('. '),
       excludeSemantics: true,
@@ -93,9 +96,11 @@ class SaveChoiceRow extends StatelessWidget {
           title: name,
           detail: explanation,
           state: BrushSign(
-            Sign.next,
+            chosen ? Sign.check : Sign.next,
             size: 14,
-            color: AppColors.of(context).secondary,
+            color: chosen
+                ? AppColors.of(context).primary
+                : AppColors.of(context).secondary,
           ),
         ),
       ),
