@@ -1230,16 +1230,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'Hériter';
-
-  @override
-  String get trim_applyToAll => 'Appliquer à tous';
-
-  @override
   String get trim_copyFromPrevious => 'Copier du précédent';
-
-  @override
-  String get trim_classifySegment => 'Classer le segment';
 
   @override
   String get trim_volume => 'Volume';
@@ -1407,6 +1398,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trim_partSameAsRecording => 'Comme l\'enregistrement';
+
+  @override
+  String get trim_backToParts => 'Revenir aux parties';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return 'Comme la partie $n';
+  }
+
+  @override
+  String get trim_applyToAllParts => 'Appliquer à toutes les parties';
+
+  @override
+  String get trim_partDone => 'Terminé';
 
   @override
   String get trim_partTakenOut => 'Retirée : ne devient pas un enregistrement';
