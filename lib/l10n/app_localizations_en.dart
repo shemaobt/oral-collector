@@ -2104,9 +2104,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_projects => 'Projects';
 
   @override
-  String get admin_genres => 'Genres';
-
-  @override
   String get admin_cleaning => 'Cleaning';
 
   @override
@@ -2207,73 +2204,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_noRecordings => 'no recordings';
 
   @override
-  String get admin_genresAndSubcategories => 'Genres & Subcategories';
-
-  @override
-  String get admin_addGenre => 'Add Genre';
-
-  @override
-  String get admin_noGenres => 'No genres found';
-
-  @override
-  String get admin_genreName => 'Genre Name';
-
-  @override
-  String get admin_required => 'Required';
-
-  @override
   String get admin_descriptionOptional => 'Description (optional)';
-
-  @override
-  String get admin_genreCreated => 'Genre created';
-
-  @override
-  String get admin_editGenre => 'Edit genre';
-
-  @override
-  String get admin_deleteGenre => 'Delete genre';
-
-  @override
-  String get admin_addSubcategory => 'Add subcategory';
-
-  @override
-  String get admin_editGenreTitle => 'Edit Genre';
-
-  @override
-  String get admin_genreUpdated => 'Genre updated';
-
-  @override
-  String get admin_deleteGenreTitle => 'Delete Genre';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return 'Delete \"$name\" and all its subcategories?';
-  }
-
-  @override
-  String get admin_genreDeleted => 'Genre deleted';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return 'Add Subcategory to $name';
-  }
-
-  @override
-  String get admin_subcategoryName => 'Subcategory Name';
-
-  @override
-  String get admin_subcategoryCreated => 'Subcategory created';
-
-  @override
-  String get admin_deleteSubcategory => 'Delete Subcategory';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return 'Delete \"$name\"?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'Subcategory deleted';
 
   @override
   String get admin_cleaningQueue => 'Audio Cleaning Queue';

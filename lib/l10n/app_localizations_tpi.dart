@@ -2088,9 +2088,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_projects => 'Ol Projek';
 
   @override
-  String get admin_genres => 'Ol Kain';
-
-  @override
   String get admin_cleaning => 'Klining';
 
   @override
@@ -2188,73 +2185,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_noRecordings => 'i no gat rekoding';
 
   @override
-  String get admin_genresAndSubcategories => 'Ol Kain na Sabkategori';
-
-  @override
-  String get admin_addGenre => 'Putim Kain';
-
-  @override
-  String get admin_noGenres => 'I no painim kain';
-
-  @override
-  String get admin_genreName => 'Nem bilong Kain';
-
-  @override
-  String get admin_required => 'I mas i stap';
-
-  @override
   String get admin_descriptionOptional => 'Tok piksa (sapos yu laik)';
-
-  @override
-  String get admin_genreCreated => 'Kain i wokim pinis';
-
-  @override
-  String get admin_editGenre => 'Senisim kain';
-
-  @override
-  String get admin_deleteGenre => 'Rausim kain';
-
-  @override
-  String get admin_addSubcategory => 'Putim sabkategori';
-
-  @override
-  String get admin_editGenreTitle => 'Senisim Kain';
-
-  @override
-  String get admin_genreUpdated => 'Kain i apdet pinis';
-
-  @override
-  String get admin_deleteGenreTitle => 'Rausim Kain';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return 'Rausim \"$name\" na olgeta sabkategori bilong em?';
-  }
-
-  @override
-  String get admin_genreDeleted => 'Kain i raus pinis';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return 'Putim Sabkategori long $name';
-  }
-
-  @override
-  String get admin_subcategoryName => 'Nem bilong Sabkategori';
-
-  @override
-  String get admin_subcategoryCreated => 'Sabkategori i wokim pinis';
-
-  @override
-  String get admin_deleteSubcategory => 'Rausim Sabkategori';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return 'Rausim \"$name\"?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'Sabkategori i raus pinis';
 
   @override
   String get admin_cleaningQueue => 'Klu bilong Klinim Audio';

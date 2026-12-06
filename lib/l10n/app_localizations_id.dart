@@ -2085,9 +2085,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_projects => 'Proyek';
 
   @override
-  String get admin_genres => 'Genre';
-
-  @override
   String get admin_cleaning => 'Pembersihan';
 
   @override
@@ -2185,73 +2182,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_noRecordings => 'tidak ada rekaman';
 
   @override
-  String get admin_genresAndSubcategories => 'Genre & Subkategori';
-
-  @override
-  String get admin_addGenre => 'Tambah Genre';
-
-  @override
-  String get admin_noGenres => 'Tidak ada genre ditemukan';
-
-  @override
-  String get admin_genreName => 'Nama Genre';
-
-  @override
-  String get admin_required => 'Wajib';
-
-  @override
   String get admin_descriptionOptional => 'Deskripsi (opsional)';
-
-  @override
-  String get admin_genreCreated => 'Genre dibuat';
-
-  @override
-  String get admin_editGenre => 'Ubah genre';
-
-  @override
-  String get admin_deleteGenre => 'Hapus genre';
-
-  @override
-  String get admin_addSubcategory => 'Tambah subkategori';
-
-  @override
-  String get admin_editGenreTitle => 'Ubah Genre';
-
-  @override
-  String get admin_genreUpdated => 'Genre diperbarui';
-
-  @override
-  String get admin_deleteGenreTitle => 'Hapus Genre';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return 'Hapus \"$name\" dan semua subkategorinya?';
-  }
-
-  @override
-  String get admin_genreDeleted => 'Genre dihapus';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return 'Tambah Subkategori ke $name';
-  }
-
-  @override
-  String get admin_subcategoryName => 'Nama Subkategori';
-
-  @override
-  String get admin_subcategoryCreated => 'Subkategori dibuat';
-
-  @override
-  String get admin_deleteSubcategory => 'Hapus Subkategori';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return 'Hapus \"$name\"?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'Subkategori dihapus';
 
   @override
   String get admin_cleaningQueue => 'Antrean Pembersihan Audio';

@@ -2116,9 +2116,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_projects => 'Projetos';
 
   @override
-  String get admin_genres => 'Gêneros';
-
-  @override
   String get admin_cleaning => 'Limpeza';
 
   @override
@@ -2219,73 +2216,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_noRecordings => 'nenhuma gravação';
 
   @override
-  String get admin_genresAndSubcategories => 'Gêneros e Subcategorias';
-
-  @override
-  String get admin_addGenre => 'Adicionar Gênero';
-
-  @override
-  String get admin_noGenres => 'Nenhum gênero encontrado';
-
-  @override
-  String get admin_genreName => 'Nome do Gênero';
-
-  @override
-  String get admin_required => 'Obrigatório';
-
-  @override
   String get admin_descriptionOptional => 'Descrição (opcional)';
-
-  @override
-  String get admin_genreCreated => 'Gênero criado';
-
-  @override
-  String get admin_editGenre => 'Editar gênero';
-
-  @override
-  String get admin_deleteGenre => 'Excluir gênero';
-
-  @override
-  String get admin_addSubcategory => 'Adicionar subcategoria';
-
-  @override
-  String get admin_editGenreTitle => 'Editar Gênero';
-
-  @override
-  String get admin_genreUpdated => 'Gênero atualizado';
-
-  @override
-  String get admin_deleteGenreTitle => 'Excluir Gênero';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return 'Excluir \"$name\" e todas as suas subcategorias?';
-  }
-
-  @override
-  String get admin_genreDeleted => 'Gênero excluído';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return 'Adicionar Subcategoria a $name';
-  }
-
-  @override
-  String get admin_subcategoryName => 'Nome da Subcategoria';
-
-  @override
-  String get admin_subcategoryCreated => 'Subcategoria criada';
-
-  @override
-  String get admin_deleteSubcategory => 'Excluir Subcategoria';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return 'Excluir \"$name\"?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'Subcategoria excluída';
 
   @override
   String get admin_cleaningQueue => 'Fila de Limpeza de Áudio';

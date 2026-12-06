@@ -3338,12 +3338,6 @@ abstract class AppLocalizations {
   /// **'Projects'**
   String get admin_projects;
 
-  /// No description provided for @admin_genres.
-  ///
-  /// In en, this message translates to:
-  /// **'Genres'**
-  String get admin_genres;
-
   /// No description provided for @admin_cleaning.
   ///
   /// In en, this message translates to:
@@ -3488,131 +3482,11 @@ abstract class AppLocalizations {
   /// **'no recordings'**
   String get admin_noRecordings;
 
-  /// No description provided for @admin_genresAndSubcategories.
-  ///
-  /// In en, this message translates to:
-  /// **'Genres & Subcategories'**
-  String get admin_genresAndSubcategories;
-
-  /// No description provided for @admin_addGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Genre'**
-  String get admin_addGenre;
-
-  /// No description provided for @admin_noGenres.
-  ///
-  /// In en, this message translates to:
-  /// **'No genres found'**
-  String get admin_noGenres;
-
-  /// No description provided for @admin_genreName.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre Name'**
-  String get admin_genreName;
-
-  /// No description provided for @admin_required.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get admin_required;
-
   /// No description provided for @admin_descriptionOptional.
   ///
   /// In en, this message translates to:
   /// **'Description (optional)'**
   String get admin_descriptionOptional;
-
-  /// No description provided for @admin_genreCreated.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre created'**
-  String get admin_genreCreated;
-
-  /// No description provided for @admin_editGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit genre'**
-  String get admin_editGenre;
-
-  /// No description provided for @admin_deleteGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete genre'**
-  String get admin_deleteGenre;
-
-  /// No description provided for @admin_addSubcategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Add subcategory'**
-  String get admin_addSubcategory;
-
-  /// No description provided for @admin_editGenreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Genre'**
-  String get admin_editGenreTitle;
-
-  /// No description provided for @admin_genreUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre updated'**
-  String get admin_genreUpdated;
-
-  /// No description provided for @admin_deleteGenreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Genre'**
-  String get admin_deleteGenreTitle;
-
-  /// No description provided for @admin_deleteGenreConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete \"{name}\" and all its subcategories?'**
-  String admin_deleteGenreConfirm(String name);
-
-  /// No description provided for @admin_genreDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre deleted'**
-  String get admin_genreDeleted;
-
-  /// No description provided for @admin_addSubcategoryTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Subcategory to {name}'**
-  String admin_addSubcategoryTo(String name);
-
-  /// No description provided for @admin_subcategoryName.
-  ///
-  /// In en, this message translates to:
-  /// **'Subcategory Name'**
-  String get admin_subcategoryName;
-
-  /// No description provided for @admin_subcategoryCreated.
-  ///
-  /// In en, this message translates to:
-  /// **'Subcategory created'**
-  String get admin_subcategoryCreated;
-
-  /// No description provided for @admin_deleteSubcategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Subcategory'**
-  String get admin_deleteSubcategory;
-
-  /// No description provided for @admin_deleteSubcategoryConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete \"{name}\"?'**
-  String admin_deleteSubcategoryConfirm(String name);
-
-  /// No description provided for @admin_subcategoryDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Subcategory deleted'**
-  String get admin_subcategoryDeleted;
 
   /// No description provided for @admin_cleaningQueue.
   ///

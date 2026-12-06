@@ -2106,9 +2106,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_projects => 'Miradi';
 
   @override
-  String get admin_genres => 'Aina';
-
-  @override
   String get admin_cleaning => 'Usafishaji';
 
   @override
@@ -2209,73 +2206,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_noRecordings => 'hakuna rekodi';
 
   @override
-  String get admin_genresAndSubcategories => 'Aina na Aina Ndogo';
-
-  @override
-  String get admin_addGenre => 'Ongeza Aina';
-
-  @override
-  String get admin_noGenres => 'Hakuna aina iliyopatikana';
-
-  @override
-  String get admin_genreName => 'Jina la Aina';
-
-  @override
-  String get admin_required => 'Inahitajika';
-
-  @override
   String get admin_descriptionOptional => 'Maelezo (si lazima)';
-
-  @override
-  String get admin_genreCreated => 'Aina imeundwa';
-
-  @override
-  String get admin_editGenre => 'Hariri aina';
-
-  @override
-  String get admin_deleteGenre => 'Futa aina';
-
-  @override
-  String get admin_addSubcategory => 'Ongeza aina ndogo';
-
-  @override
-  String get admin_editGenreTitle => 'Hariri Aina';
-
-  @override
-  String get admin_genreUpdated => 'Aina imesasishwa';
-
-  @override
-  String get admin_deleteGenreTitle => 'Futa Aina';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return 'Futa \"$name\" na aina zake ndogo zote?';
-  }
-
-  @override
-  String get admin_genreDeleted => 'Aina imefutwa';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return 'Ongeza Aina Ndogo kwa $name';
-  }
-
-  @override
-  String get admin_subcategoryName => 'Jina la Aina Ndogo';
-
-  @override
-  String get admin_subcategoryCreated => 'Aina ndogo imeundwa';
-
-  @override
-  String get admin_deleteSubcategory => 'Futa Aina Ndogo';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return 'Futa \"$name\"?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'Aina ndogo imefutwa';
 
   @override
   String get admin_cleaningQueue => 'Foleni ya Usafishaji wa Sauti';

@@ -623,7 +623,6 @@
   "admin_title": "管理",
   "admin_overview": "概览",
   "admin_projects": "项目",
-  "admin_genres": "体裁",
   "admin_cleaning": "清理",
   "admin_accessRequired": "仅限平台管理员。",
   "admin_offline": "没有网络。网络恢复后数字会重新显示。",
@@ -648,48 +647,7 @@
   "admin_memberCount": "{count, plural, other{{count} 位成员}}",
   "admin_recordingCount": "{count, plural, other{{count} 条录音}}",
   "admin_noRecordings": "暂无录音",
-  "admin_genresAndSubcategories": "体裁与子类别",
-  "admin_addGenre": "添加体裁",
-  "admin_noGenres": "未找到体裁",
-  "admin_genreName": "体裁名称",
-  "admin_required": "必填",
   "admin_descriptionOptional": "描述（选填）",
-  "admin_genreCreated": "体裁已创建",
-  "admin_editGenre": "编辑体裁",
-  "admin_deleteGenre": "删除体裁",
-  "admin_addSubcategory": "添加子类别",
-  "admin_editGenreTitle": "编辑体裁",
-  "admin_genreUpdated": "体裁已更新",
-  "admin_deleteGenreTitle": "删除体裁",
-  "admin_deleteGenreConfirm": "确定要删除\"{name}\"及其所有子类别吗？",
-  "@admin_deleteGenreConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "admin_genreDeleted": "体裁已删除",
-  "admin_addSubcategoryTo": "向 {name} 添加子类别",
-  "@admin_addSubcategoryTo": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "admin_subcategoryName": "子类别名称",
-  "admin_subcategoryCreated": "子类别已创建",
-  "admin_deleteSubcategory": "删除子类别",
-  "admin_deleteSubcategoryConfirm": "确定要删除\"{name}\"吗？",
-  "@admin_deleteSubcategoryConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "admin_subcategoryDeleted": "子类别已删除",
   "admin_cleaningQueue": "音频清理队列",
   "admin_cleanSelected": "清理所选 ({count})",
   "@admin_cleanSelected": {
