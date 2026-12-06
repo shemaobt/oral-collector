@@ -1534,9 +1534,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_applyToAll => '모두에 적용';
 
   @override
-  String get import_fieldRequired => '필수';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

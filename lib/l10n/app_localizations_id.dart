@@ -1582,9 +1582,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_applyToAll => 'Terapkan ke semua';
 
   @override
-  String get import_fieldRequired => 'Wajib';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

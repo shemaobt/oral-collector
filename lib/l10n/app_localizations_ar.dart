@@ -1621,9 +1621,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_applyToAll => 'تطبيق على الكل';
 
   @override
-  String get import_fieldRequired => 'مطلوب';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

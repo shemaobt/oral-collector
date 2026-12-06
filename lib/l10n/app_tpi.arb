@@ -449,7 +449,6 @@
   "import_importAndSave": "Importim na Sevim",
   "import_setForAll": "Makim long olgeta fail",
   "import_applyToAll": "Yusim long olgeta",
-  "import_fieldRequired": "Mas i gat",
   "import_validationBanner": "{count, plural, =1{1 fail i nogat ol samting i mas stap} other{{count} fail i nogat ol samting i mas stap}}",
   "@import_validationBanner": {
     "placeholders": {

@@ -449,7 +449,6 @@
   "import_importAndSave": "가져오기 및 저장",
   "import_setForAll": "모든 파일에 설정",
   "import_applyToAll": "모두에 적용",
-  "import_fieldRequired": "필수",
   "import_validationBanner": "{count, plural, =1{1개 파일에 필수 항목이 누락됨} other{{count}개 파일에 필수 항목이 누락됨}}",
   "@import_validationBanner": {
     "placeholders": {

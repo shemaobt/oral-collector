@@ -1,4 +1,3 @@
-// ignore_for_file: only_kit_pieces
 import 'dart:async';
 
 import 'package:cross_file/cross_file.dart';
@@ -286,9 +285,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         durationSeconds: duration,
         source: c.source,
       );
-      // The description has no onChanged of its own in either layout, so the
-      // controller is where typing reaches the screen. Dropped when the entry
-      // disposes its controllers.
       entry.descriptionController.addListener(
         () => _onDescriptionChanged(entry),
       );
