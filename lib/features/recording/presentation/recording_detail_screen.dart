@@ -771,7 +771,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         storyteller: storytellerNameOf(
           recording,
           resolved: _state.resolvedStoryteller,
-          names: null,
+          names: ref.read(storytellerNamesProvider).valueOrNull,
         ),
         onAnswer: (answer) async => switch (_state.recording) {
           final now? => _notifier.classify(now, answer),

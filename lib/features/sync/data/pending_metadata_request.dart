@@ -38,6 +38,9 @@ UpdateRecordingRequest buildPendingMetadataRequest(
     description: owed(PendingMetadataField.description, row.description),
     genreId: owed(PendingMetadataField.genre, row.genreId),
     subcategoryId: owed(PendingMetadataField.subcategory, row.subcategoryId),
+    clearSubcategory:
+        fields.contains(PendingMetadataField.subcategory) &&
+        row.subcategoryId == null,
     registerId: owed(PendingMetadataField.register, row.registerId),
     secondaryGenreId: owesSecondary ? row.secondaryGenreId : null,
     secondarySubcategoryId: owesSecondary ? row.secondarySubcategoryId : null,

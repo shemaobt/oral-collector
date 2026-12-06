@@ -1424,6 +1424,36 @@ abstract class AppLocalizations {
   /// **'A recording with that name already exists. Choose another.'**
   String get saveForm_titleTaken;
 
+  /// No description provided for @saveForm_genre.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get saveForm_genre;
+
+  /// No description provided for @saveForm_speech.
+  ///
+  /// In en, this message translates to:
+  /// **'How the speech was'**
+  String get saveForm_speech;
+
+  /// No description provided for @saveForm_subcategoryOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategory of {genre}'**
+  String saveForm_subcategoryOf(String genre);
+
+  /// No description provided for @saveForm_incompleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the full classification, the recording stays in «Missing something» until you complete it.'**
+  String get saveForm_incompleteNote;
+
+  /// No description provided for @saveForm_titleOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (optional)'**
+  String get saveForm_titleOptional;
+
   /// No description provided for @saveForm_laterWebSpoken.
   ///
   /// In en, this message translates to:

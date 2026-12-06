@@ -201,6 +201,21 @@ void main() {
       client.close();
     });
 
+    test('a cleared kind goes up as a clear', () async {
+      await seedVerified();
+      await repo.updateRecording(
+        'rec-1',
+        const LocalRecordingsCompanion(subcategoryId: Value(null)),
+      );
+      await markPending('rec-1', {PendingMetadataField.subcategory});
+
+      final (client, log) = patchClient();
+      await buildEngine(client).processQueue();
+
+      expect(log.only, {'subcategory_id': null});
+      client.close();
+    });
+
     test('an owed register goes up as register_id', () async {
       await seedVerified();
       await repo.updateRecording(
