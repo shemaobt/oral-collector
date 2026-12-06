@@ -38,11 +38,13 @@ class TrimSaveSucceeded extends TrimSaveOutcome {
     required this.mode,
     required this.keptCount,
     required this.excludedCount,
+    this.recordingIds = const [],
   });
 
   final TrimSaveMode mode;
   final int keptCount;
   final int excludedCount;
+  final List<String> recordingIds;
 }
 
 class TrimSaveAborted extends TrimSaveOutcome {
@@ -90,7 +92,7 @@ class TrimEditorNotifier
   Future<void> load({required bool isWeb}) async {
     state = state.copyWith(
       isLoading: true,
-      clearErrorMessage: true,
+      clearUnavailable: true,
       clearLoadError: true,
     );
 
@@ -139,9 +141,9 @@ class TrimEditorNotifier
   }
 
   /// The widget's player/availability check found the audio missing.
-  void setUnavailable(String message) {
+  void setUnavailable(TrimUnavailable why) {
     if (_disposed) return;
-    state = state.copyWith(errorMessage: message, isLoading: false);
+    state = state.copyWith(unavailable: why, isLoading: false);
   }
 
   /// The widget finished wiring the player and resolved the total duration.
@@ -390,8 +392,9 @@ class TrimEditorNotifier
 
     state = state.copyWith(isSaving: true);
     try {
+      var recordingIds = const <String>[];
       if (isWeb) {
-        await _saveServerSide(recording);
+        recordingIds = await _saveServerSide(recording);
       } else {
         await _saveLocally(recording, localeTag, saveMode, parts);
       }
@@ -399,6 +402,7 @@ class TrimEditorNotifier
         mode: saveMode,
         keptCount: keptCount,
         excludedCount: excludedCount,
+        recordingIds: recordingIds,
       );
     } on Object catch (e) {
       if (!_disposed) state = state.copyWith(isSaving: false);
@@ -463,7 +467,7 @@ class TrimEditorNotifier
     removed: removed,
   );
 
-  Future<void> _saveServerSide(LocalRecordingEntity recording) async {
+  Future<List<String>> _saveServerSide(LocalRecordingEntity recording) async {
     final apiRepo = _apiRepo;
     final serverId = recording.serverId ?? recording.id;
     final kept = state.keptSegmentIndices;
@@ -487,7 +491,7 @@ class TrimEditorNotifier
       );
     }).toList();
 
-    await apiRepo.splitRecording(serverId: serverId, segments: segments);
+    return apiRepo.splitRecording(serverId: serverId, segments: segments);
   }
 
   Future<void> _saveLocally(

@@ -46,28 +46,40 @@ class CutWaitingBody extends StatelessWidget {
 }
 
 class CutOpeningCard extends StatelessWidget {
-  const CutOpeningCard({super.key});
+  const CutOpeningCard({super.key})
+    : across = 56,
+      shares = const [22, 28, 18],
+      padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 18);
+
+  const CutOpeningCard.web({super.key})
+    : across = 96,
+      shares = const [18, 30, 14],
+      padding = const EdgeInsets.all(18);
+
+  final double across;
+  final List<int> shares;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
+    final gap = (100 - shares.fold(0, (a, b) => a + b)) ~/ 2;
     return Semantics(
       container: true,
       image: true,
       label: AppLocalizations.of(context).trim_opening,
-      child: const AppTile(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      child: AppTile(
+        padding: padding,
         child: Column(
           spacing: 14,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ClayBar(height: 56),
+            ClayBar(height: across),
             Row(
               children: [
-                Expanded(flex: 22, child: ClayBar(height: 12)),
-                Spacer(flex: 16),
-                Expanded(flex: 28, child: ClayBar(height: 12)),
-                Spacer(flex: 16),
-                Expanded(flex: 18, child: ClayBar(height: 12)),
+                for (final (i, share) in shares.indexed) ...[
+                  if (i > 0) Spacer(flex: gap),
+                  Expanded(flex: share, child: const ClayBar(height: 12)),
+                ],
               ],
             ),
           ],
