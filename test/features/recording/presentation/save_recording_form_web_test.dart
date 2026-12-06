@@ -328,6 +328,17 @@ final _benedito = Storyteller(
   createdAt: DateTime(2026),
 );
 
+class _Rows extends LocalRecordingRepository {
+  _Rows(super.db);
+
+  bool broken = false;
+
+  @override
+  Future<List<LocalRecording>> getPendingWebUploads() => broken
+      ? Future.error(StateError('database closed'))
+      : super.getPendingWebUploads();
+}
+
 class _Storytellers extends ProjectStorytellersNotifier {
   @override
   ProjectStorytellersState build() => ProjectStorytellersState(
@@ -382,6 +393,7 @@ void main() {
       overrides: [
         isWebPlatformProvider.overrideWith((_) => true),
         appDatabaseProvider.overrideWithValue(db),
+        localRecordingRepositoryProvider.overrideWith((_) => _Rows(db)),
         authNotifierProvider.overrideWith(_SignedIn.new),
         projectNotifierProvider.overrideWith(_ActiveProject.new),
         syncNotifierProvider.overrideWith(_IdleSync.new),
@@ -784,6 +796,21 @@ void main() {
     expect(
       [state.stoppedAt, state.storytellerId, state.genreId, state.title],
       [42, 'st-iraci', 'g-narrative', 'Chegada ao rio'],
+    );
+  });
+
+  test('a send that fails while this browser cannot be read is no longer '
+      'sending', () async {
+    final notifier = filled(await stopped());
+    await pumpEventQueue();
+    server.cutShort = 1;
+    (server.local as _Rows).broken = true;
+
+    await expectLater(notifier.save(locale: 'pt'), throwsA(anything));
+
+    expect(
+      container.read(saveRecordingProvider(notifier.arg)).sending,
+      isFalse,
     );
   });
 

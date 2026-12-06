@@ -222,7 +222,8 @@ class SaveRecordingNotifier
       await _write(locale);
     } catch (_) {
       _busy = false;
-      state = state.copyWith(sending: false, stoppedAt: await _stoppedAt());
+      state = state.copyWith(sending: false);
+      state = state.copyWith(stoppedAt: await _stoppedAt());
       rethrow;
     }
   }

@@ -96,7 +96,12 @@ class DirectRecordingUploader {
     await _keepShadow(serverId, source, meta);
 
     if (source.length < _smallFileThreshold) {
-      await _uploadSingleShot(serverId: serverId, source: source, meta: meta);
+      await _uploadSingleShot(
+        serverId: serverId,
+        source: source,
+        meta: meta,
+        onProgress: onProgress,
+      );
     } else {
       await _uploadResumable(
         serverId: serverId,
@@ -210,6 +215,7 @@ class DirectRecordingUploader {
     required String serverId,
     required FileSource source,
     required DirectUploadMetadata meta,
+    void Function(int sent, int total)? onProgress,
   }) async {
     final bytes = await source.readRange(0, source.length);
     final clientCrc = await crc32cBytesBase64(bytes);
@@ -254,6 +260,11 @@ class DirectRecordingUploader {
       );
     }
 
+    await _recordingRepo.updateRecording(
+      webShadowRecordingId(serverId),
+      LocalRecordingsCompanion(uploadedBytes: Value(bytes.length)),
+    );
+    onProgress?.call(bytes.length, bytes.length);
     await confirm(serverId, crc32c: clientCrc);
   }
 
