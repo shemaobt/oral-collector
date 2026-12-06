@@ -162,9 +162,10 @@ Path: @/lib/features/recording/presentation
   (`part_sheet.dart`): its disc plays only that part through the editor's
   player and stops at its end or when the sheet closes. «Igual à gravação»
   removes the part's own classification; «Outra classificação» asks
-  genre, subcategory and speech as «Completar ficha» does, writes each
-  answer to the editor, and hides an answer that would equal the
-  recording's secondary classification. «Tirar esta parte»
+  genre, subcategory and speech as «Completar ficha» does, writes an
+  answer to the editor only once the genre has its subcategory (closed
+  after the genre, the part stays as it was), and hides an answer that
+  would equal the recording's secondary classification. «Tirar esta parte»
   takes it out and closes, refused with a notice on the last part kept; a
   part taken out shows «Voltar» instead, and a part a cut left empty shows
   neither. «Salvar N partes» asks once, then

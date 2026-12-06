@@ -11,6 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_choice.dart';
+import '../../../../shared/widgets/app_row.dart';
 import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/brush_sign.dart';
@@ -25,6 +26,7 @@ import '../notifiers/storyteller_names_provider.dart';
 import '../notifiers/trim_editor_notifier.dart';
 import '../notifiers/trim_player_provider.dart';
 import '../part_classification.dart';
+import 'classify_recording_dialog.dart' show ClassifyResult;
 import 'complete_ficha_steps.dart';
 
 Future<void> showPartSheet(
@@ -105,6 +107,15 @@ class _PartSheetState extends ConsumerState<PartSheet> {
     final state = ref.read(trimEditorProvider(widget.recordingId));
     final recording = state.recording!;
     final now = state.part(widget.index);
+    final genres = ref.read(genreNotifierProvider).genres;
+    bool settled(ClassifyResult answer) =>
+        answer.subcategoryId != null ||
+        (genres
+                .where((g) => g.id == answer.genreId)
+                .firstOrNull
+                ?.subcategories
+                .isEmpty ??
+            true);
     return showCompleteFichaSteps(
       context,
       recording: recording.copyWith(
@@ -118,15 +129,20 @@ class _PartSheetState extends ConsumerState<PartSheet> {
         names: ref.read(storytellerNamesProvider).valueOrNull,
       ),
       asks: const [MissingDetail.genre, MissingDetail.register],
-      offered: (answer) => !secondaryEqualsPrimary(
-        primaryRegisterId: answer.registerId,
-        primaryGenreId: answer.genreId,
-        primarySubcategoryId: answer.subcategoryId,
-        secondaryRegisterId: recording.secondaryRegisterId,
-        secondaryGenreId: recording.secondaryGenreId,
-        secondarySubcategoryId: recording.secondarySubcategoryId,
-      ),
+      offered: (answer) =>
+          !settled(answer) ||
+          !secondaryEqualsPrimary(
+            primaryRegisterId: answer.registerId,
+            primaryGenreId: answer.genreId,
+            primarySubcategoryId: answer.subcategoryId,
+            secondaryRegisterId: recording.secondaryRegisterId,
+            secondaryGenreId: recording.secondaryGenreId,
+            secondarySubcategoryId: recording.secondarySubcategoryId,
+          ),
       onAnswer: (answer) {
+        if (!settled(answer)) {
+          return Future.value(RecordingMutationResult.success);
+        }
         notifier.setSegmentTaxonomy(
           index: widget.index,
           genreId: answer.genreId,
@@ -294,54 +310,20 @@ class _ClassificationRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Semantics(
-      container: true,
-      button: true,
-      selected: chosen,
-      inMutuallyExclusiveGroup: true,
-      label: '$title. $detail',
+  Widget build(BuildContext context) => Semantics(
+    selected: chosen,
+    inMutuallyExclusiveGroup: true,
+    label: '$title. $detail',
+    onTap: onTap,
+    excludeSemantics: true,
+    child: Pressable(
       onTap: onTap,
-      excludeSemantics: true,
-      child: Pressable(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 54),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
-            child: Row(
-              spacing: 14,
-              children: [
-                AppChoice(chosen: chosen, onChosen: onTap),
-                Expanded(
-                  child: Column(
-                    spacing: 1,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: text.bodyLarge?.copyWith(
-                          fontSize: 17,
-                          fontWeight: chosen
-                              ? FontWeight.w600
-                              : FontWeight.w500,
-                        ),
-                      ),
-                      Text(
-                        detail,
-                        style: text.bodySmall?.copyWith(
-                          color: AppColors.of(context).secondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      child: AppRow(
+        kind: AppRowKind.choice,
+        lead: AppChoice(chosen: chosen, onChosen: onTap),
+        title: title,
+        detail: detail,
       ),
-    );
-  }
+    ),
+  );
 }

@@ -493,4 +493,40 @@ void main() {
     expect(find.text('Voltar'), findsNothing);
     expect(find.text('Tirar esta parte'), findsNothing);
   });
+
+  testWidgets('«Outra classificação» closed after the genre leaves the part '
+      'as it was', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Poético');
+
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(sameAsRecording()),
+      isSemantics(isSelected: true),
+    );
+  });
+
+  testWidgets('«Outra classificação» offers a genre whose subcategory is still '
+      'to be chosen', (tester) async {
+    await (db.update(
+      db.localRecordings,
+    )..where((r) => r.id.equals(_recordingId))).write(
+      const LocalRecordingsCompanion(
+        secondarySubcategoryId: Value(null),
+        secondaryRegisterId: Value('casual'),
+      ),
+    );
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Poético'), findsOneWidget);
+  });
 }
