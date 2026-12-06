@@ -600,9 +600,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_selectGenre => 'Makim Kain';
 
   @override
-  String get recording_selectRegister => 'Makim Rejista';
-
-  @override
   String get recording_selectRegisterSubtitle => 'Makim pasin bilong toktok';
 
   @override
@@ -619,10 +616,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'I no gat sabkategori i stap';
-
-  @override
-  String get recording_registerDescription =>
-      'Makim pasin bilong toktok we i stret long ton na fomol bilong dispela rekoding.';
 
   @override
   String get recording_titleHint => 'Nem bilong rekoding';
@@ -2703,9 +2696,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_pause => 'Stopim liklik';
-
-  @override
-  String get quickRecord_title => 'Rekodim Hariap';
 
   @override
   String get quickRecord_subtitle => 'Makim kain bihain';

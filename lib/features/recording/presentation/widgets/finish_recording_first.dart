@@ -31,7 +31,7 @@ void showFinishRecordingFirst(
     action: QuickNoticeAction(l10n.recording_finalizationErrorBack, () {
       if (!read(recordingSessionNotifierProvider).isInProgress) return;
       if (read(isWebPlatformProvider)) return router.go('/record');
-      unawaited(router.push<void>('/record-flow'));
+      unawaited(router.push<void>('/record'));
     }),
   );
 }

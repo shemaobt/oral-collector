@@ -617,9 +617,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_selectGenre => 'Seleccionar Género';
 
   @override
-  String get recording_selectRegister => 'Seleccionar Registro';
-
-  @override
   String get recording_selectRegisterSubtitle => 'Elige el registro de habla';
 
   @override
@@ -636,10 +633,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'No hay subcategorías disponibles';
-
-  @override
-  String get recording_registerDescription =>
-      'Elige el registro de habla que mejor describa el tono y la formalidad de esta grabación.';
 
   @override
   String get recording_titleHint => 'Título de la grabación';
@@ -2744,9 +2737,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_pause => 'Pausar';
-
-  @override
-  String get quickRecord_title => 'Grabación Rápida';
 
   @override
   String get quickRecord_subtitle => 'Clasificar después';

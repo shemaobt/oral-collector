@@ -5,7 +5,7 @@ Path: @/lib/features/recording/presentation
 ### Overview
 
 - Holds the user-facing screens for the recording feature: the recordings
-  list, the detail screen, the recording flow / quick recording, the trim
+  list, the detail screen, the recording flow, the trim
   editor, the file import flow, and the supporting notifiers and widgets.
 - The detail screen is the central hub for editing a recording's metadata.
   As of ENG-194 it is a thin consumer: its load orchestration and mutations live
@@ -708,7 +708,7 @@ Path: @/lib/features/recording/presentation
   load also leaves `recording` null, the screen's `build` checks the
   error state **before** the not-found state, so a real error is shown
   instead of a misleading "not found" screen.
-- **Quick Recording is resilient to large system fonts via responsive
+- **Recording is resilient to large system fonts via responsive
   layout (ENG-171).** The recording-flow "ready" state (in
   [./widgets/recording_step.dart](widgets/recording_step.dart)) reflows under a
   large OS `textScaler` rather than clamping it down — see
