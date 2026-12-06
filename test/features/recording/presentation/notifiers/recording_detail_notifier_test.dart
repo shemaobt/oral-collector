@@ -1809,6 +1809,7 @@ void main() {
 
     setUp(() {
       TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
       docs = Directory.systemTemp.createTempSync('replace_audio_');
       const channel = MethodChannel('plugins.flutter.io/path_provider');
       final messenger =
@@ -1824,13 +1825,18 @@ void main() {
     });
 
     List<List<int>> trashedAudio() {
-      final trash = Directory('${docs.path}/.trash');
-      if (!trash.existsSync()) return const [];
+      final trash = Directory('${docs.path}/.trash')..createSync();
       return [
         for (final f in trash.listSync().whereType<File>())
           if (!f.path.endsWith('.json')) f.readAsBytesSync(),
       ];
     }
+
+    Future<LocalRecordingEntity> seedSent() => seed(
+      uploadStatus: 'uploaded',
+      serverId: 'srv-1',
+      localFilePath: oldPath,
+    );
 
     Future<ReplaceAudioOutcome> replace(
       ProviderContainer c,
@@ -1884,61 +1890,54 @@ void main() {
 
     test('a sent recording sends the new audio, and undone sends the old '
         'audio back', () async {
-      final recording = await seed(
-        uploadStatus: 'uploaded',
-        serverId: 'srv-1',
-        localFilePath: oldPath,
-      );
+      final recording = await seedSent();
       final api = _FakeApiRepo();
       final c = makeContainer(api: api);
 
       final replaced = await replace(c, recording, seconds: 7.0);
+      await drain(makeContainer(api: api, engine: drainTo(api)));
 
-      expect(api.lastServerId, 'srv-1');
       expect(api.lastUpdate['durationSeconds'], 7.0);
       expect(api.lastUpdate['fileSizeBytes'], 5);
       expect(
-        [for (final r in await repo.getPendingUploadsOf('u1')) r.id],
+        [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
         [recordingId],
       );
 
-      await repo.updateRecording(
-        recordingId,
-        const LocalRecordingsCompanion(uploadStatus: Value('uploaded')),
-      );
       final undone = await notifierOf(
         c,
       ).undoReplaceAudio(replaced as AudioReplaced);
+      await drain(makeContainer(api: api, engine: drainTo(api)));
 
       expect(undone, isTrue);
       final row = (await repo.getRecordingById(recordingId))!;
       expect(File(row.localFilePath).readAsBytesSync(), [1, 2, 3]);
-      expect(api.lastServerId, 'srv-1');
       expect(api.lastUpdate['durationSeconds'], 30);
       expect(api.lastUpdate['fileSizeBytes'], 1000);
-      expect(
-        [for (final r in await repo.getPendingUploadsOf('u1')) r.id],
-        [recordingId],
-      );
-    });
-
-    test('a sent recording replaced out of reach still owes the server the '
-        'new audio', () async {
-      final recording = await seed(
-        uploadStatus: 'uploaded',
-        serverId: 'srv-1',
-        localFilePath: oldPath,
-      );
-      final api = _FakeApiRepo(updateError: const NetworkException());
-      final c = makeContainer(api: api);
-
-      await replace(c, recording);
-
       expect(
         [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
         [recordingId],
       );
     });
+
+    for (final (why, api) in [
+      ('out of reach', _FakeApiRepo(updateError: const NetworkException())),
+      ('that says no', _FakeApiRepo(updateResult: false)),
+      ('that does not answer', _FakeApiRepo()..holdNext = Completer<void>()),
+    ]) {
+      test('a sent recording replaced with a server $why owes it the new '
+          'audio, without waiting for it', () async {
+        final recording = await seedSent();
+        final c = makeContainer(api: api);
+
+        await replace(c, recording).timeout(const Duration(seconds: 2));
+
+        expect(
+          [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
+          [recordingId],
+        );
+      });
+    }
 
     test('a file of another format changes nothing', () async {
       final recording = await seed(localFilePath: oldPath);
