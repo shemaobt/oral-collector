@@ -57,9 +57,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_remove => 'Quitar';
 
   @override
-  String get common_create => 'Crear';
-
-  @override
   String get common_continue => 'Continuar';
 
   @override
@@ -451,9 +448,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get project_newProject => 'Nuevo Proyecto';
 
   @override
-  String get project_projectName => 'Nombre del Proyecto';
-
-  @override
   String get project_projectNameRequired => 'Escribe el nombre del proyecto.';
 
   @override
@@ -526,18 +520,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get project_searchLanguages => 'Buscar idioma';
 
   @override
-  String get projectSettings_title => 'Configuración del Proyecto';
-
-  @override
-  String get projectSettings_details => 'Detalles';
-
-  @override
-  String get projectSettings_saving => 'Guardando...';
-
-  @override
-  String get projectSettings_saveChanges => 'Guardar Cambios';
-
-  @override
   String get projectSettings_updated => 'Proyecto actualizado';
 
   @override
@@ -594,24 +576,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => 'Quitar Miembro';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return '¿Quitar a $name de este proyecto?';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => 'Miembro eliminado';
-
-  @override
-  String get projectSettings_memberRemoveFailed => 'Error al eliminar miembro';
-
-  @override
   String get projectSettings_inviteSent => 'Invitación enviada con éxito';
-
-  @override
-  String get projectSettings_noMembers => 'Aún no hay miembros';
 
   @override
   String get recording_selectGenre => 'Seleccionar Género';
@@ -2080,9 +2045,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admin_projects => 'Proyectos';
 
   @override
-  String get admin_genres => 'Géneros';
-
-  @override
   String get admin_cleaning => 'Limpieza';
 
   @override
@@ -2184,73 +2146,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admin_noRecordings => 'ninguna grabación';
 
   @override
-  String get admin_genresAndSubcategories => 'Géneros y Subcategorías';
-
-  @override
-  String get admin_addGenre => 'Agregar Género';
-
-  @override
-  String get admin_noGenres => 'No se encontraron géneros';
-
-  @override
-  String get admin_genreName => 'Nombre del Género';
-
-  @override
-  String get admin_required => 'Obligatorio';
-
-  @override
   String get admin_descriptionOptional => 'Descripción (opcional)';
-
-  @override
-  String get admin_genreCreated => 'Género creado';
-
-  @override
-  String get admin_editGenre => 'Editar género';
-
-  @override
-  String get admin_deleteGenre => 'Eliminar género';
-
-  @override
-  String get admin_addSubcategory => 'Agregar subcategoría';
-
-  @override
-  String get admin_editGenreTitle => 'Editar Género';
-
-  @override
-  String get admin_genreUpdated => 'Género actualizado';
-
-  @override
-  String get admin_deleteGenreTitle => 'Eliminar Género';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return '¿Eliminar \"$name\" y todas sus subcategorías?';
-  }
-
-  @override
-  String get admin_genreDeleted => 'Género eliminado';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return 'Agregar Subcategoría a $name';
-  }
-
-  @override
-  String get admin_subcategoryName => 'Nombre de la Subcategoría';
-
-  @override
-  String get admin_subcategoryCreated => 'Subcategoría creada';
-
-  @override
-  String get admin_deleteSubcategory => 'Eliminar Subcategoría';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return '¿Eliminar \"$name\"?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'Subcategoría eliminada';
 
   @override
   String get admin_cleaningQueue => 'Cola de Limpieza de Audio';
@@ -2696,23 +2592,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => 'Grabaciones';
-
-  @override
-  String get projectStats_duration => 'Duración';
-
-  @override
-  String get projectStats_members => 'Miembros';
-
-  @override
-  String get projectStats_needsDetails => 'Faltan detalles';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return 'Ver grabaciones — $label ($count)';
-  }
-
-  @override
   String get project_active => 'Activo';
 
   @override
@@ -3107,9 +2986,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyteller_singular => 'Narrador';
 
   @override
-  String get storyteller_manageAction => 'Gestionar narradores';
-
-  @override
   String get storyteller_addNew => 'Añadir narrador';
 
   @override
@@ -3138,10 +3014,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyteller_dialect => 'Dialecto (opcional)';
-
-  @override
-  String get storyteller_externalAcceptanceTitle =>
-      'Validación de aceptación externa';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3482,13 +3354,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get error_downloadFailed => 'Error de descarga.';
-
-  @override
-  String get projectSettings_offlineTitle => 'Estás sin conexión';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      'Los detalles del proyecto no pueden cargarse sin conexión a Internet. Se cargarán automáticamente cuando vuelvas a conectarte.';
 
   @override
   String get projectSettings_noInternet => 'Sin internet';

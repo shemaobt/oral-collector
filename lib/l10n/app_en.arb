@@ -16,7 +16,6 @@
   "common_save": "Save",
   "common_delete": "Delete",
   "common_remove": "Remove",
-  "common_create": "Create",
   "common_continue": "Continue",
   "common_next": "Next",
   "common_retry": "Retry",
@@ -179,7 +178,6 @@
   "project_noProjectsTitle": "No projects yet",
   "project_noProjectsSubtitle": "Create your first project to start collecting oral stories.",
   "project_newProject": "New Project",
-  "project_projectName": "Project Name",
   "project_projectNameRequired": "Write the project name.",
   "project_description": "Description",
   "project_descriptionHint": "What this project is about",
@@ -210,10 +208,6 @@
     }
   },
   "project_searchLanguages": "Search language",
-  "projectSettings_title": "Project Settings",
-  "projectSettings_details": "Details",
-  "projectSettings_saving": "Saving...",
-  "projectSettings_saveChanges": "Save Changes",
   "projectSettings_updated": "Project updated",
   "projectSettings_edit": "Edit",
   "projectSettings_editTitle": "Edit project",
@@ -257,19 +251,7 @@
       }
     }
   },
-  "projectSettings_removeMember": "Remove Member",
-  "projectSettings_removeMemberConfirm": "Remove {name} from this project?",
-  "@projectSettings_removeMemberConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "projectSettings_memberRemoved": "Member removed",
-  "projectSettings_memberRemoveFailed": "Failed to remove member",
   "projectSettings_inviteSent": "Invite sent successfully",
-  "projectSettings_noMembers": "No members yet",
   "recording_selectGenre": "Select Genre",
   "recording_selectRegisterSubtitle": "Choose the speech register",
   "recording_recordingStep": "Recording",
@@ -1207,7 +1189,6 @@
   "admin_title": "Administration",
   "admin_overview": "Overview",
   "admin_projects": "Projects",
-  "admin_genres": "Genres",
   "admin_cleaning": "Cleaning",
   "admin_accessRequired": "Only for platform administrators.",
   "admin_offline": "No internet. The numbers return when it is back.",
@@ -1235,48 +1216,7 @@
   "admin_recordingCount": "{count, plural, =1{1 recording} other{{count} recordings}}",
   "@admin_recordingCount": {"placeholders": {"count": {"type": "int"}}},
   "admin_noRecordings": "no recordings",
-  "admin_genresAndSubcategories": "Genres & Subcategories",
-  "admin_addGenre": "Add Genre",
-  "admin_noGenres": "No genres found",
-  "admin_genreName": "Genre Name",
-  "admin_required": "Required",
   "admin_descriptionOptional": "Description (optional)",
-  "admin_genreCreated": "Genre created",
-  "admin_editGenre": "Edit genre",
-  "admin_deleteGenre": "Delete genre",
-  "admin_addSubcategory": "Add subcategory",
-  "admin_editGenreTitle": "Edit Genre",
-  "admin_genreUpdated": "Genre updated",
-  "admin_deleteGenreTitle": "Delete Genre",
-  "admin_deleteGenreConfirm": "Delete \"{name}\" and all its subcategories?",
-  "@admin_deleteGenreConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "admin_genreDeleted": "Genre deleted",
-  "admin_addSubcategoryTo": "Add Subcategory to {name}",
-  "@admin_addSubcategoryTo": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "admin_subcategoryName": "Subcategory Name",
-  "admin_subcategoryCreated": "Subcategory created",
-  "admin_deleteSubcategory": "Delete Subcategory",
-  "admin_deleteSubcategoryConfirm": "Delete \"{name}\"?",
-  "@admin_deleteSubcategoryConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "admin_subcategoryDeleted": "Subcategory deleted",
   "admin_cleaningQueue": "Audio Cleaning Queue",
   "admin_cleanSelected": "Clean Selected ({count})",
   "@admin_cleanSelected": {
@@ -1448,25 +1388,6 @@
   "projectPage_incompleteSpoken": "{count, plural, =1{1 recording without a complete record. See which} other{{count} recordings without a complete record. See which}}",
   "@projectPage_incompleteSpoken": {
     "placeholders": {"count": {"type": "int"}}
-  },
-  "projectStats_recordings": "Recordings",
-  "projectStats_duration": "Duration",
-  "projectStats_members": "Members",
-  "projectStats_needsDetails": "Needs details",
-  "@projectStats_needsDetails": {
-    "description": "Stat chip label under the number of recordings that still have at least one open field (ENG-374)."
-  },
-  "projectStats_showPendency": "Show recordings — {label} ({count})",
-  "@projectStats_showPendency": {
-    "description": "Accessible label for the tappable breakdown line under the review counter; opens the recordings list filtered to that pendency (ENG-381).",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "project_active": "Active",
   "recording_paused": "Paused",
@@ -1642,7 +1563,6 @@
   "common_close": "Close",
   "storyteller_title": "Storytellers",
   "storyteller_singular": "Storyteller",
-  "storyteller_manageAction": "Manage storytellers",
   "storyteller_addNew": "Add storyteller",
   "storyteller_createTitle": "New storyteller",
   "storyteller_editTitle": "Edit storyteller",
@@ -1653,7 +1573,6 @@
   "storyteller_age": "Age (optional)",
   "storyteller_location": "Place (optional)",
   "storyteller_dialect": "Dialect (optional)",
-  "storyteller_externalAcceptanceTitle": "External acceptance validation",
   "storyteller_externalAcceptanceDescription": "I confirm that the person agreed to be recorded, with a signed form or consent spoken and recorded.",
   "storyteller_externalAcceptanceInfo": "Before recording, ask for the person's consent: a signed form, or consent spoken aloud and recorded. Keep that record with whoever looks after the project.",
   "storyteller_createRequiresConnection": "Creating a storyteller requires an internet connection.",
@@ -1825,8 +1744,6 @@
   "error_importNoBytes": "This file is empty and cannot be imported.",
   "error_ffmpegProcessingFailed": "Audio processing failed.",
   "error_downloadFailed": "Download failed.",
-  "projectSettings_offlineTitle": "You are offline",
-  "projectSettings_offlineDescription": "Project details can't be loaded without an internet connection. They will load automatically when you reconnect.",
   "projectSettings_noInternet": "No internet",
   "projectSettings_noInternetDescription": "The project opens when the internet is back.",
   "recording_noAudioAvailable": "No audio available",

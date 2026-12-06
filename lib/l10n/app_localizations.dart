@@ -212,12 +212,6 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get common_remove;
 
-  /// No description provided for @common_create.
-  ///
-  /// In en, this message translates to:
-  /// **'Create'**
-  String get common_create;
-
   /// No description provided for @common_continue.
   ///
   /// In en, this message translates to:
@@ -872,12 +866,6 @@ abstract class AppLocalizations {
   /// **'New Project'**
   String get project_newProject;
 
-  /// No description provided for @project_projectName.
-  ///
-  /// In en, this message translates to:
-  /// **'Project Name'**
-  String get project_projectName;
-
   /// No description provided for @project_projectNameRequired.
   ///
   /// In en, this message translates to:
@@ -1016,30 +1004,6 @@ abstract class AppLocalizations {
   /// **'Search language'**
   String get project_searchLanguages;
 
-  /// No description provided for @projectSettings_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Project Settings'**
-  String get projectSettings_title;
-
-  /// No description provided for @projectSettings_details.
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get projectSettings_details;
-
-  /// No description provided for @projectSettings_saving.
-  ///
-  /// In en, this message translates to:
-  /// **'Saving...'**
-  String get projectSettings_saving;
-
-  /// No description provided for @projectSettings_saveChanges.
-  ///
-  /// In en, this message translates to:
-  /// **'Save Changes'**
-  String get projectSettings_saveChanges;
-
   /// No description provided for @projectSettings_updated.
   ///
   /// In en, this message translates to:
@@ -1130,41 +1094,11 @@ abstract class AppLocalizations {
   /// **'Take {name} out of the team'**
   String projectSettings_takeOutLabel(String name);
 
-  /// No description provided for @projectSettings_removeMember.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove Member'**
-  String get projectSettings_removeMember;
-
-  /// No description provided for @projectSettings_removeMemberConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove {name} from this project?'**
-  String projectSettings_removeMemberConfirm(String name);
-
-  /// No description provided for @projectSettings_memberRemoved.
-  ///
-  /// In en, this message translates to:
-  /// **'Member removed'**
-  String get projectSettings_memberRemoved;
-
-  /// No description provided for @projectSettings_memberRemoveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to remove member'**
-  String get projectSettings_memberRemoveFailed;
-
   /// No description provided for @projectSettings_inviteSent.
   ///
   /// In en, this message translates to:
   /// **'Invite sent successfully'**
   String get projectSettings_inviteSent;
-
-  /// No description provided for @projectSettings_noMembers.
-  ///
-  /// In en, this message translates to:
-  /// **'No members yet'**
-  String get projectSettings_noMembers;
 
   /// No description provided for @recording_selectGenre.
   ///
@@ -3302,12 +3236,6 @@ abstract class AppLocalizations {
   /// **'Projects'**
   String get admin_projects;
 
-  /// No description provided for @admin_genres.
-  ///
-  /// In en, this message translates to:
-  /// **'Genres'**
-  String get admin_genres;
-
   /// No description provided for @admin_cleaning.
   ///
   /// In en, this message translates to:
@@ -3452,131 +3380,11 @@ abstract class AppLocalizations {
   /// **'no recordings'**
   String get admin_noRecordings;
 
-  /// No description provided for @admin_genresAndSubcategories.
-  ///
-  /// In en, this message translates to:
-  /// **'Genres & Subcategories'**
-  String get admin_genresAndSubcategories;
-
-  /// No description provided for @admin_addGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Genre'**
-  String get admin_addGenre;
-
-  /// No description provided for @admin_noGenres.
-  ///
-  /// In en, this message translates to:
-  /// **'No genres found'**
-  String get admin_noGenres;
-
-  /// No description provided for @admin_genreName.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre Name'**
-  String get admin_genreName;
-
-  /// No description provided for @admin_required.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get admin_required;
-
   /// No description provided for @admin_descriptionOptional.
   ///
   /// In en, this message translates to:
   /// **'Description (optional)'**
   String get admin_descriptionOptional;
-
-  /// No description provided for @admin_genreCreated.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre created'**
-  String get admin_genreCreated;
-
-  /// No description provided for @admin_editGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit genre'**
-  String get admin_editGenre;
-
-  /// No description provided for @admin_deleteGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete genre'**
-  String get admin_deleteGenre;
-
-  /// No description provided for @admin_addSubcategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Add subcategory'**
-  String get admin_addSubcategory;
-
-  /// No description provided for @admin_editGenreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Genre'**
-  String get admin_editGenreTitle;
-
-  /// No description provided for @admin_genreUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre updated'**
-  String get admin_genreUpdated;
-
-  /// No description provided for @admin_deleteGenreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Genre'**
-  String get admin_deleteGenreTitle;
-
-  /// No description provided for @admin_deleteGenreConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete \"{name}\" and all its subcategories?'**
-  String admin_deleteGenreConfirm(String name);
-
-  /// No description provided for @admin_genreDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre deleted'**
-  String get admin_genreDeleted;
-
-  /// No description provided for @admin_addSubcategoryTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Subcategory to {name}'**
-  String admin_addSubcategoryTo(String name);
-
-  /// No description provided for @admin_subcategoryName.
-  ///
-  /// In en, this message translates to:
-  /// **'Subcategory Name'**
-  String get admin_subcategoryName;
-
-  /// No description provided for @admin_subcategoryCreated.
-  ///
-  /// In en, this message translates to:
-  /// **'Subcategory created'**
-  String get admin_subcategoryCreated;
-
-  /// No description provided for @admin_deleteSubcategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Subcategory'**
-  String get admin_deleteSubcategory;
-
-  /// No description provided for @admin_deleteSubcategoryConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete \"{name}\"?'**
-  String admin_deleteSubcategoryConfirm(String name);
-
-  /// No description provided for @admin_subcategoryDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Subcategory deleted'**
-  String get admin_subcategoryDeleted;
 
   /// No description provided for @admin_cleaningQueue.
   ///
@@ -4370,36 +4178,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 recording without a complete record. See which} other{{count} recordings without a complete record. See which}}'**
   String projectPage_incompleteSpoken(int count);
 
-  /// No description provided for @projectStats_recordings.
-  ///
-  /// In en, this message translates to:
-  /// **'Recordings'**
-  String get projectStats_recordings;
-
-  /// No description provided for @projectStats_duration.
-  ///
-  /// In en, this message translates to:
-  /// **'Duration'**
-  String get projectStats_duration;
-
-  /// No description provided for @projectStats_members.
-  ///
-  /// In en, this message translates to:
-  /// **'Members'**
-  String get projectStats_members;
-
-  /// Stat chip label under the number of recordings that still have at least one open field (ENG-374).
-  ///
-  /// In en, this message translates to:
-  /// **'Needs details'**
-  String get projectStats_needsDetails;
-
-  /// Accessible label for the tappable breakdown line under the review counter; opens the recordings list filtered to that pendency (ENG-381).
-  ///
-  /// In en, this message translates to:
-  /// **'Show recordings — {label} ({count})'**
-  String projectStats_showPendency(String label, int count);
-
   /// No description provided for @project_active.
   ///
   /// In en, this message translates to:
@@ -5078,12 +4856,6 @@ abstract class AppLocalizations {
   /// **'Storyteller'**
   String get storyteller_singular;
 
-  /// No description provided for @storyteller_manageAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage storytellers'**
-  String get storyteller_manageAction;
-
   /// No description provided for @storyteller_addNew.
   ///
   /// In en, this message translates to:
@@ -5143,12 +4915,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dialect (optional)'**
   String get storyteller_dialect;
-
-  /// No description provided for @storyteller_externalAcceptanceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'External acceptance validation'**
-  String get storyteller_externalAcceptanceTitle;
 
   /// No description provided for @storyteller_externalAcceptanceDescription.
   ///
@@ -5707,18 +5473,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download failed.'**
   String get error_downloadFailed;
-
-  /// No description provided for @projectSettings_offlineTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You are offline'**
-  String get projectSettings_offlineTitle;
-
-  /// No description provided for @projectSettings_offlineDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Project details can\'t be loaded without an internet connection. They will load automatically when you reconnect.'**
-  String get projectSettings_offlineDescription;
 
   /// No description provided for @projectSettings_noInternet.
   ///

@@ -58,9 +58,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_remove => 'Hapus';
 
   @override
-  String get common_create => 'Buat';
-
-  @override
   String get common_continue => 'Lanjutkan';
 
   @override
@@ -434,9 +431,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_newProject => 'Proyek Baru';
 
   @override
-  String get project_projectName => 'Nama Proyek';
-
-  @override
   String get project_projectNameRequired => 'Tulis nama proyek.';
 
   @override
@@ -510,18 +504,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_searchLanguages => 'Cari bahasa';
 
   @override
-  String get projectSettings_title => 'Pengaturan Proyek';
-
-  @override
-  String get projectSettings_details => 'Detail';
-
-  @override
-  String get projectSettings_saving => 'Menyimpan...';
-
-  @override
-  String get projectSettings_saveChanges => 'Simpan Perubahan';
-
-  @override
   String get projectSettings_updated => 'Proyek diperbarui';
 
   @override
@@ -577,24 +559,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => 'Hapus Anggota';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return 'Hapus $name dari proyek ini?';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => 'Anggota dihapus';
-
-  @override
-  String get projectSettings_memberRemoveFailed => 'Gagal menghapus anggota';
-
-  @override
   String get projectSettings_inviteSent => 'Undangan berhasil dikirim';
-
-  @override
-  String get projectSettings_noMembers => 'Belum ada anggota';
 
   @override
   String get recording_selectGenre => 'Pilih Genre';
@@ -2049,9 +2014,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_projects => 'Proyek';
 
   @override
-  String get admin_genres => 'Genre';
-
-  @override
   String get admin_cleaning => 'Pembersihan';
 
   @override
@@ -2149,73 +2111,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_noRecordings => 'tidak ada rekaman';
 
   @override
-  String get admin_genresAndSubcategories => 'Genre & Subkategori';
-
-  @override
-  String get admin_addGenre => 'Tambah Genre';
-
-  @override
-  String get admin_noGenres => 'Tidak ada genre ditemukan';
-
-  @override
-  String get admin_genreName => 'Nama Genre';
-
-  @override
-  String get admin_required => 'Wajib';
-
-  @override
   String get admin_descriptionOptional => 'Deskripsi (opsional)';
-
-  @override
-  String get admin_genreCreated => 'Genre dibuat';
-
-  @override
-  String get admin_editGenre => 'Ubah genre';
-
-  @override
-  String get admin_deleteGenre => 'Hapus genre';
-
-  @override
-  String get admin_addSubcategory => 'Tambah subkategori';
-
-  @override
-  String get admin_editGenreTitle => 'Ubah Genre';
-
-  @override
-  String get admin_genreUpdated => 'Genre diperbarui';
-
-  @override
-  String get admin_deleteGenreTitle => 'Hapus Genre';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return 'Hapus \"$name\" dan semua subkategorinya?';
-  }
-
-  @override
-  String get admin_genreDeleted => 'Genre dihapus';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return 'Tambah Subkategori ke $name';
-  }
-
-  @override
-  String get admin_subcategoryName => 'Nama Subkategori';
-
-  @override
-  String get admin_subcategoryCreated => 'Subkategori dibuat';
-
-  @override
-  String get admin_deleteSubcategory => 'Hapus Subkategori';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return 'Hapus \"$name\"?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'Subkategori dihapus';
 
   @override
   String get admin_cleaningQueue => 'Antrean Pembersihan Audio';
@@ -2661,23 +2557,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => 'Rekaman';
-
-  @override
-  String get projectStats_duration => 'Durasi';
-
-  @override
-  String get projectStats_members => 'Anggota';
-
-  @override
-  String get projectStats_needsDetails => 'Perlu detail';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return 'Lihat rekaman — $label ($count)';
-  }
-
-  @override
   String get project_active => 'Aktif';
 
   @override
@@ -3068,9 +2947,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_singular => 'Pencerita';
 
   @override
-  String get storyteller_manageAction => 'Kelola pencerita';
-
-  @override
   String get storyteller_addNew => 'Tambah pencerita';
 
   @override
@@ -3099,10 +2975,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyteller_dialect => 'Dialek (opsional)';
-
-  @override
-  String get storyteller_externalAcceptanceTitle =>
-      'Validasi persetujuan eksternal';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3442,13 +3314,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get error_downloadFailed => 'Unduhan gagal.';
-
-  @override
-  String get projectSettings_offlineTitle => 'Anda sedang offline';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      'Detail proyek tidak dapat dimuat tanpa koneksi internet. Akan dimuat secara otomatis saat Anda terhubung kembali.';
 
   @override
   String get projectSettings_noInternet => 'Tidak ada internet';
