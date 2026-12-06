@@ -1183,11 +1183,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_saveConfirmTitle => 'Simpan perubahan?';
 
   @override
-  String trim_saveConfirmBody(int count) {
-    return 'Ini akan menggantikan rekaman asli dengan $count segmen. Tindakan ini tidak dapat dibatalkan.';
-  }
-
-  @override
   String get trim_copyFromPrevious => 'Salin dari sebelumnya';
 
   @override
@@ -1474,6 +1469,48 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Harus ada bagian rekaman yang tersisa.';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekaman asli dihapus, dan $count bagian tetap sebagai rekaman. Tindakan ini tidak dapat dibatalkan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rekaman asli dihapus, dan $count bagian tetap sebagai rekaman.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Bagian $parts dibuang.',
+    );
+    return '$_temp0 $_temp1 Tindakan ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'Simpan volume?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'Rekaman diganti dengan yang baru, dengan volume yang diubah. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get trim_volumeSaved => 'Volume disimpan';
+
+  @override
+  String get trim_notSaved => 'Gagal menyimpan.';
+
+  @override
+  String get common_see => 'Lihat';
 
   @override
   String trim_recordedOn(String date) {
