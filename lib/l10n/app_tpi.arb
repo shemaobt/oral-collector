@@ -13,6 +13,8 @@
   "common_continue": "Go het",
   "common_next": "Neks",
   "common_retry": "Traim gen",
+  "projectHours_title": "Aua long olgeta liklik grup",
+  "projectHours_lead": "Hamas i go pinis long rekodim long olgeta kain stori.",
   "projectHours_recordings": "{count, plural, =1{1 rekod} other{{count} rekod}}",
   "projectHours_none": "I no gat rekod yet",
   "common_move": "Muvim",

@@ -66,6 +66,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_retry => '재시도';
 
   @override
+  String get projectHours_title => '하위 범주별 시간';
+
+  @override
+  String get projectHours_lead => '이야기 종류마다 지금까지 녹음한 양입니다.';
+
+  @override
   String projectHours_recordings(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

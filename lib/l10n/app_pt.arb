@@ -13,6 +13,8 @@
   "common_continue": "Continuar",
   "common_next": "Próximo",
   "common_retry": "Tentar de novo",
+  "projectHours_title": "Horas por subcategoria",
+  "projectHours_lead": "Quanto já foi gravado em cada tipo de história.",
   "projectHours_recordings": "{count, plural, =1{1 gravação} other{{count} gravações}}",
   "projectHours_none": "Nenhuma gravação ainda",
   "common_move": "Mover",

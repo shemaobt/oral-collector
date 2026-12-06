@@ -66,6 +66,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_retry => 'إعادة المحاولة';
 
   @override
+  String get projectHours_title => 'الساعات حسب الفئة الفرعية';
+
+  @override
+  String get projectHours_lead => 'مقدار ما سُجّل من كل نوع من القصص.';
+
+  @override
   String projectHours_recordings(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

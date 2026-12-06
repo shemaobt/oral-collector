@@ -66,6 +66,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_retry => 'Jaribu tena';
 
   @override
+  String get projectHours_title => 'Saa kwa kila kategoria ndogo';
+
+  @override
+  String get projectHours_lead =>
+      'Kiasi kilichorekodiwa katika kila aina ya hadithi.';
+
+  @override
   String projectHours_recordings(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

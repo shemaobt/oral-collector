@@ -67,6 +67,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_retry => 'Coba Lagi';
 
   @override
+  String get projectHours_title => 'Jam per subkategori';
+
+  @override
+  String get projectHours_lead =>
+      'Berapa banyak yang sudah direkam untuk setiap jenis cerita.';
+
+  @override
   String projectHours_recordings(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
