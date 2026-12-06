@@ -53,6 +53,7 @@ import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
 import 'package:oral_collector/shared/widgets/waveform_visualizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import '../../../support/pump_until.dart';
 
@@ -109,6 +110,14 @@ class _Genres extends GenreNotifier {
       ),
     ],
   );
+}
+
+class _FullStorage extends InMemorySharedPreferencesStore {
+  _FullStorage() : super.empty();
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) =>
+      Future.error(StateError('QuotaExceededError'));
 }
 
 class _Server implements DirectRecordingUploader, RecordingApiRepository {
@@ -345,6 +354,15 @@ void main() {
       ..describe(' $_thirtyTwoLetters\n');
   }
 
+  Future<SaveRecordingNotifier> cameBack(RecordingResult result) async {
+    container.dispose();
+    container = reopened();
+    final provider = saveRecordingProvider(result);
+    container.listen(provider, (_, _) {});
+    await pumpEventQueue();
+    return container.read(provider.notifier);
+  }
+
   List<String> unsaved() => [
     for (final s in container.read(interruptedSessionsProvider)) s.sessionId,
   ];
@@ -476,23 +494,22 @@ void main() {
     expect([row.serverId, row.uploadStatus], ['srv-1', 'uploaded']);
   });
 
-  test('a send whose answer was lost is sent again, even from a reopened '
-      'page, as the same recording, so the server can tell it already has '
-      'it', () async {
+  test('a send whose answer was lost is found again from a reopened page, '
+      'even under another title, and is not sent twice', () async {
     final result = await stopped();
     server.lostAnswers = 1;
-
     await expectLater(filled(result).save(locale: 'pt'), throwsException);
-    container.dispose();
-    container = reopened();
-    await filled(result).save(locale: 'pt');
+    final notifier = await cameBack(result);
+    notifier.retitle('Chegada ao rio');
 
-    final [first, second] = server.sent;
-    expect(first.recordedAt, DateTime(2026, 11, 23, 14, 32));
-    expect(second.recordedAt, first.recordedAt);
-    expect(second.title, first.title);
+    await notifier.save(locale: 'pt');
+
+    expect(server.sent.single.recordedAt, DateTime(2026, 11, 23, 14, 32));
     final row = (await savedRows()).single;
-    expect([row.serverId, row.uploadStatus], ['srv-1', 'uploaded']);
+    expect(
+      [row.serverId, row.uploadStatus, row.title],
+      ['srv-1', 'uploaded', '23 nov, 14:32'],
+    );
   });
 
   test('a large send cut short is sent again under the same name, and '
@@ -611,30 +628,47 @@ void main() {
     expect(File(result.filePath).existsSync(), isTrue);
   });
 
-  test('a reopened page keeps the choices and the title, and a lost answer '
-      'is not sent again as a second recording', () async {
+  test('a reopened page keeps the choices and the title', () async {
     final result = await stopped();
-    final first = filled(result)
+    filled(result)
       ..chooseGenre('g-narrative')
       ..chooseSubcategory('s-origin')
       ..chooseRegister('casual')
       ..retitle('Chegada ao rio');
-    server.lostAnswers = 1;
-    await expectLater(first.save(locale: 'pt'), throwsException);
-    container.dispose();
-    container = reopened();
-    final provider = saveRecordingProvider(result);
-    container.listen(provider, (_, _) {});
     await pumpEventQueue();
 
-    await container.read(provider.notifier).save(locale: 'pt');
+    await (await cameBack(result)).save(locale: 'pt');
 
     expect(sentChoices(), [
-      for (var i = 0; i < 2; i++)
-        ['g-narrative', 's-origin', 'casual', 'Chegada ao rio'],
+      ['g-narrative', 's-origin', 'casual', 'Chegada ao rio'],
     ]);
-    final row = (await savedRows()).single;
-    expect([row.serverId, row.title], ['srv-1', 'Chegada ao rio']);
+  });
+
+  test('a browser that refuses to store the draft still sends the '
+      'recording', () async {
+    final result = await stopped();
+    SharedPreferencesStorePlatform.instance = _FullStorage();
+    final notifier = filled(result);
+
+    await notifier.save(locale: 'pt');
+
+    expect(server.sent.single.storytellerId, 'st-iraci');
+    expect((await savedRows()).single.uploadStatus, 'uploaded');
+  });
+
+  test('a genre chosen before anything else is kept too', () async {
+    final result = await stopped();
+    final provider = saveRecordingProvider(result);
+    container.listen(provider, (_, _) {});
+    container.read(provider.notifier).chooseGenre('g-narrative');
+    await pumpEventQueue();
+    final notifier = await cameBack(result)
+      ..choose('st-iraci')
+      ..describe(_thirtyTwoLetters);
+
+    await notifier.save(locale: 'pt');
+
+    expect(server.sent.single.genreId, 'g-narrative');
   });
 
   group('the page', () {
