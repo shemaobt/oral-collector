@@ -303,9 +303,9 @@ Path: @/lib/features/recording/presentation/notifiers
     division or a stretch's edge lands on it; an end never takes a division
     away: one on or outside the ends does not count, in `countedSplits` or
     `divisionParts`, and counts again when the end comes back),
-    `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `clearAllSplits`
-    (marks and excluded segments; excluded ranges stay) and
-    `restoreAllExcluded` (excluded segments and ranges), and `bringBack`
+    `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `joinAll` (the web's
+    «Juntar tudo de novo»: no division, nothing taken out, no part
+    classification), and `bringBack`
     (one merged stretch of `takenOut`). `keptShown` and `shownLength` add up
     the times cut to the second, as shown; the save keeps the exact times.
   - **Parts and stretches are different things.** `divisionParts` gives the
@@ -851,6 +851,11 @@ Path: @/lib/features/recording/presentation/notifiers
   `MediaRecorderDelegate` builds the object URL in a local, completes a null
   `_onStopCompleter`, and resets its chunks *before* the state event reaches
   us — so warning early is the whole mitigation.
+- **In the browser nothing starts unless the browser can keep the audio
+  (ENG-3507).** The audio is written only at stop, so `_startWeb` first asks
+  for a test file to be kept and given back, and for 50 MB free when the
+  browser reports a figure. A refusal comes before the recorder and the session
+  row, and sets `browserCannotKeepAudio`.
 - **`isWebPlatformProvider` and `webAudioRecorderFactoryProvider` exist so the
   browser capture path can be driven in VM tests**, where `kIsWeb` is always
   false. They default to `kIsWeb` and `AudioRecorder.new`; `startRecording`,

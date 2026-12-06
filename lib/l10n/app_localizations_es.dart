@@ -757,6 +757,24 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya existe una grabación con ese nombre. Elige otro.';
 
   @override
+  String get saveForm_genre => 'Género';
+
+  @override
+  String get saveForm_speech => 'Cómo fue el habla';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'Subcategoría de $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'Sin la clasificación completa, la grabación queda en «Falta algo» hasta que la completes.';
+
+  @override
+  String get saveForm_titleOptional => 'Título (opcional)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'Después. La grabación queda en «para guardar», en este navegador';
 
@@ -1412,6 +1430,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_partTakenOut => 'Quitada: no se vuelve grabación';
 
   @override
+  String get trim_partsHeading => 'Partes';
+
+  @override
+  String get trim_joinAll => 'Unir todo de nuevo';
+
+  @override
+  String get trim_partsHint =>
+      'Haz clic en una parte para darle otra clasificación. Cada parte se vuelve una grabación.';
+
+  @override
+  String trim_listenPart(int n) {
+    return 'Escuchar la parte $n';
+  }
+
+  @override
+  String get trim_partTakeOut => 'Quitar';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'Quitar la parte $n';
+  }
+
+  @override
+  String get trim_partOut => 'Quitada';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1560,34 +1604,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get import_importAndSave => 'Importar y Guardar';
 
   @override
-  String get import_setForAll => 'Establecer para todos los archivos';
-
-  @override
-  String get import_applyToAll => 'Aplicar a todos';
-
-  @override
-  String get import_fieldRequired => 'Obligatorio';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count archivos no tienen campos obligatorios',
-      one: '1 archivo no tiene campos obligatorios',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'Eliminar archivo';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'Formatos compatibles: $formats. Los archivos no compatibles o ilegibles se omiten.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1596,17 +1612,6 @@ class AppLocalizationsEs extends AppLocalizations {
       one: '1 archivo',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count archivos',
-      one: '1 archivo',
-    );
-    return 'Importar $_temp0';
   }
 
   @override
@@ -2265,6 +2270,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get admin_noCleaningRecordings =>
       'No hay grabaciones marcadas para limpieza';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'Ábrelo en una computadora para limpiar audio. Aquí ves la cola.';
+
+  @override
+  String get admin_inQueue => 'En la cola';
 
   @override
   String get admin_cleaningTitle => 'Título';
@@ -2957,6 +2969,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recording_micRefusedWebHint =>
       'Permite el micrófono en el candado junto a la dirección.';
+
+  @override
+  String get recording_browserCannotKeepTitle =>
+      'Este navegador no puede guardar la grabación';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Sal de la ventana de incógnito, libera espacio en el dispositivo o usa otro navegador.';
 
   @override
   String get recording_finalizationFailedBody =>

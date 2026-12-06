@@ -4,7 +4,6 @@ import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/features/admin/domain/entities/admin_stats.dart';
 import 'package:oral_collector/features/admin/domain/repositories/admin_repository.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
-import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording.dart';
 
@@ -37,9 +36,6 @@ class FakeAdminData implements AdminRepository {
 
   @override
   Future<List<Project>> fetchAllProjects() => _answer(#projects, const []);
-
-  @override
-  Future<List<Genre>> fetchAllGenres() => _answer(#genres, const []);
 
   @override
   Future<List<Recording>> fetchCleaningQueue() => _answer(#cleaning, const []);

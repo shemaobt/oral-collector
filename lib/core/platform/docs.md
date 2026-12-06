@@ -215,6 +215,9 @@ Path: @/lib/core/platform
   on the key format is held by exactly one test — the one that drives the real
   capture path and sweeps the key it produced. The three tests around it spell
   keys out by hand and would stay green through a rename.
+- **The web's free space is two answers.** `getFreeBytes` is a fixed number;
+  `getReportedFreeBytes` is the browser's own estimate, null when it gives
+  none, and only the web start check reads it.
 - **`WebFileStore`'s `IdbFactory` is the only test seam for the web file
   path.** Production wires `idbFactoryNative` from `idb_shim`, which throws
   where IndexedDB is unavailable (private browsing, storage blocked by

@@ -324,6 +324,116 @@ void _failedSaves() {
 
 const _dontClose = "Don't close the app. The form opens next.";
 
+const _cannotKeepTitle = "This browser can't keep the recording";
+const _cannotKeepBody =
+    'Leave the private window, free up space on the device or use another '
+    'browser.';
+
+void _refusedStarts() {
+  var recordersBuilt = 0;
+
+  Future<void> pumpStep(
+    WidgetTester tester,
+    RecordingState state, {
+    String language = 'en',
+  }) async {
+    recordersBuilt = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          recordingSessionNotifierProvider.overrideWith(
+            () => _MutableRecordingSessionNotifier(state),
+          ),
+          isWebPlatformProvider.overrideWithValue(true),
+          inputDeviceNotifierProvider.overrideWith(
+            _FakeInputDeviceNotifier.new,
+          ),
+          storageGuardProvider.overrideWithValue(
+            StorageGuard(freeBytes: () async => 1 << 31),
+          ),
+          webStorageProbeProvider.overrideWithValue(() async => false),
+          webAudioRecorderFactoryProvider.overrideWithValue(() {
+            recordersBuilt++;
+            throw StateError('no recorder expected');
+          }),
+        ],
+        child: MaterialApp(
+          locale: Locale(language),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(
+            body: RecordingStep(
+              genreId: 'g1',
+              subcategoryId: 's1',
+              onRecordingComplete: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  Future<void> expectNoticeThenReady(WidgetTester tester) async {
+    expect(find.text(_cannotKeepTitle), findsOneWidget);
+    expect(find.text(_cannotKeepBody), findsOneWidget);
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_cannotKeepTitle), findsNothing);
+    expect(find.text('Tap to Record'), findsOneWidget);
+    expect(find.bySemanticsLabel('0:00'), findsOneWidget);
+    expect(find.text('Pause'), findsNothing);
+    expect(recordersBuilt, 0);
+    await tester.pumpWidget(const SizedBox());
+  }
+
+  testWidgets('in the browser says why and stays ready', (tester) async {
+    await pumpStep(tester, const RecordingState());
+
+    await tester.tap(find.bySemanticsLabel('Start recording'));
+    await tester.pumpAndSettle();
+
+    await expectNoticeThenReady(tester);
+  });
+
+  testWidgets('says why in Portuguese', (tester) async {
+    await pumpStep(tester, const RecordingState(), language: 'pt');
+
+    await tester.tap(find.bySemanticsLabel('Iniciar gravação'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Este navegador não consegue guardar a gravação'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Saia da janela anônima, libere espaço no aparelho ou use outro '
+        'navegador.',
+      ),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('«Record again» says why and records nothing', (tester) async {
+    await pumpStep(
+      tester,
+      const RecordingState(
+        finalizationErrorKind: FinalizationErrorKind.storageUnavailable,
+      ),
+    );
+
+    await tester.tap(find.text('Record again'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No audio was kept.'), findsNothing);
+    await expectNoticeThenReady(tester);
+  });
+}
+
 final _popScope = find.byType(PopScope<Object?>);
 
 Widget _wrap({
@@ -367,6 +477,7 @@ void main() {
   });
 
   group('a save that fails', _failedSaves);
+  group('a refused start', _refusedStarts);
 
   testWidgets('in the browser «Record again» starts recording', (tester) async {
     const failed = RecordingState(
