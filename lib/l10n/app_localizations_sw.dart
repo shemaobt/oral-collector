@@ -1209,16 +1209,7 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'Rithi';
-
-  @override
-  String get trim_applyToAll => 'Tumia kwa yote';
-
-  @override
   String get trim_copyFromPrevious => 'Nakili kutoka iliyotangulia';
-
-  @override
-  String get trim_classifySegment => 'Ainisha sehemu';
 
   @override
   String get trim_volume => 'Sauti';
@@ -1384,6 +1375,20 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_partSameAsRecording => 'Sawa na rekodi';
+
+  @override
+  String get trim_backToParts => 'Rudi kwenye sehemu';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return 'Sawa na sehemu ya $n';
+  }
+
+  @override
+  String get trim_applyToAllParts => 'Tumia kwa sehemu zote';
+
+  @override
+  String get trim_partDone => 'Imekamilika';
 
   @override
   String get trim_partTakenOut => 'Imeondolewa: haiwi rekodi';
