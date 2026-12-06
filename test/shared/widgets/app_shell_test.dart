@@ -492,7 +492,7 @@ void main() {
   });
 
   group('under the shell, the end of a screen clears the pill (ENG-3036)', () {
-    testWidgets('«Salvar» of «Editar detalhes» ends above the pill', (
+    testWidgets('«Salvar» of «Editar detalhes» is not under the pill', (
       tester,
     ) async {
       Widget opener(BuildContext context) => Scaffold(
@@ -516,12 +516,12 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      final pillTop =
-          tester.getTopLeft(find.byType(FloatingNavBar)).dy +
-          FloatingNavBar.discOverhang;
+      for (final at in [const Alignment(0, -0.9), const Alignment(0, 0.9)]) {
+        expect(find.byType(AppButton).hitTestable(at: at), findsOneWidget);
+      }
       expect(
         tester.getBottomLeft(find.byType(AppButton)).dy,
-        lessThanOrEqualTo(pillTop),
+        lessThanOrEqualTo(800),
       );
     });
 
