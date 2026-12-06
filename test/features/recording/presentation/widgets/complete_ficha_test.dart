@@ -585,6 +585,26 @@ void main() {
         expect(find.text('Poético'), findsOneWidget);
       });
 
+      testWidgets('the kind that would equal the second classification is not '
+          'offered', (tester) async {
+        await open(
+          tester,
+          genreId: 'narrative',
+          subcategoryId: 'origin',
+          registerId: 'casual',
+          askAll: true,
+          complete: true,
+          secondaryGenreId: 'poetic',
+          secondarySubcategoryId: 's-lament',
+          secondaryRegisterId: 'casual',
+        );
+
+        await answer(tester, 'Poético');
+
+        expect(find.text(pt.saveForm_whatKind('poético')), findsOneWidget);
+        expect(find.text(pt.sub_lament), findsNothing);
+      });
+
       testWidgets('the way that would equal the second classification is not '
           'offered, so the run ends saved whole', (tester) async {
         final saved = await open(
