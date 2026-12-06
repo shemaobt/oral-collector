@@ -16,13 +16,13 @@ const Size kPhoneSize = Size(390, 844);
 Future<void> pumpAtTextScale(
   WidgetTester tester, {
   Widget child = const SizedBox(),
+  RouterConfig<Object>? routerConfig,
   double scale = 1.0,
   List<Override> overrides = const [],
   Size size = kPhoneSize,
   double devicePixelRatio = 3.0,
   Locale locale = const Locale('en'),
   ThemeData? theme,
-  RouterConfig<Object>? routerConfig,
 }) async {
   tester.view.physicalSize = size * devicePixelRatio;
   tester.view.devicePixelRatio = devicePixelRatio;
@@ -31,42 +31,37 @@ Future<void> pumpAtTextScale(
     tester.view.resetDevicePixelRatio();
   });
 
-  Widget scaled(Widget content) => Scaffold(
-    body: Builder(
-      builder: (context) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(scale)),
-        child: content,
-      ),
-    ),
-  );
-
-  const delegates = [
-    AppLocalizations.delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-  ];
-
   await tester.pumpWidget(
     ProviderScope(
       overrides: overrides,
-      child: routerConfig == null
-          ? MaterialApp(
-              theme: theme,
+      child: routerConfig != null
+          ? MaterialApp.router(
               locale: locale,
               supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: delegates,
-              home: scaled(child),
-            )
-          : MaterialApp.router(
-              theme: theme,
-              locale: locale,
-              supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: delegates,
-              builder: (_, page) => scaled(page!),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              builder: (_, page) => Scaffold(body: page),
               routerConfig: routerConfig,
+            )
+          : MaterialApp(
+              theme: theme,
+              locale: locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => MediaQuery(
+                    data: MediaQuery.of(
+                      context,
+                    ).copyWith(textScaler: TextScaler.linear(scale)),
+                    child: child,
+                  ),
+                ),
+              ),
             ),
     ),
   );
