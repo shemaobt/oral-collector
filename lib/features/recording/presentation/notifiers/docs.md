@@ -303,7 +303,9 @@ Path: @/lib/features/recording/presentation/notifiers
     division or a stretch's edge lands on it; an end never takes a division
     away: one on or outside the ends does not count, in `countedSplits` or
     `divisionParts`, and counts again when the end comes back),
-    `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `joinAll` (the web's
+    `setSegmentTaxonomy`/`copyFromPrevious`, `sameAsRecording` (the part
+    drops its own classification), `classifyAllLike` (every part takes one
+    part's classification, or none), `setGain`, `joinAll` (the web's
     «Juntar tudo de novo»: no division, nothing taken out, no part
     classification), and `bringBack`
     (one merged stretch of `takenOut`). `keptShown` and `shownLength` add up

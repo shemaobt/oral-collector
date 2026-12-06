@@ -318,8 +318,9 @@ Path: @/lib/shared/widgets
   `quickNoticeOn(overlay)` takes one where only the overlay is at hand.
 
 - **`AppOption`** ([app_option.dart](app_option.dart)) is one choice among
-  several, with a title and an optional explanation: hand-cut, `card` at rest,
-  `primary` with the `check` sign at the end when chosen. It paints its own
+  several, with a title and an optional explanation: hand-cut, `card` at rest
+  (`pale` with `onCard`), `primary` with the `check` sign at the end when
+  chosen, and it takes the press of `Pressable`. It paints its own
   printed shadow and puts a `PrintedShadowScope` around its content. The caller
   owns the selection and the gap between options; a screen reader hears each as
   one choice of a group, with title and explanation.
@@ -366,11 +367,12 @@ Path: @/lib/shared/widgets
   typed text at large type. It takes `helper` as `AppField` does.
 
 - `AppTick(sentence: true)` is a consent: the tick at the top of a sentence at
-  15, line height 1.4.
+  15, line height 1.4. `AppTick(compact: true)` is a plain row: the label at 15
+  on the row's centre, the whole row one control.
 
 - **`AppTick` and `AppSwitch`** ([app_tick.dart](app_tick.dart),
   [app_switch.dart](app_switch.dart)) are the kit's hand-cut tick (26 square,
-  `check` sign when marked) and switch (52 × 30, knob at the start edge off, the
+  `check` sign when marked; `pale` at rest with `onCard`) and switch (52 × 30, knob at the start edge off, the
   end edge on). Both keep their own size under any parent and take the keyboard.
   They paint the printed shadow unless switched off (`onChanged` null, then 40%)
   or inside a piece that paints one. The tick takes an optional `label` that is
@@ -478,7 +480,7 @@ Path: @/lib/shared/widgets
   weight 600, or a `sign` at 18 when there are none, `plus` unless given) or a genre (`.genre`: hand-cut
   disc of 64 with its `sign` at 30). At rest the card colour on the paper
   shadow; on a phone sheet (`AppSheet.contains`) the `pale` tone on the paper
-  shadow; in an `AppWindow` the `pale` tone with no shadow; chosen, `primary`
+  shadow (a genre `onCard` too); in an `AppWindow` the `pale` tone with no shadow; chosen, `primary`
   with the mark in the card colour and the ink shadow, no ring. The name sits 8
   below at 13, weight 500 (600 chosen), centred, up to two lines. A button in
   semantics, `selected` when chosen, and it takes the press of `Pressable`;
