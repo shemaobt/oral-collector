@@ -887,6 +887,28 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_replaceAudio => 'Senisim sat';
 
   @override
+  String get recording_menuDownloadAudio => 'Daunlodim sat';
+
+  @override
+  String get recording_menuReplaceAudio => 'Senisim sat';
+
+  @override
+  String get recording_menuMarkCleaning => 'Makim long klinim';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'Rausim mak bilong klinim';
+
+  @override
+  String get recording_downloadingAudio => 'Daunlodim sat nau';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'Yu mas gat intanet long daunlodim sat.';
+
+  @override
+  String get recording_markedForCleaning => 'Makim pinis long klinim';
+
+  @override
   String get recording_replaceTitle => 'Senisim sat?';
 
   @override
@@ -1516,11 +1538,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_accessFailed => 'No inap opim fail yu makim';
 
   @override
-  String import_saveError(String error) {
-    return 'Hevi long sevim fail: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Fail i no save';
 
   @override
@@ -1752,6 +1769,34 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'Wankain kain na man i stori long olgeta';
+
+  @override
+  String get sendState_queued => 'I wet long lain';
+
+  @override
+  String get import_keepTabOpen => 'No ken pasim tab taim em i salim.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count odio i go pinis',
+      one: '1 odio i go pinis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Lukim';
+
+  @override
+  String get sendState_notSent => 'I no go';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name i no go.';
+  }
 
   @override
   String get moveCategory_title => 'Muvim Kategori';
@@ -2067,10 +2112,46 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_projectCreated => 'Wokim long';
 
   @override
-  String get admin_noProjects => 'I no painim projek';
+  String get admin_noProjects => 'I no gat projek yet.';
 
   @override
   String get admin_unknownLanguage => 'Tokples i no save';
+
+  @override
+  String get admin_allProjects => 'Olgeta projek';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count projek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count memba',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekoding',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'i no gat rekoding';
 
   @override
   String get admin_genresAndSubcategories => 'Ol Kain na Sabkategori';

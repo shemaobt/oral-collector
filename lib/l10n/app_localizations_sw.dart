@@ -894,6 +894,28 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_replaceAudio => 'Badilisha sauti';
 
   @override
+  String get recording_menuDownloadAudio => 'Pakua sauti';
+
+  @override
+  String get recording_menuReplaceAudio => 'Badilisha sauti';
+
+  @override
+  String get recording_menuMarkCleaning => 'Weka alama ya kusafisha';
+
+  @override
+  String get recording_menuUnmarkCleaning => 'Ondoa alama ya kusafisha';
+
+  @override
+  String get recording_downloadingAudio => 'Inapakua sauti';
+
+  @override
+  String get recording_downloadNeedsInternet =>
+      'Unahitaji intaneti kupakua sauti.';
+
+  @override
+  String get recording_markedForCleaning => 'Imewekwa alama ya kusafisha';
+
+  @override
   String get recording_replaceTitle => 'Badilisha sauti?';
 
   @override
@@ -1531,11 +1553,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_accessFailed => 'Haiwezi kufikia faili iliyochaguliwa';
 
   @override
-  String import_saveError(String error) {
-    return 'Hitilafu ya kuhifadhi faili: $error';
-  }
-
-  @override
   String get import_unknownFile => 'Faili isiyojulikana';
 
   @override
@@ -1767,6 +1784,34 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get import_sameForAll => 'Aina na msimulizi sawa kwa zote';
+
+  @override
+  String get sendState_queued => 'Kwenye foleni';
+
+  @override
+  String get import_keepTabOpen => 'Usifunge kichupo wakati wa kutuma.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sauti $count zimetumwa',
+      one: 'Sauti 1 imetumwa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => 'Ona';
+
+  @override
+  String get sendState_notSent => 'Haijatumwa';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name haikutumwa.';
+  }
 
   @override
   String get moveCategory_title => 'Hamisha Kategoria';
@@ -2085,10 +2130,49 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_projectCreated => 'Iliundwa';
 
   @override
-  String get admin_noProjects => 'Hakuna miradi iliyopatikana';
+  String get admin_noProjects => 'Bado hakuna miradi.';
 
   @override
   String get admin_unknownLanguage => 'Lugha isiyojulikana';
+
+  @override
+  String get admin_allProjects => 'Miradi yote';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'miradi $count',
+      one: 'mradi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'wanachama $count',
+      one: 'mwanachama 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rekodi $count',
+      one: 'rekodi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'hakuna rekodi';
 
   @override
   String get admin_genresAndSubcategories => 'Aina na Aina Ndogo';

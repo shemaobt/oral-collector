@@ -858,6 +858,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_replaceAudio => '오디오 교체';
 
   @override
+  String get recording_menuDownloadAudio => '오디오 다운로드';
+
+  @override
+  String get recording_menuReplaceAudio => '오디오 교체';
+
+  @override
+  String get recording_menuMarkCleaning => '정리 표시';
+
+  @override
+  String get recording_menuUnmarkCleaning => '정리 표시 해제';
+
+  @override
+  String get recording_downloadingAudio => '오디오 다운로드 중';
+
+  @override
+  String get recording_downloadNeedsInternet => '오디오를 다운로드하려면 인터넷이 필요합니다.';
+
+  @override
+  String get recording_markedForCleaning => '정리 표시됨';
+
+  @override
   String get recording_replaceTitle => '오디오를 교체하시겠습니까?';
 
   @override
@@ -1465,11 +1486,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_accessFailed => '선택한 파일에 접근할 수 없습니다';
 
   @override
-  String import_saveError(String error) {
-    return '파일 저장 오류: $error';
-  }
-
-  @override
   String get import_unknownFile => '알 수 없는 파일';
 
   @override
@@ -1696,6 +1712,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get import_sameForAll => '모두 같은 장르와 이야기한 사람';
+
+  @override
+  String get sendState_queued => '대기 중';
+
+  @override
+  String get import_keepTabOpen => '보내는 동안 탭을 닫지 마세요.';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개 보냄',
+      one: '오디오 1개 보냄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => '보기';
+
+  @override
+  String get sendState_notSent => '보내지 못함';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name 파일을 보내지 못했습니다.';
+  }
 
   @override
   String get moveCategory_title => '분류 이동';
@@ -2005,10 +2049,46 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_projectCreated => '생성일';
 
   @override
-  String get admin_noProjects => '프로젝트를 찾을 수 없습니다';
+  String get admin_noProjects => '아직 프로젝트가 없습니다.';
 
   @override
   String get admin_unknownLanguage => '알 수 없는 언어';
+
+  @override
+  String get admin_allProjects => '모든 프로젝트';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '프로젝트 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '구성원 $count명',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => '녹음 없음';
 
   @override
   String get admin_genresAndSubcategories => '장르 및 하위 분류';

@@ -854,6 +854,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_replaceAudio => '替换音频';
 
   @override
+  String get recording_menuDownloadAudio => '下载音频';
+
+  @override
+  String get recording_menuReplaceAudio => '替换音频';
+
+  @override
+  String get recording_menuMarkCleaning => '标记为待清理';
+
+  @override
+  String get recording_menuUnmarkCleaning => '取消清理标记';
+
+  @override
+  String get recording_downloadingAudio => '正在下载音频';
+
+  @override
+  String get recording_downloadNeedsInternet => '下载音频需要联网。';
+
+  @override
+  String get recording_markedForCleaning => '已标记为待清理';
+
+  @override
   String get recording_replaceTitle => '替换音频?';
 
   @override
@@ -1456,11 +1477,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_accessFailed => '无法访问所选文件';
 
   @override
-  String import_saveError(String error) {
-    return '保存文件出错：$error';
-  }
-
-  @override
   String get import_unknownFile => '未知文件';
 
   @override
@@ -1686,6 +1702,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_sameForAll => '全部使用同一类型和讲述人';
+
+  @override
+  String get sendState_queued => '排队中';
+
+  @override
+  String get import_keepTabOpen => '发送时请勿关闭标签页。';
+
+  @override
+  String import_sentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已发送 $count 个音频',
+      one: '已发送 1 个音频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_view => '查看';
+
+  @override
+  String get sendState_notSent => '未发送';
+
+  @override
+  String import_notSentName(String name) {
+    return '$name 未发送。';
+  }
 
   @override
   String get moveCategory_title => '移动分类';
@@ -1994,10 +2038,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_projectCreated => '创建时间';
 
   @override
-  String get admin_noProjects => '未找到项目';
+  String get admin_noProjects => '暂无项目。';
 
   @override
   String get admin_unknownLanguage => '未知语言';
+
+  @override
+  String get admin_allProjects => '所有项目';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个项目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 位成员',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => '暂无录音';
 
   @override
   String get admin_genresAndSubcategories => '体裁与子类别';

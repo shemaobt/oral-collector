@@ -1658,6 +1658,48 @@ abstract class AppLocalizations {
   /// **'Replace audio'**
   String get recording_replaceAudio;
 
+  /// No description provided for @recording_menuDownloadAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Download audio'**
+  String get recording_menuDownloadAudio;
+
+  /// No description provided for @recording_menuReplaceAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace audio'**
+  String get recording_menuReplaceAudio;
+
+  /// No description provided for @recording_menuMarkCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark for cleaning'**
+  String get recording_menuMarkCleaning;
+
+  /// No description provided for @recording_menuUnmarkCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmark cleaning'**
+  String get recording_menuUnmarkCleaning;
+
+  /// No description provided for @recording_downloadingAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading audio'**
+  String get recording_downloadingAudio;
+
+  /// No description provided for @recording_downloadNeedsInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'You need internet to download the audio.'**
+  String get recording_downloadNeedsInternet;
+
+  /// No description provided for @recording_markedForCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked for cleaning'**
+  String get recording_markedForCleaning;
+
   /// No description provided for @recording_replaceTitle.
   ///
   /// In en, this message translates to:
@@ -2558,12 +2600,6 @@ abstract class AppLocalizations {
   /// **'Could not access selected file'**
   String get import_accessFailed;
 
-  /// No description provided for @import_saveError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error saving file: {error}'**
-  String import_saveError(String error);
-
   /// No description provided for @import_unknownFile.
   ///
   /// In en, this message translates to:
@@ -2815,6 +2851,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Same genre and storyteller for all'**
   String get import_sameForAll;
+
+  /// No description provided for @sendState_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get sendState_queued;
+
+  /// No description provided for @import_keepTabOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t close the tab while sending.'**
+  String get import_keepTabOpen;
+
+  /// No description provided for @import_sentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 audio sent} other{{count} audios sent}}'**
+  String import_sentCount(int count);
+
+  /// No description provided for @import_view.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get import_view;
+
+  /// No description provided for @sendState_notSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get sendState_notSent;
+
+  /// No description provided for @import_notSentName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wasn\'t sent.'**
+  String import_notSentName(String name);
 
   /// No description provided for @moveCategory_title.
   ///
@@ -3323,7 +3395,7 @@ abstract class AppLocalizations {
   /// No description provided for @admin_noProjects.
   ///
   /// In en, this message translates to:
-  /// **'No projects found'**
+  /// **'No projects yet.'**
   String get admin_noProjects;
 
   /// No description provided for @admin_unknownLanguage.
@@ -3331,6 +3403,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown language'**
   String get admin_unknownLanguage;
+
+  /// No description provided for @admin_allProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All projects'**
+  String get admin_allProjects;
+
+  /// No description provided for @admin_projectCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 project} other{{count} projects}}'**
+  String admin_projectCount(int count);
+
+  /// No description provided for @admin_memberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String admin_memberCount(int count);
+
+  /// No description provided for @admin_recordingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recording} other{{count} recordings}}'**
+  String admin_recordingCount(int count);
+
+  /// No description provided for @admin_noRecordings.
+  ///
+  /// In en, this message translates to:
+  /// **'no recordings'**
+  String get admin_noRecordings;
 
   /// No description provided for @admin_genresAndSubcategories.
   ///
