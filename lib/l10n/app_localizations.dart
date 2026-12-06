@@ -2498,6 +2498,12 @@ abstract class AppLocalizations {
   /// **'Dividing, don\'t close the tab'**
   String get trim_dividingDontClose;
 
+  /// No description provided for @trim_savingDontClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving, don\'t close the tab'**
+  String get trim_savingDontClose;
+
   /// No description provided for @trim_secondaryEqualsPrimary.
   ///
   /// In en, this message translates to:

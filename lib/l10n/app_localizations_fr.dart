@@ -1521,6 +1521,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Découpage en cours, ne fermez pas l\'onglet';
 
   @override
+  String get trim_savingDontClose =>
+      'Enregistrement en cours, ne fermez pas l\'onglet';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       'La classification alternative de cet enregistrement est identique à la principale. Corrigez-la avant de découper.';
 

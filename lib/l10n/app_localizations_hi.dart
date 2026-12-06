@@ -1493,6 +1493,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_dividingDontClose => 'बाँटा जा रहा है, टैब बंद न करें';
 
   @override
+  String get trim_savingDontClose => 'सहेजा जा रहा है, टैब बंद न करें';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       'इस रिकॉर्डिंग का वैकल्पिक वर्गीकरण मुख्य जैसा ही है। बाँटने से पहले इसे ठीक करें।';
 

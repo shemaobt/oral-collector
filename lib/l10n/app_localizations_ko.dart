@@ -1427,6 +1427,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_dividingDontClose => '나누는 중이에요. 탭을 닫지 마세요';
 
   @override
+  String get trim_savingDontClose => '저장하는 중이에요. 탭을 닫지 마세요';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       '이 녹음의 보조 분류가 주 분류와 같아요. 나누기 전에 고치세요.';
 

@@ -676,9 +676,12 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
 
   Widget _webActions(AppLocalizations l10n, TrimEditorState state) {
     if (state.isSaving) {
+      final divides = state.decision.mode == TrimSaveMode.split;
       return CutSavingRow(
-        heard: l10n.trim_splitting,
-        label: l10n.trim_dividingDontClose,
+        heard: divides ? l10n.trim_splitting : l10n.trim_saving,
+        label: divides
+            ? l10n.trim_dividingDontClose
+            : l10n.trim_savingDontClose,
       );
     }
     final divided = state.splitPoints.isNotEmpty;

@@ -1493,6 +1493,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_dividingDontClose => 'Dividing, don\'t close the tab';
 
   @override
+  String get trim_savingDontClose => 'Saving, don\'t close the tab';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       'This recording\'s alternative classification is the same as its main one. Fix it before dividing.';
 

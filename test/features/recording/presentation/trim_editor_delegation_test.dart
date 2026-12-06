@@ -716,6 +716,22 @@ void main() {
     expect(find.text(l10n.trim_partTakenOut), findsNothing);
   });
 
+  testWidgets('on the web, while only the volume saves, the disc says '
+      '«Salvando» beside «Salvando, não feche a aba»', (tester) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveAborted(),
+      isSaving: true,
+      splitPoints: const [],
+      gainDb: VolumeStep.louder.gainDb,
+    );
+    await pump(tester, fake);
+
+    expect(find.bySemanticsLabel(l10n.trim_saving), findsOneWidget);
+    expect(find.text(l10n.trim_savingDontClose), findsOneWidget);
+    expect(find.text(l10n.trim_dividingDontClose), findsNothing);
+  });
+
   testWidgets('on the web, a retry the server refuses as already dividing '
       'lands on Gravações as saved', (tester) async {
     final fake = _FakeTrimEditorNotifier(

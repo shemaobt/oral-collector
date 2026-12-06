@@ -1472,6 +1472,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_dividingDontClose => 'Sedang membagi, jangan tutup tab';
 
   @override
+  String get trim_savingDontClose => 'Sedang menyimpan, jangan tutup tab';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       'Klasifikasi alternatif rekaman ini sama dengan klasifikasi utamanya. Perbaiki sebelum membagi.';
 

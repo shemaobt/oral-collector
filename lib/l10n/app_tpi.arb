@@ -411,6 +411,7 @@
   "trim_stretchEndDisc": "Pinis bilong hap",
   "trim_somethingMustRemain": "Sampela hap bilong rekoding i mas stap.",
   "trim_dividingDontClose": "Brukim i go long hap, no ken pasim tab",
+  "trim_savingDontClose": "Sevim i wok, no ken pasim tab",
   "trim_secondaryEqualsPrimary": "Narapela klasifikesen bilong dispela rekoding i wankain olsem namba wan. Stretim pastaim long brukim.",
   "common_fix": "Stretim",
   "trim_webDivideBody": "{count, plural, =1{Orijinel i go, na hap i stap olsem rekoding. Yu no inap tanim bek.} other{Orijinel i go, na {count} hap i stap olsem rekoding. Yu no inap tanim bek.}}",
