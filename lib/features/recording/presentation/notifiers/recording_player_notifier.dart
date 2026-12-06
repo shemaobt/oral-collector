@@ -13,6 +13,16 @@ final audioPathResolverProvider = Provider<Future<String?> Function(String)>(
   (_) => resolveRecordingPath,
 );
 
+bool _isAtEnd(AudioPlayer player, Duration position) {
+  final length = player.duration;
+  return length == null ||
+      position >= length - const Duration(milliseconds: 500);
+}
+
+bool hasPlayedToEnd(AudioPlayer player) =>
+    player.playerState.processingState == ProcessingState.completed &&
+    _isAtEnd(player, player.position);
+
 final recordingPlayerProvider = NotifierProvider.autoDispose
     .family<RecordingPlayerNotifier, RecordingPlayerState, String>(
       RecordingPlayerNotifier.new,
@@ -26,7 +36,6 @@ class RecordingPlayerNotifier
   String? _lastKey;
   Future<void>? _inFlight;
   bool _disposed = false;
-  Duration? _tappedAfterEnd;
 
   @override
   RecordingPlayerState build(String arg) {
@@ -137,14 +146,11 @@ class RecordingPlayerNotifier
   }
 
   Future<void> togglePlay() async {
-    final current = _player.playerState;
-    final tappedAfterEnd = _tappedAfterEnd;
-    _tappedAfterEnd = null;
-    if (current.processingState == ProcessingState.completed) {
+    if (hasPlayedToEnd(_player)) {
       await _player.pause();
-      await _player.seek(tappedAfterEnd ?? Duration.zero);
+      await _player.seek(Duration.zero);
       await _player.play();
-    } else if (current.playing) {
+    } else if (_player.playerState.playing) {
       await _player.pause();
     } else {
       await _player.play();
@@ -152,9 +158,9 @@ class RecordingPlayerNotifier
   }
 
   Future<void> seek(Duration position) async {
-    if (_player.processingState == ProcessingState.completed) {
+    if (hasPlayedToEnd(_player)) {
+      if (_isAtEnd(_player, position)) return;
       await _player.pause();
-      _tappedAfterEnd = position;
     }
     await _player.seek(position);
   }

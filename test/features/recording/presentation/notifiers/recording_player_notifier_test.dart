@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_state.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_player_controls.dart';
+import 'package:oral_collector/l10n/app_localizations.dart';
 
 class _MockAudioPlayer extends Mock implements AudioPlayer {}
 
@@ -48,6 +51,18 @@ class _EndedPlayer extends Fake implements AudioPlayer {
 
   @override
   ProcessingState get processingState => _state;
+
+  @override
+  bool get playing => _playing;
+
+  @override
+  Stream<PlayerState> get playerStateStream => Stream.value(playerState);
+
+  @override
+  Duration get position => _position;
+
+  @override
+  Duration get duration => const Duration(seconds: 10);
 
   @override
   Future<void> seek(Duration? position, {int? index}) async {
@@ -282,6 +297,7 @@ void main() {
       for (final (tapped, from) in [
         (null, Duration.zero),
         (const Duration(seconds: 3), const Duration(seconds: 3)),
+        (const Duration(seconds: 10), Duration.zero),
       ]) {
         test('in $browser, ▶ after the end with ${tapped ?? 'no'} tap on the '
             'wave plays from $from', () async {
@@ -297,7 +313,45 @@ void main() {
           expect(player.playedFrom, from);
         });
       }
+
+      test('in $browser, ▶ during the replay pauses, and a tap on the wave '
+          'keeps it playing', () async {
+        final player = _EndedPlayer(seekLeavesEnd: seekLeavesEnd);
+        final container = _container(mockPlayer: player);
+        final notifier = container.read(
+          recordingPlayerProvider(_recordingId).notifier,
+        );
+
+        await notifier.togglePlay();
+        await notifier.seek(const Duration(seconds: 5));
+        expect(player.playing, isTrue);
+        await notifier.togglePlay();
+
+        expect(player.playing, isFalse);
+        expect(player.playedFrom, Duration.zero);
+      });
     }
+
+    testWidgets('in WebKit the disc shows pause during the replay', (
+      tester,
+    ) async {
+      final player = _EndedPlayer(seekLeavesEnd: true);
+      final container = _container(mockPlayer: player);
+      await container
+          .read(recordingPlayerProvider(_recordingId).notifier)
+          .togglePlay();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: PlayPauseDisc(player: player, onTap: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('Pause audio'), findsOneWidget);
+    });
   });
 
   group('RecordingPlayerNotifier lifecycle', () {
