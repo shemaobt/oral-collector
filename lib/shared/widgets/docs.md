@@ -448,6 +448,7 @@ Path: @/lib/shared/widgets
   word, built on [hand_cut_button_style.dart](hand_cut_button_style.dart):
   `ink` (the main one) or `quiet`; `quietOnCard` when it stands on a card;
   `record` is the brick one and `menu` its size, both for the web menu. An
+  optional `semanticLabel` is heard in the word's place; an
   optional `sign` leads the word, turned by `signTurns` (the `next` sign at 0.25
   points down). Off (`onPressed: null`) it takes the `tint`
   fill and no printed shadow; inside a `PrintedShadowScope` it paints none

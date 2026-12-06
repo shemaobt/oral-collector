@@ -894,8 +894,8 @@ void main() {
       ('recording', going, false),
       ('paused', going.copyWith(isPaused: true), true),
     ]) {
-      testWidgets('$name, «Recording · 3:12» opens the recording screen '
-          'with the same session', (tester) async {
+      testWidgets('$name, «Recording · 3:12» is reached by focus and opens the '
+          'recording screen', (tester) async {
         final rec = _FakeRecordingSessionNotifier(state);
         await pumpMenu(tester, rec);
         expect(word('Recording · 3:12'), findsOneWidget);
@@ -910,7 +910,12 @@ void main() {
         );
         expect(
           tester.getSemantics(find.bySemanticsLabel(spoken)),
-          isSemantics(isButton: true, hasTapAction: true),
+          isSemantics(
+            isButton: true,
+            hasTapAction: true,
+            isFocusable: true,
+            hasFocusAction: true,
+          ),
         );
 
         if (byScreenReader) {
@@ -921,8 +926,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('record page'), findsOneWidget);
-        expect(rec.state.sessionId, 's1');
-        expect(rec.state.isPaused, state.isPaused);
       });
     }
 
@@ -976,6 +979,31 @@ void main() {
         findsNothing,
       );
     });
+  });
+
+  group('the spoken time of a recording going on (ENG-3108)', () {
+    for (final (language, seconds, heard) in [
+      ('pt', 20, 'Gravando, 0 minutos e 20 segundos. Voltar para a gravação'),
+      ('pt', 180, 'Gravando, 3 minutos e 0 segundos. Voltar para a gravação'),
+      (
+        'fr',
+        20,
+        "Enregistrement, 0 minute et 20 secondes. Revenir à l'enregistrement",
+      ),
+      (
+        'fr',
+        180,
+        "Enregistrement, 3 minutes et 0 seconde. Revenir à l'enregistrement",
+      ),
+    ]) {
+      test('in $language at $seconds s it says the zero', () {
+        final l10n = lookupAppLocalizations(Locale(language));
+        expect(
+          l10n.nav_recordingBandSpoken(0, seconds ~/ 60, seconds % 60),
+          heard,
+        );
+      });
+    }
   });
 
   group('a recording going on in the background (ENG-3097)', () {

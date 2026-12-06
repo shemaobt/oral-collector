@@ -280,7 +280,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 onTabTapped: (index) => _navigateToTab(tabs[index]),
                 onRecord: () => _navigateToTab(AppShell._recordTab(l10n)),
                 recordOff: recordOff,
-                recording: elapsed,
+                elapsed: elapsed,
                 onOpenProfile: () => _navigateToTab(AppShell._profileTab(l10n)),
               ),
               Expanded(
