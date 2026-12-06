@@ -168,18 +168,20 @@ class PartChoices extends ConsumerWidget {
   const PartChoices({
     super.key,
     required this.chosen,
+    required this.recording,
     required this.secondary,
     required this.onChosen,
   });
 
   final PartClassification chosen;
+  final PartClassification recording;
   final PartClassification secondary;
   final ValueChanged<PartClassification> onChosen;
 
   bool _offered(PartClassification next) => !secondaryEqualsPrimary(
-    primaryGenreId: next.genreId,
-    primarySubcategoryId: next.subcategoryId,
-    primaryRegisterId: next.registerId,
+    primaryGenreId: next.genreId ?? recording.genreId,
+    primarySubcategoryId: next.subcategoryId ?? recording.subcategoryId,
+    primaryRegisterId: next.registerId ?? recording.registerId,
     secondaryGenreId: secondary.genreId,
     secondarySubcategoryId: secondary.subcategoryId,
     secondaryRegisterId: secondary.registerId,

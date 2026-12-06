@@ -11,7 +11,8 @@ Path: @/lib/features/recording/presentation/widgets
   (`CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`, ENG-374),
   recording flow widgets
   (waveforms, finalizing overlays, recording step), the web's part rows
-  (`WebPartRow`), the list
+  (`WebPartRow`), a part's choices (`PartChoices`, none the save would make
+  equal to the alternative classification), the list
   card, the wide window's table of recordings (`RecordingsTable`, on the
   kit's `AppTable`, with the row's one state mark), the pending-web-upload
   card, and the player bar + playback controls.
