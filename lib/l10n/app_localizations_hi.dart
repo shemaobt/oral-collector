@@ -67,6 +67,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_retry => 'पुनः प्रयास';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'इंटरनेट लौटने पर घंटे दिखाई देंगे।';
+
+  @override
+  String get projectHours_loadFailed => 'घंटे लोड नहीं हो सके।';
+
+  @override
+  String get projectHours_title => 'उपश्रेणी के अनुसार घंटे';
+
+  @override
+  String get projectHours_lead =>
+      'हर तरह की कहानी में अब तक कितना रिकॉर्ड हुआ है।';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग',
+      one: '1 रिकॉर्डिंग',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'अभी कोई रिकॉर्डिंग नहीं';
+
+  @override
   String get common_move => 'स्थानांतरित करें';
 
   @override
@@ -1116,14 +1144,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'इस रिकॉर्डिंग के लिए ऑडियो URL उपलब्ध नहीं है।';
+      'इस रिकॉर्डिंग का ऑडियो अभी उपलब्ध नहीं है।';
 
   @override
   String get trim_localNotAvailable =>
       'स्थानीय ऑडियो फ़ाइल उपलब्ध नहीं है। पहले रिकॉर्डिंग डाउनलोड करें।';
 
   @override
-  String get trim_atLeastOneSegment => 'कम से कम एक खंड रखना आवश्यक है';
+  String get trim_atLeastOneSegment => 'रिकॉर्डिंग का एक भाग बचा रहना चाहिए।';
 
   @override
   String get trim_segments => 'खंड';
@@ -1136,7 +1164,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'विभाजन चिह्न लगाने और इस रिकॉर्डिंग\nको विभाजित करने के लिए ऊपर तरंग पर टैप करें';
 
   @override
-  String get trim_splitting => 'विभाजित हो रहा है...';
+  String get trim_splitting => 'बाँटा जा रहा है';
 
   @override
   String trim_saveSegments(int count) {
@@ -1488,6 +1516,23 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'रिकॉर्डिंग का कुछ हिस्सा बचना चाहिए।';
+
+  @override
+  String get trim_dividingDontClose => 'बाँटा जा रहा है, टैब बंद न करें';
+
+  @override
+  String get trim_savingDontClose => 'सहेजा जा रहा है, टैब बंद न करें';
+
+  @override
+  String get trim_stillRunning =>
+      'अभी पूरा नहीं हुआ। बदलाव तैयार होने पर यहाँ दिखेगा।';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'इस रिकॉर्डिंग का वैकल्पिक वर्गीकरण मुख्य जैसा ही है। बाँटने से पहले इसे ठीक करें।';
+
+  @override
+  String get common_fix => 'ठीक करें';
 
   @override
   String trim_webDivideBody(int count) {

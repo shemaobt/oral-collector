@@ -21,6 +21,7 @@ import 'package:oral_collector/features/recording/data/services/recording_split_
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/entities/split_segment_request.dart';
+import 'package:oral_collector/features/recording/domain/entities/split_status.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/domain/volume_step.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
@@ -43,8 +44,14 @@ const boostedSpec = SplitSegmentSpec(
 /// Stands in for the server, holding the set of recordings it knows about, so a
 /// test can ask what survived a save rather than which methods were called.
 class _FakeApiRepo implements RecordingApiRepository {
-  _FakeApiRepo({this.getRecordingImpl, Set<String>? serverRecordings})
-    : serverRecordings = serverRecordings ?? <String>{};
+  _FakeApiRepo({
+    this.getRecordingImpl,
+    Set<String>? serverRecordings,
+    List<Object> statuses = const [
+      SplitStatus(state: SplitState.done, partIds: ['child-1', 'child-2']),
+    ],
+  }) : serverRecordings = serverRecordings ?? <String>{},
+       _statuses = [...statuses];
 
   final Future<ServerRecording> Function(String id)? getRecordingImpl;
 
@@ -53,6 +60,8 @@ class _FakeApiRepo implements RecordingApiRepository {
 
   String? splitServerId;
   List<SplitSegmentRequest>? splitSegments;
+  final List<Object> _statuses;
+  int statusReads = 0;
 
   @override
   Future<ServerRecording> getRecording(String id) =>
@@ -66,13 +75,22 @@ class _FakeApiRepo implements RecordingApiRepository {
   }
 
   @override
-  Future<List<String>> splitRecording({
+  Future<void> splitRecording({
     required String serverId,
     required List<SplitSegmentRequest> segments,
   }) async {
     splitServerId = serverId;
     splitSegments = segments;
-    return [for (var i = 1; i <= segments.length; i++) 'child-$i'];
+  }
+
+  @override
+  Future<SplitStatus> splitStatus(String serverId) async {
+    statusReads++;
+    final next = _statuses.length > 1
+        ? _statuses.removeAt(0)
+        : _statuses.single;
+    if (next is SplitStatus) return next;
+    throw next;
   }
 
   @override
@@ -207,9 +225,11 @@ void main() {
     _ExporterSpy? exporter,
     _FakePersister Function(_FakePersister)? capturePersister,
     bool useRealSplitPersister = false,
+    int asks = 3,
   }) {
     final container = ProviderContainer(
       overrides: [
+        splitWaitProvider.overrideWithValue((every: Duration.zero, asks: asks)),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
         syncNotifierProvider.overrideWith(_FakeSyncNotifier.new),
@@ -273,7 +293,7 @@ void main() {
       await notifierOf(c).load(isWeb: false);
 
       expect(stateOf(c).recording?.id, recording.id);
-      expect(stateOf(c).errorMessage, isNull);
+      expect(stateOf(c).unavailable, isNull);
       expect(stateOf(c).loadError, isNull);
     });
 
@@ -721,6 +741,7 @@ void main() {
 
   group('saveSplit', () {
     Future<void> prepareEditableState(ProviderContainer c) async {
+      c.listen(trimEditorProvider(recordingId), (_, _) {});
       await notifierOf(c).load(isWeb: false);
       notifierOf(c).completeLoad(totalDuration: const Duration(seconds: 10));
       notifierOf(c).setSplitPoints([0.5]);
@@ -799,6 +820,186 @@ void main() {
         'child-1',
         'child-2',
       ]);
+    });
+
+    for (final failedRequest in const <AppException>[
+      NetworkException(),
+      TimeoutException(),
+      ServerException(statusCode: 503),
+    ]) {
+      test(
+        'web: waits on the server while it divides, and a status request '
+        'that fails with ${failedRequest.runtimeType} is asked again',
+        () async {
+          await seed(serverId: 'srv-9');
+          final c = makeContainer(
+            api: _FakeApiRepo(
+              statuses: [
+                const SplitStatus(state: SplitState.running),
+                failedRequest,
+                const SplitStatus(
+                  state: SplitState.done,
+                  partIds: ['child-1', 'child-2', 'child-3'],
+                ),
+              ],
+            ),
+          );
+          await prepareEditableState(c);
+
+          final outcome = await notifierOf(
+            c,
+          ).saveSplit(isWeb: true, localeTag: 'en');
+
+          expect((outcome as TrimSaveSucceeded).keptCount, 3);
+          expect(outcome.recordingIds, ['child-1', 'child-2', 'child-3']);
+        },
+      );
+    }
+
+    test('web retry: while the server still divides, it waits on the status '
+        'and asks for no second division', () async {
+      await seed(serverId: 'srv-9');
+      final api = _FakeApiRepo(
+        statuses: [
+          const SplitStatus(state: SplitState.running),
+          const SplitStatus(
+            state: SplitState.done,
+            partIds: ['child-1', 'child-2'],
+          ),
+        ],
+      );
+      final c = makeContainer(api: api);
+      await prepareEditableState(c);
+
+      final outcome = await notifierOf(c).resumeServerSave();
+
+      expect(api.splitServerId, isNull);
+      expect((outcome! as TrimSaveSucceeded).recordingIds, [
+        'child-1',
+        'child-2',
+      ]);
+    });
+
+    for (final state in [SplitState.failed, SplitState.notStarted]) {
+      test('web retry: when the division is ${state.name}, nothing is in '
+          'flight, and nothing is asked of the server', () async {
+        await seed(serverId: 'srv-9');
+        final api = _FakeApiRepo(statuses: [SplitStatus(state: state)]);
+        final c = makeContainer(api: api);
+        await prepareEditableState(c);
+
+        expect(await notifierOf(c).resumeServerSave(), isNull);
+        expect(api.splitServerId, isNull);
+      });
+    }
+
+    test('web retry: a status request that fails is a failed save, and '
+        'nothing is divided', () async {
+      await seed(serverId: 'srv-9');
+      final api = _FakeApiRepo(statuses: [const NetworkException()]);
+      final c = makeContainer(api: api);
+      await prepareEditableState(c);
+
+      final outcome = await notifierOf(c).resumeServerSave();
+
+      expect(outcome, isA<TrimSaveFailed>());
+      expect(api.splitServerId, isNull);
+      expect(stateOf(c).isSaving, isFalse);
+    });
+
+    test('web retry: a status the editor cannot understand while it waits '
+        'fails the save and frees the editor', () async {
+      await seed(serverId: 'srv-9');
+      final api = _FakeApiRepo(
+        statuses: [
+          const SplitStatus(state: SplitState.running),
+          const ParseException(field: 'splitting_status', expected: 'String'),
+        ],
+      );
+      final c = makeContainer(api: api);
+      await prepareEditableState(c);
+
+      final outcome = await notifierOf(c).resumeServerSave();
+
+      expect(outcome, isA<TrimSaveFailed>());
+      expect(stateOf(c).isSaving, isFalse);
+    });
+
+    test('web: leaving the editor stops asking the server about the '
+        'division', () async {
+      await seed(serverId: 'srv-9');
+      final api = _FakeApiRepo(
+        statuses: [const SplitStatus(state: SplitState.running)],
+      );
+      final c = makeContainer(api: api, asks: 200);
+      await prepareEditableState(c);
+
+      final saving = notifierOf(c).saveSplit(isWeb: true, localeTag: 'en');
+      while (api.statusReads < 2) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      c.dispose();
+      final readsWhenLeft = api.statusReads;
+      await saving;
+
+      expect(api.statusReads, readsWhenLeft);
+    });
+
+    test('web: a status the editor cannot understand fails the save at '
+        'once, without asking again', () async {
+      await seed(serverId: 'srv-9');
+      final api = _FakeApiRepo(
+        statuses: [
+          const ParseException(field: 'splitting_status', expected: 'String'),
+          const SplitStatus(state: SplitState.done, partIds: ['child-1']),
+        ],
+      );
+      final c = makeContainer(api: api);
+      await prepareEditableState(c);
+
+      final outcome = await notifierOf(
+        c,
+      ).saveSplit(isWeb: true, localeTag: 'en');
+
+      expect(outcome, isA<TrimSaveFailed>());
+      expect(api.statusReads, 1);
+    });
+
+    test(
+      'web: a division the server reports failed is a failed save',
+      () async {
+        await seed(serverId: 'srv-9');
+        final c = makeContainer(
+          api: _FakeApiRepo(
+            statuses: [const SplitStatus(state: SplitState.failed)],
+          ),
+        );
+        await prepareEditableState(c);
+
+        final outcome = await notifierOf(
+          c,
+        ).saveSplit(isWeb: true, localeTag: 'en');
+
+        expect(outcome, isA<TrimSaveFailed>());
+        expect(stateOf(c).isSaving, isFalse);
+      },
+    );
+
+    test('web: a division not finished within the wait is still running, '
+        'never divided', () async {
+      await seed(serverId: 'srv-9');
+      final c = makeContainer(
+        api: _FakeApiRepo(
+          statuses: [const SplitStatus(state: SplitState.running)],
+        ),
+      );
+      await prepareEditableState(c);
+
+      final outcome = await notifierOf(
+        c,
+      ).saveSplit(isWeb: true, localeTag: 'en');
+
+      expect(outcome, isA<TrimSaveStillRunning>());
     });
 
     for (final (step, gainDb) in [
