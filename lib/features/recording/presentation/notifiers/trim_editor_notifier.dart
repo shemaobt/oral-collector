@@ -346,6 +346,31 @@ class TrimEditorNotifier
     );
   }
 
+  void sameAsRecording(int index) {
+    final sig = state.sigForSegment(index);
+    state = state.copyWith(
+      segGenreBySig: {...state.segGenreBySig}..remove(sig),
+      segSubcatBySig: {...state.segSubcatBySig}..remove(sig),
+      segRegisterBySig: {...state.segRegisterBySig}..remove(sig),
+    );
+  }
+
+  void classifyAllLike(int index) {
+    final source = state.sigForSegment(index);
+    final sigs = [
+      for (var i = 0; i < state.segmentCount; i++) state.sigForSegment(i),
+    ];
+    Map<String, String?> spread(Map<String, String?> bySig) => {
+      if (bySig.containsKey(source))
+        for (final sig in sigs) sig: bySig[source],
+    };
+    state = state.copyWith(
+      segGenreBySig: spread(state.segGenreBySig),
+      segSubcatBySig: spread(state.segSubcatBySig),
+      segRegisterBySig: spread(state.segRegisterBySig),
+    );
+  }
+
   void setGain(VolumeStep step) {
     state = state.copyWith(gainDb: step.gainDb);
   }

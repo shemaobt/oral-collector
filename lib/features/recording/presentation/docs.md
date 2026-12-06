@@ -163,6 +163,8 @@ Path: @/lib/features/recording/presentation
   replaces the whole stack, with the quick notice «Dividida em N
   gravações». On the phone «Cortar»'s «Salvar» never asks «Salvar
   alterações?»: with nothing taken out (only the volume) it saves at once.
+  A part's classification is its genre, subcategory and speech, written
+  with « · » between their names (`part_classification.dart`).
   On the web the second column lists the parts (`WebPartRow`): a click on
   the disc plays only that part, «Tirar» takes it out and «Voltar» keeps it
   again; «Juntar tudo de novo» removes every division; with no division the

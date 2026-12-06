@@ -1375,6 +1375,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_partSameAsRecording => 'مثل التسجيل';
 
   @override
+  String get trim_backToParts => 'العودة إلى الأجزاء';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return 'مثل الجزء $n';
+  }
+
+  @override
+  String get trim_applyToAllParts => 'تطبيق على كل الأجزاء';
+
+  @override
+  String get trim_partDone => 'تم';
+
+  @override
   String get trim_partTakenOut => 'مُزال: لا يصبح تسجيلًا';
 
   @override

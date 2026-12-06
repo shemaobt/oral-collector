@@ -1365,6 +1365,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_partSameAsRecording => 'Sama dengan rekaman';
 
   @override
+  String get trim_backToParts => 'Kembali ke bagian';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return 'Sama dengan bagian $n';
+  }
+
+  @override
+  String get trim_applyToAllParts => 'Terapkan ke semua bagian';
+
+  @override
+  String get trim_partDone => 'Selesai';
+
+  @override
   String get trim_partTakenOut => 'Dikeluarkan: tidak menjadi rekaman';
 
   @override
