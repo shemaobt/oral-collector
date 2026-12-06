@@ -509,6 +509,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
       return SaveRecordingWebPage(
         target: widget.target,
         recordedWhen: _recordedWhen(),
+        datedTitle: _recording?.title ?? '',
         later: _laterButton(context, web: true),
         onSend: _send,
         onDiscard: _discard,

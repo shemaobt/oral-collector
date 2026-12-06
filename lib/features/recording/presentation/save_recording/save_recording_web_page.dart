@@ -18,6 +18,7 @@ import '../notifiers/recording_player_notifier.dart';
 import '../widgets/recording_player_controls.dart';
 import 'save_recording_notifier.dart';
 import 'web_classification.dart';
+import 'web_title_field.dart';
 import 'what_about_step.dart';
 import 'who_told_step.dart';
 
@@ -28,6 +29,7 @@ class SaveRecordingWebPage extends ConsumerWidget {
     super.key,
     required this.target,
     required this.recordedWhen,
+    required this.datedTitle,
     required this.later,
     required this.onSend,
     required this.onDiscard,
@@ -35,6 +37,7 @@ class SaveRecordingWebPage extends ConsumerWidget {
 
   final SaveRecordingTarget target;
   final String recordedWhen;
+  final String datedTitle;
   final Widget later;
   final VoidCallback onSend;
   final VoidCallback onDiscard;
@@ -78,6 +81,7 @@ class SaveRecordingWebPage extends ConsumerWidget {
           ),
           const AppRule(),
           WebClassification(target: target),
+          WebTitleField(target: target, datedTitle: datedTitle),
         ],
       ),
     );
