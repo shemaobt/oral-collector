@@ -1335,6 +1335,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_partTakenOut => '已去掉：不会成为录音';
 
   @override
+  String get trim_partsHeading => '各段';
+
+  @override
+  String get trim_joinAll => '全部重新合起来';
+
+  @override
+  String get trim_partsHint => '点击一段，给它另一个分类。每一段都会成为一条录音。';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

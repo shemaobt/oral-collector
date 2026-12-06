@@ -1343,6 +1343,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_partTakenOut => '뺌: 녹음이 되지 않음';
 
   @override
+  String get trim_partsHeading => '부분';
+
+  @override
+  String get trim_joinAll => '모두 다시 합치기';
+
+  @override
+  String get trim_partsHint => '다른 분류를 주려면 부분을 클릭하세요. 각 부분이 녹음 하나가 됩니다.';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -1429,6 +1429,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_partTakenOut => 'Retirée : ne devient pas un enregistrement';
 
   @override
+  String get trim_partsHeading => 'Parties';
+
+  @override
+  String get trim_joinAll => 'Tout réunir à nouveau';
+
+  @override
+  String get trim_partsHint =>
+      'Cliquez sur une partie pour lui donner une autre classification. Chaque partie devient un enregistrement.';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

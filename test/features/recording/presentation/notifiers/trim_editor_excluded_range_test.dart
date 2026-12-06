@@ -576,7 +576,7 @@ void main() {
       final n = await openEditor(total: long);
       final random = Random(3182);
       for (var round = 0; round < 300; round++) {
-        n.restoreAllExcluded();
+        n.state.takenOut.forEach(n.bringBack);
         n.setStart(0);
         n.setEnd(1);
         n.setStart(random.nextDouble() * 0.3);

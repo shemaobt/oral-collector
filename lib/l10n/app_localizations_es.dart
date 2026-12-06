@@ -1412,6 +1412,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_partTakenOut => 'Quitada: no se vuelve grabación';
 
   @override
+  String get trim_partsHeading => 'Partes';
+
+  @override
+  String get trim_joinAll => 'Unir todo de nuevo';
+
+  @override
+  String get trim_partsHint =>
+      'Haz clic en una parte para darle otra clasificación. Cada parte se vuelve una grabación.';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
