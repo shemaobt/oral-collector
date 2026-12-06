@@ -53,18 +53,21 @@ class _FichaStepFrameState extends State<FichaStepFrame> {
   Widget _slide(Widget child, Animation<double> run) {
     final motion = context.motion;
     final side = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
-    final arriving = child.key == ValueKey(widget.step);
-    final away = (arriving == _forward ? 1 : -1) * side * motion.slide;
     return AnimatedBuilder(
       animation: run,
       child: child,
       builder: (_, child) {
+        final leaving = run.status == AnimationStatus.reverse;
+        final away = (leaving == _forward ? -1 : 1) * side * motion.slide;
         final shown = motion.enter.transform(run.value);
-        return Opacity(
-          opacity: shown,
-          child: Transform.translate(
-            offset: Offset(away * (1 - shown), 0),
-            child: child,
+        return IgnorePointer(
+          ignoring: !run.isCompleted,
+          child: Opacity(
+            opacity: shown,
+            child: Transform.translate(
+              offset: Offset(away * (1 - shown), 0),
+              child: child,
+            ),
           ),
         );
       },
@@ -75,9 +78,18 @@ class _FichaStepFrameState extends State<FichaStepFrame> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final motion = context.motion;
-    final time = motion.still ? Duration.zero : motion.base;
     final FichaStepFrame(:step, :total, :onClose, :question, :answers) = widget;
     final back = widget.onBack;
+    final content = Column(
+      key: ValueKey(step),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        Text(question, style: Theme.of(context).textTheme.displayMedium),
+        Flexible(child: SingleChildScrollView(child: answers)),
+      ],
+    );
     return ColoredBox(
       color: AppColors.of(context).card,
       child: Padding(
@@ -125,32 +137,22 @@ class _FichaStepFrameState extends State<FichaStepFrame> {
               storyteller: widget.storyteller,
             ),
             Flexible(
-              child: AnimatedSize(
-                duration: time,
-                curve: motion.enter,
-                alignment: Alignment.topCenter,
-                child: AnimatedSwitcher(
-                  duration: time,
-                  transitionBuilder: _slide,
-                  layoutBuilder: (current, leaving) => Stack(
-                    alignment: Alignment.topCenter,
-                    children: [...leaving, ?current],
-                  ),
-                  child: Column(
-                    key: ValueKey(step),
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16,
-                    children: [
-                      Text(
-                        question,
-                        style: Theme.of(context).textTheme.displayMedium,
+              child: motion.still
+                  ? content
+                  : AnimatedSize(
+                      duration: motion.base,
+                      curve: motion.enter,
+                      alignment: Alignment.topCenter,
+                      child: AnimatedSwitcher(
+                        duration: motion.base,
+                        transitionBuilder: _slide,
+                        layoutBuilder: (current, leaving) => Stack(
+                          alignment: Alignment.topCenter,
+                          children: [...leaving, ?current],
+                        ),
+                        child: content,
                       ),
-                      Flexible(child: SingleChildScrollView(child: answers)),
-                    ],
-                  ),
-                ),
-              ),
+                    ),
             ),
           ],
         ),
