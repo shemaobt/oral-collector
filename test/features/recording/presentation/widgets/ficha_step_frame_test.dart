@@ -91,7 +91,7 @@ void main() {
     expect(pressed, ['back', 'close']);
   });
 
-  testWidgets('the first step has no back', (tester) async {
+  testWidgets('with nowhere to go back, there is no back disc', (tester) async {
     await pump(tester);
 
     expect(find.bySemanticsLabel('Voltar'), findsNothing);
