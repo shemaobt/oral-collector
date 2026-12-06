@@ -720,6 +720,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_titleTaken => '같은 이름의 녹음이 이미 있어요. 다른 이름을 고르세요.';
 
   @override
+  String get saveForm_genre => '장르';
+
+  @override
+  String get saveForm_speech => '말하기 방식';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return '$genre의 하위 분류';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      '분류를 모두 마치지 않으면 완료할 때까지 녹음이 «빠진 정보»에 남습니다.';
+
+  @override
+  String get saveForm_titleOptional => '제목 (선택 사항)';
+
+  @override
   String get saveForm_laterWebSpoken => '나중에. 녹음은 이 브라우저의 «저장 대기»에 남아요';
 
   @override
@@ -1516,9 +1534,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_applyToAll => '모두에 적용';
 
   @override
-  String get import_fieldRequired => '필수';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2194,6 +2209,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get admin_noCleaningRecordings => '클리닝이 필요한 녹음이 없습니다';
+
+  @override
+  String get admin_cleanOnComputer =>
+      '오디오를 클리닝하려면 컴퓨터에서 여세요. 여기에서는 대기열을 볼 수 있습니다.';
+
+  @override
+  String get admin_inQueue => '대기 중';
 
   @override
   String get admin_cleaningTitle => '제목';

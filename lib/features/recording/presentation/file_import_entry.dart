@@ -16,10 +16,8 @@ class FileImportEntry {
     this.subcategoryId,
     this.registerId,
     this.storyteller,
-    String? initialTitle,
     String? initialDescription,
   }) : recordedAt = DateTime.now(),
-       titleController = TextEditingController(text: initialTitle ?? ''),
        descriptionController = TextEditingController(
          text: initialDescription ?? '',
        );
@@ -38,13 +36,11 @@ class FileImportEntry {
   String? registerId;
   Storyteller? storyteller;
 
-  final TextEditingController titleController;
   final TextEditingController descriptionController;
 
   String? get storytellerId => storyteller?.id;
 
   void dispose() {
-    titleController.dispose();
     descriptionController.dispose();
     source?.dispose();
   }

@@ -745,6 +745,24 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस नाम की रिकॉर्डिंग पहले से है। कोई दूसरा नाम चुनें।';
 
   @override
+  String get saveForm_genre => 'विधा';
+
+  @override
+  String get saveForm_speech => 'बोली कैसी थी';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return '$genre की उपश्रेणी';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'पूरे वर्गीकरण के बिना, रिकॉर्डिंग आपके पूरा करने तक «कुछ बाकी» में रहती है।';
+
+  @override
+  String get saveForm_titleOptional => 'शीर्षक (वैकल्पिक)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'बाद में। रिकॉर्डिंग इस ब्राउज़र में «सहेजने के लिए» में रहेगी';
 
@@ -1582,9 +1600,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_applyToAll => 'सभी पर लागू करें';
 
   @override
-  String get import_fieldRequired => 'आवश्यक';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2280,6 +2295,13 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get admin_noCleaningRecordings =>
       'सफ़ाई के लिए चिह्नित कोई रिकॉर्डिंग नहीं';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'ऑडियो साफ़ करने के लिए कंप्यूटर पर खोलें। यहाँ आप कतार देखते हैं।';
+
+  @override
+  String get admin_inQueue => 'कतार में';
 
   @override
   String get admin_cleaningTitle => 'शीर्षक';

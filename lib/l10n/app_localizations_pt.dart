@@ -757,6 +757,24 @@ class AppLocalizationsPt extends AppLocalizations {
       'Já existe uma gravação com esse nome. Escolha outro.';
 
   @override
+  String get saveForm_genre => 'Gênero';
+
+  @override
+  String get saveForm_speech => 'Como foi a fala';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'Subcategoria de $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'Sem a classificação completa, a gravação fica em «Falta algo» até você completar.';
+
+  @override
+  String get saveForm_titleOptional => 'Título (opcional)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'Depois. A gravação fica em «para salvar», neste navegador';
 
@@ -1593,9 +1611,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_applyToAll => 'Aplicar a todos';
 
   @override
-  String get import_fieldRequired => 'Obrigatório';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2289,7 +2304,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get admin_noCleaningRecordings =>
-      'Nenhuma gravação marcada para limpeza';
+      'Nenhuma gravação na fila de limpeza.';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'Abra no computador para limpar áudio. Aqui você vê a fila.';
+
+  @override
+  String get admin_inQueue => 'Na fila';
 
   @override
   String get admin_cleaningTitle => 'Título';

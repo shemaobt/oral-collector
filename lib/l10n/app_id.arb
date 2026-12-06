@@ -219,6 +219,11 @@
   "saveForm_sendsToProject": "Setelah disimpan, rekaman langsung masuk ke proyek.",
   "saveForm_savedAndSent": "Rekaman disimpan dan dikirim",
   "saveForm_titleTaken": "Sudah ada rekaman dengan nama itu. Pilih nama lain.",
+  "saveForm_genre": "Genre",
+  "saveForm_speech": "Bagaimana tuturannya",
+  "saveForm_subcategoryOf": "Subkategori {genre}",
+  "saveForm_incompleteNote": "Tanpa klasifikasi lengkap, rekaman tetap di «Belum lengkap» sampai Anda melengkapinya.",
+  "saveForm_titleOptional": "Judul (opsional)",
   "saveForm_laterWebSpoken": "Nanti. Rekaman tetap di «untuk disimpan», di browser ini",
   "saveForm_other": "Lainnya",
   "saveForm_otherPerson": "Pilih orang lain",
@@ -444,7 +449,6 @@
   "import_importAndSave": "Impor dan Simpan",
   "import_setForAll": "Tetapkan untuk semua file",
   "import_applyToAll": "Terapkan ke semua",
-  "import_fieldRequired": "Wajib",
   "import_validationBanner": "{count, plural, =1{1 file kehilangan bidang wajib} other{{count} file kehilangan bidang wajib}}",
   "@import_validationBanner": {
     "placeholders": {
@@ -604,6 +608,8 @@
   "admin_refreshCleaning": "Perbarui antrean pembersihan",
   "admin_cleaningWebOnly": "Pembersihan audio adalah fitur khusus web. Proses pembersihan berjalan di server.",
   "admin_noCleaningRecordings": "Tidak ada rekaman yang ditandai untuk pembersihan",
+  "admin_cleanOnComputer": "Buka di komputer untuk membersihkan audio. Di sini Anda melihat antreannya.",
+  "admin_inQueue": "Dalam antrean",
   "admin_cleaningTitle": "Judul",
   "admin_cleaningDuration": "Durasi",
   "admin_cleaningSize": "Ukuran",

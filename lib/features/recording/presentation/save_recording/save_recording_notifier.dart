@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/app_exception.dart'
     show ConflictException, ValidationException;
+import '../../../../core/network/error_boundary.dart' show guard;
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/platform/file_source.dart';
@@ -18,7 +19,10 @@ import '../../data/services/confirmation_draft_store.dart';
 import '../../data/services/direct_recording_uploader.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
+import '../../domain/entities/server_recording.dart';
+import '../../domain/entities/update_recording_request.dart';
 import '../../domain/own_server_recording.dart';
+import '../../domain/repositories/recording_api_repository.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
@@ -29,6 +33,8 @@ import '../widgets/classify_recording_dialog.dart' show ClassifyResult;
 typedef SaveRecordingTarget = RecordingResult;
 
 const _automaticTitleCreates = 3;
+const _changeTimeout = Duration(seconds: 30);
+const _changeRefused = ValidationException(code: 'recording_change_refused');
 
 final recordingClockProvider = Provider<DateTime Function()>(
   (_) => DateTime.now,
@@ -94,7 +100,7 @@ class SaveRecordingNotifier
   static const _drafts = ConfirmationDraftStore();
 
   bool _busy = false;
-  String? _sentTitle;
+  final _sentTitles = <String>[];
   bool _touched = false;
   String? _owner;
   String? _savedId;
@@ -110,7 +116,7 @@ class SaveRecordingNotifier
     final owner = _owner;
     if (owner == null) return;
     final draft = await _drafts.read(owner, arg.filePath);
-    _sentTitle ??= draft?.sentTitle;
+    if (_sentTitles.isEmpty) _sentTitles.addAll(draft?.sentTitles ?? const []);
     if (draft == null || _touched) return;
     state = SaveRecordingState(
       storytellerId: draft.storytellerId,
@@ -170,7 +176,7 @@ class SaveRecordingNotifier
           genreId: state.genreId,
           subcategoryId: state.subcategoryId,
           registerId: state.registerId,
-          sentTitle: _sentTitle,
+          sentTitles: _sentTitles,
         ),
       );
     } on Object catch (error, stack) {
@@ -295,31 +301,41 @@ class SaveRecordingNotifier
       format: recording.format,
       recordedAt: recording.recordedAt,
     );
-    final earlier = _sentTitle;
-    var serverId = earlier == null ? null : await _ownFinished(create(earlier));
+    var held = await _sentBefore(create);
+    String? serverId;
     final refused = <String>{};
-    for (var creates = 1; serverId == null; creates++) {
-      final meta = create(_sentTitle = title);
+    for (var attempts = 1; serverId == null; attempts++) {
+      final kept = held?.title;
+      if (automatic != null &&
+          kept != null &&
+          isAutomaticTitle(kept, automatic)) {
+        title = kept;
+      }
+      final meta = create(title);
+      _sentTitles
+        ..remove(title)
+        ..add(title);
       await _keepDraft();
       try {
-        serverId = await ref
-            .read(directRecordingUploaderProvider)
-            .upload(
-              source: FileSource.fromBytes(
-                bytes,
-                name: recording.localFilePath,
-                storageKey: recording.localFilePath,
-              ),
-              meta: meta,
-            );
+        final found = held;
+        if (found != null) await _bringInLine(found, meta);
+        serverId = found != null && isFinishedRecording(found)
+            ? found.id
+            : await _upload(
+                FileSource.fromBytes(
+                  bytes,
+                  name: recording.localFilePath,
+                  storageKey: recording.localFilePath,
+                ),
+                meta,
+              );
       } on ConflictException catch (e) {
         if (!isDuplicateRecordingTitle(e)) rethrow;
-        serverId = await _ownFinished(meta);
-        if (serverId == null &&
-            (automatic == null || creates == _automaticTitleCreates)) {
-          rethrow;
+        if (held == null) {
+          held = await _ownFinished(meta);
+          if (held != null) continue;
         }
-        if (automatic == null) continue;
+        if (automatic == null || attempts >= _automaticTitleCreates) rethrow;
         refused.add(title);
         var at = title == automatic
             ? recording.recordedAt
@@ -335,25 +351,90 @@ class SaveRecordingNotifier
         .deleteRecording(webShadowRecordingId(serverId));
     return recording.copyWith(
       serverId: serverId,
-      title: _sentTitle,
+      title: title,
       uploadStatus: 'uploaded',
       localFilePath: '',
       fileSizeBytes: bytes.length,
     );
   }
 
-  Future<String?> _ownFinished(DirectUploadMetadata meta) async {
-    final own = await findOwnFinishedRecording(
-      ref.read(recordingApiRepositoryProvider),
-      OwnRecordingClaim(
-        projectId: meta.projectId,
-        title: meta.title,
-        userId: meta.userId,
-        recordedAt: meta.recordedAt,
-        fileSizeBytes: meta.fileSizeBytes,
-      ),
-    );
-    return own?.id;
+  Future<String> _upload(FileSource source, DirectUploadMetadata meta) async {
+    var unsaved = false;
+    final serverId = await ref
+        .read(directRecordingUploaderProvider)
+        .upload(
+          source: source,
+          meta: meta,
+          onDetailsNotSaved: () => unsaved = true,
+        );
+    if (unsaved) throw _changeRefused;
+    return serverId;
+  }
+
+  OwnRecordingClaim _claim(DirectUploadMetadata meta) => OwnRecordingClaim(
+    projectId: meta.projectId,
+    title: meta.title,
+    userId: meta.userId,
+    recordedAt: meta.recordedAt,
+    fileSizeBytes: meta.fileSizeBytes,
+  );
+
+  Future<ServerRecording?> _ownFinished(DirectUploadMetadata meta) =>
+      findOwnFinishedRecording(
+        ref.read(recordingApiRepositoryProvider),
+        _claim(meta),
+      );
+
+  Future<ServerRecording?> _sentBefore(
+    DirectUploadMetadata Function(String title) create,
+  ) async {
+    for (final title in _sentTitles.reversed) {
+      final held = await findOwnSentRecording(
+        ref.read(recordingApiRepositoryProvider),
+        _claim(create(title)),
+      );
+      if (held != null) return held;
+    }
+    return null;
+  }
+
+  Future<void> _bringInLine(
+    ServerRecording held,
+    DirectUploadMetadata meta,
+  ) async {
+    if (held.title == meta.title &&
+        held.description == meta.description &&
+        held.genreId == meta.genreId &&
+        held.subcategoryId == meta.subcategoryId &&
+        held.registerId == meta.registerId &&
+        held.storytellerId == meta.storytellerId) {
+      return;
+    }
+    final UpdateRecordingOutcome outcome;
+    try {
+      outcome = await guard(
+        () => ref
+            .read(recordingApiRepositoryProvider)
+            .updateRecording(
+              held.id,
+              UpdateRecordingRequest(
+                title: meta.title,
+                description: meta.description,
+                genreId: meta.genreId,
+                subcategoryId: meta.subcategoryId,
+                registerId: meta.registerId,
+                clearRegister: meta.registerId == null,
+                storytellerId: meta.storytellerId,
+              ),
+            )
+            .timeout(_changeTimeout),
+      );
+    } on ConflictException {
+      throw const ConflictException(code: kDuplicateRecordingTitleCode);
+    }
+    if (!outcome.success) {
+      throw _changeRefused;
+    }
   }
 
   Future<RecordingMutationResult> classify({

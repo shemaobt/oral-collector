@@ -741,6 +741,24 @@ class AppLocalizationsTpi extends AppLocalizations {
       'I gat rekoding wantaim dispela nem pinis. Makim narapela.';
 
   @override
+  String get saveForm_genre => 'Kain';
+
+  @override
+  String get saveForm_speech => 'Tok i bin olsem wanem';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'Sabkategori bilong $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'Sapos klasifikesen i no pinis, rekoding bai stap long «I no pinis» inap yu pinisim.';
+
+  @override
+  String get saveForm_titleOptional => 'Nem (sapos yu laik)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'Bihain. Rekoding i stap long «long sevim», long dispela brausa';
 
@@ -1569,9 +1587,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_applyToAll => 'Yusim long olgeta';
 
   @override
-  String get import_fieldRequired => 'Mas i gat';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2259,6 +2274,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get admin_noCleaningRecordings =>
       'I no gat rekoding i makim bilong klining';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'Opim long kompyuta bilong klinim audio. Long hia yu lukim lain.';
+
+  @override
+  String get admin_inQueue => 'I stap long lain';
 
   @override
   String get admin_cleaningTitle => 'Nem';

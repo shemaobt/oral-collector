@@ -14,8 +14,10 @@ import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/error_notice.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../genre/domain/entities/genre.dart';
+import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/services/direct_recording_uploader.dart';
 import '../../data/services/recording_trash.dart';
@@ -72,6 +74,10 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     Future.microtask(() {
       if (!mounted) return;
       _decision.state = _result;
+      if (ref.read(isWebPlatformProvider) &&
+          ref.read(syncNotifierProvider).isOnline) {
+        unawaited(ref.read(genreNotifierProvider.notifier).fetchGenres());
+      }
       final projectId = ref.read(projectNotifierProvider).activeProject?.id;
       if (projectId == null) return;
       unawaited(
@@ -503,6 +509,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
       return SaveRecordingWebPage(
         target: widget.target,
         recordedWhen: _recordedWhen(),
+        datedTitle: _recording?.title ?? '',
         later: _laterButton(context, web: true),
         onSend: _send,
         onDiscard: _discard,
