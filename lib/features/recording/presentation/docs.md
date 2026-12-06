@@ -173,7 +173,8 @@ Path: @/lib/features/recording/presentation
   paints the part on the wave: «Igual à gravação», «Igual à parte N» (not on
   the first part), or its own genre, subcategory and speech, each written at
   once; «Aplicar a todas as partes» gives it to every part when the panel
-  closes, by «Pronto» or the back disc.
+  closes, by «Pronto» or the back disc. A new division closes the panel
+  and keeps the tick for the next part opened.
   The load is split deliberately —
   the notifier resolves the recording *row* (web fetch + map, or local
   resolution with a 404-vs-error fallback), then the widget wires the

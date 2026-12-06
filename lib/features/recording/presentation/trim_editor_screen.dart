@@ -77,6 +77,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   bool _saving = false;
 
   int? _openPart;
+  bool _toAll = false;
 
   TrimEditorNotifier get _notifier =>
       ref.read(trimEditorProvider(widget.recordingId).notifier);
@@ -653,7 +654,12 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
                 ? WebPartPanel(
                     recordingId: widget.recordingId,
                     index: _openPart!,
-                    onClose: () => setState(() => _openPart = null),
+                    toAll: _toAll,
+                    onToAll: (v) => setState(() => _toAll = v),
+                    onClose: () => setState(() {
+                      _openPart = null;
+                      _toAll = false;
+                    }),
                   )
                 : partsColumn,
           ),

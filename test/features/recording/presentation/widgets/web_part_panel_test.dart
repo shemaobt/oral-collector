@@ -130,6 +130,7 @@ Future<void> _openPanel(
   int index, {
   VoidCallback? onClose,
 }) async {
+  var toAll = false;
   await tester.binding.setSurfaceSize(const Size(600, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
@@ -141,10 +142,14 @@ Future<void> _openPanel(
         locale: const Locale('en'),
         home: Scaffold(
           body: SingleChildScrollView(
-            child: WebPartPanel(
-              recordingId: 'r',
-              index: index,
-              onClose: onClose ?? () {},
+            child: StatefulBuilder(
+              builder: (context, setState) => WebPartPanel(
+                recordingId: 'r',
+                index: index,
+                toAll: toAll,
+                onToAll: (v) => setState(() => toAll = v),
+                onClose: onClose ?? () {},
+              ),
             ),
           ),
         ),

@@ -332,7 +332,7 @@ void main() {
   });
 
   testWidgets('a new division while a part\'s panel is open brings the list '
-      'back', (tester) async {
+      'back and keeps the tick for all the parts', (tester) async {
     await pump(
       tester,
       _FakeTrimEditorNotifier(
@@ -342,6 +342,7 @@ void main() {
     );
     await tester.tap(find.text(l10n.trim_partSameAsRecording).last);
     await tester.pumpAndSettle();
+    await tapText(tester, l10n.trim_applyToAllParts);
 
     ProviderScope.containerOf(tester.element(find.byType(TrimEditorScreen)))
         .read(trimEditorProvider(_recordingId).notifier)
@@ -349,6 +350,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(WebPartRow), findsNWidgets(3));
+    await tester.tap(find.text(l10n.trim_partSameAsRecording).last);
+    await tester.pumpAndSettle();
+    for (final choice in ['Song', 'Lullaby', 'Ceremonial', 'Done']) {
+      await tapText(tester, choice);
+    }
+    expect(find.text('Song · Lullaby · Ceremonial'), findsNWidgets(3));
   });
 
   testWidgets('a classification ticked for all the parts reads on every row '
