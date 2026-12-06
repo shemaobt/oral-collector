@@ -10,12 +10,7 @@ import '../../../../shared/widgets/big_choice.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/register.dart';
-
-typedef PartClassification = ({
-  String? genreId,
-  String? subcategoryId,
-  String? registerId,
-});
+import '../part_classification.dart';
 
 const double _choiceGap = 10;
 

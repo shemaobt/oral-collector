@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
+import 'package:oral_collector/features/recording/presentation/part_classification.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/web_part_panel.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 
