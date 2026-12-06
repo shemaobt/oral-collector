@@ -609,6 +609,8 @@
   "admin_refreshCleaning": "Perbarui antrean pembersihan",
   "admin_cleaningWebOnly": "Pembersihan audio adalah fitur khusus web. Proses pembersihan berjalan di server.",
   "admin_noCleaningRecordings": "Tidak ada rekaman yang ditandai untuk pembersihan",
+  "admin_cleanOnComputer": "Buka di komputer untuk membersihkan audio. Di sini Anda melihat antreannya.",
+  "admin_inQueue": "Dalam antrean",
   "admin_cleaningTitle": "Judul",
   "admin_cleaningDuration": "Durasi",
   "admin_cleaningSize": "Ukuran",

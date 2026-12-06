@@ -2300,6 +2300,13 @@ class AppLocalizationsSw extends AppLocalizations {
       'Hakuna rekodi zilizowekwa alama za usafishaji';
 
   @override
+  String get admin_cleanOnComputer =>
+      'Fungua kwenye kompyuta ili kusafisha sauti. Hapa unaona foleni.';
+
+  @override
+  String get admin_inQueue => 'Kwenye foleni';
+
+  @override
   String get admin_cleaningTitle => 'Kichwa';
 
   @override

@@ -3650,6 +3650,18 @@ abstract class AppLocalizations {
   /// **'No recordings flagged for cleaning'**
   String get admin_noCleaningRecordings;
 
+  /// No description provided for @admin_cleanOnComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this on a computer to clean audio. Here you see the queue.'**
+  String get admin_cleanOnComputer;
+
+  /// No description provided for @admin_inQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'In the queue'**
+  String get admin_inQueue;
+
   /// No description provided for @admin_cleaningTitle.
   ///
   /// In en, this message translates to:

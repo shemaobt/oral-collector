@@ -609,6 +609,8 @@
   "admin_refreshCleaning": "클리닝 대기열 새로고침",
   "admin_cleaningWebOnly": "오디오 클리닝은 웹 전용 기능입니다. 클리닝 작업은 서버에서 실행됩니다.",
   "admin_noCleaningRecordings": "클리닝이 필요한 녹음이 없습니다",
+  "admin_cleanOnComputer": "오디오를 클리닝하려면 컴퓨터에서 여세요. 여기에서는 대기열을 볼 수 있습니다.",
+  "admin_inQueue": "대기 중",
   "admin_cleaningTitle": "제목",
   "admin_cleaningDuration": "길이",
   "admin_cleaningSize": "크기",

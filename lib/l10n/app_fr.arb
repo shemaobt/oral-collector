@@ -609,6 +609,8 @@
   "admin_refreshCleaning": "Actualiser la file de nettoyage",
   "admin_cleaningWebOnly": "Le nettoyage audio est une fonctionnalité web uniquement. Les processus de nettoyage s'exécutent sur le serveur.",
   "admin_noCleaningRecordings": "Aucun enregistrement signalé pour nettoyage",
+  "admin_cleanOnComputer": "Ouvrez sur un ordinateur pour nettoyer l'audio. Ici, vous voyez la file.",
+  "admin_inQueue": "Dans la file",
   "admin_cleaningTitle": "Titre",
   "admin_cleaningDuration": "Durée",
   "admin_cleaningSize": "Taille",

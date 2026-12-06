@@ -2300,6 +2300,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'सफ़ाई के लिए चिह्नित कोई रिकॉर्डिंग नहीं';
 
   @override
+  String get admin_cleanOnComputer =>
+      'ऑडियो साफ़ करने के लिए कंप्यूटर पर खोलें। यहाँ आप कतार देखते हैं।';
+
+  @override
+  String get admin_inQueue => 'कतार में';
+
+  @override
   String get admin_cleaningTitle => 'शीर्षक';
 
   @override

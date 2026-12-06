@@ -2276,6 +2276,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Tidak ada rekaman yang ditandai untuk pembersihan';
 
   @override
+  String get admin_cleanOnComputer =>
+      'Buka di komputer untuk membersihkan audio. Di sini Anda melihat antreannya.';
+
+  @override
+  String get admin_inQueue => 'Dalam antrean';
+
+  @override
   String get admin_cleaningTitle => 'Judul';
 
   @override

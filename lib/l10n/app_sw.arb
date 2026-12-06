@@ -609,6 +609,8 @@
   "admin_refreshCleaning": "Onyesha upya foleni ya usafishaji",
   "admin_cleaningWebOnly": "Usafishaji wa sauti ni kipengele cha wavuti pekee. Michakato ya usafishaji inafanywa kwenye seva.",
   "admin_noCleaningRecordings": "Hakuna rekodi zilizowekwa alama za usafishaji",
+  "admin_cleanOnComputer": "Fungua kwenye kompyuta ili kusafisha sauti. Hapa unaona foleni.",
+  "admin_inQueue": "Kwenye foleni",
   "admin_cleaningTitle": "Kichwa",
   "admin_cleaningDuration": "Muda",
   "admin_cleaningSize": "Ukubwa",

@@ -2202,6 +2202,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_noCleaningRecordings => '没有标记为需要清理的录音';
 
   @override
+  String get admin_cleanOnComputer => '请在电脑上打开以清理音频。这里可以查看队列。';
+
+  @override
+  String get admin_inQueue => '队列中';
+
+  @override
   String get admin_cleaningTitle => '标题';
 
   @override

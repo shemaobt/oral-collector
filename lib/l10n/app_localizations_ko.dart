@@ -2214,6 +2214,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_noCleaningRecordings => '클리닝이 필요한 녹음이 없습니다';
 
   @override
+  String get admin_cleanOnComputer =>
+      '오디오를 클리닝하려면 컴퓨터에서 여세요. 여기에서는 대기열을 볼 수 있습니다.';
+
+  @override
+  String get admin_inQueue => '대기 중';
+
+  @override
   String get admin_cleaningTitle => '제목';
 
   @override

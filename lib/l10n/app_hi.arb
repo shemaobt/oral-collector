@@ -609,6 +609,8 @@
   "admin_refreshCleaning": "सफ़ाई कतार रीफ़्रेश करें",
   "admin_cleaningWebOnly": "ऑडियो सफ़ाई केवल वेब पर उपलब्ध है। सफ़ाई प्रक्रियाएँ सर्वर पर चलती हैं।",
   "admin_noCleaningRecordings": "सफ़ाई के लिए चिह्नित कोई रिकॉर्डिंग नहीं",
+  "admin_cleanOnComputer": "ऑडियो साफ़ करने के लिए कंप्यूटर पर खोलें। यहाँ आप कतार देखते हैं।",
+  "admin_inQueue": "कतार में",
   "admin_cleaningTitle": "शीर्षक",
   "admin_cleaningDuration": "अवधि",
   "admin_cleaningSize": "आकार",
