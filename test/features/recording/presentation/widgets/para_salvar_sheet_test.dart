@@ -228,19 +228,6 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('on the web a row\'s «Descartar» asks first', (tester) async {
-    await _open(tester, web: true);
-
-    await tester.tap(find.text('Descartar').last);
-    await tester.pumpAndSettle();
-
-    expect(find.text('0:45'), findsOneWidget);
-    expect(find.text('Cancelar'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Descartar').last);
-    await tester.pumpAndSettle();
-    expect(find.text('0:45'), findsNothing);
-  });
-
   testWidgets('a second «Descartar» within 6 s joins the notice, and '
       '«Desfazer» brings both back', (tester) async {
     await _open(tester);
@@ -396,6 +383,14 @@ void main() {
   testWidgets('«Continuar gravando» shows on the interrupted 3:12 and on the '
       'finished 0:45', (tester) async {
     await _open(tester);
+
+    expect(find.text('Continuar gravando'), findsNWidgets(2));
+  });
+
+  testWidgets('on a 1180 px tablet «Continuar gravando» still shows on both', (
+    tester,
+  ) async {
+    await _open(tester, screen: const Size(1180, 820));
 
     expect(find.text('Continuar gravando'), findsNWidgets(2));
   });

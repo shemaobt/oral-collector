@@ -3863,6 +3863,10 @@ class AppLocalizationsSw extends AppLocalizations {
       'Zinabaki kwenye kifaa hiki hadi useme nani alizisimulia.';
 
   @override
+  String get paraSalvar_sentenceWeb =>
+      'Zinabaki kwenye kivinjari hiki hadi useme nani alizisimulia.';
+
+  @override
   String paraSalvar_discardAllTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

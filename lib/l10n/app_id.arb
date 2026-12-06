@@ -1215,6 +1215,7 @@
   "paraSalvar_when": "{day}, {time}",
   "paraSalvar_title": "Untuk disimpan",
   "paraSalvar_sentence": "Rekaman tetap di perangkat ini sampai Anda menyebutkan siapa yang menceritakannya.",
+  "paraSalvar_sentenceWeb": "Rekaman tetap di peramban ini sampai Anda menyebutkan siapa yang menceritakannya.",
   "paraSalvar_discardAllTitle": "{count, plural, =1{Buang rekaman ini?} other{Buang {count} rekaman?}}",
   "paraSalvar_cannotUndo": "Ini tidak bisa dibatalkan.",
   "paraSalvar_discarded": "{count, plural, =1{Rekaman dibuang} other{{count} rekaman dibuang}}",

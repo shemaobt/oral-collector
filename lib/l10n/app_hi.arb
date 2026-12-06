@@ -1215,6 +1215,7 @@
   "paraSalvar_when": "{day}, {time}",
   "paraSalvar_title": "सहेजने के लिए",
   "paraSalvar_sentence": "ये इस डिवाइस पर तब तक रहेंगी जब तक आप नहीं बताते कि इन्हें किसने सुनाया।",
+  "paraSalvar_sentenceWeb": "ये इस ब्राउज़र में तब तक रहेंगी जब तक आप नहीं बताते कि इन्हें किसने सुनाया।",
   "paraSalvar_discardAllTitle": "{count, plural, =1{रिकॉर्डिंग हटाएँ?} other{{count} रिकॉर्डिंग्स हटाएँ?}}",
   "paraSalvar_cannotUndo": "इसे पूर्ववत नहीं किया जा सकता।",
   "paraSalvar_discarded": "{count, plural, =1{रिकॉर्डिंग हटाई गई} other{{count} रिकॉर्डिंग्स हटाई गईं}}",

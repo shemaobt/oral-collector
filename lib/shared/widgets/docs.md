@@ -46,6 +46,8 @@ Path: @/lib/shared/widgets
   Gravações and, for a platform admin, «Administração», each a 46 px
   `Pressable` row; the one in use is filled in ink in the kit's cut shape (none
   elsewhere). No row for Record, Projects or Profile.
+  While a recording goes on, the button reads and says what the band does, is
+  never off, and leads back to the same session (ENG-3108).
 - The web menu's foot is one 46 px row: the person (initials, name in the muted
   colour; opens Profile through the same recording checks as a tab, whether or
   not the menu lists Profile) and the `logout` sign named «Sair». The shell's
@@ -446,6 +448,7 @@ Path: @/lib/shared/widgets
   word, built on [hand_cut_button_style.dart](hand_cut_button_style.dart):
   `ink` (the main one) or `quiet`; `quietOnCard` when it stands on a card;
   `record` is the brick one and `menu` its size, both for the web menu. An
+  optional `semanticLabel` is heard in the word's place; an
   optional `sign` leads the word, turned by `signTurns` (the `next` sign at 0.25
   points down). Off (`onPressed: null`) it takes the `tint`
   fill and no printed shadow; inside a `PrintedShadowScope` it paints none

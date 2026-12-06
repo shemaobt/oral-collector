@@ -13,6 +13,7 @@ class AppButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.semanticLabel,
     this.sign,
     this.signTurns = 0,
     this.tone = HandCutButtonTone.ink,
@@ -20,6 +21,7 @@ class AppButton extends StatelessWidget {
   });
 
   final String label;
+  final String? semanticLabel;
   final VoidCallback? onPressed;
   final Sign? sign;
   final double signTurns;
@@ -48,7 +50,7 @@ class AppButton extends StatelessWidget {
             BrushSign(sign, size: size.signSize, turns: signTurns),
             SizedBox(width: size.signGap),
           ],
-          Flexible(child: Text(label)),
+          Flexible(child: Text(label, semanticsLabel: semanticLabel)),
         ],
       ),
     );

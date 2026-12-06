@@ -772,7 +772,8 @@ Path: @/lib/features/recording/presentation/notifiers
   a stop and marks the row discarded; `giveBackDiscarded` restores it, and
   `forgetDiscarded`, called when the notice closes without «Desfazer», deletes
   the bytes only while the row is still discarded. A tab closed before that
-  leaves the key to the 24 h sweep.
+  leaves the key to the 24 h sweep. «Para salvar» uses the same trash
+  (ENG-3142): «Desfazer» marks the row `crashed` again.
 - **Neither "resume" nor "leave" may swallow a session's audio (ENG-521).**
   Two paths on `RecordingSessionNotifier` wrote the terminal `discarded` status
   without ever reading the anchor, and both are reached by exactly the session
