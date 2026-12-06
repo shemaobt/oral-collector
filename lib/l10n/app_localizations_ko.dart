@@ -585,9 +585,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_selectGenre => '장르 선택';
 
   @override
-  String get recording_selectRegister => '언어 사용역 선택';
-
-  @override
   String get recording_selectRegisterSubtitle => '언어 사용역을 선택하세요';
 
   @override
@@ -604,10 +601,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => '사용 가능한 하위 분류가 없습니다';
-
-  @override
-  String get recording_registerDescription =>
-      '이 녹음의 어조와 격식 수준을 가장 잘 나타내는 언어 사용역을 선택하세요.';
 
   @override
   String get recording_titleHint => '녹음 제목';
@@ -2058,10 +2051,46 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_projectCreated => '생성일';
 
   @override
-  String get admin_noProjects => '프로젝트를 찾을 수 없습니다';
+  String get admin_noProjects => '아직 프로젝트가 없습니다.';
 
   @override
   String get admin_unknownLanguage => '알 수 없는 언어';
+
+  @override
+  String get admin_allProjects => '모든 프로젝트';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '프로젝트 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '구성원 $count명',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => '녹음 없음';
 
   @override
   String get admin_genresAndSubcategories => '장르 및 하위 분류';
@@ -2592,9 +2621,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_pause => '일시정지';
-
-  @override
-  String get quickRecord_title => '빠른 녹음';
 
   @override
   String get quickRecord_subtitle => '나중에 분류';

@@ -71,10 +71,8 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-bool _onRecordingScreen(BuildContext context) => const {
-  '/record',
-  '/quick-record',
-}.contains(GoRouterState.of(context).uri.path);
+bool _onRecordingScreen(BuildContext context) =>
+    GoRouterState.of(context).uri.path == '/record';
 
 int _currentIndexFrom(
   BuildContext context,
@@ -182,7 +180,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     if (!mounted) return;
     if (tab.tab == ShellTab.record && !ref.read(isWebPlatformProvider)) {
-      unawaited(context.push('/record-flow'));
+      unawaited(context.push('/record'));
       return;
     }
     final shell = widget.navigationShell;
@@ -204,12 +202,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     final path =
         router.routerDelegate.currentConfiguration.last.matchedLocation;
     if (stopped == null || ref.read(isWebPlatformProvider)) return;
-    if (const {'/record-flow', '/quick-record'}.contains(path)) return;
+    if (path == '/record') return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(recordingSessionNotifierProvider.notifier).acknowledgeAutoStop();
       noticeReducedQuality(context, stopped);
-      unawaited(router.push('/record-flow', extra: stopped));
+      unawaited(router.push('/record', extra: stopped));
     });
   }
 

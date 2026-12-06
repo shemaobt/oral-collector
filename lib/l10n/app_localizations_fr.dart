@@ -621,9 +621,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_selectGenre => 'Sélectionner le Genre';
 
   @override
-  String get recording_selectRegister => 'Sélectionner le Registre';
-
-  @override
   String get recording_selectRegisterSubtitle =>
       'Choisissez le registre de parole';
 
@@ -641,10 +638,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'Aucune sous-catégorie disponible';
-
-  @override
-  String get recording_registerDescription =>
-      'Choisissez le registre de parole qui décrit le mieux le ton et la formalité de cet enregistrement.';
 
   @override
   String get recording_titleHint => 'Titre de l\'enregistrement';
@@ -2174,10 +2167,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String get admin_projectCreated => 'Créé';
 
   @override
-  String get admin_noProjects => 'Aucun projet trouvé';
+  String get admin_noProjects => 'Aucun projet pour le moment.';
 
   @override
   String get admin_unknownLanguage => 'Langue inconnue';
+
+  @override
+  String get admin_allProjects => 'Tous les projets';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count projets',
+      one: '1 projet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count membres',
+      one: '1 membre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enregistrements',
+      one: '1 enregistrement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'aucun enregistrement';
 
   @override
   String get admin_genresAndSubcategories => 'Genres et Sous-catégories';
@@ -2740,9 +2772,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_pause => 'Pause';
-
-  @override
-  String get quickRecord_title => 'Enregistrement Rapide';
 
   @override
   String get quickRecord_subtitle => 'Classer plus tard';

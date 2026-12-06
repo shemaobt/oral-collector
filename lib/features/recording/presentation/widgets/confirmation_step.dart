@@ -154,8 +154,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
     Future.microtask(_loadExistingTitles);
     // Defer until after the current build/layout pass: Riverpod forbids
     // mutating providers inside widget lifecycle callbacks, and initState
-    // runs inside a build when this widget is mounted under a LayoutBuilder
-    // (the Scaffold body in QuickRecordingScreen does exactly that).
+    // runs inside a build when this widget is mounted under a LayoutBuilder.
     Future.microtask(() {
       if (!mounted) return;
       _pendingDecisionController.state = widget.result;

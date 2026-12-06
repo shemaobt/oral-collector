@@ -134,7 +134,7 @@ void main() {
           .currentConfiguration
           .last
           .matchedLocation,
-      '/record-flow',
+      '/record',
     );
   });
 
