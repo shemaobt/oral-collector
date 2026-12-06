@@ -203,8 +203,8 @@ void main() {
     expect(fake._savedWith, picks.values.toList());
   });
 
-  testWidgets('a save with split marks and nothing excluded keeps today\'s '
-      'confirm and splits', (tester) async {
+  testWidgets('a save with split marks and nothing excluded asks «Dividir em '
+      '3 gravações?» and splits', (tester) async {
     final l10n = await AppLocalizations.delegate.load(const Locale('pt'));
     final fake = _FakeTrimEditorNotifier(recording: recording, excluded: {});
     await pumpEditor(tester, fake);
@@ -212,10 +212,10 @@ void main() {
     await tester.tap(find.widgetWithText(AppButton, 'Salvar 3 partes'));
     await settle(tester);
 
-    expect(find.text(l10n.trim_saveConfirmBody(3)), findsOneWidget);
+    expect(find.text(l10n.trim_webDivideBody(3)), findsOneWidget);
     expect(find.text(_removeStretch), findsNothing);
 
-    await tester.tap(find.widgetWithText(FilledButton, l10n.common_save));
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_divide));
     await settle(tester);
 
     expect(fake._savedWith, [TrimSaveMode.split]);

@@ -408,7 +408,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     final chosenMode = await (decision.offersJoinChoice(isWeb: kIsWeb)
         ? showTrimSaveChoiceDialog(context)
         : withDivisions
-        ? _confirmSave(l10n, decision)
+        ? _askBeforeServerSave(decision)
         : Future.value(decision.mode));
     if (chosenMode == null || !mounted) return;
 
@@ -465,28 +465,40 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _saving = false;
   }
 
-  Future<TrimSaveMode?> _confirmSave(
-    AppLocalizations l10n,
-    TrimEditDecision decision,
-  ) async {
-    final confirmed = await showAppDialog<bool>(
+  Future<TrimSaveMode?> _askBeforeServerSave(TrimEditDecision decision) async {
+    final l10n = AppLocalizations.of(context);
+    final divides = decision.mode == TrimSaveMode.split;
+    final kept = decision.keptCount;
+    final out = _state.excludedSegments.toList()..sort();
+    final yes = await showAppQuestion<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.trim_saveConfirmTitle),
-        content: Text(l10n.trim_saveConfirmBody(decision.keptParts.length)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.common_save),
-          ),
-        ],
-      ),
+      title: divides
+          ? l10n.trim_divideQuestion(kept)
+          : l10n.trim_saveVolumeQuestion,
+      message: !divides
+          ? l10n.trim_saveVolumeBody
+          : out.isEmpty
+          ? l10n.trim_webDivideBody(kept)
+          : l10n.trim_webDivideBodyTakenOut(
+              kept,
+              out.length,
+              out.map((i) => '${i + 1}').join(', '),
+            ),
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: divides ? l10n.trim_divide : l10n.common_save,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
     );
-    return confirmed == true ? decision.mode : null;
+    return yes == true ? decision.mode : null;
   }
 
   @override

@@ -1187,11 +1187,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_saveConfirmTitle => 'Sevim senis?';
 
   @override
-  String trim_saveConfirmBody(int count) {
-    return 'Dispela bai senisim orijinel rekoding wantaim $count hap. Yu no inap tanim bek.';
-  }
-
-  @override
   String get trim_copyFromPrevious => 'Kopim long paslain';
 
   @override
@@ -1479,6 +1474,41 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Sampela hap bilong rekoding i mas stap.';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Orijinel i go, na $count hap i stap olsem rekoding. Yu no inap tanim bek.',
+      one: 'Orijinel i go, na hap i stap olsem rekoding. Yu no inap tanim bek.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Orijinel i go, na $count hap i stap olsem rekoding.',
+      one: 'Orijinel i go, na hap i stap olsem rekoding.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Hap $parts i go long rabis.',
+    );
+    return '$_temp0 $_temp1 Yu no inap tanim bek.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'Sevim volium?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'Rekoding i senis i go long nupela, wantaim volium i senis. Yu no inap tanim bek.';
 
   @override
   String trim_recordedOn(String date) {
