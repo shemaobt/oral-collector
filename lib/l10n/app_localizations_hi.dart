@@ -915,6 +915,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_replaceSuccess => 'ऑडियो बदल दिया गया';
 
   @override
+  String get recording_replaceForGoodTitle => 'ऑडियो बदलें?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'प्रोजेक्ट का ऑडियो आपकी चुनी हुई फ़ाइल से बदल दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'बदलें';
+
+  @override
   String get recording_replaceFailed => 'ऑडियो बदलने में विफल';
 
   @override

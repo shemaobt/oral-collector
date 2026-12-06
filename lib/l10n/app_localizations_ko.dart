@@ -880,6 +880,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_replaceSuccess => '오디오가 교체되었습니다';
 
   @override
+  String get recording_replaceForGoodTitle => '오디오를 교체할까요?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      '프로젝트의 오디오가 선택한 파일로 교체돼요. 되돌릴 수 없어요.';
+
+  @override
+  String get recording_replaceForGoodConfirm => '교체';
+
+  @override
   String get recording_replaceFailed => '오디오 교체 실패';
 
   @override

@@ -875,6 +875,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_replaceSuccess => '音频已替换';
 
   @override
+  String get recording_replaceForGoodTitle => '替换音频？';
+
+  @override
+  String get recording_replaceForGoodMessage => '项目中的音频将被你选择的文件替换。此操作无法撤销。';
+
+  @override
+  String get recording_replaceForGoodConfirm => '替换';
+
+  @override
   String get recording_replaceFailed => '替换音频失败';
 
   @override

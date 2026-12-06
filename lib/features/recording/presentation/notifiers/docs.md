@@ -257,6 +257,9 @@ Path: @/lib/features/recording/presentation/notifiers
     `replaceAudioAndQueueResend` and ask for a sync pass without waiting for
     it; returns a `ReplaceAudioOutcome`). `undoReplaceAudio` gives the
     trashed audio back and writes it back the same way (ENG-3161).
+    `replaceCannotBeUndone` says when there is nothing to give back: the
+    server has the recording and its old audio is no longer on the phone.
+    The screen then asks before the picker (ENG-3161, case 5).
 - `TrimEditorNotifier` (`trim_editor_notifier.dart`) is a
   `NotifierProvider.autoDispose.family<…, String>` keyed by recording id
   (`trimEditorProvider`). State is the immutable `TrimEditorState`

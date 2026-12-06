@@ -15,6 +15,7 @@ import '../../../core/auth/auth_notifier.dart';
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
@@ -559,12 +560,38 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     }
   }
 
+  Future<bool> _askReplaceForGood() async {
+    final l10n = AppLocalizations.of(context);
+    final yes = await showAppQuestion<bool>(
+      context: context,
+      title: l10n.recording_replaceForGoodTitle,
+      message: l10n.recording_replaceForGoodMessage,
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: l10n.recording_replaceForGoodConfirm,
+          tone: HandCutButtonTone.danger,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+    );
+    return yes ?? false;
+  }
+
   Future<void> _replaceAudio() async {
     final recording = _state.recording;
     if (recording == null) return;
     final l10n = AppLocalizations.of(context);
     final notice = quickNoticeOf(context);
     final keepAlive = _recordingKeeper();
+    final forGood = await _notifier.replaceCannotBeUndone(recording);
+    if (!mounted || forGood && !await _askReplaceForGood()) return;
 
     final FilePickerResult? picked;
     try {
