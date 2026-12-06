@@ -52,13 +52,18 @@ class _ServerCallLog implements RecordingApiRepository {
   }
 
   @override
-  Future<List<String>> splitRecording({
+  Future<void> splitRecording({
     required String serverId,
     required List<SplitSegmentRequest> segments,
   }) async {
     calls.add('splitRecording');
     splitSegments = segments;
-    return segments.map((_) => 'child').toList();
+  }
+
+  @override
+  Future<SplitStatus> splitStatus(String serverId) async {
+    calls.add('splitStatus');
+    return const SplitStatus(state: SplitState.done);
   }
 
   @override
@@ -160,9 +165,6 @@ void main() {
         localRecordingRepositoryProvider.overrideWithValue(repo),
         recordingApiRepositoryProvider.overrideWithValue(server),
         splitWaitProvider.overrideWithValue((every: Duration.zero, asks: 1)),
-        splitStatusReaderProvider.overrideWithValue(
-          (_) async => const SplitStatus(state: SplitState.done),
-        ),
         signedInAs('user-a'),
         syncNotifierProvider.overrideWith(
           () => _CountingSyncNotifier(() => uploadKicks++),
@@ -187,6 +189,7 @@ void main() {
     bool isWeb = false,
     Duration editorDuration = _total,
   }) async {
+    c.listen(trimEditorProvider(_recordingId), (_, _) {});
     final notifier = c.read(trimEditorProvider(_recordingId).notifier);
     await notifier.load(isWeb: isWeb);
     notifier.completeLoad(totalDuration: editorDuration);
@@ -285,7 +288,7 @@ void main() {
       await n.saveSplit(isWeb: true, localeTag: 'pt');
 
       expect(decision.offersJoinChoice(isWeb: true), isFalse);
-      expect(server.calls, ['splitRecording']);
+      expect(server.calls, ['splitRecording', 'splitStatus']);
       expect(server.splitSegments!.map((s) => (s.startSeconds, s.endSeconds)), [
         (0.0, 20.0),
         (30.0, 60.0),
@@ -457,7 +460,7 @@ void main() {
       mode: TrimSaveMode.removeStretch,
     );
 
-    expect(server.calls, ['splitRecording']);
+    expect(server.calls, ['splitRecording', 'splitStatus']);
     final row = (await repo.getRecordingById(_recordingId))!;
     expect(row.localFilePath, sourcePath);
     expect(row.durationSeconds, 60.0);
