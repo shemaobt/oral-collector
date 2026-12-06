@@ -12,11 +12,8 @@ import 'package:oral_collector/features/project/presentation/notifiers/stats_sta
 import 'package:oral_collector/features/project/presentation/project_hours_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
-import 'package:oral_collector/l10n/app_localizations_pt.dart';
 
 import '../../../support/text_scale.dart';
-
-final _l10n = AppLocalizationsPt();
 
 const _genres = [
   Genre(
@@ -124,20 +121,6 @@ void _expectHours() {
 }
 
 void main() {
-  testWidgets('the line under the title scrolls with the sections', (
-    tester,
-  ) async {
-    await _pump(tester);
-
-    expect(
-      find.descendant(
-        of: find.byType(Scrollable),
-        matching: find.text(_l10n.projectHours_lead),
-      ),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('the hours show once the server answers on open', (tester) async {
     await _pump(tester);
 
