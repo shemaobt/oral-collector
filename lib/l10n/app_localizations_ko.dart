@@ -1072,7 +1072,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_savingCut => '자른 내용 저장 중';
 
   @override
-  String get trim_audioUrlNotAvailable => '이 녹음의 오디오 URL을 사용할 수 없습니다.';
+  String get trim_audioUrlNotAvailable => '이 녹음의 오디오는 아직 사용할 수 없어요.';
 
   @override
   String get trim_localNotAvailable => '로컬 오디오 파일을 사용할 수 없습니다. 먼저 녹음을 다운로드하세요.';
@@ -1422,6 +1422,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => '녹음의 일부는 남아 있어야 합니다.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      '이 녹음의 보조 분류가 주 분류와 같아요. 나누기 전에 고치세요.';
+
+  @override
+  String get common_fix => '고치기';
 
   @override
   String trim_webDivideBody(int count) {

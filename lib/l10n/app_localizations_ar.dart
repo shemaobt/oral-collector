@@ -1111,7 +1111,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_savingCut => 'جارٍ حفظ القص';
 
   @override
-  String get trim_audioUrlNotAvailable => 'رابط الصوت غير متاح لهذا التسجيل.';
+  String get trim_audioUrlNotAvailable => 'صوت هذا التسجيل غير متاح بعد.';
 
   @override
   String get trim_localNotAvailable =>
@@ -1505,6 +1505,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'يجب أن يبقى جزء من التسجيل.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'التصنيف البديل لهذا التسجيل مطابق للتصنيف الرئيسي. صحّحه قبل التقسيم.';
+
+  @override
+  String get common_fix => 'تصحيح';
 
   @override
   String trim_webDivideBody(int count) {

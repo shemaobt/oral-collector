@@ -1128,7 +1128,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'URL de audio no disponible para esta grabación.';
+      'El audio de esta grabación aún no está disponible.';
 
   @override
   String get trim_localNotAvailable =>
@@ -1496,6 +1496,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Tiene que quedar un pedazo de la grabación.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'La clasificación alternativa de esta grabación es igual a la principal. Corrígela antes de dividir.';
+
+  @override
+  String get common_fix => 'Corregir';
 
   @override
   String trim_webDivideBody(int count) {

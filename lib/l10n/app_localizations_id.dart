@@ -1106,8 +1106,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_savingCut => 'Menyimpan potongan';
 
   @override
-  String get trim_audioUrlNotAvailable =>
-      'URL audio tidak tersedia untuk rekaman ini.';
+  String get trim_audioUrlNotAvailable => 'Audio rekaman ini belum tersedia.';
 
   @override
   String get trim_localNotAvailable =>
@@ -1469,6 +1468,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Harus ada bagian rekaman yang tersisa.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'Klasifikasi alternatif rekaman ini sama dengan klasifikasi utamanya. Perbaiki sebelum membagi.';
+
+  @override
+  String get common_fix => 'Perbaiki';
 
   @override
   String trim_webDivideBody(int count) {

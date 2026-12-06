@@ -1129,7 +1129,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'URL ya sauti haipatikani kwa rekodi hii.';
+      'Sauti ya rekodi hii bado haipatikani.';
 
   @override
   String get trim_localNotAvailable =>
@@ -1489,6 +1489,13 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'Lazima kibaki kipande cha rekodi.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'Uainishaji mbadala wa rekodi hii ni sawa na ule mkuu. Urekebishe kabla ya kugawanya.';
+
+  @override
+  String get common_fix => 'Rekebisha';
 
   @override
   String trim_webDivideBody(int count) {
