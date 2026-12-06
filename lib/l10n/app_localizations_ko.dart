@@ -2209,6 +2209,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get genre_oralDiscourseDesc => '연설, 가르침, 기도 및 담론적 구술 형태';
 
   @override
+  String get genre_narrativeShort => '서사';
+
+  @override
+  String get genre_poeticSongShort => '시';
+
+  @override
+  String get genre_instructionalShort => '지침';
+
+  @override
+  String get genre_oralDiscourseShort => '담화';
+
+  @override
   String get sub_historicalNarrative => '역사 서사';
 
   @override

@@ -18,7 +18,9 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_pill.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_steps.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/ficha_step_frame.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/big_choice.dart';
 
 import '../../../../support/text_scale.dart';
 
@@ -46,6 +48,13 @@ class _Genres extends GenreNotifier {
             genreId: 'narrative',
             name: 'Origin / Creation Story',
           ),
+        ],
+      ),
+      Genre(
+        id: 'poetic',
+        name: 'Poetic / Song',
+        subcategories: [
+          Subcategory(id: 's-lament', genreId: 'poetic', name: 'Lament'),
         ],
       ),
       Genre(id: 'discourse', name: 'Oral Discourse'),
@@ -244,10 +253,127 @@ void main() {
         'dot fewer', (tester) async {
       await open(tester);
 
-      await answer(tester, pt.genre_oralDiscourse);
+      await answer(tester, 'Discurso');
 
       expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
       expect(dots(2, 2), findsOneWidget);
+    });
+
+    testWidgets('the sheet is as tall as its step', (tester) async {
+      await open(tester);
+
+      final frame = tester.getRect(find.byType(FichaStepFrame));
+      final answers = tester.getRect(find.byType(BigChoiceRow));
+      expect(frame.bottom - answers.bottom, 28);
+    });
+
+    testWidgets('only the question and its answers slide; the frame stays', (
+      tester,
+    ) async {
+      await open(tester);
+      final close = tester.getRect(find.bySemanticsLabel(pt.common_close));
+
+      await tester.tap(find.text(pt.genre_narrative));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byType(FichaStepFrame), findsOneWidget);
+      expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+      expect(tester.getRect(find.bySemanticsLabel(pt.common_close)), close);
+    });
+
+    testWidgets('answers line up with the question', (tester) async {
+      await open(tester, genreId: 'narrative');
+
+      expect(
+        tester.getTopLeft(find.text(pt.register_casual)).dx,
+        tester.getTopLeft(find.text(pt.saveForm_howWasSpeech)).dx,
+      );
+    });
+
+    testWidgets('a tap where the leaving step was does nothing', (
+      tester,
+    ) async {
+      final saved = await open(tester);
+      final discourse = tester.getCenter(find.text('Discurso'));
+
+      await tester.tap(find.text(pt.genre_narrative));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(discourse);
+      await tester.pumpAndSettle();
+
+      expect(saved.map((s) => s.genreId), ['narrative']);
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    });
+
+    testWidgets('back takes no tap while a step slides', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.text(pt.genre_narrative));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.bySemanticsLabel('Voltar'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+      expect(dots(2, 3), findsOneWidget);
+    });
+
+    testWidgets('the leaving step goes back and the next comes from ahead', (
+      tester,
+    ) async {
+      await open(tester);
+      final edge = tester.getTopLeft(find.text(pt.saveForm_whatGenre)).dx;
+
+      await tester.tap(find.text(pt.genre_narrative));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(
+        tester.getTopLeft(find.text(pt.saveForm_whatGenre)).dx,
+        lessThan(edge),
+      );
+      expect(
+        tester.getTopLeft(find.text(pt.saveForm_whatKind('narrativa'))).dx,
+        greaterThan(edge),
+      );
+    });
+
+    testWidgets('with less motion, a step changes at once and cleanly', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await open(tester);
+
+      await tester.tap(find.text(pt.genre_narrative));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(pt.saveForm_whatGenre), findsNothing);
+      expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    });
+
+    testWidgets('the squares and the kind question use the genre short name', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(
+        [
+          for (final c in tester.widgetList<BigChoice>(find.byType(BigChoice)))
+            c.label,
+        ],
+        ['Narrativa', 'Poético', 'Discurso'],
+      );
+
+      await answer(tester, 'Poético');
+
+      expect(find.text(pt.saveForm_whatKind('poético')), findsOneWidget);
     });
 
     testWidgets('back shows the previous question with its answer chosen', (

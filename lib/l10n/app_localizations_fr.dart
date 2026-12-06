@@ -2346,6 +2346,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Discours, enseignements, prières et formes discursives orales';
 
   @override
+  String get genre_narrativeShort => 'récit';
+
+  @override
+  String get genre_poeticSongShort => 'poésie';
+
+  @override
+  String get genre_instructionalShort => 'consigne';
+
+  @override
+  String get genre_oralDiscourseShort => 'discours';
+
+  @override
   String get sub_historicalNarrative => 'Récit Historique';
 
   @override
