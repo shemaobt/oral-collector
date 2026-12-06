@@ -223,6 +223,22 @@ void main() {
     expect(await status(), 'discarded');
   });
 
+  test('a file given back never overwrites a file at its old path', () async {
+    final old = '${docs.path}/old.m4a';
+    File(old).writeAsBytesSync([1, 2, 3]);
+    final trashed = await RecordingTrash.putInTrash(
+      sourcePath: old,
+      metadata: const {},
+    );
+    File(old).writeAsBytesSync([7]);
+
+    final given = await RecordingTrash.giveBackFile(trashed!, to: old);
+
+    expect(given, isFalse);
+    expect(File(old).readAsBytesSync(), [7]);
+    expect(File(trashed).readAsBytesSync(), [1, 2, 3]);
+  });
+
   test('a give-back that cannot move one file back puts back none', () async {
     final locked = Directory('${docs.path}/locked')..createSync();
     final paths = await seedSession(dir: locked.path);

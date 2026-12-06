@@ -371,7 +371,7 @@ Path: @/lib/features/recording/data
     sharing. Both throw on a non-200 response.
   - `services/recording_file_importer.dart` exposes
     `recordingFileImporterProvider` (`RecordingFileImporter`). It copies a
-    picked file into the docs `recordings/` dir and returns `(path, sizeBytes)`;
+    picked file into the docs `recordings/` dir and returns `(path, sizeBytes, trashedPath)`;
     when an `oldPath` is supplied it also trashes the previous file via
     `RecordingTrash` (`services/recording_trash.dart`) and invalidates its
     waveform cache via `WaveformExtractor.invalidate`
@@ -381,6 +381,9 @@ Path: @/lib/features/recording/data
   them; `giveBackRecording` restores files and status, all or nothing (ENG-3120).
   Discards of one session that overlap share a single run, so a second tap
   can neither write an empty note nor delete the first one's.
+- `RecordingTrash.putInTrash` returns where the file went; `giveBackFile` moves
+  it back to a path that is free, never over a file (ENG-3161). Reuse it to
+  undo any single-file trash.
   The row is the commit mark: at launch `tidyAtLaunch` moves back every trashed
   session whose row is not `discarded`, prunes, then runs the recovery scan; a
   kill mid-discard or mid-give-back loses nothing. A filesystem error there is
