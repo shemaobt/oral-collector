@@ -1349,6 +1349,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_partSameAsRecording => '与录音相同';
 
   @override
+  String get trim_backToParts => '返回各段';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return '与第 $n 段相同';
+  }
+
+  @override
+  String get trim_applyToAllParts => '应用到所有段';
+
+  @override
+  String get trim_partDone => '完成';
+
+  @override
   String get trim_partTakenOut => '已去掉：不会成为录音';
 
   @override

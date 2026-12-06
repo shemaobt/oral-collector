@@ -11,7 +11,6 @@ import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/l10n/content_l10n.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -29,13 +28,13 @@ import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../data/providers.dart';
 import '../data/services/waveform_loader.dart';
 import '../domain/entities/classification.dart';
-import '../domain/entities/register.dart';
 import '../domain/volume_step.dart';
 import 'exclude_range_draft.dart';
 import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
 import 'notifiers/trim_player_provider.dart';
+import 'part_classification.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/cut_header.dart';
 import 'widgets/cut_phone_body.dart';
@@ -224,38 +223,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     });
   }
 
-  String? _subcategoryNameFor(
-    AppLocalizations l10n,
-    String? subcategoryId,
-    String? genreId,
-  ) {
-    if (subcategoryId == null || subcategoryId.isEmpty) return null;
-    final genres = ref.read(genreNotifierProvider).genres;
-    final genre = genres
-        .where((g) => g.id == (genreId ?? _state.recording?.genreId))
-        .firstOrNull;
-    final sub = genre?.subcategories
-        .where((s) => s.id == subcategoryId)
-        .firstOrNull;
-    if (sub == null) return null;
-    return localizedSubcategoryName(l10n, sub.name, id: sub.id);
-  }
-
-  String? _genreNameFor(AppLocalizations l10n, String? genreId) {
-    if (genreId == null || genreId.isEmpty) return null;
-    final genres = ref.read(genreNotifierProvider).genres;
-    final genre = genres.where((g) => g.id == genreId).firstOrNull;
-    if (genre == null) return null;
-    return localizedGenreName(l10n, genre.name, id: genre.id);
-  }
-
-  String? _registerNameFor(AppLocalizations l10n, String? registerId) {
-    if (registerId == null || registerId.isEmpty) return null;
-    final reg = kRegisters.where((r) => r.id == registerId).firstOrNull;
-    if (reg == null) return null;
-    return localizedRegisterName(l10n, reg.name);
-  }
-
   Future<void> _openTaxonomySheet(int index) async {
     final recording = _state.recording;
     if (recording == null) return;
@@ -298,15 +265,14 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     );
   }
 
-  String _classification(AppLocalizations l10n, TrimEditorState state, int i) {
-    if (!state.hasOwnClassification(i)) return l10n.trim_partSameAsRecording;
-    final genre = state.effectiveGenre(i);
-    return [
-      _genreNameFor(l10n, genre),
-      _subcategoryNameFor(l10n, state.effectiveSubcategory(i), genre),
-      _registerNameFor(l10n, state.effectiveRegister(i)),
-    ].nonNulls.join(' · ');
-  }
+  String _classification(AppLocalizations l10n, TrimEditorState state, int i) =>
+      state.hasOwnClassification(i)
+      ? describePart(
+          l10n,
+          ref.read(genreNotifierProvider).genres,
+          state.part(i),
+        )
+      : l10n.trim_partSameAsRecording;
 
   void _seekPlayheadTo(double fraction) {
     final player = _player;

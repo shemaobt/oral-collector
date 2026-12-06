@@ -2456,6 +2456,30 @@ abstract class AppLocalizations {
   /// **'Same as the recording'**
   String get trim_partSameAsRecording;
 
+  /// No description provided for @trim_backToParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the parts'**
+  String get trim_backToParts;
+
+  /// No description provided for @trim_sameAsPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as part {n}'**
+  String trim_sameAsPart(int n);
+
+  /// No description provided for @trim_applyToAllParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to all the parts'**
+  String get trim_applyToAllParts;
+
+  /// No description provided for @trim_partDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get trim_partDone;
+
   /// No description provided for @trim_partTakenOut.
   ///
   /// In en, this message translates to:
