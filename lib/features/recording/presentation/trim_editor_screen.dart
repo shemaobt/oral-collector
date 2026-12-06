@@ -8,9 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
@@ -20,6 +20,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
+import '../../../shared/widgets/needs_you_block.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/row_group.dart';
 import '../../../shared/widgets/section_header.dart';
@@ -37,6 +38,7 @@ import 'part_classification.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/cut_header.dart';
 import 'widgets/cut_phone_body.dart';
+import 'widgets/cut_top.dart';
 import 'widgets/cut_waiting.dart';
 import 'widgets/divide_where_listening.dart';
 import 'widgets/playback_key_handler.dart';
@@ -121,18 +123,14 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       secondaryGenreId: recording.secondaryGenreId,
       secondarySubcategoryId: recording.secondarySubcategoryId,
     )) {
-      _notifier.setUnavailable(
-        AppLocalizations.of(context).recording_secondaryCollisionBanner,
-      );
+      _notifier.setUnavailable(TrimUnavailable.secondaryEqualsPrimary);
       return;
     }
 
     try {
       if (kIsWeb) {
         if (recording.gcsUrl == null) {
-          _notifier.setUnavailable(
-            'Audio URL not available for this recording.',
-          );
+          _notifier.setUnavailable(TrimUnavailable.noAudio);
           return;
         }
         try {
@@ -141,9 +139,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       } else {
         if (recording.localFilePath.isEmpty ||
             !await ref.read(fileExistsProvider)(recording.localFilePath)) {
-          _notifier.setUnavailable(
-            'Local audio file not available. Download the recording first.',
-          );
+          _notifier.setUnavailable(TrimUnavailable.noAudio);
           return;
         }
         await _player!.setFilePath(recording.localFilePath);
@@ -183,7 +179,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       if (kIsWeb) {
         _notifier.loadFailed();
       } else {
-        _notifier.setUnavailable(AppLocalizations.of(context).trim_openFailed);
+        _notifier.setUnavailable(TrimUnavailable.noAudio);
       }
     }
   }
@@ -396,29 +392,35 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (mounted) setState(() => _playingSegment = null);
   }
 
-  Future<void> _saveSplit() async {
-    if (_saving) return;
+  Future<void> _saveSplit({bool retry = false}) async {
+    if (_saving || !mounted) return;
     final recording = _state.recording;
     if (recording == null) return;
     final withDivisions = ref.read(isWebPlatformProvider);
     final decision = withDivisions ? _state.decision : _state.cutDecision;
     if (!decision.canSave) return;
 
-    final l10n = AppLocalizations.of(context);
-    final chosenMode = await (decision.offersJoinChoice(isWeb: kIsWeb)
+    final chosenMode = await (decision.offersJoinChoice(isWeb: withDivisions)
         ? showTrimSaveChoiceDialog(context)
         : withDivisions
-        ? _confirmSave(l10n, decision)
+        ? _askBeforeServerSave(decision)
         : Future.value(decision.mode));
     if (chosenMode == null || !mounted) return;
+    await _runSave(chosenMode, withDivisions: withDivisions, retry: retry);
+  }
 
-    // Block re-entry during the stop window before the notifier flips isSaving
-    // (the original disabled the save button via setState before stopping).
+  Future<void> _runSave(
+    TrimSaveMode chosenMode, {
+    required bool withDivisions,
+    bool retry = false,
+  }) async {
+    if (_saving || !mounted) return;
     _saving = true;
     await _stopPreview();
     await _player?.stop();
     if (!mounted) return;
 
+    final l10n = AppLocalizations.of(context);
     final localeTag = Localizations.localeOf(context).toString();
     final outcome = await _notifier.saveSplit(
       isWeb: kIsWeb,
@@ -429,6 +431,8 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (!mounted) return;
 
     switch (outcome) {
+      case TrimSaveSucceeded() when withDivisions:
+        _landOnRecordings(l10n, outcome);
       case TrimSaveSucceeded(
         :final mode,
         :final keptCount,
@@ -452,6 +456,26 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         } else {
           context.go('/recordings');
         }
+      case TrimSaveFailed(error: ConflictException())
+          when withDivisions && retry:
+        _landOnRecordings(
+          l10n,
+          TrimSaveSucceeded(
+            mode: chosenMode,
+            keptCount: _state.decision.keptCount,
+            excludedCount: 0,
+          ),
+        );
+      case TrimSaveFailed() when withDivisions:
+        showQuickNotice(
+          context,
+          l10n.trim_notSaved,
+          tone: QuickNoticeTone.failed,
+          action: QuickNoticeAction(
+            l10n.common_retry,
+            () => unawaited(_saveSplit(retry: true)),
+          ),
+        );
       case TrimSaveFailed(:final error):
         final friendly = friendlyErrorFor(error, l10n);
         showQuickNotice(
@@ -465,28 +489,59 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _saving = false;
   }
 
-  Future<TrimSaveMode?> _confirmSave(
-    AppLocalizations l10n,
-    TrimEditDecision decision,
-  ) async {
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.trim_saveConfirmTitle),
-        content: Text(l10n.trim_saveConfirmBody(decision.keptParts.length)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.common_save),
-          ),
-        ],
-      ),
+  void _landOnRecordings(AppLocalizations l10n, TrimSaveSucceeded outcome) {
+    final router = GoRouter.of(context);
+    final divided = outcome.mode == TrimSaveMode.split;
+    final first = outcome.recordingIds.firstOrNull;
+    showQuickNotice(
+      context,
+      divided
+          ? l10n.trim_dividedInto(outcome.keptCount)
+          : l10n.trim_volumeSaved,
+      action: divided && first != null
+          ? QuickNoticeAction(
+              l10n.common_see,
+              () => router.go('/recording/$first'),
+            )
+          : null,
     );
-    return confirmed == true ? decision.mode : null;
+    router.go('/recordings');
+  }
+
+  Future<TrimSaveMode?> _askBeforeServerSave(TrimEditDecision decision) async {
+    final l10n = AppLocalizations.of(context);
+    final divides = decision.mode == TrimSaveMode.split;
+    final kept = decision.keptCount;
+    final out = _state.excludedSegments.toList()..sort();
+    final yes = await showAppQuestion<bool>(
+      context: context,
+      title: divides
+          ? l10n.trim_divideQuestion(kept)
+          : l10n.trim_saveVolumeQuestion,
+      message: !divides
+          ? l10n.trim_saveVolumeBody
+          : out.isEmpty
+          ? l10n.trim_webDivideBody(kept)
+          : l10n.trim_webDivideBodyTakenOut(
+              kept,
+              out.length,
+              out.map((i) => '${i + 1}').join(', '),
+            ),
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: divides ? l10n.trim_divide : l10n.common_save,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+    );
+    return yes == true ? decision.mode : null;
   }
 
   @override
@@ -500,69 +555,13 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     );
     final isWeb = ref.watch(isWebPlatformProvider);
 
-    if (!isWeb &&
-        (state.isLoading ||
-            state.errorMessage != null ||
-            state.loadError != null ||
-            state.recording == null)) {
-      return _phoneWaitingScaffold(l10n, state);
-    }
-
-    if (state.isLoading) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: BackButton(onPressed: _leave),
-          title: Text(l10n.trim_title),
-        ),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    // Error takes precedence over not-found: a failed load leaves the recording
-    // null, so checking not-found first would mask the real error (ENG-140 F21).
-    final errorText =
-        state.errorMessage ??
-        (state.loadError != null
-            ? friendlyErrorFor(state.loadError!, l10n)
-            : null);
-    if (errorText != null) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: BackButton(onPressed: _leave),
-          title: Text(l10n.trim_title),
-        ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(SpacingScale.s32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  LucideIcons.downloadCloud,
-                  size: 48,
-                  color: theme.colorScheme.secondary,
-                ),
-                const SizedBox(height: SpacingScale.s16),
-                Text(
-                  errorText,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (state.recording == null) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: BackButton(onPressed: _leave),
-          title: Text(l10n.trim_title),
-        ),
-        body: Center(child: Text(l10n.trim_notFound)),
-      );
+    if (state.isLoading ||
+        state.unavailable != null ||
+        state.loadError != null ||
+        state.recording == null) {
+      return isWeb
+          ? _webWaitingScaffold(l10n, state)
+          : _phoneWaitingScaffold(l10n, state);
     }
 
     final colors = AppColors.of(context);
@@ -693,15 +692,57 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     );
   }
 
+  Widget _webWaitingScaffold(AppLocalizations l10n, TrimEditorState state) {
+    final Widget card;
+    if (state.isLoading) {
+      card = const CutOpeningCard.web();
+    } else if (state.unavailable == TrimUnavailable.secondaryEqualsPrimary) {
+      card = NeedsYouBlock(
+        title: l10n.sendState_needsYou,
+        text: l10n.trim_secondaryEqualsPrimary,
+        action: AppButton(
+          label: l10n.common_fix,
+          size: HandCutButtonSize.small,
+          onPressed: _leave,
+        ),
+      );
+    } else if (state.unavailable != null || state.loadError != null) {
+      card = CutNotOpenedCard(
+        message: l10n.trim_audioUrlNotAvailable,
+        onRetry: _load,
+      );
+    } else {
+      card = CutNotOpenedCard(message: l10n.trim_notFound);
+    }
+    return Scaffold(
+      body: SafeArea(
+        child: TrimWebColumns(
+          first: Column(
+            spacing: 22,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CutTop(
+                back: true,
+                title: l10n.recording_editAudio,
+                recording: state.recording,
+                onLeave: _leave,
+              ),
+              card,
+            ],
+          ),
+          second: const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+
   Widget _phoneWaitingScaffold(AppLocalizations l10n, TrimEditorState state) {
-    final cannotSplit =
-        state.errorMessage == l10n.recording_secondaryCollisionBanner;
     final Widget card;
     if (state.isLoading) {
       card = const CutOpeningCard();
-    } else if (cannotSplit) {
-      card = CutNotOpenedCard(message: state.errorMessage!);
-    } else if (state.errorMessage != null || state.loadError != null) {
+    } else if (state.unavailable == TrimUnavailable.secondaryEqualsPrimary) {
+      card = CutNotOpenedCard(message: l10n.recording_secondaryCollisionBanner);
+    } else if (state.unavailable != null || state.loadError != null) {
       card = CutNotOpenedCard(message: l10n.trim_openFailed, onRetry: _load);
     } else {
       card = CutNotOpenedCard(message: l10n.trim_notFound);

@@ -67,6 +67,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_retry => 'पुनः प्रयास';
 
   @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग',
+      one: '1 रिकॉर्डिंग',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'अभी कोई रिकॉर्डिंग नहीं';
+
+  @override
   String get common_move => 'स्थानांतरित करें';
 
   @override
@@ -1126,7 +1140,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'इस रिकॉर्डिंग के लिए ऑडियो URL उपलब्ध नहीं है।';
+      'इस रिकॉर्डिंग का ऑडियो अभी उपलब्ध नहीं है।';
 
   @override
   String get trim_localNotAvailable =>
@@ -1211,11 +1225,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trim_saveConfirmTitle => 'परिवर्तन सहेजें?';
-
-  @override
-  String trim_saveConfirmBody(int count) {
-    return 'यह मूल रिकॉर्डिंग को $count खंड से बदल देगा। इसे पूर्ववत नहीं किया जा सकता।';
-  }
 
   @override
   String get trim_copyFromPrevious => 'पिछले से कॉपी करें';
@@ -1503,6 +1512,59 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'रिकॉर्डिंग का कुछ हिस्सा बचना चाहिए।';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'इस रिकॉर्डिंग का वैकल्पिक वर्गीकरण मुख्य जैसा ही है। बाँटने से पहले इसे ठीक करें।';
+
+  @override
+  String get common_fix => 'ठीक करें';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'मूल हट जाती है, और $count भाग रिकॉर्डिंग के रूप में रहते हैं। इसे पूर्ववत नहीं किया जा सकता।',
+      one:
+          'मूल हट जाती है, और भाग एक रिकॉर्डिंग के रूप में रहता है। इसे पूर्ववत नहीं किया जा सकता।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'मूल हट जाती है, और $count भाग रिकॉर्डिंग के रूप में रहते हैं।',
+      one: 'मूल हट जाती है, और भाग एक रिकॉर्डिंग के रूप में रहता है।',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'भाग $parts हटा दिए जाते हैं।',
+      one: 'भाग $parts हटा दिया जाता है।',
+    );
+    return '$_temp0 $_temp1 इसे पूर्ववत नहीं किया जा सकता।';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'आवाज़ सहेजें?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'रिकॉर्डिंग की जगह बदली हुई आवाज़ वाली एक नई रिकॉर्डिंग आ जाती है। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get trim_volumeSaved => 'आवाज़ सहेजी गई';
+
+  @override
+  String get trim_notSaved => 'सहेजा नहीं जा सका।';
+
+  @override
+  String get common_see => 'देखें';
 
   @override
   String trim_recordedOn(String date) {

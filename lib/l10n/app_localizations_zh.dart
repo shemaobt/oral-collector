@@ -66,6 +66,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_retry => '重试';
 
   @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 段录音',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => '还没有录音';
+
+  @override
   String get common_move => '移动';
 
   @override
@@ -1072,7 +1085,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_savingCut => '正在保存剪切';
 
   @override
-  String get trim_audioUrlNotAvailable => '此录音的音频 URL 不可用。';
+  String get trim_audioUrlNotAvailable => '此录音的音频暂时不可用。';
 
   @override
   String get trim_localNotAvailable => '本地音频文件不可用。请先下载录音。';
@@ -1142,11 +1155,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_saveConfirmTitle => '保存更改？';
-
-  @override
-  String trim_saveConfirmBody(int count) {
-    return '这将用 $count 个片段替换原始录音。此操作无法撤消。';
-  }
 
   @override
   String get trim_copyFromPrevious => '从上一个复制';
@@ -1427,6 +1435,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => '录音必须留下一部分。';
+
+  @override
+  String get trim_secondaryEqualsPrimary => '此录音的备选分类与主分类相同。请先更正再分割。';
+
+  @override
+  String get common_fix => '更正';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '原录音会移除，$count 段保留为录音。此操作无法撤消。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '原录音会移除，$count 段保留为录音。',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: '第 $parts 段会被丢弃。',
+    );
+    return '$_temp0 $_temp1此操作无法撤消。';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => '保存音量？';
+
+  @override
+  String get trim_saveVolumeBody => '录音会被替换为一条调整了音量的新录音。此操作无法撤消。';
+
+  @override
+  String get trim_volumeSaved => '音量已保存';
+
+  @override
+  String get trim_notSaved => '保存失败。';
+
+  @override
+  String get common_see => '查看';
 
   @override
   String trim_recordedOn(String date) {

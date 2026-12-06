@@ -66,6 +66,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_retry => 'Retry';
 
   @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recordings',
+      one: '1 recording',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'No recordings yet';
+
+  @override
   String get common_move => 'Move';
 
   @override
@@ -1130,7 +1144,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'Audio URL not available for this recording.';
+      'This recording\'s audio is not available yet.';
 
   @override
   String get trim_localNotAvailable =>
@@ -1209,11 +1223,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_saveConfirmTitle => 'Save changes?';
-
-  @override
-  String trim_saveConfirmBody(int count) {
-    return 'This replaces the original recording with $count segment(s). This can\'t be undone.';
-  }
 
   @override
   String get trim_copyFromPrevious => 'Copy from previous';
@@ -1503,6 +1512,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'A piece of the recording has to remain.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'This recording\'s alternative classification is the same as its main one. Fix it before dividing.';
+
+  @override
+  String get common_fix => 'Fix';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The original goes, and the $count parts stay as recordings. This cannot be undone.',
+      one:
+          'The original goes, and the part stays as a recording. This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The original goes, and the $count parts stay as recordings.',
+      one: 'The original goes, and the part stays as a recording.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Parts $parts are discarded.',
+      one: 'Part $parts is discarded.',
+    );
+    return '$_temp0 $_temp1 This cannot be undone.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'Save the volume?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'The recording is replaced by a new one, with the volume changed. This cannot be undone.';
+
+  @override
+  String get trim_volumeSaved => 'Volume saved';
+
+  @override
+  String get trim_notSaved => 'Couldn\'t save.';
+
+  @override
+  String get common_see => 'See';
 
   @override
   String trim_recordedOn(String date) {
