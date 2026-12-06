@@ -21,11 +21,14 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
@@ -39,7 +42,11 @@ import 'package:oral_collector/features/recording/data/services/recovery_disk.da
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_row.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
+import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,6 +55,17 @@ import '../../../../support/signed_in.dart';
 class _MockAudioRecorder extends Mock implements AudioRecorder {}
 
 class _FakeRecordConfig extends Fake implements RecordConfig {}
+
+class _SilentPlayer extends Fake implements AudioPlayer {
+  @override
+  Stream<PlayerState> get playerStateStream => const Stream.empty();
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> dispose() async {}
+}
 
 class _FlakyStore extends RecordingSessionRepository {
   _FlakyStore(super.db);
@@ -146,6 +164,7 @@ void main() {
         signedInAs('user-a'),
         appDatabaseProvider.overrideWithValue(db),
         recordingSessionRepositoryProvider.overrideWithValue(sessions),
+        audioPlayerFactoryProvider.overrideWithValue(_SilentPlayer.new),
         isWebPlatformProvider.overrideWithValue(isWeb),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
@@ -374,6 +393,180 @@ void main() {
       await expectLater(unsaved.letGo([one, other]), throwsStateError);
 
       expect(await file_ops.fileExists(keyOf[other]!), isFalse);
+    });
+  });
+
+  group('ENG-3142: a janela «Para salvar» no navegador', () {
+    late ProviderContainer container;
+
+    Future<void> settle(WidgetTester tester) async {
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 40; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> open(WidgetTester tester) async {
+      await tester.runAsync(() async {
+        container = makeContainer(isWeb: true);
+        await captureAndAbandon(container);
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        await captureAndAbandon(container);
+        expect(await nextLaunch(container), hasLength(2));
+      });
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => ParaSalvarSheet.show(context),
+                  child: const Text('abrir'),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/recovery-confirm',
+            builder: (_, _) => const Text('formulário'),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('pt'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+          ),
+        ),
+      );
+      await tester.tap(find.text('abrir'));
+      await settle(tester);
+    }
+
+    Finder row(int at) => find.byType(ParaSalvarRow).at(at);
+
+    Future<String> keyOf(WidgetTester tester, int at) async {
+      final id = tester.widget<ParaSalvarRow>(row(at)).session.sessionId;
+      return (await tester.runAsync(
+        () => sessions.getById(id),
+      ))!.finalizedAudioPath!;
+    }
+
+    Future<bool> stored(WidgetTester tester, String key) async =>
+        (await tester.runAsync(() => file_ops.fileExists(key)))!;
+
+    Future<void> discard(WidgetTester tester, int at) async {
+      await tester.tap(
+        find.descendant(of: row(at), matching: find.text('Descartar')),
+      );
+      await settle(tester);
+    }
+
+    Future<void> noticeLeaves(WidgetTester tester) async {
+      await tester.pump(const Duration(seconds: 10));
+      await settle(tester);
+    }
+
+    testWidgets('«Descartar» e «Desfazer» dentro de 6 s: ela volta, com o '
+        'áudio', (tester) async {
+      await open(tester);
+      final key = await keyOf(tester, 0);
+
+      await discard(tester, 0);
+      expect(find.text('Cancelar'), findsNothing);
+      await tester.tap(find.text('Desfazer'));
+      await settle(tester);
+      await noticeLeaves(tester);
+
+      expect(find.byType(ParaSalvarRow).hitTestable(), findsNWidgets(2));
+      expect(await stored(tester, key), isTrue);
+    });
+
+    testWidgets('sem «Desfazer», o áudio sai do navegador quando o aviso '
+        'fecha, e a outra fica', (tester) async {
+      await open(tester);
+      final key = await keyOf(tester, 0);
+      final other = await keyOf(tester, 1);
+
+      await discard(tester, 0);
+      expect(await stored(tester, key), isTrue);
+      await noticeLeaves(tester);
+
+      expect(await stored(tester, key), isFalse);
+      expect(await stored(tester, other), isTrue);
+    });
+
+    testWidgets('duas descartadas no mesmo aviso só saem do navegador quando '
+        'ele fecha', (tester) async {
+      await open(tester);
+      final keys = [await keyOf(tester, 0), await keyOf(tester, 1)];
+
+      await discard(tester, 1);
+      await discard(tester, 0);
+      expect(find.text('2 gravações descartadas'), findsOneWidget);
+      expect(await stored(tester, keys.last), isTrue);
+      await noticeLeaves(tester);
+
+      for (final key in keys) {
+        expect(await stored(tester, key), isFalse);
+      }
+    });
+
+    testWidgets('«Descartar todas» pergunta e, confirmado, leva as duas do '
+        'navegador', (tester) async {
+      await open(tester);
+      final keys = [await keyOf(tester, 0), await keyOf(tester, 1)];
+
+      await tester.tap(find.text('Descartar todas'));
+      await settle(tester);
+      expect(find.text('Descartar as 2 gravações?'), findsOneWidget);
+      await tester.tap(find.text('Descartar todas').last);
+      await settle(tester);
+
+      for (final key in keys) {
+        expect(await stored(tester, key), isFalse);
+      }
+    });
+
+    testWidgets('«Descartar todas» logo depois de «Descartar» pergunta só pela '
+        'que ficou', (tester) async {
+      await open(tester);
+
+      await tester.tap(
+        find.descendant(of: row(0), matching: find.text('Descartar')),
+      );
+      await tester.pump();
+      await tester.tap(find.text('Descartar todas'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Descartar a gravação?'), findsOneWidget);
+      await tester.tap(find.text('Cancelar'));
+      await noticeLeaves(tester);
+    });
+
+    testWidgets('«Salvar» numa abre o formulário com ela', (tester) async {
+      await open(tester);
+      final key = await keyOf(tester, 1);
+
+      await tester.tap(
+        find.descendant(of: row(1), matching: find.text('Salvar')),
+      );
+      await settle(tester);
+
+      expect(find.text('formulário'), findsOneWidget);
+      expect(container.read(pendingRecoveryProvider)!.result.filePath, key);
     });
   });
 }
