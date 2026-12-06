@@ -130,7 +130,7 @@ class PrintedShadows {
     danger: Color(0xFF16160E),
   );
 
-  static const onSoft = PrintedShadows(
+  static const onNote = PrintedShadows(
     ink: Color(0xFFC99F82),
     paper: Color(0xFFC99F82),
     brick: Color(0xFFC99F82),

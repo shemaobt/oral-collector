@@ -247,10 +247,12 @@ Path: @/lib/shared/widgets
   ([needs_you_block.dart](needs_you_block.dart)) is the «Precisa de você» block:
   a brush title, one sentence and the button that solves it, passed in as a
   widget and held to the block's width at 44 high; in dark the block is
-  peach, so it lays the note palette over everything it holds (ink and fill
-  `noteInk`, muted `#5A5A3E`, cream label, warm printed shadow through
-  `PrintedShadowsOverride`): content reads the usual `AppColors` and needs
-  no colour of its own; with no
+  peach, so it lays the note palette over everything it holds: ink and
+  button fill `noteInk`, cream on that fill, muted `#5A5A3E`, `card` and
+  `pale` the note's ground `noteGround`, and the warm printed shadow
+  `PrintedShadows.onNote` through `PrintedShadowsOverride`. Content that
+  reads those `AppColors` roles needs no colour of its own; `background`,
+  `soft`, `error` and the rest stay dark-mode values; with no
   `action` the block is the title and the sentence alone.
 - **Regression coverage** lives in
   [/test/shared/widgets](/test/shared/widgets), pumping each widget at the

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_disc.dart';
+import 'package:oral_collector/shared/widgets/hand_cut_disc.dart';
 import 'package:oral_collector/shared/widgets/hand_cut_rect.dart';
 import 'package:oral_collector/shared/widgets/needs_you_block.dart';
 
@@ -82,24 +84,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('its button is note ink with a warm shadow in dark mode', (
-    tester,
-  ) async {
-    await pumpBlock(tester, AppTheme.darkTheme);
-    final dark = painterOf(tester);
-    await pumpBlock(tester, AppTheme.lightTheme);
-    final light = painterOf(tester);
-
-    expect(
-      [dark.fill, dark.shadow, light.fill],
-      [
-        AppColors.dark.noteInk,
-        const Color(0xFFC99F82),
-        AppColors.light.primary,
-      ],
-    );
-  });
-
   double contrast(Color a, Color b) {
     final (x, y) = (a.computeLuminance() + 0.05, b.computeLuminance() + 0.05);
     return max(x, y) / min(x, y);
@@ -107,6 +91,26 @@ void main() {
 
   Color inkOf(WidgetTester tester, String text) =>
       tester.renderObject<RenderParagraph>(find.text(text)).text.style!.color!;
+
+  testWidgets('its button is note ink with a warm shadow in dark mode', (
+    tester,
+  ) async {
+    await pumpBlock(tester, AppTheme.darkTheme);
+    final dark = painterOf(tester);
+    final label = inkOf(tester, 'Tentar de novo');
+    await pumpBlock(tester, AppTheme.lightTheme);
+    final light = painterOf(tester);
+
+    expect(
+      [dark.fill, dark.shadow, contrast(label, dark.fill) >= 4.0, light.fill],
+      [
+        AppColors.dark.noteInk,
+        const Color(0xFFC99F82),
+        true,
+        AppColors.light.primary,
+      ],
+    );
+  });
 
   testWidgets('its switched-off button reads on the peach block in dark '
       'mode', (tester) async {
@@ -141,6 +145,7 @@ void main() {
                     style: TextStyle(color: colors.foreground),
                   ),
                   Text('Sem nome', style: TextStyle(color: colors.secondary)),
+                  const AppDisc(tone: DiscTone.onCard, child: Text('i')),
                 ],
               );
             },
@@ -148,17 +153,36 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      return [inkOf(tester, 'Microfone USB'), inkOf(tester, 'Sem nome')];
+      final disc = tester.widget<CustomPaint>(
+        find.descendant(
+          of: find.byType(AppDisc),
+          matching: find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is HandCutDiscPainter,
+          ),
+        ),
+      );
+      return [
+        inkOf(tester, 'Microfone USB'),
+        inkOf(tester, 'Sem nome'),
+        inkOf(tester, 'i'),
+        (disc.painter! as HandCutDiscPainter).fill,
+      ];
     }
 
     final dark = await inksIn(AppTheme.darkTheme);
     expect(
-      [for (final ink in dark) contrast(ink, AppColors.dark.soft) >= 4.0],
-      [true, true],
+      [
+        contrast(dark[0], AppColors.dark.soft) >= 4.0,
+        contrast(dark[1], AppColors.dark.soft) >= 4.0,
+        contrast(dark[2], dark[3]) >= 4.0,
+      ],
+      [true, true, true],
     );
     expect(await inksIn(AppTheme.lightTheme), [
       AppColors.light.foreground,
       AppColors.light.secondary,
+      AppColors.light.foreground,
+      AppColors.light.pale,
     ]);
   });
 }
