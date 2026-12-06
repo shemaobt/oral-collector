@@ -104,7 +104,7 @@ class _WhiteChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Wrap(
     spacing: _choiceGap,
-    runSpacing: _choiceGap,
+    runSpacing: _choiceGap - filterChoiceTouchSlack,
     children: [
       for (final MapEntry(key: id, value: name) in names.entries)
         AppFilterChoice(

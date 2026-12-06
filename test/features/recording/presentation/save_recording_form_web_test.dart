@@ -50,8 +50,11 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
+import 'package:oral_collector/shared/widgets/app_labelled.dart';
 import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
+import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/waveform_visualizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
@@ -121,6 +124,10 @@ class _FullStorage extends InMemorySharedPreferencesStore {
       Future.error(StateError('QuotaExceededError'));
 }
 
+final _refusedChange = throwsA(
+  isA<ValidationException>().having((e) => e.retryable, 'retryable', false),
+);
+
 class _Server implements DirectRecordingUploader, RecordingApiRepository {
   final sent = <DirectUploadMetadata>[];
   final bytes = <List<int>>[];
@@ -130,6 +137,8 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   Completer<void>? answer;
   int cutShort = 0;
   int refusedChanges = 0;
+  bool detailsLost = false;
+  bool lookupsMissCut = false;
   bool lookupsFail = false;
   late LocalRecordingRepository local;
 
@@ -143,6 +152,15 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
     sent.add(meta);
     bytes.add(await source.readRange(0, source.length));
     await answer?.future;
+    final cut = held.indexWhere(
+      (r) => r.title == meta.title && r.uploadStatus == 'uploading',
+    );
+    if (cut >= 0) {
+      held[cut] = _with(held[cut], uploadStatus: 'uploaded');
+      if (detailsLost) onDetailsNotSaved?.call();
+      detailsLost = false;
+      return held[cut].id;
+    }
     if (titleTaken || held.any((r) => r.title == meta.title)) {
       throw const ConflictException(code: kDuplicateRecordingTitleCode);
     }
@@ -151,6 +169,7 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
       throw Exception('answer lost');
     }
     if (cutShort-- > 0) {
+      held.add(_with(_onServer(meta.title!, meta), uploadStatus: 'uploading'));
       await local.upsertRecording(
         LocalRecordingsCompanion.insert(
           id: webShadowRecordingId('srv-1'),
@@ -167,6 +186,7 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
       );
       throw Exception('cut short');
     }
+    held.add(_onServer(meta.title!, meta));
     return 'srv-1';
   }
 
@@ -208,6 +228,10 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
     String search = '',
   }) async {
     if (lookupsFail) throw const NetworkException();
+    if (lookupsMissCut && uploadStatus == 'uploading') {
+      lookupsMissCut = false;
+      return [];
+    }
     return [
       for (final r in held)
         if (r.title == title && r.uploadStatus == (uploadStatus ?? 'uploaded'))
@@ -225,28 +249,33 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
       throw const ConflictException();
     }
     final at = held.indexWhere((r) => r.id == serverId);
-    final old = held[at];
-    held[at] = ServerRecording(
-      id: old.id,
-      projectId: old.projectId,
-      genreId: request.genreId ?? old.genreId,
-      subcategoryId: request.subcategoryId ?? old.subcategoryId,
-      registerId: request.clearRegister
-          ? null
-          : request.registerId ?? old.registerId,
-      storytellerId: request.storytellerId ?? old.storytellerId,
-      description: request.description ?? old.description,
-      userId: old.userId,
-      title: request.title ?? old.title,
-      durationSeconds: old.durationSeconds,
-      fileSizeBytes: old.fileSizeBytes,
-      format: old.format,
-      uploadStatus: old.uploadStatus,
-      cleaningStatus: old.cleaningStatus,
-      recordedAt: old.recordedAt,
-    );
+    held[at] = _with(held[at], change: request);
     return (success: true, reviewFlags: null);
   }
+
+  ServerRecording _with(
+    ServerRecording old, {
+    UpdateRecordingRequest change = const UpdateRecordingRequest(),
+    String? uploadStatus,
+  }) => ServerRecording(
+    id: old.id,
+    projectId: old.projectId,
+    genreId: change.genreId ?? old.genreId,
+    subcategoryId: change.subcategoryId ?? old.subcategoryId,
+    registerId: change.clearRegister
+        ? null
+        : change.registerId ?? old.registerId,
+    storytellerId: change.storytellerId ?? old.storytellerId,
+    description: change.description ?? old.description,
+    userId: old.userId,
+    title: change.title ?? old.title,
+    durationSeconds: old.durationSeconds,
+    fileSizeBytes: old.fileSizeBytes,
+    format: old.format,
+    uploadStatus: uploadStatus ?? old.uploadStatus,
+    cleaningStatus: old.cleaningStatus,
+    recordedAt: old.recordedAt,
+  );
 
   List<List<String?>> get mine => [
     for (final r in held)
@@ -595,7 +624,7 @@ void main() {
     notifier.retitle('A pescaria');
     server.refusedChanges = 1;
 
-    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    await expectLater(notifier.save(locale: 'pt'), _refusedChange);
     expect(await savedRows(), isEmpty);
     await notifier.save(locale: 'pt');
 
@@ -631,6 +660,69 @@ void main() {
 
     expect([for (final r in server.mine) r.first], ['23 nov, 14:32:00']);
     expect((await savedRows()).single.title, '23 nov, 14:32:00');
+  });
+
+  test('a send cut short and sent again under another title and genre ends '
+      'as one recording holding what the form shows', () async {
+    final notifier = filled(await stopped());
+    server.cutShort = 1;
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    notifier
+      ..chooseGenre('g-discourse')
+      ..retitle('A pescaria');
+
+    await notifier.save(locale: 'pt');
+
+    expect(
+      [for (final r in server.held) (r.title, r.genreId, r.uploadStatus)],
+      [('A pescaria', 'g-discourse', 'uploaded')],
+    );
+    expect((await savedRows()).single.title, 'A pescaria');
+  });
+
+  test('details the uploader could not save stop the send, and the next try '
+      'finds the recording', () async {
+    final notifier = filled(await stopped());
+    server.cutShort = 1;
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    server
+      ..lookupsMissCut = true
+      ..detailsLost = true;
+
+    await expectLater(notifier.save(locale: 'pt'), _refusedChange);
+    expect(
+      [for (final r in await savedRows()) r.uploadStatus],
+      ['web_uploading'],
+    );
+    await notifier.save(locale: 'pt');
+
+    expect(server.held, hasLength(1));
+    expect((await savedRows()).single.uploadStatus, 'uploaded');
+  });
+
+  test('a date title already sent with seconds is not renamed by the next '
+      'try', () async {
+    final notifier = filled(await stopped());
+    server.colleagueHolds('23 nov, 14:32', _like);
+    server.lostAnswers = 1;
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    server.held.removeWhere((r) => r.userId == 'colleague');
+
+    await notifier.save(locale: 'pt');
+
+    expect([for (final r in server.mine) r.first], ['23 nov, 14:32:00']);
+  });
+
+  test('a typed title that only begins like the date title is dropped when '
+      'the field is cleared', () async {
+    final notifier = filled(await stopped())..retitle('23 nov, 14:32 no rio');
+    server.lostAnswers = 1;
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    notifier.retitle('');
+
+    await notifier.save(locale: 'pt');
+
+    expect([for (final r in server.mine) r.first], ['23 nov, 14:32']);
   });
 
   test('when the earlier send cannot be looked up nothing is sent '
@@ -1039,6 +1131,28 @@ void main() {
       expect(find.text('Subcategoria de Narrativa'), findsNothing);
       expect(find.text('Subcategoria de Discurso Oral'), findsOneWidget);
       expect(find.text('História de Origem / Criação'), findsNothing);
+    });
+
+    testWidgets('wrapped rows of choices show 10 apart and each keeps a 44 '
+        'touch height', (tester) async {
+      await openPage(tester);
+      final choices = find.descendant(
+        of: find.widgetWithText(AppLabelled, 'Como foi a fala'),
+        matching: find.byType(AppFilterChoice),
+      );
+      Iterable<Rect> rects(Type part) => [
+        for (var i = 0; i < choices.evaluate().length; i++)
+          tester.getRect(
+            find.descendant(of: choices.at(i), matching: find.byType(part)),
+          ),
+      ];
+
+      final chips = rects(CustomPaint);
+      final tops = {for (final r in chips) r.top}.toList()..sort();
+      expect(tops.length, greaterThan(1));
+      final firstRow = chips.firstWhere((r) => r.top == tops[0]);
+      expect(tops[1] - firstRow.bottom, 10);
+      expect({for (final r in rects(Pressable)) r.height}, {44});
     });
 
     testWidgets('an empty title field offers the date title', (tester) async {

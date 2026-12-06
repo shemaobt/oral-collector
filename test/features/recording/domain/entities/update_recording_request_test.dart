@@ -3,6 +3,12 @@ import 'package:oral_collector/features/recording/domain/entities/update_recordi
 
 void main() {
   group('UpdateRecordingRequest.toJson', () {
+    test('clearing the register sends it as an explicit null', () {
+      expect(const UpdateRecordingRequest(clearRegister: true).toJson(), {
+        'register_id': null,
+      });
+    });
+
     test('omits every field when nothing is set', () {
       expect(const UpdateRecordingRequest().toJson(), isEmpty);
     });
@@ -101,12 +107,6 @@ void main() {
       ).toJson();
 
       expect(json, {'duration_seconds': 12.5, 'file_size_bytes': 2048});
-    });
-  });
-
-  test('clearing the register sends it as an explicit null', () {
-    expect(const UpdateRecordingRequest(clearRegister: true).toJson(), {
-      'register_id': null,
     });
   });
 }
