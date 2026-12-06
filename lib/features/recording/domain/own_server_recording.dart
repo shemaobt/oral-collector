@@ -86,6 +86,18 @@ Future<ServerRecording?> findOwnFinishedRecording(
   }
 }
 
+Future<ServerRecording?> findOwnSentRecording(
+  RecordingApiRepository api,
+  OwnRecordingClaim claim,
+) async {
+  final holders = await guard(
+    () => api
+        .listRecordings(claim.projectId, title: claim.title, limit: 1)
+        .timeout(_lookupTimeout),
+  );
+  return holders.where((r) => isOwnFinishedRecording(r, claim)).firstOrNull;
+}
+
 /// Null on any doubt: a recording is never taken over on a failed lookup.
 Future<ServerRecording?> findOwnServerRecording(
   RecordingApiRepository api,
