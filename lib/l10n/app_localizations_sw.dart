@@ -608,9 +608,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_selectGenre => 'Chagua Aina';
 
   @override
-  String get recording_selectRegister => 'Chagua Rejista';
-
-  @override
   String get recording_selectRegisterSubtitle => 'Chagua rejista ya usemi';
 
   @override
@@ -627,10 +624,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'Hakuna aina ndogo zinazopatikana';
-
-  @override
-  String get recording_registerDescription =>
-      'Chagua rejista ya usemi inayoelezea vizuri toni na utaratibu wa rekodi hii.';
 
   @override
   String get recording_titleHint => 'Kichwa cha rekodi';
@@ -2156,10 +2149,49 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_projectCreated => 'Iliundwa';
 
   @override
-  String get admin_noProjects => 'Hakuna miradi iliyopatikana';
+  String get admin_noProjects => 'Bado hakuna miradi.';
 
   @override
   String get admin_unknownLanguage => 'Lugha isiyojulikana';
+
+  @override
+  String get admin_allProjects => 'Miradi yote';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'miradi $count',
+      one: 'mradi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'wanachama $count',
+      one: 'mwanachama 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rekodi $count',
+      one: 'rekodi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'hakuna rekodi';
 
   @override
   String get admin_genresAndSubcategories => 'Aina na Aina Ndogo';
@@ -2713,9 +2745,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_pause => 'Simamisha';
-
-  @override
-  String get quickRecord_title => 'Rekodi Haraka';
 
   @override
   String get quickRecord_subtitle => 'Ainisha baadaye';
