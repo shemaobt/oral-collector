@@ -146,9 +146,13 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     ];
   }
 
-  void _remarkDevice() {
-    if (state.recordings.isEmpty) return;
-    final remarked = _withDevice(state.recordings);
+  void _remarkDevice() =>
+      _write(_withDevice(state.recordings), _withDevice(state.device));
+
+  void _write(
+    List<LocalRecordingEntity> recordings,
+    List<LocalRecordingEntity> device,
+  ) {
     // `RecordingsListState` compares by identity, so any write here notifies
     // and the screen rebuilds every card. A Drift `watch` re-runs on writes
     // that have nothing to do with the outbox, and while `.distinct` stops the
@@ -156,8 +160,13 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     // arrives — and would cost this list a full rebuild for a row it does not
     // show. This is what makes `_withOutbox` returning the original worth
     // anything.
-    if (!_anyRemarked(remarked)) return;
-    state = state.copyWith(recordings: remarked);
+    final listChanged = _differ(recordings, state.recordings);
+    final deviceChanged = _differ(device, state.device);
+    if (!listChanged && !deviceChanged) return;
+    state = state.copyWith(
+      recordings: listChanged ? recordings : null,
+      device: deviceChanged ? device : null,
+    );
   }
 
   Future<void> _rereadSettled(
@@ -166,7 +175,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   ) async {
     if (before == null || now == null) return;
     final settled = {
-      for (final r in state.recordings)
+      for (final r in [...state.recordings, ...state.device])
         if (r.serverUploadStatus == null &&
             before.containsKey(r.id) &&
             !now.containsKey(r.id))
@@ -176,18 +185,23 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     if (settled.isEmpty || projectId == null) return;
     final gen = _fetchGeneration;
     final local = await _loadLocal(projectId) ?? const <LocalRecordingEntity>[];
-    final rows = {for (final r in local) r.id: r};
     if (gen != _fetchGeneration) return;
-    final reread = [
-      for (final r in state.recordings)
-        settled.contains(r.id) ? rows[r.id] ?? r : r,
+    final rows = {
+      for (final r in local)
+        if (settled.contains(r.id) && !_unsettled.containsKey(r.id)) r.id: r,
+    };
+    List<LocalRecordingEntity> reread(List<LocalRecordingEntity> list) => [
+      for (final r in list) r.serverUploadStatus == null ? rows[r.id] ?? r : r,
     ];
-    if (_anyRemarked(reread)) state = state.copyWith(recordings: reread);
+    _write(reread(state.recordings), reread(state.device));
   }
 
-  bool _anyRemarked(List<LocalRecordingEntity> remarked) {
-    for (var i = 0; i < remarked.length; i++) {
-      if (!identical(remarked[i], state.recordings[i])) return true;
+  static bool _differ(
+    List<LocalRecordingEntity> next,
+    List<LocalRecordingEntity> held,
+  ) {
+    for (var i = 0; i < next.length; i++) {
+      if (!identical(next[i], held[i])) return true;
     }
     return false;
   }
@@ -472,6 +486,14 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       final hasMore = serverPage.length >= _pageSize;
       _serverOffset += serverPage.length;
 
+      final erased = await _advanceSweep(
+        projectId: projectId,
+        page: serverPage,
+        hasMore: hasMore,
+        gen: gen,
+      );
+      if (gen != _fetchGeneration) return;
+
       final newPageIds = serverPage.map((s) => s.id).toSet();
       final existingIds = state.recordings.map((r) => r.id).toSet();
       final newServerAsLocal = _convertServerRecordings(
@@ -484,13 +506,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
             )
             ..addAll(newServerAsLocal);
 
-      final erased = await _advanceSweep(
-        projectId: projectId,
-        page: serverPage,
-        hasMore: hasMore,
-        gen: gen,
-      );
-      if (gen != _fetchGeneration) return;
       currentRecordings.removeWhere((r) => erased.contains(r.id));
 
       state = state.copyWith(
@@ -666,7 +681,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     final unfiltered =
         filter == noRecordingFilter && !anyMissing && search.isEmpty;
     final serverIds = {for (final s in serverRecordings) s.id};
-    var localOnly = localRecordings
+    List<LocalRecordingEntity> onlyHere(List<LocalRecordingEntity> rows) => rows
         .where((r) => r.serverId == null || !serverIds.contains(r.serverId))
         .where(
           (r) =>
@@ -677,6 +692,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
               ),
         )
         .toList();
+    var localOnly = onlyHere(localRecordings);
 
     // This page is where a sweep begins, so a project past one page can heal
     // once pagination reaches the end instead of never (ENG-400). It is stamped
@@ -702,9 +718,9 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         serverRecordings.length < _pageSize;
     if (sweptWholeProject) {
       final erased = await _eraseDeletedOnServer(localOnly, gen: gen);
-      if (erased.isNotEmpty) {
-        localOnly = localOnly.where((r) => !erased.contains(r.id)).toList();
-      }
+      localOnly = onlyHere(
+        await _loadLocal(projectId) ?? localRecordings,
+      ).where((r) => !erased.contains(r.id)).toList();
     }
 
     final merged = [...localOnly, ..._convertServerRecordings(serverRecordings)]

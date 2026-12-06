@@ -417,6 +417,8 @@ Path: @/lib/features/recording/presentation/notifiers
   «Esperando»; offline the pass re-reads the device. A searched pass is a
   filtered one (no sweep). Every pass carries the text and drops the pending
   wait, so the newest text wins; a text equal to the one asked asks nothing.
+  A device row, in the list and in «Esperando» and its count, follows its send
+  and is read again when the send is confirmed.
   The device rows are the signed-in person's and the sent ones only
   (`entityShownTo`, ENG-3308), and the held answer is the person's too: after
   a person change nothing of the last one shows. `RecordingDetailNotifier.load`
