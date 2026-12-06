@@ -10,6 +10,10 @@ import 'package:oral_collector/features/recording/presentation/notifiers/trim_ed
 import 'package:oral_collector/features/recording/presentation/part_classification.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/web_part_panel.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_disc.dart';
+import 'package:oral_collector/shared/widgets/app_tick.dart';
+import 'package:oral_collector/shared/widgets/app_tile.dart';
+import 'package:oral_collector/shared/widgets/hand_cut_rect.dart';
 
 class _FakeGenreNotifier extends GenreNotifier {
   @override
@@ -129,7 +133,6 @@ Future<void> _openPanel(
   int index, {
   VoidCallback? onClose,
 }) async {
-  var toAll = false;
   await tester.binding.setSurfaceSize(const Size(600, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
@@ -141,14 +144,10 @@ Future<void> _openPanel(
         locale: const Locale('en'),
         home: Scaffold(
           body: SingleChildScrollView(
-            child: StatefulBuilder(
-              builder: (context, setState) => WebPartPanel(
-                recordingId: 'r',
-                index: index,
-                toAll: toAll,
-                onToAll: (v) => setState(() => toAll = v),
-                onClose: onClose ?? () {},
-              ),
+            child: WebPartPanel(
+              recordingId: 'r',
+              index: index,
+              onClose: onClose ?? () {},
             ),
           ),
         ),
@@ -211,6 +210,30 @@ void main() {
       expect(closed, isTrue);
       expect(c.read(trimEditorProvider('r')).hasOwnClassification(0), isFalse);
       expect(_partOf(c, 0), _part('g-primary', 'sub-A', 'intimate'));
+    });
+
+    testWidgets('the back disc sits 18 inside the card and 14 before the '
+        'title', (tester) async {
+      await _openPanel(tester, _twoParts(), 1);
+      final disc = tester.getRect(find.byType(AppDisc));
+
+      expect(disc.left - tester.getRect(find.byType(AppTile)).left, 18);
+      expect(tester.getRect(find.text('Part 2')).left - disc.right, 14);
+    });
+
+    testWidgets('the tick sits on the centre line of «Done»', (tester) async {
+      await _openPanel(tester, _twoParts(), 1);
+      final box = find.descendant(
+        of: find.byType(AppTick),
+        matching: find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is HandCutRectPainter,
+        ),
+      );
+
+      expect(
+        tester.getCenter(box).dy,
+        moreOrLessEquals(tester.getCenter(find.text('Done')).dy, epsilon: 1),
+      );
     });
   });
 

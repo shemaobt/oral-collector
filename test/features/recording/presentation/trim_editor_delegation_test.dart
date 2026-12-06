@@ -332,7 +332,7 @@ void main() {
   });
 
   testWidgets('a new division while a part\'s panel is open brings the list '
-      'back and keeps the tick for all the parts', (tester) async {
+      'back and clears the tick for all the parts', (tester) async {
     await pump(
       tester,
       _FakeTrimEditorNotifier(
@@ -355,7 +355,7 @@ void main() {
     for (final choice in ['Song', 'Lullaby', 'Ceremonial', 'Done']) {
       await tapText(tester, choice);
     }
-    expect(find.text('Song · Lullaby · Ceremonial'), findsNWidgets(3));
+    expect(find.text('Song · Lullaby · Ceremonial'), findsOneWidget);
   });
 
   testWidgets('«Tirar» on the part that plays stops it', (tester) async {
