@@ -2026,8 +2026,12 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 200));
       gate.complete();
       expect(await undone, isTrue);
-      await waitUntil(() => up.puts.length > 1);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await waitUntil(
+        () async =>
+            (await repo.getRecordingById(recordingId))!.uploadStatus ==
+                'uploaded' &&
+            c.read(syncNotifierProvider).syncProgress == 100,
+      );
 
       expect(up.puts.last, oldPath);
       expect(serverSize, 3);
