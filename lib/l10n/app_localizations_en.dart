@@ -70,6 +70,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The hours appear when the internet is back.';
 
   @override
+  String get projectHours_loadFailed => 'Could not load the hours.';
+
+  @override
   String get projectHours_title => 'Hours by subcategory';
 
   @override

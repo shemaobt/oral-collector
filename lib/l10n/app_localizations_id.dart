@@ -71,6 +71,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Jam akan muncul saat internet kembali.';
 
   @override
+  String get projectHours_loadFailed => 'Jam tidak dapat dimuat.';
+
+  @override
   String get projectHours_title => 'Jam per subkategori';
 
   @override

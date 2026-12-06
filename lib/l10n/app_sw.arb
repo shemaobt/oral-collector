@@ -14,6 +14,7 @@
   "common_next": "Ifuatayo",
   "common_retry": "Jaribu tena",
   "projectHours_noInternetDescription": "Saa zitaonekana mtandao utakaporudi.",
+  "projectHours_loadFailed": "Imeshindwa kupakia saa.",
   "projectHours_title": "Saa kwa kila kategoria ndogo",
   "projectHours_lead": "Kiasi kilichorekodiwa katika kila aina ya hadithi.",
   "projectHours_recordings": "{count, plural, =1{rekodi 1} other{rekodi {count}}}",

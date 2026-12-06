@@ -174,7 +174,7 @@ class _ProjectHoursScreenState extends ConsumerState<ProjectHoursScreen> {
         ),
         const SizedBox(height: 18),
         if (_failed && !held)
-          HomeNotLoaded(onRetry: _ask)
+          HomeNotLoaded(onRetry: _ask, message: l10n.projectHours_loadFailed)
         else
           ArriveSwap(waiting: !held, shapes: const _StillSections()),
         if (held)

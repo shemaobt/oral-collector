@@ -214,7 +214,7 @@ void main() {
   ) async {
     await _pump(tester, genresHeld: false, serverAnswers: false);
 
-    expect(find.text(_l10n.home_loadFailed), findsOneWidget);
+    expect(find.text(_l10n.projectHours_loadFailed), findsOneWidget);
     expect(find.byType(StillRows), findsNothing);
 
     _serverAnswers = true;

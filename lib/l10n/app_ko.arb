@@ -14,6 +14,7 @@
   "common_next": "다음",
   "common_retry": "재시도",
   "projectHours_noInternetDescription": "인터넷이 다시 연결되면 시간이 표시됩니다.",
+  "projectHours_loadFailed": "시간을 불러오지 못했습니다.",
   "projectHours_title": "하위 범주별 시간",
   "projectHours_lead": "이야기 종류마다 지금까지 녹음한 양입니다.",
   "projectHours_recordings": "{count, plural, other{{count}개 녹음}}",

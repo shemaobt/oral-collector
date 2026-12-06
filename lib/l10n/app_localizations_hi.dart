@@ -71,6 +71,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'इंटरनेट लौटने पर घंटे दिखाई देंगे।';
 
   @override
+  String get projectHours_loadFailed => 'घंटे लोड नहीं हो सके।';
+
+  @override
   String get projectHours_title => 'उपश्रेणी के अनुसार घंटे';
 
   @override

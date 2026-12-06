@@ -70,6 +70,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'تظهر الساعات عند عودة الإنترنت.';
 
   @override
+  String get projectHours_loadFailed => 'تعذّر تحميل الساعات.';
+
+  @override
   String get projectHours_title => 'الساعات حسب الفئة الفرعية';
 
   @override

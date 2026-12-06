@@ -71,6 +71,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les heures apparaîtront au retour d\'internet.';
 
   @override
+  String get projectHours_loadFailed => 'Impossible de charger les heures.';
+
+  @override
   String get projectHours_title => 'Heures par sous-catégorie';
 
   @override

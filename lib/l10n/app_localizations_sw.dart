@@ -70,6 +70,9 @@ class AppLocalizationsSw extends AppLocalizations {
       'Saa zitaonekana mtandao utakaporudi.';
 
   @override
+  String get projectHours_loadFailed => 'Imeshindwa kupakia saa.';
+
+  @override
   String get projectHours_title => 'Saa kwa kila kategoria ndogo';
 
   @override

@@ -14,6 +14,7 @@
   "common_next": "Suivant",
   "common_retry": "Réessayer",
   "projectHours_noInternetDescription": "Les heures apparaîtront au retour d'internet.",
+  "projectHours_loadFailed": "Impossible de charger les heures.",
   "projectHours_title": "Heures par sous-catégorie",
   "projectHours_lead": "Ce qui a déjà été enregistré pour chaque type d'histoire.",
   "projectHours_recordings": "{count, plural, =1{1 enregistrement} other{{count} enregistrements}}",

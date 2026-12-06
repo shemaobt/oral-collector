@@ -71,6 +71,9 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Ol aua bai kamap taim intanet i kam bek.';
 
   @override
+  String get projectHours_loadFailed => 'I no inap lodim ol aua.';
+
+  @override
   String get projectHours_title => 'Aua long olgeta liklik grup';
 
   @override
