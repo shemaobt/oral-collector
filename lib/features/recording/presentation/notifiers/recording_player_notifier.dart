@@ -1,8 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:logging/logging.dart';
 
+import '../../data/providers.dart';
 import '../../data/services/audio_path_resolver.dart';
+import '../../data/services/audio_probe.dart'
+    show createPlayableBlobUrl, revokePlayableBlobUrl;
+import '../../data/supported_audio_formats.dart';
 import 'recording_player_state.dart';
 
 final audioPlayerFactoryProvider = Provider<AudioPlayer Function()>(
@@ -11,6 +17,10 @@ final audioPlayerFactoryProvider = Provider<AudioPlayer Function()>(
 
 final audioPathResolverProvider = Provider<Future<String?> Function(String)>(
   (_) => resolveRecordingPath,
+);
+
+final playableUrlProvider = Provider<String Function(Uint8List, String)>(
+  (_) => createPlayableBlobUrl,
 );
 
 final recordingPlayerProvider = NotifierProvider.autoDispose
@@ -133,6 +143,17 @@ class RecordingPlayerNotifier
         errorKind: RecordingPlayerError.loadFailed,
       );
     }
+  }
+
+  Future<void> loadStored(String key) async {
+    final bytes = await ref.read(readFileBytesProvider)(key);
+    if (_disposed || bytes.isEmpty) return;
+    final url = ref.read(playableUrlProvider)(
+      bytes,
+      audioMimeTypeOf(audioFormatOfKey(key)),
+    );
+    ref.onDispose(() => revokePlayableBlobUrl(url));
+    await load(url: url);
   }
 
   Future<void> togglePlay() async {

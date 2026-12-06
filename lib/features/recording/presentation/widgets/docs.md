@@ -211,7 +211,8 @@ Path: @/lib/features/recording/presentation/widgets
 
 - **«Para salvar» is `ParaSalvarSheet` with one `ParaSalvarRow` per kept
   recording (ENG-3134).** Home's «Falta fazer» opens it. A row's disc plays the
-  finished audio, else the segments in order, as one source. «Continuar
+  finished audio, else the segments in order, as one source; on the web it
+  plays the bytes kept in browser storage (ENG-3508). «Continuar
   gravando» shows only where it can work: on a phone, on a recording that was
   interrupted, never on one with finished audio (kept by «Depois»). It
   pushes `/record`, like every other phone entry to the recording screen. «Descartar todas» asks first and deletes exactly the

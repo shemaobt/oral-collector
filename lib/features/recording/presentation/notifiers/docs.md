@@ -103,7 +103,9 @@ Path: @/lib/features/recording/presentation/notifiers
   instance field/getter on a notifier, but not methods (see Things to
   Know). Callers obtain the long-lived player via
   `ref.read(recordingPlayerProvider(id).notifier).audioPlayer()` and use
-  the notifier's `load` / `togglePlay` / `seek` / `stop` methods. State is
+  the notifier's `load` / `togglePlay` / `seek` / `stop` methods;
+  `loadStored` plays a browser storage key as a blob URL typed by the key's
+  format, through the injectable `playableUrlProvider` (ENG-3508). State is
   the immutable `RecordingPlayerState` in `recording_player_state.dart`
   (`isLoading`, `errorKind`, `hasAudio`); the error kind is one of
   `fileNotFound` (local missing and no fallback URL) or `loadFailed`

@@ -57,7 +57,21 @@ class _MockAudioRecorder extends Mock implements AudioRecorder {}
 
 class _FakeRecordConfig extends Fake implements RecordConfig {}
 
+final _playedUrls = <String>[];
+
 class _SilentPlayer extends Fake implements AudioPlayer {
+  @override
+  Future<Duration?> setUrl(
+    String url, {
+    Map<String, String>? headers,
+    Duration? initialPosition,
+    bool preload = true,
+    dynamic tag,
+  }) async {
+    _playedUrls.add(url);
+    return null;
+  }
+
   @override
   Stream<PlayerState> get playerStateStream => const Stream.empty();
 
@@ -119,6 +133,7 @@ void main() {
   late _FlakyStore sessions;
   late _MockAudioRecorder recorder;
   late StreamController<RecordState> recorderState;
+  late List<(Uint8List, String)> playable;
 
   Uint8List audioBytes() => Uint8List.fromList([0x1a, 0x45, 0xdf, 0xa3, 0x07]);
 
@@ -134,6 +149,8 @@ void main() {
 
     db = AppDatabase.forTesting(NativeDatabase.memory());
     sessions = _FlakyStore(db);
+    playable = [];
+    _playedUrls.clear();
 
     recorder = _MockAudioRecorder();
     recorderState = StreamController<RecordState>.broadcast();
@@ -173,6 +190,10 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         recordingSessionRepositoryProvider.overrideWithValue(sessions),
         audioPlayerFactoryProvider.overrideWithValue(_SilentPlayer.new),
+        playableUrlProvider.overrideWithValue((bytes, type) {
+          playable.add((bytes, type));
+          return 'blob:${playable.length}';
+        }),
         isWebPlatformProvider.overrideWithValue(isWeb),
         isAppleBrowserProvider.overrideWithValue(appleBrowser),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
@@ -501,6 +522,16 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       await settle(tester);
     }
+
+    testWidgets('each row plays its audio from the browser storage', (
+      tester,
+    ) async {
+      await open(tester);
+
+      expect(playable.map((made) => made.$2), ['audio/webm', 'audio/webm']);
+      expect(playable.map((made) => made.$1), everyElement(audioBytes()));
+      expect(_playedUrls, unorderedEquals(['blob:1', 'blob:2']));
+    });
 
     testWidgets('«Descartar» e «Desfazer» dentro de 6 s: ela volta, com o '
         'áudio', (tester) async {

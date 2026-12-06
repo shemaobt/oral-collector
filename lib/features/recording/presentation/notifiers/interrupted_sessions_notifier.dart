@@ -132,6 +132,9 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     final sessions = ref.read(recordingSessionRepositoryProvider);
     final session = await sessions.getById(sessionId);
     if (session == null) return const [];
+    if (ref.read(isWebPlatformProvider)) {
+      return [?session.finalizedAudioPath];
+    }
     final finished = isContinued(session)
         ? null
         : await resolveRecordingPath(session.finalizedAudioPath ?? '');

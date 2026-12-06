@@ -51,8 +51,15 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
     super.initState();
     final sessions = ref.read(interruptedSessionsNotifierProvider.notifier);
     final player = ref.read(recordingPlayerProvider(_playerKey).notifier);
+    final web = ref.read(isWebPlatformProvider);
     unawaited(
-      sessions.audioOf(widget.session.sessionId).then(player.loadFiles),
+      sessions
+          .audioOf(widget.session.sessionId)
+          .then(
+            (audio) => web && audio.isNotEmpty
+                ? player.loadStored(audio.single)
+                : player.loadFiles(audio),
+          ),
     );
   }
 
