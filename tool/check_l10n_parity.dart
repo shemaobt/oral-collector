@@ -119,7 +119,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr'],
     reason: '"Administration" é a grafia francesa.',
   ),
-  'admin_genres': (locales: ['fr'], reason: '"Genres" é a grafia francesa.'),
   'home_genres': (locales: ['fr'], reason: '"Genres" é a grafia francesa.'),
   'filters_sectionGenre': (
     locales: ['fr', 'id'],

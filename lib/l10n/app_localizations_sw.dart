@@ -57,9 +57,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_remove => 'Ondoa';
 
   @override
-  String get common_create => 'Unda';
-
-  @override
   String get common_continue => 'Endelea';
 
   @override
@@ -442,9 +439,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_newProject => 'Mradi Mpya';
 
   @override
-  String get project_projectName => 'Jina la Mradi';
-
-  @override
   String get project_projectNameRequired => 'Andika jina la mradi.';
 
   @override
@@ -517,18 +511,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_searchLanguages => 'Tafuta lugha';
 
   @override
-  String get projectSettings_title => 'Mipangilio ya Mradi';
-
-  @override
-  String get projectSettings_details => 'Maelezo';
-
-  @override
-  String get projectSettings_saving => 'Inahifadhi...';
-
-  @override
-  String get projectSettings_saveChanges => 'Hifadhi Mabadiliko';
-
-  @override
   String get projectSettings_updated => 'Mradi umesasishwa';
 
   @override
@@ -584,25 +566,7 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get projectSettings_removeMember => 'Ondoa Mwanachama';
-
-  @override
-  String projectSettings_removeMemberConfirm(String name) {
-    return 'Ondoa $name kutoka mradi huu?';
-  }
-
-  @override
-  String get projectSettings_memberRemoved => 'Mwanachama ameondolewa';
-
-  @override
-  String get projectSettings_memberRemoveFailed =>
-      'Imeshindwa kuondoa mwanachama';
-
-  @override
   String get projectSettings_inviteSent => 'Mwaliko umetumwa';
-
-  @override
-  String get projectSettings_noMembers => 'Hakuna wanachama bado';
 
   @override
   String get recording_selectGenre => 'Chagua Aina';
@@ -2075,9 +2039,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_projects => 'Miradi';
 
   @override
-  String get admin_genres => 'Aina';
-
-  @override
   String get admin_cleaning => 'Usafishaji';
 
   @override
@@ -2178,73 +2139,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_noRecordings => 'hakuna rekodi';
 
   @override
-  String get admin_genresAndSubcategories => 'Aina na Aina Ndogo';
-
-  @override
-  String get admin_addGenre => 'Ongeza Aina';
-
-  @override
-  String get admin_noGenres => 'Hakuna aina iliyopatikana';
-
-  @override
-  String get admin_genreName => 'Jina la Aina';
-
-  @override
-  String get admin_required => 'Inahitajika';
-
-  @override
   String get admin_descriptionOptional => 'Maelezo (si lazima)';
-
-  @override
-  String get admin_genreCreated => 'Aina imeundwa';
-
-  @override
-  String get admin_editGenre => 'Hariri aina';
-
-  @override
-  String get admin_deleteGenre => 'Futa aina';
-
-  @override
-  String get admin_addSubcategory => 'Ongeza aina ndogo';
-
-  @override
-  String get admin_editGenreTitle => 'Hariri Aina';
-
-  @override
-  String get admin_genreUpdated => 'Aina imesasishwa';
-
-  @override
-  String get admin_deleteGenreTitle => 'Futa Aina';
-
-  @override
-  String admin_deleteGenreConfirm(String name) {
-    return 'Futa \"$name\" na aina zake ndogo zote?';
-  }
-
-  @override
-  String get admin_genreDeleted => 'Aina imefutwa';
-
-  @override
-  String admin_addSubcategoryTo(String name) {
-    return 'Ongeza Aina Ndogo kwa $name';
-  }
-
-  @override
-  String get admin_subcategoryName => 'Jina la Aina Ndogo';
-
-  @override
-  String get admin_subcategoryCreated => 'Aina ndogo imeundwa';
-
-  @override
-  String get admin_deleteSubcategory => 'Futa Aina Ndogo';
-
-  @override
-  String admin_deleteSubcategoryConfirm(String name) {
-    return 'Futa \"$name\"?';
-  }
-
-  @override
-  String get admin_subcategoryDeleted => 'Aina ndogo imefutwa';
 
   @override
   String get admin_cleaningQueue => 'Foleni ya Usafishaji wa Sauti';
@@ -2671,23 +2566,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get projectStats_recordings => 'Rekodi';
-
-  @override
-  String get projectStats_duration => 'Muda';
-
-  @override
-  String get projectStats_members => 'Wanachama';
-
-  @override
-  String get projectStats_needsDetails => 'Zinahitaji maelezo';
-
-  @override
-  String projectStats_showPendency(String label, int count) {
-    return 'Onyesha rekodi — $label ($count)';
-  }
-
-  @override
   String get project_active => 'Hai';
 
   @override
@@ -3077,9 +2955,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_singular => 'Msimulizi';
 
   @override
-  String get storyteller_manageAction => 'Simamia wasimulizi';
-
-  @override
   String get storyteller_addNew => 'Ongeza msimulizi';
 
   @override
@@ -3108,10 +2983,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get storyteller_dialect => 'Lahaja (si lazima)';
-
-  @override
-  String get storyteller_externalAcceptanceTitle =>
-      'Uthibitisho wa kukubaliwa kwa nje';
 
   @override
   String get storyteller_externalAcceptanceDescription =>
@@ -3451,13 +3322,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get error_downloadFailed => 'Upakuaji umeshindikana.';
-
-  @override
-  String get projectSettings_offlineTitle => 'Umeunganishwa kwa mtandao';
-
-  @override
-  String get projectSettings_offlineDescription =>
-      'Maelezo ya mradi hayawezi kupakiwa bila muunganisho wa intaneti. Yatapakiwa kiotomatiki utakapounganishwa tena.';
 
   @override
   String get projectSettings_noInternet => 'Hakuna intaneti';
