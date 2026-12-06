@@ -1405,6 +1405,20 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_partSameAsRecording => 'Wankain olsem rekoding';
 
   @override
+  String get trim_backToParts => 'Go bek long ol hap';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return 'Wankain olsem hap $n';
+  }
+
+  @override
+  String get trim_applyToAllParts => 'Putim long olgeta hap';
+
+  @override
+  String get trim_partDone => 'Pinis';
+
+  @override
   String get trim_partTakenOut => 'Rausim pinis: i no kamap rekoding';
 
   @override

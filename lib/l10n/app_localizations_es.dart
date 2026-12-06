@@ -1427,6 +1427,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_partSameAsRecording => 'Igual que la grabación';
 
   @override
+  String get trim_backToParts => 'Volver a las partes';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return 'Igual que la parte $n';
+  }
+
+  @override
+  String get trim_applyToAllParts => 'Aplicar a todas las partes';
+
+  @override
+  String get trim_partDone => 'Listo';
+
+  @override
   String get trim_partTakenOut => 'Quitada: no se vuelve grabación';
 
   @override

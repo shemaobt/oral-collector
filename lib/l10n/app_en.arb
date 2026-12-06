@@ -780,6 +780,17 @@
   "trim_partsBack": "Back to the divisions",
   "trim_partsLead": "Each part becomes a recording. Tap one to listen or change it.",
   "trim_partSameAsRecording": "Same as the recording",
+  "trim_backToParts": "Back to the parts",
+  "trim_sameAsPart": "Same as part {n}",
+  "@trim_sameAsPart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trim_applyToAllParts": "Apply to all the parts",
+  "trim_partDone": "Done",
   "trim_partTakenOut": "Taken out: does not become a recording",
   "trim_partsHeading": "Parts",
   "trim_joinAll": "Join it all again",

@@ -1358,6 +1358,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_partSameAsRecording => '녹음과 같음';
 
   @override
+  String get trim_backToParts => '부분으로 돌아가기';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return '$n부분과 같음';
+  }
+
+  @override
+  String get trim_applyToAllParts => '모든 부분에 적용';
+
+  @override
+  String get trim_partDone => '완료';
+
+  @override
   String get trim_partTakenOut => '뺌: 녹음이 되지 않음';
 
   @override
