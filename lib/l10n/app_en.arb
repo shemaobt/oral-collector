@@ -872,35 +872,8 @@
   "import_accessFailed": "Could not access selected file",
   "import_unknownFile": "Unknown file",
   "import_importAndSave": "Import & Save",
-  "import_setForAll": "Set for all files",
-  "import_applyToAll": "Apply to all",
-  "import_validationBanner": "{count, plural, =1{1 file is missing required fields} other{{count} files are missing required fields}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "Remove file",
-  "import_supportedFormats": "Supported formats: {formats}. Unsupported or unreadable files are skipped.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 file} other{{count} files}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "Import {count, plural, =1{1 file} other{{count} files}}",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"

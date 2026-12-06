@@ -1496,31 +1496,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_importAndSave => '가져오기 및 저장';
 
   @override
-  String get import_setForAll => '모든 파일에 설정';
-
-  @override
-  String get import_applyToAll => '모두에 적용';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 파일에 필수 항목이 누락됨',
-      one: '1개 파일에 필수 항목이 누락됨',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => '파일 제거';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return '지원되는 형식: $formats. 지원되지 않거나 읽을 수 없는 파일은 건너뜁니다.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1529,17 +1504,6 @@ class AppLocalizationsKo extends AppLocalizations {
       one: '1개 파일',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 파일',
-      one: '1개 파일',
-    );
-    return '$_temp0 가져오기';
   }
 
   @override

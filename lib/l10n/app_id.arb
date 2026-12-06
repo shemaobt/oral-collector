@@ -437,35 +437,8 @@
   "import_accessFailed": "Tidak dapat mengakses file yang dipilih",
   "import_unknownFile": "File tidak dikenal",
   "import_importAndSave": "Impor dan Simpan",
-  "import_setForAll": "Tetapkan untuk semua file",
-  "import_applyToAll": "Terapkan ke semua",
-  "import_validationBanner": "{count, plural, =1{1 file kehilangan bidang wajib} other{{count} file kehilangan bidang wajib}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "Hapus file",
-  "import_supportedFormats": "Format yang didukung: {formats}. File yang tidak didukung atau tidak dapat dibaca akan dilewati.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 file} other{{count} file}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "Impor {count, plural, =1{1 file} other{{count} file}}",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"

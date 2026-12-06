@@ -437,35 +437,8 @@
   "import_accessFailed": "चयनित फ़ाइल तक पहुँच नहीं हो सकी",
   "import_unknownFile": "अज्ञात फ़ाइल",
   "import_importAndSave": "आयात करें और सहेजें",
-  "import_setForAll": "सभी फ़ाइलों के लिए सेट करें",
-  "import_applyToAll": "सभी पर लागू करें",
-  "import_validationBanner": "{count, plural, =1{1 फ़ाइल में आवश्यक फ़ील्ड गुम हैं} other{{count} फ़ाइलों में आवश्यक फ़ील्ड गुम हैं}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "फ़ाइल हटाएँ",
-  "import_supportedFormats": "समर्थित प्रारूप: {formats}. असमर्थित या पठन न योग्य फ़ाइलें छोड़ दी गई हैं।",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 फ़ाइल} other{{count} फ़ाइलें}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "{count, plural, =1{1 फ़ाइल} other{{count} फ़ाइलें}} आयात करें",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"
