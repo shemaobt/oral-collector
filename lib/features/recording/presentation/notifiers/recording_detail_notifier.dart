@@ -831,6 +831,7 @@ class RecordingDetailNotifier
         UpdateRecordingRequest(
           genreId: result.genreId,
           subcategoryId: result.subcategoryId,
+          clearSubcategory: result.subcategoryId == null,
           registerId: result.registerId,
           secondaryGenreId: result.secondaryGenreId,
           secondarySubcategoryId: result.secondarySubcategoryId,
