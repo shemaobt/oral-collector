@@ -11,7 +11,8 @@ Path: @/lib/features/recording/presentation/widgets
   (`CompleteFichaOverlay`/`CompleteFichaPill`, ENG-374; the question sheets
   of `showCompleteFichaSteps`, ENG-3162),
   recording flow widgets
-  (segment cards, waveforms, finalizing overlays, recording step), the list
+  (waveforms, finalizing overlays, recording step), the web's part rows
+  (`WebPartRow`), the list
   card, the wide window's table of recordings (`RecordingsTable`, on the
   kit's `AppTable`, with the row's one state mark), the pending-web-upload
   card, and the player bar + playback controls.
@@ -67,7 +68,7 @@ Path: @/lib/features/recording/presentation/widgets
   call the server and mirror the change locally; the replace-audio
   dialog is the confirmation gate that fronts
   `_handleReplaceAudio` on the detail screen.
-- Recording-flow widgets (the recording step, segment card, scrolling
+- Recording-flow widgets (the recording step, scrolling
   waveform, finalizing overlay, confirmation step) consume
   `recordingSessionNotifierProvider` and visualize the segmented
   recorder's progress; they call back into the notifier for transport
@@ -101,27 +102,12 @@ Path: @/lib/features/recording/presentation/widgets
   requires the description on create, so the sync engine pre-flights the same
   predicate and parks such a row in `uploadStatus='failed_description'` until the
   edit sheet fixes it (see [/lib/features/sync/docs.md](../../../sync/docs.md)).
-- The file-import surfaces gate on the same predicate through
+- The file-import screen gates on the same predicate through
   [../file_import_validation.dart](../file_import_validation.dart):
-  `isImportEntryValid` is the description rule alone, and
-  `descriptionErrorText` renders the one message both old layouts show; the
-  web's `WebImportEntry` shows its own sentence under the field. `FileMetadataCard` (narrow) and the `FileMetadataEditor` data table
-  (wide) each hang it off the description field's `errorText`, gated on the
-  same `hasError` flag the classification fields already use — so the message
-  appears when the user presses save. It then clears **while the user types**,
-  matching the other two surfaces: neither description field has an `onChanged`
-  in either layout, so `_FileImportScreenState` attaches a listener to each
-  entry's `descriptionController` when the entry is created and rebuilds from
-  there (`_onDescriptionChanged`). The rebuild is what re-evaluates
-  `descriptionErrorText`; the row's `hasError` flag itself is only dropped once
-  `_clearErrorIfResolved` finds the *whole* entry valid, exactly as the
-  genre / subcategory / register / bulk handlers do — so a fixed description
-  can clear its own message while the row stays flagged for a missing genre.
-  `_onSavePressed` also clears every flag on its success branch, so nothing
-  stays marked red through a save that was allowed to proceed. The wide
-  table gained a description column with ENG-354; before that it had no
-  description input at all, which would have left the gate unsatisfiable on a
-  desktop-width screen.
+  `isImportEntryValid` is the description rule alone. After the user presses
+  send, `WebImportEntry` shows its own sentence under each short description,
+  and it clears while the user types because `_FileImportScreenState` listens
+  to each entry's `descriptionController`.
 - List-side widgets (filter line, filter sheet) consume
   `recordingsListNotifierProvider` and the genre/project notifiers; they emit
   user intent back to `recordings_list_screen.dart`.

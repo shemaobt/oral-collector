@@ -405,6 +405,13 @@
   "trim_partsLead": "Setiap bagian menjadi rekaman. Ketuk salah satu untuk mendengar atau mengubahnya.",
   "trim_partSameAsRecording": "Sama dengan rekaman",
   "trim_partTakenOut": "Dikeluarkan: tidak menjadi rekaman",
+  "trim_partsHeading": "Bagian",
+  "trim_joinAll": "Gabungkan semua lagi",
+  "trim_partsHint": "Klik sebuah bagian untuk memberinya klasifikasi lain. Setiap bagian menjadi rekaman.",
+  "trim_listenPart": "Dengarkan bagian {n}",
+  "trim_partTakeOut": "Keluarkan",
+  "trim_partTakeOutLabel": "Keluarkan bagian {n}",
+  "trim_partOut": "Dikeluarkan",
   "trim_saveParts": "{count, plural, =1{Simpan 1 bagian} other{Simpan {count} bagian}}",
   "trim_divideQuestion": "{count, plural, =1{Bagi menjadi 1 rekaman?} other{Bagi menjadi {count} rekaman?}}",
   "trim_divideBody": "{count, plural, =1{Rekaman asli dihapus dan bagian itu tetap sebagai rekaman. Tindakan ini tidak dapat dibatalkan.} other{Rekaman asli dihapus dan {count} bagian tetap, masing-masing sebagai rekaman. Tindakan ini tidak dapat dibatalkan.}}",
@@ -440,36 +447,8 @@
   "import_accessFailed": "Tidak dapat mengakses file yang dipilih",
   "import_unknownFile": "File tidak dikenal",
   "import_importAndSave": "Impor dan Simpan",
-  "import_setForAll": "Tetapkan untuk semua file",
-  "import_applyToAll": "Terapkan ke semua",
-  "import_fieldRequired": "Wajib",
-  "import_validationBanner": "{count, plural, =1{1 file kehilangan bidang wajib} other{{count} file kehilangan bidang wajib}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "Hapus file",
-  "import_supportedFormats": "Format yang didukung: {formats}. File yang tidak didukung atau tidak dapat dibaca akan dilewati.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 file} other{{count} file}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "Impor {count, plural, =1{1 file} other{{count} file}}",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -602,6 +581,8 @@
   "admin_refreshCleaning": "Perbarui antrean pembersihan",
   "admin_cleaningWebOnly": "Pembersihan audio adalah fitur khusus web. Proses pembersihan berjalan di server.",
   "admin_noCleaningRecordings": "Tidak ada rekaman yang ditandai untuk pembersihan",
+  "admin_cleanOnComputer": "Buka di komputer untuk membersihkan audio. Di sini Anda melihat antreannya.",
+  "admin_inQueue": "Dalam antrean",
   "admin_cleaningTitle": "Judul",
   "admin_cleaningDuration": "Durasi",
   "admin_cleaningSize": "Ukuran",
@@ -838,6 +819,8 @@
   "recording_recordAnew": "Rekam lagi",
   "recording_micRefusedWeb": "Browser tidak mengizinkan penggunaan mikrofon.",
   "recording_micRefusedWebHint": "Izinkan mikrofon lewat ikon gembok di samping alamat.",
+  "recording_browserCannotKeepTitle": "Browser ini tidak bisa menyimpan rekaman",
+  "recording_browserCannotKeepBody": "Keluar dari jendela samaran, kosongkan ruang di perangkat, atau gunakan browser lain.",
   "recording_finalizationFailedBody": "Kami mencoba memulihkan audio tetapi tidak ada segmen yang tersedia.",
   "recording_finalizationFailedBodyPipeline": "Kami tidak dapat menyelesaikan pemrosesan rekaman ini. Rekaman disimpan di rekaman yang belum tersimpan.",
   "recording_finalizationErrorBack": "Kembali",

@@ -438,7 +438,7 @@ Path: @/lib/features/recording/data/repositories
   write the refused title into the local row and report success — device and
   server silently diverging. The body shape now lives on
   [`UpdateRecordingRequest`](../../domain/entities/update_recording_request.dart)
-  (the rationale and the genre `GenreUpdate` precedent are in
+  (the rationale is in
   [../../domain/docs.md](../../domain/docs.md)). The
   [`saveRecordingTitle`](../use_cases/save_recording_title.dart) use-case and
   `RecordingDetailNotifier`

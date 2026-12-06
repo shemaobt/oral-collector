@@ -2462,6 +2462,48 @@ abstract class AppLocalizations {
   /// **'Taken out: does not become a recording'**
   String get trim_partTakenOut;
 
+  /// No description provided for @trim_partsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get trim_partsHeading;
+
+  /// No description provided for @trim_joinAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Join it all again'**
+  String get trim_joinAll;
+
+  /// No description provided for @trim_partsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a part to give it another classification. Each part becomes a recording.'**
+  String get trim_partsHint;
+
+  /// No description provided for @trim_listenPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to part {n}'**
+  String trim_listenPart(int n);
+
+  /// No description provided for @trim_partTakeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out'**
+  String get trim_partTakeOut;
+
+  /// No description provided for @trim_partTakeOutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out part {n}'**
+  String trim_partTakeOutLabel(int n);
+
+  /// No description provided for @trim_partOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out'**
+  String get trim_partOut;
+
   /// No description provided for @trim_saveParts.
   ///
   /// In en, this message translates to:
@@ -2630,53 +2672,11 @@ abstract class AppLocalizations {
   /// **'Import & Save'**
   String get import_importAndSave;
 
-  /// No description provided for @import_setForAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Set for all files'**
-  String get import_setForAll;
-
-  /// No description provided for @import_applyToAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply to all'**
-  String get import_applyToAll;
-
-  /// No description provided for @import_fieldRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get import_fieldRequired;
-
-  /// No description provided for @import_validationBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 file is missing required fields} other{{count} files are missing required fields}}'**
-  String import_validationBanner(int count);
-
-  /// No description provided for @import_remove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove file'**
-  String get import_remove;
-
-  /// No description provided for @import_supportedFormats.
-  ///
-  /// In en, this message translates to:
-  /// **'Supported formats: {formats}. Unsupported or unreadable files are skipped.'**
-  String import_supportedFormats(String formats);
-
   /// No description provided for @import_countFiles.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 file} other{{count} files}}'**
   String import_countFiles(int count);
-
-  /// No description provided for @import_importNFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Import {count, plural, =1{1 file} other{{count} files}}'**
-  String import_importNFiles(int count);
 
   /// No description provided for @import_emptyFile.
   ///
@@ -3607,6 +3607,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No recordings flagged for cleaning'**
   String get admin_noCleaningRecordings;
+
+  /// No description provided for @admin_cleanOnComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this on a computer to clean audio. Here you see the queue.'**
+  String get admin_cleanOnComputer;
+
+  /// No description provided for @admin_inQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'In the queue'**
+  String get admin_inQueue;
 
   /// No description provided for @admin_cleaningTitle.
   ///
@@ -4855,6 +4867,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow the microphone in the padlock next to the address.'**
   String get recording_micRefusedWebHint;
+
+  /// No description provided for @recording_browserCannotKeepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser can\'t keep the recording'**
+  String get recording_browserCannotKeepTitle;
+
+  /// No description provided for @recording_browserCannotKeepBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the private window, free up space on the device or use another browser.'**
+  String get recording_browserCannotKeepBody;
 
   /// No description provided for @recording_finalizationFailedBody.
   ///

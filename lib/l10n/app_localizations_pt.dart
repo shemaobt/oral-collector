@@ -1432,6 +1432,32 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_partTakenOut => 'Tirada: não vira gravação';
 
   @override
+  String get trim_partsHeading => 'Partes';
+
+  @override
+  String get trim_joinAll => 'Juntar tudo de novo';
+
+  @override
+  String get trim_partsHint =>
+      'Clique numa parte para dar outra classificação. Cada parte vira uma gravação.';
+
+  @override
+  String trim_listenPart(int n) {
+    return 'Ouvir a parte $n';
+  }
+
+  @override
+  String get trim_partTakeOut => 'Tirar';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'Tirar a parte $n';
+  }
+
+  @override
+  String get trim_partOut => 'Tirada';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1579,34 +1605,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_importAndSave => 'Importar e Salvar';
 
   @override
-  String get import_setForAll => 'Definir para todos os arquivos';
-
-  @override
-  String get import_applyToAll => 'Aplicar a todos';
-
-  @override
-  String get import_fieldRequired => 'Obrigatório';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count arquivos estão sem campos obrigatórios',
-      one: '1 arquivo está sem campos obrigatórios',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'Remover arquivo';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'Formatos suportados: $formats. Arquivos não suportados ou ilegíveis são ignorados.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1615,17 +1613,6 @@ class AppLocalizationsPt extends AppLocalizations {
       one: '1 arquivo',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count arquivos',
-      one: '1 arquivo',
-    );
-    return 'Importar $_temp0';
   }
 
   @override
@@ -2281,7 +2268,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get admin_noCleaningRecordings =>
-      'Nenhuma gravação marcada para limpeza';
+      'Nenhuma gravação na fila de limpeza.';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'Abra no computador para limpar áudio. Aqui você vê a fila.';
+
+  @override
+  String get admin_inQueue => 'Na fila';
 
   @override
   String get admin_cleaningTitle => 'Título';
@@ -2982,6 +2976,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get recording_micRefusedWebHint =>
       'Permita o microfone no cadeado ao lado do endereço.';
+
+  @override
+  String get recording_browserCannotKeepTitle =>
+      'Este navegador não consegue guardar a gravação';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Saia da janela anônima, libere espaço no aparelho ou use outro navegador.';
 
   @override
   String get recording_finalizationFailedBody =>

@@ -405,6 +405,13 @@
   "trim_partsLead": "Kila sehemu inakuwa rekodi. Gusa moja kuisikiliza au kuibadilisha.",
   "trim_partSameAsRecording": "Sawa na rekodi",
   "trim_partTakenOut": "Imeondolewa: haiwi rekodi",
+  "trim_partsHeading": "Sehemu",
+  "trim_joinAll": "Unganisha yote tena",
+  "trim_partsHint": "Bofya sehemu ili kuipa uainishaji mwingine. Kila sehemu inakuwa rekodi.",
+  "trim_listenPart": "Sikiliza sehemu ya {n}",
+  "trim_partTakeOut": "Ondoa",
+  "trim_partTakeOutLabel": "Ondoa sehemu ya {n}",
+  "trim_partOut": "Imeondolewa",
   "trim_saveParts": "{count, plural, =1{Hifadhi sehemu 1} other{Hifadhi sehemu {count}}}",
   "trim_divideQuestion": "{count, plural, =1{Gawanya kuwa rekodi 1?} other{Gawanya kuwa rekodi {count}?}}",
   "trim_divideBody": "{count, plural, =1{Rekodi ya awali inaondoka na sehemu inabaki kama rekodi. Kitendo hiki hakiwezi kubatilishwa.} other{Rekodi ya awali inaondoka na sehemu {count} zinabaki, kila moja kama rekodi. Kitendo hiki hakiwezi kubatilishwa.}}",
@@ -440,36 +447,8 @@
   "import_accessFailed": "Haiwezi kufikia faili iliyochaguliwa",
   "import_unknownFile": "Faili isiyojulikana",
   "import_importAndSave": "Ingiza na Uhifadhi",
-  "import_setForAll": "Weka kwa faili zote",
-  "import_applyToAll": "Tumia kwa zote",
-  "import_fieldRequired": "Inahitajika",
-  "import_validationBanner": "{count, plural, =1{Faili 1 haina sehemu zinazohitajika} other{Faili {count} hazina sehemu zinazohitajika}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "Ondoa faili",
-  "import_supportedFormats": "Miundo inayotumika: {formats}. Faili zisizotumika au zisizosomeka zinarukwa.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{Faili 1} other{Faili {count}}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "Ingiza {count, plural, =1{faili 1} other{faili {count}}}",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -602,6 +581,8 @@
   "admin_refreshCleaning": "Onyesha upya foleni ya usafishaji",
   "admin_cleaningWebOnly": "Usafishaji wa sauti ni kipengele cha wavuti pekee. Michakato ya usafishaji inafanywa kwenye seva.",
   "admin_noCleaningRecordings": "Hakuna rekodi zilizowekwa alama za usafishaji",
+  "admin_cleanOnComputer": "Fungua kwenye kompyuta ili kusafisha sauti. Hapa unaona foleni.",
+  "admin_inQueue": "Kwenye foleni",
   "admin_cleaningTitle": "Kichwa",
   "admin_cleaningDuration": "Muda",
   "admin_cleaningSize": "Ukubwa",
@@ -838,6 +819,8 @@
   "recording_recordAnew": "Rekodi tena",
   "recording_micRefusedWeb": "Kivinjari hakikuruhusu kutumia maikrofoni.",
   "recording_micRefusedWebHint": "Ruhusu maikrofoni kwenye kufuli kando ya anwani.",
+  "recording_browserCannotKeepTitle": "Kivinjari hiki hakiwezi kuhifadhi rekodi",
+  "recording_browserCannotKeepBody": "Ondoka kwenye dirisha la faragha, futa nafasi kwenye kifaa au tumia kivinjari kingine.",
   "recording_finalizationFailedBody": "Tulijaribu kurejesha sauti lakini hakuna sehemu zilizopatikana.",
   "recording_finalizationFailedBodyPipeline": "Hatukuweza kumaliza kuchakata rekodi hii. Imehifadhiwa katika rekodi zako ambazo hazijahifadhiwa.",
   "recording_finalizationErrorBack": "Rudi",

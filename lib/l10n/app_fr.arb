@@ -405,6 +405,13 @@
   "trim_partsLead": "Chaque partie devient un enregistrement. Touchez-en une pour l'écouter ou la modifier.",
   "trim_partSameAsRecording": "Comme l'enregistrement",
   "trim_partTakenOut": "Retirée : ne devient pas un enregistrement",
+  "trim_partsHeading": "Parties",
+  "trim_joinAll": "Tout réunir à nouveau",
+  "trim_partsHint": "Cliquez sur une partie pour lui donner une autre classification. Chaque partie devient un enregistrement.",
+  "trim_listenPart": "Écouter la partie {n}",
+  "trim_partTakeOut": "Retirer",
+  "trim_partTakeOutLabel": "Retirer la partie {n}",
+  "trim_partOut": "Retirée",
   "trim_saveParts": "{count, plural, =1{Enregistrer 1 partie} other{Enregistrer {count} parties}}",
   "trim_divideQuestion": "{count, plural, =1{Diviser en 1 enregistrement ?} other{Diviser en {count} enregistrements ?}}",
   "trim_divideBody": "{count, plural, =1{L'enregistrement original disparaît et la partie reste, comme un enregistrement. Cette action est irréversible.} other{L'enregistrement original disparaît et les {count} parties restent, chacune comme un enregistrement. Cette action est irréversible.}}",
@@ -440,36 +447,8 @@
   "import_accessFailed": "Impossible d'accéder au fichier sélectionné",
   "import_unknownFile": "Fichier inconnu",
   "import_importAndSave": "Importer et Sauvegarder",
-  "import_setForAll": "Définir pour tous les fichiers",
-  "import_applyToAll": "Appliquer à tous",
-  "import_fieldRequired": "Obligatoire",
-  "import_validationBanner": "{count, plural, =1{1 fichier manque de champs obligatoires} other{{count} fichiers manquent de champs obligatoires}}",
-  "@import_validationBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_remove": "Supprimer le fichier",
-  "import_supportedFormats": "Formats pris en charge : {formats}. Les fichiers non pris en charge ou illisibles sont ignorés.",
-  "@import_supportedFormats": {
-    "placeholders": {
-      "formats": {
-        "type": "String"
-      }
-    }
-  },
   "import_countFiles": "{count, plural, =1{1 fichier} other{{count} fichiers}}",
   "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_importNFiles": "Importer {count, plural, =1{1 fichier} other{{count} fichiers}}",
-  "@import_importNFiles": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -602,6 +581,8 @@
   "admin_refreshCleaning": "Actualiser la file de nettoyage",
   "admin_cleaningWebOnly": "Le nettoyage audio est une fonctionnalité web uniquement. Les processus de nettoyage s'exécutent sur le serveur.",
   "admin_noCleaningRecordings": "Aucun enregistrement signalé pour nettoyage",
+  "admin_cleanOnComputer": "Ouvrez sur un ordinateur pour nettoyer l'audio. Ici, vous voyez la file.",
+  "admin_inQueue": "Dans la file",
   "admin_cleaningTitle": "Titre",
   "admin_cleaningDuration": "Durée",
   "admin_cleaningSize": "Taille",
@@ -838,6 +819,8 @@
   "recording_recordAnew": "Enregistrer à nouveau",
   "recording_micRefusedWeb": "Le navigateur n’a pas permis d’utiliser le microphone.",
   "recording_micRefusedWebHint": "Autorisez le microphone avec le cadenas à côté de l’adresse.",
+  "recording_browserCannotKeepTitle": "Ce navigateur ne peut pas garder l’enregistrement",
+  "recording_browserCannotKeepBody": "Quittez la fenêtre privée, libérez de l’espace sur l’appareil ou utilisez un autre navigateur.",
   "recording_finalizationFailedBody": "Nous avons essayé de récupérer l'audio mais aucun segment n'était disponible.",
   "recording_finalizationFailedBodyPipeline": "Nous n'avons pas pu terminer le traitement de cet enregistrement. Il est conservé dans vos enregistrements non sauvegardés.",
   "recording_finalizationErrorBack": "Retour",

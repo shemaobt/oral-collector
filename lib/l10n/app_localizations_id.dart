@@ -1403,6 +1403,32 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_partTakenOut => 'Dikeluarkan: tidak menjadi rekaman';
 
   @override
+  String get trim_partsHeading => 'Bagian';
+
+  @override
+  String get trim_joinAll => 'Gabungkan semua lagi';
+
+  @override
+  String get trim_partsHint =>
+      'Klik sebuah bagian untuk memberinya klasifikasi lain. Setiap bagian menjadi rekaman.';
+
+  @override
+  String trim_listenPart(int n) {
+    return 'Dengarkan bagian $n';
+  }
+
+  @override
+  String get trim_partTakeOut => 'Keluarkan';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'Keluarkan bagian $n';
+  }
+
+  @override
+  String get trim_partOut => 'Dikeluarkan';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1550,34 +1576,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_importAndSave => 'Impor dan Simpan';
 
   @override
-  String get import_setForAll => 'Tetapkan untuk semua file';
-
-  @override
-  String get import_applyToAll => 'Terapkan ke semua';
-
-  @override
-  String get import_fieldRequired => 'Wajib';
-
-  @override
-  String import_validationBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count file kehilangan bidang wajib',
-      one: '1 file kehilangan bidang wajib',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_remove => 'Hapus file';
-
-  @override
-  String import_supportedFormats(String formats) {
-    return 'Format yang didukung: $formats. File yang tidak didukung atau tidak dapat dibaca akan dilewati.';
-  }
-
-  @override
   String import_countFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1586,17 +1584,6 @@ class AppLocalizationsId extends AppLocalizations {
       one: '1 file',
     );
     return '$_temp0';
-  }
-
-  @override
-  String import_importNFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count file',
-      one: '1 file',
-    );
-    return 'Impor $_temp0';
   }
 
   @override
@@ -2248,6 +2235,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get admin_noCleaningRecordings =>
       'Tidak ada rekaman yang ditandai untuk pembersihan';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'Buka di komputer untuk membersihkan audio. Di sini Anda melihat antreannya.';
+
+  @override
+  String get admin_inQueue => 'Dalam antrean';
 
   @override
   String get admin_cleaningTitle => 'Judul';
@@ -2949,6 +2943,14 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_micRefusedWebHint =>
       'Izinkan mikrofon lewat ikon gembok di samping alamat.';
+
+  @override
+  String get recording_browserCannotKeepTitle =>
+      'Browser ini tidak bisa menyimpan rekaman';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Keluar dari jendela samaran, kosongkan ruang di perangkat, atau gunakan browser lain.';
 
   @override
   String get recording_finalizationFailedBody =>
