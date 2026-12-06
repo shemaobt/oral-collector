@@ -8,8 +8,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
@@ -33,6 +36,7 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/recen
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
 import 'package:oral_collector/shared/widgets/app_selector.dart';
 
@@ -184,6 +188,13 @@ Future<void> pumpList(
   await tester.pump();
 }
 
+class _SignedIn extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(id: 'u1', email: 'u1@x.org', isPlatformAdmin: false),
+  );
+}
+
 class _RoleAt extends RoleNotifier {
   _RoleAt({required bool manager}) : _manager = manager;
 
@@ -197,6 +208,80 @@ class _RoleAt extends RoleNotifier {
 }
 
 void main() {
+  group('the «Precisa de você» block in «Tudo»', () {
+    RecordingsListState settled(List<LocalRecordingEntity> recordings) =>
+        _settledEmpty.copyWith(recordings: recordings, device: recordings);
+
+    LocalRecordingEntity stopped(String id) =>
+        _entity(id).copyWith(uploadStatus: 'failed_conflict');
+
+    Future<void> openAll(
+      WidgetTester tester,
+      List<LocalRecordingEntity> recordings, {
+      bool manager = true,
+    }) => pumpList(
+      tester,
+      flag: null,
+      online: true,
+      manager: manager,
+      listState: settled(recordings),
+      extra: [authNotifierProvider.overrideWith(_SignedIn.new)],
+    );
+
+    testWidgets('names each stopped recording with its reason and button, '
+        'and lists it only there', (tester) async {
+      await openAll(tester, [stopped('r1'), stopped('r2'), _entity('r3')]);
+
+      expect(find.text(_l10n.sendState_needsYou), findsNWidgets(1));
+      expect(find.text(_l10n.recording_needNameTaken), findsNWidgets(2));
+      expect(find.text(_l10n.recording_needRename), findsNWidgets(2));
+      expect(find.text('Story r1'), findsOneWidget);
+      expect(find.text('Story r2'), findsOneWidget);
+      expect(find.text('Story r3'), findsOneWidget);
+    });
+
+    testWidgets('is absent when nothing needs the person', (tester) async {
+      await openAll(tester, [_entity('r1')]);
+
+      expect(find.text(_l10n.sendState_needsYou), findsNothing);
+    });
+
+    testWidgets('switches the button off for a person who may not edit', (
+      tester,
+    ) async {
+      await openAll(tester, [stopped('r1')], manager: false);
+
+      final button = tester.widget<AppButton>(
+        find.widgetWithText(AppButton, _l10n.recording_needRename),
+      );
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('the button runs the page\'s action from the list', (
+      tester,
+    ) async {
+      await openAll(tester, [stopped('r1')]);
+
+      await tester.tap(find.text(_l10n.recording_needRename));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_l10n.recording_editDetails), findsOneWidget);
+    });
+
+    testWidgets('is absent in «Falta algo» and «Esperando»', (tester) async {
+      for (final view in [RecordingsView.missing, RecordingsView.waiting]) {
+        await pumpList(
+          tester,
+          flag: null,
+          online: true,
+          listState: settled([stopped('r1')]).copyWith(view: view),
+        );
+
+        expect(find.text(_l10n.sendState_needsYou), findsNothing);
+      }
+    });
+  });
+
   group('the empty list', () {
     Future<void> openEmpty(
       WidgetTester tester,

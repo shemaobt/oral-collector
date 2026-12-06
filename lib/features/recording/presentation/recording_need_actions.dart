@@ -171,23 +171,35 @@ Future<void> runNeedAction(
   LocalRecordingEntity recording,
   RecordingNeedAction action, {
   required Future<void> Function() delete,
-}) => switch (action) {
-  RecordingNeedAction.rename ||
-  RecordingNeedAction.editAgain => openEditDetails(context, ref, recording),
-  RecordingNeedAction.writeDescription => openEditDetails(
-    context,
-    ref,
-    recording,
-    forDescription: true,
-  ),
-  RecordingNeedAction.retry => retryUpload(ref, recording),
-  RecordingNeedAction.delete => delete(),
-  RecordingNeedAction.removeSecondary => clearSecondaryClassification(
-    context,
-    ref,
-    recording,
-  ),
-};
+}) async {
+  final provider = recordingDetailProvider(recording.id);
+  final hold = ref.listenManual(provider, (_, _) {});
+  try {
+    if (ref.read(provider).recording == null) {
+      await ref.read(provider.notifier).load();
+    }
+    if (!context.mounted) return;
+    await switch (action) {
+      RecordingNeedAction.rename ||
+      RecordingNeedAction.editAgain => openEditDetails(context, ref, recording),
+      RecordingNeedAction.writeDescription => openEditDetails(
+        context,
+        ref,
+        recording,
+        forDescription: true,
+      ),
+      RecordingNeedAction.retry => retryUpload(ref, recording),
+      RecordingNeedAction.delete => delete(),
+      RecordingNeedAction.removeSecondary => clearSecondaryClassification(
+        context,
+        ref,
+        recording,
+      ),
+    };
+  } finally {
+    hold.close();
+  }
+}
 
 Future<void> _changeStoryteller(
   BuildContext context,

@@ -12,12 +12,14 @@ class NeedsYouBlock extends StatelessWidget {
   const NeedsYouBlock({
     super.key,
     required this.title,
-    required this.text,
+    this.text,
+    this.children = const [],
     this.action,
   });
 
   final String title;
-  final String text;
+  final String? text;
+  final List<Widget> children;
   final Widget? action;
 
   @override
@@ -44,15 +46,21 @@ class NeedsYouBlock extends StatelessWidget {
                 color: isDark ? colors.onSoft : colors.deep,
               ),
             ),
-            const SizedBox(height: SpacingScale.s12),
-            Text(
-              text,
-              style: theme.textTheme.bodySmall!.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: colors.noteInk,
+            if (text != null) ...[
+              const SizedBox(height: SpacingScale.s12),
+              Text(
+                text!,
+                style: theme.textTheme.bodySmall!.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: colors.noteInk,
+                ),
               ),
-            ),
+            ],
+            for (final child in children) ...[
+              const SizedBox(height: SpacingScale.s12),
+              child,
+            ],
             if (action != null) ...[
               const SizedBox(height: SpacingScale.s12),
               ConstrainedBox(
