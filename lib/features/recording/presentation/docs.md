@@ -5,7 +5,7 @@ Path: @/lib/features/recording/presentation
 ### Overview
 
 - Holds the user-facing screens for the recording feature: the recordings
-  list, the detail screen, the recording flow / quick recording, the trim
+  list, the detail screen, the recording flow, the trim
   editor, the file import flow, and the supporting notifiers and widgets.
 - The detail screen is the central hub for editing a recording's metadata.
   As of ENG-194 it is a thin consumer: its load orchestration and mutations live
@@ -113,7 +113,9 @@ Path: @/lib/features/recording/presentation
 - What stays in the widget: the dialogs / bottom sheets, the snackbar mapping,
   the `file_picker` invocation, the share/export UI (`AudioExporter`),
   `_probeDuration` (it spins up a real `AudioPlayer` to read the picked file's
-  duration), and `_ensureLocalFile`. `_ensureLocalFile` is now only the
+  duration), and `_ensureLocalFile`. «Baixar o áudio» asks nothing: it says
+  «Baixando o áudio», or, offline with no audio on the phone, that it needs
+  internet. `_ensureLocalFile`, used by cutting only, is the
   **confirmation-dialog + progress-spinner shell**: it asks the user
   (`recording_downloadAudio`), shows a blocking spinner, and delegates the
   actual GCS download + cache write to `_notifier.downloadAndCache` — the
@@ -637,7 +639,7 @@ Path: @/lib/features/recording/presentation
   it used to return `SaveTitleResult.saved` when offline with a `serverId`,
   where `saveRecordingDescription` already returned `savedLocallyOnly` in the
   identical situation.
-- **The "download for edit" UX dialog gating.** `_ensureLocalFile` first
+- **The "download for edit" UX dialog gating.** Before cutting, `_ensureLocalFile` first
   asks the user for confirmation (`recording_downloadAudio`) before
   pulling the bytes. If the user cancels, no write happens; if the
   download fails, the dialog dismisses and a localized error snackbar is
@@ -710,7 +712,7 @@ Path: @/lib/features/recording/presentation
   load also leaves `recording` null, the screen's `build` checks the
   error state **before** the not-found state, so a real error is shown
   instead of a misleading "not found" screen.
-- **Quick Recording is resilient to large system fonts via responsive
+- **Recording is resilient to large system fonts via responsive
   layout (ENG-171).** The recording-flow "ready" state (in
   [./widgets/recording_step.dart](widgets/recording_step.dart)) reflows under a
   large OS `textScaler` rather than clamping it down — see

@@ -188,13 +188,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     incompleteCount: homeState.incompleteCount,
     onSave: () => ParaSalvarSheet.show(
       context,
-      onSessionResumed: () => unawaited(
-        openScreen<void>(
-          context,
-          ref,
-          ref.read(isWebPlatformProvider) ? '/record' : '/record-flow',
-        ),
-      ),
+      onSessionResumed: () =>
+          unawaited(openScreen<void>(context, ref, '/record')),
     ),
     onResolve: () async {
       if (homeState.notSentCount > 1) {

@@ -600,9 +600,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_selectGenre => 'Makim Kain';
 
   @override
-  String get recording_selectRegister => 'Makim Rejista';
-
-  @override
   String get recording_selectRegisterSubtitle => 'Makim pasin bilong toktok';
 
   @override
@@ -619,10 +616,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_noSubcategories => 'I no gat sabkategori i stap';
-
-  @override
-  String get recording_registerDescription =>
-      'Makim pasin bilong toktok we i stret long ton na fomol bilong dispela rekoding.';
 
   @override
   String get recording_titleHint => 'Nem bilong rekoding';
@@ -2138,10 +2131,46 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_projectCreated => 'Wokim long';
 
   @override
-  String get admin_noProjects => 'I no painim projek';
+  String get admin_noProjects => 'I no gat projek yet.';
 
   @override
   String get admin_unknownLanguage => 'Tokples i no save';
+
+  @override
+  String get admin_allProjects => 'Olgeta projek';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count projek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count memba',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekoding',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'i no gat rekoding';
 
   @override
   String get admin_genresAndSubcategories => 'Ol Kain na Sabkategori';
@@ -2693,9 +2722,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_pause => 'Stopim liklik';
-
-  @override
-  String get quickRecord_title => 'Rekodim Hariap';
 
   @override
   String get quickRecord_subtitle => 'Makim kain bihain';

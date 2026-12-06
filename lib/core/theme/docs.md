@@ -40,7 +40,7 @@ Path: @/lib/core/theme
   applies `MediaQuery.withClampedTextScaling(maxScaleFactor: 2.0)` (ENG-171, foundation
   of the ENG-177 a11y program). This bounds the OS `textScaler` every screen
   reads, so pathological system font settings (>2×) cannot break layouts
-  app-wide. Per-screen responsive layout (e.g. the Quick Recording ready state
+  app-wide. Per-screen responsive layout (e.g. the recording ready state
   in
   [/lib/features/recording/presentation/widgets/recording_step.dart](/lib/features/recording/presentation/widgets/recording_step.dart),
   and the profile + project feature widgets in
