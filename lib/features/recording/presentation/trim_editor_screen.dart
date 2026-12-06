@@ -464,10 +464,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           context,
           l10n.trim_notSaved,
           tone: QuickNoticeTone.failed,
-          action: QuickNoticeAction(
-            l10n.common_retry,
-            () => _runSave(chosenMode, withDivisions: true),
-          ),
+          action: QuickNoticeAction(l10n.common_retry, _saveSplit),
         );
       case TrimSaveFailed(:final error):
         final friendly = friendlyErrorFor(error, l10n);
