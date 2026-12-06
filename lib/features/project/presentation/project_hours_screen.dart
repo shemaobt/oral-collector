@@ -75,7 +75,12 @@ class _ProjectHoursScreenState extends ConsumerState<ProjectHoursScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+              padding: const EdgeInsets.fromLTRB(
+                SpacingScale.s20,
+                6,
+                SpacingScale.s20,
+                0,
+              ),
               child: Text(
                 l10n.projectHours_lead,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -98,7 +103,12 @@ class _ProjectHoursScreenState extends ConsumerState<ProjectHoursScreen> {
     bool held,
   ) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, SpacingScale.s48),
+      padding: const EdgeInsets.fromLTRB(
+        SpacingScale.s16,
+        18,
+        SpacingScale.s16,
+        SpacingScale.s48,
+      ),
       children: [
         if (held)
           for (final (i, genre) in genres.indexed) ...[

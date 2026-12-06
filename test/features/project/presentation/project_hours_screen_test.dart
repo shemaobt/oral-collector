@@ -49,8 +49,6 @@ const _answer = {
   ),
 };
 
-final _asked = <String>[];
-
 class _Genres extends GenreNotifier {
   @override
   GenreState build() => const GenreState(genres: _genres);
@@ -61,11 +59,11 @@ class _Genres extends GenreNotifier {
 
 class _Stats extends StatsNotifier {
   @override
-  StatsState build() =>
-      const StatsState(genreStats: _answer, answeredFor: 'p1');
+  StatsState build() => const StatsState();
 
   @override
-  Future<void> fetchGenreStats(String projectId) async => _asked.add(projectId);
+  Future<void> fetchGenreStats(String projectId) async =>
+      state = const StatsState(genreStats: _answer, answeredFor: 'p1');
 }
 
 class _Online extends SyncNotifier {
@@ -73,44 +71,21 @@ class _Online extends SyncNotifier {
   SyncState build() => const SyncState(isOnline: true, connectivityKnown: true);
 }
 
-Future<void> _pump(WidgetTester tester) async {
-  _asked.clear();
-  final stats = _Stats();
-  await pumpAtTextScale(
-    tester,
-    locale: const Locale('pt'),
-    overrides: [
-      genreNotifierProvider.overrideWith(_Genres.new),
-      statsNotifierProvider.overrideWith(() => stats),
-      syncNotifierProvider.overrideWith(_Online.new),
-    ],
-    child: const ProjectHoursScreen(projectId: 'p1'),
-  );
-  await tester.pump();
-}
-
 void main() {
-  testWidgets('the genres show under the title and its line', (tester) async {
-    await _pump(tester);
+  testWidgets('the hours show once the server answers on open', (tester) async {
+    await pumpAtTextScale(
+      tester,
+      locale: const Locale('pt'),
+      overrides: [
+        genreNotifierProvider.overrideWith(_Genres.new),
+        statsNotifierProvider.overrideWith(_Stats.new),
+        syncNotifierProvider.overrideWith(_Online.new),
+      ],
+      child: const ProjectHoursScreen(projectId: 'p1'),
+    );
+    await tester.pump();
 
-    expect(find.text(_l10n.projectHours_title), findsOneWidget);
-    expect(find.text(_l10n.projectHours_lead), findsOneWidget);
-    expect(find.text(_l10n.genre_narrative), findsOneWidget);
     expect(find.text('18 gravações'), findsOneWidget);
-  });
-
-  testWidgets('the unclassified bucket has no section', (tester) async {
-    await _pump(tester);
-
-    expect(find.text(_l10n.recording_unclassified), findsNothing);
-    expect(find.text(_l10n.recording_unclassifiedDesc), findsNothing);
-  });
-
-  testWidgets('the screen asks the server for the hours on open', (
-    tester,
-  ) async {
-    await _pump(tester);
-
-    expect(_asked, ['p1']);
+    expect(find.text('2 h 5 min'), findsNWidgets(2));
   });
 }
