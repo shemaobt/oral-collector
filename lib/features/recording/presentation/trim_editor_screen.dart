@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/errors/app_exception.dart';
@@ -21,6 +20,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
+import '../../../shared/widgets/needs_you_block.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/row_group.dart';
 import '../../../shared/widgets/section_header.dart';
@@ -38,6 +38,7 @@ import 'part_classification.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/cut_header.dart';
 import 'widgets/cut_phone_body.dart';
+import 'widgets/cut_top.dart';
 import 'widgets/cut_waiting.dart';
 import 'widgets/divide_where_listening.dart';
 import 'widgets/playback_key_handler.dart';
@@ -560,69 +561,13 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     );
     final isWeb = ref.watch(isWebPlatformProvider);
 
-    if (!isWeb &&
-        (state.isLoading ||
-            state.errorMessage != null ||
-            state.loadError != null ||
-            state.recording == null)) {
-      return _phoneWaitingScaffold(l10n, state);
-    }
-
-    if (state.isLoading) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: BackButton(onPressed: _leave),
-          title: Text(l10n.trim_title),
-        ),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    // Error takes precedence over not-found: a failed load leaves the recording
-    // null, so checking not-found first would mask the real error (ENG-140 F21).
-    final errorText =
-        state.errorMessage ??
-        (state.loadError != null
-            ? friendlyErrorFor(state.loadError!, l10n)
-            : null);
-    if (errorText != null) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: BackButton(onPressed: _leave),
-          title: Text(l10n.trim_title),
-        ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(SpacingScale.s32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  LucideIcons.downloadCloud,
-                  size: 48,
-                  color: theme.colorScheme.secondary,
-                ),
-                const SizedBox(height: SpacingScale.s16),
-                Text(
-                  errorText,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (state.recording == null) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: BackButton(onPressed: _leave),
-          title: Text(l10n.trim_title),
-        ),
-        body: Center(child: Text(l10n.trim_notFound)),
-      );
+    if (state.isLoading ||
+        state.errorMessage != null ||
+        state.loadError != null ||
+        state.recording == null) {
+      return isWeb
+          ? _webWaitingScaffold(l10n, state)
+          : _phoneWaitingScaffold(l10n, state);
     }
 
     final colors = AppColors.of(context);
@@ -750,6 +695,50 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _webWaitingScaffold(AppLocalizations l10n, TrimEditorState state) {
+    final Widget card;
+    if (state.isLoading) {
+      card = const CutOpeningCard.web();
+    } else if (state.errorMessage == l10n.recording_secondaryCollisionBanner) {
+      card = NeedsYouBlock(
+        title: l10n.sendState_needsYou,
+        text: l10n.trim_secondaryEqualsPrimary,
+        action: AppButton(
+          label: l10n.common_fix,
+          size: HandCutButtonSize.small,
+          onPressed: _leave,
+        ),
+      );
+    } else if (state.errorMessage != null || state.loadError != null) {
+      card = CutNotOpenedCard(
+        message: l10n.trim_audioUrlNotAvailable,
+        onRetry: _load,
+      );
+    } else {
+      card = CutNotOpenedCard(message: l10n.trim_notFound);
+    }
+    return Scaffold(
+      body: SafeArea(
+        child: TrimWebColumns(
+          first: Column(
+            spacing: 22,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CutTop(
+                back: true,
+                title: l10n.recording_editAudio,
+                recording: state.recording,
+                onLeave: _leave,
+              ),
+              card,
+            ],
+          ),
+          second: const SizedBox.shrink(),
+        ),
+      ),
     );
   }
 
