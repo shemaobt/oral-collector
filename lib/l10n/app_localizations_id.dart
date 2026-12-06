@@ -1504,6 +1504,15 @@ class AppLocalizationsId extends AppLocalizations {
       'Rekaman diganti dengan yang baru, dengan volume yang diubah. Tindakan ini tidak dapat dibatalkan.';
 
   @override
+  String get trim_volumeSaved => 'Volume disimpan';
+
+  @override
+  String get trim_notSaved => 'Gagal menyimpan.';
+
+  @override
+  String get common_see => 'Lihat';
+
+  @override
   String trim_recordedOn(String date) {
     return 'direkam pada $date';
   }

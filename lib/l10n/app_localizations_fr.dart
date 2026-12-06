@@ -1554,6 +1554,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'enregistrement est remplacé par un nouveau, avec le volume modifié. Cette action est irréversible.';
 
   @override
+  String get trim_volumeSaved => 'Volume enregistré';
+
+  @override
+  String get trim_notSaved => 'Impossible d\'enregistrer.';
+
+  @override
+  String get common_see => 'Voir';
+
+  @override
   String trim_recordedOn(String date) {
     return 'enregistrée le $date';
   }

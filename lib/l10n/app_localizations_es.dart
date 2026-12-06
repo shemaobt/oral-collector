@@ -1535,6 +1535,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'La grabación se reemplaza por una nueva, con el volumen cambiado. No se puede deshacer.';
 
   @override
+  String get trim_volumeSaved => 'Volumen guardado';
+
+  @override
+  String get trim_notSaved => 'No se pudo guardar.';
+
+  @override
+  String get common_see => 'Ver';
+
+  @override
   String trim_recordedOn(String date) {
     return 'grabada el $date';
   }

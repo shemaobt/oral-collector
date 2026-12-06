@@ -1527,6 +1527,15 @@ class AppLocalizationsHi extends AppLocalizations {
       'रिकॉर्डिंग की जगह बदली हुई आवाज़ वाली एक नई रिकॉर्डिंग आ जाती है। इसे पूर्ववत नहीं किया जा सकता।';
 
   @override
+  String get trim_volumeSaved => 'आवाज़ सहेजी गई';
+
+  @override
+  String get trim_notSaved => 'सहेजा नहीं जा सका।';
+
+  @override
+  String get common_see => 'देखें';
+
+  @override
   String trim_recordedOn(String date) {
     return '$date को रिकॉर्ड की गई';
   }

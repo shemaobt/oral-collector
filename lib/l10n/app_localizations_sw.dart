@@ -1529,6 +1529,15 @@ class AppLocalizationsSw extends AppLocalizations {
       'Rekodi inabadilishwa na mpya, yenye sauti iliyobadilishwa. Kitendo hiki hakiwezi kubatilishwa.';
 
   @override
+  String get trim_volumeSaved => 'Sauti imehifadhiwa';
+
+  @override
+  String get trim_notSaved => 'Imeshindikana kuhifadhi.';
+
+  @override
+  String get common_see => 'Ona';
+
+  @override
   String trim_recordedOn(String date) {
     return 'ilirekodiwa $date';
   }
