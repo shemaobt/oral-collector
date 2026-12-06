@@ -133,6 +133,20 @@ void _expectHours() {
 }
 
 void main() {
+  testWidgets('the line under the title scrolls with the sections', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(
+      find.descendant(
+        of: find.byType(Scrollable),
+        matching: find.text(_l10n.projectHours_lead),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the hours show once the server answers on open', (tester) async {
     await _pump(tester);
 

@@ -105,54 +105,57 @@ class _ProjectHoursScreenState extends ConsumerState<ProjectHoursScreen> {
               popOrGo(context, '/project/${widget.projectId}/settings'),
         ),
         body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  SpacingScale.s20,
-                  6,
-                  SpacingScale.s20,
-                  0,
-                ),
-                child: Text(
-                  l10n.projectHours_lead,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 15,
-                    height: 1.45,
-                    color: AppColors.of(context).secondary,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: noInternet
-                    ? _noInternet(l10n)
-                    : _sections(_shown(genreState), stats.genreStats, held),
-              ),
-            ],
-          ),
+          child: noInternet
+              ? _noInternet(l10n)
+              : _sections(l10n, _shown(genreState), stats.genreStats, held),
         ),
       ),
     );
   }
 
-  Widget _noInternet(AppLocalizations l10n) => EmptyState.sign(
-    sign: Sign.offline,
-    tone: EmptyTone.failed,
-    title: l10n.projectSettings_noInternet,
-    description: l10n.projectHours_noInternetDescription,
-    padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
-    titleGap: 20,
-    action: AppButton(
-      label: l10n.common_retry,
-      sign: Sign.again,
-      tone: HandCutButtonTone.quiet,
-      size: HandCutButtonSize.small,
-      onPressed: _ask,
+  Widget _lead(AppLocalizations l10n) => Text(
+    l10n.projectHours_lead,
+    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+      fontSize: 15,
+      height: 1.45,
+      color: AppColors.of(context).secondary,
     ),
   );
 
+  Widget _noInternet(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          SpacingScale.s20,
+          6,
+          SpacingScale.s20,
+          0,
+        ),
+        child: _lead(l10n),
+      ),
+      Expanded(
+        child: EmptyState.sign(
+          sign: Sign.offline,
+          tone: EmptyTone.failed,
+          title: l10n.projectSettings_noInternet,
+          description: l10n.projectHours_noInternetDescription,
+          padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
+          titleGap: 20,
+          action: AppButton(
+            label: l10n.common_retry,
+            sign: Sign.again,
+            tone: HandCutButtonTone.quiet,
+            size: HandCutButtonSize.small,
+            onPressed: _ask,
+          ),
+        ),
+      ),
+    ],
+  );
+
   Widget _sections(
+    AppLocalizations l10n,
     List<Genre> genres,
     Map<String, GenreStat> stats,
     bool held,
@@ -160,11 +163,16 @@ class _ProjectHoursScreenState extends ConsumerState<ProjectHoursScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         SpacingScale.s16,
-        18,
+        6,
         SpacingScale.s16,
         SpacingScale.s48,
       ),
       children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s4),
+          child: _lead(l10n),
+        ),
+        const SizedBox(height: 18),
         if (_failed && !held)
           HomeNotLoaded(onRetry: _ask)
         else
