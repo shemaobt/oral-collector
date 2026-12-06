@@ -481,8 +481,9 @@ Path: @/lib/shared/widgets
   shadow; on a phone sheet (`AppSheet.contains`) the `pale` tone on the paper
   shadow; in an `AppWindow` the `pale` tone with no shadow; chosen, `primary`
   with the mark in the card colour and the ink shadow, no ring. The name sits 8
-  below at 13, weight 500 (600 chosen), centred, up to two lines; under a large
-  text scale it shrinks, never below 13, until it wraps on words. A button in
+  below at 13, weight 500 (600 chosen), centred, at the person's text size: it
+  wraps between words on up to two lines, then «…»; a single word wider than its
+  place breaks inside the word. A button in
   semantics, `selected` when chosen, and it takes the press of `Pressable`;
   `semanticLabel` replaces the name for the screen reader («Outro» is heard
   as «Escolher outra pessoa»). `BigChoiceRow` is four equal columns 10 apart,

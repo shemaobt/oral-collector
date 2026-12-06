@@ -46,33 +46,47 @@ void main() {
     await loader.load();
   });
 
-  testWidgets('at twice the text size, long genre names wrap on words', (
-    tester,
-  ) async {
-    await pumpAtTextScale(
-      tester,
-      scale: 2,
-      theme: AppTheme.lightTheme,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: BigChoiceRow(
-          choices: [
-            for (final name in _names)
-              BigChoice.genre(
-                label: name,
-                sign: Sign.next,
-                chosen: false,
-                onTap: () {},
-              ),
-          ],
+  Future<void> pumpNames(WidgetTester tester, List<String> names) =>
+      pumpAtTextScale(
+        tester,
+        scale: 2,
+        theme: AppTheme.lightTheme,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: BigChoiceRow(
+            choices: [
+              for (final name in names)
+                BigChoice.genre(
+                  label: name,
+                  sign: Sign.next,
+                  chosen: false,
+                  onTap: () {},
+                ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+
+  RenderParagraph paragraphOf(WidgetTester tester, String name) =>
+      tester.renderObject<RenderParagraph>(find.text(name));
+
+  testWidgets('a name keeps the text size the person chose', (tester) async {
+    await pumpNames(tester, _names);
 
     for (final name in _names) {
-      final paragraph = tester.renderObject<RenderParagraph>(find.text(name));
-      expect(_wrapsOnWords(paragraph), isTrue, reason: name);
-      expect(paragraph.didExceedMaxLines, isFalse, reason: name);
+      expect(paragraphOf(tester, name).textScaler.scale(13), 26, reason: name);
     }
+  });
+
+  testWidgets('a name wraps between words, on at most two lines', (
+    tester,
+  ) async {
+    await pumpNames(tester, ['Ana Maria', 'Ana Maria Rosa Lima']);
+
+    expect(_wrapsOnWords(paragraphOf(tester, 'Ana Maria')), isTrue);
+    expect(
+      paragraphOf(tester, 'Ana Maria Rosa Lima').didExceedMaxLines,
+      isTrue,
+    );
   });
 }

@@ -103,8 +103,11 @@ class BigChoice extends StatelessWidget {
           spacing: SpacingScale.s8,
           children: [
             mark,
-            _Name(
+            Text(
               label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: _nameSize,
                 height: 1.2,
@@ -115,59 +118,6 @@ class BigChoice extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _Name extends StatelessWidget {
-  const _Name(this.label, {required this.style});
-
-  final String label;
-  final TextStyle style;
-
-  bool _fits(TextScaler scaler, double width, TextDirection direction) {
-    TextPainter painter(String text, int? lines) => TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: direction,
-      textScaler: scaler,
-      maxLines: lines,
-    )..layout(maxWidth: width);
-    final whole = painter(label, 2);
-    final words = [for (final word in label.split(' ')) painter(word, null)];
-    final fits =
-        !whole.didExceedMaxLines &&
-        words.every(
-          (word) =>
-              word.width <= width && word.computeLineMetrics().length == 1,
-        );
-    whole.dispose();
-    for (final word in words) {
-      word.dispose();
-    }
-    return fits;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final system =
-        MediaQuery.textScalerOf(context).scale(_nameSize) / _nameSize;
-    final direction = Directionality.of(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        var factor = system;
-        while (factor > 1 &&
-            !_fits(TextScaler.linear(factor), box.maxWidth, direction)) {
-          factor -= 0.05;
-        }
-        return Text(
-          label,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          textScaler: TextScaler.linear(factor),
-          style: style,
-        );
-      },
     );
   }
 }
