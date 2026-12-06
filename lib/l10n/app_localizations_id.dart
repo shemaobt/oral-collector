@@ -1188,16 +1188,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'Warisi';
-
-  @override
-  String get trim_applyToAll => 'Terapkan ke semua';
-
-  @override
   String get trim_copyFromPrevious => 'Salin dari sebelumnya';
-
-  @override
-  String get trim_classifySegment => 'Klasifikasikan segmen';
 
   @override
   String get trim_volume => 'Volume';
@@ -1363,6 +1354,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trim_partSameAsRecording => 'Sama dengan rekaman';
+
+  @override
+  String get trim_backToParts => 'Kembali ke bagian';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return 'Sama dengan bagian $n';
+  }
+
+  @override
+  String get trim_applyToAllParts => 'Terapkan ke semua bagian';
+
+  @override
+  String get trim_partDone => 'Selesai';
 
   @override
   String get trim_partTakenOut => 'Dikeluarkan: tidak menjadi rekaman';

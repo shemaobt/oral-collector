@@ -617,46 +617,77 @@ void main() {
       expect(stateOf(c).gainDb, 6.0);
     });
 
-    test('setSegmentTaxonomy applies to all segments or just one', () async {
+    test('setSegmentTaxonomy classifies just the one part', () async {
       await seed();
       final c = makeContainer();
       await notifierOf(c).load(isWeb: false);
       notifierOf(c).setSplitPoints([0.5]); // 2 segments
       notifierOf(c).setSegmentTaxonomy(
-        index: 0,
-        applyToAll: true,
-        genreId: 'gAll',
-        subcategoryId: null,
-        registerId: null,
-      );
-      expect(stateOf(c).effectiveGenre(0), 'gAll');
-      expect(stateOf(c).effectiveGenre(1), 'gAll');
-
-      notifierOf(c).setSegmentTaxonomy(
         index: 1,
-        applyToAll: false,
         genreId: 'gOne',
         subcategoryId: null,
         registerId: null,
       );
-      expect(stateOf(c).effectiveGenre(0), 'gAll');
+      expect(stateOf(c).effectiveGenre(0), stateOf(c).recording!.genreId);
       expect(stateOf(c).effectiveGenre(1), 'gOne');
     });
 
-    test('copyFromPrevious copies the previous segment override', () async {
+    (String, String?, String?) classificationOf(ProviderContainer c, int i) => (
+      stateOf(c).effectiveGenre(i),
+      stateOf(c).effectiveSubcategory(i),
+      stateOf(c).effectiveRegister(i),
+    );
+
+    Future<ProviderContainer> twoParts() async {
       await seed();
       final c = makeContainer();
       await notifierOf(c).load(isWeb: false);
-      notifierOf(c).setSplitPoints([0.5]);
-      notifierOf(c).setSegmentTaxonomy(
-        index: 0,
-        applyToAll: false,
-        genreId: 'gPrev',
-        subcategoryId: null,
-        registerId: null,
-      );
+      notifierOf(c)
+        ..setSplitPoints([0.5])
+        ..setSegmentTaxonomy(
+          index: 0,
+          genreId: 'poetic',
+          subcategoryId: 'legend',
+          registerId: 'ceremonial',
+        );
+      return c;
+    }
+
+    test('«Igual à parte 1» gives Parte 2 the genre, subcategory and speech '
+        'of Parte 1; Parte 1 has no part before it', () async {
+      final c = await twoParts();
+
       notifierOf(c).copyFromPrevious(1);
-      expect(stateOf(c).effectiveGenre(1), 'gPrev');
+      expect(classificationOf(c, 1), ('poetic', 'legend', 'ceremonial'));
+
+      notifierOf(c).sameAsRecording(1);
+      notifierOf(c).copyFromPrevious(0);
+      expect(classificationOf(c, 0), ('poetic', 'legend', 'ceremonial'));
+      expect(stateOf(c).hasOwnClassification(1), isFalse);
+    });
+
+    test('«Igual à gravação» gives the part back the recording\'s '
+        'classification', () async {
+      final c = await twoParts();
+
+      notifierOf(c).sameAsRecording(0);
+
+      expect(stateOf(c).hasOwnClassification(0), isFalse);
+      expect(classificationOf(c, 0), ('g0', 'sub0', 'reg0'));
+    });
+
+    test('«Aplicar a todas as partes» gives every part the classification of '
+        'the part open, or the recording\'s when it has none', () async {
+      final c = await twoParts();
+
+      notifierOf(c).classifyAllLike(0);
+      expect(classificationOf(c, 1), ('poetic', 'legend', 'ceremonial'));
+
+      notifierOf(c)
+        ..sameAsRecording(1)
+        ..classifyAllLike(1);
+      expect(stateOf(c).hasOwnClassification(0), isFalse);
+      expect(stateOf(c).hasOwnClassification(1), isFalse);
     });
 
     test('«Juntar tudo de novo» leaves one part, nothing taken out, no part '
@@ -668,7 +699,6 @@ void main() {
         ..toggleExclude(2)
         ..setSegmentTaxonomy(
           index: 0,
-          applyToAll: false,
           genreId: 'gOther',
           subcategoryId: null,
           registerId: null,
@@ -922,7 +952,6 @@ void main() {
         ..toggleExclude(2)
         ..setSegmentTaxonomy(
           index: 1,
-          applyToAll: false,
           genreId: 'g1',
           subcategoryId: 'sub1',
           registerId: 'reg1',
