@@ -851,6 +851,11 @@ Path: @/lib/features/recording/presentation/notifiers
   `MediaRecorderDelegate` builds the object URL in a local, completes a null
   `_onStopCompleter`, and resets its chunks *before* the state event reaches
   us — so warning early is the whole mitigation.
+- **In the browser nothing starts unless the browser can keep the audio
+  (ENG-3507).** The audio is written only at stop, so `_startWeb` first asks
+  for a test file to be kept and given back, and for 50 MB free when the
+  browser reports a figure. A refusal comes before the recorder and the session
+  row, and sets `browserCannotKeepAudio`.
 - **`isWebPlatformProvider` and `webAudioRecorderFactoryProvider` exist so the
   browser capture path can be driven in VM tests**, where `kIsWeb` is always
   false. They default to `kIsWeb` and `AudioRecorder.new`; `startRecording`,

@@ -12,6 +12,7 @@ import 'package:oral_collector/features/admin/presentation/widgets/cleaning_sect
 import 'package:oral_collector/features/admin/presentation/widgets/overview_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/projects_section.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -60,15 +61,18 @@ class _OneProject extends FakeAdminData {
 Future<void> _open(
   WidgetTester tester,
   FakeAdminData data, {
+  Size size = kPhoneSize,
+  bool web = false,
   SyncNotifier Function() sync = OnlineSync.new,
   _Network? network,
 }) async {
-  tester.view.physicalSize = kPhoneSize;
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        isWebPlatformProvider.overrideWithValue(web),
         authNotifierProvider.overrideWith(PlatformAdmin.new),
         syncNotifierProvider.overrideWith(sync),
         adminRepositoryProvider.overrideWithValue(data),
@@ -101,10 +105,7 @@ void main() {
   testWidgets('each part that did not load is said in its own sentence', (
     tester,
   ) async {
-    await _open(
-      tester,
-      FakeAdminData(failing: {#stats, #projects, #cleaning, #genres}),
-    );
+    await _open(tester, FakeAdminData(failing: {#stats, #projects, #cleaning}));
 
     final said = <String>[];
     while (find.textContaining('Pull to try again').evaluate().isNotEmpty) {
@@ -358,4 +359,22 @@ void main() {
     expect(find.byType(OverviewSection), findsNothing);
     expect(tester.getTopLeft(find.byType(TabBar)), tabs);
   });
+
+  for (final (layout, size) in [
+    ('wide', const Size(1200, 800)),
+    ('narrow', kPhoneSize),
+  ]) {
+    testWidgets('on the $layout web the admin screen has no Genres, and '
+        'Cleaning still opens', (tester) async {
+      await _open(tester, FakeAdminData(), size: size, web: true);
+
+      expect(find.text('Genres'), findsNothing);
+
+      await tester.ensureVisible(find.text('Cleaning'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cleaning'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CleaningSection), findsOneWidget);
+    });
+  }
 }

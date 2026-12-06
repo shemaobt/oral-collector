@@ -19,6 +19,9 @@ import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/theme/app_motion.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
@@ -50,6 +53,7 @@ import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
 import 'package:oral_collector/shared/widgets/waveform_visualizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import '../../../support/pump_until.dart';
 
@@ -76,6 +80,44 @@ class _IdleSync extends SyncNotifier {
 
   @override
   Future<void> processQueue() async {}
+}
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState();
+
+  @override
+  Future<void> fetchGenres() async => state = const GenreState(
+    genres: [
+      Genre(id: 'unclassified', name: 'Unclassified'),
+      Genre(
+        id: 'g-narrative',
+        name: 'Narrative',
+        subcategories: [
+          Subcategory(
+            id: 's-origin',
+            genreId: 'g-narrative',
+            name: 'Origin / Creation Story',
+          ),
+        ],
+      ),
+      Genre(
+        id: 'g-discourse',
+        name: 'Oral Discourse',
+        subcategories: [
+          Subcategory(id: 's-prayer', genreId: 'g-discourse', name: 'Prayer'),
+        ],
+      ),
+    ],
+  );
+}
+
+class _FullStorage extends InMemorySharedPreferencesStore {
+  _FullStorage() : super.empty();
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) =>
+      Future.error(StateError('QuotaExceededError'));
 }
 
 class _Server implements DirectRecordingUploader, RecordingApiRepository {
@@ -242,6 +284,7 @@ void main() {
         authNotifierProvider.overrideWith(_SignedIn.new),
         projectNotifierProvider.overrideWith(_ActiveProject.new),
         syncNotifierProvider.overrideWith(_IdleSync.new),
+        genreNotifierProvider.overrideWith(_Genres.new),
         directRecordingUploaderProvider.overrideWithValue(server),
         recordingApiRepositoryProvider.overrideWithValue(server),
         recordingClockProvider.overrideWithValue(() => clockNow),
@@ -311,6 +354,15 @@ void main() {
       ..describe(' $_thirtyTwoLetters\n');
   }
 
+  Future<SaveRecordingNotifier> cameBack(RecordingResult result) async {
+    container.dispose();
+    container = reopened();
+    final provider = saveRecordingProvider(result);
+    container.listen(provider, (_, _) {});
+    await pumpEventQueue();
+    return container.read(provider.notifier);
+  }
+
   List<String> unsaved() => [
     for (final s in container.read(interruptedSessionsProvider)) s.sessionId,
   ];
@@ -318,6 +370,11 @@ void main() {
   Future<List<LocalRecording>> savedRows() => container
       .read(localRecordingRepositoryProvider)
       .getAllRecordings(_projectId);
+
+  List<List<String?>> sentChoices() => [
+    for (final m in server.sent)
+      [m.genreId, m.subcategoryId, m.registerId, m.title],
+  ];
 
   void expectSentOnce() {
     final meta = server.sent.single;
@@ -437,23 +494,22 @@ void main() {
     expect([row.serverId, row.uploadStatus], ['srv-1', 'uploaded']);
   });
 
-  test('a send whose answer was lost is sent again, even from a reopened '
-      'page, as the same recording, so the server can tell it already has '
-      'it', () async {
+  test('a send whose answer was lost is found again from a reopened page, '
+      'even under another title, and is not sent twice', () async {
     final result = await stopped();
     server.lostAnswers = 1;
-
     await expectLater(filled(result).save(locale: 'pt'), throwsException);
-    container.dispose();
-    container = reopened();
-    await filled(result).save(locale: 'pt');
+    final notifier = await cameBack(result);
+    notifier.retitle('Chegada ao rio');
 
-    final [first, second] = server.sent;
-    expect(first.recordedAt, DateTime(2026, 11, 23, 14, 32));
-    expect(second.recordedAt, first.recordedAt);
-    expect(second.title, first.title);
+    await notifier.save(locale: 'pt');
+
+    expect(server.sent.single.recordedAt, DateTime(2026, 11, 23, 14, 32));
     final row = (await savedRows()).single;
-    expect([row.serverId, row.uploadStatus], ['srv-1', 'uploaded']);
+    expect(
+      [row.serverId, row.uploadStatus, row.title],
+      ['srv-1', 'uploaded', '23 nov, 14:32'],
+    );
   });
 
   test('a large send cut short is sent again under the same name, and '
@@ -484,6 +540,135 @@ void main() {
 
     expect(server.sent, isEmpty);
     expect(await savedRows(), isEmpty);
+  });
+
+  test('1 — the genre, subcategory, register and title chosen are sent '
+      'with the recording and kept with it', () async {
+    final notifier = filled(await stopped())
+      ..chooseGenre('g-narrative')
+      ..chooseSubcategory('s-origin')
+      ..chooseRegister('casual')
+      ..retitle(' Chegada ao rio ');
+
+    await notifier.save(locale: 'pt');
+
+    expect(sentChoices(), [
+      ['g-narrative', 's-origin', 'casual', 'Chegada ao rio'],
+    ]);
+    final row = (await savedRows()).single;
+    expect(
+      [row.genreId, row.subcategoryId, row.registerId, row.title],
+      ['g-narrative', 's-origin', 'casual', 'Chegada ao rio'],
+    );
+    expect(row.automaticTitle, isNull);
+  });
+
+  test('2 — another genre drops the subcategory of the first, and a title '
+      'of spaces is the date title', () async {
+    final notifier = filled(await stopped())
+      ..chooseGenre('g-narrative')
+      ..chooseSubcategory('s-origin')
+      ..chooseGenre('g-discourse')
+      ..retitle('   ');
+
+    await notifier.save(locale: 'pt');
+
+    expect(sentChoices(), [
+      ['g-discourse', 'unclassified', null, '23 nov, 14:32'],
+    ]);
+  });
+
+  test('2 — a genre and a register unchosen are not sent', () async {
+    final notifier = filled(await stopped())
+      ..chooseGenre('g-narrative')
+      ..chooseSubcategory('s-origin')
+      ..chooseRegister('casual')
+      ..chooseGenre(null)
+      ..chooseRegister(null);
+
+    await notifier.save(locale: 'pt');
+
+    expect(sentChoices(), [
+      ['unclassified', 'unclassified', null, '23 nov, 14:32'],
+    ]);
+  });
+
+  test('a genre or subcategory the list no longer has is not sent', () async {
+    await container.read(genreNotifierProvider.notifier).fetchGenres();
+    final notifier = filled(await stopped())
+      ..chooseGenre('g-gone')
+      ..chooseSubcategory('s-origin');
+    server.lostAnswers = 1;
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    server.held.clear();
+    notifier
+      ..chooseGenre('g-narrative')
+      ..chooseSubcategory('s-gone');
+
+    await notifier.save(locale: 'pt');
+
+    expect(
+      [for (final m in server.sent) (m.genreId, m.subcategoryId)],
+      [('unclassified', 'unclassified'), ('g-narrative', 'unclassified')],
+    );
+  });
+
+  test('a typed title a colleague holds is never renamed', () async {
+    final result = await stopped();
+    final notifier = filled(result)..retitle('Chegada ao rio');
+    server.colleagueHolds('Chegada ao rio', _like);
+
+    await expectLater(
+      notifier.save(locale: 'pt'),
+      throwsA(predicate(isDuplicateRecordingTitle)),
+    );
+
+    expect([for (final m in server.sent) m.title], ['Chegada ao rio']);
+    expect(await savedRows(), isEmpty);
+    expect(File(result.filePath).existsSync(), isTrue);
+  });
+
+  test('a reopened page keeps the choices and the title', () async {
+    final result = await stopped();
+    filled(result)
+      ..chooseGenre('g-narrative')
+      ..chooseSubcategory('s-origin')
+      ..chooseRegister('casual')
+      ..retitle('Chegada ao rio');
+    await pumpEventQueue();
+
+    await (await cameBack(result)).save(locale: 'pt');
+
+    expect(sentChoices(), [
+      ['g-narrative', 's-origin', 'casual', 'Chegada ao rio'],
+    ]);
+  });
+
+  test('a browser that refuses to store the draft still sends the '
+      'recording', () async {
+    final result = await stopped();
+    SharedPreferencesStorePlatform.instance = _FullStorage();
+    final notifier = filled(result);
+
+    await notifier.save(locale: 'pt');
+
+    expect(server.sent.single.storytellerId, 'st-iraci');
+    expect((await savedRows()).single.uploadStatus, 'uploaded');
+  });
+
+  test('a genre chosen before anything else is kept too', () async {
+    final result = await stopped();
+    final provider = saveRecordingProvider(result);
+    container.listen(provider, (_, _) {});
+    container.read(provider.notifier).chooseGenre('g-narrative');
+    await pumpEventQueue();
+    final notifier = await cameBack(result)
+      ..choose('st-iraci')
+      ..describe(_thirtyTwoLetters);
+
+    await notifier.save(locale: 'pt');
+
+    expect(server.sent.single.genreId, 'g-narrative');
   });
 
   group('the page', () {

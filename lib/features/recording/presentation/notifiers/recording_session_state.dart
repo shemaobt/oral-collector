@@ -63,6 +63,7 @@ class RecordingState {
   final bool isPendingResume;
   final bool wasResumedSession;
   final bool microphoneRefused;
+  final bool browserCannotKeepAudio;
   final String? currentGenreName;
   final String? currentSubcategoryName;
   final RecordingStopError? lastStopError;
@@ -87,6 +88,7 @@ class RecordingState {
     this.isPendingResume = false,
     this.wasResumedSession = false,
     this.microphoneRefused = false,
+    this.browserCannotKeepAudio = false,
     this.currentGenreName,
     this.currentSubcategoryName,
     this.lastStopError,

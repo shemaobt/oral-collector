@@ -836,6 +836,8 @@
   "recording_recordAnew": "다시 녹음",
   "recording_micRefusedWeb": "브라우저에서 마이크 사용을 허용하지 않았습니다.",
   "recording_micRefusedWebHint": "주소 옆의 자물쇠에서 마이크를 허용하세요.",
+  "recording_browserCannotKeepTitle": "이 브라우저는 녹음을 저장할 수 없습니다",
+  "recording_browserCannotKeepBody": "시크릿 창에서 나가거나, 기기의 저장 공간을 비우거나, 다른 브라우저를 사용하세요.",
   "recording_finalizationFailedBody": "오디오 복구를 시도했지만 사용 가능한 구간이 없었습니다.",
   "recording_finalizationFailedBodyPipeline": "이 녹음의 처리를 끝내지 못했습니다. 저장되지 않은 녹음에 보관되어 있습니다.",
   "recording_finalizationErrorBack": "뒤로",

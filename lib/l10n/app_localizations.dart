@@ -4844,6 +4844,18 @@ abstract class AppLocalizations {
   /// **'Allow the microphone in the padlock next to the address.'**
   String get recording_micRefusedWebHint;
 
+  /// No description provided for @recording_browserCannotKeepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser can\'t keep the recording'**
+  String get recording_browserCannotKeepTitle;
+
+  /// No description provided for @recording_browserCannotKeepBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the private window, free up space on the device or use another browser.'**
+  String get recording_browserCannotKeepBody;
+
   /// No description provided for @recording_finalizationFailedBody.
   ///
   /// In en, this message translates to:

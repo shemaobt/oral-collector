@@ -2842,6 +2842,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_micRefusedWebHint => '주소 옆의 자물쇠에서 마이크를 허용하세요.';
 
   @override
+  String get recording_browserCannotKeepTitle => '이 브라우저는 녹음을 저장할 수 없습니다';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      '시크릿 창에서 나가거나, 기기의 저장 공간을 비우거나, 다른 브라우저를 사용하세요.';
+
+  @override
   String get recording_finalizationFailedBody =>
       '오디오 복구를 시도했지만 사용 가능한 구간이 없었습니다.';
 

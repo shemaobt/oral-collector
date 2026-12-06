@@ -324,6 +324,26 @@ void main() {
     );
   });
 
+  test('on the phone a title left in the draft by another screen does not '
+      'name the recording', () async {
+    final result = await stopped();
+    await const ConfirmationDraftStore().write(
+      'u1',
+      result.filePath,
+      const ConfirmationDraft(
+        title: 'De outra tela',
+        description: _thirtyTwoLetters,
+        storytellerId: 'st-iraci',
+      ),
+    );
+    final notifier = form(result);
+    await pumpEventQueue();
+
+    await notifier.save(locale: 'pt');
+
+    expect((await savedRows()).single.title, '23 nov, 14:32');
+  });
+
   test('5 — a kept recording saved through both steps leaves para salvar, '
       'named by its own date', () async {
     final result = await stopped(startedAt: DateTime(2026, 11, 22, 9, 5));
