@@ -1553,6 +1553,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Enregistrement en cours, ne fermez pas l\'onglet';
 
   @override
+  String get trim_stillRunning =>
+      'Pas encore terminé. La modification apparaîtra ici une fois prête.';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       'La classification alternative de cet enregistrement est identique à la principale. Corrigez-la avant de découper.';
 

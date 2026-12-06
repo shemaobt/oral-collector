@@ -1533,6 +1533,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_savingDontClose => 'Guardando, no cierres la pestaña';
 
   @override
+  String get trim_stillRunning =>
+      'Todavía no terminó. El cambio aparece aquí cuando esté listo.';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       'La clasificación alternativa de esta grabación es igual a la principal. Corrígela antes de dividir.';
 

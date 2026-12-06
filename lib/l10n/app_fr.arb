@@ -418,6 +418,7 @@
   "trim_somethingMustRemain": "Il doit rester un morceau de l'enregistrement.",
   "trim_dividingDontClose": "Découpage en cours, ne fermez pas l'onglet",
   "trim_savingDontClose": "Enregistrement en cours, ne fermez pas l'onglet",
+  "trim_stillRunning": "Pas encore terminé. La modification apparaîtra ici une fois prête.",
   "trim_secondaryEqualsPrimary": "La classification alternative de cet enregistrement est identique à la principale. Corrigez-la avant de découper.",
   "common_fix": "Corriger",
   "trim_webDivideBody": "{count, plural, =1{L'original disparaît, et la partie reste comme enregistrement. Cette action est irréversible.} other{L'original disparaît, et les {count} parties restent comme enregistrements. Cette action est irréversible.}}",

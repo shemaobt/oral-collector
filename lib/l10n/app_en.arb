@@ -842,6 +842,7 @@
   "trim_somethingMustRemain": "A piece of the recording has to remain.",
   "trim_dividingDontClose": "Dividing, don't close the tab",
   "trim_savingDontClose": "Saving, don't close the tab",
+  "trim_stillRunning": "Not finished yet. The change shows up here when it is ready.",
   "trim_secondaryEqualsPrimary": "This recording's alternative classification is the same as its main one. Fix it before dividing.",
   "common_fix": "Fix",
   "trim_webDivideBody": "{count, plural, =1{The original goes, and the part stays as a recording. This cannot be undone.} other{The original goes, and the {count} parts stay as recordings. This cannot be undone.}}",

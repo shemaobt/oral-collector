@@ -418,6 +418,7 @@
   "trim_somethingMustRemain": "Harus ada bagian rekaman yang tersisa.",
   "trim_dividingDontClose": "Sedang membagi, jangan tutup tab",
   "trim_savingDontClose": "Sedang menyimpan, jangan tutup tab",
+  "trim_stillRunning": "Belum selesai. Perubahan akan muncul di sini setelah siap.",
   "trim_secondaryEqualsPrimary": "Klasifikasi alternatif rekaman ini sama dengan klasifikasi utamanya. Perbaiki sebelum membagi.",
   "common_fix": "Perbaiki",
   "trim_webDivideBody": "{count, plural, other{Rekaman asli dihapus, dan {count} bagian tetap sebagai rekaman. Tindakan ini tidak dapat dibatalkan.}}",

@@ -418,6 +418,7 @@
   "trim_somethingMustRemain": "Lazima kibaki kipande cha rekodi.",
   "trim_dividingDontClose": "Inagawanya, usifunge kichupo",
   "trim_savingDontClose": "Inahifadhi, usifunge kichupo",
+  "trim_stillRunning": "Bado haijaisha. Mabadiliko yataonekana hapa yakiwa tayari.",
   "trim_secondaryEqualsPrimary": "Uainishaji mbadala wa rekodi hii ni sawa na ule mkuu. Urekebishe kabla ya kugawanya.",
   "common_fix": "Rekebisha",
   "trim_webDivideBody": "{count, plural, =1{Rekodi ya awali inaondoka, na sehemu inabaki kama rekodi. Kitendo hiki hakiwezi kubatilishwa.} other{Rekodi ya awali inaondoka, na sehemu {count} zinabaki kama rekodi. Kitendo hiki hakiwezi kubatilishwa.}}",

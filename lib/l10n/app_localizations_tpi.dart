@@ -1511,6 +1511,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_savingDontClose => 'Sevim i wok, no ken pasim tab';
 
   @override
+  String get trim_stillRunning =>
+      'I no pinis yet. Senis bai i kamap hia taim em i redi.';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       'Narapela klasifikesen bilong dispela rekoding i wankain olsem namba wan. Stretim pastaim long brukim.';
 

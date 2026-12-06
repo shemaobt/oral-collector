@@ -456,6 +456,7 @@
   "trim_somethingMustRemain": "录音必须留下一部分。",
   "trim_dividingDontClose": "正在分割，请勿关闭标签页",
   "trim_savingDontClose": "正在保存，请勿关闭标签页",
+  "trim_stillRunning": "尚未完成。准备好后，更改会显示在这里。",
   "trim_secondaryEqualsPrimary": "此录音的备选分类与主分类相同。请先更正再分割。",
   "common_fix": "更正",
   "trim_webDivideBody": "{count, plural, other{原录音会移除，{count} 段保留为录音。此操作无法撤消。}}",
