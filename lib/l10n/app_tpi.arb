@@ -13,6 +13,7 @@
   "common_continue": "Go het",
   "common_next": "Neks",
   "common_retry": "Traim gen",
+  "projectHours_noInternetDescription": "Ol aua bai kamap taim intanet i kam bek.",
   "projectHours_title": "Aua long olgeta liklik grup",
   "projectHours_lead": "Hamas i go pinis long rekodim long olgeta kain stori.",
   "projectHours_recordings": "{count, plural, =1{1 rekod} other{{count} rekod}}",

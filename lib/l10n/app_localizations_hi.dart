@@ -67,6 +67,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_retry => 'पुनः प्रयास';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'इंटरनेट लौटने पर घंटे दिखाई देंगे।';
+
+  @override
   String get projectHours_title => 'उपश्रेणी के अनुसार घंटे';
 
   @override

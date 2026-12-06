@@ -13,6 +13,7 @@
   "common_continue": "जारी रखें",
   "common_next": "अगला",
   "common_retry": "पुनः प्रयास",
+  "projectHours_noInternetDescription": "इंटरनेट लौटने पर घंटे दिखाई देंगे।",
   "projectHours_title": "उपश्रेणी के अनुसार घंटे",
   "projectHours_lead": "हर तरह की कहानी में अब तक कितना रिकॉर्ड हुआ है।",
   "projectHours_recordings": "{count, plural, =1{1 रिकॉर्डिंग} other{{count} रिकॉर्डिंग}}",

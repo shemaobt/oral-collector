@@ -230,6 +230,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get common_retry;
 
+  /// No description provided for @projectHours_noInternetDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The hours appear when the internet is back.'**
+  String get projectHours_noInternetDescription;
+
   /// No description provided for @projectHours_title.
   ///
   /// In en, this message translates to:

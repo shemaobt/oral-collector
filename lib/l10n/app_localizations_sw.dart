@@ -66,6 +66,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_retry => 'Jaribu tena';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'Saa zitaonekana mtandao utakaporudi.';
+
+  @override
   String get projectHours_title => 'Saa kwa kila kategoria ndogo';
 
   @override

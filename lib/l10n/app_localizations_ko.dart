@@ -66,6 +66,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_retry => '재시도';
 
   @override
+  String get projectHours_noInternetDescription => '인터넷이 다시 연결되면 시간이 표시됩니다.';
+
+  @override
   String get projectHours_title => '하위 범주별 시간';
 
   @override
