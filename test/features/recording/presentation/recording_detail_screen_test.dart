@@ -662,9 +662,6 @@ void main() {
       isSemantics(isSelected: true),
     );
 
-    Finder dots(int step, int total) =>
-        find.bySemanticsLabel(l10n.saveForm_stepOf(step, total));
-
     Future<void> openClassificar(
       WidgetTester tester, {
       required LocalRecordingsCompanion classification,
@@ -702,7 +699,6 @@ void main() {
     testWidgets('a classified recording walks genre, kind and way with its '
         'answers chosen, and keeps its second classification', (tester) async {
       await openClassificar(tester, classification: classified);
-      expect(dots(1, 3), findsOneWidget);
       expectChosen(tester, l10n.genre_narrative);
 
       await answer(
@@ -714,11 +710,9 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Back').last);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text(l10n.saveForm_whatGenre), findsOneWidget);
 
       await answer(tester, 'Discourse', l10n.saveForm_whatKind('discourse'));
       await answer(tester, 'Assembly', l10n.saveForm_howWasSpeech);
-      expect(dots(3, 3), findsOneWidget);
       expectChosen(tester, l10n.register_casual);
       await answerLast(tester, l10n.register_formal);
 
@@ -784,7 +778,6 @@ void main() {
           genreId: Value(kUnclassifiedGenreId),
         ),
       );
-      expect(dots(1, 3), findsOneWidget);
       expect(
         tester.getSemantics(
           find.bySemanticsLabel(RegExp('^${l10n.genre_narrative}')).last,

@@ -65,8 +65,8 @@ Path: @/lib/features/recording/presentation/widgets
   `notifier.seek`; the disc calls `notifier.togglePlay`.
   The space-bar shortcut is provided by `PlaybackKeyHandler`, which
   is web-only.
-- The taxonomy-edit dialogs (classify, move category, secondary
-  classification) return a value object the detail screen consumes to
+- The secondary classification fields (classify and move category have no
+  caller since ENG-3163) return a value object the detail screen consumes to
   call the server and mirror the change locally; the replace-audio
   dialog is the confirmation gate that fronts
   `_handleReplaceAudio` on the detail screen.
