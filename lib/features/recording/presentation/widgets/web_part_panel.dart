@@ -25,7 +25,7 @@ import '../part_classification.dart';
 
 const double _choiceGap = 10;
 
-class WebPartPanel extends ConsumerWidget {
+class WebPartPanel extends ConsumerStatefulWidget {
   const WebPartPanel({
     super.key,
     required this.recordingId,
@@ -42,33 +42,39 @@ class WebPartPanel extends ConsumerWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(trimEditorProvider(recordingId).notifier);
-    void close() {
-      if (toAll) notifier.classifyAllLike(index);
-      onClose();
-    }
+  ConsumerState<WebPartPanel> createState() => _WebPartPanelState();
+}
 
-    void choose(PartClassification to) => notifier.setSegmentTaxonomy(
-      index: index,
-      applyToAll: false,
-      genreId: to.genreId,
-      subcategoryId: to.subcategoryId,
-      registerId: to.registerId,
-    );
+class _WebPartPanelState extends ConsumerState<WebPartPanel> {
+  TrimEditorNotifier get _notifier =>
+      ref.read(trimEditorProvider(widget.recordingId).notifier);
 
+  void _close() {
+    if (widget.toAll) _notifier.classifyAllLike(widget.index);
+    widget.onClose();
+  }
+
+  void _choose(PartClassification to) => _notifier.setSegmentTaxonomy(
+    index: widget.index,
+    genreId: to.genreId,
+    subcategoryId: to.subcategoryId,
+    registerId: to.registerId,
+  );
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
     final genres = ref.watch(genreNotifierProvider).genres;
-    final state = ref.watch(trimEditorProvider(recordingId));
+    final state = ref.watch(trimEditorProvider(widget.recordingId));
     final recording = state.recording!;
     final inherited = (
       genreId: recording.genreId,
       subcategoryId: recording.subcategoryId,
       registerId: recording.registerId,
     );
-    final i = index;
+    final i = widget.index;
     final own = state.hasOwnClassification(i);
     final previous = i > 0 ? state.part(i - 1) : null;
     return AppTile(
@@ -86,7 +92,7 @@ class WebPartPanel extends ConsumerWidget {
               RoundButton.sign(
                 sign: Sign.back,
                 semanticLabel: l10n.trim_backToParts,
-                onPressed: close,
+                onPressed: _close,
                 size: RoundButtonSize.small,
                 tone: RoundButtonTone.onCard,
               ),
@@ -113,7 +119,7 @@ class WebPartPanel extends ConsumerWidget {
             explanation: describePart(l10n, genres, inherited),
             selected: !own,
             onCard: true,
-            onTap: () => notifier.sameAsRecording(i),
+            onTap: () => _notifier.sameAsRecording(i),
           ),
           if (previous != null)
             AppOption(
@@ -121,7 +127,7 @@ class WebPartPanel extends ConsumerWidget {
               explanation: describePart(l10n, genres, previous),
               selected: own && state.part(i) == previous,
               onCard: true,
-              onTap: () => notifier.copyFromPrevious(i),
+              onTap: () => _notifier.copyFromPrevious(i),
             ),
           PartChoices(
             chosen: state.part(i),
@@ -131,7 +137,7 @@ class WebPartPanel extends ConsumerWidget {
               subcategoryId: recording.secondarySubcategoryId,
               registerId: recording.secondaryRegisterId,
             ),
-            onChosen: choose,
+            onChosen: _choose,
           ),
           Column(
             spacing: 14,
@@ -143,8 +149,8 @@ class WebPartPanel extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: AppTick(
-                      marked: toAll,
-                      onChanged: onToAll,
+                      marked: widget.toAll,
+                      onChanged: widget.onToAll,
                       label: l10n.trim_applyToAllParts,
                       sentence: true,
                       onCard: true,
@@ -153,7 +159,7 @@ class WebPartPanel extends ConsumerWidget {
                   AppButton(
                     label: l10n.trim_partDone,
                     size: HandCutButtonSize.small,
-                    onPressed: close,
+                    onPressed: _close,
                   ),
                 ],
               ),

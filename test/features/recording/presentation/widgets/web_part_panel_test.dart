@@ -115,7 +115,6 @@ void _classify(ProviderContainer c, int index, PartClassification to) => c
     .read(trimEditorProvider('r').notifier)
     .setSegmentTaxonomy(
       index: index,
-      applyToAll: false,
       genreId: to.genreId,
       subcategoryId: to.subcategoryId,
       registerId: to.registerId,

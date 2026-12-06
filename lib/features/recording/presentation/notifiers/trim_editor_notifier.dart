@@ -294,34 +294,16 @@ class TrimEditorNotifier
 
   void setSegmentTaxonomy({
     required int index,
-    required bool applyToAll,
     required String? genreId,
     required String? subcategoryId,
     required String? registerId,
   }) {
-    if (applyToAll) {
-      state = state.copyWith(
-        segGenreBySig: {
-          for (var i = 0; i < state.segmentCount; i++)
-            state.sigForSegment(i): genreId,
-        },
-        segSubcatBySig: {
-          for (var i = 0; i < state.segmentCount; i++)
-            state.sigForSegment(i): subcategoryId,
-        },
-        segRegisterBySig: {
-          for (var i = 0; i < state.segmentCount; i++)
-            state.sigForSegment(i): registerId,
-        },
-      );
-    } else {
-      final sig = state.sigForSegment(index);
-      state = state.copyWith(
-        segGenreBySig: {...state.segGenreBySig, sig: genreId},
-        segSubcatBySig: {...state.segSubcatBySig, sig: subcategoryId},
-        segRegisterBySig: {...state.segRegisterBySig, sig: registerId},
-      );
-    }
+    final sig = state.sigForSegment(index);
+    state = state.copyWith(
+      segGenreBySig: {...state.segGenreBySig, sig: genreId},
+      segSubcatBySig: {...state.segSubcatBySig, sig: subcategoryId},
+      segRegisterBySig: {...state.segRegisterBySig, sig: registerId},
+    );
   }
 
   void copyFromPrevious(int index) {

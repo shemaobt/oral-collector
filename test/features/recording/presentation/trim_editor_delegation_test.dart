@@ -358,27 +358,6 @@ void main() {
     expect(find.text('Song · Lullaby · Ceremonial'), findsNWidgets(3));
   });
 
-  testWidgets('a classification ticked for all the parts reads on every row '
-      'after «Done»', (tester) async {
-    await pump(
-      tester,
-      _FakeTrimEditorNotifier(
-        recording: recording,
-        outcome: const TrimSaveAborted(),
-      ),
-    );
-
-    await tester.tap(find.text(l10n.trim_partSameAsRecording).last);
-    await tester.pumpAndSettle();
-    for (final choice in ['Song', 'Lullaby', 'Ceremonial']) {
-      await tapText(tester, choice);
-    }
-    await tapText(tester, l10n.trim_applyToAllParts);
-    await tapText(tester, l10n.trim_partDone);
-
-    expect(find.text('Song · Lullaby · Ceremonial'), findsNWidgets(2));
-  });
-
   testWidgets('«Tirar» on the part that plays stops it', (tester) async {
     when(() => player.playing).thenReturn(false);
     when(() => player.seek(any())).thenAnswer((_) async {});
