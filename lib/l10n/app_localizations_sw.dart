@@ -1407,6 +1407,32 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_partTakenOut => 'Imeondolewa: haiwi rekodi';
 
   @override
+  String get trim_partsHeading => 'Sehemu';
+
+  @override
+  String get trim_joinAll => 'Unganisha yote tena';
+
+  @override
+  String get trim_partsHint =>
+      'Bofya sehemu ili kuipa uainishaji mwingine. Kila sehemu inakuwa rekodi.';
+
+  @override
+  String trim_listenPart(int n) {
+    return 'Sikiliza sehemu ya $n';
+  }
+
+  @override
+  String get trim_partTakeOut => 'Ondoa';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'Ondoa sehemu ya $n';
+  }
+
+  @override
+  String get trim_partOut => 'Imeondolewa';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -659,20 +659,33 @@ void main() {
       expect(stateOf(c).effectiveGenre(1), 'gPrev');
     });
 
-    test('clearAllSplits and restoreAllExcluded reset editing state', () async {
-      await seed();
-      final c = makeContainer();
-      await notifierOf(c).load(isWeb: false);
-      notifierOf(c).completeLoad(totalDuration: const Duration(seconds: 10));
-      notifierOf(c).setSplitPoints([0.3, 0.6]);
-      notifierOf(c).toggleExclude(0);
-      expect(stateOf(c).excludedSegments, isNotEmpty);
+    test('«Juntar tudo de novo» leaves one part, nothing taken out, no part '
+        'classification and nothing to save', () async {
+      final c = await opened(const Duration(minutes: 3, seconds: 12));
+      notifierOf(c)
+        ..divideAt(const Duration(minutes: 1, seconds: 12))
+        ..divideAt(const Duration(minutes: 2, seconds: 5))
+        ..toggleExclude(2)
+        ..setSegmentTaxonomy(
+          index: 0,
+          applyToAll: false,
+          genreId: 'gOther',
+          subcategoryId: null,
+          registerId: null,
+        );
 
-      notifierOf(c).restoreAllExcluded();
-      expect(stateOf(c).excludedSegments, isEmpty);
+      expect(outByPart(c), [false, false, true]);
+      expect(stateOf(c).hasOwnClassification(0), isTrue);
 
-      notifierOf(c).clearAllSplits();
+      notifierOf(c).joinAll();
+
       expect(stateOf(c).splitPoints, isEmpty);
+      expect(stateOf(c).excludedSegments, isEmpty);
+      expect(outByPart(c), [false]);
+      expect(stateOf(c).segGenreBySig, isEmpty);
+      expect(stateOf(c).segSubcatBySig, isEmpty);
+      expect(stateOf(c).segRegisterBySig, isEmpty);
+      expect(stateOf(c).decision.canSave, isFalse);
     });
   });
 

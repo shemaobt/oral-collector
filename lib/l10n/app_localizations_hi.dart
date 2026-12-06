@@ -1405,6 +1405,32 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_partTakenOut => 'निकाला गया: रिकॉर्डिंग नहीं बनेगा';
 
   @override
+  String get trim_partsHeading => 'भाग';
+
+  @override
+  String get trim_joinAll => 'सब फिर से जोड़ें';
+
+  @override
+  String get trim_partsHint =>
+      'किसी भाग को दूसरा वर्गीकरण देने के लिए उस पर क्लिक करें। हर भाग एक रिकॉर्डिंग बनता है।';
+
+  @override
+  String trim_listenPart(int n) {
+    return 'भाग $n सुनें';
+  }
+
+  @override
+  String get trim_partTakeOut => 'निकालें';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'भाग $n निकालें';
+  }
+
+  @override
+  String get trim_partOut => 'निकाला गया';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
