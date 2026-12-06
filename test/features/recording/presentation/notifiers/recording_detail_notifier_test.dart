@@ -1922,6 +1922,24 @@ void main() {
       );
     });
 
+    test('a sent recording replaced out of reach still owes the server the '
+        'new audio', () async {
+      final recording = await seed(
+        uploadStatus: 'uploaded',
+        serverId: 'srv-1',
+        localFilePath: oldPath,
+      );
+      final api = _FakeApiRepo(updateError: const NetworkException());
+      final c = makeContainer(api: api);
+
+      await replace(c, recording);
+
+      expect(
+        [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
+        [recordingId],
+      );
+    });
+
     test('a file of another format changes nothing', () async {
       final recording = await seed(localFilePath: oldPath);
       final c = makeContainer();
