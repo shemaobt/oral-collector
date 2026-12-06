@@ -880,17 +880,49 @@ void main() {
       ]);
     });
 
-    test('web retry: after a failed division nothing is in flight, and '
-        'nothing is asked of the server', () async {
+    for (final state in [SplitState.failed, SplitState.notStarted]) {
+      test('web retry: when the division is ${state.name}, nothing is in '
+          'flight, and nothing is asked of the server', () async {
+        await seed(serverId: 'srv-9');
+        final api = _FakeApiRepo(statuses: [SplitStatus(state: state)]);
+        final c = makeContainer(api: api);
+        await prepareEditableState(c);
+
+        expect(await notifierOf(c).resumeServerSave(), isNull);
+        expect(api.splitServerId, isNull);
+      });
+    }
+
+    test('web retry: a status request that fails is a failed save, and '
+        'nothing is divided', () async {
+      await seed(serverId: 'srv-9');
+      final api = _FakeApiRepo(statuses: [const NetworkException()]);
+      final c = makeContainer(api: api);
+      await prepareEditableState(c);
+
+      final outcome = await notifierOf(c).resumeServerSave();
+
+      expect(outcome, isA<TrimSaveFailed>());
+      expect(api.splitServerId, isNull);
+      expect(stateOf(c).isSaving, isFalse);
+    });
+
+    test('web retry: a status the editor cannot understand while it waits '
+        'fails the save and frees the editor', () async {
       await seed(serverId: 'srv-9');
       final api = _FakeApiRepo(
-        statuses: [const SplitStatus(state: SplitState.failed)],
+        statuses: [
+          const SplitStatus(state: SplitState.running),
+          const ParseException(field: 'splitting_status', expected: 'String'),
+        ],
       );
       final c = makeContainer(api: api);
       await prepareEditableState(c);
 
-      expect(await notifierOf(c).resumeServerSave(), isNull);
-      expect(api.splitServerId, isNull);
+      final outcome = await notifierOf(c).resumeServerSave();
+
+      expect(outcome, isA<TrimSaveFailed>());
+      expect(stateOf(c).isSaving, isFalse);
     });
 
     test('web: leaving the editor stops asking the server about the '
