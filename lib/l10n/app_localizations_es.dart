@@ -1422,6 +1422,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'Haz clic en una parte para darle otra clasificación. Cada parte se vuelve una grabación.';
 
   @override
+  String trim_listenPart(int n) {
+    return 'Escuchar la parte $n';
+  }
+
+  @override
+  String get trim_partTakeOut => 'Quitar';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'Quitar la parte $n';
+  }
+
+  @override
+  String get trim_partOut => 'Quitada';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

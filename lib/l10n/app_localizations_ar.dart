@@ -1405,6 +1405,22 @@ class AppLocalizationsAr extends AppLocalizations {
       'انقر على جزء لتعطيه تصنيفًا آخر. كل جزء يصبح تسجيلًا.';
 
   @override
+  String trim_listenPart(int n) {
+    return 'استمع إلى الجزء $n';
+  }
+
+  @override
+  String get trim_partTakeOut => 'أزِل';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'أزِل الجزء $n';
+  }
+
+  @override
+  String get trim_partOut => 'مُزال';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

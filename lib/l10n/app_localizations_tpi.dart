@@ -1400,6 +1400,22 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Klikim wanpela hap long givim narapela klasifikesen. Olgeta hap i kamap wanpela rekoding.';
 
   @override
+  String trim_listenPart(int n) {
+    return 'Harim hap $n';
+  }
+
+  @override
+  String get trim_partTakeOut => 'Rausim';
+
+  @override
+  String trim_partTakeOutLabel(int n) {
+    return 'Rausim hap $n';
+  }
+
+  @override
+  String get trim_partOut => 'Rausim pinis';
+
+  @override
   String trim_saveParts(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
