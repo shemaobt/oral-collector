@@ -478,7 +478,7 @@ class TrimEditorNotifier
     int excludedCount,
   ) {
     final serverId = recording.serverId ?? recording.id;
-    final read = ref.read(recordingApiRepositoryProvider).splitStatus;
+    final read = _apiRepo.splitStatus;
     final wait = ref.read(splitWaitProvider);
     return () async {
       for (var asked = 0; asked < wait.asks; asked++) {
@@ -488,11 +488,7 @@ class TrimEditorNotifier
         try {
           status = await read(serverId);
         } on AppException catch (e, st) {
-          if (e is! NetworkException &&
-              e is! TimeoutException &&
-              e is! ServerException) {
-            rethrow;
-          }
+          if (!e.retryable) rethrow;
           _log.warning('split status of $serverId unread', e, st);
           continue;
         }
