@@ -60,7 +60,7 @@ class NeedsYouBlock extends StatelessWidget {
                   minWidth: double.infinity,
                   minHeight: _buttonHeight,
                 ),
-                child: action,
+                child: isDark ? _darkInk(theme, colors, action!) : action,
               ),
             ],
           ],
@@ -68,4 +68,17 @@ class NeedsYouBlock extends StatelessWidget {
       ),
     );
   }
+
+  Widget _darkInk(ThemeData theme, AppColorSet colors, Widget action) => Theme(
+    data: theme.copyWith(
+      extensions: {
+        ...theme.extensions,
+        AppColorSet: colors.copyWith(
+          primary: colors.background,
+          onPrimary: colors.primary,
+        ),
+      }.values,
+    ),
+    child: action,
+  );
 }
