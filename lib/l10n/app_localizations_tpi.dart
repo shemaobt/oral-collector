@@ -1425,6 +1425,17 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String trim_partSeconds(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sekon',
+      one: '1 sekon',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_partOut => 'Rausim pinis';
 
   @override
