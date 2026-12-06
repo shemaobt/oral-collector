@@ -1513,6 +1513,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_savingDontClose => 'جارٍ الحفظ، لا تغلق علامة التبويب';
 
   @override
+  String get trim_stillRunning =>
+      'لم ينتهِ بعد. سيظهر التغيير هنا عندما يصبح جاهزًا.';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       'التصنيف البديل لهذا التسجيل مطابق للتصنيف الرئيسي. صحّحه قبل التقسيم.';
 

@@ -1497,6 +1497,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_savingDontClose => 'Inahifadhi, usifunge kichupo';
 
   @override
+  String get trim_stillRunning =>
+      'Bado haijaisha. Mabadiliko yataonekana hapa yakiwa tayari.';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       'Uainishaji mbadala wa rekodi hii ni sawa na ule mkuu. Urekebishe kabla ya kugawanya.';
 

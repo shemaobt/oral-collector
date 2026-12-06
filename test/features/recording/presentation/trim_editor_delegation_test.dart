@@ -618,6 +618,27 @@ void main() {
     );
   });
 
+  testWidgets('on the web, a division not finished in time lands on '
+      'Gravações saying it is not finished, never «Dividida», no «Ver»', (
+    tester,
+  ) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveStillRunning(),
+    );
+    final router = await pumpRouted(tester, fake);
+
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_saveParts(2)));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(AppButton, l10n.trim_divide));
+    await settle(tester);
+
+    expect(location(router), '/recordings');
+    expect(find.text(l10n.trim_stillRunning), findsOneWidget);
+    expect(find.text(l10n.trim_dividedInto(2)), findsNothing);
+    expect(find.text(l10n.common_see), findsNothing);
+  });
+
   testWidgets('on the web, a change of volume alone asks «Salvar o volume?» '
       'and lands on Gravações with «Volume salvo»', (tester) async {
     final fake = _FakeTrimEditorNotifier(

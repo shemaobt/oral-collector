@@ -1505,6 +1505,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_savingDontClose => 'Salvando, não feche a aba';
 
   @override
+  String get trim_stillRunning =>
+      'Ainda não terminou. A mudança aparece aqui quando ficar pronta.';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       'A classificação alternativa desta gravação está igual à principal. Corrija antes de dividir.';
 

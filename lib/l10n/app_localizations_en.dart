@@ -1496,6 +1496,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_savingDontClose => 'Saving, don\'t close the tab';
 
   @override
+  String get trim_stillRunning =>
+      'Not finished yet. The change shows up here when it is ready.';
+
+  @override
   String get trim_secondaryEqualsPrimary =>
       'This recording\'s alternative classification is the same as its main one. Fix it before dividing.';
 
