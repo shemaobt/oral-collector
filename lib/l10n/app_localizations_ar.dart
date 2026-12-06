@@ -1448,6 +1448,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get trim_partOtherClassification => 'تصنيف آخر';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'اختر النوع والفئة الفرعية وطريقة الكلام';
+
+  @override
   String get trim_partOut => 'مُزال';
 
   @override

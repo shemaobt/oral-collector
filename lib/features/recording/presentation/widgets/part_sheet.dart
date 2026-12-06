@@ -10,12 +10,22 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_choice.dart';
+import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/round_button.dart';
+import '../../../genre/presentation/notifiers/genre_notifier.dart';
+import '../../domain/entities/classification.dart';
+import '../../domain/entities/review_pendency.dart';
+import '../notifiers/recording_detail_notifier.dart';
+import '../notifiers/storyteller_names_provider.dart';
 import '../notifiers/trim_editor_notifier.dart';
 import '../notifiers/trim_player_provider.dart';
+import '../part_classification.dart';
+import 'complete_ficha_steps.dart';
 
 Future<void> showPartSheet(
   BuildContext context, {
@@ -88,6 +98,44 @@ class _PartSheetState extends ConsumerState<PartSheet> {
         tone: QuickNoticeTone.failed,
       );
     }
+  }
+
+  Future<void> _classifyOtherwise() {
+    final notifier = ref.read(trimEditorProvider(widget.recordingId).notifier);
+    final state = ref.read(trimEditorProvider(widget.recordingId));
+    final recording = state.recording!;
+    final now = state.part(widget.index);
+    return showCompleteFichaSteps(
+      context,
+      recording: recording.copyWith(
+        genreId: now.genreId,
+        subcategoryId: now.subcategoryId,
+        registerId: now.registerId,
+      ),
+      storyteller: storytellerNameOf(
+        recording,
+        resolved: null,
+        names: ref.read(storytellerNamesProvider).valueOrNull,
+      ),
+      asks: const [MissingDetail.genre, MissingDetail.register],
+      offered: (answer) => !secondaryEqualsPrimary(
+        primaryRegisterId: answer.registerId,
+        primaryGenreId: answer.genreId,
+        primarySubcategoryId: answer.subcategoryId,
+        secondaryRegisterId: recording.secondaryRegisterId,
+        secondaryGenreId: recording.secondaryGenreId,
+        secondarySubcategoryId: recording.secondarySubcategoryId,
+      ),
+      onAnswer: (answer) {
+        notifier.setSegmentTaxonomy(
+          index: widget.index,
+          genreId: answer.genreId,
+          subcategoryId: answer.subcategoryId,
+          registerId: answer.registerId,
+        );
+        return Future.value(RecordingMutationResult.success);
+      },
+    );
   }
 
   @override
@@ -178,6 +226,33 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                 ),
               ],
             ),
+            Column(
+              children: [
+                _ClassificationRow(
+                  title: l10n.trim_partSameAsRecording,
+                  detail: describePart(
+                    l10n,
+                    ref.watch(genreNotifierProvider).genres,
+                    (
+                      genreId: state.recording?.genreId,
+                      subcategoryId: state.recording?.subcategoryId,
+                      registerId: state.recording?.registerId,
+                    ),
+                  ),
+                  chosen: !state.hasOwnClassification(widget.index),
+                  onTap: () => ref
+                      .read(trimEditorProvider(widget.recordingId).notifier)
+                      .sameAsRecording(widget.index),
+                ),
+                const AppRule(),
+                _ClassificationRow(
+                  title: l10n.trim_partOtherClassification,
+                  detail: l10n.trim_partOtherClassificationHint,
+                  chosen: state.hasOwnClassification(widget.index),
+                  onTap: () => unawaited(_classifyOtherwise()),
+                ),
+              ],
+            ),
             if (part.out)
               AppButton(
                 label: l10n.common_back,
@@ -199,6 +274,72 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                 onPressed: state.isSaving ? null : _takeOut,
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClassificationRow extends StatelessWidget {
+  const _ClassificationRow({
+    required this.title,
+    required this.detail,
+    required this.chosen,
+    required this.onTap,
+  });
+
+  final String title;
+  final String detail;
+  final bool chosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: chosen,
+      inMutuallyExclusiveGroup: true,
+      label: '$title. $detail',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 54),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
+            child: Row(
+              spacing: 14,
+              children: [
+                AppChoice(chosen: chosen, onChosen: onTap),
+                Expanded(
+                  child: Column(
+                    spacing: 1,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: text.bodyLarge?.copyWith(
+                          fontSize: 17,
+                          fontWeight: chosen
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        detail,
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.of(context).secondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

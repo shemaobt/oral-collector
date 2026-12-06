@@ -1439,6 +1439,13 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get trim_partOtherClassification => 'Narapela kain';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'Makim kain, liklik kain na pasin bilong toktok';
+
+  @override
   String get trim_partOut => 'Rausim pinis';
 
   @override

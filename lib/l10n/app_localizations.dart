@@ -2480,6 +2480,18 @@ abstract class AppLocalizations {
   /// **'{n, plural, =1{1 second} other{{n} seconds}}'**
   String trim_partSeconds(int n);
 
+  /// No description provided for @trim_partOtherClassification.
+  ///
+  /// In en, this message translates to:
+  /// **'Another classification'**
+  String get trim_partOtherClassification;
+
+  /// No description provided for @trim_partOtherClassificationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the genre, subcategory and how the speech was'**
+  String get trim_partOtherClassificationHint;
+
   /// No description provided for @trim_partOut.
   ///
   /// In en, this message translates to:

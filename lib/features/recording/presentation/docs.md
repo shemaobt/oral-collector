@@ -160,7 +160,11 @@ Path: @/lib/features/recording/presentation
   part with its times and its own classification or «Igual à gravação»,
   a part taken out marked «Tirada». A tap on a row opens the part's sheet
   (`part_sheet.dart`): its disc plays only that part through the editor's
-  player and stops at its end or when the sheet closes; «Tirar esta parte»
+  player and stops at its end or when the sheet closes. «Igual à gravação»
+  removes the part's own classification; «Outra classificação» asks
+  genre, subcategory and speech as «Completar ficha» does, writes each
+  answer to the editor, and hides an answer that would equal the
+  recording's secondary classification. «Tirar esta parte»
   takes it out and closes, refused with a notice on the last part kept; a
   part taken out shows «Voltar» instead. «Salvar N partes» asks once, then
   `saveParts`; back does nothing while it saves, and after it Gravações

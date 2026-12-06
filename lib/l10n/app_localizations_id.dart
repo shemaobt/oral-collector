@@ -1429,6 +1429,13 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get trim_partOtherClassification => 'Klasifikasi lain';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'Pilih genre, subkategori, dan cara bicaranya';
+
+  @override
   String get trim_partOut => 'Dikeluarkan';
 
   @override

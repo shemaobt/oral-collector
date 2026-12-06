@@ -408,6 +408,8 @@
   "trim_partTakeOutLabel": "Ondoa sehemu ya {n}",
   "trim_partTakeOutThis": "Ondoa sehemu hii",
   "trim_partSeconds": "{n, plural, =1{sekunde 1} other{sekunde {n}}}",
+  "trim_partOtherClassification": "Uainishaji mwingine",
+  "trim_partOtherClassificationHint": "Chagua aina, kategoria ndogo na jinsi usemi ulivyokuwa",
   "trim_partOut": "Imeondolewa",
   "trim_saveParts": "{count, plural, =1{Hifadhi sehemu 1} other{Hifadhi sehemu {count}}}",
   "trim_divideQuestion": "{count, plural, =1{Gawanya kuwa rekodi 1?} other{Gawanya kuwa rekodi {count}?}}",

@@ -801,6 +801,8 @@
       }
     }
   },
+  "trim_partOtherClassification": "Another classification",
+  "trim_partOtherClassificationHint": "Choose the genre, subcategory and how the speech was",
   "trim_partOut": "Taken out",
   "trim_saveParts": "{count, plural, =1{Save 1 part} other{Save {count} parts}}",
   "@trim_saveParts": {

@@ -408,6 +408,8 @@
   "trim_partTakeOutLabel": "भाग {n} निकालें",
   "trim_partTakeOutThis": "यह भाग निकालें",
   "trim_partSeconds": "{n, plural, =1{1 सेकंड} other{{n} सेकंड}}",
+  "trim_partOtherClassification": "दूसरा वर्गीकरण",
+  "trim_partOtherClassificationHint": "शैली, उपश्रेणी और बोलने का ढंग चुनें",
   "trim_partOut": "निकाला गया",
   "trim_saveParts": "{count, plural, =1{1 भाग सहेजें} other{{count} भाग सहेजें}}",
   "trim_divideQuestion": "{count, plural, =1{1 रिकॉर्डिंग में बाँटें?} other{{count} रिकॉर्डिंग में बाँटें?}}",

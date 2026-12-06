@@ -1373,6 +1373,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get trim_partOtherClassification => '其他分类';
+
+  @override
+  String get trim_partOtherClassificationHint => '选择体裁、子类和说话方式';
+
+  @override
   String get trim_partOut => '已去掉';
 
   @override
