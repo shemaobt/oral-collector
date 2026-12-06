@@ -93,6 +93,13 @@ class _Genres extends GenreNotifier {
           ),
         ],
       ),
+      Genre(
+        id: 'g-poetic',
+        name: 'Poetic / Song',
+        subcategories: [
+          Subcategory(id: 's-lament', genreId: 'g-poetic', name: 'Lament'),
+        ],
+      ),
       Genre(id: 'g-discourse', name: 'Oral Discourse', icon: 'message-circle'),
     ],
   );
@@ -806,6 +813,17 @@ void main() {
       );
       expect([saved, left], [1, 0]);
       expect(find.text('Gravações'), findsOneWidget);
+    });
+
+    testWidgets('step 4 asks for the kind with the genre short name', (
+      tester,
+    ) async {
+      await openForm(tester);
+      await saveThroughStepTwo(tester);
+
+      await tap(tester, 'Poético / Canção');
+
+      expect(find.text('Que tipo de poético é?'), findsOneWidget);
     });
 
     testWidgets('going back on step 4 returns to step 3 with the genre kept, '
