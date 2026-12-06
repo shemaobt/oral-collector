@@ -27,6 +27,7 @@ import '../../data/services/recording_file_importer.dart';
 import '../../data/shown_to.dart';
 import '../../data/use_cases/save_recording_description.dart';
 import '../../data/use_cases/save_recording_title.dart';
+import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/pending_metadata_field.dart';
 import '../../domain/entities/review_flag.dart';
@@ -830,7 +831,7 @@ class RecordingDetailNotifier
         recording.serverId!,
         UpdateRecordingRequest(
           genreId: result.genreId,
-          subcategoryId: result.subcategoryId,
+          subcategoryId: result.subcategoryId ?? kUnclassifiedSubcategoryId,
           registerId: result.registerId,
           secondaryGenreId: result.secondaryGenreId,
           secondarySubcategoryId: result.secondarySubcategoryId,
