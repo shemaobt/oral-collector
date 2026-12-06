@@ -113,7 +113,9 @@ Path: @/lib/features/recording/presentation
 - What stays in the widget: the dialogs / bottom sheets, the snackbar mapping,
   the `file_picker` invocation, the share/export UI (`AudioExporter`),
   `_probeDuration` (it spins up a real `AudioPlayer` to read the picked file's
-  duration), and `_ensureLocalFile`. `_ensureLocalFile` is now only the
+  duration), and `_ensureLocalFile`. «Baixar o áudio» asks nothing: it says
+  «Baixando o áudio», or, offline with no audio on the phone, that it needs
+  internet. `_ensureLocalFile`, used by cutting only, is the
   **confirmation-dialog + progress-spinner shell**: it asks the user
   (`recording_downloadAudio`), shows a blocking spinner, and delegates the
   actual GCS download + cache write to `_notifier.downloadAndCache` — the
@@ -270,9 +272,10 @@ Path: @/lib/features/recording/presentation
   is the one screen where the description gate can reject several items at
   once, hence the per-entry inline error rather than a single banner.
 - The `_canEditRecording` getter on the detail screen is the single
-  client-side authorization chokepoint for the recording. It gates the
-  "⋮" popup menu (split/trim, export, replace, move, classify, cleaning
-  flag, delete), switches off the two buttons under the player
+  client-side authorization chokepoint for the recording. The "⋮" menu
+  is shown to everyone: whoever may edit finds Classificar, Baixar o áudio,
+  Trocar o áudio (not on the web), Marcar/Desmarcar limpeza and Excluir,
+  anyone else Baixar o áudio only. It also switches off the two buttons under the player
   (`RecordingEditButtons`, shown to everyone) and is passed as `canEdit:`
   to `RecordingNeedsBlock`, which switches off its editing buttons when it
   is false. The getter is now a thin delegate to the pure policy
@@ -292,7 +295,9 @@ Path: @/lib/features/recording/presentation
   the save (ENG-3290).** A taken automatic name gets seconds as in the send
   queue (ENG-3289): two lookups, and on web three create calls. On web a
   finished copy of this same recording is a save that worked, not a clash, and
-  the name the last press sent is looked up first. **That lookup is
+  the name the last press sent is looked up first. The web save page keeps that
+  name with the draft, so a reopened page looks it up too, and a draft the
+  browser refuses to store never holds back the send. **That lookup is
   best-effort by contract**: offline, with no active project, or on any API
   failure it answers `false` and the save proceeds exactly as before — losing a
   recording to a flaky lookup would be far worse than a late 409. That includes
@@ -632,7 +637,7 @@ Path: @/lib/features/recording/presentation
   it used to return `SaveTitleResult.saved` when offline with a `serverId`,
   where `saveRecordingDescription` already returned `savedLocallyOnly` in the
   identical situation.
-- **The "download for edit" UX dialog gating.** `_ensureLocalFile` first
+- **The "download for edit" UX dialog gating.** Before cutting, `_ensureLocalFile` first
   asks the user for confirmation (`recording_downloadAudio`) before
   pulling the bytes. If the user cancels, no write happens; if the
   download fails, the dialog dismisses and a localized error snackbar is

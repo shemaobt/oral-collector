@@ -771,6 +771,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un enregistrement porte déjà ce nom. Choisissez-en un autre.';
 
   @override
+  String get saveForm_genre => 'Genre';
+
+  @override
+  String get saveForm_speech => 'Comment était la parole';
+
+  @override
   String saveForm_subcategoryOf(String genre) {
     return 'Sous-catégorie de $genre';
   }
@@ -2176,10 +2182,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String get admin_projectCreated => 'Créé';
 
   @override
-  String get admin_noProjects => 'Aucun projet trouvé';
+  String get admin_noProjects => 'Aucun projet pour le moment.';
 
   @override
   String get admin_unknownLanguage => 'Langue inconnue';
+
+  @override
+  String get admin_allProjects => 'Tous les projets';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count projets',
+      one: '1 projet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count membres',
+      one: '1 membre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enregistrements',
+      one: '1 enregistrement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'aucun enregistrement';
 
   @override
   String get admin_genresAndSubcategories => 'Genres et Sous-catégories';

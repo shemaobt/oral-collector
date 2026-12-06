@@ -755,6 +755,12 @@ class AppLocalizationsSw extends AppLocalizations {
       'Tayari kuna rekodi yenye jina hilo. Chagua jingine.';
 
   @override
+  String get saveForm_genre => 'Aina';
+
+  @override
+  String get saveForm_speech => 'Jinsi usemi ulivyokuwa';
+
+  @override
   String saveForm_subcategoryOf(String genre) {
     return 'Aina ndogo ya $genre';
   }
@@ -2142,10 +2148,49 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_projectCreated => 'Iliundwa';
 
   @override
-  String get admin_noProjects => 'Hakuna miradi iliyopatikana';
+  String get admin_noProjects => 'Bado hakuna miradi.';
 
   @override
   String get admin_unknownLanguage => 'Lugha isiyojulikana';
+
+  @override
+  String get admin_allProjects => 'Miradi yote';
+
+  @override
+  String admin_projectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'miradi $count',
+      one: 'mradi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'wanachama $count',
+      one: 'mwanachama 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admin_recordingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rekodi $count',
+      one: 'rekodi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admin_noRecordings => 'hakuna rekodi';
 
   @override
   String get admin_genresAndSubcategories => 'Aina na Aina Ndogo';

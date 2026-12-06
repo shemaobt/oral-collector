@@ -37,6 +37,7 @@ import '../domain/recording_edit_policy.dart';
 import '../domain/recording_row_state.dart';
 import 'notifiers/recording_detail_notifier.dart';
 import 'notifiers/recording_detail_state.dart';
+import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'widgets/classify_recording_dialog.dart';
 import 'widgets/complete_ficha_sheet.dart';
@@ -62,6 +63,8 @@ class RecordingDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
+  bool _exporting = false;
+
   RecordingDetailNotifier get _notifier =>
       ref.read(recordingDetailProvider(widget.recordingId).notifier);
   RecordingDetailState get _state =>
@@ -151,9 +154,18 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Future<void> _toggleCleaningStatus() async {
     final recording = _state.recording;
     if (recording == null) return;
+    final marking = const {
+      'none',
+      'cleaned',
+    }.contains(recording.cleaningStatus);
     final result = await _notifier.toggleCleaningStatus(recording);
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
+    if (marking &&
+        (result == RecordingMutationResult.success ||
+            result == RecordingMutationResult.savedLocallyOnly)) {
+      return _offerUndoOfMark(l10n);
+    }
     switch (result) {
       case RecordingMutationResult.forbidden:
         showQuickNotice(
@@ -174,6 +186,39 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       case RecordingMutationResult.success:
         break;
     }
+  }
+
+  ProviderSubscription<RecordingDetailNotifier> Function() _recordingKeeper() {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final recording = recordingDetailProvider(widget.recordingId).notifier;
+    return () => container.listen(recording, (_, _) {});
+  }
+
+  void _offerUndoOfMark(AppLocalizations l10n) {
+    final notice = quickNoticeOf(context);
+    final keepAlive = _recordingKeeper();
+    final shown = keepAlive();
+    Future<void> undo() async {
+      final undoing = keepAlive();
+      try {
+        final result = await undoing.read().undoCleaningMark();
+        if (result != RecordingMutationResult.success &&
+            result != RecordingMutationResult.savedLocallyOnly) {
+          notice.show(
+            l10n.recording_cleaningStatusFailed,
+            tone: QuickNoticeTone.failed,
+          );
+        }
+      } finally {
+        undoing.close();
+      }
+    }
+
+    notice.show(
+      l10n.recording_markedForCleaning,
+      action: QuickNoticeAction.undo(() => unawaited(undo())),
+      onGone: shown.close,
+    );
   }
 
   /// The edit is on this device and the metadata outbox will resend it on
@@ -264,10 +309,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Future<bool> _ensureLocalFile(LocalRecordingEntity recording) async {
     if (kIsWeb) return false;
 
-    final hasLocal =
-        recording.localFilePath.isNotEmpty &&
-        await file_ops.fileExists(recording.localFilePath);
-    if (hasLocal) return true;
+    if (await _hasLocalFile(recording)) return true;
 
     if (recording.gcsUrl == null || recording.gcsUrl!.isEmpty) return false;
     if (!mounted) return false;
@@ -317,6 +359,53 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     }
 
     if (mounted) Navigator.of(context).pop();
+    return true;
+  }
+
+  Future<bool> _hasLocalFile(LocalRecordingEntity recording) async =>
+      recording.localFilePath.isNotEmpty &&
+      await file_ops.fileExists(recording.localFilePath);
+
+  bool _announceDownload(LocalRecordingEntity recording) {
+    final l10n = AppLocalizations.of(context);
+    final url = recording.gcsUrl;
+    if (url == null || url.isEmpty) {
+      showQuickNotice(
+        context,
+        l10n.recording_audioNotAvailable,
+        tone: QuickNoticeTone.failed,
+      );
+      return false;
+    }
+    if (!ref.read(isWebPlatformProvider) &&
+        !ref.read(syncNotifierProvider).isOnline) {
+      showQuickNotice(
+        context,
+        l10n.recording_downloadNeedsInternet,
+        tone: QuickNoticeTone.failed,
+        sign: Sign.offline,
+      );
+      return false;
+    }
+    showQuickNotice(
+      context,
+      l10n.recording_downloadingAudio,
+      sign: Sign.import,
+    );
+    return true;
+  }
+
+  Future<bool> _downloadToDevice(LocalRecordingEntity recording) async {
+    if (!mounted || !_announceDownload(recording)) return false;
+    final downloading = _recordingKeeper()();
+    try {
+      await downloading.read().downloadAndCache(recording);
+    } catch (e) {
+      if (mounted) showErrorNotice(context, e);
+      return false;
+    } finally {
+      downloading.close();
+    }
     return true;
   }
 
@@ -390,6 +479,16 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   }
 
   Future<void> _handleExportAudio() async {
+    if (_exporting) return;
+    _exporting = true;
+    try {
+      await _exportAudio();
+    } finally {
+      _exporting = false;
+    }
+  }
+
+  Future<void> _exportAudio() async {
     final recording = _state.recording;
     if (recording == null) return;
 
@@ -399,25 +498,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         '.${recording.format}';
 
     if (kIsWeb) {
-      final gcsUrl = recording.gcsUrl;
-      if (gcsUrl == null || gcsUrl.isEmpty) {
-        showQuickNotice(
-          context,
-          l10n.recording_audioNotAvailable,
-          tone: QuickNoticeTone.failed,
-        );
-        return;
-      }
-      unawaited(
-        showAppDialog(
-          context: context,
-          isDismissible: false,
-          builder: (_) => const PopScope(
-            canPop: false,
-            child: Center(child: CircularProgressIndicator()),
-          ),
-        ),
-      );
+      if (!_announceDownload(recording)) return;
       try {
         final tempPath = await _notifier.downloadForExport(recording);
         final result = await AudioExporter.shareAudio(
@@ -429,7 +510,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         // leave a whole extra copy behind. That died with the tab before the
         // bytes became durable (ENG-421); now it would never be collected.
         await file_ops.deleteFile(tempPath);
-        if (mounted) Navigator.of(context).pop();
         if (!result.success && mounted) {
           // O motivo de AudioExporter é técnico/inglês (já registrado em log);
           // mapeá-lo dispararia ramos de import (ex.: "file not found"), então
@@ -441,25 +521,16 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           );
         }
       } catch (e) {
-        if (mounted) {
-          Navigator.of(context).pop();
-          showErrorNotice(context, e);
-        }
+        if (mounted) showErrorNotice(context, e);
       }
       return;
     }
 
-    final hasLocalFile = await _ensureLocalFile(recording);
-    if (!hasLocalFile) {
-      if (mounted) {
-        showQuickNotice(
-          context,
-          l10n.recording_audioNotAvailable,
-          tone: QuickNoticeTone.failed,
-        );
-      }
+    if (!await _hasLocalFile(recording) &&
+        !await _downloadToDevice(recording)) {
       return;
     }
+    if (!mounted) return;
 
     final fresh = _state.recording;
     if (fresh == null) return;
@@ -482,16 +553,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     if (recording == null) return;
 
     final l10n = AppLocalizations.of(context);
-
-    if (kIsWeb) {
-      showQuickNotice(
-        context,
-        l10n.recording_replaceNotAvailableWeb,
-        tone: QuickNoticeTone.failed,
-      );
-      return;
-    }
-
     final fresh = recording;
     final wasUploaded =
         fresh.uploadStatus == 'uploaded' || fresh.uploadStatus == 'verified';
@@ -738,7 +799,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(recordingDetailProvider(widget.recordingId));
 
-    final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
 
     if (state.isLoading) {
@@ -801,22 +861,18 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         localizedRegisterName(l10n, secondaryRegister),
     ].join(' · ');
 
-    final menuButton = _canEditRecording
-        ? RecordingActionMenu(
-            colors: colors,
-            isUnclassified: isUnclassified,
-            isFlaggedForCleaning:
-                recording.cleaningStatus != 'none' &&
-                recording.cleaningStatus != 'cleaned',
-            onToggleCleaning: _toggleCleaningStatus,
-            onTrim: _handleTrim,
-            onExport: _handleExportAudio,
-            onReplace: _handleReplaceAudio,
-            onMove: _moveCategory,
-            onClassify: _classifyRecording,
-            onDelete: _deleteRecording,
-          )
-        : null;
+    final menuButton = RecordingActionMenu(
+      canEdit: _canEditRecording,
+      canReplace: !ref.watch(isWebPlatformProvider),
+      isFlaggedForCleaning:
+          recording.cleaningStatus != 'none' &&
+          recording.cleaningStatus != 'cleaned',
+      onClassify: isUnclassified ? _classifyRecording : _moveCategory,
+      onDownload: _handleExportAudio,
+      onReplace: _handleReplaceAudio,
+      onToggleCleaning: _toggleCleaningStatus,
+      onDelete: _deleteRecording,
+    );
 
     return Scaffold(
       body: SafeArea(

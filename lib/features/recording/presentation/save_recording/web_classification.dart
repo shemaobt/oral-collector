@@ -43,7 +43,7 @@ class WebClassification extends ConsumerWidget {
       spacing: 22,
       children: [
         AppLabelled(
-          label: l10n.moveCategory_genre,
+          label: l10n.saveForm_genre,
           gap: SpacingScale.s12,
           child: GenreChoices(
             classifiedOnly: true,
@@ -67,7 +67,7 @@ class WebClassification extends ConsumerWidget {
             ),
           ),
         AppLabelled(
-          label: l10n.import_speechField,
+          label: l10n.saveForm_speech,
           gap: SpacingScale.s12,
           child: _WhiteChoices(
             names: {
