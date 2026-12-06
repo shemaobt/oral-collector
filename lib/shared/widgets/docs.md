@@ -283,7 +283,8 @@ Path: @/lib/shared/widgets
   with a field pads itself. A `PopScope` that
   refuses the pop also holds against the swipe: the sheet springs back. `constraints`
   caps the sheet's width. It is always pushed on the root navigator, over the
-  shell's bar, and leaves by itself when the address moves to another path.
+  shell's bar, and leaves by itself when the address moves to another path,
+  unless it was opened with `isDismissible: false`.
   Content asks `AppSheet.contains(context)` to know it sits on the phone sheet.
   From `AppShell.wideBreakpoint` the same call opens an **`AppWindow`**
   ([app_window.dart](app_window.dart)) in the middle through `showAppDialog`:

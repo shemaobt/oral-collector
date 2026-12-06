@@ -51,7 +51,9 @@ Future<T?> showAppSheet<T>({
       isScrollControlled: isScrollControlled,
       useSafeArea: useSafeArea,
       constraints: constraints,
-      routerDelegate: GoRouter.maybeOf(context)?.routerDelegate,
+      routerDelegate: isDismissible
+          ? GoRouter.maybeOf(context)?.routerDelegate
+          : null,
     ),
   );
 }

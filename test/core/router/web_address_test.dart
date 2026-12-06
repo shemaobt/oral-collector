@@ -661,6 +661,7 @@ void main() {
     Future<ProviderContainer> openSheet(
       WidgetTester tester, {
       bool covered = true,
+      bool dismissible = true,
     }) async {
       final app = await _pumpWeb(
         tester,
@@ -677,6 +678,7 @@ void main() {
       unawaited(
         showAppSheet<void>(
           context: tester.element(find.byType(RecordingsListScreen)),
+          isDismissible: dismissible,
           builder: (_) => const SizedBox(height: 300, child: Text('in sheet')),
         ),
       );
@@ -721,6 +723,18 @@ void main() {
       await settle(tester);
 
       expect(find.text('in sheet'), findsOneWidget);
+    });
+
+    testWidgets('one that cannot be dismissed stays through back and forward', (
+      tester,
+    ) async {
+      final app = await openSheet(tester, dismissible: false);
+
+      for (final to in ['/home', '/recordings']) {
+        app.read(routerProvider).go(to);
+        await settle(tester);
+        expect(find.text('in sheet').hitTestable(), findsOneWidget);
+      }
     });
 
     testWidgets('two moves of the address in one breath break nothing', (
