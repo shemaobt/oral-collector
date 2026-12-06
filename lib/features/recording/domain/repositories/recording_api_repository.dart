@@ -2,6 +2,7 @@ import '../entities/recording_filter.dart';
 import '../entities/review_flag.dart';
 import '../entities/server_recording.dart';
 import '../entities/split_segment_request.dart';
+import '../entities/split_status.dart';
 import '../entities/update_recording_request.dart';
 
 /// What a recording write answers with: whether the server accepted it, and
@@ -42,8 +43,10 @@ abstract class RecordingApiRepository {
     UpdateRecordingRequest request,
   );
 
-  Future<List<String>> splitRecording({
+  Future<void> splitRecording({
     required String serverId,
     required List<SplitSegmentRequest> segments,
   });
+
+  Future<SplitStatus> splitStatus(String serverId);
 }
