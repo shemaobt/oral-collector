@@ -72,6 +72,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/pump_until.dart';
 import '../../../../support/signed_in.dart';
 import '../../../../support/sync_engine_api.dart';
 
@@ -2017,18 +2018,12 @@ void main() {
       await drain(c);
 
       final replaced = await replace(c, recording) as AudioReplaced;
-      Future<void> until(bool Function() done) async {
-        for (var i = 0; i < 300 && !done(); i++) {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-        }
-      }
-
-      await until(() => up.puts.isNotEmpty);
+      await waitUntil(() => up.puts.isNotEmpty);
       final undone = notifierOf(c).undoReplaceAudio(replaced);
       await Future<void>.delayed(const Duration(milliseconds: 200));
       gate.complete();
       expect(await undone, isTrue);
-      await until(() => up.puts.length > 1);
+      await waitUntil(() => up.puts.length > 1);
       await Future<void>.delayed(const Duration(milliseconds: 200));
 
       expect(up.puts.last, oldPath);
@@ -2051,6 +2046,20 @@ void main() {
         expect(File(row.localFilePath).readAsBytesSync(), [1, 2, 3]);
       },
     );
+
+    test('undone after the recording was deleted, the old audio stays in '
+        'the trash', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+      final replaced = await replace(c, recording) as AudioReplaced;
+      await repo.deleteRecording(recordingId);
+
+      expect(await notifierOf(c).undoReplaceAudio(replaced), isFalse);
+      expect(File(oldPath).existsSync(), isFalse);
+      expect(trashedAudio(), [
+        [1, 2, 3],
+      ]);
+    });
 
     test('a file of another format changes nothing', () async {
       final recording = await seed(localFilePath: oldPath);

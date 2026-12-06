@@ -1035,6 +1035,9 @@ class RecordingDetailNotifier
   Future<bool> undoReplaceAudio(AudioReplaced replaced) async {
     final trashed = replaced.trashedPath;
     if (trashed == null) return false;
+    if (await _localRepo.getRecordingById(replaced.recordingId) == null) {
+      return false;
+    }
     if (!await RecordingTrash.giveBackFile(trashed, to: replaced.oldPath)) {
       return false;
     }
@@ -1048,7 +1051,7 @@ class RecordingDetailNotifier
     await RecordingTrash.putInTrash(
       sourcePath: replaced.newPath,
       metadata: {'recordingId': replaced.recordingId, 'reason': 'undone'},
-    );
+    ).catchError((_) => null, test: (e) => e is FileSystemException);
     WaveformExtractor.invalidate(replaced.newPath);
     if (_disposed) return true;
     await load();
