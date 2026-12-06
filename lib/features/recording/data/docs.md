@@ -241,7 +241,8 @@ Path: @/lib/features/recording/data
   of this attempt that differ from it go up through the same edit call the
   detail screen uses; a refused edit leaves the recording sent and calls
   `onDetailsNotSaved`, which the screens show as a failed notice.
-  **A 409 is only a taken title when it comes from the create call.** The
+  **A 409 is only a taken title when it comes from the create call, or from the
+  web save's rename of a recording already sent.** The
   backend deduplicates `POST /api/oc/recordings` on `(project_id, title)`, so
   that one 409 is a name clash the user can resolve by renaming; it is tagged
   inline at that call site with `code: kDuplicateRecordingTitleCode` and read
@@ -403,8 +404,9 @@ Path: @/lib/features/recording/data
   [/lib/core/platform/docs.md](../../../core/platform/docs.md) for the cutoff's
   consequences and for why keys it cannot parse are left alone.
 - `services/confirmation_draft_store.dart` exposes `ConfirmationDraft` (title,
-  description, storyteller id) and `ConfirmationDraftStore`, which keeps what
-  was typed on the confirmation screen alive across the death of the process
+  description, storyteller id, classification, and the titles sent to the
+  server) and `ConfirmationDraftStore`, which keeps what was typed on the
+  confirmation screen alive across the death of the process
   (ENG-518, slice 1). **The key is the signed-in person and the recording's audio
   path**, not a session and not a single global slot; a draft stored before
   drafts had a person is adopted by whoever reads it first. The path is the only identity the confirmation

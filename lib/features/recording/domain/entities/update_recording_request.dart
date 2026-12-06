@@ -9,6 +9,7 @@ class UpdateRecordingRequest {
   final String? genreId;
   final String? subcategoryId;
   final String? registerId;
+  final bool clearRegister;
   final String? secondaryGenreId;
   final String? secondarySubcategoryId;
   final String? secondaryRegisterId;
@@ -24,6 +25,7 @@ class UpdateRecordingRequest {
     this.genreId,
     this.subcategoryId,
     this.registerId,
+    this.clearRegister = false,
     this.secondaryGenreId,
     this.secondarySubcategoryId,
     this.secondaryRegisterId,
@@ -45,7 +47,9 @@ class UpdateRecordingRequest {
     if (description != null) body['description'] = description;
     if (genreId != null) body['genre_id'] = genreId;
     if (subcategoryId != null) body['subcategory_id'] = subcategoryId;
-    if (registerId != null) body['register_id'] = registerId;
+    if (registerId != null || clearRegister) {
+      body['register_id'] = registerId;
+    }
     if (clearSecondary || _carriesSecondary) {
       final keep = !clearSecondary;
       body['secondary_genre_id'] = keep ? secondaryGenreId : null;
