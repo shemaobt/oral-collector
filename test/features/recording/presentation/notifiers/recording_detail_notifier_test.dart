@@ -53,7 +53,6 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/move_category_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/secondary_classification_fields.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart'
     as storyteller_providers;
@@ -1369,6 +1368,19 @@ void main() {
         expect(api.lastUpdate['clearSecondary'], true);
       },
     );
+
+    test('a move with no kind clears the kind on the server too', () async {
+      final recording = await seed(genreId: 'genre-1');
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+
+      await notifierOf(
+        c,
+      ).moveCategory(recording, const MoveCategoryResult(genreId: 'genre-2'));
+
+      expect(api.lastUpdate['subcategoryId'], kUnclassifiedSubcategoryId);
+      expect((await repo.getRecordingById(recordingId))!.subcategoryId, null);
+    });
 
     test('returns forbidden and leaves the row untouched on 403', () async {
       final recording = await seed(genreId: 'genre-1');
