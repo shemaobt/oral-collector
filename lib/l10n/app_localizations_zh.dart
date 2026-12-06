@@ -1140,16 +1140,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => '继承';
-
-  @override
-  String get trim_applyToAll => '应用于所有';
-
-  @override
   String get trim_copyFromPrevious => '从上一个复制';
-
-  @override
-  String get trim_classifySegment => '分类片段';
 
   @override
   String get trim_volume => '音量';
@@ -1312,6 +1303,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_partSameAsRecording => '与录音相同';
+
+  @override
+  String get trim_backToParts => '返回各段';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return '与第 $n 段相同';
+  }
+
+  @override
+  String get trim_applyToAllParts => '应用到所有段';
+
+  @override
+  String get trim_partDone => '完成';
 
   @override
   String get trim_partTakenOut => '已去掉：不会成为录音';

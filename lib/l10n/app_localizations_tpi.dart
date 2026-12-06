@@ -1192,16 +1192,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get trim_inheritLabel => 'Kisim bek';
-
-  @override
-  String get trim_applyToAll => 'Putim long olgeta';
-
-  @override
   String get trim_copyFromPrevious => 'Kopim long paslain';
-
-  @override
-  String get trim_classifySegment => 'Klasifaiim segment';
 
   @override
   String get trim_volume => 'Volium';
@@ -1368,6 +1359,20 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get trim_partSameAsRecording => 'Wankain olsem rekoding';
+
+  @override
+  String get trim_backToParts => 'Go bek long ol hap';
+
+  @override
+  String trim_sameAsPart(int n) {
+    return 'Wankain olsem hap $n';
+  }
+
+  @override
+  String get trim_applyToAllParts => 'Putim long olgeta hap';
+
+  @override
+  String get trim_partDone => 'Pinis';
 
   @override
   String get trim_partTakenOut => 'Rausim pinis: i no kamap rekoding';

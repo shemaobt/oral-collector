@@ -12,7 +12,9 @@ Path: @/lib/features/recording/presentation/widgets
   of `showCompleteFichaSteps`, ENG-3162),
   recording flow widgets
   (waveforms, finalizing overlays, recording step), the web's part rows
-  (`WebPartRow`), the list
+  (`WebPartRow`) and part panel (`WebPartPanel`), whose choices
+  (`PartChoices`) offer none the save would make equal to the alternative
+  classification, the list
   card, the wide window's table of recordings (`RecordingsTable`, on the
   kit's `AppTable`, with the row's one state mark), the pending-web-upload
   card, and the player bar + playback controls.
@@ -356,9 +358,9 @@ Path: @/lib/features/recording/presentation/widgets
   `ConstrainedBox(minHeight: maxHeight)`) so the previously-fixed bottom section
   (title, storyteller picker, description, action buttons) scrolls instead of
   overflowing the column — `IntrinsicHeight` is deliberately avoided because the
-  waveform's `LayoutBuilder` cannot report intrinsics; the header `Row`s of
-  `segment_taxonomy_sheet.dart` and `input_device_picker_sheet.dart` wrap their
-  title `Text` in `Expanded` to kill a horizontal overflow at scale.
+  waveform's `LayoutBuilder` cannot report intrinsics; the header `Row` of
+  `input_device_picker_sheet.dart` wraps its title `Text` in `Expanded` to
+  kill a horizontal overflow at scale.
   The audit intentionally left several targets unchanged after the harness
   proved them safe: the confirmation **waveform `Stack`** is pure graphics (no
   text → `TextScaler` cannot overflow it, so its fixed `height: 100` stays),
