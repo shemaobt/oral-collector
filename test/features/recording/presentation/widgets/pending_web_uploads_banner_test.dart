@@ -39,6 +39,7 @@ import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/platform/web_file_store.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
@@ -66,6 +67,14 @@ class _SpyUploadService extends Fake implements ResumableUploadService {
     uploaded.add(source);
     return const ResumableUploadResult(success: true);
   }
+}
+
+class _SpyUploader extends Fake implements DirectRecordingUploader {
+  final confirmed = <String>[];
+
+  @override
+  Future<void> confirm(String serverId, {required String? crc32c}) async =>
+      confirmed.add(serverId);
 }
 
 /// The list refetch the banner kicks off after a successful resume is not what
@@ -102,6 +111,7 @@ void main() {
   late AppDatabase db;
   late LocalRecordingRepository repo;
   late _SpyUploadService upload;
+  late _SpyUploader uploader;
 
   /// How many times the file chooser was opened, and what it answers when it
   /// is. Null answers the way a person who cancels the dialog does.
@@ -114,6 +124,7 @@ void main() {
     addTearDown(db.close);
     repo = LocalRecordingRepository(db);
     upload = _SpyUploadService();
+    uploader = _SpyUploader();
     pickerOpened = 0;
     pickedFile = null;
   });
@@ -158,6 +169,7 @@ void main() {
           isWebPlatformProvider.overrideWithValue(true),
           localRecordingRepositoryProvider.overrideWithValue(repo),
           resumableUploadServiceProvider.overrideWithValue(upload),
+          directRecordingUploaderProvider.overrideWithValue(uploader),
           fileExistsProvider.overrideWithValue(browserStorage.exists),
           readFileBytesProvider.overrideWithValue(browserStorage.read),
           deleteFileProvider.overrideWithValue(browserStorage.delete),
@@ -357,9 +369,8 @@ void main() {
     expect(deadAddressBody, pickFileBody);
   });
 
-  testWidgets('lets the stored audio go once the upload is through', (
-    tester,
-  ) async {
+  testWidgets('lets the stored audio go once the upload is through and '
+      'confirmed', (tester) async {
     final key = recordingKey(3);
     await browserStorage.write(key, recordedBytes(4096));
     await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
@@ -375,6 +386,7 @@ void main() {
     await tapResume(tester);
 
     expect(upload.uploaded, hasLength(1));
+    expect(uploader.confirmed, ['srv-1']);
     expect(await browserStorage.exists(key), isFalse);
   });
 }

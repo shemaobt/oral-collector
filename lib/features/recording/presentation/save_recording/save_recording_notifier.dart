@@ -141,17 +141,18 @@ class SaveRecordingNotifier
     if (!state.sending) state = state.copyWith(stoppedAt: stoppedAt);
   }
 
-  Future<LocalRecording?> stoppedSend() async {
+  Future<List<LocalRecording>> stoppedSends() async {
     final sends = await ref
         .read(localRecordingRepositoryProvider)
         .getPendingWebUploads();
-    return sends
-        .where((r) => r.localFilePath == arg.filePath && r.userId == _owner)
-        .firstOrNull;
+    return [
+      for (final r in sends)
+        if (r.localFilePath == arg.filePath && r.userId == _owner) r,
+    ];
   }
 
   Future<int?> _stoppedAt() async {
-    final stopped = await stoppedSend();
+    final stopped = (await stoppedSends()).lastOrNull;
     if (stopped == null) return null;
     final size = stopped.fileSizeBytes;
     return size > 0 ? stopped.uploadedBytes * 100 ~/ size : 0;

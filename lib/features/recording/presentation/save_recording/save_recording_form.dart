@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/database/app_database.dart' show LocalRecording;
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -367,8 +368,8 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     final stopped = ref.read(isWebPlatformProvider)
         ? await ref
               .read(saveRecordingProvider(widget.target).notifier)
-              .stoppedSend()
-        : null;
+              .stoppedSends()
+        : const <LocalRecording>[];
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final sessions = ref.read(recordingSessionRepositoryProvider);
@@ -425,7 +426,7 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     }
 
     Future<void> forget() async {
-      if (stopped != null && !await discardStoppedWebSend(api, rows, stopped)) {
+      if (!await discardStoppedWebSends(api, rows, stopped)) {
         await interrupted.keepForLater(sessionId);
         notice.show(l10n.recording_deleteFailed, tone: QuickNoticeTone.failed);
         return;
@@ -434,7 +435,9 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     }
 
     notice.show(
-      stopped != null ? l10n.saveForm_sendDiscarded : l10n.saveForm_discarded,
+      stopped.isNotEmpty
+          ? l10n.saveForm_sendDiscarded
+          : l10n.saveForm_discarded,
       action: QuickNoticeAction.undo(
         () => unawaited(
           undoDiscard(

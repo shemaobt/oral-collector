@@ -198,6 +198,9 @@ Path: @/lib/features/recording/data
 - The `repositories/` subfolder hosts `LocalRecordingRepository`,
   `RecordingApiRepositoryImpl`, and `RecordingSessionRepository`. See
   [./repositories/docs.md](repositories/docs.md).
+- `services/stopped_web_send.dart` discards a stopped web send: for each of
+  its shadow rows it deletes the server's recording, then the row; a server it
+  cannot reach stops it, so nothing more leaves the browser.
 - `services/direct_recording_uploader.dart` (`DirectRecordingUploader`) is
   the web file-import upload path: it creates the server metadata, then
   branches on a 5 MB threshold. Files under the threshold PUT in a single

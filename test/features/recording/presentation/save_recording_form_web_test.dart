@@ -271,8 +271,9 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
     ServerRecording old, {
     UpdateRecordingRequest change = const UpdateRecordingRequest(),
     String? uploadStatus,
+    String? id,
   }) => ServerRecording(
-    id: old.id,
+    id: id ?? old.id,
     projectId: old.projectId,
     genreId: change.genreId ?? old.genreId,
     subcategoryId: change.subcategoryId ?? old.subcategoryId,
@@ -1419,10 +1420,30 @@ void main() {
       );
     });
 
-    Future<RecordingResult> stopSend(WidgetTester tester) async {
+    Future<RecordingResult> stopSend(
+      WidgetTester tester, {
+      bool twice = false,
+    }) async {
       final result = await openPage(tester);
       server.cutShort = 1;
       await sendFilled(tester, until: 'Precisa de você');
+      if (twice) {
+        server.held.add(server._with(server.held.single, id: 'srv-0'));
+        await tester.runAsync(
+          () => server.local.upsertRecording(
+            LocalRecordingsCompanion.insert(
+              id: webShadowRecordingId('srv-0'),
+              projectId: _projectId,
+              genreId: 'g',
+              localFilePath: result.filePath,
+              serverId: const Value('srv-0'),
+              userId: const Value('u1'),
+              uploadStatus: const Value('web_uploading'),
+              recordedAt: DateTime(2026),
+            ),
+          ),
+        );
+      }
       await scrollAndTap(tester, 'Descartar');
       expect(find.text('Envio descartado'), findsOneWidget);
       expect(find.text('Início'), findsOneWidget);
@@ -1442,15 +1463,15 @@ void main() {
         r.localFilePath,
     ];
 
-    testWidgets('2, 3 — Descartar a stopped send with no Desfazer: its '
-        'recording leaves the server, then the row and the audio leave this '
-        'browser', (tester) async {
-      final result = await stopSend(tester);
+    testWidgets('2, 3 — Descartar a stopped send with no Desfazer: every '
+        'recording its sends made leaves the server, then the rows and the '
+        'audio leave this browser', (tester) async {
+      final result = await stopSend(tester, twice: true);
 
       await noticeGone(tester);
       await pumpUntil(tester, () => !File(result.filePath).existsSync());
 
-      expect(server.rowsAtDelete, [1]);
+      expect(server.rowsAtDelete, [2, 1]);
       expect(server.held, isEmpty);
       expect(await tester.runAsync(webSends), isEmpty);
     });
