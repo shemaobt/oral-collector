@@ -34,6 +34,10 @@ typedef SaveRecordingTarget = RecordingResult;
 
 const _automaticTitleCreates = 3;
 const _changeTimeout = Duration(seconds: 30);
+const _changeRefused = ServerException(
+  statusCode: 200,
+  code: 'recording_change_refused',
+);
 
 final recordingClockProvider = Provider<DateTime Function()>(
   (_) => DateTime.now,
@@ -304,27 +308,28 @@ class SaveRecordingNotifier
     String? serverId;
     final refused = <String>{};
     for (var attempts = 1; serverId == null; attempts++) {
+      final kept = held?.title;
+      if (automatic != null && kept != null && kept.startsWith(automatic)) {
+        title = kept;
+      }
       final meta = create(title);
       _sentTitles
         ..remove(title)
         ..add(title);
       await _keepDraft();
       try {
-        if (held != null) {
-          await _bringInLine(held, meta);
-          serverId = held.id;
-        } else {
-          serverId = await ref
-              .read(directRecordingUploaderProvider)
-              .upload(
-                source: FileSource.fromBytes(
+        final found = held;
+        if (found != null) await _bringInLine(found, meta);
+        serverId = found != null && isFinishedRecording(found)
+            ? found.id
+            : await _upload(
+                FileSource.fromBytes(
                   bytes,
                   name: recording.localFilePath,
                   storageKey: recording.localFilePath,
                 ),
-                meta: meta,
+                meta,
               );
-        }
       } on ConflictException catch (e) {
         if (!isDuplicateRecordingTitle(e)) rethrow;
         if (held == null) {
@@ -352,6 +357,19 @@ class SaveRecordingNotifier
       localFilePath: '',
       fileSizeBytes: bytes.length,
     );
+  }
+
+  Future<String> _upload(FileSource source, DirectUploadMetadata meta) async {
+    var unsaved = false;
+    final serverId = await ref
+        .read(directRecordingUploaderProvider)
+        .upload(
+          source: source,
+          meta: meta,
+          onDetailsNotSaved: () => unsaved = true,
+        );
+    if (unsaved) throw _changeRefused;
+    return serverId;
   }
 
   OwnRecordingClaim _claim(DirectUploadMetadata meta) => OwnRecordingClaim(
@@ -416,10 +434,7 @@ class SaveRecordingNotifier
       throw const ConflictException(code: kDuplicateRecordingTitleCode);
     }
     if (!outcome.success) {
-      throw const ServerException(
-        statusCode: 200,
-        code: 'recording_change_refused',
-      );
+      throw _changeRefused;
     }
   }
 

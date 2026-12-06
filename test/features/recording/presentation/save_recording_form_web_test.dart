@@ -130,6 +130,8 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   Completer<void>? answer;
   int cutShort = 0;
   int refusedChanges = 0;
+  bool detailsLost = false;
+  bool lookupsMissCut = false;
   bool lookupsFail = false;
   late LocalRecordingRepository local;
 
@@ -143,6 +145,15 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
     sent.add(meta);
     bytes.add(await source.readRange(0, source.length));
     await answer?.future;
+    final cut = held.indexWhere(
+      (r) => r.title == meta.title && r.uploadStatus == 'uploading',
+    );
+    if (cut >= 0) {
+      held[cut] = _with(held[cut], uploadStatus: 'uploaded');
+      if (detailsLost) onDetailsNotSaved?.call();
+      detailsLost = false;
+      return held[cut].id;
+    }
     if (titleTaken || held.any((r) => r.title == meta.title)) {
       throw const ConflictException(code: kDuplicateRecordingTitleCode);
     }
@@ -151,6 +162,7 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
       throw Exception('answer lost');
     }
     if (cutShort-- > 0) {
+      held.add(_with(_onServer(meta.title!, meta), uploadStatus: 'uploading'));
       await local.upsertRecording(
         LocalRecordingsCompanion.insert(
           id: webShadowRecordingId('srv-1'),
@@ -167,6 +179,7 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
       );
       throw Exception('cut short');
     }
+    held.add(_onServer(meta.title!, meta));
     return 'srv-1';
   }
 
@@ -208,6 +221,10 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
     String search = '',
   }) async {
     if (lookupsFail) throw const NetworkException();
+    if (lookupsMissCut && uploadStatus == 'uploading') {
+      lookupsMissCut = false;
+      return [];
+    }
     return [
       for (final r in held)
         if (r.title == title && r.uploadStatus == (uploadStatus ?? 'uploaded'))
@@ -225,28 +242,33 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
       throw const ConflictException();
     }
     final at = held.indexWhere((r) => r.id == serverId);
-    final old = held[at];
-    held[at] = ServerRecording(
-      id: old.id,
-      projectId: old.projectId,
-      genreId: request.genreId ?? old.genreId,
-      subcategoryId: request.subcategoryId ?? old.subcategoryId,
-      registerId: request.clearRegister
-          ? null
-          : request.registerId ?? old.registerId,
-      storytellerId: request.storytellerId ?? old.storytellerId,
-      description: request.description ?? old.description,
-      userId: old.userId,
-      title: request.title ?? old.title,
-      durationSeconds: old.durationSeconds,
-      fileSizeBytes: old.fileSizeBytes,
-      format: old.format,
-      uploadStatus: old.uploadStatus,
-      cleaningStatus: old.cleaningStatus,
-      recordedAt: old.recordedAt,
-    );
+    held[at] = _with(held[at], change: request);
     return (success: true, reviewFlags: null);
   }
+
+  ServerRecording _with(
+    ServerRecording old, {
+    UpdateRecordingRequest change = const UpdateRecordingRequest(),
+    String? uploadStatus,
+  }) => ServerRecording(
+    id: old.id,
+    projectId: old.projectId,
+    genreId: change.genreId ?? old.genreId,
+    subcategoryId: change.subcategoryId ?? old.subcategoryId,
+    registerId: change.clearRegister
+        ? null
+        : change.registerId ?? old.registerId,
+    storytellerId: change.storytellerId ?? old.storytellerId,
+    description: change.description ?? old.description,
+    userId: old.userId,
+    title: change.title ?? old.title,
+    durationSeconds: old.durationSeconds,
+    fileSizeBytes: old.fileSizeBytes,
+    format: old.format,
+    uploadStatus: uploadStatus ?? old.uploadStatus,
+    cleaningStatus: old.cleaningStatus,
+    recordedAt: old.recordedAt,
+  );
 
   List<List<String?>> get mine => [
     for (final r in held)
@@ -631,6 +653,57 @@ void main() {
 
     expect([for (final r in server.mine) r.first], ['23 nov, 14:32:00']);
     expect((await savedRows()).single.title, '23 nov, 14:32:00');
+  });
+
+  test('a send cut short and sent again under another title and genre ends '
+      'as one recording holding what the form shows', () async {
+    final notifier = filled(await stopped());
+    server.cutShort = 1;
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    notifier
+      ..chooseGenre('g-discourse')
+      ..retitle('A pescaria');
+
+    await notifier.save(locale: 'pt');
+
+    expect(
+      [for (final r in server.held) (r.title, r.genreId, r.uploadStatus)],
+      [('A pescaria', 'g-discourse', 'uploaded')],
+    );
+    expect((await savedRows()).single.title, 'A pescaria');
+  });
+
+  test('details the uploader could not save stop the send, and the next try '
+      'finds the recording', () async {
+    final notifier = filled(await stopped());
+    server.cutShort = 1;
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    server
+      ..lookupsMissCut = true
+      ..detailsLost = true;
+
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    expect(
+      [for (final r in await savedRows()) r.uploadStatus],
+      ['web_uploading'],
+    );
+    await notifier.save(locale: 'pt');
+
+    expect(server.held, hasLength(1));
+    expect((await savedRows()).single.uploadStatus, 'uploaded');
+  });
+
+  test('a date title already sent with seconds is not renamed by the next '
+      'try', () async {
+    final notifier = filled(await stopped());
+    server.colleagueHolds('23 nov, 14:32', _like);
+    server.lostAnswers = 1;
+    await expectLater(notifier.save(locale: 'pt'), throwsException);
+    server.held.removeWhere((r) => r.userId == 'colleague');
+
+    await notifier.save(locale: 'pt');
+
+    expect([for (final r in server.mine) r.first], ['23 nov, 14:32:00']);
   });
 
   test('when the earlier send cannot be looked up nothing is sent '

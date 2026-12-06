@@ -296,7 +296,8 @@ Path: @/lib/features/recording/presentation
   queue (ENG-3289): two lookups, and on web three create calls. On web a
   finished copy of this same recording is a save that worked, not a clash, and
   the name the last press sent is looked up first. The web save page keeps that
-  name with the draft, so a reopened page looks it up too, and a draft the
+  name with the draft, so a reopened page looks it up too, changes the recording
+  found (finished or cut short) to what the form shows, and a draft the
   browser refuses to store never holds back the send. **That lookup is
   best-effort by contract**: offline, with no active project, or on any API
   failure it answers `false` and the save proceeds exactly as before — losing a
