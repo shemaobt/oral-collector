@@ -2980,6 +2980,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Permita o microfone no cadeado ao lado do endereço.';
 
   @override
+  String get recording_browserCannotKeepTitle =>
+      'Este navegador não consegue guardar a gravação';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Saia da janela anônima, libere espaço no aparelho ou use outro navegador.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'Tentamos recuperar o áudio, mas nenhum segmento estava disponível.';
 

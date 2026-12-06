@@ -2966,6 +2966,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allow the microphone in the padlock next to the address.';
 
   @override
+  String get recording_browserCannotKeepTitle =>
+      'This browser can\'t keep the recording';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Leave the private window, free up space on the device or use another browser.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'We tried to recover the audio but no segments were available.';
 

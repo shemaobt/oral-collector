@@ -957,6 +957,8 @@
   "recording_recordAnew": "重新录音",
   "recording_micRefusedWeb": "浏览器不允许使用麦克风。",
   "recording_micRefusedWebHint": "请在地址旁的锁形图标中允许使用麦克风。",
+  "recording_browserCannotKeepTitle": "此浏览器无法保存录音",
+  "recording_browserCannotKeepBody": "请退出无痕窗口、清理设备空间或改用其他浏览器。",
   "recording_finalizationFailedBody": "我们尝试恢复音频，但没有可用的片段。",
   "recording_finalizationFailedBodyPipeline": "我们无法完成此录音的处理。它保存在您的未保存录音中。",
   "recording_finalizationErrorBack": "返回",

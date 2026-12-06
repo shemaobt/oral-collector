@@ -2828,6 +2828,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_micRefusedWebHint => '请在地址旁的锁形图标中允许使用麦克风。';
 
   @override
+  String get recording_browserCannotKeepTitle => '此浏览器无法保存录音';
+
+  @override
+  String get recording_browserCannotKeepBody => '请退出无痕窗口、清理设备空间或改用其他浏览器。';
+
+  @override
   String get recording_finalizationFailedBody => '我们尝试恢复音频，但没有可用的片段。';
 
   @override

@@ -2963,6 +2963,14 @@ class AppLocalizationsSw extends AppLocalizations {
       'Ruhusu maikrofoni kwenye kufuli kando ya anwani.';
 
   @override
+  String get recording_browserCannotKeepTitle =>
+      'Kivinjari hiki hakiwezi kuhifadhi rekodi';
+
+  @override
+  String get recording_browserCannotKeepBody =>
+      'Ondoka kwenye dirisha la faragha, futa nafasi kwenye kifaa au tumia kivinjari kingine.';
+
+  @override
   String get recording_finalizationFailedBody =>
       'Tulijaribu kurejesha sauti lakini hakuna sehemu zilizopatikana.';
 

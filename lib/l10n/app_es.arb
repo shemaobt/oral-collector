@@ -836,6 +836,8 @@
   "recording_recordAnew": "Grabar de nuevo",
   "recording_micRefusedWeb": "El navegador no dejó usar el micrófono.",
   "recording_micRefusedWebHint": "Permite el micrófono en el candado junto a la dirección.",
+  "recording_browserCannotKeepTitle": "Este navegador no puede guardar la grabación",
+  "recording_browserCannotKeepBody": "Sal de la ventana de incógnito, libera espacio en el dispositivo o usa otro navegador.",
   "recording_finalizationFailedBody": "Intentamos recuperar el audio pero no había segmentos disponibles.",
   "recording_finalizationFailedBodyPipeline": "No pudimos terminar de procesar esta grabación. Queda en tus grabaciones sin guardar.",
   "recording_finalizationErrorBack": "Volver",
