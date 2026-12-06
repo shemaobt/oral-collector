@@ -25,9 +25,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:idb_shim/idb_client_memory.dart';
+import 'package:logging/logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/observability/app_logger.dart';
 import 'package:oral_collector/core/platform/file_ops.dart' as file_ops;
 import 'package:oral_collector/core/platform/web_file_store.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
@@ -36,6 +38,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/reported_sessions.dart';
 import '../../../../support/signed_in.dart';
 
 class _MockAudioRecorder extends Mock implements AudioRecorder {}
@@ -47,7 +50,7 @@ class _FullStore extends WebFileStore {
 
   @override
   Future<void> write(String path, Uint8List bytes) async =>
-      throw StateError('QuotaExceededError');
+      throw DatabaseError('QuotaExceededError');
 }
 
 class _ForgetfulStore extends WebFileStore {
@@ -169,10 +172,16 @@ void main() {
     expect(await db.select(db.recordingSessions).get(), isEmpty);
   }
 
-  test('a storage that refuses the test file starts nothing', () async {
+  test('a storage that refuses the test file starts nothing and is not '
+      'reported as a fault', () async {
+    final reporter = ReportedSessions();
+    installLogging(reporter: reporter);
+    addTearDown(Logger.root.clearListeners);
     storage = _FullStore(newIdbFactoryMemory());
 
     await expectRefusedStart();
+
+    expect(reporter.errors, isEmpty);
   });
 
   test('a storage that does not give the test file back starts nothing and '

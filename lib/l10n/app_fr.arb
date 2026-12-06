@@ -219,6 +219,11 @@
   "saveForm_sendsToProject": "Une fois enregistré, il part directement au projet.",
   "saveForm_savedAndSent": "Enregistrement sauvegardé et envoyé",
   "saveForm_titleTaken": "Un enregistrement porte déjà ce nom. Choisissez-en un autre.",
+  "saveForm_genre": "Genre",
+  "saveForm_speech": "Comment était la parole",
+  "saveForm_subcategoryOf": "Sous-catégorie de {genre}",
+  "saveForm_incompleteNote": "Sans le classement complet, l’enregistrement reste dans « À compléter » jusqu’à ce que vous le complétiez.",
+  "saveForm_titleOptional": "Titre (facultatif)",
   "saveForm_laterWebSpoken": "Plus tard. L'enregistrement reste dans «à enregistrer», dans ce navigateur",
   "saveForm_other": "Autre",
   "saveForm_otherPerson": "Choisir une autre personne",
@@ -444,7 +449,6 @@
   "import_importAndSave": "Importer et Sauvegarder",
   "import_setForAll": "Définir pour tous les fichiers",
   "import_applyToAll": "Appliquer à tous",
-  "import_fieldRequired": "Obligatoire",
   "import_validationBanner": "{count, plural, =1{1 fichier manque de champs obligatoires} other{{count} fichiers manquent de champs obligatoires}}",
   "@import_validationBanner": {
     "placeholders": {
@@ -604,6 +608,8 @@
   "admin_refreshCleaning": "Actualiser la file de nettoyage",
   "admin_cleaningWebOnly": "Le nettoyage audio est une fonctionnalité web uniquement. Les processus de nettoyage s'exécutent sur le serveur.",
   "admin_noCleaningRecordings": "Aucun enregistrement signalé pour nettoyage",
+  "admin_cleanOnComputer": "Ouvrez sur un ordinateur pour nettoyer l'audio. Ici, vous voyez la file.",
+  "admin_inQueue": "Dans la file",
   "admin_cleaningTitle": "Titre",
   "admin_cleaningDuration": "Durée",
   "admin_cleaningSize": "Taille",

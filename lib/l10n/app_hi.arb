@@ -219,6 +219,11 @@
   "saveForm_sendsToProject": "सहेजते ही यह सीधे प्रोजेक्ट में जाएगी।",
   "saveForm_savedAndSent": "रिकॉर्डिंग सहेजी और भेजी गई",
   "saveForm_titleTaken": "इस नाम की रिकॉर्डिंग पहले से है। कोई दूसरा नाम चुनें।",
+  "saveForm_genre": "विधा",
+  "saveForm_speech": "बोली कैसी थी",
+  "saveForm_subcategoryOf": "{genre} की उपश्रेणी",
+  "saveForm_incompleteNote": "पूरे वर्गीकरण के बिना, रिकॉर्डिंग आपके पूरा करने तक «कुछ बाकी» में रहती है।",
+  "saveForm_titleOptional": "शीर्षक (वैकल्पिक)",
   "saveForm_laterWebSpoken": "बाद में। रिकॉर्डिंग इस ब्राउज़र में «सहेजने के लिए» में रहेगी",
   "saveForm_other": "अन्य",
   "saveForm_otherPerson": "कोई और व्यक्ति चुनें",
@@ -444,7 +449,6 @@
   "import_importAndSave": "आयात करें और सहेजें",
   "import_setForAll": "सभी फ़ाइलों के लिए सेट करें",
   "import_applyToAll": "सभी पर लागू करें",
-  "import_fieldRequired": "आवश्यक",
   "import_validationBanner": "{count, plural, =1{1 फ़ाइल में आवश्यक फ़ील्ड गुम हैं} other{{count} फ़ाइलों में आवश्यक फ़ील्ड गुम हैं}}",
   "@import_validationBanner": {
     "placeholders": {
@@ -604,6 +608,8 @@
   "admin_refreshCleaning": "सफ़ाई कतार रीफ़्रेश करें",
   "admin_cleaningWebOnly": "ऑडियो सफ़ाई केवल वेब पर उपलब्ध है। सफ़ाई प्रक्रियाएँ सर्वर पर चलती हैं।",
   "admin_noCleaningRecordings": "सफ़ाई के लिए चिह्नित कोई रिकॉर्डिंग नहीं",
+  "admin_cleanOnComputer": "ऑडियो साफ़ करने के लिए कंप्यूटर पर खोलें। यहाँ आप कतार देखते हैं।",
+  "admin_inQueue": "कतार में",
   "admin_cleaningTitle": "शीर्षक",
   "admin_cleaningDuration": "अवधि",
   "admin_cleaningSize": "आकार",

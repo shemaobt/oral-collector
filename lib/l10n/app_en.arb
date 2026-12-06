@@ -343,6 +343,18 @@
   "saveForm_sendsToProject": "Once saved, it goes straight to the project.",
   "saveForm_savedAndSent": "Recording saved and sent",
   "saveForm_titleTaken": "A recording with that name already exists. Choose another.",
+  "saveForm_genre": "Genre",
+  "saveForm_speech": "How the speech was",
+  "saveForm_subcategoryOf": "Subcategory of {genre}",
+  "@saveForm_subcategoryOf": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "saveForm_incompleteNote": "Without the full classification, the recording stays in «Missing something» until you complete it.",
+  "saveForm_titleOptional": "Title (optional)",
   "saveForm_laterWebSpoken": "Later. The recording waits in «to save», in this browser",
   "saveForm_other": "Other",
   "saveForm_otherPerson": "Choose another person",
@@ -879,7 +891,6 @@
   "import_importAndSave": "Import & Save",
   "import_setForAll": "Set for all files",
   "import_applyToAll": "Apply to all",
-  "import_fieldRequired": "Required",
   "import_validationBanner": "{count, plural, =1{1 file is missing required fields} other{{count} files are missing required fields}}",
   "@import_validationBanner": {
     "placeholders": {
@@ -1305,6 +1316,8 @@
   "admin_refreshCleaning": "Refresh cleaning queue",
   "admin_cleaningWebOnly": "Audio cleaning is a web-only feature. Cleaning processes run on the server.",
   "admin_noCleaningRecordings": "No recordings flagged for cleaning",
+  "admin_cleanOnComputer": "Open this on a computer to clean audio. Here you see the queue.",
+  "admin_inQueue": "In the queue",
   "admin_cleaningTitle": "Title",
   "admin_cleaningDuration": "Duration",
   "admin_cleaningSize": "Size",

@@ -740,6 +740,24 @@ class AppLocalizationsId extends AppLocalizations {
       'Sudah ada rekaman dengan nama itu. Pilih nama lain.';
 
   @override
+  String get saveForm_genre => 'Genre';
+
+  @override
+  String get saveForm_speech => 'Bagaimana tuturannya';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'Subkategori $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'Tanpa klasifikasi lengkap, rekaman tetap di «Belum lengkap» sampai Anda melengkapinya.';
+
+  @override
+  String get saveForm_titleOptional => 'Judul (opsional)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'Nanti. Rekaman tetap di «untuk disimpan», di browser ini';
 
@@ -1564,9 +1582,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_applyToAll => 'Terapkan ke semua';
 
   @override
-  String get import_fieldRequired => 'Wajib';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2256,6 +2271,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get admin_noCleaningRecordings =>
       'Tidak ada rekaman yang ditandai untuk pembersihan';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'Buka di komputer untuk membersihkan audio. Di sini Anda melihat antreannya.';
+
+  @override
+  String get admin_inQueue => 'Dalam antrean';
 
   @override
   String get admin_cleaningTitle => 'Judul';

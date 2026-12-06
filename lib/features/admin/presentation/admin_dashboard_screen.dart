@@ -133,8 +133,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     };
 
     final firstLoad = adminState.isLoading && adminState.stats == null;
+    final isWeb = ref.watch(isWebPlatformProvider);
     final body = switch (_selected) {
-      _Section.cleaning when firstLoad => const Center(
+      _Section.cleaning when firstLoad && isWeb => const Center(
         child: CircularProgressIndicator(),
       ),
       _Section.overview => Column(
@@ -160,10 +161,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       ),
       _Section.cleaning => CleaningSection(
         recordings: adminState.cleaningQueue,
+        waiting: firstLoad,
       ),
     };
 
-    if (!ref.watch(isWebPlatformProvider)) {
+    if (!isWeb) {
       return UpdatingLine(
         checking: adminState.isLoading && adminState.stats != null,
         child: AdminPhoneFrame(

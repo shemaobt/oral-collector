@@ -377,4 +377,51 @@ void main() {
       expect(find.byType(CleaningSection), findsOneWidget);
     });
   }
+
+  testWidgets('on the phone the first load of the queue is still rows, and a '
+      'pull on an empty queue keeps saying it is empty', (tester) async {
+    final data = FakeAdminData()..hold = Completer<void>();
+    await _open(tester, data);
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StillRows), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+    data.hold = Completer<void>();
+    await tester.fling(
+      find.byType(CleaningSection),
+      const Offset(0, 400),
+      1000,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(data.asked.where((part) => part == #cleaning), hasLength(2));
+    expect(find.byType(StillRows), findsNothing);
+    expect(find.text('No recordings flagged for cleaning'), findsOneWidget);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('on the web the first load of the queue never reads empty', (
+    tester,
+  ) async {
+    final data = FakeAdminData()..hold = Completer<void>();
+    await _open(tester, data, web: true);
+    await tester.ensureVisible(find.text('Cleaning'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Cleaning'));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(CleaningSection), findsNothing);
+
+    data.hold!.complete();
+    await tester.pumpAndSettle();
+  });
 }

@@ -740,6 +740,24 @@ class AppLocalizationsAr extends AppLocalizations {
       'يوجد تسجيل بهذا الاسم بالفعل. اختر اسمًا آخر.';
 
   @override
+  String get saveForm_genre => 'النوع';
+
+  @override
+  String get saveForm_speech => 'كيف كان الكلام';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'الفئة الفرعية لـ $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'بدون التصنيف الكامل يبقى التسجيل في «ينقصه شيء» حتى تكمله.';
+
+  @override
+  String get saveForm_titleOptional => 'العنوان (اختياري)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'لاحقًا. يبقى التسجيل في «للحفظ»، في هذا المتصفح';
 
@@ -1603,9 +1621,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_applyToAll => 'تطبيق على الكل';
 
   @override
-  String get import_fieldRequired => 'مطلوب';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2354,6 +2369,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get admin_noCleaningRecordings => 'لا توجد تسجيلات مُعلّمة للتنظيف';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'افتح على الحاسوب لتنظيف الصوت. هنا ترى قائمة الانتظار.';
+
+  @override
+  String get admin_inQueue => 'في قائمة الانتظار';
 
   @override
   String get admin_cleaningTitle => 'العنوان';

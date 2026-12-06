@@ -748,6 +748,24 @@ class AppLocalizationsSw extends AppLocalizations {
       'Tayari kuna rekodi yenye jina hilo. Chagua jingine.';
 
   @override
+  String get saveForm_genre => 'Aina';
+
+  @override
+  String get saveForm_speech => 'Jinsi usemi ulivyokuwa';
+
+  @override
+  String saveForm_subcategoryOf(String genre) {
+    return 'Aina ndogo ya $genre';
+  }
+
+  @override
+  String get saveForm_incompleteNote =>
+      'Bila uainishaji kamili, rekodi inabaki katika «Kinakosekana» hadi uikamilishe.';
+
+  @override
+  String get saveForm_titleOptional => 'Kichwa (si lazima)';
+
+  @override
   String get saveForm_laterWebSpoken =>
       'Baadaye. Rekodi itabaki kwenye «za kuhifadhi», katika kivinjari hiki';
 
@@ -1584,9 +1602,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_applyToAll => 'Tumia kwa zote';
 
   @override
-  String get import_fieldRequired => 'Inahitajika';
-
-  @override
   String import_validationBanner(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2280,6 +2295,13 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get admin_noCleaningRecordings =>
       'Hakuna rekodi zilizowekwa alama za usafishaji';
+
+  @override
+  String get admin_cleanOnComputer =>
+      'Fungua kwenye kompyuta ili kusafisha sauti. Hapa unaona foleni.';
+
+  @override
+  String get admin_inQueue => 'Kwenye foleni';
 
   @override
   String get admin_cleaningTitle => 'Kichwa';

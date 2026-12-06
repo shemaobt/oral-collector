@@ -1424,6 +1424,36 @@ abstract class AppLocalizations {
   /// **'A recording with that name already exists. Choose another.'**
   String get saveForm_titleTaken;
 
+  /// No description provided for @saveForm_genre.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get saveForm_genre;
+
+  /// No description provided for @saveForm_speech.
+  ///
+  /// In en, this message translates to:
+  /// **'How the speech was'**
+  String get saveForm_speech;
+
+  /// No description provided for @saveForm_subcategoryOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategory of {genre}'**
+  String saveForm_subcategoryOf(String genre);
+
+  /// No description provided for @saveForm_incompleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the full classification, the recording stays in «Missing something» until you complete it.'**
+  String get saveForm_incompleteNote;
+
+  /// No description provided for @saveForm_titleOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (optional)'**
+  String get saveForm_titleOptional;
+
   /// No description provided for @saveForm_laterWebSpoken.
   ///
   /// In en, this message translates to:
@@ -2654,12 +2684,6 @@ abstract class AppLocalizations {
   /// **'Apply to all'**
   String get import_applyToAll;
 
-  /// No description provided for @import_fieldRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get import_fieldRequired;
-
   /// No description provided for @import_validationBanner.
   ///
   /// In en, this message translates to:
@@ -3619,6 +3643,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No recordings flagged for cleaning'**
   String get admin_noCleaningRecordings;
+
+  /// No description provided for @admin_cleanOnComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this on a computer to clean audio. Here you see the queue.'**
+  String get admin_cleanOnComputer;
+
+  /// No description provided for @admin_inQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'In the queue'**
+  String get admin_inQueue;
 
   /// No description provided for @admin_cleaningTitle.
   ///

@@ -219,6 +219,11 @@
   "saveForm_sendsToProject": "Al guardarla, va directo al proyecto.",
   "saveForm_savedAndSent": "Grabación guardada y enviada",
   "saveForm_titleTaken": "Ya existe una grabación con ese nombre. Elige otro.",
+  "saveForm_genre": "Género",
+  "saveForm_speech": "Cómo fue el habla",
+  "saveForm_subcategoryOf": "Subcategoría de {genre}",
+  "saveForm_incompleteNote": "Sin la clasificación completa, la grabación queda en «Falta algo» hasta que la completes.",
+  "saveForm_titleOptional": "Título (opcional)",
   "saveForm_laterWebSpoken": "Después. La grabación queda en «para guardar», en este navegador",
   "saveForm_other": "Otro",
   "saveForm_otherPerson": "Elegir otra persona",
@@ -444,7 +449,6 @@
   "import_importAndSave": "Importar y Guardar",
   "import_setForAll": "Establecer para todos los archivos",
   "import_applyToAll": "Aplicar a todos",
-  "import_fieldRequired": "Obligatorio",
   "import_validationBanner": "{count, plural, =1{1 archivo no tiene campos obligatorios} other{{count} archivos no tienen campos obligatorios}}",
   "@import_validationBanner": {
     "placeholders": {
@@ -604,6 +608,8 @@
   "admin_refreshCleaning": "Actualizar cola de limpieza",
   "admin_cleaningWebOnly": "La limpieza de audio es una función exclusiva de la web. Los procesos de limpieza se ejecutan en el servidor.",
   "admin_noCleaningRecordings": "No hay grabaciones marcadas para limpieza",
+  "admin_cleanOnComputer": "Ábrelo en una computadora para limpiar audio. Aquí ves la cola.",
+  "admin_inQueue": "En la cola",
   "admin_cleaningTitle": "Título",
   "admin_cleaningDuration": "Duración",
   "admin_cleaningSize": "Tamaño",
