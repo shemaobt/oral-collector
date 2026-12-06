@@ -1015,12 +1015,15 @@ class RecordingDetailNotifier
         trashedPath: imported.trashedPath,
       );
       if (_disposed) return replaced;
-      await _swapAudio(
+      if (!await _swapAudioAndResend(
         recording.id,
         imported.path,
         seconds,
         imported.sizeBytes,
-      );
+      )) {
+        await file_ops.deleteFile(imported.path);
+        return const AudioRefused(AudioRefusal.failed);
+      }
       if (_disposed) return replaced;
       await load();
       return replaced;
@@ -1036,7 +1039,7 @@ class RecordingDetailNotifier
       return false;
     }
     if (_disposed) return true;
-    await _swapAudio(
+    await _swapAudioAndResend(
       replaced.recordingId,
       replaced.oldPath,
       replaced.oldDurationSeconds,
@@ -1052,20 +1055,22 @@ class RecordingDetailNotifier
     return true;
   }
 
-  Future<void> _swapAudio(
+  Future<bool> _swapAudioAndResend(
     String recordingId,
     String path,
     double seconds,
     int sizeBytes,
   ) async {
-    await _localRepo.replaceAudioAndQueueResend(
+    final swapped = await _localRepo.replaceAudioAndQueueResend(
       recordingId: recordingId,
       newFilePath: path,
       newDurationSeconds: seconds,
       newFileSizeBytes: sizeBytes,
       editedBy: ref.read(authNotifierProvider).currentUser?.id,
     );
-    if (_disposed) return;
-    unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
+    if (swapped && !_disposed) {
+      unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
+    }
+    return swapped;
   }
 }

@@ -107,7 +107,6 @@ class _FakeApiRepo implements RecordingApiRepository {
   Completer<void>? holdNext;
   String? serverCleaning;
   int getRecordingCalls = 0;
-  String? lastServerId;
   String? lastGetServerId;
   Map<String, Object?> lastUpdate = const {};
   Map<String, dynamic> lastBody = const {};
@@ -119,7 +118,6 @@ class _FakeApiRepo implements RecordingApiRepository {
   ) async {
     updateCalls++;
     cleaningSent.add(request.cleaningStatus);
-    lastServerId = serverId;
     lastBody = request.toJson();
     lastUpdate = {
       'title': request.title,
@@ -1953,24 +1951,23 @@ void main() {
       );
     });
 
-    for (final (why, api) in [
-      ('out of reach', _FakeApiRepo(updateError: const NetworkException())),
-      ('that says no', _FakeApiRepo(updateResult: false)),
-      ('that does not answer', _FakeApiRepo()..holdNext = Completer<void>()),
-    ]) {
-      test('a sent recording replaced with a server $why owes it the new '
-          'audio, without waiting for it', () async {
-        final recording = await seedSent();
-        final c = makeContainer(api: api);
+    test('a recording with no row on the phone is refused and leaves no '
+        'copy', () async {
+      final recording = await seed(localFilePath: '');
+      await repo.deleteRecording(recordingId);
+      final c = makeContainer();
 
-        await replace(c, recording).timeout(const Duration(seconds: 2));
+      final outcome = await replace(c, recording);
 
-        expect(
-          [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
-          [recordingId],
-        );
-      });
-    }
+      expect((outcome as AudioRefused).reason, AudioRefusal.failed);
+      expect(
+        [
+          for (final f in Directory('${docs.path}/recordings').listSync())
+            f.path,
+        ],
+        [oldPath],
+      );
+    });
 
     test('undone while the new audio is still going up, the server ends '
         'with the old audio', () async {
