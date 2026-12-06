@@ -2930,6 +2930,7 @@ void main() {
       String? storytellerId = 'teller-1',
       String? serverId,
       String reviewFlagsJson = '[]',
+      String metadataSyncStatus = 'synced',
     }) => realLocal.insertRecording(
       LocalRecordingsCompanion.insert(
         id: id,
@@ -2944,6 +2945,7 @@ void main() {
         serverId: Value(serverId),
         uploadStatus: Value(uploadStatus),
         reviewFlagsJson: Value(reviewFlagsJson),
+        metadataSyncStatus: Value(metadataSyncStatus),
       ),
     );
 
@@ -3133,6 +3135,26 @@ void main() {
 
       expect({for (final r in leaving.needsYou) r.id}, isEmpty);
       expect({for (final r in leaving.listed) r.id}, {'plain', 'stopped'});
+    });
+
+    test('«Tudo» gives the block a recording whose details never reached the '
+        'project', () async {
+      await onDevice('plain');
+      await onDevice(
+        'unsent-details',
+        uploadStatus: 'uploaded',
+        serverId: 'srv-1',
+        metadataSyncStatus: 'failed_exhausted',
+      );
+      final container = makeContainer(online: false, device: realLocal);
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+
+      expect(needsYouIds(container), {'unsent-details'});
+      expect(listedIds(container), {'plain'});
     });
 
     test('«Falta algo» and «Esperando» have no block: a stopped recording '
