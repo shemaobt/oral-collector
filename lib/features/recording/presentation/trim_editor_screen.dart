@@ -494,6 +494,10 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final state = ref.watch(trimEditorProvider(widget.recordingId));
+    ref.listen(
+      trimEditorProvider(widget.recordingId).select((s) => s.splitPoints),
+      (_, _) => setState(() => _openPart = null),
+    );
     final isWeb = ref.watch(isWebPlatformProvider);
 
     if (!isWeb &&
@@ -645,7 +649,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
           onSpace: _toggleTransport,
           child: TrimWebColumns(
             first: _webWaveColumn(l10n, state, playheadFraction),
-            second: _openPart != null && _openPart! < state.segmentCount
+            second: _openPart != null
                 ? WebPartPanel(
                     recordingId: widget.recordingId,
                     index: _openPart!,

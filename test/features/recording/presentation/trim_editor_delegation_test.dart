@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
@@ -328,6 +329,26 @@ void main() {
 
     expect(find.byType(WebPartRow), findsNWidgets(2));
     expect(find.text('Song · Lullaby · Ceremonial'), findsNWidgets(2));
+  });
+
+  testWidgets('a new division while a part\'s panel is open brings the list '
+      'back', (tester) async {
+    await pump(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+      ),
+    );
+    await tester.tap(find.text(l10n.trim_partSameAsRecording).last);
+    await tester.pumpAndSettle();
+
+    ProviderScope.containerOf(tester.element(find.byType(TrimEditorScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .setSplitPoints([0.2, 0.5]);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WebPartRow), findsNWidgets(3));
   });
 
   testWidgets('a classification ticked for all the parts reads on every row '
