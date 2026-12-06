@@ -51,8 +51,6 @@ final pendingRecoveryProvider = StateProvider<PendingRecovery?>((_) => null);
 class InterruptedSessionsNotifier extends Notifier<void> {
   static final _log = Logger('InterruptedSessionsNotifier');
 
-  final _webTrash = <String, String>{};
-
   @override
   void build() {}
 
@@ -99,11 +97,7 @@ class InterruptedSessionsNotifier extends Notifier<void> {
   Future<void> putInTrash(String sessionId) async {
     final sessions = ref.read(recordingSessionRepositoryProvider);
     if (ref.read(isWebPlatformProvider)) {
-      final session = await sessions.getById(sessionId);
-      if (session != null && session.status != 'discarded') {
-        _webTrash[sessionId] = session.status;
-        await sessions.markDiscarded(sessionId);
-      }
+      await sessions.markDiscarded(sessionId);
     } else {
       await RecordingTrash.putRecordingInTrash(sessions, sessionId);
     }
@@ -114,14 +108,11 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     final sessions = ref.read(recordingSessionRepositoryProvider);
     final bool given;
     if (ref.read(isWebPlatformProvider)) {
-      final status = _webTrash[sessionId];
-      final anchor = (await sessions.getById(sessionId))?.finalizedAudioPath;
-      given =
-          status != null && anchor != null && await durableAudioExists(anchor);
-      if (given) {
-        await sessions.restoreStatus(sessionId, status);
-        _webTrash.remove(sessionId);
-      }
+      final key = await ref
+          .read(recordingSessionNotifierProvider.notifier)
+          .discardedWebAudio(sessionId);
+      given = key != null && await ref.read(fileExistsProvider)(key);
+      if (given) await sessions.markCrashed(sessionId);
     } else {
       given = await RecordingTrash.giveBackRecording(sessions, sessionId);
     }
@@ -130,9 +121,10 @@ class InterruptedSessionsNotifier extends Notifier<void> {
   }
 
   Future<void> letGo(List<String> sessionIds) async {
-    for (final id in sessionIds) {
-      if (_webTrash.remove(id) != null) await discard(id);
-    }
+    final recording = ref.read(recordingSessionNotifierProvider.notifier);
+    await Future.wait([
+      for (final id in sessionIds) recording.forgetDiscarded(id),
+    ]);
   }
 
   Future<List<String>> audioOf(String sessionId) async {

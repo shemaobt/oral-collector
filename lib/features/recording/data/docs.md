@@ -378,8 +378,6 @@ Path: @/lib/features/recording/data
 - `RecordingTrash.putRecordingInTrash` moves a discarded session's segments and
   finalized file to `.trash` for 24 h, with the row's prior status beside
   them; `giveBackRecording` restores files and status, all or nothing (ENG-3120).
-  The browser has no `.trash`: «Para salvar» marks the row `discarded` and deletes
-  its bytes when the undo notice closes, or leaves them to the launch sweep (ENG-3142).
   Discards of one session that overlap share a single run, so a second tap
   can neither write an empty note nor delete the first one's.
   The row is the commit mark: at launch `tidyAtLaunch` moves back every trashed

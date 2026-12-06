@@ -97,6 +97,7 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
     final notice = quickNoticeOf(context);
     final reporter = ref.read(errorReporterProvider);
     final kept = keptForLater(ref);
+    final lately = ref.read(_discardedLately.notifier);
     setState(() => _gone.add(id));
     try {
       await sessions.putInTrash(id);
@@ -106,7 +107,6 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
       showErrorNotice(context, e);
       return;
     }
-    final lately = ref.read(_discardedLately.notifier);
     final discarded = [...lately.state, id];
     lately.state = discarded;
     notice.show(
@@ -239,19 +239,24 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
                 color: AppColors.of(context).secondary,
               ),
             ),
-            for (final session in _shown)
-              LeavingRow(
-                key: ValueKey(session.sessionId),
-                gone: _gone.contains(session.sessionId),
-                child: ParaSalvarRow(
-                  session: session,
-                  mostRecent: session.sessionId == newest,
-                  divided: session != _shown.first,
-                  onSave: () => _save(session),
-                  onContinue: () => _resume(session),
-                  onDiscard: () => _discard(session),
-                ),
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final session in _shown)
+                  LeavingRow(
+                    key: ValueKey(session.sessionId),
+                    gone: _gone.contains(session.sessionId),
+                    child: ParaSalvarRow(
+                      session: session,
+                      mostRecent: session.sessionId == newest,
+                      divided: session != _shown.first,
+                      onSave: () => _save(session),
+                      onContinue: () => _resume(session),
+                      onDiscard: () => _discard(session),
+                    ),
+                  ),
+              ],
+            ),
             if (!window) const SizedBox(height: 6),
             SizedBox(
               height: 48,
