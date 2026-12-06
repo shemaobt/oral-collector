@@ -259,7 +259,10 @@ Path: @/lib/features/recording/presentation/notifiers
     trashed audio back and writes it back the same way (ENG-3161).
     `replaceCannotBeUndone` says when there is nothing to give back: the
     server has the recording and its old audio is no longer on the phone.
-    The screen then asks before the picker (ENG-3161, case 5).
+    It reads the row, so it is asked twice: by the screen before the
+    picker, and by `replaceAudio` right after the pick, which calls
+    `confirmForGood` when an upload ended and cleared the file meanwhile
+    (ENG-3161, case 5). Declined, nothing changes.
 - `TrimEditorNotifier` (`trim_editor_notifier.dart`) is a
   `NotifierProvider.autoDispose.family<…, String>` keyed by recording id
   (`trimEditorProvider`). State is the immutable `TrimEditorState`

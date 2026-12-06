@@ -983,19 +983,26 @@ class RecordingDetailNotifier
     );
   }
 
-  Future<bool> replaceCannotBeUndone(LocalRecordingEntity recording) async =>
-      serverHasRecording(
-        serverId: recording.serverId,
-        uploadStatus: recording.uploadStatus,
-      ) &&
-      await resolveRecordingPath(recording.localFilePath) == null;
+  Future<bool> replaceCannotBeUndone(String recordingId) async {
+    final row = await _localRepo.getRecordingById(recordingId);
+    return row != null &&
+        serverHasRecording(
+          serverId: row.serverId,
+          uploadStatus: row.uploadStatus,
+        ) &&
+        await resolveRecordingPath(row.localFilePath) == null;
+  }
 
   Future<ReplaceAudioOutcome> replaceAudio(
     LocalRecordingEntity recording, {
     required String sourcePath,
     required String fileName,
     required Future<double> Function() durationOf,
+    required Future<bool> Function() confirmForGood,
   }) async {
+    if (await replaceCannotBeUndone(recording.id) && !await confirmForGood()) {
+      return const AudioRefused(AudioRefusal.declined);
+    }
     final picked = p.extension(fileName).replaceFirst('.', '').toLowerCase();
     if (picked != recording.format.toLowerCase()) {
       return const AudioRefused(AudioRefusal.otherFormat);

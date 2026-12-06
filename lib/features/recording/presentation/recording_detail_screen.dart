@@ -590,7 +590,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     final l10n = AppLocalizations.of(context);
     final notice = quickNoticeOf(context);
     final keepAlive = _recordingKeeper();
-    final forGood = await _notifier.replaceCannotBeUndone(recording);
+    final forGood = await _notifier.replaceCannotBeUndone(recording.id);
     if (!mounted || forGood && !await _askReplaceForGood()) return;
 
     final FilePickerResult? picked;
@@ -612,6 +612,8 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         sourcePath: path,
         fileName: file.name,
         durationOf: () => _probeDuration(path),
+        confirmForGood: () async =>
+            forGood || mounted && await _askReplaceForGood(),
       );
     } finally {
       replacing.close();
@@ -633,6 +635,8 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         );
       case AudioRefused(reason: AudioRefusal.failed):
         notice.show(l10n.recording_replaceFailed, tone: QuickNoticeTone.failed);
+      case AudioRefused(reason: AudioRefusal.declined):
+        break;
     }
   }
 

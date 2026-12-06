@@ -1875,6 +1875,7 @@ void main() {
       LocalRecordingEntity recording, {
       String fileName = 'picked.m4a',
       double seconds = 42.0,
+      Future<bool> Function()? confirmForGood,
     }) {
       c.listen(recordingDetailProvider(recordingId), (_, _) {});
       return notifierOf(c).replaceAudio(
@@ -1882,6 +1883,8 @@ void main() {
         sourcePath: pickedPath,
         fileName: fileName,
         durationOf: () async => seconds,
+        confirmForGood:
+            confirmForGood ?? () async => fail('asked about a replace'),
       );
     }
 
@@ -2077,31 +2080,83 @@ void main() {
     test(
       'a sent recording whose old audio is on the phone can be undone',
       () async {
-        final recording = await seedSent();
+        await seedSent();
         final c = makeContainer();
 
-        expect(await notifierOf(c).replaceCannotBeUndone(recording), isFalse);
+        expect(await notifierOf(c).replaceCannotBeUndone(recordingId), isFalse);
       },
     );
 
     test(
       'a sent recording whose old audio left the phone cannot be undone',
       () async {
-        final recording = await seedSent();
+        await seedSent();
         File(oldPath).deleteSync();
         final c = makeContainer();
 
-        expect(await notifierOf(c).replaceCannotBeUndone(recording), isTrue);
+        expect(await notifierOf(c).replaceCannotBeUndone(recordingId), isTrue);
       },
     );
 
     test('a recording only on the phone whose file is lost has nothing to '
         'lose', () async {
-      final recording = await seed(localFilePath: oldPath);
+      await seed(localFilePath: oldPath);
       File(oldPath).deleteSync();
       final c = makeContainer();
 
-      expect(await notifierOf(c).replaceCannotBeUndone(recording), isFalse);
+      expect(await notifierOf(c).replaceCannotBeUndone(recordingId), isFalse);
+    });
+
+    Future<LocalRecordingEntity> sentWhilePicking() async {
+      final recording = await seed(
+        uploadStatus: 'uploading',
+        serverId: 'srv-1',
+        localFilePath: oldPath,
+      );
+      await repo.updateRecording(
+        recordingId,
+        const LocalRecordingsCompanion(uploadStatus: Value('uploaded')),
+      );
+      File(oldPath).deleteSync();
+      return recording;
+    }
+
+    test('a recording sent and cleared while the file was picked asks first, '
+        'and «Cancelar» changes nothing', () async {
+      final recording = await sentWhilePicking();
+      final c = makeContainer();
+
+      final outcome = await replace(
+        c,
+        recording,
+        confirmForGood: () async => false,
+      );
+
+      expect((outcome as AudioRefused).reason, AudioRefusal.declined);
+      expect(
+        (await repo.getRecordingById(recordingId))!.localFilePath,
+        oldPath,
+      );
+      expect(Directory('${docs.path}/recordings').listSync(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('u1'), isEmpty);
+    });
+
+    test('a recording sent and cleared while the file was picked is replaced '
+        'for good once confirmed', () async {
+      final recording = await sentWhilePicking();
+      final c = makeContainer();
+
+      final outcome = await replace(
+        c,
+        recording,
+        confirmForGood: () async => true,
+      );
+
+      expect((outcome as AudioReplaced).trashedPath, isNull);
+      expect(
+        [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
+        [recordingId],
+      );
     });
 
     test('a file of another format changes nothing', () async {
