@@ -674,19 +674,25 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     final recording = _state.recording;
     if (recording == null) return Future.value();
     return switch (action) {
-      RecordingNeedAction.rename ||
-      RecordingNeedAction.editAgain => openEditDetails(context, ref, recording),
+      RecordingNeedAction.rename || RecordingNeedAction.editAgain =>
+        openEditDetails(context, ref, widget.recordingId, recording),
       RecordingNeedAction.writeDescription => openEditDetails(
         context,
         ref,
+        widget.recordingId,
         recording,
         forDescription: true,
       ),
-      RecordingNeedAction.retry => retryUpload(ref, recording),
+      RecordingNeedAction.retry => retryUpload(
+        ref,
+        widget.recordingId,
+        recording,
+      ),
       RecordingNeedAction.delete => _deleteRecording(),
       RecordingNeedAction.removeSecondary => clearSecondaryClassification(
         context,
         ref,
+        widget.recordingId,
         recording,
       ),
     };
@@ -725,7 +731,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     }
     if (missing.contains(MissingDetail.storyteller)) return _pickStoryteller();
     if (missing.contains(MissingDetail.description)) {
-      return openEditDetails(context, ref, recording);
+      return openEditDetails(context, ref, widget.recordingId, recording);
     }
   }
 
@@ -838,7 +844,12 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
               RecordingEditButtons(
                 onEditAudio: _canEditRecording ? _handleTrim : null,
                 onEditDetails: _canEditRecording
-                    ? () => openEditDetails(context, ref, recording)
+                    ? () => openEditDetails(
+                        context,
+                        ref,
+                        widget.recordingId,
+                        recording,
+                      )
                     : null,
               ),
               if (RecordingNeedsBlock.showsFor(recording))

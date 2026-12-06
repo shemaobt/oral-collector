@@ -33,11 +33,12 @@ void showSavedOnDeviceOnly(BuildContext context) {
 Future<void> openEditDetails(
   BuildContext context,
   WidgetRef ref,
+  String detailId,
   LocalRecordingEntity recording, {
   bool forDescription = false,
 }) async {
   final tried = <PendingMetadataField>{};
-  final provider = recordingDetailProvider(recording.id);
+  final provider = recordingDetailProvider(detailId);
   await showEditRecordingDetailsSheet(
     context,
     initialTitle: recording.title ?? '',
@@ -61,10 +62,11 @@ Future<void> openEditDetails(
 Future<void> clearSecondaryClassification(
   BuildContext context,
   WidgetRef ref,
+  String detailId,
   LocalRecordingEntity recording,
 ) async {
   final outcome = await ref
-      .read(recordingDetailProvider(recording.id).notifier)
+      .read(recordingDetailProvider(detailId).notifier)
       .saveSecondary(recording, null);
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
@@ -89,7 +91,11 @@ Future<void> clearSecondaryClassification(
   }
 }
 
-Future<void> retryUpload(WidgetRef ref, LocalRecordingEntity recording) async {
+Future<void> retryUpload(
+  WidgetRef ref,
+  String detailId,
+  LocalRecordingEntity recording,
+) async {
   await ref.read(syncNotifierProvider.notifier).resetAndRetry(recording.id);
-  await ref.read(recordingDetailProvider(recording.id).notifier).load();
+  await ref.read(recordingDetailProvider(detailId).notifier).load();
 }
