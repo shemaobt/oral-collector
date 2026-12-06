@@ -28,7 +28,7 @@ class AdminRepositoryImpl implements AdminRepository {
 
   @override
   Future<List<Project>> fetchAllProjects() async {
-    final response = await _client.get('/api/oc/projects');
+    final response = await _client.get('/api/oc/admin/projects');
     return parseList(
       decodeList(response),
       Project.fromJson,

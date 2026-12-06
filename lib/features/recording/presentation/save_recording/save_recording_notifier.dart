@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show ValueGetter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
@@ -10,6 +9,7 @@ import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/platform/file_source.dart';
 import '../../../../shared/utils/recording_description.dart';
 import '../../../../shared/utils/recording_title.dart';
+import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
@@ -57,18 +57,23 @@ class SaveRecordingState {
   SaveRecordingState copyWith({
     String? storytellerId,
     String? description,
-    ValueGetter<String?>? genreId,
-    ValueGetter<String?>? subcategoryId,
-    ValueGetter<String?>? registerId,
+    String? genreId,
+    String? subcategoryId,
+    String? registerId,
+    bool clearGenreId = false,
+    bool clearSubcategoryId = false,
+    bool clearRegisterId = false,
     String? title,
     bool? classifying,
     bool? sending,
   }) => SaveRecordingState(
     storytellerId: storytellerId ?? this.storytellerId,
     description: description ?? this.description,
-    genreId: genreId == null ? this.genreId : genreId(),
-    subcategoryId: subcategoryId == null ? this.subcategoryId : subcategoryId(),
-    registerId: registerId == null ? this.registerId : registerId(),
+    genreId: clearGenreId ? null : (genreId ?? this.genreId),
+    subcategoryId: clearSubcategoryId
+        ? null
+        : (subcategoryId ?? this.subcategoryId),
+    registerId: clearRegisterId ? null : (registerId ?? this.registerId),
     title: title ?? this.title,
     classifying: classifying ?? this.classifying,
     sending: sending ?? this.sending,
@@ -123,19 +128,25 @@ class SaveRecordingNotifier
 
   void chooseGenre(String? id) {
     if (id == state.genreId) return;
-    _change(state.copyWith(genreId: () => id, subcategoryId: () => null));
+    _change(
+      state.copyWith(
+        genreId: id,
+        clearGenreId: id == null,
+        clearSubcategoryId: true,
+      ),
+    );
   }
 
-  void chooseSubcategory(String? id) =>
-      _change(state.copyWith(subcategoryId: () => id));
+  void chooseSubcategory(String? id) => _change(
+    state.copyWith(subcategoryId: id, clearSubcategoryId: id == null),
+  );
 
   void chooseRegister(String? id) =>
-      _change(state.copyWith(registerId: () => id));
+      _change(state.copyWith(registerId: id, clearRegisterId: id == null));
 
   void retitle(String text) => _change(state.copyWith(title: text));
 
-  void pickGenre(String genreId) =>
-      state = state.copyWith(genreId: () => genreId);
+  void pickGenre(String genreId) => state = state.copyWith(genreId: genreId);
 
   void _change(SaveRecordingState next) {
     _touched = true;
@@ -194,11 +205,12 @@ class SaveRecordingNotifier
     final id =
         '${savedAt.millisecondsSinceEpoch}_${kUnclassifiedGenreId.hashCode}';
 
+    final (:genreId, :subcategoryId) = _listedClassification();
     final local = LocalRecordingEntity(
       id: id,
       projectId: projectId,
-      genreId: state.genreId ?? kUnclassifiedGenreId,
-      subcategoryId: state.subcategoryId ?? kUnclassifiedSubcategoryId,
+      genreId: genreId,
+      subcategoryId: subcategoryId,
       registerId: state.registerId,
       storytellerId: state.storytellerId,
       userId: userId,
@@ -232,6 +244,26 @@ class SaveRecordingNotifier
     if (web) await file_ops.deleteFile(result.filePath);
     unawaited(list.fetchRecordings());
     unawaited(sync.processQueue());
+  }
+
+  ({String genreId, String subcategoryId}) _listedClassification() {
+    const none = (
+      genreId: kUnclassifiedGenreId,
+      subcategoryId: kUnclassifiedSubcategoryId,
+    );
+    final chosen = state.genreId;
+    if (chosen == null) return none;
+    final genres = ref.read(genreNotifierProvider).genres;
+    final genre = genres.where((g) => g.id == chosen).firstOrNull;
+    if (genre == null && genres.isNotEmpty) return none;
+    final subcategory = state.subcategoryId;
+    final listed = genre?.subcategories.any((s) => s.id == subcategory) ?? true;
+    return (
+      genreId: chosen,
+      subcategoryId: listed && subcategory != null
+          ? subcategory
+          : kUnclassifiedSubcategoryId,
+    );
   }
 
   Future<LocalRecordingEntity> _send(
