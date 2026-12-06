@@ -19,6 +19,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 
 import '../../support/router_app.dart';
+import '../../support/text_scale.dart';
 
 class _Home extends HomeNotifier {
   @override
@@ -122,7 +123,7 @@ void main() {
   }
 
   testWidgets(
-    'three buttons: the create-project sheet ends above the pill and disc',
+    'three buttons: the create-project sheet ends above the system buttons',
     variant: TargetPlatformVariant.only(TargetPlatform.android),
     (tester) async {
       tester.view.viewPadding = const FakeViewPadding(bottom: 144);
@@ -146,9 +147,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final discTop = tester.getTopLeft(find.bySemanticsLabel('Record tab')).dy;
       final button = find.widgetWithText(FilledButton, 'Create project');
-      expect(tester.getBottomLeft(button).dy, lessThanOrEqualTo(discTop));
+      expect(button.hitTestable(), findsOneWidget);
+      expect(
+        tester.getBottomLeft(button).dy,
+        lessThanOrEqualTo(kPhoneSize.height - 48),
+      );
     },
   );
 }

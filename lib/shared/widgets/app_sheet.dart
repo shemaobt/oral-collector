@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
@@ -28,7 +29,6 @@ Future<T?> showAppSheet<T>({
   bool isDismissible = true,
   bool isScrollControlled = false,
   bool useSafeArea = false,
-  bool useRootNavigator = false,
   BoxConstraints? constraints,
   bool scrollable = true,
 }) {
@@ -40,10 +40,7 @@ Future<T?> showAppSheet<T>({
           AppWindow(scrollable: scrollable, child: builder(context)),
     );
   }
-  final NavigatorState navigator = Navigator.of(
-    context,
-    rootNavigator: useRootNavigator,
-  );
+  final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
   return navigator.push(
     _AppSheetRoute<T>(
       builder: builder,
@@ -54,6 +51,9 @@ Future<T?> showAppSheet<T>({
       isScrollControlled: isScrollControlled,
       useSafeArea: useSafeArea,
       constraints: constraints,
+      routerDelegate: isDismissible
+          ? GoRouter.maybeOf(context)?.routerDelegate
+          : null,
     ),
   );
 }
@@ -92,6 +92,7 @@ class _AppSheetRoute<T> extends PopupRoute<T> {
     required this.isScrollControlled,
     required this.useSafeArea,
     required this.constraints,
+    required this.routerDelegate,
   });
 
   final WidgetBuilder builder;
@@ -101,9 +102,30 @@ class _AppSheetRoute<T> extends PopupRoute<T> {
   final bool isScrollControlled;
   final bool useSafeArea;
   final BoxConstraints? constraints;
+  final GoRouterDelegate? routerDelegate;
+  late final String? _openedOn;
 
   @override
   final String barrierLabel;
+
+  String? get _page => routerDelegate?.currentConfiguration.uri.path;
+
+  @override
+  void install() {
+    super.install();
+    _openedOn = _page;
+    routerDelegate?.addListener(_leaveWithThePage);
+  }
+
+  @override
+  void dispose() {
+    routerDelegate?.removeListener(_leaveWithThePage);
+    super.dispose();
+  }
+
+  void _leaveWithThePage() {
+    if (isActive && _page != _openedOn) navigator!.removeRoute(this);
+  }
 
   AnimationController get drag => controller!;
 
