@@ -22,7 +22,6 @@ import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
-import '../../project/presentation/notifiers/stats_notifier.dart';
 import '../../storyteller/domain/entities/storyteller.dart';
 import '../../storyteller/presentation/widgets/storyteller_picker.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
@@ -37,7 +36,6 @@ import '../domain/recording_row_state.dart';
 import 'notifiers/recording_detail_notifier.dart';
 import 'notifiers/recording_detail_state.dart';
 import 'notifiers/recording_session_notifier.dart';
-import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/replace_audio_outcome.dart';
 import 'notifiers/storyteller_names_provider.dart';
 import 'recording_need_actions.dart';
@@ -203,61 +201,8 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Future<void> _deleteRecording() async {
     final recording = _state.recording;
     if (recording == null) return;
-
-    final colors = AppColors.of(context);
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.recording_deleteTitle),
-        content: Text(l10n.recording_deleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: colors.error),
-            child: Text(l10n.common_delete),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-
-    final result = await ref
-        .read(recordingsListNotifierProvider.notifier)
-        .deleteRecording(recording);
+    if (!await deleteRecording(context, ref, recording)) return;
     if (!mounted) return;
-    switch (result) {
-      case DeleteRecordingResult.forbidden:
-        showQuickNotice(
-          context,
-          l10n.recording_deleteNoPermission,
-          tone: QuickNoticeTone.failed,
-        );
-        return;
-      case DeleteRecordingResult.failed:
-        showQuickNotice(
-          context,
-          l10n.recording_deleteFailed,
-          tone: QuickNoticeTone.failed,
-        );
-        return;
-      case DeleteRecordingResult.ok:
-        break;
-    }
-
-    if (ref.read(syncNotifierProvider).isOnline) {
-      unawaited(
-        ref
-            .read(statsNotifierProvider.notifier)
-            .fetchGenreStats(recording.projectId),
-      );
-    }
-
     if (context.canPop()) {
       context.pop();
     } else {
@@ -704,29 +649,14 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   Future<void> _onNeed(RecordingNeedAction action) {
     final recording = _state.recording;
     if (recording == null) return Future.value();
-    return switch (action) {
-      RecordingNeedAction.rename || RecordingNeedAction.editAgain =>
-        openEditDetails(context, ref, widget.recordingId, recording),
-      RecordingNeedAction.writeDescription => openEditDetails(
-        context,
-        ref,
-        widget.recordingId,
-        recording,
-        forDescription: true,
-      ),
-      RecordingNeedAction.retry => retryUpload(
-        ref,
-        widget.recordingId,
-        recording,
-      ),
-      RecordingNeedAction.delete => _deleteRecording(),
-      RecordingNeedAction.removeSecondary => clearSecondaryClassification(
-        context,
-        ref,
-        widget.recordingId,
-        recording,
-      ),
-    };
+    return runNeedAction(
+      context,
+      ref,
+      widget.recordingId,
+      recording,
+      action,
+      delete: _deleteRecording,
+    );
   }
 
   Future<void> _openCompleteFichaSheet() async {
