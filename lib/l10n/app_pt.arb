@@ -249,7 +249,8 @@
     }
   },
   "recording_serviceNotificationStopAction": "Parar",
-  "recording_notFound": "Gravação não encontrada",
+  "recording_gone": "Esta gravação não está mais aqui.",
+  "recording_seeRecordings": "Ver as gravações",
   "recording_splitRecording": "Editar Gravação",
   "recording_moveCategory": "Mover Categoria",
   "recording_downloadAudio": "Baixar Áudio",

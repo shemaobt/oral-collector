@@ -249,7 +249,8 @@
     }
   },
   "recording_serviceNotificationStopAction": "Simama",
-  "recording_notFound": "Rekodi haikupatikana",
+  "recording_gone": "Rekodi hii haipo hapa tena.",
+  "recording_seeRecordings": "Tazama rekodi",
   "recording_splitRecording": "Hariri Rekodi",
   "recording_moveCategory": "Hamisha Kategoria",
   "recording_downloadAudio": "Pakua Sauti",

@@ -16,23 +16,29 @@ class RecordingDetailState {
   const RecordingDetailState({
     this.recording,
     this.isLoading = true,
+    this.isRefreshing = false,
     this.resolvedStoryteller,
   });
 
   final LocalRecordingEntity? recording;
   final bool isLoading;
+  final bool isRefreshing;
   final Storyteller? resolvedStoryteller;
+
+  bool get isGone => !isLoading && recording == null;
 
   RecordingDetailState copyWith({
     LocalRecordingEntity? recording,
     bool clearRecording = false,
     bool? isLoading,
+    bool? isRefreshing,
     Storyteller? resolvedStoryteller,
     bool clearStoryteller = false,
   }) {
     return RecordingDetailState(
       recording: clearRecording ? null : (recording ?? this.recording),
       isLoading: isLoading ?? this.isLoading,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
       resolvedStoryteller: clearStoryteller
           ? null
           : (resolvedStoryteller ?? this.resolvedStoryteller),

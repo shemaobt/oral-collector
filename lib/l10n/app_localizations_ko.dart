@@ -816,7 +816,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_serviceNotificationStopAction => '중지';
 
   @override
-  String get recording_notFound => '녹음을 찾을 수 없습니다';
+  String get recording_gone => '이 녹음은 더 이상 여기에 없습니다.';
+
+  @override
+  String get recording_seeRecordings => '녹음 보기';
 
   @override
   String get recording_splitRecording => '녹음 편집';

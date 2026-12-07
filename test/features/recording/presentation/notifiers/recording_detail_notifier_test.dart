@@ -109,6 +109,7 @@ class _FakeApiRepo implements RecordingApiRepository {
   String? serverCleaning;
   int getRecordingCalls = 0;
   String? lastGetServerId;
+  Completer<void>? holdGet;
   Map<String, Object?> lastUpdate = const {};
   Map<String, dynamic> lastBody = const {};
 
@@ -148,6 +149,7 @@ class _FakeApiRepo implements RecordingApiRepository {
   Future<ServerRecording> getRecording(String serverId) async {
     getRecordingCalls++;
     lastGetServerId = serverId;
+    await holdGet?.future;
     if (getRecordingError != null) throw getRecordingError!;
     final result = getRecordingResult;
     if (result == null) throw StateError('getRecording not expected');
@@ -576,7 +578,69 @@ void main() {
 
       expect(stateOf(c).recording, isNull);
       expect(stateOf(c).isLoading, isFalse);
+      expect(stateOf(c).isGone, isTrue);
     });
+
+    test('a reload keeps the recording on screen while it checks', () async {
+      await seed();
+      final c = makeContainer();
+      await notifierOf(c).load();
+      final seen = <RecordingDetailState>[];
+      addTearDown(
+        c
+            .listen(
+              recordingDetailProvider(recordingId),
+              (_, next) => seen.add(next),
+            )
+            .close,
+      );
+
+      await notifierOf(c).load();
+
+      expect(seen.map((s) => s.recording?.id), everyElement(recordingId));
+      expect(seen.map((s) => s.isLoading), everyElement(isFalse));
+      expect(seen.first.isRefreshing, isTrue);
+      expect(stateOf(c).isRefreshing, isFalse);
+    });
+
+    test(
+      'a first open shows the device\'s row while the server is asked',
+      () async {
+        await seed(serverId: 'srv-1', gcsUrl: '', uploadStatus: 'uploaded');
+        final api = _FakeApiRepo(
+          getRecordingResult: ServerRecording(
+            id: 'srv-1',
+            projectId: 'proj',
+            genreId: 'genre-1',
+            durationSeconds: 30,
+            fileSizeBytes: 1000,
+            format: 'm4a',
+            gcsUrl: 'https://gcs/healed.m4a',
+            uploadStatus: 'verified',
+            cleaningStatus: 'none',
+            userId: 'u1',
+            recordedAt: DateTime.utc(2026, 5, 1),
+          ),
+        )..holdGet = Completer<void>();
+        final c = makeContainer(isOnline: true, api: api);
+        addTearDown(
+          c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+        );
+
+        final loading = notifierOf(c).load();
+        await waitUntil(() => api.getRecordingCalls == 1);
+
+        expect(stateOf(c).recording?.id, recordingId);
+        expect(stateOf(c).isLoading, isFalse);
+        expect(stateOf(c).isRefreshing, isTrue);
+
+        api.holdGet!.complete();
+        await loading;
+
+        expect(stateOf(c).recording?.gcsUrl, 'https://gcs/healed.m4a');
+        expect(stateOf(c).isRefreshing, isFalse);
+      },
+    );
 
     test(
       'heals the gcs url from the server when online and uploaded',
@@ -686,6 +750,7 @@ void main() {
       expect(file.existsSync(), isFalse);
       expect(stateOf(c).recording, isNull);
       expect(stateOf(c).isLoading, isFalse);
+      expect(stateOf(c).isGone, isTrue);
       expect(
         api.getRecordingCalls,
         1,

@@ -134,7 +134,8 @@ class RecordingDetailNotifier
   /// fallback), then resolves the storyteller and ensures the member cache is
   /// warm. Reproduces the screen's `_loadRecording` orchestration.
   Future<void> load() async {
-    state = state.copyWith(isLoading: true);
+    final held = state.recording != null;
+    state = state.copyWith(isLoading: !held, isRefreshing: held);
     try {
       LocalRecording? recording;
       var deletedOnServer = false;
@@ -160,6 +161,11 @@ class RecordingDetailNotifier
             (_needsGcsRefresh(current) ||
                 _needsUserRefresh(current) ||
                 _needsSendTime(current))) {
+          state = state.copyWith(
+            recording: entityShownTo(current, viewer),
+            isLoading: false,
+            isRefreshing: true,
+          );
           final healed = await _healMetadata(current);
           if (healed == null) return;
           recording = healed.recording;
@@ -182,6 +188,7 @@ class RecordingDetailNotifier
         recording: entity,
         clearRecording: entity == null,
         isLoading: false,
+        isRefreshing: false,
       );
 
       if (isOnline && entity != null) {
@@ -199,7 +206,7 @@ class RecordingDetailNotifier
       }
     } catch (_) {
       if (_disposed) return;
-      state = state.copyWith(isLoading: false);
+      state = state.copyWith(isLoading: false, isRefreshing: false);
     }
   }
 

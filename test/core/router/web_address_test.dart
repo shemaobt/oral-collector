@@ -267,7 +267,7 @@ void main() {
     await settle(tester);
 
     api.deleted = true;
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.bySemanticsLabel('Back'));
     await settle(tester);
 
     expect(addressOf(app), '/recordings');
