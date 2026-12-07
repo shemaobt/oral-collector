@@ -1477,6 +1477,13 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get trim_partOtherClassification => 'Uainishaji mwingine';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'Chagua aina, kategoria ndogo na jinsi usemi ulivyokuwa';
+
+  @override
   String get trim_partOut => 'Imeondolewa';
 
   @override

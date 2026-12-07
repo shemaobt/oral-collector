@@ -1484,6 +1484,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get trim_partOtherClassification => 'Outra classificação';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'Escolher gênero, subcategoria e como foi a fala';
+
+  @override
   String get trim_partOut => 'Tirada';
 
   @override

@@ -10,13 +10,22 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_choice.dart';
+import '../../../../shared/widgets/app_row.dart';
+import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/round_button.dart';
+import '../../../genre/presentation/notifiers/genre_notifier.dart';
+import '../notifiers/recording_detail_notifier.dart';
+import '../notifiers/storyteller_names_provider.dart';
 import '../notifiers/trim_editor_notifier.dart';
 import '../notifiers/trim_player_provider.dart';
+import '../part_classification.dart';
+import 'complete_ficha_steps.dart';
 
 Future<void> showPartSheet(
   BuildContext context, {
@@ -91,6 +100,38 @@ class _PartSheetState extends ConsumerState<PartSheet> {
         tone: QuickNoticeTone.failed,
       );
     }
+  }
+
+  Future<void> _classifyOtherwise() {
+    final notifier = ref.read(trimEditorProvider(widget.recordingId).notifier);
+    final state = ref.read(trimEditorProvider(widget.recordingId));
+    final recording = state.recording!;
+    final now = state.part(widget.index);
+    if (_untilEnd != null) unawaited(_stop());
+    return showCompleteFichaSteps(
+      context,
+      recording: recording.copyWith(
+        genreId: now.genreId,
+        subcategoryId: now.subcategoryId,
+        registerId: now.registerId,
+      ),
+      storyteller: storytellerNameOf(
+        recording,
+        resolved: null,
+        names: ref.read(storytellerNamesProvider).valueOrNull,
+      ),
+      askAll: true,
+      saveAtTheEnd: true,
+      onAnswer: (answer) {
+        notifier.setSegmentTaxonomy(
+          index: widget.index,
+          genreId: answer.genreId,
+          subcategoryId: answer.subcategoryId,
+          registerId: answer.registerId,
+        );
+        return Future.value(RecordingMutationResult.success);
+      },
+    );
   }
 
   @override
@@ -192,6 +233,33 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                 ),
               ],
             ),
+            Column(
+              children: [
+                _ClassificationRow(
+                  title: l10n.trim_partSameAsRecording,
+                  detail: describePart(
+                    l10n,
+                    ref.watch(genreNotifierProvider).genres,
+                    (
+                      genreId: state.recording?.genreId,
+                      subcategoryId: state.recording?.subcategoryId,
+                      registerId: state.recording?.registerId,
+                    ),
+                  ),
+                  chosen: !state.hasOwnClassification(widget.index),
+                  onTap: () => ref
+                      .read(trimEditorProvider(widget.recordingId).notifier)
+                      .sameAsRecording(widget.index),
+                ),
+                const AppRule(),
+                _ClassificationRow(
+                  title: l10n.trim_partOtherClassification,
+                  detail: l10n.trim_partOtherClassificationHint,
+                  chosen: state.hasOwnClassification(widget.index),
+                  onTap: () => unawaited(_classifyOtherwise()),
+                ),
+              ],
+            ),
             if (!gone && state.excludedSegments.contains(widget.index))
               AppButton(
                 label: l10n.common_back,
@@ -215,4 +283,36 @@ class _PartSheetState extends ConsumerState<PartSheet> {
       ),
     );
   }
+}
+
+class _ClassificationRow extends StatelessWidget {
+  const _ClassificationRow({
+    required this.title,
+    required this.detail,
+    required this.chosen,
+    required this.onTap,
+  });
+
+  final String title;
+  final String detail;
+  final bool chosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: chosen,
+    inMutuallyExclusiveGroup: true,
+    label: '$title. $detail',
+    onTap: onTap,
+    excludeSemantics: true,
+    child: Pressable(
+      onTap: onTap,
+      child: AppRow(
+        kind: AppRowKind.choice,
+        lead: AppChoice(chosen: chosen, onChosen: onTap),
+        title: title,
+        detail: detail,
+      ),
+    ),
+  );
 }

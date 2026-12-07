@@ -411,6 +411,8 @@
   "trim_partTakeOutLabel": "{n}부분 빼기",
   "trim_partTakeOutThis": "이 부분 빼기",
   "trim_partSeconds": "{n, plural, =0{0초} other{{n}초}}",
+  "trim_partOtherClassification": "다른 분류",
+  "trim_partOtherClassificationHint": "장르, 하위 분류, 말투 고르기",
   "trim_partOut": "뺌",
   "trim_saveParts": "{count, plural, =1{1부분 저장} other{{count}부분 저장}}",
   "trim_divideQuestion": "{count, plural, =1{녹음 1개로 나눌까요?} other{녹음 {count}개로 나눌까요?}}",

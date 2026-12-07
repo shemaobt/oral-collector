@@ -10,6 +10,9 @@ import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/local_segment_exporter.dart';
@@ -41,6 +44,32 @@ class _PlainDetail extends RecordingDetailNotifier {
   RecordingDetailState build(String arg) => const RecordingDetailState();
 }
 
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState(
+    genres: [
+      Genre(
+        id: 'narrative',
+        name: 'Narrative',
+        subcategories: [
+          Subcategory(
+            id: 'origin',
+            genreId: 'narrative',
+            name: 'Origin / Creation Story',
+          ),
+        ],
+      ),
+      Genre(
+        id: 'poetic',
+        name: 'Poetic / Song',
+        subcategories: [
+          Subcategory(id: 's-lament', genreId: 'poetic', name: 'Lament'),
+        ],
+      ),
+    ],
+  );
+}
+
 void main() {
   late AppDatabase db;
   late _MockPlayer player;
@@ -60,7 +89,12 @@ void main() {
       LocalRecordingsCompanion(
         id: const Value(_recordingId),
         projectId: const Value('proj'),
-        genreId: const Value('g0'),
+        genreId: const Value('narrative'),
+        subcategoryId: const Value('origin'),
+        registerId: const Value('casual'),
+        secondaryGenreId: const Value('poetic'),
+        secondarySubcategoryId: const Value('s-lament'),
+        secondaryRegisterId: const Value('ceremonial'),
         durationSeconds: Value(_total.inSeconds.toDouble()),
         fileSizeBytes: const Value(1000),
         format: const Value('m4a'),
@@ -138,6 +172,7 @@ void main() {
             return player;
           }),
           storytellerNamesProvider.overrideWith((ref) => const {}),
+          genreNotifierProvider.overrideWith(_Genres.new),
           recordingDetailProvider.overrideWith(_PlainDetail.new),
           localRecordingRepositoryProvider.overrideWithValue(
             LocalRecordingRepository(db),
@@ -366,6 +401,89 @@ void main() {
     expect(find.text('Tirar esta parte'), findsOneWidget);
   });
 
+  Finder sameAsRecording() =>
+      find.bySemanticsLabel(RegExp(r'^Igual à gravação\.'));
+
+  Finder otherClassification() =>
+      find.bySemanticsLabel(RegExp('^Outra classificação'));
+
+  testWidgets('«Outra classificação» asks genre, subcategory and speech and '
+      'the row reads them; «Igual à gravação» gives the part the recording\'s '
+      'again', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    expect(
+      find.text('Narrativa · História de Origem / Criação · Informal'),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSemantics(sameAsRecording()),
+      isSemantics(isSelected: true),
+    );
+
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Poético');
+    await tapText(tester, 'Lamento');
+    await tapText(tester, 'Formal / Oficial');
+
+    expect(
+      find.text('Poético / Canção · Lamento · Formal / Oficial'),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSemantics(otherClassification()),
+      isSemantics(isSelected: true),
+    );
+
+    await tester.tap(sameAsRecording());
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Poético / Canção · Lamento · Formal / Oficial'),
+      findsNothing,
+    );
+    expect(
+      tester.getSemantics(sameAsRecording()),
+      isSemantics(isSelected: true),
+    );
+  });
+
+  testWidgets('«Outra classificação» hides only the last answer that would '
+      'equal the recording\'s other classification, and writes nothing '
+      'before it', (tester) async {
+    await (db.update(db.localRecordings)
+          ..where((r) => r.id.equals(_recordingId)))
+        .write(const LocalRecordingsCompanion(registerId: Value('ceremonial')));
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Poético');
+    await tapText(tester, 'Lamento');
+
+    expect(find.text('Cerimonial'), findsNothing);
+    expect(find.text('Formal / Oficial'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(sameAsRecording()),
+      isSemantics(isSelected: true),
+    );
+  });
+
+  testWidgets('«Outra classificação» pauses the part playing', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+    clearInteractions(player);
+
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+
+    verify(() => player.pause()).called(1);
+  });
+
   testWidgets('two quick taps on «Ouvir a parte» leave nothing playing after '
       'the sheet closes', (tester) async {
     await openPartsDividedAt1(tester);
@@ -470,5 +588,41 @@ void main() {
     positions.add(_total);
     await tester.pumpAndSettle();
     verify(() => player.pause()).called(1);
+  });
+
+  testWidgets('«Outra classificação» closed after the genre leaves the part '
+      'as it was', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Poético');
+
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(sameAsRecording()),
+      isSemantics(isSelected: true),
+    );
+  });
+
+  testWidgets('«Outra classificação» offers a genre whose subcategory is still '
+      'to be chosen', (tester) async {
+    await (db.update(
+      db.localRecordings,
+    )..where((r) => r.id.equals(_recordingId))).write(
+      const LocalRecordingsCompanion(
+        secondarySubcategoryId: Value(null),
+        secondaryRegisterId: Value('casual'),
+      ),
+    );
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Poético'), findsOneWidget);
   });
 }

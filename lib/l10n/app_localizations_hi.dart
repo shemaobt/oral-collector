@@ -1476,6 +1476,13 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get trim_partOtherClassification => 'दूसरा वर्गीकरण';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'शैली, उपश्रेणी और बोलने का ढंग चुनें';
+
+  @override
   String get trim_partOut => 'निकाला गया';
 
   @override

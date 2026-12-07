@@ -1475,6 +1475,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get trim_partOtherClassification => 'Another classification';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'Choose the genre, subcategory and how the speech was';
+
+  @override
   String get trim_partOut => 'Taken out';
 
   @override

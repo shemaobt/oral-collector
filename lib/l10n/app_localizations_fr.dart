@@ -1501,6 +1501,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get trim_partOtherClassification => 'Une autre classification';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'Choisir le genre, la sous-catégorie et la façon de parler';
+
+  @override
   String get trim_partOut => 'Retirée';
 
   @override
