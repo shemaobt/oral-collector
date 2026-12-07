@@ -5,6 +5,7 @@ import '../../../../core/theme/tokens.dart';
 import 'admin_tabs.dart';
 
 const double adminWidePartGap = 22;
+const double _startFromMenu = 28;
 
 class AdminWidePage extends StatelessWidget {
   const AdminWidePage({
@@ -33,7 +34,7 @@ class AdminWidePage extends StatelessWidget {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsetsDirectional.fromSTEB(
-              SpacingScale.s8,
+              _startFromMenu,
               MediaQuery.paddingOf(context).top + SpacingScale.s20,
               SpacingScale.s12,
               SpacingScale.s40,
