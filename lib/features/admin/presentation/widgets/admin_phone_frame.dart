@@ -12,12 +12,14 @@ class AdminPhoneFrame extends StatelessWidget {
   const AdminPhoneFrame({
     super.key,
     required this.tabs,
+    required this.selected,
     required this.onTab,
     required this.onRefresh,
     required this.child,
   });
 
   final List<String> tabs;
+  final int selected;
   final ValueChanged<int> onTab;
   final RefreshCallback onRefresh;
   final Widget child;
@@ -26,6 +28,7 @@ class AdminPhoneFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: tabs.length,
+      initialIndex: selected,
       child: Scaffold(
         appBar: ScreenHeader(
           title: AppLocalizations.of(context).admin_title,

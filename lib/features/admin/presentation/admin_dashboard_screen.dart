@@ -1,18 +1,17 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/router/navigation.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_shell.dart';
+import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/status_banner.dart';
+import '../../../shared/widgets/still_rows.dart';
 import '../../../shared/widgets/updating_line.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
@@ -93,8 +92,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final adminState = ref.watch(adminNotifierProvider);
     final isWeb = ref.watch(isWebPlatformProvider);
@@ -124,33 +121,25 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       }
     });
 
-    final sections = {
-      _Section.overview: (
-        icon: LucideIcons.layoutDashboard,
-        label: l10n.admin_overview,
-      ),
-      _Section.projects: (
-        icon: LucideIcons.folderOpen,
-        label: l10n.admin_projects,
-      ),
-      _Section.cleaning: (
-        icon: LucideIcons.sparkles,
-        label: l10n.admin_cleaning,
-      ),
+    final labels = {
+      _Section.overview: l10n.admin_overview,
+      _Section.projects: l10n.admin_projects,
+      _Section.cleaning: l10n.admin_cleaning,
     };
-
-    final firstLoad = adminState.isLoading && adminState.stats == null;
     final shown = wide && _selected == _Section.projects
         ? _Section.overview
         : _selected;
+
+    final firstLoad = adminState.isLoading && adminState.stats == null;
     final projectsUnknown = _notKnown(
       adminState,
       AdminPart.projects,
       isOffline,
     );
     final body = switch (shown) {
-      _Section.cleaning when firstLoad && isWeb => const Center(
-        child: CircularProgressIndicator(),
+      _Section.cleaning when firstLoad && isWeb => const AppTile(
+        padding: EdgeInsets.all(18),
+        child: StillRows(),
       ),
       _Section.overview => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -193,10 +182,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       return UpdatingLine(
         checking: adminState.isLoading && adminState.stats != null,
         child: AdminWidePage(
-          tabs: [
-            sections[_Section.overview]!.label,
-            sections[_Section.cleaning]!.label,
-          ],
+          tabs: [labels[_Section.overview]!, labels[_Section.cleaning]!],
           selected: shown == _Section.cleaning ? 1 : 0,
           onTab: (i) => setState(
             () => _selected = i == 0 ? _Section.overview : _Section.cleaning,
@@ -207,96 +193,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       );
     }
 
-    if (!isWeb) {
-      return UpdatingLine(
-        checking: adminState.isLoading && adminState.stats != null,
-        child: AdminPhoneFrame(
-          tabs: [for (final s in _Section.values) sections[s]!.label],
-          onTab: (i) => setState(() => _selected = _Section.values[i]),
-          onRefresh: _refresh,
-          child: body,
-        ),
-      );
-    }
-
-    return Scaffold(
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              SpacingScale.s24,
-              MediaQuery.of(context).padding.top + 16,
-              SpacingScale.s24,
-              0,
-            ),
-            child: Text(
-              l10n.admin_title,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s16),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s24),
-            child: Row(
-              children: List.generate(sections.length, (i) {
-                final section = sections[_Section.values[i]]!;
-                final isSelected = i == _selected.index;
-                return Padding(
-                  padding: const EdgeInsets.only(right: SpacingScale.s8),
-                  child: FilterChip(
-                    selected: isSelected,
-                    label: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          section.icon,
-                          size: 16,
-                          color: isSelected ? colors.accent : colors.secondary,
-                        ),
-                        const SizedBox(width: SpacingScale.s8),
-                        Text(section.label),
-                      ],
-                    ),
-                    onSelected: (_) =>
-                        setState(() => _selected = _Section.values[i]),
-                    selectedColor: colors.accent.withValues(alpha: 0.12),
-                    labelStyle: theme.textTheme.bodyMedium?.copyWith(
-                      color: isSelected ? colors.accent : colors.secondary,
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                    ),
-                    showCheckmark: false,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(RadiusScale.r8),
-                      side: BorderSide(
-                        color: isSelected
-                            ? colors.accent.withValues(alpha: 0.3)
-                            : colors.border.withValues(alpha: 0.2),
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s8),
-
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _refresh,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(SpacingScale.s24),
-                child: body,
-              ),
-            ),
-          ),
-        ],
+    return UpdatingLine(
+      checking: adminState.isLoading && adminState.stats != null,
+      child: AdminPhoneFrame(
+        tabs: [for (final s in _Section.values) labels[s]!],
+        selected: _selected.index,
+        onTab: (i) => setState(() => _selected = _Section.values[i]),
+        onRefresh: _refresh,
+        child: body,
       ),
     );
   }
