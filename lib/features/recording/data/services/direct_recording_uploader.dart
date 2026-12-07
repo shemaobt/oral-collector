@@ -79,7 +79,7 @@ class DirectRecordingUploader {
     required RecordingApiRepository recordingApi,
     required ResumableUploadService resumableUploadService,
     required LocalRecordingRepository recordingRepo,
-    WebSendsHolder? busy,
+    required WebSendsHolder busy,
   }) : _client = client,
        _busy = busy,
        _recordingApi = recordingApi,
@@ -90,7 +90,7 @@ class DirectRecordingUploader {
   final RecordingApiRepository _recordingApi;
   final ResumableUploadService _resumableUploadService;
   final LocalRecordingRepository _recordingRepo;
-  final WebSendsHolder? _busy;
+  final WebSendsHolder _busy;
 
   static const Duration _apiTimeout = Duration(seconds: 30);
 
@@ -102,7 +102,7 @@ class DirectRecordingUploader {
   }) async {
     final (id: serverId, :change) = await _createMetadata(meta);
     final shadowId = webShadowRecordingId(serverId);
-    _busy?.hold(shadowId);
+    _busy.hold(shadowId);
     var sent = false;
     try {
       await _keepShadow(serverId, source, meta);
@@ -124,7 +124,7 @@ class DirectRecordingUploader {
       await _recordingRepo.deleteRecording(shadowId);
       sent = true;
     } finally {
-      if (!sent) _busy?.release(shadowId);
+      if (!sent) _busy.release(shadowId);
     }
     if (change != null) {
       await _sendDetails(serverId, change, onDetailsNotSaved);

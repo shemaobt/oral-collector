@@ -128,6 +128,14 @@ List<Object> stillStopped(WidgetTester tester) => ProviderScope.containerOf(
 
 int rowCount(WidgetTester tester) => find.text('Descartar').evaluate().length;
 
+class _NoHold implements WebSendsHolder {
+  @override
+  void hold(String id) {}
+
+  @override
+  void release(String id) {}
+}
+
 void main() {
   LiveTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -212,6 +220,7 @@ void main() {
           resumableUploadServiceProvider.overrideWithValue(upload),
           directRecordingUploaderProvider.overrideWith(
             (_) => DirectRecordingUploader(
+              busy: _NoHold(),
               client: auth,
               recordingApi: apiRepoFor(auth),
               resumableUploadService: upload,
@@ -296,22 +305,25 @@ void main() {
     expect(find.textContaining('Ana'), findsOneWidget);
   });
 
-  testWidgets('resumes from the stored audio without asking for the file', (
+  testWidgets(
+    '«Continuar» sends the stored audio without asking for the file',
+    (tester) async {
+      final key = recordingKey(1);
+      final bytes = recordedBytes(4096);
+      await browserStorage.write(key, bytes);
+      await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
+
+      await pumpBanner(tester);
+      await tapContinue(tester);
+
+      expect(pickerOpened, 0);
+      expect(upload.uploaded, hasLength(1));
+    },
+  );
+
+  testWidgets('«Continuar» sends a stored m4a recording as audio/mp4', (
     tester,
   ) async {
-    final key = recordingKey(1);
-    final bytes = recordedBytes(4096);
-    await browserStorage.write(key, bytes);
-    await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
-
-    await pumpBanner(tester);
-    await tapContinue(tester);
-
-    expect(pickerOpened, 0);
-    expect(upload.uploaded, hasLength(1));
-  });
-
-  testWidgets('sends a stored m4a recording as audio/mp4', (tester) async {
     const key = 'web_record_1.m4a';
     await browserStorage.write(key, recordedBytes(4096));
     await pendingRow(
@@ -327,24 +339,25 @@ void main() {
     expect(upload.uploaded.single.mimeType, 'audio/mp4');
   });
 
-  testWidgets('asks for the file when the row carries no address', (
-    tester,
-  ) async {
-    await pendingRow(id: 'rec-1', localFilePath: '', fileSizeBytes: 4096);
-    pickedFile = FileSource.fromBytes(
-      recordedBytes(4096),
-      name: 'gravacao.webm',
-      mimeType: 'audio/webm',
-    );
+  testWidgets(
+    '«Escolher o arquivo» asks for the file when the row carries no address',
+    (tester) async {
+      await pendingRow(id: 'rec-1', localFilePath: '', fileSizeBytes: 4096);
+      pickedFile = FileSource.fromBytes(
+        recordedBytes(4096),
+        name: 'gravacao.webm',
+        mimeType: 'audio/webm',
+      );
 
-    await pumpBanner(tester);
-    await tapContinue(tester, word: 'Escolher o arquivo');
+      await pumpBanner(tester);
+      await tapContinue(tester, word: 'Escolher o arquivo');
 
-    expect(pickerOpened, 1);
-    expect(upload.uploaded, hasLength(1));
-  });
+      expect(pickerOpened, 1);
+      expect(upload.uploaded, hasLength(1));
+    },
+  );
 
-  testWidgets('refuses a file of a different size and keeps the row', (
+  testWidgets('«Escolher o arquivo» refuses another file and keeps the row', (
     tester,
   ) async {
     await pendingRow(id: 'rec-1', localFilePath: '', fileSizeBytes: 4096);
@@ -369,30 +382,31 @@ void main() {
     expect(rowCount(tester), 1);
   });
 
-  testWidgets('asks for the file when the address finds no bytes', (
-    tester,
-  ) async {
-    // A row written before the address was real carries an invented name, and a
-    // recording the 24-hour sweep already collected leaves a real key with
-    // nothing under it. Neither is an error: both are "ask for the file".
-    await pendingRow(
-      id: 'rec-1',
-      localFilePath: 'web_import_1755600000000_srv-1',
-      fileSizeBytes: 4096,
-    );
-    pickedFile = FileSource.fromBytes(
-      recordedBytes(4096),
-      name: 'gravacao.webm',
-      mimeType: 'audio/webm',
-    );
+  testWidgets(
+    '«Escolher o arquivo» asks for the file when the address finds no bytes',
+    (tester) async {
+      // A row written before the address was real carries an invented name, and a
+      // recording the 24-hour sweep already collected leaves a real key with
+      // nothing under it. Neither is an error: both are "ask for the file".
+      await pendingRow(
+        id: 'rec-1',
+        localFilePath: 'web_import_1755600000000_srv-1',
+        fileSizeBytes: 4096,
+      );
+      pickedFile = FileSource.fromBytes(
+        recordedBytes(4096),
+        name: 'gravacao.webm',
+        mimeType: 'audio/webm',
+      );
 
-    await pumpBanner(tester);
-    await tapContinue(tester, word: 'Escolher o arquivo');
+      await pumpBanner(tester);
+      await tapContinue(tester, word: 'Escolher o arquivo');
 
-    expect(pickerOpened, 1);
-    expect(upload.uploaded, hasLength(1));
-    expect(tester.takeException(), isNull);
-  });
+      expect(pickerOpened, 1);
+      expect(upload.uploaded, hasLength(1));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('says where the send stopped when the audio is still here, '
       'and asks for the file again when it is not', (tester) async {

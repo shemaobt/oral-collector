@@ -59,6 +59,14 @@ class _CompletedUpload extends Fake implements ResumableUploadService {
       const ResumableUploadResult(success: true, clientCrc32c: 'AAAAAA==');
 }
 
+class _NoHold implements WebSendsHolder {
+  @override
+  void hold(String id) {}
+
+  @override
+  void release(String id) {}
+}
+
 void main() {
   late WebFileStore browserStorage;
   late AppDatabase db;
@@ -91,6 +99,7 @@ void main() {
 
   DirectRecordingUploader uploaderThat(ResumableUploadService resumable) =>
       DirectRecordingUploader(
+        busy: _NoHold(),
         client: auth,
         recordingApi: apiRepoFor(auth),
         resumableUploadService: resumable,
