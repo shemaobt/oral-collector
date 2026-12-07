@@ -18,6 +18,7 @@ import '../../data/services/recording_trash.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../../data/services/segment_paths.dart';
 import '../../data/services/session_audio.dart';
+import '../../data/supported_audio_formats.dart';
 import 'recording_session_notifier.dart';
 import 'recording_session_state.dart';
 
@@ -131,6 +132,9 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     final sessions = ref.read(recordingSessionRepositoryProvider);
     final session = await sessions.getById(sessionId);
     if (session == null) return const [];
+    if (ref.read(isWebPlatformProvider)) {
+      return [?session.finalizedAudioPath];
+    }
     final finished = isContinued(session)
         ? null
         : await resolveRecordingPath(session.finalizedAudioPath ?? '');
@@ -267,7 +271,7 @@ class InterruptedSessionsNotifier extends Notifier<void> {
         durationSeconds:
             session.finalizedDurationSeconds ?? session.totalDurationSeconds,
         sessionId: session.id,
-        format: _formatOfKey(anchor),
+        format: audioFormatOfKey(anchor),
       );
     }
 
@@ -276,15 +280,6 @@ class InterruptedSessionsNotifier extends Notifier<void> {
         .markDiscarded(session.id);
     await ref.read(recoveryCoordinatorProvider).refresh();
     return null;
-  }
-
-  /// O formato vem da extensão da chave, que a captura escreveu (`webm` hoje,
-  /// ver `_stopWeb`). Ele viaja até o MIME do upload, então errar aqui é
-  /// rotular o arquivo errado no servidor.
-  String _formatOfKey(String key) {
-    final extension = p.extension(key);
-    if (extension.length <= 1) return 'webm';
-    return extension.substring(1).toLowerCase();
   }
 
   /// The audio this session already finished, when the row points at a file

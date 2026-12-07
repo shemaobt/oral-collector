@@ -59,6 +59,9 @@ void main() {
     ).thenAnswer((_) => const Stream<RecordState>.empty());
     when(() => recorder.stop()).thenAnswer((_) async => null);
     when(() => recorder.dispose()).thenAnswer((_) async {});
+    when(
+      () => recorder.isEncoderSupported(AudioEncoder.opus),
+    ).thenAnswer((_) async => true);
     final container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),

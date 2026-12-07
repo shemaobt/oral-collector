@@ -36,7 +36,6 @@ class RecordingBand extends StatelessWidget {
             HandCutButtonTone.record,
             Theme.of(context).textTheme.labelLarge,
             size: size,
-            dark: Theme.of(context).brightness == Brightness.dark,
           ),
           child: Row(
             children: [

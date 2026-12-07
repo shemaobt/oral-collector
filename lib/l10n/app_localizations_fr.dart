@@ -752,6 +752,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une fois enregistré, il part directement au projet.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Si vous fermez l’onglet, vous reprenez plus tard dans Enregistrements.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'L’envoi s’est arrêté à $percent %. L’audio est gardé dans ce navigateur.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'Envoi abandonné';
+
+  @override
   String get saveForm_savedAndSent => 'Enregistrement sauvegardé et envoyé';
 
   @override
@@ -953,8 +965,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_replaceConfirm => 'Remplacer';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'Le remplacement doit être un fichier $expected, mais il est au format $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Choisissez un fichier $format, comme l\'original.';
   }
 
   @override
@@ -963,6 +975,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => 'Audio remplacé';
+
+  @override
+  String get recording_replaceForGoodTitle => 'Remplacer l\'audio ?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'L\'audio du projet est remplacé par le fichier que vous choisissez. C\'est irréversible.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Remplacer';
 
   @override
   String get recording_replaceFailed => 'Échec du remplacement de l\'audio';
