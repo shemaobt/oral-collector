@@ -212,6 +212,9 @@
   "saveForm_recordedWhen": "سُجّل {when}",
   "saveForm_saveAndSend": "حفظ وإرسال",
   "saveForm_sendsToProject": "بعد الحفظ، يذهب مباشرة إلى المشروع.",
+  "saveForm_closeTabHint": "إذا أغلقت التبويب، تكمل لاحقًا في التسجيلات.",
+  "saveForm_sendStopped": "توقف الإرسال عند {percent}%. الصوت محفوظ في هذا المتصفح.",
+  "saveForm_sendDiscarded": "تم تجاهل الإرسال",
   "saveForm_savedAndSent": "تم حفظ التسجيل وإرساله",
   "saveForm_titleTaken": "يوجد تسجيل بهذا الاسم بالفعل. اختر اسمًا آخر.",
   "saveForm_genre": "النوع",
@@ -274,19 +277,19 @@
   "recording_replaceMessage": "سيتم نقل الصوت الحالي إلى سلة المهملات لمدة 24 ساعة واستبداله بالملف الذي تختاره. يمكن استخدام الملفات الصوتية التي لها نفس صيغة الأصل فقط.",
   "recording_replaceReuploadNotice": "تم رفع هذا التسجيل بالفعل. سيحل الملف الجديد محله على الخادم.",
   "recording_replaceConfirm": "استبدال",
-  "recording_replaceFormatMismatch": "يجب أن يكون البديل ملفًا من نوع {expected}، ولكن تم تقديم {actual}",
+  "recording_replaceFormatMismatch": "اختر ملف {format}، مثل الملف الأصلي.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }
   },
   "recording_replaceInvalidAudio": "تعذر قراءة الملف الصوتي المحدد",
   "recording_replaceSuccess": "تم استبدال الصوت",
+  "recording_replaceForGoodTitle": "استبدال الصوت؟",
+  "recording_replaceForGoodMessage": "سيُستبدل صوت المشروع بالملف الذي تختاره. لا يمكن التراجع عن ذلك.",
+  "recording_replaceForGoodConfirm": "استبدال",
   "recording_replaceFailed": "فشل استبدال الصوت",
   "recording_replaceNotAvailableWeb": "استبدال الصوت غير متاح في تطبيق الويب",
   "recordings_title": "التسجيلات",
