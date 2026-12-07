@@ -67,9 +67,10 @@ Path: @/lib/features/recording/presentation/widgets
   is web-only.
 - The taxonomy-edit dialogs (classify, move category, secondary
   classification) return a value object the detail screen consumes to
-  call the server and mirror the change locally; the replace-audio
-  dialog is the confirmation gate that fronts
-  `_handleReplaceAudio` on the detail screen.
+  call the server and mirror the change locally. The replace-audio
+  dialog no longer fronts anything, and leaves in ENG-3170: «Trocar o
+  áudio» asks with the kit's question only when it cannot be undone
+  (ENG-3161).
 - Recording-flow widgets (the recording step, scrolling
   waveform, finalizing overlay, confirmation step) consume
   `recordingSessionNotifierProvider` and visualize the segmented
@@ -213,7 +214,8 @@ Path: @/lib/features/recording/presentation/widgets
 
 - **«Para salvar» is `ParaSalvarSheet` with one `ParaSalvarRow` per kept
   recording (ENG-3134).** Home's «Falta fazer» opens it. A row's disc plays the
-  finished audio, else the segments in order, as one source. «Continuar
+  finished audio, else the segments in order, as one source; on the web it
+  plays the bytes kept in browser storage (ENG-3508). «Continuar
   gravando» shows only where it can work: on a phone, on a recording that was
   interrupted, never on one with finished audio (kept by «Depois»). It
   pushes `/record`, like every other phone entry to the recording screen. «Descartar todas» asks first and deletes exactly the

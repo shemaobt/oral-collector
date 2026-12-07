@@ -11,7 +11,7 @@ import 'waveform_extractor.dart';
 /// file and invalidates its waveform cache. Behind this seam so the replace flow
 /// is unit-testable; web-safe (all IO via the `file_ops` facade, no `dart:io`).
 typedef RecordingFileImporter =
-    Future<({String path, int sizeBytes})> Function({
+    Future<({String path, int sizeBytes, String? trashedPath})> Function({
       required String sourcePath,
       required String fileName,
       required String? oldPath,
@@ -19,7 +19,8 @@ typedef RecordingFileImporter =
       required String format,
     });
 
-Future<({String path, int sizeBytes})> importRecordingFile({
+Future<({String path, int sizeBytes, String? trashedPath})>
+importRecordingFile({
   required String sourcePath,
   required String fileName,
   required String? oldPath,
@@ -37,8 +38,9 @@ Future<({String path, int sizeBytes})> importRecordingFile({
   await file_ops.copyFile(sourcePath, newPath);
   final newSize = await file_ops.fileLength(newPath);
 
+  String? trashedPath;
   if (oldPath != null && oldPath.isNotEmpty) {
-    await RecordingTrash.putInTrash(
+    trashedPath = await RecordingTrash.putInTrash(
       sourcePath: oldPath,
       metadata: {
         'recordingId': recordingId,
@@ -49,7 +51,7 @@ Future<({String path, int sizeBytes})> importRecordingFile({
     WaveformExtractor.invalidate(oldPath);
   }
 
-  return (path: newPath, sizeBytes: newSize);
+  return (path: newPath, sizeBytes: newSize, trashedPath: trashedPath);
 }
 
 final recordingFileImporterProvider = Provider<RecordingFileImporter>(

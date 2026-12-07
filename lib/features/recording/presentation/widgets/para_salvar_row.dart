@@ -15,6 +15,7 @@ import '../../../../shared/widgets/round_button.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_player_notifier.dart';
+import '../notifiers/recording_player_state.dart';
 import '../notifiers/recording_session_notifier.dart';
 import 'recording_player_controls.dart';
 
@@ -51,8 +52,15 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
     super.initState();
     final sessions = ref.read(interruptedSessionsNotifierProvider.notifier);
     final player = ref.read(recordingPlayerProvider(_playerKey).notifier);
+    final web = ref.read(isWebPlatformProvider);
     unawaited(
-      sessions.audioOf(widget.session.sessionId).then(player.loadFiles),
+      sessions
+          .audioOf(widget.session.sessionId)
+          .then(
+            (audio) => web && audio.isNotEmpty
+                ? player.loadStored(audio.single)
+                : player.loadFiles(audio),
+          ),
     );
   }
 
@@ -72,13 +80,19 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
     final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toString();
     final player = ref.watch(recordingPlayerProvider(_playerKey).notifier);
+    final failure = switch (ref
+        .watch(recordingPlayerProvider(_playerKey))
+        .errorKind) {
+      RecordingPlayerError.fileNotFound => l10n.recording_audioFileNotFound,
+      RecordingPlayerError.loadFailed => l10n.recording_audioLoadFailed,
+      null => null,
+    };
     final seconds = widget.session.totalDuration.inMilliseconds / 1000;
     final canContinue = !ref.watch(isWebPlatformProvider);
     final window = AppWindow.contains(context) && !canContinue;
-    final disc = PlayPauseDisc(
-      player: player.audioPlayer(),
-      onTap: player.togglePlay,
-    );
+    final disc = failure == null
+        ? PlayPauseDisc(player: player.audioPlayer(), onTap: player.togglePlay)
+        : const SizedBox.square(dimension: RoundButton.minTouchTarget);
     final told = Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,6 +108,13 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
               color: AppColors.of(context).secondary,
             ),
           ),
+          if (failure != null)
+            Text(
+              failure,
+              style: text.bodySmall?.copyWith(
+                color: AppColors.of(context).error,
+              ),
+            ),
         ],
       ),
     );

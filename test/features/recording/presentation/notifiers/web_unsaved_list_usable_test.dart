@@ -48,6 +48,7 @@ import 'package:oral_collector/features/recording/presentation/widgets/para_salv
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_word_button.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -57,7 +58,21 @@ class _MockAudioRecorder extends Mock implements AudioRecorder {}
 
 class _FakeRecordConfig extends Fake implements RecordConfig {}
 
+final _playedUrls = <String>[];
+
 class _SilentPlayer extends Fake implements AudioPlayer {
+  @override
+  Future<Duration?> setUrl(
+    String url, {
+    Map<String, String>? headers,
+    Duration? initialPosition,
+    bool preload = true,
+    dynamic tag,
+  }) async {
+    _playedUrls.add(url);
+    return null;
+  }
+
   @override
   Stream<PlayerState> get playerStateStream => const Stream.empty();
 
@@ -111,6 +126,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(_FakeRecordConfig());
     registerFallbackValue(Duration.zero);
+    registerFallbackValue(AudioEncoder.opus);
   });
 
   late Directory docs;
@@ -118,6 +134,7 @@ void main() {
   late _FlakyStore sessions;
   late _MockAudioRecorder recorder;
   late StreamController<RecordState> recorderState;
+  late List<(Uint8List, String)> playable;
 
   Uint8List audioBytes() => Uint8List.fromList([0x1a, 0x45, 0xdf, 0xa3, 0x07]);
 
@@ -133,6 +150,8 @@ void main() {
 
     db = AppDatabase.forTesting(NativeDatabase.memory());
     sessions = _FlakyStore(db);
+    playable = [];
+    _playedUrls.clear();
 
     recorder = _MockAudioRecorder();
     recorderState = StreamController<RecordState>.broadcast();
@@ -150,6 +169,9 @@ void main() {
       () => recorder.stop(),
     ).thenAnswer((_) async => 'https://recorder.invalid/captured-blob');
     when(() => recorder.dispose()).thenAnswer((_) async {});
+    when(
+      () => recorder.isEncoderSupported(any()),
+    ).thenAnswer((_) async => true);
   });
 
   tearDown(() async {
@@ -159,14 +181,27 @@ void main() {
     if (docs.existsSync()) docs.deleteSync(recursive: true);
   });
 
-  ProviderContainer makeContainer({required bool isWeb}) {
+  ProviderContainer makeContainer({
+    required bool isWeb,
+    bool appleBrowser = false,
+  }) {
     final container = ProviderContainer(
       overrides: [
         signedInAs('user-a'),
         appDatabaseProvider.overrideWithValue(db),
         recordingSessionRepositoryProvider.overrideWithValue(sessions),
         audioPlayerFactoryProvider.overrideWithValue(_SilentPlayer.new),
+        readFileBytesProvider.overrideWithValue(
+          (key) async => File(key).existsSync()
+              ? File(key).readAsBytesSync()
+              : Uint8List(0),
+        ),
+        playableUrlProvider.overrideWithValue((bytes, type) {
+          playable.add((bytes, type));
+          return 'blob:${playable.length}';
+        }),
         isWebPlatformProvider.overrideWithValue(isWeb),
+        isAppleBrowserProvider.overrideWithValue(appleBrowser),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
         recoveryCoordinatorProvider.overrideWith(
@@ -245,6 +280,20 @@ void main() {
         expect(result.sessionId, offered.single.sessionId);
       });
 
+      test('one recorded in Safari is opened as m4a', () async {
+        final container = makeContainer(isWeb: true, appleBrowser: true);
+        final producedKey = await captureAndAbandon(container);
+
+        final offered = await nextLaunch(container);
+        final result = await container
+            .read(interruptedSessionsNotifierProvider.notifier)
+            .save(offered.single.sessionId);
+
+        expect(result!.filePath, producedKey);
+        expect(result.filePath, endsWith('.m4a'));
+        expect(result.format, 'm4a');
+      });
+
       test(
         'uma gravação cujos bytes sumiram sai da lista em vez de não abrir',
         () async {
@@ -321,6 +370,28 @@ void main() {
       );
     },
   );
+
+  test('on the web a kept recording plays from its storage key, which is no '
+      'file on disk', () async {
+    final container = makeContainer(isWeb: true);
+    await sessions.insertSession(
+      RecordingSessionsCompanion.insert(
+        id: 'kept',
+        userId: const Value('user-a'),
+        projectId: 'proj-1',
+        genreId: 'genre-1',
+        startedAt: DateTime(2026, 12, 6),
+        finalizedAudioPath: const Value('web_record_1.m4a'),
+      ),
+    );
+    await sessions.markCrashed('kept');
+
+    final audio = await container
+        .read(interruptedSessionsNotifierProvider.notifier)
+        .audioOf('kept');
+
+    expect(audio, ['web_record_1.m4a']);
+  });
 
   group('ENG-3142: descartar no navegador, com «Desfazer»', () {
     late ProviderContainer container;
@@ -411,13 +482,14 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> open(WidgetTester tester) async {
+    Future<void> open(WidgetTester tester, {bool oneLost = false}) async {
       await tester.runAsync(() async {
         container = makeContainer(isWeb: true);
-        await captureAndAbandon(container);
+        final first = await captureAndAbandon(container);
         await Future<void>.delayed(const Duration(milliseconds: 5));
         await captureAndAbandon(container);
         expect(await nextLaunch(container), hasLength(2));
+        if (oneLost) await file_ops.deleteFile(first);
       });
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1;
@@ -479,6 +551,32 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       await settle(tester);
     }
+
+    testWidgets('each row plays its audio from the browser storage', (
+      tester,
+    ) async {
+      await open(tester);
+
+      expect(playable.map((made) => made.$2), ['audio/webm', 'audio/webm']);
+      expect(playable.map((made) => made.$1), everyElement(audioBytes()));
+      expect(_playedUrls, unorderedEquals(['blob:1', 'blob:2']));
+    });
+
+    testWidgets('a row whose audio is gone says so, with no play disc', (
+      tester,
+    ) async {
+      await open(tester, oneLost: true);
+
+      final lost = find.ancestor(
+        of: find.text('Arquivo de áudio não encontrado'),
+        matching: find.byType(ParaSalvarRow),
+      );
+      expect(lost, findsOneWidget);
+      expect(
+        find.descendant(of: lost, matching: find.byType(RoundButton)),
+        findsNothing,
+      );
+    });
 
     testWidgets('«Descartar» e «Desfazer» dentro de 6 s: ela volta, com o '
         'áudio', (tester) async {

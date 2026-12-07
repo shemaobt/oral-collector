@@ -27,11 +27,13 @@ class RecordingRow extends ConsumerWidget {
     required this.recording,
     required this.onTap,
     this.showsMissing = false,
+    this.reason,
   });
 
   final LocalRecordingEntity recording;
   final VoidCallback onTap;
   final bool showsMissing;
+  final String? reason;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,26 +54,31 @@ class RecordingRow extends ConsumerWidget {
     return Pressable(
       onTap: onTap,
       child: AppRow(
+        kind: reason == null ? AppRowKind.recording : AppRowKind.needsYou,
         lead: AppDisc(
           tone: DiscTone.onCard,
           child: BrushSign(genre == null ? Sign.tag : genreSign(genre.icon)),
         ),
         title: title.isEmpty ? formatDayAndTime(r.recordedAt, locale) : title,
-        detailLead: missing.isEmpty
+        detailLead: reason == null && missing.isEmpty
             ? storyteller ?? l10n.recordings_noStoryteller
             : null,
-        detail: missing.isEmpty
-            ? [
-                formatLength(r.durationSeconds),
-                formatWhen(
-                  r.recordedAt,
-                  now: DateTime.now(),
-                  locale: locale,
-                  l10n: l10n,
-                ),
-              ].join(' · ')
-            : missingDetailsLine(l10n, missing),
-        state: missing.isEmpty || state == RecordingRowState.needsYou
+        detail:
+            reason ??
+            (missing.isEmpty
+                ? [
+                    formatLength(r.durationSeconds),
+                    formatWhen(
+                      r.recordedAt,
+                      now: DateTime.now(),
+                      locale: locale,
+                      l10n: l10n,
+                    ),
+                  ].join(' · ')
+                : missingDetailsLine(l10n, missing)),
+        state: reason != null
+            ? null
+            : missing.isEmpty || state == RecordingRowState.needsYou
             ? _State(state, percent)
             : null,
         below: switch (state) {
