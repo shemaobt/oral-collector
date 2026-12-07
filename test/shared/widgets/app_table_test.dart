@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/shared/widgets/app_rule.dart';
@@ -86,6 +89,45 @@ void main() {
       tester.getRect(find.byType(AppRule)).top -
           tester.getRect(find.byType(AppTile)).top,
       4 + 43,
+    );
+  });
+
+  testWidgets('a column that fits its text measures it again when its font '
+      'arrives', (tester) async {
+    await _show(
+      tester,
+      const AppTable.plain(
+        columns: [
+          AppTableColumn.share('Name', 20),
+          AppTableColumn.share('N', 1, fits: true),
+        ],
+        rows: [
+          AppTableRow(
+            cells: [
+              Text('Atos'),
+              Text('1111111111', style: TextStyle(fontFamily: 'Late')),
+            ],
+          ),
+        ],
+      ),
+    );
+    final bytes = File('assets/fonts/Geist-Medium.ttf').readAsBytesSync();
+    await (FontLoader(
+      'Late',
+    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.system.name,
+      SystemChannels.system.codec.encodeMessage({'type': 'fontsChange'}),
+      null,
+    );
+    await tester.pumpAndSettle();
+
+    final cell = find.text('1111111111');
+    expect(tester.getSize(cell).width, lessThan(150));
+    final column = find.ancestor(of: cell, matching: find.byType(Align)).first;
+    expect(
+      tester.getSize(column).width,
+      moreOrLessEquals(tester.getSize(cell).width + 32, epsilon: 1),
     );
   });
 }
