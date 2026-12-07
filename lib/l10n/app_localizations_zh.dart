@@ -642,9 +642,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_saveRecording => '保存录音';
 
   @override
-  String get recording_recordAgain => '重新录音';
-
-  @override
   String get recording_discard => '丢弃';
 
   @override

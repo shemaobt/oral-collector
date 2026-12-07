@@ -661,9 +661,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_saveRecording => 'Simpan Rekaman';
 
   @override
-  String get recording_recordAgain => 'Rekam Ulang';
-
-  @override
   String get recording_discard => 'Buang';
 
   @override

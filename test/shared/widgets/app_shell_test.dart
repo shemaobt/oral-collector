@@ -45,7 +45,6 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/confirmation_step.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/edit_recording_details_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
@@ -1315,7 +1314,7 @@ void main() {
         await tester.tap(find.text('Undo'));
         await pumpUntil(tester, () => shows(find.text(kept)));
 
-        expect(find.byType(ConfirmationStep), findsNothing);
+        expect(find.byType(SaveRecordingForm), findsNothing);
         expect(app.read(recordingSessionNotifierProvider).sessionId, second);
         await leave(tester, app);
       });

@@ -193,7 +193,6 @@
   "recording_descriptionTooShortToSend": "보내려면 조금 더 적어 주세요.",
   "recording_detailsSaved": "세부 정보가 저장되었습니다",
   "recording_saveRecording": "녹음 저장",
-  "recording_recordAgain": "다시 녹음",
   "recording_discard": "삭제",
   "recording_discardTitle": "녹음을 삭제하시겠습니까?",
   "recording_discardMessage": "이 녹음은 영구적으로 삭제됩니다.",

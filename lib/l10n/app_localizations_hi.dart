@@ -666,9 +666,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_saveRecording => 'रिकॉर्डिंग सहेजें';
 
   @override
-  String get recording_recordAgain => 'फिर से रिकॉर्ड करें';
-
-  @override
   String get recording_discard => 'छोड़ दें';
 
   @override

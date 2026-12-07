@@ -130,8 +130,8 @@ Path: @/lib/core/platform
   file and a missing file are only distinguishable via `fileExists`, never
   via `readFileBytes` alone. This was preserved on purpose when
   `file_ops_web.dart` was rewritten onto `WebFileStore`: callers like
-  [/lib/features/recording/presentation/widgets/confirmation_step.dart](../../features/recording/presentation/widgets/confirmation_step.dart)
-  branch on `bytes.isEmpty` for both the player load and the save path, so
+  [/lib/features/recording/presentation/save_recording/save_recording_notifier.dart](../../features/recording/presentation/save_recording/save_recording_notifier.dart)
+  branch on `bytes.isEmpty`, so
   making the web variant throw would break that production caller.
   `readFileChunk` on web truncates at the end of the stored bytes instead of
   throwing `RangeError` for an offset/length past the end, matching how a
