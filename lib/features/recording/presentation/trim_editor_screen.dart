@@ -283,8 +283,20 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       }
     } else {
       await _applyPreviewVolume();
+      if (!mounted) return;
+      if (!ref.read(isWebPlatformProvider) && !await _cueWhatStays(player)) {
+        return;
+      }
       await player.play();
     }
+  }
+
+  Future<bool> _cueWhatStays(AudioPlayer player) async {
+    final from =
+        _state.staysFrom(player.position) ?? _state.staysFrom(Duration.zero);
+    if (from == null) return false;
+    if (from != player.position) await player.seek(from);
+    return mounted;
   }
 
   Future<void> _applyPreviewVolume() async {
