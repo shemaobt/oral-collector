@@ -1094,19 +1094,20 @@ void main() {
           ),
         ),
       );
-      expect(
-        tester.getSemantics(
-          find.bySemanticsLabel(RegExp('^${l10n.genre_narrative}')).last,
-        ),
+      void nothingChosen(String label) => expect(
+        tester.getSemantics(find.bySemanticsLabel(RegExp('^$label')).last),
         isSemantics(isSelected: false),
       );
 
+      nothingChosen(l10n.genre_narrative);
       await answer(
         tester,
         l10n.genre_narrative,
         l10n.saveForm_whatKind('narrative'),
       );
+      nothingChosen(l10n.sub_originStory);
       await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
+      nothingChosen(l10n.register_casual);
       await answerLast(tester, l10n.register_casual);
 
       final saved = (await repo.getRecordingById(recordingId))!;
