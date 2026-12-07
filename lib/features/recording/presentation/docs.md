@@ -407,6 +407,11 @@ Path: @/lib/features/recording/presentation
   when the genre or the register is missing, saving each answer through
   `RecordingDetailNotifier.saveClassification`; otherwise it opens the storyteller
   picker or the details editor (ENG-3164 brings those in as steps).
+  «Classificar» in the ⋮ menu opens the same steps asking all three, the
+  recording's answers chosen: a classified recording the server has goes
+  through `moveCategory` with its own second classification, sending the way
+  of speaking only when it changed, any other
+  through `classify` (ENG-3163).
 - `notifiers/` holds the Riverpod notifiers for the recording list,
   recording flow, and detail-screen playback (see
   [./notifiers/docs.md](notifiers/docs.md)); `widgets/` holds the

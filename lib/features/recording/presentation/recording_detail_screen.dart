@@ -35,9 +35,7 @@ import 'notifiers/recording_detail_state.dart';
 import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/replace_audio_outcome.dart';
 import 'recording_need_actions.dart';
-import 'widgets/classify_recording_dialog.dart';
 import 'widgets/finish_recording_first.dart';
-import 'widgets/move_category_dialog.dart';
 import 'widgets/recording_action_menu.dart';
 import 'widgets/recording_edit_buttons.dart';
 import 'widgets/recording_file_details.dart';
@@ -521,85 +519,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     );
   }
 
-  Future<void> _moveCategory() async {
-    final recording = _state.recording;
-    if (recording == null) return;
-
-    final result = await showAppDialog<MoveCategoryResult>(
-      context: context,
-      builder: (context) => MoveCategoryDialog(
-        currentGenreId: recording.genreId,
-        currentSubcategoryId: recording.subcategoryId,
-        currentPrimaryRegisterId: recording.registerId,
-        currentSecondaryGenreId: recording.secondaryGenreId,
-        currentSecondarySubcategoryId: recording.secondarySubcategoryId,
-        currentSecondaryRegisterId: recording.secondaryRegisterId,
-      ),
-    );
-
-    if (result == null) return;
-
-    final outcome = await _notifier.moveCategory(recording, result);
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    switch (outcome) {
-      case RecordingMutationResult.forbidden:
-        showQuickNotice(
-          context,
-          l10n.recording_moveNoPermission,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.savedLocallyOnly:
-        showSavedOnDeviceOnly(context);
-      // Only a title edit can clash; elsewhere it reads as a plain failure.
-      case RecordingMutationResult.failed ||
-          RecordingMutationResult.titleConflict:
-        showQuickNotice(
-          context,
-          l10n.recording_updateFailed,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.success:
-        showQuickNotice(context, l10n.recording_movedSuccess);
-    }
-  }
-
-  Future<void> _classifyRecording() async {
-    final recording = _state.recording;
-    if (recording == null) return;
-
-    final result = await showAppDialog<ClassifyResult>(
-      context: context,
-      builder: (context) => const ClassifyRecordingDialog(),
-    );
-
-    if (result == null) return;
-
-    final outcome = await _notifier.classify(recording, result);
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    switch (outcome) {
-      case RecordingMutationResult.forbidden:
-        showQuickNotice(
-          context,
-          l10n.recording_moveNoPermission,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.savedLocallyOnly:
-        showSavedOnDeviceOnly(context);
-      // Only a title edit can clash; elsewhere it reads as a plain failure.
-      case RecordingMutationResult.failed ||
-          RecordingMutationResult.titleConflict:
-        showQuickNotice(
-          context,
-          l10n.recording_updateFailed,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.success:
-        showQuickNotice(context, l10n.classify_success);
-    }
-  }
-
   Future<void> _onNeed(RecordingNeedAction action) {
     final recording = _state.recording;
     if (recording == null) return Future.value();
@@ -691,7 +610,8 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       isFlaggedForCleaning:
           recording.cleaningStatus != 'none' &&
           recording.cleaningStatus != 'cleaned',
-      onClassify: isUnclassified ? _classifyRecording : _moveCategory,
+      onClassify: () =>
+          classifyRecording(context, ref, widget.recordingId, recording),
       onDownload: _handleExportAudio,
       onReplace: _handleReplaceAudio,
       onToggleCleaning: _toggleCleaningStatus,
