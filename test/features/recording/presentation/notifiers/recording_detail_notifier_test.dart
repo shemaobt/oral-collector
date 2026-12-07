@@ -56,7 +56,6 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/replace_audio_outcome.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/move_category_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/secondary_classification_fields.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart'
     as storyteller_providers;
@@ -1384,6 +1383,19 @@ void main() {
       },
     );
 
+    test('a move with no kind clears the kind on the server too', () async {
+      final recording = await seed(genreId: 'genre-1');
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+
+      await notifierOf(
+        c,
+      ).moveCategory(recording, const MoveCategoryResult(genreId: 'genre-2'));
+
+      expect(api.lastUpdate['subcategoryId'], kUnclassifiedSubcategoryId);
+      expect((await repo.getRecordingById(recordingId))!.subcategoryId, null);
+    });
+
     test('returns forbidden and leaves the row untouched on 403', () async {
       final recording = await seed(genreId: 'genre-1');
       final api = _FakeApiRepo(updateError: const ForbiddenException());
@@ -1566,6 +1578,63 @@ void main() {
         expect(api.lastUpdate['secondaryRegisterId'], 'formal');
       },
     );
+  });
+
+  group('saveClassification', () {
+    test('a reclassify keeps the second classification and sends the way '
+        'only when it changed', () async {
+      await seed(
+        serverId: 'srv-1',
+        secondaryGenreId: 'genre-3',
+        secondaryRegisterId: 'reg-3',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+      await notifierOf(c).load();
+
+      await notifierOf(c).saveClassification(
+        const ClassifyResult(genreId: 'genre-2', registerId: 'reg-1'),
+        reclassify: true,
+      );
+      expect(
+        (api.lastUpdate['registerId'], api.lastUpdate['secondaryGenreId']),
+        (null, 'genre-3'),
+      );
+
+      await notifierOf(c).saveClassification(
+        const ClassifyResult(genreId: 'genre-2', registerId: 'reg-2'),
+        reclassify: true,
+      );
+      expect(api.lastUpdate['registerId'], 'reg-2');
+      expect((await repo.getRecordingById(recordingId))!.registerId, 'reg-2');
+    });
+
+    test('a ficha completion sends the answer as it is', () async {
+      await seed(serverId: 'srv-1');
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+      await notifierOf(c).load();
+
+      await notifierOf(c).saveClassification(
+        const ClassifyResult(genreId: 'genre-2', registerId: 'reg-1'),
+        reclassify: false,
+      );
+
+      expect(api.lastUpdate['registerId'], 'reg-1');
+    });
+
+    test('fails with no recording loaded', () async {
+      await seed(serverId: 'srv-1');
+      final c = makeContainer(isOnline: true, api: _FakeApiRepo());
+
+      expect(
+        await notifierOf(c).saveClassification(
+          const ClassifyResult(genreId: 'genre-2'),
+          reclassify: true,
+        ),
+        RecordingMutationResult.failed,
+      );
+    });
   });
 
   group('classify', () {

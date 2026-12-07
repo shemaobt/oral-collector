@@ -33,6 +33,7 @@ import '../../data/use_cases/save_recording_description.dart';
 import '../../data/use_cases/save_recording_title.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
+import '../../domain/entities/local_recording_entity_classification.dart';
 import '../../domain/entities/pending_metadata_field.dart';
 import '../../domain/entities/review_flag.dart';
 import '../../domain/entities/update_recording_request.dart';
@@ -40,11 +41,30 @@ import '../../domain/repositories/recording_api_repository.dart';
 import '../../domain/server_deletion_policy.dart';
 import '../trim_load_error.dart';
 import '../widgets/classify_recording_dialog.dart' show ClassifyResult;
-import '../widgets/move_category_dialog.dart' show MoveCategoryResult;
 import '../widgets/secondary_classification_fields.dart' show SecondaryValues;
 import 'recording_detail_state.dart';
 import 'recordings_list_notifier.dart';
 import 'replace_audio_outcome.dart';
+
+class MoveCategoryResult {
+  final String genreId;
+  final String? subcategoryId;
+  final String? registerId;
+  final String? secondaryGenreId;
+  final String? secondarySubcategoryId;
+  final String? secondaryRegisterId;
+  final bool clearSecondary;
+
+  const MoveCategoryResult({
+    required this.genreId,
+    this.subcategoryId,
+    this.registerId,
+    this.secondaryGenreId,
+    this.secondarySubcategoryId,
+    this.secondaryRegisterId,
+    this.clearSecondary = false,
+  });
+}
 
 /// Outcome the headless notifier hands back to the widget for the metadata
 /// mutations (move/classify/secondary/cleaning/edit). The notifier has no
@@ -755,7 +775,7 @@ class RecordingDetailNotifier
       recording.serverId ?? recording.id,
       UpdateRecordingRequest(
         genreId: result.genreId,
-        subcategoryId: result.subcategoryId,
+        subcategoryId: result.subcategoryId ?? kUnclassifiedSubcategoryId,
         registerId: result.registerId,
         secondaryGenreId: result.secondaryGenreId,
         secondarySubcategoryId: result.secondarySubcategoryId,
@@ -811,6 +831,31 @@ class RecordingDetailNotifier
     await load();
     return saved;
   }
+
+  Future<RecordingMutationResult> saveClassification(
+    ClassifyResult answer, {
+    required bool reclassify,
+  }) => switch (state.recording) {
+    final now?
+        when reclassify &&
+            !now.isUnclassified &&
+            (now.serverId ?? '').isNotEmpty =>
+      moveCategory(
+        now,
+        MoveCategoryResult(
+          genreId: answer.genreId,
+          subcategoryId: answer.subcategoryId,
+          registerId: answer.registerId == now.registerId
+              ? null
+              : answer.registerId,
+          secondaryGenreId: now.secondaryGenreId,
+          secondarySubcategoryId: now.secondarySubcategoryId,
+          secondaryRegisterId: now.secondaryRegisterId,
+        ),
+      ),
+    final now? => classify(now, answer),
+    null => Future.value(RecordingMutationResult.failed),
+  };
 
   Future<RecordingMutationResult> classify(
     LocalRecordingEntity recording,
