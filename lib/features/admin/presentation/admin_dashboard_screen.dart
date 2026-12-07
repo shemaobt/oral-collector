@@ -33,6 +33,9 @@ Widget adminDashboardPreview() => const AdminDashboardScreen();
 
 enum _Section { overview, projects, cleaning }
 
+bool _notKnown(AdminState state, AdminPart part, bool offline) =>
+    !state.isLoading && (offline || state.failedParts.contains(part));
+
 class AdminDashboardScreen extends ConsumerStatefulWidget {
   const AdminDashboardScreen({super.key});
 
@@ -159,7 +162,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen>
     final projects = ProjectsSection(
       wide: wide,
       projects: adminState.projects,
-      unknown: !adminState.isLoading && (isOffline || projectsFailed),
+      unknown: _notKnown(adminState, AdminPart.projects, isOffline),
       failed: !adminState.isLoading && !isOffline && projectsFailed,
       waiting: adminState.isLoading && adminState.projects.isEmpty,
       onRetry: isWeb ? _refresh : null,
@@ -177,9 +180,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen>
           OverviewSection(
             wide: wide,
             stats: adminState.stats,
-            unknown:
-                !adminState.isLoading &&
-                (isOffline || adminState.failedParts.contains(AdminPart.stats)),
+            unknown: _notKnown(adminState, AdminPart.stats, isOffline),
           ),
           if (wide) projects,
         ],
