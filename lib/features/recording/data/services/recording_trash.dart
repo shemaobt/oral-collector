@@ -23,14 +23,14 @@ class RecordingTrash {
     return dir;
   }
 
-  static Future<void> putInTrash({
+  static Future<String?> putInTrash({
     required String sourcePath,
     required Map<String, dynamic> metadata,
   }) async {
-    if (kIsWeb) return;
+    if (kIsWeb) return null;
 
     final source = File(sourcePath);
-    if (!await source.exists()) return;
+    if (!await source.exists()) return null;
 
     final dir = await _trashDir();
     final stamp = DateTime.now().millisecondsSinceEpoch;
@@ -52,6 +52,18 @@ class RecordingTrash {
       'trashedPath': trashedPath,
     };
     await File('$trashedPath$_metadataSuffix').writeAsString(jsonEncode(meta));
+    return trashedPath;
+  }
+
+  static Future<bool> giveBackFile(
+    String trashedPath, {
+    required String to,
+  }) async {
+    final back = [(from: trashedPath, to: to)];
+    if (!await _canMove(back) || !await _moveAll(back)) return false;
+    final note = File('$trashedPath$_metadataSuffix');
+    if (await note.exists()) await note.delete();
+    return true;
   }
 
   static final _discarding = <String, Future<void>>{};

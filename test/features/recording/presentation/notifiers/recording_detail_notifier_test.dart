@@ -265,7 +265,7 @@ class _ImporterSpy {
   String? lastSourcePath;
   String? lastOldPath;
 
-  Future<({String path, int sizeBytes})> call({
+  Future<({String path, int sizeBytes, String? trashedPath})> call({
     required String sourcePath,
     required String fileName,
     required String? oldPath,
@@ -275,7 +275,7 @@ class _ImporterSpy {
     calls++;
     lastSourcePath = sourcePath;
     lastOldPath = oldPath;
-    return (path: path, sizeBytes: sizeBytes);
+    return (path: path, sizeBytes: sizeBytes, trashedPath: null);
   }
 }
 
