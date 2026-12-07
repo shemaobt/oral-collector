@@ -167,6 +167,8 @@ void main() {
       String? storytellerId = 'st-0',
       List<Storyteller>? told,
       bool saveAtTheEnd = false,
+      String description = 'Seu Joaquim lembra a mudança da aldeia.',
+      List<String>? written,
     }) async {
       final saved = <ClassifyResult>[];
       final recording = LocalRecordingEntity(
@@ -187,7 +189,7 @@ void main() {
         subcategoryId: subcategoryId,
         registerId: registerId,
         storytellerId: storytellerId,
-        description: 'Seu Joaquim lembra a mudança da aldeia.',
+        description: description,
         secondaryGenreId: secondaryGenreId,
         secondarySubcategoryId: secondarySubcategoryId,
         secondaryRegisterId: secondaryRegisterId,
@@ -197,6 +199,11 @@ void main() {
             const ReviewFlag(code: 'missing_classification', origin: 'server'),
           if (registerId != null && storytellerId == null)
             const ReviewFlag(code: 'missing_storyteller', origin: 'server'),
+          if (registerId != null && description.isEmpty)
+            const ReviewFlag(
+              code: 'insufficient_description',
+              origin: 'server',
+            ),
         ],
       );
       await pumpAtTextScale(
@@ -225,6 +232,11 @@ void main() {
                     saveAtTheEnd: saveAtTheEnd,
                     onStoryteller: (storyteller) {
                       told?.add(storyteller);
+                      return respond?.call() ??
+                          Future.value(RecordingMutationResult.success);
+                    },
+                    onDescription: (text) {
+                      written?.add(text);
                       return respond?.call() ??
                           Future.value(RecordingMutationResult.success);
                     },
@@ -698,6 +710,102 @@ void main() {
         await answer(tester, 'Dona Iraci');
         expect(find.text(pt.saveForm_whoTold), findsOneWidget);
         expect(find.text(pt.recording_updateNoPermission), findsOneWidget);
+      });
+    });
+
+    group('what it is about', () {
+      const about = 'O rio subiu e levou a ponte.';
+
+      Future<List<String>> openLast(
+        WidgetTester tester, {
+        Future<RecordingMutationResult> Function()? respond,
+      }) async {
+        final written = <String>[];
+        await open(
+          tester,
+          genreId: 'narrative',
+          registerId: 'casual',
+          complete: true,
+          storytellerId: null,
+          description: '',
+          written: written,
+          respond: respond,
+        );
+        await answer(tester, 'Dona Iraci');
+        return written;
+      }
+
+      testWidgets('comes last, under the name just chosen, and «Salvar» '
+          'saves it and closes', (tester) async {
+        final written = await openLast(tester);
+        expect(find.text(pt.saveForm_whatAboutRecording), findsOneWidget);
+        expect(dots(2, 2), findsOneWidget);
+        expect(find.textContaining('Dona Iraci · '), findsOneWidget);
+
+        await tester.enterText(find.byType(TextField), '  $about ');
+        await answer(tester, pt.common_save);
+
+        expect(written, [about]);
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
+
+      testWidgets('a description too short is told so and not saved', (
+        tester,
+      ) async {
+        final written = await openLast(tester);
+
+        await tester.enterText(find.byType(TextField), 'O rio.');
+        await answer(tester, pt.common_save);
+
+        expect(
+          find.text(pt.recording_descriptionTooShortToSend),
+          findsOneWidget,
+        );
+        expect(written, isEmpty);
+      });
+
+      testWidgets('«Depois» closes and saves no description', (tester) async {
+        final written = await openLast(tester);
+
+        await tester.enterText(find.byType(TextField), about);
+        await answer(tester, pt.saveForm_later);
+
+        expect(written, isEmpty);
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
+
+      testWidgets('keeps the text when it was not saved', (tester) async {
+        var calls = 0;
+        await openLast(
+          tester,
+          respond: () => Future.value(
+            calls++ == 0
+                ? RecordingMutationResult.success
+                : RecordingMutationResult.failed,
+          ),
+        );
+
+        await tester.enterText(find.byType(TextField), about);
+        await answer(tester, pt.common_save);
+
+        expect(find.text(about), findsOneWidget);
+        expect(find.text(pt.recording_updateFailed), findsOneWidget);
+      });
+
+      testWidgets('the keyboard does not cover «Salvar»', (tester) async {
+        await openLast(tester);
+
+        tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pumpAndSettle();
+
+        final keyboardTop =
+            (tester.view.physicalSize.height - 900) /
+            tester.view.devicePixelRatio;
+        expect(
+          tester.getRect(find.text(pt.common_save)).bottom,
+          lessThanOrEqualTo(keyboardTop),
+        );
       });
     });
 

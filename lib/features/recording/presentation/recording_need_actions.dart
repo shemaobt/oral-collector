@@ -224,12 +224,8 @@ Future<void> completeFicha(
           .fetch(recording.projectId),
     );
   }
-  if (missing.any((detail) => detail != MissingDetail.description)) {
-    return _fichaSteps(context, ref, detailId, recording);
-  }
-  if (missing.isNotEmpty) {
-    return openEditDetails(context, ref, detailId, recording);
-  }
+  if (missing.isEmpty) return;
+  return _fichaSteps(context, ref, detailId, recording);
 }
 
 Future<void> classifyRecording(
@@ -275,6 +271,19 @@ Future<void> _fichaSteps(
             storyteller,
           ),
     ),
+    onDescription: (description) {
+      final now = ref.read(provider).recording ?? recording;
+      return track(
+        ref
+            .read(provider.notifier)
+            .saveDetails(
+              now,
+              title: (now.title ?? '').trim(),
+              description: description,
+              tried: {PendingMetadataField.description},
+            ),
+      );
+    },
   );
   final outcomes = await Future.wait(saves);
   if (outcomes.contains(RecordingMutationResult.savedLocallyOnly) &&

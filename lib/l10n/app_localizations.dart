@@ -1484,6 +1484,18 @@ abstract class AppLocalizations {
   /// **'What is it about?'**
   String get saveForm_whatAbout;
 
+  /// No description provided for @saveForm_whatAboutRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the recording about?'**
+  String get saveForm_whatAboutRecording;
+
+  /// No description provided for @saveForm_aboutExample.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g.: Seu Joaquim remembers when the village moved.'**
+  String get saveForm_aboutExample;
+
   /// No description provided for @saveForm_whatGenre.
   ///
   /// In en, this message translates to:

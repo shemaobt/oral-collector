@@ -229,6 +229,8 @@
   "saveForm_recordedNow": "imerekodiwa sasa hivi",
   "saveForm_keptWhen": "imehifadhiwa {when}",
   "saveForm_whatAbout": "Inahusu nini?",
+  "saveForm_whatAboutRecording": "Rekodi inahusu nini?",
+  "saveForm_aboutExample": "Mf.: Seu Joaquim anakumbuka kijiji kilivyohama.",
   "saveForm_whatGenre": "Ni aina gani ya utanzu?",
   "saveForm_whatKind": "Ni aina gani ya {genre}?",
   "saveForm_howWasSpeech": "Usemi ulikuwaje?",

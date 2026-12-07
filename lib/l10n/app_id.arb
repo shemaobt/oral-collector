@@ -229,6 +229,8 @@
   "saveForm_recordedNow": "baru direkam",
   "saveForm_keptWhen": "disimpan {when}",
   "saveForm_whatAbout": "Tentang apa?",
+  "saveForm_whatAboutRecording": "Rekaman ini tentang apa?",
+  "saveForm_aboutExample": "Mis.: Seu Joaquim mengenang kepindahan desa.",
   "saveForm_whatGenre": "Genre apa?",
   "saveForm_whatKind": "Jenis {genre} apa?",
   "saveForm_howWasSpeech": "Bagaimana tuturannya?",

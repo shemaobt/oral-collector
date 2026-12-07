@@ -229,6 +229,8 @@
   "saveForm_recordedNow": "enregistrée à l'instant",
   "saveForm_keptWhen": "gardée {when}",
   "saveForm_whatAbout": "De quoi ça parle ?",
+  "saveForm_whatAboutRecording": "De quoi parle l'enregistrement ?",
+  "saveForm_aboutExample": "Ex. : Seu Joaquim se souvient du déménagement du village.",
   "saveForm_whatGenre": "Quel genre ?",
   "saveForm_whatKind": "Quel type de {genre} ?",
   "saveForm_howWasSpeech": "Comment était la parole ?",
