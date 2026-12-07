@@ -31,6 +31,7 @@ LocalRecordingEntity _sent(List<ReviewFlag> flags) => LocalRecordingEntity(
   id: 'r-1',
   projectId: 'p',
   genreId: 'g',
+  title: 'Story',
   durationSeconds: 192,
   fileSizeBytes: 1,
   format: 'm4a',
