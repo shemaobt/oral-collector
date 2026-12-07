@@ -11,6 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_sheet.dart';
+import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/round_button.dart';
@@ -205,11 +206,9 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                           .toggleExclude(widget.index),
               )
             else if (!part.out)
-              AppButton(
+              AppWordButton(
                 label: l10n.trim_partTakeOutThis,
                 sign: Sign.trash,
-                tone: HandCutButtonTone.danger,
-                size: HandCutButtonSize.band,
                 onPressed: state.isSaving ? null : _takeOut,
               ),
           ],
