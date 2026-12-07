@@ -802,6 +802,14 @@
       }
     }
   },
+  "trim_partSeconds": "{n, plural, =1{1 second} other{{n} seconds}}",
+  "@trim_partSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "trim_partOut": "Taken out",
   "trim_saveParts": "{count, plural, =1{Save 1 part} other{Save {count} parts}}",
   "@trim_saveParts": {

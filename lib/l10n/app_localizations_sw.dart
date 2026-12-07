@@ -1462,6 +1462,17 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String trim_partSeconds(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'sekunde $n',
+      one: 'sekunde 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_partOut => 'Imeondolewa';
 
   @override

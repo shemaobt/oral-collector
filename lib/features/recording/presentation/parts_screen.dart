@@ -24,6 +24,7 @@ import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
 import 'notifiers/trim_player_provider.dart';
 import 'widgets/part_row.dart';
+import 'widgets/part_sheet.dart';
 
 class PartsScreen extends ConsumerWidget {
   const PartsScreen({super.key, required this.recordingId});
@@ -103,6 +104,11 @@ class PartsScreen extends ConsumerWidget {
                                   ? l10n.trim_partTakenOut
                                   : _classification(ref, l10n, state, part),
                               out: part.out,
+                              onTap: () => showPartSheet(
+                                context,
+                                recordingId: recordingId,
+                                index: part.index,
+                              ),
                             ),
                         ],
                       ),
