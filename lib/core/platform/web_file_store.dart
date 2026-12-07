@@ -16,7 +16,7 @@ import 'package:idb_shim/idb.dart';
 /// store instance the same way the browser's does.
 ///
 /// A missing path reads as empty rather than throwing, which is the behaviour
-/// the web callers already branch on (`bytes.isEmpty` in `confirmation_step`).
+/// the web callers already branch on (`bytes.isEmpty` in `save_recording_notifier`).
 class WebFileStore {
   WebFileStore(this._factory);
 

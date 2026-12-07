@@ -148,4 +148,37 @@ void main() {
       contains(PendingMetadataField.genre),
     );
   });
+
+  test('a recording sent again owes every detail and the audio that differ '
+      'from the one the server made', () {
+    final held = ServerRecording(
+      id: 'srv-1',
+      projectId: 'proj-1',
+      genreId: 'g-1',
+      title: 'Ruth at the well',
+      durationSeconds: 5.4,
+      fileSizeBytes: 1024,
+      format: 'm4a',
+      uploadStatus: 'local',
+      cleaningStatus: 'none',
+      recordedAt: DateTime.utc(2026, 11, 18),
+    );
+    const same = {
+      'genre_id': 'g-1',
+      'title': 'Ruth at the well',
+      'duration_seconds': 5.4,
+      'file_size_bytes': 1024,
+    };
+
+    expect(detailsToResend(same, held), isEmpty);
+    expect(detailsToResend({...same, 'title': 'Ruth gleans'}, held), {
+      PendingMetadataField.title,
+    });
+    expect(detailsToResend({...same, 'file_size_bytes': 512}, held), {
+      PendingMetadataField.audio,
+    });
+    expect(detailsToResend({...same, 'duration_seconds': 2.7}, held), {
+      PendingMetadataField.audio,
+    });
+  });
 }

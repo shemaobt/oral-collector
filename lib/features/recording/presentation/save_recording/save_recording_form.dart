@@ -65,7 +65,8 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
     pendingRecordingDecisionProvider.notifier,
   );
   ({String title, DateTime? startedAt, bool kept})? _recording;
-  bool _discarding = false;
+  bool get _discarding =>
+      ref.read(saveRecordingProvider(widget.target)).discarding;
   bool get _sending => ref.read(saveRecordingProvider(widget.target)).sending;
 
   RecordingResult get _result => widget.target;
@@ -354,11 +355,12 @@ class _SaveRecordingFormState extends ConsumerState<SaveRecordingForm> {
 
   Future<void> _discard() async {
     if (_discarding || _sending) return;
-    _discarding = true;
+    final save = ref.read(saveRecordingProvider(widget.target).notifier);
+    save.markDiscarding(on: true);
     try {
       await _trashRecording();
     } finally {
-      _discarding = false;
+      if (mounted) save.markDiscarding(on: false);
     }
   }
 

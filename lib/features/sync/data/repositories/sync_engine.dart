@@ -29,6 +29,7 @@ import '../../../../shared/utils/recording_title.dart';
 import '../../../recording/data/repositories/local_recording_repository.dart';
 import '../../../recording/domain/entities/pending_metadata_field.dart';
 import '../../../recording/domain/entities/review_flag.dart';
+import '../../../recording/domain/entities/server_recording.dart';
 import '../../../recording/domain/own_server_recording.dart';
 import '../../../recording/domain/repositories/recording_api_repository.dart';
 import '../../../recording/domain/upload_refusal.dart';
@@ -414,6 +415,7 @@ class SyncEngineImpl implements SyncEngine {
           'file_size_bytes': recording.fileSizeBytes,
           'format': recording.format,
           'recorded_at': recording.recordedAt.toUtc().toIso8601String(),
+          'client_key': recording.id,
         };
         _addOptionalCreateFields(createBody, recording);
         final storytellerId = await _withoutLostTemporaryStoryteller(recording);
@@ -471,6 +473,10 @@ class SyncEngineImpl implements SyncEngine {
           created.sent,
           editedBy: sender,
         );
+        if (await _audioOwed(id)) {
+          await _putBack(queued);
+          return _UploadOutcome.skipped;
+        }
       }
 
       if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
@@ -602,6 +608,15 @@ class SyncEngineImpl implements SyncEngine {
       final response = await _postCreate(recording, body);
       if (response.statusCode != 409) {
         final data = decodeObject(response);
+        if (response.statusCode == 200) {
+          final held = ServerRecording.fromJson(data);
+          if (await _recordingRepo.getRecordingByServerId(held.id) != null) {
+            _log.warning('recording of ${recording.id} held by another row');
+            await _recordingRepo.markAsFailed(recording.id);
+            return null;
+          }
+          await _oweDetails(recording.id, detailsToResend(body, held), sender);
+        }
         return (
           id: readString(data, 'id'),
           flags: readReviewFlagsOrNull(data),
@@ -620,13 +635,7 @@ class SyncEngineImpl implements SyncEngine {
       );
       if (own != null &&
           await _recordingRepo.getRecordingByServerId(own.id) == null) {
-        final owed = detailsToChange(body, own);
-        await _recordingRepo.markMetadataPending(
-          recording.id,
-          owed,
-          editedBy: sender,
-        );
-        _createLeftEditsOwed |= owed.isNotEmpty;
+        await _oweDetails(recording.id, detailsToChange(body, own), sender);
         return (id: own.id, flags: own.reviewFlags, sent: sentAs(title));
       }
       final automatic = recording.automaticTitle;
@@ -647,6 +656,20 @@ class SyncEngineImpl implements SyncEngine {
       }
       title = renamed;
     }
+  }
+
+  Future<bool> _audioOwed(String id) async {
+    final row = await _recordingRepo.getRecordingById(id);
+    return row != null && owesAudio(row);
+  }
+
+  Future<void> _oweDetails(
+    String id,
+    Set<PendingMetadataField> owed,
+    String sender,
+  ) async {
+    await _recordingRepo.markMetadataPending(id, owed, editedBy: sender);
+    _createLeftEditsOwed |= owed.isNotEmpty;
   }
 
   Future<http.Response> _postCreate(
