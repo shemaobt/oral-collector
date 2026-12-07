@@ -105,8 +105,8 @@ class AppTable extends StatelessWidget {
           [
             wide(column.label, heading),
             for (final row in rows)
-              if (row.cells[i] case final Text cell)
-                wide(cell.data!, cell.style),
+              if (row.cells[i] case Text(:final data?, :final style))
+                wide(data, style),
           ].reduce(math.max)
         else
           0.0,

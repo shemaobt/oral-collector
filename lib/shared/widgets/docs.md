@@ -242,7 +242,7 @@ Path: @/lib/shared/widgets
   **`AppTable`** ([app_table.dart](app_table.dart)) is the wide window's table
   on a tile: a screen passes columns (fixed width or a share) and rows of
   cells; a share that `fits` is never narrower than its heading and its widest
-  `Text` cell, measured, and the other shares split what is left; the heading takes that quiet style, rows are 58 high, columns 16
+  plain `Text` cell, measured, and the other shares split what is left; the heading takes that quiet style, rows are 58 high, columns 16
   apart, each row presses, and a 1 px line parts them.
   `AppTable.plain` is the second measure, for a table of figures: the card
   padded 4, 16 at each side of a cell, rows 46 and the heading row 43 high.
