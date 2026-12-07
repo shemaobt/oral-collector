@@ -4,9 +4,9 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/router/navigation.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/screen_header.dart';
+import 'admin_tabs.dart';
 
 const double _partGap = 18;
-const double _tabGap = 26;
 
 class AdminPhoneFrame extends StatelessWidget {
   const AdminPhoneFrame({
@@ -41,14 +41,7 @@ class AdminPhoneFrame extends StatelessWidget {
                 SpacingScale.s16,
                 0,
               ),
-              child: TabBar(
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                padding: EdgeInsets.zero,
-                labelPadding: const EdgeInsetsDirectional.only(end: _tabGap),
-                onTap: onTab,
-                tabs: [for (final label in tabs) Tab(text: label)],
-              ),
+              child: AdminTabs(tabs: tabs, onTab: onTab),
             ),
             Expanded(
               child: RefreshIndicator.noSpinner(

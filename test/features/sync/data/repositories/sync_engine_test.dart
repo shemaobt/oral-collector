@@ -1888,7 +1888,11 @@ void main() {
             'upload_url': 'https://gcs.test/a',
             'session_uri': 'https://gcs.test/s',
           }),
-          request.url.path == refused ? 401 : 200,
+          switch (request.url.path) {
+            final path when path == refused => 401,
+            '/api/oc/recordings' => 201,
+            _ => 200,
+          },
         );
 
         await engineFor('A').processQueue();
@@ -1934,7 +1938,11 @@ void main() {
           if (request.url.path == step) signedIn = 'B';
           return http.Response(
             jsonEncode({'id': 'srv-a', 'upload_url': 'https://gcs.test/a'}),
-            request.url.path == next ? 403 : 200,
+            switch (request.url.path) {
+              final path when path == next => 403,
+              '/api/oc/recordings' => 201,
+              _ => 200,
+            },
           );
         };
 
