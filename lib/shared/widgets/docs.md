@@ -124,7 +124,7 @@ Path: @/lib/shared/widgets
   title up to two lines, the detail 1 below. `muted` writes the title in the
   muted colour, for a stand-in such as «Sem título».
   `AppRowKind.needsYou` is a recording's row inside the needs-you block: no
-  padding of its own, and in dark its words take the note's ink.
+  padding of its own.
 - [person_row.dart](person_row.dart) is a person to pick: initials (15, weight 600) in a hand-cut disc of
   44 (pale in a sheet or window, `card` elsewhere; never sand, no shadow), the name at 17 and, 1 below it, the place at 13 in the muted colour (no
   place, no second line); at least 62 high. The one `chosen` has its name at
