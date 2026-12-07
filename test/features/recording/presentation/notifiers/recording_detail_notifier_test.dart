@@ -2072,6 +2072,19 @@ void main() {
       ]);
     });
 
+    test('undone when the new file cannot go to the trash, the page shows '
+        'the old audio', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+      final replaced =
+          await replace(c, recording, fileName: '${'x' * 231}.m4a')
+              as AudioReplaced;
+
+      expect(await notifierOf(c).undoReplaceAudio(replaced), isTrue);
+      expect(stateOf(c).recording?.localFilePath, oldPath);
+      expect(File(oldPath).readAsBytesSync(), [1, 2, 3]);
+    });
+
     test('a file of another format changes nothing', () async {
       final recording = await seed(localFilePath: oldPath);
       final c = makeContainer();

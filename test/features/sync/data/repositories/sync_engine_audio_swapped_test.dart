@@ -70,6 +70,8 @@ void main() {
   late _Uploads uploads;
   late Map<String, int> serverSize;
   late Completer<void>? patchHeld;
+  late Completer<void>? createHeld;
+  late Completer<void>? confirmHeld;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -81,6 +83,8 @@ void main() {
     uploads = _Uploads();
     serverSize = {};
     patchHeld = null;
+    createHeld = null;
+    confirmHeld = null;
   });
 
   tearDown(() async {
@@ -98,6 +102,9 @@ void main() {
           final body = jsonDecode(request.body) as Map<String, dynamic>;
           final created = 'srv-${(body['title'] as String).split(' ').last}';
           serverSize[created] = body['file_size_bytes'] as int;
+          final held = createHeld;
+          createHeld = null;
+          await held?.future;
           return http.Response(jsonEncode({'id': created}), 201);
         }
         if (request.method == 'PATCH') {
@@ -109,6 +116,9 @@ void main() {
           return http.Response(jsonEncode({'id': id}), 200);
         }
         if (path.endsWith('/confirm-upload')) {
+          final held = confirmHeld;
+          confirmHeld = null;
+          await held?.future;
           return id.contains('other') ||
                   File(uploads.puts.last).lengthSync() == serverSize[id]
               ? http.Response(jsonEncode({'gcs_url': 'gs://b'}), 200)
@@ -238,5 +248,78 @@ void main() {
       uploads.puts.where((p) => p.endsWith('m4a') && !p.contains('other')),
       [a.path],
     );
+  });
+
+  test('a phone-only recording swapped back while its create is on its way '
+      'owes the server the audio on the phone', () async {
+    await insert('rec', b);
+    final sync = engine();
+    final created = createHeld = Completer<void>();
+
+    final pass = sync.processQueue();
+    await waitUntil(() => serverSize.isNotEmpty);
+    await swapTo(a);
+    b.deleteSync();
+    created.complete();
+    await pass;
+    await repo.updateRecording(
+      'rec',
+      LocalRecordingsCompanion(lastRetryAt: Value(DateTime.utc(2000))),
+    );
+    await sync.processQueue();
+    await sync.processQueue();
+
+    await expectServerEndsWithA('srv-rec');
+  });
+
+  test('a sent recording swapped while it waits behind other uploads is not '
+      'sent ahead of its new size', () async {
+    for (final n in [1, 2, 3]) {
+      final other = File('${dir.path}/other$n.m4a')..writeAsBytesSync([9]);
+      uploads.held[other.path] = Completer<void>();
+      await insert('a-other-$n', other);
+    }
+    await insert('rec', a, serverId: 'srv-rec');
+    await repo.updateRecording(
+      'rec',
+      const LocalRecordingsCompanion(uploadStatus: Value('failed')),
+    );
+    serverSize['srv-rec'] = 3;
+    final sync = engine();
+
+    final pass = sync.processQueue(maxConcurrency: 3);
+    await waitUntil(() => uploads.puts.length >= 3);
+    await swapTo(b);
+    for (final held in uploads.held.values) {
+      held.complete();
+    }
+    await pass;
+
+    expect(uploads.puts, isNot(contains(b.path)));
+    await sync.processQueue();
+    final row = (await repo.getRecordingById('rec'))!;
+    expect((uploads.puts.last, serverSize['srv-rec']), (b.path, 5));
+    expect(row.uploadStatus, 'uploaded');
+  });
+
+  test('audio swapped back to a file of the same length while the new one is '
+      'being confirmed still owes the server the file on the phone', () async {
+    final same = File('${dir.path}/same.m4a')..writeAsBytesSync([7, 7, 7]);
+    await insert('rec', a, serverId: 'srv-1');
+    serverSize['srv-1'] = 3;
+    final sync = engine();
+    await swapTo(same);
+    final confirmed = confirmHeld = Completer<void>();
+
+    final pass = sync.processQueue();
+    await waitUntil(() => uploads.puts.isNotEmpty);
+    await pumpEventQueue();
+    await swapTo(a);
+    confirmed.complete();
+    await pass;
+    await sync.processQueue();
+
+    expect(uploads.puts, [same.path, a.path]);
+    expect(await repo.getPendingMetadataSyncsOf('u1'), isEmpty);
   });
 }
