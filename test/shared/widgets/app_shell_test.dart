@@ -1566,7 +1566,12 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final permission = Completer<bool>();
       when(() => recorder.hasPermission()).thenAnswer((_) => permission.future);
-      final app = await tapDisc(tester);
+      final app = await tapDisc(
+        tester,
+        alsoOverride: [
+          readFileBytesProvider.overrideWithValue((_) async => Uint8List(0)),
+        ],
+      );
       app.read(routerProvider).go('/home');
       await tester.pump(const Duration(seconds: 1));
       permission.complete(true);

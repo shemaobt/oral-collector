@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idb_shim/idb.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_state.dart';
 
@@ -204,6 +207,78 @@ void main() {
       },
     );
   });
+
+  group('RecordingPlayerNotifier.loadStored', () {
+    for (final (key, mime) in const [
+      ('web_record_1.m4a', 'audio/mp4'),
+      ('web_record_1.webm', 'audio/webm'),
+    ]) {
+      test('$key plays from browser storage as $mime', () async {
+        final mockPlayer = _MockAudioPlayer();
+        _stubBasicPlayerStubs(mockPlayer);
+        when(() => mockPlayer.setUrl(any())).thenAnswer((_) async => null);
+        final stored = Uint8List.fromList([1, 2, 3]);
+        final made = <(Uint8List, String)>[];
+        final container = ProviderContainer(
+          overrides: [
+            audioPlayerFactoryProvider.overrideWithValue(() => mockPlayer),
+            readFileBytesProvider.overrideWithValue(
+              (path) async => path == key ? stored : Uint8List(0),
+            ),
+            playableUrlProvider.overrideWithValue((bytes, type) {
+              made.add((bytes, type));
+              return 'blob:made';
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await container
+            .read(recordingPlayerProvider(_recordingId).notifier)
+            .loadStored(key);
+
+        expect(made, [(stored, mime)]);
+        verify(() => mockPlayer.setUrl('blob:made')).called(1);
+        expect(
+          container.read(recordingPlayerProvider(_recordingId)).hasAudio,
+          isTrue,
+        );
+      });
+    }
+  });
+
+  for (final (storage, read, error)
+      in <(String, Future<Uint8List> Function(), RecordingPlayerError)>[
+        (
+          'with no bytes left',
+          () async => Uint8List(0),
+          RecordingPlayerError.fileNotFound,
+        ),
+        (
+          'that refuses the read',
+          () async => throw DatabaseError('UnknownError'),
+          RecordingPlayerError.loadFailed,
+        ),
+      ]) {
+    test('a storage $storage ends the load as ${error.name}', () async {
+      final mockPlayer = _MockAudioPlayer();
+      _stubBasicPlayerStubs(mockPlayer);
+      final container = ProviderContainer(
+        overrides: [
+          audioPlayerFactoryProvider.overrideWithValue(() => mockPlayer),
+          readFileBytesProvider.overrideWithValue((_) => read()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingPlayerProvider(_recordingId).notifier)
+          .loadStored('web_record_1.m4a');
+
+      final state = container.read(recordingPlayerProvider(_recordingId));
+      expect([state.isLoading, state.errorKind], [false, error]);
+    });
+  }
 
   group('RecordingPlayerNotifier.togglePlay', () {
     test('calls play when player reports not playing', () async {

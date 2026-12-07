@@ -360,6 +360,7 @@ class _Player extends Mock implements AudioPlayer {
       () => playerState,
     ).thenReturn(PlayerState(false, ProcessingState.ready));
     when(play).thenAnswer((_) async {});
+    when(() => setUrl(any())).thenAnswer((_) async => null);
   }
 }
 
@@ -387,6 +388,7 @@ void main() {
 
   late DateTime clockNow;
   late List<_Player> players;
+  late List<String> playedTypes;
 
   ProviderContainer reopened() {
     final opened = ProviderContainer(
@@ -409,6 +411,13 @@ void main() {
         }),
         recentStorytellersProvider.overrideWith((_) async => [_iraci]),
         audioPathResolverProvider.overrideWithValue((_) async => null),
+        readFileBytesProvider.overrideWithValue(
+          (path) async => File(path).readAsBytesSync(),
+        ),
+        playableUrlProvider.overrideWithValue((_, type) {
+          playedTypes.add(type);
+          return 'blob:$type';
+        }),
       ],
     );
     server.local = opened.read(localRecordingRepositoryProvider);
@@ -427,6 +436,7 @@ void main() {
     sessions = RecordingSessionRepository(db);
     server = _Server();
     players = [];
+    playedTypes = [];
     clockNow = DateTime(2026, 12, 5, 11, 0, 7);
     container = reopened();
   });
@@ -437,8 +447,8 @@ void main() {
     if (docs.existsSync()) docs.deleteSync(recursive: true);
   });
 
-  Future<RecordingResult> stopped() async {
-    final audio = '${docs.path}/recording_sess-1.webm';
+  Future<RecordingResult> stopped({String format = 'webm'}) async {
+    final audio = '${docs.path}/recording_sess-1.$format';
     File(audio).writeAsStringSync('audio');
     await sessions.insertSession(
       RecordingSessionsCompanion.insert(
@@ -454,7 +464,7 @@ void main() {
     return RecordingResult(
       filePath: audio,
       durationSeconds: 192,
-      format: 'webm',
+      format: format,
       sessionId: 'sess-1',
     );
   }
@@ -954,12 +964,13 @@ void main() {
       WidgetTester tester, {
       double width = 1280,
       bool still = false,
+      String format = 'webm',
     }) async {
       left = 0;
       tester.view.physicalSize = Size(width, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final result = (await tester.runAsync(stopped))!;
+      final result = (await tester.runAsync(() => stopped(format: format)))!;
       late final GoRouter router;
       Widget form(RecordingResult target) => Scaffold(
         body: SaveRecordingForm(
@@ -1064,6 +1075,15 @@ void main() {
       final [player] = players;
       verifyNever(player.dispose);
       verify(player.play).called(1);
+    });
+
+    testWidgets('an m4a recording is given to the player as audio/mp4', (
+      tester,
+    ) async {
+      await openPage(tester, format: 'm4a');
+      await settle(tester);
+
+      expect(playedTypes, ['audio/mp4']);
     });
 
     testWidgets('Depois sits at the start, the recording shows its length '
