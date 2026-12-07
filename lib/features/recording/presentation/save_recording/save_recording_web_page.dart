@@ -12,6 +12,8 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/needs_you_block.dart';
+import '../../../../shared/widgets/progress_beads.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../data/services/audio_probe.dart';
 import '../notifiers/recording_player_notifier.dart';
@@ -47,10 +49,15 @@ class SaveRecordingWebPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final secondary = AppColors.of(context).secondary;
-    final (:canSave, :sending) = ref.watch(
-      saveRecordingProvider(
-        target,
-      ).select((s) => (canSave: s.canSave, sending: s.sending)),
+    final (:canSave, :sending, :sentPercent, :stoppedAt) = ref.watch(
+      saveRecordingProvider(target).select(
+        (s) => (
+          canSave: s.canSave,
+          sending: s.sending,
+          sentPercent: s.sentPercent,
+          stoppedAt: s.stoppedAt,
+        ),
+      ),
     );
     final first = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
@@ -99,27 +106,63 @@ class SaveRecordingWebPage extends ConsumerWidget {
           padding: const EdgeInsets.only(top: 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
+            spacing: sending
+                ? 12
+                : stoppedAt != null
+                ? 8
+                : 10,
             children: [
-              AppButton(
-                label: sending
-                    ? l10n.recording_uploading
-                    : l10n.saveForm_saveAndSend,
-                sign: Sign.up,
-                onPressed: canSave && !sending ? onSend : null,
-              ),
-              Text(
-                l10n.saveForm_sendsToProject,
-                textAlign: TextAlign.center,
-                style: text.bodySmall?.copyWith(color: secondary),
-              ),
-              SizedBox(
-                height: 48,
-                child: AppWordButton(
-                  label: l10n.common_discard,
-                  onPressed: sending ? null : onDiscard,
+              if (sending) ...[
+                AppButton(
+                  label: l10n.sendState_sendingPercent(sentPercent),
+                  onPressed: null,
                 ),
-              ),
+                Center(child: ProgressBeads(percent: sentPercent)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                    l10n.saveForm_closeTabHint,
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall?.copyWith(color: secondary),
+                  ),
+                ),
+              ] else if (stoppedAt != null) ...[
+                NeedsYouBlock(
+                  title: l10n.sendState_needsYou,
+                  text: l10n.saveForm_sendStopped(stoppedAt),
+                  action: AppButton(
+                    label: l10n.common_retry,
+                    sign: Sign.again,
+                    size: HandCutButtonSize.small,
+                    onPressed: canSave ? onSend : null,
+                  ),
+                ),
+                SizedBox(
+                  height: 48,
+                  child: AppWordButton(
+                    label: l10n.common_discard,
+                    onPressed: onDiscard,
+                  ),
+                ),
+              ] else ...[
+                AppButton(
+                  label: l10n.saveForm_saveAndSend,
+                  sign: Sign.up,
+                  onPressed: canSave ? onSend : null,
+                ),
+                Text(
+                  l10n.saveForm_sendsToProject,
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall?.copyWith(color: secondary),
+                ),
+                SizedBox(
+                  height: 48,
+                  child: AppWordButton(
+                    label: l10n.common_discard,
+                    onPressed: onDiscard,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
