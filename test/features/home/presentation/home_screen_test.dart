@@ -390,8 +390,23 @@ class _Browser extends FakeLocal {
     ).copyWith(uploadStatus: 'web_uploading', userId: const Value('u1')),
   ];
 
+  final _changes = StreamController<void>.broadcast();
+
+  void finish() {
+    begun.clear();
+    _changes.add(null);
+  }
+
   @override
   Future<List<LocalRecording>> getPendingWebUploads() async => List.of(begun);
+
+  @override
+  Stream<List<LocalRecording>> watchPendingWebUploads() async* {
+    yield List.of(begun);
+    await for (final _ in _changes.stream) {
+      yield List.of(begun);
+    }
+  }
 }
 
 const _notFinished = 'did not finish sending';
@@ -933,7 +948,7 @@ void main() {
       );
       expect(find.text(_notFinished), findsOneWidget);
 
-      browser.begun.clear();
+      browser.finish();
       app.read(routerProvider).go('/recordings');
       await settle(tester);
       app.read(routerProvider).go('/home');
