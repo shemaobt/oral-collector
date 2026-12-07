@@ -24,8 +24,8 @@ class MockConnectivity extends Mock implements ConnectivityService {}
 
 class MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
-class KeepingServer {
-  KeepingServer({this.loseAnswerOfCreate});
+class _KeepingServer {
+  _KeepingServer({this.loseAnswerOfCreate});
 
   final int? loseAnswerOfCreate;
   final recordings = <Map<String, dynamic>>[];
@@ -121,7 +121,7 @@ void main() {
     await db.close();
   });
 
-  SyncEngineImpl engineOver(KeepingServer server) {
+  SyncEngineImpl engineOver(_KeepingServer server) {
     final authClient = AuthenticatedClient(
       client: server.client,
       storage: storage,
@@ -157,7 +157,7 @@ void main() {
         recordedAt: Value(DateTime(2026, 11, 18)),
       );
 
-  Future<void> aMinuteLater(String id) => recordingRepo.updateRecording(
+  Future<void> pastItsBackoff(String id) => recordingRepo.updateRecording(
     id,
     LocalRecordingsCompanion(lastRetryAt: Value(DateTime(2026, 11, 18))),
   );
@@ -185,11 +185,11 @@ void main() {
       ],
       owner: 'user-a',
     );
-    final server = KeepingServer(loseAnswerOfCreate: 1);
+    final server = _KeepingServer(loseAnswerOfCreate: 1);
     final engine = engineOver(server);
 
     await engine.processQueue();
-    await aMinuteLater('part-1');
+    await pastItsBackoff('part-1');
     await engine.processQueue();
 
     expect(
@@ -212,7 +212,7 @@ void main() {
   test('a recording renamed between two sends goes on as the one the server '
       'made, and takes the new name', () async {
     await recordingRepo.insertRecording(recording('rec-1', 'Ruth at the well'));
-    final server = KeepingServer(loseAnswerOfCreate: 1);
+    final server = _KeepingServer(loseAnswerOfCreate: 1);
     final engine = engineOver(server);
 
     await engine.processQueue();
@@ -220,7 +220,7 @@ void main() {
       'rec-1',
       const LocalRecordingsCompanion(title: Value('Ruth gleans')),
     );
-    await aMinuteLater('rec-1');
+    await pastItsBackoff('rec-1');
     await engine.processQueue();
 
     expect(
