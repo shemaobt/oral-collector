@@ -21,6 +21,7 @@ import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../notifiers/recording_detail_notifier.dart';
+import '../notifiers/recording_player_notifier.dart';
 import '../notifiers/storyteller_names_provider.dart';
 import '../notifiers/trim_editor_notifier.dart';
 import '../notifiers/trim_player_provider.dart';
@@ -102,13 +103,16 @@ class _PartSheetState extends ConsumerState<PartSheet> {
     }
   }
 
-  Future<void> _classifyOtherwise() {
+  Future<void> _classifyOtherwise() async {
     final notifier = ref.read(trimEditorProvider(widget.recordingId).notifier);
     final state = ref.read(trimEditorProvider(widget.recordingId));
     final recording = state.recording!;
     final now = state.part(widget.index);
+    final storytellerId = recording.storytellerId;
+    final recordingPlayer = recordingPlayerProvider(recording.id);
+    final scope = ProviderScope.containerOf(context, listen: false);
     if (_untilEnd != null) unawaited(_stop());
-    return showCompleteFichaSteps(
+    await showCompleteFichaSteps(
       context,
       recording: recording.copyWith(
         genreId: now.genreId,
@@ -117,7 +121,13 @@ class _PartSheetState extends ConsumerState<PartSheet> {
       ),
       storyteller: storytellerNameOf(
         recording,
-        resolved: null,
+        resolved:
+            ref
+                .read(recordingDetailProvider(recording.id))
+                .resolvedStoryteller ??
+            (storytellerId == null
+                ? null
+                : ref.read(storytellerByIdProvider(storytellerId)).valueOrNull),
         names: ref.read(storytellerNamesProvider).valueOrNull,
       ),
       askAll: true,
@@ -132,6 +142,9 @@ class _PartSheetState extends ConsumerState<PartSheet> {
         return Future.value(RecordingMutationResult.success);
       },
     );
+    if (scope.exists(recordingPlayer)) {
+      unawaited(scope.read(recordingPlayer.notifier).audioPlayer().pause());
+    }
   }
 
   @override
@@ -247,16 +260,22 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                     ),
                   ),
                   chosen: !state.hasOwnClassification(widget.index),
-                  onTap: () => ref
-                      .read(trimEditorProvider(widget.recordingId).notifier)
-                      .sameAsRecording(widget.index),
+                  onTap: state.isSaving
+                      ? null
+                      : () => ref
+                            .read(
+                              trimEditorProvider(widget.recordingId).notifier,
+                            )
+                            .sameAsRecording(widget.index),
                 ),
                 const AppRule(),
                 _ClassificationRow(
                   title: l10n.trim_partOtherClassification,
                   detail: l10n.trim_partOtherClassificationHint,
                   chosen: state.hasOwnClassification(widget.index),
-                  onTap: () => unawaited(_classifyOtherwise()),
+                  onTap: state.isSaving
+                      ? null
+                      : () => unawaited(_classifyOtherwise()),
                 ),
               ],
             ),
@@ -296,7 +315,7 @@ class _ClassificationRow extends StatelessWidget {
   final String title;
   final String detail;
   final bool chosen;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
