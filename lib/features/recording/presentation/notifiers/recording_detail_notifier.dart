@@ -33,6 +33,7 @@ import '../../data/use_cases/save_recording_description.dart';
 import '../../data/use_cases/save_recording_title.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
+import '../../domain/entities/local_recording_entity_classification.dart';
 import '../../domain/entities/pending_metadata_field.dart';
 import '../../domain/entities/review_flag.dart';
 import '../../domain/entities/update_recording_request.dart';
@@ -830,6 +831,31 @@ class RecordingDetailNotifier
     await load();
     return saved;
   }
+
+  Future<RecordingMutationResult> saveClassification(
+    ClassifyResult answer, {
+    required bool reclassify,
+  }) => switch (state.recording) {
+    final now?
+        when reclassify &&
+            !now.isUnclassified &&
+            (now.serverId ?? '').isNotEmpty =>
+      moveCategory(
+        now,
+        MoveCategoryResult(
+          genreId: answer.genreId,
+          subcategoryId: answer.subcategoryId,
+          registerId: answer.registerId == now.registerId
+              ? null
+              : answer.registerId,
+          secondaryGenreId: now.secondaryGenreId,
+          secondarySubcategoryId: now.secondarySubcategoryId,
+          secondaryRegisterId: now.secondaryRegisterId,
+        ),
+      ),
+    final now? => classify(now, answer),
+    null => Future.value(RecordingMutationResult.failed),
+  };
 
   Future<RecordingMutationResult> classify(
     LocalRecordingEntity recording,
