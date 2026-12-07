@@ -56,6 +56,7 @@ class _Genres extends GenreNotifier {
         name: 'Poetic / Song',
         subcategories: [
           Subcategory(id: 's-lament', genreId: 'poetic', name: 'Lament'),
+          Subcategory(id: 's-dirge', genreId: 'poetic', name: 'Funeral Dirge'),
         ],
       ),
       Genre(id: 'discourse', name: 'Oral Discourse'),
@@ -513,27 +514,31 @@ void main() {
             ? Future.value(RecordingMutationResult.success)
             : saving.future,
       );
-      await answer(tester, pt.genre_narrative);
+      await answer(tester, 'Poético');
 
-      await tester.tap(find.text(pt.sub_originStory));
+      await tester.tap(find.text(pt.sub_lament));
       await tester.pump();
       expect(
         find.ancestor(
-          of: find.text(pt.sub_originStory),
+          of: find.text(pt.sub_lament),
           matching: find.byWidgetPredicate(
             (w) => w is Opacity && w.opacity == OpacityScale.o40,
           ),
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text(pt.sub_originStory), warnIfMissed: false);
+      await tester.tap(find.text(pt.sub_funeralDirge), warnIfMissed: false);
       await tester.tap(find.bySemanticsLabel('Voltar'), warnIfMissed: false);
       await tester.pump();
       saving.complete(RecordingMutationResult.success);
       await tester.pumpAndSettle();
 
-      expect(saved, hasLength(2));
+      expect(saved.map((s) => s.subcategoryId), [null, 's-lament']);
       expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Voltar').last);
+      await tester.pumpAndSettle();
+      expectChosen(tester, pt.sub_lament);
     });
 
     testWidgets('a save that throws still lets the next tap save', (
