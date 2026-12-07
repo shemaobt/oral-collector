@@ -1467,6 +1467,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String trim_partSeconds(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_partOut => 'Taken out';
 
   @override
