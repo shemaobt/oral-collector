@@ -246,6 +246,7 @@ Path: @/lib/shared/widgets
   apart, each row presses, and a 1 px line parts them.
   `AppTable.plain` is the second measure, for a table of figures: the card
   padded 4, 16 at each side of a cell, rows 46 and the heading row 43 high.
+  A fixed column may hold a `heading` widget in place of its label (a tick).
 - **`StatusBanner`** ([status_banner.dart](status_banner.dart)) is a notice on a
   hand-cut sheet in one of three tones: calm (`pale`), attention (`wood`) or
   failed (`soft`, text in `onSoft`); `margin` (16 at the sides, 12 on top)
@@ -393,7 +394,7 @@ Path: @/lib/shared/widgets
   end edge on). Both keep their own size under any parent and take the keyboard.
   They paint the printed shadow unless switched off (`onChanged` null, then 40%)
   or inside a piece that paints one. The tick takes an optional `label` that is
-  tappable and read once; the knob and the label follow the reading direction.
+  tappable and read once, or a `semanticLabel` read with no text shown; the knob and the label follow the reading direction.
   The state changes at once, with no slide; under the finger the switch shrinks
   as the buttons do. The filter sheet uses the switch; the
   theme's Material switch and tick take the kit's colours until each screen

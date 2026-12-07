@@ -82,6 +82,24 @@ void main() {
     expect(card.bottom - tester.getRect(find.byType(Pressable)).bottom, 4);
   });
 
+  testWidgets('a fixed column shows its own heading in place of its label', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      const AppTable.plain(
+        columns: [
+          AppTableColumn.share('Name', 1),
+          AppTableColumn.fixed('Count', 100, heading: Icon(Icons.check)),
+        ],
+        rows: _rows,
+      ),
+    );
+
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.text('Count'), findsNothing);
+  });
+
   testWidgets('the plain heading row is 43 high', (tester) async {
     await _show(tester, const AppTable.plain(columns: _columns, rows: _rows));
 
