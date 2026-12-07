@@ -29,7 +29,6 @@ import 'package:oral_collector/features/recording/domain/repositories/recording_
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/move_category_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_edit_buttons.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_file_details.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_needs_block.dart';
@@ -84,6 +83,13 @@ class _Genres extends GenreNotifier {
             genreId: 'narrative',
             name: 'Origin / Creation Story',
           ),
+        ],
+      ),
+      Genre(
+        id: 'discourse',
+        name: 'Oral Discourse',
+        subcategories: [
+          Subcategory(id: 'assembly', genreId: 'discourse', name: 'Assembly'),
         ],
       ),
     ],
@@ -955,17 +961,163 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('«Classificar» on a classified recording opens «Mover '
-      'categoria»', (tester) async {
-    await pumpLoaded(tester, size: const Size(1200, 900));
+  group('classificar', () {
+    late _SavingApi api;
 
-    await openMenu(tester);
-    await tester.tap(find.text(l10n.classify_action));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    expect(find.byType(MoveCategoryDialog), findsOneWidget);
-    await unmount(tester);
+    Future<void> answer(WidgetTester tester, String label, String next) async {
+      await tester.tap(find.text(label).last);
+      await pumpUntil(tester, () => find.text(next).evaluate().isNotEmpty);
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    Future<void> answerLast(WidgetTester tester, String label) async {
+      await tester.tap(find.text(label).last);
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_howWasSpeech).evaluate().isEmpty,
+      );
+    }
+
+    Future<void> openClassificar(
+      WidgetTester tester, {
+      required LocalRecordingsCompanion classification,
+      String? serverId = 'srv-1',
+    }) async {
+      api = _SavingApi();
+      await seedRecording(serverId: serverId);
+      await repo.updateRecording(recordingId, classification);
+      await pumpScreen(tester, sync: _ReconnectingSyncNotifier.new, api: api);
+      await pumpUntil(
+        tester,
+        () => find
+            .bySemanticsLabel(l10n.common_moreActions)
+            .evaluate()
+            .isNotEmpty,
+      );
+      (ProviderScope.containerOf(
+                tester.element(find.byType(RecordingDetailScreen)),
+              ).read(syncNotifierProvider.notifier)
+              as _ReconnectingSyncNotifier)
+          .reconnect();
+      await openMenu(tester);
+      await answer(tester, l10n.classify_action, l10n.saveForm_whatGenre);
+    }
+
+    const classified = LocalRecordingsCompanion(
+      genreId: Value('narrative'),
+      subcategoryId: Value('origin'),
+      registerId: Value('casual'),
+      secondaryGenreId: Value('discourse'),
+      secondarySubcategoryId: Value('public-speech'),
+      secondaryRegisterId: Value('ceremonial'),
+    );
+
+    testWidgets(
+      'a classified recording walks genre, kind and way, and keeps its second classification',
+      (tester) async {
+        await openClassificar(tester, classification: classified);
+
+        await answer(tester, 'Discourse', l10n.saveForm_whatKind('discourse'));
+        await answer(tester, 'Assembly', l10n.saveForm_howWasSpeech);
+        await answerLast(tester, l10n.register_formal);
+
+        final saved = (await repo.getRecordingById(recordingId))!;
+        expect(
+          (saved.genreId, saved.subcategoryId, saved.registerId),
+          ('discourse', 'assembly', 'formal'),
+        );
+        expect(
+          (
+            saved.secondaryGenreId,
+            saved.secondarySubcategoryId,
+            saved.secondaryRegisterId,
+          ),
+          ('discourse', 'public-speech', 'ceremonial'),
+        );
+        expect(api.sent.last.secondaryGenreId, 'discourse');
+        expect(api.sent.last.secondarySubcategoryId, 'public-speech');
+        expect(api.sent.last.secondaryRegisterId, 'ceremonial');
+        expect(api.sent.last.registerId, 'formal');
+        await unmount(tester);
+      },
+    );
+
+    testWidgets('a new genre clears the old kind, on the device and the '
+        'server', (tester) async {
+      await openClassificar(tester, classification: classified);
+
+      await answer(tester, 'Discourse', l10n.saveForm_whatKind('discourse'));
+      await tester.tap(find.bySemanticsLabel(l10n.common_close).last);
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whatKind('discourse')).evaluate().isEmpty,
+      );
+
+      final saved = (await repo.getRecordingById(recordingId))!;
+      expect(
+        (saved.genreId, saved.subcategoryId, saved.registerId),
+        ('discourse', null, 'casual'),
+      );
+      expect(saved.secondarySubcategoryId, 'public-speech');
+      expect(api.sent.single.subcategoryId, kUnclassifiedSubcategoryId);
+      expect(api.sent.single.registerId, isNull);
+      await unmount(tester);
+    });
+
+    testWidgets('a classified recording the server has not got yet saves '
+        'each answer on the device only', (tester) async {
+      await openClassificar(tester, classification: classified, serverId: null);
+
+      await answer(tester, 'Discourse', l10n.saveForm_whatKind('discourse'));
+
+      final saved = (await repo.getRecordingById(recordingId))!;
+      expect(
+        (saved.genreId, saved.secondaryRegisterId),
+        ('discourse', 'ceremonial'),
+      );
+      expect(api.sent, isEmpty);
+      await unmount(tester);
+    });
+
+    testWidgets('a recording with no classification walks the same steps '
+        'with nothing chosen, each answer saved', (tester) async {
+      await openClassificar(
+        tester,
+        classification: LocalRecordingsCompanion(
+          genreId: const Value(kUnclassifiedGenreId),
+          reviewFlagsJson: Value(
+            encodeReviewFlags(const [
+              ReviewFlag(code: 'missing_classification', origin: 'server'),
+            ]),
+          ),
+        ),
+      );
+      void nothingChosen(String label) => expect(
+        tester.getSemantics(find.bySemanticsLabel(RegExp('^$label')).last),
+        isSemantics(isSelected: false),
+      );
+
+      nothingChosen(l10n.genre_narrative);
+      await answer(
+        tester,
+        l10n.genre_narrative,
+        l10n.saveForm_whatKind('narrative'),
+      );
+      nothingChosen(l10n.sub_originStory);
+      await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
+      nothingChosen(l10n.register_casual);
+      await answerLast(tester, l10n.register_casual);
+
+      final saved = (await repo.getRecordingById(recordingId))!;
+      expect(
+        (saved.genreId, saved.subcategoryId, saved.registerId),
+        ('narrative', 'origin', 'casual'),
+      );
+      expect(api.sent, hasLength(3));
+      await unmount(tester);
+    });
   });
 
   testWidgets('whoever may not edit finds only «Baixar o áudio» under ⋮', (
