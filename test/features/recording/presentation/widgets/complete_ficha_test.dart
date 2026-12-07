@@ -591,7 +591,6 @@ void main() {
         await answer(tester, pt.register_casual);
         expect(find.text(pt.saveForm_whoTold), findsOneWidget);
         expect(dots(2, 2), findsOneWidget);
-
         await answer(tester, 'Dona Iraci');
 
         expect(told.map((s) => s.id), ['st-iraci']);
@@ -611,7 +610,6 @@ void main() {
         );
         expect(dots(1, 1), findsOneWidget);
         expect(find.text('Dona Zefa'), findsNothing);
-
         await tester.tap(find.bySemanticsLabel(pt.saveForm_otherPerson));
         await tester.pumpAndSettle();
         await answer(tester, 'Seu Joaquim');
