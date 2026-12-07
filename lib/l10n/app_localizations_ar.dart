@@ -2283,6 +2283,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_projectName => 'الاسم';
 
   @override
+  String get admin_projectColumn => 'المشروع';
+
+  @override
   String get admin_projectLanguage => 'اللغة';
 
   @override
