@@ -47,7 +47,7 @@ class ProjectPageHead extends StatelessWidget {
             ),
           if (description != null && description.isNotEmpty)
             Padding(
-              padding: EdgeInsets.only(top: wide ? 0 : 4),
+              padding: const EdgeInsets.only(top: 4),
               child: Text(
                 description,
                 style: text.bodyMedium?.copyWith(fontSize: 15, height: 1.45),

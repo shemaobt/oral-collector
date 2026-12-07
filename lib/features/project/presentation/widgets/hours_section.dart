@@ -22,12 +22,12 @@ class HoursSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionHeader(title: l10n.projectHours_title),
-          const SizedBox(height: SpacingScale.s20),
+          const SizedBox(height: SpacingScale.s4),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: SpacingScale.s4),
             child: HoursLead(),
           ),
-          const SizedBox(height: 26),
+          const SizedBox(height: 10),
           if (view.offline)
             HoursOffline(onRetry: view.retry)
           else if (view.failed)

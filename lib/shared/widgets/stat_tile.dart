@@ -22,6 +22,7 @@ class StatTile extends StatelessWidget {
     this.opens = false,
     this.padding,
     this.onTap,
+    this.oneLine = false,
   });
 
   final String value;
@@ -31,6 +32,7 @@ class StatTile extends StatelessWidget {
   final bool opens;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
+  final bool oneLine;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +44,14 @@ class StatTile extends StatelessWidget {
     );
     final ink = hot ? colors.accent : colors.foreground;
     final spoken = semanticLabel ?? '$value $label';
+    final caption = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 3,
+      children: [
+        Flexible(child: Text(label, style: small)),
+        if (opens) BrushSign(Sign.next, size: 14, color: colors.secondary),
+      ],
+    );
     final body = ConstrainedBox(
       constraints: const BoxConstraints(minWidth: _minWidth),
       child: AppTile(
@@ -69,15 +79,7 @@ class StatTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: SpacingScale.s8),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 3,
-              children: [
-                Flexible(child: Text(label, style: small)),
-                if (opens)
-                  BrushSign(Sign.next, size: 14, color: colors.secondary),
-              ],
-            ),
+            if (oneLine) _Fit(child: caption) else caption,
           ],
         ),
       ),
