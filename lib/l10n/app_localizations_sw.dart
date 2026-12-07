@@ -796,6 +796,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get saveForm_whatAbout => 'Inahusu nini?';
 
   @override
+  String get saveForm_whatAboutRecording => 'Rekodi inahusu nini?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'Mf.: Seu Joaquim anakumbuka kijiji kilivyohama.';
+
+  @override
   String get saveForm_whatGenre => 'Ni aina gani ya utanzu?';
 
   @override

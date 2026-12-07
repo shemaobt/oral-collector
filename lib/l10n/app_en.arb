@@ -380,6 +380,8 @@
     }
   },
   "saveForm_whatAbout": "What is it about?",
+  "saveForm_whatAboutRecording": "What is the recording about?",
+  "saveForm_aboutExample": "E.g.: Seu Joaquim remembers when the village moved.",
   "saveForm_whatGenre": "What genre is it?",
   "saveForm_whatKind": "What kind of {genre} is it?",
   "@saveForm_whatKind": {

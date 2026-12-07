@@ -806,6 +806,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveForm_whatAbout => '¿De qué trata?';
 
   @override
+  String get saveForm_whatAboutRecording => '¿De qué trata la grabación?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'Ej.: Seu Joaquim recuerda la mudanza de la aldea.';
+
+  @override
   String get saveForm_whatGenre => '¿Qué género es?';
 
   @override

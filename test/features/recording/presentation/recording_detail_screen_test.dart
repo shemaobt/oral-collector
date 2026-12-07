@@ -700,6 +700,28 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('«Salvar» puts the description on the device and the '
+        'server', (tester) async {
+      await openFicha(
+        tester,
+        flag: 'insufficient_description',
+        first: l10n.saveForm_whatAboutRecording,
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      const about = 'The river rose and took the bridge.';
+      await tester.enterText(find.byType(TextField), about);
+      await tester.tap(find.text(l10n.common_save));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whatAboutRecording).evaluate().isEmpty,
+      );
+
+      expect((await stored()).description, about);
+      expect(api.sent.single.description, about);
+      await unmount(tester);
+    });
+
     testWidgets('the question names who told the story', (tester) async {
       await openFicha(tester);
 

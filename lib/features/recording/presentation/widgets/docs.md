@@ -139,7 +139,7 @@ Path: @/lib/features/recording/presentation/widgets
   safe-area offset, the wide-layout offset above the docked player strip, and
   the width constraint on the pill all live.
 - `showCompleteFichaSteps` ([complete_ficha_steps.dart](complete_ficha_steps.dart),
-  ENG-3162) asks for the missing classification and storyteller, one per step;
+  ENG-3162) asks for what the ficha is missing, one question per step;
   with `askAll` (ENG-3163, «Classificar») it asks genre, subcategory and way
   of speaking whatever is missing, the recording's answers chosen.
   What it asks is frozen when it opens; a tapped answer goes to the caller's

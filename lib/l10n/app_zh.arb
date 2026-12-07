@@ -236,6 +236,8 @@
   "saveForm_recordedNow": "刚刚录制",
   "saveForm_keptWhen": "{when}保留",
   "saveForm_whatAbout": "讲的是什么？",
+  "saveForm_whatAboutRecording": "这段录音讲的是什么？",
+  "saveForm_aboutExample": "例如：若阿金先生回忆村子搬迁的事。",
   "saveForm_whatGenre": "是什么体裁？",
   "saveForm_whatKind": "是哪种{genre}？",
   "saveForm_howWasSpeech": "说话方式是怎样的？",

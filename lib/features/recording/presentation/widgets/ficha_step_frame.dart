@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/context_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/step_dots.dart';
@@ -112,7 +113,15 @@ class _FichaStepFrameState extends State<FichaStepFrame>
     return ColoredBox(
       color: AppColors.of(context).card,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          24,
+          20,
+          28 +
+              (AppWindow.contains(context)
+                  ? 0
+                  : MediaQuery.viewInsetsOf(context).bottom),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

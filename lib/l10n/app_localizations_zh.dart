@@ -762,6 +762,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveForm_whatAbout => '讲的是什么？';
 
   @override
+  String get saveForm_whatAboutRecording => '这段录音讲的是什么？';
+
+  @override
+  String get saveForm_aboutExample => '例如：若阿金先生回忆村子搬迁的事。';
+
+  @override
   String get saveForm_whatGenre => '是什么体裁？';
 
   @override

@@ -815,6 +815,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveForm_whatAbout => 'De quoi ça parle ?';
 
   @override
+  String get saveForm_whatAboutRecording => 'De quoi parle l\'enregistrement ?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'Ex. : Seu Joaquim se souvient du déménagement du village.';
+
+  @override
   String get saveForm_whatGenre => 'Quel genre ?';
 
   @override

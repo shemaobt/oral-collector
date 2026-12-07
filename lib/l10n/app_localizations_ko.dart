@@ -764,6 +764,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_whatAbout => '무엇에 관한 이야기인가요?';
 
   @override
+  String get saveForm_whatAboutRecording => '녹음은 무엇에 관한 것인가요?';
+
+  @override
+  String get saveForm_aboutExample => '예: 조아킹 씨가 마을이 이사하던 때를 떠올립니다.';
+
+  @override
   String get saveForm_whatGenre => '어떤 장르인가요?';
 
   @override

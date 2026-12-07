@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/recording_description.dart';
+import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/big_choice.dart';
 import '../../../../shared/widgets/quick_notice.dart';
@@ -24,6 +27,7 @@ import 'ficha_step_frame.dart';
 typedef SaveClassification =
     Future<RecordingMutationResult> Function(ClassifyResult);
 typedef SaveStoryteller = Future<RecordingMutationResult> Function(Storyteller);
+typedef SaveDescription = Future<RecordingMutationResult> Function(String);
 
 Future<void> showCompleteFichaSteps(
   BuildContext context, {
@@ -31,6 +35,7 @@ Future<void> showCompleteFichaSteps(
   required String? storyteller,
   required SaveClassification onAnswer,
   required SaveStoryteller onStoryteller,
+  required SaveDescription onDescription,
   bool askAll = false,
 }) => showAppSheet<void>(
   context: context,
@@ -42,11 +47,12 @@ Future<void> showCompleteFichaSteps(
     storyteller: storyteller,
     onAnswer: onAnswer,
     onStoryteller: onStoryteller,
+    onDescription: onDescription,
     askAll: askAll,
   ),
 );
 
-enum _Ask { genre, subcategory, register, storyteller }
+enum _Ask { genre, subcategory, register, storyteller, description }
 
 class _CompleteFichaSteps extends ConsumerStatefulWidget {
   const _CompleteFichaSteps({
@@ -54,6 +60,7 @@ class _CompleteFichaSteps extends ConsumerStatefulWidget {
     required this.storyteller,
     required this.onAnswer,
     required this.onStoryteller,
+    required this.onDescription,
     required this.askAll,
   });
 
@@ -61,6 +68,7 @@ class _CompleteFichaSteps extends ConsumerStatefulWidget {
   final String? storyteller;
   final SaveClassification onAnswer;
   final SaveStoryteller onStoryteller;
+  final SaveDescription onDescription;
   final bool askAll;
 
   @override
@@ -81,6 +89,9 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
   );
   late final _trail = [_asks(null).first];
   late String? _storytellerId = widget.recording.storytellerId;
+  late String? _storyteller = widget.storyteller;
+  late final _about = TextEditingController(text: widget.recording.description);
+  bool _tooShort = false;
   bool _saving = false;
 
   bool get _asksGenre =>
@@ -91,6 +102,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
   @override
   void dispose() {
     _now.dispose();
+    _about.dispose();
     super.dispose();
   }
 
@@ -101,6 +113,8 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     if (_asksRegister) _Ask.register,
     if (!widget.askAll && _missing.contains(MissingDetail.storyteller))
       _Ask.storyteller,
+    if (!widget.askAll && _missing.contains(MissingDetail.description))
+      _Ask.description,
   ];
 
   Genre? _genre(List<Genre> genres) =>
@@ -185,6 +199,14 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     setState(() => _trail.add(asks[next]));
   }
 
+  Future<void> _describe() async {
+    final about = _about.text.trim();
+    if (!isDescriptionSufficient(about)) {
+      return setState(() => _tooShort = true);
+    }
+    await _save(_Ask.description, () => widget.onDescription(about), () {});
+  }
+
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: _now,
@@ -201,7 +223,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
           onBack: _trail.length > 1 ? () => setState(_trail.removeLast) : null,
           onClose: () => Navigator.of(context).pop(),
           recording: widget.recording,
-          storyteller: widget.storyteller,
+          storyteller: _storyteller,
           question: switch (ask) {
             _Ask.genre => l10n.saveForm_whatGenre,
             _Ask.subcategory => l10n.saveForm_whatKind(
@@ -211,6 +233,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
             ),
             _Ask.register => l10n.saveForm_howWasSpeech,
             _Ask.storyteller => l10n.saveForm_whoTold,
+            _Ask.description => l10n.saveForm_whatAboutRecording,
           },
           answers: switch (ask) {
             _Ask.genre => BigChoiceRow(
@@ -258,13 +281,55 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
               onChosen: (storyteller) => _save(
                 ask,
                 () => widget.onStoryteller(storyteller),
-                () => _storytellerId = storyteller.id,
+                () => setState(() {
+                  _storytellerId = storyteller.id;
+                  _storyteller = storyteller.name;
+                }),
               ),
             ),
+            _Ask.description => _aboutAnswer(l10n),
           },
         );
       },
     ),
+  );
+
+  Widget _aboutAnswer(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 18,
+    children: [
+      AppField(
+        controller: _about,
+        onCard: true,
+        hint: l10n.saveForm_aboutExample,
+        minLines: 4,
+        maxLines: 6,
+        lineHeight: 22 / 17,
+        keyboardType: TextInputType.multiline,
+        textCapitalization: TextCapitalization.sentences,
+        errorText: _tooShort ? l10n.recording_descriptionTooShortToSend : null,
+        errorGap: 6,
+        errorMaxLines: 3,
+        onChanged: (_) {
+          if (_tooShort) setState(() => _tooShort = false);
+        },
+      ),
+      Row(
+        spacing: 12,
+        children: [
+          Expanded(
+            child: AppButton(
+              label: l10n.saveForm_later,
+              tone: HandCutButtonTone.quietOnCard,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+          Expanded(
+            child: AppButton(label: l10n.common_save, onPressed: _describe),
+          ),
+        ],
+      ),
+    ],
   );
 
   Widget _rows(List<Widget> children) =>
