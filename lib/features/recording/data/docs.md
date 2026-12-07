@@ -86,7 +86,8 @@ Path: @/lib/features/recording/data
   non-family `StreamProvider<Map<String, MetadataOutboxEntry>>` over
   `LocalRecordingRepository.watchMetadataOutbox`, carrying every recording that
   still owes the server a metadata write the signed-in person made (ENG-3308;
-  `unsettledUploadsProvider` likewise carries only that person's resends), keyed by **both** the local id and
+  `unsettledUploadsProvider` likewise carries only that person's unconfirmed
+  sends, first ones included), keyed by **both** the local id and
   the server id so a caller can look one up whichever it holds. One stream for
   the whole list rather than one per card — the answer is almost always an
   empty map, and a subscription per row would pay a Drift query each. The entry
@@ -195,13 +196,21 @@ Path: @/lib/features/recording/data
   extensions used by the file-import flow, plus `kImportFileByteLimit` (the
   2,000,000,000-byte ceiling, on the phone and the web, enforced in
   [../presentation/file_import_screen.dart](../presentation/file_import_screen.dart)).
+  It is also the one place a recording's format becomes its mime type, and a
+  browser storage key its format (ENG-3508). Which format the web records is
+  chosen by the recording session notifier.
 - The `repositories/` subfolder hosts `LocalRecordingRepository`,
   `RecordingApiRepositoryImpl`, and `RecordingSessionRepository`. See
   [./repositories/docs.md](repositories/docs.md).
+- `services/stopped_web_send.dart` discards a stopped web send: for each of
+  its shadow rows still there when the discard runs, it deletes the server's
+  recording, then the row. Any refusal or failure of the delete (unreachable,
+  403, 409, 5xx) stops it, so nothing more leaves the browser; a 404 counts as
+  deleted.
 - `services/direct_recording_uploader.dart` (`DirectRecordingUploader`) is
   the web file-import upload path: it creates the server metadata, then
   branches on a 5 MB threshold. Files under the threshold PUT in a single
-  shot with **no Drift row**. Files at or above it go resumable via
+  shot, also under the shadow row below. Files at or above it go resumable via
   `ResumableUploadService.uploadFromSource`, and for the duration of that
   upload a `web_<serverId>` shadow row (`uploadStatus='web_uploading'`)
   exists in Drift to carry resume state; it is deleted on success and left
@@ -371,7 +380,7 @@ Path: @/lib/features/recording/data
     sharing. Both throw on a non-200 response.
   - `services/recording_file_importer.dart` exposes
     `recordingFileImporterProvider` (`RecordingFileImporter`). It copies a
-    picked file into the docs `recordings/` dir and returns `(path, sizeBytes)`;
+    picked file into the docs `recordings/` dir and returns `(path, sizeBytes, trashedPath)`;
     when an `oldPath` is supplied it also trashes the previous file via
     `RecordingTrash` (`services/recording_trash.dart`) and invalidates its
     waveform cache via `WaveformExtractor.invalidate`
@@ -385,6 +394,9 @@ Path: @/lib/features/recording/data
   session whose row is not `discarded`, prunes, then runs the recovery scan; a
   kill mid-discard or mid-give-back loses nothing. A filesystem error there is
   reported and skips the prune and the scan, never the rest of the boot.
+- `RecordingTrash.putInTrash` returns where the file went; `giveBackFile` moves
+  it back to a path that is free, never over a file (ENG-3161). Reuse it to
+  undo any single-file trash.
 - `services/web_audio_sweeper.dart` exposes `sweepOrphanWebAudio`, the
   browser's counterpart to `RecordingTrash.pruneOldTrash` — same 24-hour
   window, same unawaited call from the startup microtask in

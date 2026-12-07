@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/auth/auth_notifier.dart';
 import '../../../core/observability/error_reporter.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/router/tab_visits.dart';
@@ -19,7 +20,6 @@ import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_link.dart';
-import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_rule.dart';
 import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_sheet.dart';
@@ -42,14 +42,18 @@ import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/review_pendency.dart';
+import '../domain/recording_edit_policy.dart';
+import '../domain/recording_row_state.dart';
 import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/recordings_list_state.dart';
+import 'recording_need_actions.dart';
 import 'widgets/active_filter_line.dart';
 import 'widgets/empty_project_card.dart';
 import 'widgets/filter_sheet.dart';
 import 'widgets/finish_recording_first.dart';
 import 'widgets/import_drop_zone.dart';
+import 'widgets/needs_you_block.dart';
 import 'widgets/pending_web_uploads_banner.dart';
 import 'widgets/recording_row.dart';
 import 'widgets/recordings_table.dart';
@@ -202,50 +206,34 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     }
   }
 
-  Future<void> _deleteRecording(LocalRecordingEntity recording) async {
-    final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.recording_deleteTitle),
-        content: Text(l10n.recording_deleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: TextButton.styleFrom(foregroundColor: colors.error),
-            child: Text(l10n.common_delete),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+  Future<void> _deleteRecording(LocalRecordingEntity recording) =>
+      deleteRecording(context, ref, recording);
 
-    final result = await ref
-        .read(recordingsListNotifierProvider.notifier)
-        .deleteRecording(recording);
+  Future<void> _runNeed(
+    LocalRecordingEntity recording,
+    RecordingNeedAction action,
+  ) async {
+    await runNeedAction(
+      context,
+      ref,
+      recording.id,
+      recording,
+      action,
+      delete: () => _deleteRecording(recording),
+    );
     if (!mounted) return;
-    switch (result) {
-      case DeleteRecordingResult.ok:
-        break;
-      case DeleteRecordingResult.forbidden:
-        showQuickNotice(
-          context,
-          l10n.recording_deleteNoPermission,
-          tone: QuickNoticeTone.failed,
-        );
-      case DeleteRecordingResult.failed:
-        showQuickNotice(
-          context,
-          l10n.recording_deleteFailed,
-          tone: QuickNoticeTone.failed,
-        );
-    }
+    unawaited(
+      ref.read(recordingsListNotifierProvider.notifier).fetchRecordings(),
+    );
   }
+
+  bool _canEdit(LocalRecordingEntity recording) => canEditRecording(
+    user: ref.read(authNotifierProvider).currentUser,
+    canManageProject: ref
+        .read(roleNotifierProvider.notifier)
+        .canManageProject(recording.projectId),
+    recordingUserId: recording.userId,
+  );
 
   Future<void> _open(LocalRecordingEntity recording) async {
     await openScreen<void>(context, ref, '/recording/${recording.id}');
@@ -374,6 +362,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     final colors = AppColors.of(context);
     final listState = ref.watch(recordingsListNotifierProvider);
     final filtered = listState.filteredRecordings;
+    final listed = listState.listed;
     final filterOn = listState.activeFilterCount > 0;
     final syncState = ref.watch(syncNotifierProvider);
     final isOffline = !syncState.isOnline;
@@ -515,6 +504,24 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       ),
                     ),
 
+                  if (!listState.loading && listState.needsYou.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          SpacingScale.s16,
+                          SpacingScale.s16,
+                          SpacingScale.s16,
+                          0,
+                        ),
+                        child: RecordingsNeedsYouBlock(
+                          recordings: listState.needsYou,
+                          canEdit: _canEdit,
+                          onOpen: _open,
+                          onAction: _runNeed,
+                        ),
+                      ),
+                    ),
+
                   SliverToBoxAdapter(
                     child: SizedBox(
                       height: filterOn || waiting
@@ -534,7 +541,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       ),
                     ),
                   ),
-                  listState.loading
+                  listState.loading || (listed.isEmpty && filtered.isNotEmpty)
                       ? const SliverToBoxAdapter(child: SizedBox.shrink())
                       : filtered.isEmpty
                       ? SliverFillRemaining(
@@ -558,9 +565,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                 vertical: 2,
                               ),
                               sliver: SliverList.builder(
-                                itemCount: filtered.length,
+                                itemCount: listed.length,
                                 itemBuilder: (context, index) {
-                                  final recording = filtered[index];
+                                  final recording = listed[index];
                                   final row = Arrive(
                                     turn: _arriving ? index : null,
                                     child: Dismissible(
@@ -584,7 +591,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                                     child: Column(
                                       children: [
                                         row,
-                                        if (index < filtered.length - 1)
+                                        if (index < listed.length - 1)
                                           const AppRule(),
                                       ],
                                     ),

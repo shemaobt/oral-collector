@@ -10,6 +10,7 @@ import '../../../../shared/widgets/error_notice.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../data/local_recording_to_entity.dart';
 import '../../data/providers.dart';
+import '../../data/supported_audio_formats.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recordings_list_notifier.dart';
@@ -83,7 +84,7 @@ class _PendingWebUploadsBannerState
     return FileSource.fromBytes(
       bytes,
       name: key,
-      mimeType: 'audio/${row.format}',
+      mimeType: audioMimeTypeOf(row.format),
       // Carried through so an upload that is cut short again writes a row that
       // still leads back to these bytes (ENG-427).
       storageKey: key,
@@ -150,6 +151,9 @@ class _PendingWebUploadsBannerState
         return;
       }
 
+      await ref
+          .read(directRecordingUploaderProvider)
+          .confirm(serverId, crc32c: result.clientCrc32c);
       final storageKey = source.storageKey;
       if (storageKey != null) {
         // The upload is through, so nothing needs these bytes any more. Left

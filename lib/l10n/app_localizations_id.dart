@@ -725,6 +725,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Setelah disimpan, rekaman langsung masuk ke proyek.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Jika tab ditutup, Anda bisa melanjutkan nanti di Rekaman.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'Pengiriman berhenti di $percent%. Audio tersimpan di browser ini.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'Pengiriman dibuang';
+
+  @override
   String get saveForm_savedAndSent => 'Rekaman disimpan dan dikirim';
 
   @override
@@ -924,8 +936,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_replaceConfirm => 'Ganti';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'Pengganti harus file $expected, tetapi adalah $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Pilih file $format, seperti aslinya.';
   }
 
   @override
@@ -934,6 +946,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => 'Audio diganti';
+
+  @override
+  String get recording_replaceForGoodTitle => 'Ganti audio?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'Audio proyek diganti dengan file yang Anda pilih. Ini tidak bisa dibatalkan.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Ganti';
 
   @override
   String get recording_replaceFailed => 'Gagal mengganti audio';

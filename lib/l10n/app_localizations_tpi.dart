@@ -727,6 +727,18 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Taim yu sevim, em i go stret long projek.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Sapos yu pasim tab, yu ken go het bihain long Ol Rekoding.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'Salim i stop long $percent%. Odio i stap long dispela brausa.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'Salim i go pinis';
+
+  @override
   String get saveForm_savedAndSent => 'Rekoding i sev na i go pinis';
 
   @override
@@ -927,8 +939,8 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_replaceConfirm => 'Senisim';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'Nupela fail i mas kain $expected, tasol em kain $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Makim wanpela fail $format, wankain olsem namba wan.';
   }
 
   @override
@@ -937,6 +949,16 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => 'Sat i senis pinis';
+
+  @override
+  String get recording_replaceForGoodTitle => 'Senisim sat?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'Sat bilong projek bai senis long fail yu makim. Yu no inap senisim bek.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Senisim';
 
   @override
   String get recording_replaceFailed => 'I no inap senisim sat';
