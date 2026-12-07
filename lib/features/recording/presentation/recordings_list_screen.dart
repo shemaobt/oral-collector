@@ -426,16 +426,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                   if (isOffline)
                     SliverToBoxAdapter(child: StatusBanner.offline(l10n)),
 
-                  const SliverToBoxAdapter(
-                    child: PendingWebUploadsBanner(
-                      padding: EdgeInsets.fromLTRB(
-                        SpacingScale.s16,
-                        SpacingScale.s16,
-                        SpacingScale.s16,
-                        0,
-                      ),
-                    ),
-                  ),
+                  const SliverToBoxAdapter(child: PendingWebUploadsBanner()),
 
                   if (!projectIsEmpty)
                     SliverToBoxAdapter(
@@ -751,9 +742,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     ),
                   ),
                 if (offline) StatusBanner.offline(l10n),
-                const PendingWebUploadsBanner(
-                  padding: EdgeInsets.only(top: SpacingScale.s16),
-                ),
+                const PendingWebUploadsBanner(),
               ],
             ),
           ),

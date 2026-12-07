@@ -18,9 +18,7 @@ import '../notifiers/stopped_web_sends_provider.dart';
 import 'stopped_web_send_row.dart';
 
 class PendingWebUploadsBanner extends ConsumerStatefulWidget {
-  const PendingWebUploadsBanner({super.key, this.padding = EdgeInsets.zero});
-
-  final EdgeInsetsGeometry padding;
+  const PendingWebUploadsBanner({super.key});
 
   @override
   ConsumerState<PendingWebUploadsBanner> createState() =>
@@ -67,9 +65,10 @@ class _PendingWebUploadsBannerState
   /// than a day may have been collected by the startup sweep. All of them mean
   /// the same thing here — ask the person for the file.
   Future<FileSource?> _storedAudio(LocalRecordingEntity row) async {
+    final read = ref.read(readFileBytesProvider);
     if (!await _hasStoredAudio(row)) return null;
     final key = row.localFilePath;
-    final bytes = await ref.read(readFileBytesProvider)(key);
+    final bytes = await read(key);
     if (bytes.isEmpty) return null;
     return FileSource.fromBytes(
       bytes,
@@ -83,14 +82,18 @@ class _PendingWebUploadsBannerState
 
   Future<void> _continue(LocalRecordingEntity row) async {
     final l10n = AppLocalizations.of(context);
+    final rows = ref.read(localRecordingRepositoryProvider);
+    final pick = ref.read(audioFilePickerProvider);
+    final service = ref.read(resumableUploadServiceProvider);
+    final uploader = ref.read(directRecordingUploaderProvider);
+    final deleteFile = ref.read(deleteFileProvider);
+    final list = ref.read(recordingsListNotifierProvider.notifier);
     setState(() => _continuing[row.id] = row);
     try {
       final ext = row.format;
       var source = await _storedAudio(row);
       if (source == null) {
-        source = await ref.read(audioFilePickerProvider)(
-          allowedExtensions: [ext],
-        );
+        source = await pick(allowedExtensions: [ext]);
         if (source == null) {
           return;
         }
@@ -109,25 +112,21 @@ class _PendingWebUploadsBannerState
 
       final serverId = row.serverId;
       if (serverId == null) {
-        await ref
-            .read(localRecordingRepositoryProvider)
-            .deleteRecording(row.id);
+        await rows.deleteRecording(row.id);
         source.dispose();
         return;
       }
 
-      final result = await ref
-          .read(resumableUploadServiceProvider)
-          .uploadFromSource(
-            recordingId: row.id,
-            serverId: serverId,
-            source: source,
-            format: ext,
-            onProgress: (sent, total) {
-              if (!mounted || total <= 0) return;
-              setState(() => _percent[row.id] = sent * 100 ~/ total);
-            },
-          );
+      final result = await service.uploadFromSource(
+        recordingId: row.id,
+        serverId: serverId,
+        source: source,
+        format: ext,
+        onProgress: (sent, total) {
+          if (!mounted || total <= 0) return;
+          setState(() => _percent[row.id] = sent * 100 ~/ total);
+        },
+      );
 
       if (!result.success) {
         if (mounted) {
@@ -140,17 +139,13 @@ class _PendingWebUploadsBannerState
         return;
       }
 
-      await ref
-          .read(directRecordingUploaderProvider)
-          .confirm(serverId, crc32c: result.clientCrc32c);
+      await uploader.confirm(serverId, crc32c: result.clientCrc32c);
       final storageKey = source.storageKey;
       if (storageKey != null) {
-        await ref.read(deleteFileProvider)(storageKey);
+        await deleteFile(storageKey);
       }
-      await ref.read(localRecordingRepositoryProvider).deleteRecording(row.id);
-      unawaited(
-        ref.read(recordingsListNotifierProvider.notifier).fetchRecordings(),
-      );
+      await rows.deleteRecording(row.id);
+      unawaited(list.fetchRecordings());
     } on Exception catch (e) {
       if (mounted) {
         showErrorNotice(context, e);
@@ -181,7 +176,7 @@ class _PendingWebUploadsBannerState
         shown.every((s) => _leaving.containsKey(s.id))) {
       return const SizedBox.shrink();
     }
-    final block = NeedsYouBlock(
+    return NeedsYouBlock(
       title: AppLocalizations.of(context).sendState_needsYou,
       children: [
         for (final send in shown)
@@ -200,6 +195,5 @@ class _PendingWebUploadsBannerState
           ),
       ],
     );
-    return Padding(padding: widget.padding, child: block);
   }
 }
