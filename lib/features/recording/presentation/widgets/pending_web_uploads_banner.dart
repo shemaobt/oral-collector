@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/platform/file_source.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/error_notice.dart';
 import '../../../../shared/widgets/leaving_row.dart';
 import '../../../../shared/widgets/needs_you_block.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../data/providers.dart';
+import '../../data/services/stopped_web_send.dart';
 import '../../data/supported_audio_formats.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/recording_session_notifier.dart';
@@ -83,6 +85,7 @@ class _PendingWebUploadsBannerState
 
   Future<void> _continue(LocalRecordingEntity row) async {
     final l10n = AppLocalizations.of(context);
+    final busy = ref.read(webSendsBusyProvider.notifier)..hold(row.id);
     setState(() => _continuing[row.id] = row);
     try {
       final ext = row.format;
@@ -156,6 +159,7 @@ class _PendingWebUploadsBannerState
         showErrorNotice(context, e);
       }
     } finally {
+      busy.release(row.id);
       if (mounted) {
         setState(() {
           _continuing.remove(row.id);
@@ -165,8 +169,47 @@ class _PendingWebUploadsBannerState
     }
   }
 
-  Future<void> _discard(LocalRecordingEntity row) =>
-      ref.read(localRecordingRepositoryProvider).deleteRecording(row.id);
+  void _discard(LocalRecordingEntity row) {
+    final l10n = AppLocalizations.of(context);
+    final notice = quickNoticeOf(context);
+    final busy = ref.read(webSendsBusyProvider.notifier)..hold(row.id);
+    final api = ref.read(recordingApiRepositoryProvider);
+    final rows = ref.read(localRecordingRepositoryProvider);
+    final deleteFile = ref.read(deleteFileProvider);
+    setState(() => _leaving[row.id] = row);
+    var givenBack = false;
+
+    void settle() {
+      busy.release(row.id);
+      if (mounted) setState(() => _leaving.remove(row.id));
+    }
+
+    Future<void> forget() async {
+      final still = [
+        for (final r in await rows.getPendingWebUploads())
+          if (r.id == row.id) r,
+      ];
+      if (!await discardStoppedWebSends(api, rows, still)) {
+        settle();
+        notice.show(l10n.recording_deleteFailed, tone: QuickNoticeTone.failed);
+        return;
+      }
+      if (row.localFilePath.isNotEmpty) await deleteFile(row.localFilePath);
+      settle();
+    }
+
+    notice.show(
+      l10n.saveForm_sendDiscarded,
+      sign: Sign.trash,
+      action: QuickNoticeAction.undo(() {
+        givenBack = true;
+        settle();
+      }),
+      onGone: () {
+        if (!givenBack) unawaited(forget());
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
