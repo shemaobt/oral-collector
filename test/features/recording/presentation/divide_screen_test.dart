@@ -489,9 +489,39 @@ void main() {
     await tester.pumpAndSettle();
 
     await tapPart(tester, 2);
+    clearInteractions(player);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Voltar'), findsNothing);
     expect(find.text('Tirar esta parte'), findsNothing);
+    verifyNever(() => player.seek(any()));
+    verifyNever(() => player.play());
+  });
+
+  testWidgets('a part with a stretch cut inside it counts and plays only what '
+      'stays, skipping the stretch', (tester) async {
+    await openPartsDividedAt1(tester);
+    ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 2 / 3, endFraction: 5 / 6);
+    await tester.pumpAndSettle();
+    await tapPart(tester, 2);
+    expect(find.text('90 segundos'), findsOneWidget);
+    clearInteractions(player);
+
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+    verify(() => player.seek(const Duration(minutes: 1))).called(1);
+    positions.add(const Duration(minutes: 2));
+    await tester.pumpAndSettle();
+    verify(
+      () => player.seek(const Duration(minutes: 2, seconds: 30)),
+    ).called(1);
+    verifyNever(() => player.pause());
+    positions.add(_total);
+    await tester.pumpAndSettle();
+    verify(() => player.pause()).called(1);
   });
 
   testWidgets('«Outra classificação» closed after the genre leaves the part '

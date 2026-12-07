@@ -71,13 +71,15 @@ class _PartSheetState extends ConsumerState<PartSheet> {
     super.dispose();
   }
 
-  Future<void> _listen(Duration start, Duration end) async {
+  Future<void> _listen(List<(Duration, Duration)> pieces) async {
     if (_untilEnd != null) return _stop();
-    await _player.seek(start);
+    await _player.seek(pieces.first.$1);
     if (!mounted || _untilEnd != null) return;
     setState(() {
       _untilEnd = _player.positionStream.listen((at) {
-        if (at >= end) unawaited(_stop());
+        final next = pieces.where((p) => p.$2 > at).firstOrNull;
+        if (next == null) return unawaited(_stop());
+        if (at < next.$1) unawaited(_player.seek(next.$1));
       });
     });
     unawaited(_player.play());
@@ -162,6 +164,9 @@ class _PartSheetState extends ConsumerState<PartSheet> {
     final part = state.divisionParts.firstWhere((p) => p.index == widget.index);
     final start = state.totalDuration * part.start;
     final end = state.totalDuration * part.end;
+    final pieces = [
+      for (final k in part.kept) (state.partStart(k), state.partEnd(k)),
+    ];
     final n = widget.index + 1;
     return SafeArea(
       top: false,
@@ -212,7 +217,9 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                     semanticLabel: l10n.trim_listenPart(n),
                     size: RoundButtonSize.small,
                     tone: RoundButtonTone.action,
-                    onPressed: () => unawaited(_listen(start, end)),
+                    onPressed: pieces.isEmpty
+                        ? null
+                        : () => unawaited(_listen(pieces)),
                   ),
                 ),
                 Expanded(
@@ -228,10 +235,17 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                       ),
                       Text(
                         l10n.trim_partSeconds(
-                          state.shownLength((
-                            start: part.start,
-                            end: part.end,
-                          )).inSeconds,
+                          part.kept
+                              .fold(
+                                Duration.zero,
+                                (sum, k) =>
+                                    sum +
+                                    state.shownLength((
+                                      start: k.startFraction,
+                                      end: k.endFraction,
+                                    )),
+                              )
+                              .inSeconds,
                         ),
                         style: text.bodySmall?.copyWith(
                           color: AppColors.of(context).secondary,
