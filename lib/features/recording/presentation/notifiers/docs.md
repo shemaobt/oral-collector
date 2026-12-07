@@ -263,8 +263,11 @@ Path: @/lib/features/recording/presentation/notifiers
     picker, and by `replaceAudio` right after the pick, which calls
     `confirmForGood` when an upload ended and cleared the file meanwhile,
     and once more after the copy when no old file went to the trash: that
-    is the last fact before the new audio is sent (ENG-3161, case 5). It
-    asks at most once. Declined, the copy is removed and nothing changes.
+    is the last fact before the new audio is sent (ENG-3161, case 5). The
+    person sees the question at most once per replace. Declined, the copy
+    is removed and nothing changes. A replace and an undo run one at a
+    time: the replace takes the old audio from the row as it is in its
+    turn, and an undo refuses once the row points at another file.
 - `TrimEditorNotifier` (`trim_editor_notifier.dart`) is a
   `NotifierProvider.autoDispose.family<…, String>` keyed by recording id
   (`trimEditorProvider`). State is the immutable `TrimEditorState`

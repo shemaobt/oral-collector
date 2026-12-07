@@ -728,10 +728,9 @@ void main() {
     testWidgets('«Trocar» and a picked file ask nothing a second time', (
       tester,
     ) async {
-      final picker = await tapReplace(tester);
-      FilePicker.platform = _CountingPicker(
-        meanwhile: () async => '/picked/new.wav',
-      );
+      await tapReplace(tester);
+      final picker = _CountingPicker(meanwhile: () async => '/picked/new.wav');
+      FilePicker.platform = picker;
 
       await tester.tap(find.text(l10n.recording_replaceForGoodConfirm));
       for (var i = 0; i < 8; i++) {
@@ -741,7 +740,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      expect(picker.opened, 0);
+      expect(picker.opened, 1);
       expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
       expect(find.text(l10n.recording_replaceFormatMismatch('M4A')), findsOne);
       await unmount(tester);
