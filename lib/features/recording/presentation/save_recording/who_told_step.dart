@@ -50,6 +50,9 @@ class WhoToldChoices extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => StorytellerChoices(
+    projectId: ref.watch(
+      projectNotifierProvider.select((s) => s.activeProject?.id),
+    ),
     chosenId: ref.watch(
       saveRecordingProvider(target).select((s) => s.storytellerId),
     ),
@@ -63,10 +66,12 @@ class WhoToldChoices extends ConsumerWidget {
 class StorytellerChoices extends ConsumerStatefulWidget {
   const StorytellerChoices({
     super.key,
+    required this.projectId,
     required this.chosenId,
     required this.onChosen,
   });
 
+  final String? projectId;
   final String? chosenId;
   final ValueChanged<Storyteller> onChosen;
 
@@ -81,12 +86,16 @@ class _StorytellerChoicesState extends ConsumerState<StorytellerChoices> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final chosen = widget.chosenId;
-    final recent =
-        ref.watch(recentStorytellersProvider).valueOrNull ?? const [];
+    final recent = [
+      for (final s
+          in ref.watch(recentStorytellersProvider).valueOrNull ??
+              const <Storyteller>[])
+        if (s.projectId == widget.projectId) s,
+    ];
     final shown = _withChosen(recent, chosen);
 
     Future<void> chooseAnother() async {
-      final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+      final projectId = widget.projectId;
       if (projectId == null) return;
       final picked = await showStorytellerPickerSheet(
         context,

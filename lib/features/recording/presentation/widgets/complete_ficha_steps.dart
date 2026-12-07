@@ -280,6 +280,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                   ),
             ]),
             _Ask.storyteller => StorytellerChoices(
+              projectId: widget.recording.projectId,
               chosenId: _storytellerId,
               onChosen: (storyteller) => _save(
                 ask,
@@ -299,7 +300,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
 
   Widget _aboutAnswer(AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 18,
+    spacing: 6,
     children: [
       AppField(
         controller: _about,

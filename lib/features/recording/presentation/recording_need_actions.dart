@@ -244,7 +244,6 @@ Future<void> _fichaSteps(
 }) async {
   final provider = recordingDetailProvider(detailId);
   final saves = <Future<RecordingMutationResult>>[];
-  final tried = <PendingMetadataField>{};
   Future<RecordingMutationResult> track(Future<RecordingMutationResult> save) {
     saves.add(save);
     return save;
@@ -281,7 +280,7 @@ Future<void> _fichaSteps(
               now,
               title: (now.title ?? '').trim(),
               description: description,
-              tried: tried,
+              tried: {PendingMetadataField.description},
             ),
       );
     },
