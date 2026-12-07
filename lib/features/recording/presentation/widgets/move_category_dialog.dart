@@ -11,27 +11,8 @@ import '../../../genre/domain/entities/genre.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/register.dart';
+import '../notifiers/recording_detail_notifier.dart' show MoveCategoryResult;
 import 'secondary_classification_fields.dart';
-
-class MoveCategoryResult {
-  final String genreId;
-  final String? subcategoryId;
-  final String? registerId;
-  final String? secondaryGenreId;
-  final String? secondarySubcategoryId;
-  final String? secondaryRegisterId;
-  final bool clearSecondary;
-
-  const MoveCategoryResult({
-    required this.genreId,
-    this.subcategoryId,
-    this.registerId,
-    this.secondaryGenreId,
-    this.secondarySubcategoryId,
-    this.secondaryRegisterId,
-    this.clearSecondary = false,
-  });
-}
 
 class MoveCategoryDialog extends ConsumerStatefulWidget {
   final String currentGenreId;
