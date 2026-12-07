@@ -448,8 +448,12 @@ void main() {
     );
   });
 
-  testWidgets('«Outra classificação» does not offer the speech that would '
-      'equal the recording\'s other classification', (tester) async {
+  testWidgets('«Outra classificação» hides only the last answer that would '
+      'equal the recording\'s other classification, and writes nothing '
+      'before it', (tester) async {
+    await (db.update(db.localRecordings)
+          ..where((r) => r.id.equals(_recordingId)))
+        .write(const LocalRecordingsCompanion(registerId: Value('ceremonial')));
     await openPartsDividedAt1(tester);
     await tapPart(tester, 2);
     await tester.tap(otherClassification());
@@ -459,6 +463,25 @@ void main() {
 
     expect(find.text('Cerimonial'), findsNothing);
     expect(find.text('Formal / Oficial'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(sameAsRecording()),
+      isSemantics(isSelected: true),
+    );
+  });
+
+  testWidgets('«Outra classificação» pauses the part playing', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+    clearInteractions(player);
+
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+
+    verify(() => player.pause()).called(1);
   });
 
   testWidgets('two quick taps on «Ouvir a parte» leave nothing playing after '

@@ -26,7 +26,6 @@ import '../notifiers/storyteller_names_provider.dart';
 import '../notifiers/trim_editor_notifier.dart';
 import '../notifiers/trim_player_provider.dart';
 import '../part_classification.dart';
-import 'classify_recording_dialog.dart' show ClassifyResult;
 import 'complete_ficha_steps.dart';
 
 Future<void> showPartSheet(
@@ -109,15 +108,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
     final state = ref.read(trimEditorProvider(widget.recordingId));
     final recording = state.recording!;
     final now = state.part(widget.index);
-    final genres = ref.read(genreNotifierProvider).genres;
-    bool settled(ClassifyResult answer) =>
-        answer.subcategoryId != null ||
-        (genres
-                .where((g) => g.id == answer.genreId)
-                .firstOrNull
-                ?.subcategories
-                .isEmpty ??
-            true);
+    if (_untilEnd != null) unawaited(_stop());
     return showCompleteFichaSteps(
       context,
       recording: recording.copyWith(
@@ -131,20 +122,16 @@ class _PartSheetState extends ConsumerState<PartSheet> {
         names: ref.read(storytellerNamesProvider).valueOrNull,
       ),
       asks: const [MissingDetail.genre, MissingDetail.register],
-      offered: (answer) =>
-          !settled(answer) ||
-          !secondaryEqualsPrimary(
-            primaryRegisterId: answer.registerId,
-            primaryGenreId: answer.genreId,
-            primarySubcategoryId: answer.subcategoryId,
-            secondaryRegisterId: recording.secondaryRegisterId,
-            secondaryGenreId: recording.secondaryGenreId,
-            secondarySubcategoryId: recording.secondarySubcategoryId,
-          ),
+      saveAtTheEnd: true,
+      offered: (answer) => !secondaryEqualsPrimary(
+        primaryRegisterId: answer.registerId,
+        primaryGenreId: answer.genreId,
+        primarySubcategoryId: answer.subcategoryId,
+        secondaryRegisterId: recording.secondaryRegisterId,
+        secondaryGenreId: recording.secondaryGenreId,
+        secondarySubcategoryId: recording.secondarySubcategoryId,
+      ),
       onAnswer: (answer) {
-        if (!settled(answer)) {
-          return Future.value(RecordingMutationResult.success);
-        }
         notifier.setSegmentTaxonomy(
           index: widget.index,
           genreId: answer.genreId,
