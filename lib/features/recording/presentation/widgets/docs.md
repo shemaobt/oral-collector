@@ -139,8 +139,10 @@ Path: @/lib/features/recording/presentation/widgets
   the width constraint on the pill all live.
 - `showCompleteFichaSteps` ([complete_ficha_steps.dart](complete_ficha_steps.dart),
   ENG-3162) asks what the classification is missing, one question per step,
-  or the questions in `asks`; `offered` hides an answer the caller refuses
-  (a part's sheet hides the one that would equal the secondary classification).
+  or the questions in `asks`; `offered` hides an answer of the last question
+  the caller refuses (a part's sheet hides the one that would equal the
+  secondary classification); with `saveAtTheEnd` the answers go to the save
+  once, together, with the last one, and closing before it saves nothing.
   What it asks is frozen when it opens; a tapped answer goes to the caller's
   save with every answer so far, and the next step shows only once that save
   succeeded. `FichaStepFrame` ([ficha_step_frame.dart](ficha_step_frame.dart))
