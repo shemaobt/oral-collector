@@ -556,6 +556,7 @@
   "admin_totalHours": "कुल रिकॉर्ड किया गया",
   "admin_activeUsers": "सक्रिय लोग",
   "admin_projectName": "नाम",
+  "admin_projectColumn": "प्रोजेक्ट",
   "admin_projectLanguage": "भाषा",
   "admin_projectMembers": "सदस्य",
   "admin_projectRecordings": "रिकॉर्डिंग्स",

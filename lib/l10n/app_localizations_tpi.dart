@@ -2191,6 +2191,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_projectName => 'Nem';
 
   @override
+  String get admin_projectColumn => 'Projek';
+
+  @override
   String get admin_projectLanguage => 'Tokples';
 
   @override
