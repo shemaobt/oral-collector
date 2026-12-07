@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +37,6 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/server_to_recording_entity.dart';
 import 'package:oral_collector/features/recording/data/services/audio_downloader.dart';
-import 'package:oral_collector/features/recording/data/services/recording_file_importer.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
@@ -52,6 +52,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/replace_audio_outcome.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/move_category_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/secondary_classification_fields.dart';
@@ -103,7 +104,6 @@ class _FakeApiRepo implements RecordingApiRepository {
   Completer<void>? holdNext;
   String? serverCleaning;
   int getRecordingCalls = 0;
-  String? lastServerId;
   String? lastGetServerId;
   Map<String, Object?> lastUpdate = const {};
   Map<String, dynamic> lastBody = const {};
@@ -115,7 +115,6 @@ class _FakeApiRepo implements RecordingApiRepository {
   ) async {
     updateCalls++;
     cleaningSent.add(request.cleaningStatus);
-    lastServerId = serverId;
     lastBody = request.toJson();
     lastUpdate = {
       'title': request.title,
@@ -257,28 +256,6 @@ class _ExportDownloaderSpy {
   }
 }
 
-class _ImporterSpy {
-  _ImporterSpy({this.path = '/recordings/new.m4a', this.sizeBytes = 4242});
-  final String path;
-  final int sizeBytes;
-  int calls = 0;
-  String? lastSourcePath;
-  String? lastOldPath;
-
-  Future<({String path, int sizeBytes, String? trashedPath})> call({
-    required String sourcePath,
-    required String fileName,
-    required String? oldPath,
-    required String recordingId,
-    required String format,
-  }) async {
-    calls++;
-    lastSourcePath = sourcePath;
-    lastOldPath = oldPath;
-    return (path: path, sizeBytes: sizeBytes, trashedPath: null);
-  }
-}
-
 class _Wifi implements ConnectivityService {
   @override
   Future<bool> get isOnline async => true;
@@ -404,7 +381,6 @@ void main() {
     _ListSpy? listSpy,
     _CacheDownloaderSpy? cacheDownloader,
     _ExportDownloaderSpy? exportDownloader,
-    _ImporterSpy? importer,
     String signedIn = 'u1',
     bool liveRow = false,
     SyncEngine? engine,
@@ -444,8 +420,6 @@ void main() {
           audioExportDownloaderProvider.overrideWithValue(
             exportDownloader.call,
           ),
-        if (importer != null)
-          recordingFileImporterProvider.overrideWithValue(importer.call),
         storyteller_providers.storytellerApiRepositoryProvider
             .overrideWithValue(_OfflineStorytellerApi()),
       ],
@@ -1827,51 +1801,112 @@ void main() {
   });
 
   group('replaceAudio', () {
-    test('imports the file and updates the row', () async {
-      final recording = await seed(localFilePath: '/audio/old.m4a');
-      final importer = _ImporterSpy(path: '/recordings/x.m4a', sizeBytes: 999);
-      final c = makeContainer(importer: importer);
+    late Directory docs;
+    late String oldPath;
+    late String pickedPath;
 
-      final ok = await notifierOf(c).replaceAudio(
-        recording,
-        sourcePath: '/picked/new.m4a',
-        fileName: 'new.m4a',
-        durationSeconds: 42.0,
-      );
-
-      expect(ok, isTrue);
-      expect(importer.lastOldPath, '/audio/old.m4a');
-      final row = (await repo.getRecordingById(recordingId))!;
-      expect(row.localFilePath, '/recordings/x.m4a');
-      expect(row.durationSeconds, 42.0);
-      expect(row.fileSizeBytes, 999);
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      docs = Directory.systemTemp.createTempSync('replace_audio_');
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      addTearDown(() => docs.deleteSync(recursive: true));
+      Directory('${docs.path}/recordings').createSync();
+      oldPath = '${docs.path}/recordings/old.m4a';
+      File(oldPath).writeAsBytesSync([1, 2, 3]);
+      pickedPath = '${docs.path}/picked.m4a';
+      File(pickedPath).writeAsBytesSync([4, 5, 6, 7, 8]);
     });
 
-    test(
-      'syncs server metadata and resets retry when previously uploaded',
-      () async {
-        final recording = await seed(
-          uploadStatus: 'uploaded',
-          serverId: 'srv-1',
-          localFilePath: '/audio/old.m4a',
-        );
-        final api = _FakeApiRepo();
-        final spy = _SyncSpy();
-        final importer = _ImporterSpy(sizeBytes: 555);
-        final c = makeContainer(api: api, syncSpy: spy, importer: importer);
+    List<List<int>> trashedAudio() {
+      final trash = Directory('${docs.path}/.trash')..createSync();
+      return [
+        for (final f in trash.listSync().whereType<File>())
+          if (!f.path.endsWith('.json')) f.readAsBytesSync(),
+      ];
+    }
 
-        await notifierOf(c).replaceAudio(
-          recording,
-          sourcePath: '/picked/new.m4a',
-          fileName: 'new.m4a',
-          durationSeconds: 7.0,
-        );
-
-        expect(api.lastUpdate['durationSeconds'], 7.0);
-        expect(api.lastUpdate['fileSizeBytes'], 555);
-        expect(spy.resetAndRetryCalls, 1);
-      },
+    Future<LocalRecordingEntity> seedSent() => seed(
+      uploadStatus: 'uploaded',
+      serverId: 'srv-1',
+      localFilePath: oldPath,
     );
+
+    Future<ReplaceAudioOutcome> replace(
+      ProviderContainer c,
+      LocalRecordingEntity recording, {
+      String fileName = 'picked.m4a',
+      double seconds = 42.0,
+    }) {
+      c.listen(recordingDetailProvider(recordingId), (_, _) {});
+      return notifierOf(c).replaceAudio(
+        recording,
+        sourcePath: pickedPath,
+        fileName: fileName,
+        durationOf: () async => seconds,
+      );
+    }
+
+    test('a recording only on the phone points to the new audio and its old '
+        'audio waits in the trash', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+
+      final outcome = await replace(c, recording);
+
+      expect(outcome, isA<AudioReplaced>());
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(File(row.localFilePath).readAsBytesSync(), [4, 5, 6, 7, 8]);
+      expect(row.durationSeconds, 42.0);
+      expect(row.fileSizeBytes, 5);
+      expect(File(oldPath).existsSync(), isFalse);
+      expect(trashedAudio(), [
+        [1, 2, 3],
+      ]);
+    });
+
+    test('a sent recording sends the new audio', () async {
+      final recording = await seedSent();
+      final api = _FakeApiRepo();
+      final c = makeContainer(api: api);
+
+      await replace(c, recording, seconds: 7.0);
+      await drainTo(api).processQueue();
+
+      expect(api.lastUpdate['durationSeconds'], 7.0);
+      expect(api.lastUpdate['fileSizeBytes'], 5);
+      expect(
+        [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
+        [recordingId],
+      );
+    });
+
+    test('a file of another format changes nothing', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+
+      final outcome = await replace(c, recording, fileName: 'picked.wav');
+
+      expect(outcome, isA<AudioRefused>());
+      expect((outcome as AudioRefused).reason, AudioRefusal.otherFormat);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(row.localFilePath, oldPath);
+      expect(row.durationSeconds, 30);
+      expect(row.fileSizeBytes, 1000);
+      expect(File(oldPath).readAsBytesSync(), [1, 2, 3]);
+      expect(trashedAudio(), isEmpty);
+      expect(
+        [
+          for (final f in Directory('${docs.path}/recordings').listSync())
+            f.path,
+        ],
+        [oldPath],
+      );
+    });
   });
 
   group('a save from the details sheet sends every field still owed', () {
