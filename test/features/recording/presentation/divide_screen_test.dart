@@ -26,6 +26,8 @@ import 'package:oral_collector/features/recording/presentation/widgets/cut_wave_
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 
 import '../../../support/router_app.dart' show FakeAuthNotifier, OnlineSync;
 
@@ -44,10 +46,14 @@ void main() {
   late _MockPlayer player;
   late int playersMade;
   late Duration position;
+  late StreamController<Duration> positions;
+  late StreamController<PlayerState> states;
 
   setUp(() async {
     playersMade = 0;
     position = Duration.zero;
+    positions = StreamController<Duration>.broadcast();
+    states = StreamController<PlayerState>.broadcast();
     player = _MockPlayer();
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await LocalRecordingRepository(db).insertRecording(
@@ -66,6 +72,7 @@ void main() {
     );
     when(() => player.dispose()).thenAnswer((_) async {});
     when(() => player.pause()).thenAnswer((_) async {});
+    when(() => player.play()).thenAnswer((_) async {});
     when(() => player.seek(any())).thenAnswer((invocation) async {
       position = invocation.positionalArguments.first as Duration;
     });
@@ -73,15 +80,15 @@ void main() {
     when(() => player.duration).thenReturn(_total);
     when(() => player.position).thenAnswer((_) => position);
     when(() => player.playing).thenReturn(false);
-    when(
-      () => player.positionStream,
-    ).thenAnswer((_) => const Stream<Duration>.empty());
-    when(
-      () => player.playerStateStream,
-    ).thenAnswer((_) => const Stream<PlayerState>.empty());
+    when(() => player.positionStream).thenAnswer((_) => positions.stream);
+    when(() => player.playerStateStream).thenAnswer((_) => states.stream);
   });
 
-  tearDown(() => db.close());
+  tearDown(() async {
+    await positions.close();
+    await states.close();
+    await db.close();
+  });
 
   Future<void> openCut(
     WidgetTester tester, {
@@ -184,6 +191,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openPartsDividedAt1(WidgetTester tester) async {
+    await openCut(tester);
+    await tapWaveAt(tester, const Duration(minutes: 1));
+    await tapText(tester, 'Dividir em partes');
+    await tapText(tester, 'Dividir aqui · 1:00');
+    await tapText(tester, 'Continuar');
+  }
+
+  Future<void> tapPart(WidgetTester tester, int n) async {
+    await tester.tap(find.textContaining('Parte $n').first);
+    await tester.pumpAndSettle();
+  }
+
+  Finder disc(Sign sign) =>
+      find.byWidgetPredicate((w) => w is RoundButton && w.sign == sign);
+
   testWidgets('from where «Cortar» listened, «Dividir aqui» divides and '
       '«Desfazer a última» takes it back; back on «Cortar» a division stays; '
       'one player plays, and leaving the editor frees it', (tester) async {
@@ -275,5 +298,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Gravações'), findsOneWidget);
     expect(find.text('Dividida em 2 gravações'), findsOneWidget);
+  });
+
+  testWidgets('a tap on a part opens its sheet with its times and length; '
+      'close goes back to the parts', (tester) async {
+    await openPartsDividedAt1(tester);
+
+    await tapPart(tester, 2);
+    expect(find.text('1:00 – 3:00'), findsOneWidget);
+    expect(find.text('120 segundos'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('120 segundos'), findsNothing);
+    expect(find.text('As partes'), findsOneWidget);
+  });
+
+  testWidgets('«Ouvir a parte» plays from the part\'s start, shows pause, and '
+      'stops at its end', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    clearInteractions(player);
+
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+    verify(() => player.seek(const Duration(minutes: 1))).called(1);
+    verify(() => player.play()).called(1);
+    states.add(PlayerState(true, ProcessingState.ready));
+    await tester.pumpAndSettle();
+    expect(disc(Sign.pause), findsOneWidget);
+
+    positions.add(const Duration(minutes: 2));
+    await tester.pumpAndSettle();
+    verifyNever(() => player.pause());
+    positions.add(_total);
+    await tester.pumpAndSettle();
+    verify(() => player.pause()).called(1);
+  });
+
+  testWidgets('two quick taps on «Ouvir a parte» leave nothing playing after '
+      'the sheet closes', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 1);
+    final sought = Completer<void>();
+    when(() => player.seek(any())).thenAnswer((_) => sought.future);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 1'));
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 1'));
+    sought.complete();
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+    clearInteractions(player);
+
+    positions.add(_total);
+    await tester.pumpAndSettle();
+    verifyNever(() => player.pause());
   });
 }

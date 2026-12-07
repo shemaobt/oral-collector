@@ -409,6 +409,7 @@
   "trim_listenPart": "{n}부분 듣기",
   "trim_partTakeOut": "빼기",
   "trim_partTakeOutLabel": "{n}부분 빼기",
+  "trim_partSeconds": "{n, plural, other{{n}초}}",
   "trim_partOut": "뺌",
   "trim_saveParts": "{count, plural, =1{1부분 저장} other{{count}부분 저장}}",
   "trim_divideQuestion": "{count, plural, =1{녹음 1개로 나눌까요?} other{녹음 {count}개로 나눌까요?}}",
