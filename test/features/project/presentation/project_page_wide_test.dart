@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
+import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
@@ -53,7 +56,12 @@ Future<void> _frames(WidgetTester tester) async {
   }
 }
 
-Future<void> _pump(WidgetTester tester, {double width = 1024}) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  double width = 1024,
+  bool web = false,
+  bool manager = false,
+}) async {
   SharedPreferences.setMockInitialValues({});
   await pumpApp(
     tester,
@@ -61,6 +69,8 @@ Future<void> _pump(WidgetTester tester, {double width = 1024}) async {
     size: Size(width, 998),
     settled: false,
     overrides: [
+      isWebPlatformProvider.overrideWithValue(web),
+      canManageProjectProvider('p1').overrideWithValue(manager),
       projectRepositoryProvider.overrideWithValue(_SilentRepo()),
       projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
     ],
@@ -92,6 +102,22 @@ void main() {
     await tester.tap(find.text('Ana Mbala'));
     await _frames(tester);
     expect(find.byType(StorytellerFormScreen), findsOneWidget);
+  });
+
+  testWidgets('on the web a row and «New storyteller» close back to the page', (
+    tester,
+  ) async {
+    await _pump(tester, web: true, manager: true);
+
+    for (final door in ['Beto Nzinga', _l10n.storyteller_createTitle]) {
+      await tester.tap(find.text(door));
+      await _frames(tester);
+      await tester.tap(find.bySemanticsLabel('Close'));
+      await _frames(tester);
+
+      expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+      expect(find.byType(StorytellerFormScreen), findsNothing);
+    }
   });
 
   testWidgets('at 1023 px the page keeps its two doors', (tester) async {

@@ -312,7 +312,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     return [
       ProjectPageHead(project: project, wide: wide),
       if (isManager) ...[
-        SizedBox(height: wide ? 6 : SpacingScale.s4),
+        SizedBox(height: wide ? SpacingScale.s12 : SpacingScale.s4),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Align(
