@@ -414,6 +414,7 @@ class SyncEngineImpl implements SyncEngine {
           'file_size_bytes': recording.fileSizeBytes,
           'format': recording.format,
           'recorded_at': recording.recordedAt.toUtc().toIso8601String(),
+          'client_key': recording.id,
         };
         _addOptionalCreateFields(createBody, recording);
         final storytellerId = await _withoutLostTemporaryStoryteller(recording);
