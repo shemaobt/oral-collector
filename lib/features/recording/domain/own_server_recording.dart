@@ -75,6 +75,16 @@ Set<PendingMetadataField> detailsDiffering(
     PendingMetadataField.storyteller,
 };
 
+Set<PendingMetadataField> detailsToResend(
+  Map<String, dynamic> sent,
+  ServerRecording held,
+) => {
+  ...detailsDiffering(sent, held),
+  if (sent['duration_seconds'] != held.durationSeconds ||
+      sent['file_size_bytes'] != held.fileSizeBytes)
+    PendingMetadataField.audio,
+};
+
 Future<ServerRecording?> findOwnFinishedRecording(
   RecordingApiRepository api,
   OwnRecordingClaim claim,

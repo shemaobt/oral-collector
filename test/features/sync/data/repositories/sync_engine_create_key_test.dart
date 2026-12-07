@@ -29,6 +29,7 @@ class _KeepingServer {
 
   final int? loseAnswerOfCreate;
   final recordings = <Map<String, dynamic>>[];
+  final _stored = <String, int>{};
   var _creates = 0;
 
   Map<String, dynamic>? _byId(String id) =>
@@ -39,6 +40,7 @@ class _KeepingServer {
 
   late final client = MockClient((request) async {
     if (request.url.host == 'storage.googleapis.com') {
+      _stored[request.url.path.substring(1)] = request.bodyBytes.length;
       return http.Response('', 200);
     }
     final path = request.url.path;
@@ -79,6 +81,9 @@ class _KeepingServer {
     ).firstMatch(path);
     if (request.method == 'POST' && confirmed != null) {
       final held = _byId(confirmed.group(1)!)!;
+      if (_stored[held['id']] != held['file_size_bytes']) {
+        return _json({'code': 'UPLOAD_SIZE_MISMATCH'}, 400);
+      }
       held['gcs_url'] = 'https://example/${held['id']}';
       held['upload_status'] = 'uploaded';
       return _json({'gcs_url': held['gcs_url']}, 200);
@@ -136,9 +141,9 @@ void main() {
     );
   }
 
-  String audio(String name) {
+  String audio(String name, {int bytes = 1024}) {
     final file = File('${tempDir.path}/$name.m4a')
-      ..writeAsBytesSync(Uint8List(1024));
+      ..writeAsBytesSync(Uint8List(bytes));
     return file.path;
   }
 
@@ -232,6 +237,74 @@ void main() {
     );
     final row = await recordingRepo.getRecordingById('rec-1');
     expect((row!.serverId, row.uploadStatus), ('srv-1', 'uploaded'));
+    server.client.close();
+  });
+
+  test('a recording whose audio was cut between two sends goes on as the one '
+      'the server made, and takes the new audio', () async {
+    await recordingRepo.insertRecording(recording('rec-1', 'Ruth at the well'));
+    final server = _KeepingServer(loseAnswerOfCreate: 1);
+    final engine = engineOver(server);
+
+    await engine.processQueue();
+    await recordingRepo.replaceAudioAndQueueResend(
+      recordingId: 'rec-1',
+      newFilePath: audio('cut', bytes: 512),
+      newDurationSeconds: 2.7,
+      newFileSizeBytes: 512,
+      editedBy: 'user-a',
+    );
+    await pastItsBackoff('rec-1');
+    await engine.processQueue();
+
+    expect(
+      server.recordings.map(
+        (r) => (
+          r['id'],
+          r['duration_seconds'],
+          r['file_size_bytes'],
+          r['gcs_url'],
+        ),
+      ),
+      [('srv-1', 2.7, 512, 'https://example/srv-1')],
+      reason: 'the server refused the new audio against the first size',
+    );
+    final row = await recordingRepo.getRecordingById('rec-1');
+    expect((row!.serverId, row.uploadStatus), ('srv-1', 'uploaded'));
+    server.client.close();
+  });
+
+  test('a recording sent again whose first copy another row already took '
+      'goes on as a recording of its own', () async {
+    await recordingRepo.insertRecording(recording('rec-1', 'Ruth at the well'));
+    final server = _KeepingServer(loseAnswerOfCreate: 1);
+    final engine = engineOver(server);
+
+    await engine.processQueue();
+    await recordingRepo.insertRecording(
+      recording(
+        'twin',
+        'Ruth at the well',
+      ).copyWith(serverId: const Value('srv-1')),
+    );
+    await pastItsBackoff('rec-1');
+    await engine.processQueue();
+    await pastItsBackoff('rec-1');
+    await engine.processQueue();
+
+    final rows = [
+      for (final id in ['rec-1', 'twin'])
+        await recordingRepo.getRecordingById(id),
+    ];
+    expect(
+      rows.map((r) => (r!.id, r.serverId, r.uploadStatus)),
+      [('rec-1', 'srv-2', 'uploaded'), ('twin', 'srv-1', 'uploaded')],
+      reason: 'two rows on the phone held one recording of the server',
+    );
+    expect(server.recordings.map((r) => r['gcs_url']), [
+      'https://example/srv-1',
+      'https://example/srv-2',
+    ]);
     server.client.close();
   });
 }

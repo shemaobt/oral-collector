@@ -473,6 +473,10 @@ class SyncEngineImpl implements SyncEngine {
           created.sent,
           editedBy: sender,
         );
+        if (await _audioOwed(id)) {
+          await _putBack(queued);
+          return _UploadOutcome.skipped;
+        }
       }
 
       if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
@@ -605,11 +609,13 @@ class SyncEngineImpl implements SyncEngine {
       if (response.statusCode != 409) {
         final data = decodeObject(response);
         if (response.statusCode == 200) {
-          await _oweDetails(
-            recording.id,
-            detailsDiffering(body, ServerRecording.fromJson(data)),
-            sender,
-          );
+          final held = ServerRecording.fromJson(data);
+          if (await _recordingRepo.getRecordingByServerId(held.id) != null) {
+            _log.warning('recording of ${recording.id} held by another row');
+            await _recordingRepo.markAsFailed(recording.id);
+            return null;
+          }
+          await _oweDetails(recording.id, detailsToResend(body, held), sender);
         }
         return (
           id: readString(data, 'id'),
@@ -650,6 +656,11 @@ class SyncEngineImpl implements SyncEngine {
       }
       title = renamed;
     }
+  }
+
+  Future<bool> _audioOwed(String id) async {
+    final row = await _recordingRepo.getRecordingById(id);
+    return row != null && owesAudio(row);
   }
 
   Future<void> _oweDetails(
