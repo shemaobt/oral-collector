@@ -234,8 +234,9 @@ void main() {
     AudioCacheDownloader? downloader,
     RecordingApiRepository? api,
     Map<String, String>? storytellerNames,
+    String openedAs = recordingId,
   }) async {
-    const screen = RecordingDetailScreen(recordingId: recordingId);
+    final screen = RecordingDetailScreen(recordingId: openedAs);
     await pumpAtTextScale(
       tester,
       size: size,
@@ -246,7 +247,7 @@ void main() {
         // flags on teardown; the screen reads the row directly during load, so
         // an empty stream is enough here.
         localRecordingStreamProvider(
-          recordingId,
+          openedAs,
         ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
         recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
         if (storytellerNames != null)
@@ -330,6 +331,45 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text(l10n.common_save), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('opened by the server id, saving the details shows the new '
+      'name on the page', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await seedRecording();
+    await pumpScreen(
+      tester,
+      sync: _ReconnectingSyncNotifier.new,
+      api: _SavingApi(),
+      openedAs: 'srv-1',
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    (ProviderScope.containerOf(
+              tester.element(find.byType(RecordingDetailScreen)),
+            ).read(syncNotifierProvider.notifier)
+            as _ReconnectingSyncNotifier)
+        .reconnect();
+
+    await tester.tap(find.text(l10n.recording_editDetails));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.enterText(find.byType(TextField).first, 'The new name');
+    await tester.enterText(
+      find.byType(TextField).last,
+      'A folk tale about the river spirits.',
+    );
+    await tester.tap(find.text(l10n.common_save));
+    await pumpUntil(
+      tester,
+      () => find.text(l10n.common_save).evaluate().isEmpty,
+    );
+
+    expect(find.text('The new name'), findsWidgets);
+    expect((await repo.getRecordingById(recordingId))!.title, 'The new name');
     await unmount(tester);
   });
 
@@ -492,6 +532,7 @@ void main() {
 
     Future<void> openFicha(
       WidgetTester tester, {
+      String openedAs = recordingId,
       bool online = true,
       Future<void>? unreachableAfter,
     }) async {
@@ -514,6 +555,7 @@ void main() {
         sync: _ReconnectingSyncNotifier.new,
         api: api,
         storytellerNames: {'st-1': 'Dona Iraci'},
+        openedAs: openedAs,
       );
       await pumpUntil(
         tester,
@@ -532,6 +574,20 @@ void main() {
         l10n.saveForm_whatGenre,
       );
     }
+
+    testWidgets('opened by the server id, an answer is saved on the '
+        'recording', (tester) async {
+      await openFicha(tester, openedAs: 'srv-1');
+
+      await answer(
+        tester,
+        l10n.genre_narrative,
+        l10n.saveForm_whatKind('narrative'),
+      );
+
+      expect((await stored()).genreId, 'narrative');
+      await unmount(tester);
+    });
 
     testWidgets('the question names who told the story', (tester) async {
       await openFicha(tester);
