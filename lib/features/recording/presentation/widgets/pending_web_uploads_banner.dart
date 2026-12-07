@@ -176,6 +176,8 @@ class _PendingWebUploadsBannerState
     final api = ref.read(recordingApiRepositoryProvider);
     final rows = ref.read(localRecordingRepositoryProvider);
     final deleteFile = ref.read(deleteFileProvider);
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    final list = ref.read(recordingsListNotifierProvider.notifier);
     setState(() => _leaving[row.id] = row);
     var givenBack = false;
 
@@ -192,8 +194,11 @@ class _PendingWebUploadsBannerState
             l10n.recording_deleteFailed,
             tone: QuickNoticeTone.failed,
           );
-        } else if (row.localFilePath.isNotEmpty) {
-          await deleteFile(row.localFilePath);
+        } else {
+          unawaited(list.fetchRecordings());
+          final key = row.localFilePath;
+          final kept = await sessions.getLiveAudioAnchors();
+          if (key.isNotEmpty && !kept.contains(key)) await deleteFile(key);
         }
       } finally {
         if (!gone) busy.release(row.id);

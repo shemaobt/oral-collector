@@ -166,7 +166,9 @@ Path: @/lib/features/recording/presentation/widgets
   so it leaves Home's count too. «Descartar» shows «Envio descartado ·
   Desfazer»; the server's recording, the row and the audio leave only when
   the notice closes, through `discardStoppedWebSends` as on the save form; if
-  the server cannot be reached nothing leaves and the row comes back. A tab
+  the server cannot be reached nothing leaves and the row comes back. The
+  audio stays when a recording still to be saved («para salvar») uses the
+  same storage key: it is that recording's only copy. A tab
   closed while the notice shows keeps the row and the audio (the 24-hour
   sweep collects the audio). Since
   ENG-427 a resume takes one of two paths. When the row carries a storage
