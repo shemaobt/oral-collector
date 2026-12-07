@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
@@ -11,6 +13,8 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/hand_cut_disc.dart';
 import 'package:oral_collector/shared/widgets/needs_you_block.dart';
 
 import '../../../../support/text_scale.dart';
@@ -70,6 +74,11 @@ Color? _ink(WidgetTester tester, String text) => tester
     .style
     ?.color;
 
+double _contrast(Color a, Color b) {
+  final (x, y) = (a.computeLuminance() + 0.05, b.computeLuminance() + 0.05);
+  return max(x, y) / min(x, y);
+}
+
 void main() {
   for (final (mode, theme, name, reason) in [
     (
@@ -78,21 +87,42 @@ void main() {
       AppColors.light.foreground,
       AppColors.light.secondary,
     ),
-    (
-      'dark',
-      AppTheme.darkTheme,
-      AppColors.dark.noteInk,
-      AppColors.dark.noteInk,
-    ),
+    ('dark', AppTheme.darkTheme, AppColors.dark.noteInk, AppColors.secondary),
   ]) {
-    testWidgets('in $mode the name and the reason are ink the peach ground '
-        'can show', (tester) async {
+    testWidgets('in $mode the name is ink and the reason is muted', (
+      tester,
+    ) async {
       await _pump(tester, theme);
 
       expect(_ink(tester, 'River story'), name);
       expect(_ink(tester, _l10n.recording_needNameTaken), reason);
     });
   }
+
+  testWidgets('in dark the sign reads on the pale square of its row', (
+    tester,
+  ) async {
+    await _pump(tester, AppTheme.darkTheme);
+
+    final square = tester.widget<CustomPaint>(
+      find
+          .descendant(
+            of: find.byType(AppDisc),
+            matching: find.byType(CustomPaint),
+          )
+          .first,
+    );
+    final fill = (square.painter! as HandCutDiscPainter).fill;
+    final brush = find.descendant(
+      of: find.byType(AppDisc),
+      matching: find.byType(BrushSign),
+    );
+    final sign =
+        tester.widget<BrushSign>(brush).color ??
+        IconTheme.of(tester.element(brush)).color!;
+    expect(fill, AppColors.notePale);
+    expect(_contrast(sign, fill), greaterThanOrEqualTo(4.0));
+  });
 
   testWidgets('an entry sits where cv01 draws it', (tester) async {
     await _pump(tester, AppTheme.lightTheme);

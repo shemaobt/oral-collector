@@ -2135,6 +2135,52 @@ void main() {
       ).thenAnswer((_) async => _makeServerRecording(serverId));
     }
 
+    for (final paged in [false, true]) {
+      final pass = paged ? 'loadMore' : 'fetchRecordings';
+      test('$pass keeps a first send that ended while it asked about a '
+          'deletion', () async {
+        await insertRow(
+          id: 'first',
+          serverId: 'srv-first',
+          uploadStatus: 'uploading',
+        );
+        await insertRow(
+          id: 'old',
+          serverId: 'srv-old',
+          uploadStatus: 'uploaded',
+        );
+        stubPage(0, () async => fullPage('s').sublist(paged ? 0 : 40));
+        stubPage(50, () async => [_makeServerRecording('s50')]);
+        final answer = Completer<ServerRecording>();
+        var asked = false;
+        when(() => api.getRecording('srv-old')).thenAnswer((_) {
+          asked = true;
+          return answer.future;
+        });
+        final c = realContainer();
+        addTearDown(c.dispose);
+        final notifier = c.read(recordingsListNotifierProvider.notifier);
+        String? first() => c
+            .read(recordingsListNotifierProvider)
+            .recordings
+            .where((r) => r.id == 'first')
+            .firstOrNull
+            ?.uploadStatus;
+        if (paged) await notifier.fetchRecordings();
+        final pending = paged
+            ? notifier.loadMore()
+            : notifier.fetchRecordings();
+        await pumpUntil(() => asked && first() == 'uploading');
+
+        await realLocal.markAsUploaded('first', 'srv-first', null, DateTime(2));
+        await pumpUntil(() => first() == 'uploaded');
+        answer.complete(_makeServerRecording('srv-old'));
+        await pending;
+
+        expect(first(), 'uploaded');
+      });
+    }
+
     test(
       'pagination to the last page erases an uploaded row no page showed',
       () async {
@@ -2973,6 +3019,55 @@ void main() {
         r.id,
     };
 
+    test('an audio replaced while a finished send is read again stays to be '
+        'sent', () async {
+      final slow = _SlowRead(db);
+      await onDevice('r1', uploadStatus: 'uploading');
+      onServer(anyMissing: false, answer: () async => []);
+      missingOnServer(0);
+      final c = makeContainer(online: true, device: slow);
+      addTearDown(c.dispose);
+      String status() =>
+          c.read(recordingsListNotifierProvider).recordings.single.uploadStatus;
+      await c.read(recordingsListNotifierProvider.notifier).fetchRecordings();
+      await pumpUntil(
+        () => c.read(unsettledUploadsProvider).valueOrNull?['r1'] != null,
+      );
+
+      final read = slow.hold = Completer<void>();
+      await slow.markAsUploaded('r1', 'srv-1', null, DateTime(2026, 1, 2));
+      await pumpUntil(() => slow.waiting);
+      await slow.resetRetryCount('r1');
+      await pumpUntil(() => status() == 'local');
+      read.complete();
+      for (var turn = 0; turn < 20; turn++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      expect(status(), 'local');
+    });
+
+    test('«Esperando» follows a send that starts again and ends', () async {
+      await onDevice('r1', uploadStatus: 'failed_exhausted');
+      onServer(anyMissing: false, answer: () async => []);
+      missingOnServer(0);
+      final c = viewsContainer();
+      addTearDown(c.dispose);
+      RecordingsListState list() => c.read(recordingsListNotifierProvider);
+      await c
+          .read(recordingsListNotifierProvider.notifier)
+          .setView(RecordingsView.waiting);
+      await pumpUntil(() => list().device.isNotEmpty);
+      expect(list().waitingCount, 0);
+
+      await realLocal.resetRetryCount('r1');
+      await pumpUntil(() => list().waitingCount == 1);
+      await realLocal.markAsUploaded('r1', 'srv-1', null, DateTime(2026, 1, 2));
+      await pumpUntil(() => list().waitingCount == 0);
+
+      expect(list().device.single.uploadStatus, 'uploaded');
+    });
+
     test('a recording only on the device leaves the block as its send starts '
         'again, then reads sent', () async {
       await onDevice('r1', uploadStatus: 'failed_exhausted');
@@ -3158,6 +3253,44 @@ void main() {
 
       expect({for (final r in leaving.needsYou) r.id}, isEmpty);
       expect({for (final r in leaving.listed) r.id}, {'plain', 'stopped'});
+    });
+
+    test('offline, the pages held keep what the device knows about each '
+        'recording', () async {
+      await onDevice('r1', uploadStatus: 'uploaded', serverId: 'srv-1');
+      await onDevice('r2', uploadStatus: 'uploaded', serverId: 'srv-2');
+      onServer(
+        anyMissing: false,
+        answer: () async => [
+          _makeServerRecording('srv-1'),
+          _makeServerRecording('srv-2'),
+        ],
+      );
+      missingOnServer(0);
+      final c = viewsContainer();
+      addTearDown(c.dispose);
+      final notifier = c.read(recordingsListNotifierProvider.notifier);
+      Map<String, String> statuses() => {
+        for (final r in c.read(recordingsListNotifierProvider).listed)
+          r.id: r.uploadStatus,
+      };
+      await notifier.fetchRecordings();
+      await realLocal.markMetadataSyncTerminal(
+        'r1',
+        status: MetadataSyncStatus.failedConflict,
+      );
+      await realLocal.resetRetryCount('r2');
+      await pumpUntil(
+        () => needsYouIds(c).isNotEmpty && statuses()['srv-2'] == 'local',
+      );
+
+      (c.read(syncNotifierProvider.notifier) as _FakeSyncNotifier).setOnline(
+        false,
+      );
+      await notifier.fetchRecordings();
+
+      expect(needsYouIds(c), {'srv-1'});
+      expect(statuses(), {'srv-2': 'local'});
     });
 
     test('«Tudo» gives the block a recording whose details never reached the '
@@ -4427,6 +4560,22 @@ class _GatedLocal extends LocalRecordingRepository {
     if (!entered.isCompleted) entered.complete();
     await gate.future;
     return super.deleteRecording(id);
+  }
+}
+
+class _SlowRead extends LocalRecordingRepository {
+  _SlowRead(super.db);
+  Completer<void>? hold;
+  bool waiting = false;
+
+  @override
+  Future<List<LocalRecording>> getAllRecordings(String projectId) async {
+    final rows = await super.getAllRecordings(projectId);
+    if (hold case final hold? when !hold.isCompleted) {
+      waiting = true;
+      await hold.future;
+    }
+    return rows;
   }
 }
 
