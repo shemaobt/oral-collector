@@ -13,6 +13,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
   final Color onPrimary;
   final Color border;
   final Color error;
+  final Color onError;
   final Color deep;
   final Color soft;
   final Color wood;
@@ -42,6 +43,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
     required this.onPrimary,
     required this.border,
     required this.error,
+    required this.onError,
     required this.deep,
     required this.soft,
     required this.wood,
@@ -75,6 +77,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
     Color? onPrimary,
     Color? border,
     Color? error,
+    Color? onError,
     Color? deep,
     Color? soft,
     Color? wood,
@@ -104,6 +107,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
       onPrimary: _keep(onPrimary, this.onPrimary),
       border: _keep(border, this.border),
       error: _keep(error, this.error),
+      onError: _keep(onError, this.onError),
       deep: _keep(deep, this.deep),
       soft: _keep(soft, this.soft),
       wood: _keep(wood, this.wood),
@@ -138,6 +142,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
       border: Color.lerp(border, other.border, t)!,
       error: Color.lerp(error, other.error, t)!,
+      onError: Color.lerp(onError, other.onError, t)!,
       deep: Color.lerp(deep, other.deep, t)!,
       soft: Color.lerp(soft, other.soft, t)!,
       wood: Color.lerp(wood, other.wood, t)!,
@@ -169,6 +174,7 @@ class AppColorSet extends ThemeExtension<AppColorSet> {
     onPrimary,
     border,
     error,
+    onError,
     deep,
     soft,
     wood,
@@ -261,6 +267,7 @@ abstract class AppColors {
     onPrimary: onPrimary,
     border: border,
     error: error,
+    onError: Color(0xFFFFFFFF),
     deep: Color(0xFFA63B00),
     soft: Color(0xFFF2D8C2),
     wood: Color(0xFFF0E2C8),
@@ -291,6 +298,7 @@ abstract class AppColors {
     onPrimary: darkOnPrimary,
     border: darkBorder,
     error: darkError,
+    onError: darkBackground,
     deep: Color(0xFFEBA573),
     soft: Color(0xFFE9C3A6),
     wood: Color(0xFF4A4028),
