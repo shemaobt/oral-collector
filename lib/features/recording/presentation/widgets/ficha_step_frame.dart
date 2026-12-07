@@ -27,7 +27,7 @@ class FichaStepFrame extends StatefulWidget {
     required this.storyteller,
     required this.question,
     required this.answers,
-    required this.busy,
+    this.busy = false,
   });
 
   final int step;
