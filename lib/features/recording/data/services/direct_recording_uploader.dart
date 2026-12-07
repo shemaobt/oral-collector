@@ -93,6 +93,7 @@ class DirectRecordingUploader {
     void Function()? onDetailsNotSaved,
   }) async {
     final (id: serverId, :change) = await _createMetadata(meta);
+    await _keepShadow(serverId, source, meta);
 
     if (source.length < _smallFileThreshold) {
       await _uploadSingleShot(serverId: serverId, source: source, meta: meta);
@@ -104,6 +105,7 @@ class DirectRecordingUploader {
         onProgress: onProgress,
       );
     }
+    await _recordingRepo.deleteRecording(webShadowRecordingId(serverId));
     if (change != null) {
       await _sendDetails(serverId, change, onDetailsNotSaved);
     }
@@ -255,13 +257,11 @@ class DirectRecordingUploader {
     await _confirm(serverId, crc32c: clientCrc);
   }
 
-  Future<void> _uploadResumable({
-    required String serverId,
-    required FileSource source,
-    required DirectUploadMetadata meta,
-    void Function(int sent, int total)? onProgress,
-  }) async {
-    final shadowId = webShadowRecordingId(serverId);
+  Future<void> _keepShadow(
+    String serverId,
+    FileSource source,
+    DirectUploadMetadata meta,
+  ) async {
     // Where the bytes can be read back from if this upload is cut short. On
     // native that is the file itself; on web the key capture wrote them under.
     // Empty when the source has neither — a file the browser handed over from
@@ -272,7 +272,7 @@ class DirectRecordingUploader {
 
     await _recordingRepo.upsertRecording(
       LocalRecordingsCompanion(
-        id: Value(shadowId),
+        id: Value(webShadowRecordingId(serverId)),
         projectId: Value(meta.projectId),
         genreId: Value(meta.genreId),
         subcategoryId: meta.subcategoryId.isNotEmpty
@@ -299,9 +299,16 @@ class DirectRecordingUploader {
         recordedAt: Value(meta.recordedAt),
       ),
     );
+  }
 
+  Future<void> _uploadResumable({
+    required String serverId,
+    required FileSource source,
+    required DirectUploadMetadata meta,
+    void Function(int sent, int total)? onProgress,
+  }) async {
     final result = await _resumableUploadService.uploadFromSource(
-      recordingId: shadowId,
+      recordingId: webShadowRecordingId(serverId),
       serverId: serverId,
       source: source,
       format: meta.format,
@@ -314,7 +321,6 @@ class DirectRecordingUploader {
     }
 
     await _confirm(serverId, crc32c: result.clientCrc32c);
-    await _recordingRepo.deleteRecording(shadowId);
   }
 
   Future<void> _confirm(String serverId, {required String? crc32c}) async {

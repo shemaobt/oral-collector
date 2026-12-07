@@ -219,6 +219,8 @@
   "saveForm_recordedWhen": "录制于{when}",
   "saveForm_saveAndSend": "保存并发送",
   "saveForm_sendsToProject": "保存后会直接进入项目。",
+  "saveForm_closeTabHint": "关闭标签页后，可以稍后在“录音列表”中继续。",
+  "saveForm_sendStopped": "上传在 {percent}% 处停止。音频保存在此浏览器中。",
   "saveForm_savedAndSent": "录音已保存并发送",
   "saveForm_titleTaken": "已有同名录音。请换一个名称。",
   "saveForm_genre": "体裁",

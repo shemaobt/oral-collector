@@ -731,6 +731,15 @@ class AppLocalizationsHi extends AppLocalizations {
       'सहेजते ही यह सीधे प्रोजेक्ट में जाएगी।';
 
   @override
+  String get saveForm_closeTabHint =>
+      'टैब बंद करने पर आप बाद में रिकॉर्डिंग्स में जारी रख सकते हैं।';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'भेजना $percent% पर रुक गया। ऑडियो इसी ब्राउज़र में रखा है।';
+  }
+
+  @override
   String get saveForm_savedAndSent => 'रिकॉर्डिंग सहेजी और भेजी गई';
 
   @override

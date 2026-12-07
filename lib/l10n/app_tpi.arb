@@ -212,6 +212,8 @@
   "saveForm_recordedWhen": "Rekodim {when}",
   "saveForm_saveAndSend": "Sevim na salim",
   "saveForm_sendsToProject": "Taim yu sevim, em i go stret long projek.",
+  "saveForm_closeTabHint": "Sapos yu pasim tab, yu ken go het bihain long Ol Rekoding.",
+  "saveForm_sendStopped": "Salim i stop long {percent}%. Odio i stap long dispela brausa.",
   "saveForm_savedAndSent": "Rekoding i sev na i go pinis",
   "saveForm_titleTaken": "I gat rekoding wantaim dispela nem pinis. Makim narapela.",
   "saveForm_genre": "Kain",

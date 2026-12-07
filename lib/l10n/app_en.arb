@@ -332,6 +332,15 @@
   },
   "saveForm_saveAndSend": "Save and send",
   "saveForm_sendsToProject": "Once saved, it goes straight to the project.",
+  "saveForm_closeTabHint": "If you close the tab, you can carry on later in Recordings.",
+  "saveForm_sendStopped": "The upload stopped at {percent}%. The audio is kept in this browser.",
+  "@saveForm_sendStopped": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "saveForm_savedAndSent": "Recording saved and sent",
   "saveForm_titleTaken": "A recording with that name already exists. Choose another.",
   "saveForm_genre": "Genre",

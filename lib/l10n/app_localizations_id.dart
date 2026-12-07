@@ -725,6 +725,15 @@ class AppLocalizationsId extends AppLocalizations {
       'Setelah disimpan, rekaman langsung masuk ke proyek.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Jika tab ditutup, Anda bisa melanjutkan nanti di Rekaman.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'Pengiriman berhenti di $percent%. Audio tersimpan di browser ini.';
+  }
+
+  @override
   String get saveForm_savedAndSent => 'Rekaman disimpan dan dikirim';
 
   @override

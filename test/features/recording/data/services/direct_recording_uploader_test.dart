@@ -59,6 +59,9 @@ void main() {
     ).thenAnswer((_) async => 'test-token');
     resumable = MockResumableUploadService();
     repo = MockLocalRecordingRepository();
+    registerFallbackValue(const LocalRecordingsCompanion());
+    when(() => repo.upsertRecording(any())).thenAnswer((_) async {});
+    when(() => repo.deleteRecording(any())).thenAnswer((_) async => true);
   });
 
   DirectUploadMetadata sampleMeta() => DirectUploadMetadata(
@@ -566,6 +569,57 @@ void main() {
 
     expect(serverId, 'srv-A');
     expect(await realRepo.getRecordingById('web_srv-A'), isNull);
+  });
+
+  test('a small send cut short after the create keeps a row that leads back '
+      'to its stored audio, and one sent leaves none', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final rows = LocalRecordingRepository(db);
+    var putFails = true;
+    final auth = AuthenticatedClient(
+      client: MockClient(
+        (request) async => switch (request.url.path) {
+          '/api/oc/recordings' => http.Response('{"id": "srv-abc"}', 201),
+          '/api/oc/recordings/upload-url' => http.Response(
+            '{"upload_url": "https://storage.googleapis.com/b/o"}',
+            200,
+          ),
+          _ when request.method == 'PUT' => http.Response(
+            '',
+            putFails ? 503 : 200,
+          ),
+          _ => http.Response('{}', 200),
+        },
+      ),
+      storage: storage,
+    );
+    final uploader = DirectRecordingUploader(
+      client: auth,
+      recordingApi: apiRepoFor(auth),
+      resumableUploadService: resumable,
+      recordingRepo: rows,
+    );
+    FileSource stored() => FileSource.fromBytes(
+      Uint8List(10),
+      name: 'web_record_1.m4a',
+      storageKey: 'web_record_1.m4a',
+    );
+
+    await expectLater(
+      uploader.upload(source: stored(), meta: sampleMeta()),
+      throwsA(isA<Exception>()),
+    );
+    final row = await rows.getRecordingById('web_srv-abc');
+    expect(
+      [row?.uploadStatus, row?.serverId, row?.localFilePath, row?.userId],
+      ['web_uploading', 'srv-abc', 'web_record_1.m4a', 'user-1'],
+    );
+
+    putFails = false;
+    await uploader.upload(source: stored(), meta: sampleMeta());
+
+    expect(await rows.getRecordingById('web_srv-abc'), isNull);
   });
 
   test('recusa upload-url http inseguro sem fazer PUT', () async {

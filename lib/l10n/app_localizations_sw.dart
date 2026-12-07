@@ -733,6 +733,15 @@ class AppLocalizationsSw extends AppLocalizations {
       'Ikihifadhiwa, inaenda moja kwa moja kwenye mradi.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Ukifunga kichupo, utaendelea baadaye kwenye Rekodi.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'Kutuma kumesimama kwenye $percent%. Sauti imehifadhiwa kwenye kivinjari hiki.';
+  }
+
+  @override
   String get saveForm_savedAndSent => 'Rekodi imehifadhiwa na kutumwa';
 
   @override

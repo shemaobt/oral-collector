@@ -136,6 +136,7 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   int lostAnswers = 0;
   Completer<void>? answer;
   int cutShort = 0;
+  int reached = 42;
   int refusedChanges = 0;
   bool detailsLost = false;
   bool lookupsMissCut = false;
@@ -151,6 +152,7 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   }) async {
     sent.add(meta);
     bytes.add(await source.readRange(0, source.length));
+    onProgress?.call(reached, 100);
     await answer?.future;
     final cut = held.indexWhere(
       (r) => r.title == meta.title && r.uploadStatus == 'uploading',
@@ -175,11 +177,14 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
           id: webShadowRecordingId('srv-1'),
           projectId: meta.projectId,
           genreId: meta.genreId,
+          userId: Value(meta.userId),
           title: Value(meta.title),
           durationSeconds: Value(meta.durationSeconds),
-          fileSizeBytes: Value(meta.fileSizeBytes),
+          fileSizeBytes: const Value(100),
+          uploadedBytes: Value(reached),
           format: Value(meta.format),
           localFilePath: source.storageKey!,
+          serverId: const Value('srv-1'),
           uploadStatus: const Value('web_uploading'),
           recordedAt: meta.recordedAt,
         ),
@@ -1068,14 +1073,14 @@ void main() {
       await tap(tester, text);
     }
 
-    Future<void> sendFilled(WidgetTester tester) async {
+    Future<void> sendFilled(
+      WidgetTester tester, {
+      String until = 'Gravações',
+    }) async {
       await scrollAndTap(tester, 'Dona Iraci');
       await fill(tester, _thirtyTwoLetters);
       await scrollAndTap(tester, 'Salvar e enviar');
-      await pumpUntil(
-        tester,
-        () => find.text('Gravações').evaluate().isNotEmpty,
-      );
+      await pumpUntil(tester, () => find.text(until).evaluate().isNotEmpty);
     }
 
     testWidgets('1 — Narrativa, História de origem, Informal and a title are '
@@ -1305,15 +1310,17 @@ void main() {
       }
 
       expect(
-        [
-          pressOf<AppButton>('Enviando gravação…'),
-          pressOf<AppButton>('Depois'),
-          pressOf<AppWordButton>('Descartar'),
-        ],
-        [null, null, null],
+        [pressOf<AppButton>('Enviando 42%'), pressOf<AppButton>('Depois')],
+        [null, null],
       );
-      await tap(tester, 'Enviando gravação…');
-      await tap(tester, 'Descartar');
+      final sending = find.widgetWithText(AppButton, 'Enviando 42%');
+      expect(tester.widget<AppButton>(sending).sign, isNull);
+      expect(
+        find.text('Se fechar a aba, você continua depois em Gravações.'),
+        findsOneWidget,
+      );
+      expect(find.text('Descartar'), findsNothing);
+      await tap(tester, 'Enviando 42%');
       await tester.runAsync(() async {
         await tester.tap(
           find.bySemanticsLabel(
@@ -1334,6 +1341,57 @@ void main() {
         () => find.text('Gravações').evaluate().isNotEmpty,
       );
       expect(find.text('Gravação salva e enviada'), findsOneWidget);
+    });
+
+    testWidgets('1 — a send that stops at 42% needs you and keeps the audio '
+        'and the answers, and Tentar de novo sends it from there', (
+      tester,
+    ) async {
+      final result = await openPage(tester);
+      await scrollAndTap(tester, 'Narrativa');
+      await scrollAndTap(tester, 'História de Origem / Criação');
+      await scrollAndTap(tester, 'Informal');
+      await tester.enterText(find.byType(TextField).last, 'Chegada ao rio');
+      server.cutShort = 1;
+
+      await sendFilled(tester, until: 'Precisa de você');
+
+      expect(
+        find.text(
+          'O envio parou em 42%. O áudio está guardado neste navegador.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(AppWordButton, 'Descartar'), findsOneWidget);
+      expect(find.textContaining('Falha no envio'), findsNothing);
+      final row = (await tester.runAsync(savedRows))!.single;
+      expect(
+        [row.uploadStatus, row.localFilePath],
+        ['web_uploading', result.filePath],
+      );
+      expect(File(result.filePath).existsSync(), isTrue);
+      await scrollAndTap(tester, 'Tentar de novo');
+      await pumpUntil(
+        tester,
+        () => find.text('Gravações').evaluate().isNotEmpty,
+      );
+
+      expect(find.text('Gravação salva e enviada'), findsOneWidget);
+      expect(server.bytes.last, 'audio'.codeUnits);
+      expect(server.mine, [
+        [
+          'Chegada ao rio',
+          'g-narrative',
+          's-origin',
+          'casual',
+          'st-iraci',
+          _thirtyTwoLetters,
+        ],
+      ]);
+      expect(
+        [for (final r in (await tester.runAsync(savedRows))!) r.uploadStatus],
+        ['uploaded'],
+      );
     });
 
     testWidgets('Salvar e enviar right after Descartar sends nothing', (
