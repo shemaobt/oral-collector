@@ -729,6 +729,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveForm_sendsToProject => 'بعد الحفظ، يذهب مباشرة إلى المشروع.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'إذا أغلقت التبويب، تكمل لاحقًا في التسجيلات.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'توقف الإرسال عند $percent%. الصوت محفوظ في هذا المتصفح.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'تم تجاهل الإرسال';
+
+  @override
   String get saveForm_savedAndSent => 'تم حفظ التسجيل وإرساله';
 
   @override
