@@ -378,6 +378,30 @@ void main() {
     });
   }
 
+  testWidgets('projects that did not load are not said to be none, on the '
+      'wide web and on the phone', (tester) async {
+    for (final (size, web) in [
+      (const Size(1280, 800), true),
+      (kPhoneSize, false),
+    ]) {
+      await _open(
+        tester,
+        FakeAdminData(failing: {#projects}),
+        size: size,
+        web: web,
+      );
+      if (!web) {
+        await tester.tap(find.widgetWithText(Tab, 'Projects'));
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.byType(ProjectsSection), findsOneWidget);
+      expect(find.text('No projects yet.'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle(const Duration(seconds: 20));
+    }
+  });
+
   testWidgets('on the phone the first load of the queue is still rows, and a '
       'pull on an empty queue keeps saying it is empty', (tester) async {
     final data = FakeAdminData()..hold = Completer<void>();

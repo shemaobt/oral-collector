@@ -20,6 +20,12 @@ import 'package:oral_collector/features/recording/presentation/widgets/classify_
 import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_pill.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_steps.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/ficha_step_frame.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
 
@@ -62,6 +68,36 @@ class _Genres extends GenreNotifier {
       Genre(id: 'discourse', name: 'Oral Discourse'),
     ],
   );
+}
+
+Storyteller _person(String id, String name, {String projectId = 'p1'}) =>
+    Storyteller(
+      id: id,
+      projectId: projectId,
+      name: name,
+      sex: StorytellerSex.female,
+      externalAcceptanceConfirmed: true,
+      createdAt: DateTime(2026),
+    );
+
+final _iraci = _person('st-iraci', 'Dona Iraci');
+final _joaquim = _person('st-joaquim', 'Seu Joaquim');
+final _elsewhere = _person('st-else', 'Dona Zefa', projectId: 'p2');
+
+class _Storytellers extends ProjectStorytellersNotifier {
+  @override
+  ProjectStorytellersState build() => ProjectStorytellersState(
+    projectId: 'p1',
+    storytellers: [_iraci, _joaquim],
+  );
+
+  @override
+  Future<void> fetch(String projectId) async {}
+}
+
+class _Sync extends SyncNotifier {
+  @override
+  SyncState build() => const SyncState(isOnline: true);
 }
 
 Widget host(Widget child) => MaterialApp(
@@ -128,7 +164,11 @@ void main() {
       String? secondarySubcategoryId,
       String? secondaryRegisterId,
       Future<RecordingMutationResult> Function()? respond,
+      String? storytellerId = 'st-0',
+      List<Storyteller>? told,
       bool saveAtTheEnd = false,
+      String description = 'Seu Joaquim lembra a mudança da aldeia.',
+      List<String>? written,
     }) async {
       final saved = <ClassifyResult>[];
       final recording = LocalRecordingEntity(
@@ -148,6 +188,8 @@ void main() {
         uploadedBytes: 0,
         subcategoryId: subcategoryId,
         registerId: registerId,
+        storytellerId: storytellerId,
+        description: description,
         secondaryGenreId: secondaryGenreId,
         secondarySubcategoryId: secondarySubcategoryId,
         secondaryRegisterId: secondaryRegisterId,
@@ -155,6 +197,13 @@ void main() {
         reviewFlags: [
           if (registerId != null && !complete)
             const ReviewFlag(code: 'missing_classification', origin: 'server'),
+          if (registerId != null && storytellerId == null)
+            const ReviewFlag(code: 'missing_storyteller', origin: 'server'),
+          if (registerId != null && description.isEmpty)
+            const ReviewFlag(
+              code: 'insufficient_description',
+              origin: 'server',
+            ),
         ],
       );
       await pumpAtTextScale(
@@ -164,6 +213,11 @@ void main() {
         overrides: [
           genreNotifierProvider.overrideWith(_Genres.new),
           audioPlayerFactoryProvider.overrideWithValue(_player),
+          projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
+          syncNotifierProvider.overrideWith(_Sync.new),
+          recentStorytellersProvider.overrideWith(
+            (_) async => [_iraci, _elsewhere],
+          ),
         ],
         child: Builder(
           builder: (context) => TextButton(
@@ -176,6 +230,16 @@ void main() {
                     storyteller: null,
                     askAll: askAll,
                     saveAtTheEnd: saveAtTheEnd,
+                    onStoryteller: (storyteller) {
+                      told?.add(storyteller);
+                      return respond?.call() ??
+                          Future.value(RecordingMutationResult.success);
+                    },
+                    onDescription: (text) {
+                      written?.add(text);
+                      return respond?.call() ??
+                          Future.value(RecordingMutationResult.success);
+                    },
                     onAnswer: (answer) {
                       saved.add(answer);
                       return respond?.call() ??
@@ -591,6 +655,211 @@ void main() {
       expect(saved.last.subcategoryId, 'origin');
     });
 
+    group('who told it', () {
+      testWidgets('a slow save takes no second pick, not even through '
+          '«Outro»', (tester) async {
+        final saving = Completer<RecordingMutationResult>();
+        final told = <Storyteller>[];
+        await open(
+          tester,
+          genreId: 'narrative',
+          registerId: 'casual',
+          complete: true,
+          storytellerId: null,
+          told: told,
+          respond: () => saving.future,
+        );
+        await answer(tester, 'Dona Iraci');
+
+        await tester.tap(
+          find.bySemanticsLabel(pt.saveForm_otherPerson),
+          warnIfMissed: false,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Seu Joaquim'), findsNothing);
+        saving.complete(RecordingMutationResult.success);
+        await tester.pumpAndSettle();
+        expect(told.map((s) => s.id), ['st-iraci']);
+      });
+
+      testWidgets('is asked after the classification, and the tap saves it', (
+        tester,
+      ) async {
+        final told = <Storyteller>[];
+        await open(
+          tester,
+          genreId: 'narrative',
+          storytellerId: null,
+          told: told,
+        );
+        expect(dots(1, 2), findsOneWidget);
+
+        await answer(tester, pt.register_casual);
+        expect(find.text(pt.saveForm_whoTold), findsOneWidget);
+        expect(dots(2, 2), findsOneWidget);
+        await answer(tester, 'Dona Iraci');
+
+        expect(told.map((s) => s.id), ['st-iraci']);
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
+
+      testWidgets('is the only step when only it is missing, and «Outro» '
+          'picks from the whole list', (tester) async {
+        final told = <Storyteller>[];
+        await open(
+          tester,
+          genreId: 'narrative',
+          registerId: 'casual',
+          complete: true,
+          storytellerId: null,
+          told: told,
+        );
+        expect(dots(1, 1), findsOneWidget);
+        expect(find.text('Dona Zefa'), findsNothing);
+        await tester.tap(find.bySemanticsLabel(pt.saveForm_otherPerson));
+        await tester.pumpAndSettle();
+        await answer(tester, 'Seu Joaquim');
+
+        expect(told.map((s) => s.id), ['st-joaquim']);
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
+
+      testWidgets('stays when the person may not change it', (tester) async {
+        await open(
+          tester,
+          genreId: 'narrative',
+          registerId: 'casual',
+          complete: true,
+          storytellerId: null,
+          respond: () => Future.value(RecordingMutationResult.forbidden),
+        );
+        await answer(tester, 'Dona Iraci');
+        expect(find.text(pt.saveForm_whoTold), findsOneWidget);
+        expect(find.text(pt.recording_updateNoPermission), findsOneWidget);
+      });
+    });
+
+    group('what it is about', () {
+      const about = 'O rio subiu e levou a ponte.';
+
+      Future<List<String>> openLast(
+        WidgetTester tester, {
+        Future<RecordingMutationResult> Function()? respond,
+      }) async {
+        final written = <String>[];
+        await open(
+          tester,
+          genreId: 'narrative',
+          registerId: 'casual',
+          complete: true,
+          storytellerId: null,
+          description: '',
+          written: written,
+          respond: respond,
+        );
+        await answer(tester, 'Dona Iraci');
+        return written;
+      }
+
+      testWidgets('comes last, under the name just chosen, and «Salvar» '
+          'saves it and closes', (tester) async {
+        final written = await openLast(tester);
+        expect(find.text(pt.saveForm_whatAboutRecording), findsOneWidget);
+        expect(dots(2, 2), findsOneWidget);
+        expect(find.textContaining('Dona Iraci · '), findsOneWidget);
+
+        await tester.enterText(find.byType(TextField), '  $about ');
+        await answer(tester, pt.common_save);
+
+        expect(written, [about]);
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
+
+      testWidgets('a description too short is told so and not saved', (
+        tester,
+      ) async {
+        final written = await openLast(tester);
+
+        await tester.enterText(find.byType(TextField), 'O rio.');
+        await answer(tester, pt.common_save);
+
+        expect(
+          find.text(pt.recording_descriptionTooShortToSend),
+          findsOneWidget,
+        );
+        expect(written, isEmpty);
+      });
+
+      testWidgets('«Depois» closes and saves no description', (tester) async {
+        final written = await openLast(tester);
+
+        await tester.enterText(find.byType(TextField), about);
+        await answer(tester, pt.saveForm_later);
+
+        expect(written, isEmpty);
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
+
+      testWidgets('a slow «Salvar» takes no correction and no second tap', (
+        tester,
+      ) async {
+        var calls = 0;
+        final saving = Completer<RecordingMutationResult>();
+        final written = await openLast(
+          tester,
+          respond: () => calls++ == 0
+              ? Future.value(RecordingMutationResult.success)
+              : saving.future,
+        );
+        await tester.enterText(find.byType(TextField), about);
+        await answer(tester, pt.common_save);
+
+        await tester.tap(find.byType(TextField), warnIfMissed: false);
+        await tester.pump();
+        expect(tester.testTextInput.isVisible, isFalse);
+        await tester.tap(find.text(pt.common_save), warnIfMissed: false);
+        saving.complete(RecordingMutationResult.success);
+        await tester.pumpAndSettle();
+
+        expect(written, [about]);
+      });
+
+      testWidgets('keeps the text when it was not saved', (tester) async {
+        var calls = 0;
+        await openLast(
+          tester,
+          respond: () => Future.value(
+            calls++ == 0
+                ? RecordingMutationResult.success
+                : RecordingMutationResult.failed,
+          ),
+        );
+
+        await tester.enterText(find.byType(TextField), about);
+        await answer(tester, pt.common_save);
+
+        expect(find.text(about), findsOneWidget);
+        expect(find.text(pt.recording_updateFailed), findsOneWidget);
+      });
+
+      testWidgets('the keyboard does not cover «Salvar»', (tester) async {
+        await openLast(tester);
+
+        tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pumpAndSettle();
+
+        final keyboardTop =
+            (tester.view.physicalSize.height - 900) /
+            tester.view.devicePixelRatio;
+        expect(
+          tester.getRect(find.text(pt.common_save)).bottom,
+          lessThanOrEqualTo(keyboardTop),
+        );
+      });
+    });
+
     group('classificar', () {
       testWidgets('a classified recording is asked all three steps, each with '
           'its answer chosen', (tester) async {
@@ -601,6 +870,7 @@ void main() {
           registerId: 'casual',
           askAll: true,
           complete: true,
+          storytellerId: null,
         );
         expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
         expect(dots(1, 3), findsOneWidget);

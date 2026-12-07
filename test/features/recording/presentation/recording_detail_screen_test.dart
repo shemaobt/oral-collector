@@ -32,6 +32,10 @@ import 'package:oral_collector/features/recording/presentation/recording_detail_
 import 'package:oral_collector/features/recording/presentation/widgets/recording_edit_buttons.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_file_details.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_needs_block.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -51,8 +55,9 @@ class _FakeApiRepo implements RecordingApiRepository {
 }
 
 class _SavingApi extends _FakeApiRepo {
-  _SavingApi({this.unreachableAfter});
+  _SavingApi({this.unreachableAfter, this.flags});
 
+  final List<ReviewFlag>? flags;
   final Future<void>? unreachableAfter;
   final sent = <UpdateRecordingRequest>[];
 
@@ -66,7 +71,7 @@ class _SavingApi extends _FakeApiRepo {
       await gate;
       throw const SocketException('down');
     }
-    return (success: true, reviewFlags: null);
+    return (success: true, reviewFlags: flags);
   }
 }
 
@@ -193,6 +198,24 @@ _MockAudioPlayer _player() {
   return player;
 }
 
+final _iraci = Storyteller(
+  id: 'st-iraci',
+  projectId: 'p1',
+  name: 'Dona Iraci',
+  sex: StorytellerSex.female,
+  externalAcceptanceConfirmed: true,
+  createdAt: DateTime(2026),
+);
+
+class _Storytellers extends ProjectStorytellersNotifier {
+  @override
+  ProjectStorytellersState build() =>
+      ProjectStorytellersState(projectId: 'p1', storytellers: [_iraci]);
+
+  @override
+  Future<void> fetch(String projectId) async {}
+}
+
 void main() {
   const recordingId = 'rec-1';
 
@@ -253,6 +276,7 @@ void main() {
     RecordingApiRepository? api,
     Map<String, String>? storytellerNames,
     String openedAs = recordingId,
+    List<Override> overrides = const [],
   }) async {
     final screen = RecordingDetailScreen(recordingId: openedAs);
     await pumpAtTextScale(
@@ -278,6 +302,7 @@ void main() {
         audioPlayerFactoryProvider.overrideWithValue(_player),
         if (downloader != null)
           audioCacheDownloaderProvider.overrideWithValue(downloader),
+        ...overrides,
       ],
       child: shown == null
           ? screen
@@ -597,17 +622,22 @@ void main() {
       String openedAs = recordingId,
       bool online = true,
       Future<void>? unreachableAfter,
+      List<String> owed = const ['missing_classification'],
+      String? first,
+      List<ReviewFlag>? left,
+      String? held,
     }) async {
-      api = _SavingApi(unreachableAfter: unreachableAfter);
+      api = _SavingApi(unreachableAfter: unreachableAfter, flags: left);
       await seedRecording();
       await repo.updateRecording(
         recordingId,
         LocalRecordingsCompanion(
           storytellerId: const Value('st-1'),
+          description: Value(held),
           genreId: const Value(kUnclassifiedGenreId),
           reviewFlagsJson: Value(
-            encodeReviewFlags(const [
-              ReviewFlag(code: 'missing_classification', origin: 'server'),
+            encodeReviewFlags([
+              for (final code in owed) ReviewFlag(code: code, origin: 'server'),
             ]),
           ),
         ),
@@ -616,6 +646,10 @@ void main() {
         tester,
         sync: _ReconnectingSyncNotifier.new,
         api: api,
+        overrides: [
+          projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
+          recentStorytellersProvider.overrideWith((_) async => [_iraci]),
+        ],
         storytellerNames: {'st-1': 'Dona Iraci'},
         openedAs: openedAs,
       );
@@ -633,7 +667,7 @@ void main() {
       await answer(
         tester,
         l10n.recording_completeFicha,
-        l10n.saveForm_whatGenre,
+        first ?? l10n.saveForm_whatGenre,
       );
     }
 
@@ -648,6 +682,102 @@ void main() {
       );
 
       expect((await stored()).genreId, 'narrative');
+      await unmount(tester);
+    });
+
+    testWidgets('who told it is on the device and the server once tapped', (
+      tester,
+    ) async {
+      await openFicha(
+        tester,
+        owed: ['missing_storyteller'],
+        first: l10n.saveForm_whoTold,
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.text('Dona Iraci'));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whoTold).evaluate().isEmpty,
+      );
+
+      expect((await stored()).storytellerId, 'st-iraci');
+      expect(api.sent.single.storytellerId, 'st-iraci');
+      await unmount(tester);
+    });
+
+    testWidgets('«Salvar» puts the description on the device and the '
+        'server, and the page says the ficha is complete', (tester) async {
+      await openFicha(
+        tester,
+        owed: ['insufficient_description'],
+        first: l10n.saveForm_whatAboutRecording,
+        left: const [],
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      const about = 'The river rose and took the bridge.';
+      await tester.enterText(find.byType(TextField), about);
+      await tester.tap(find.text(l10n.common_save));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whatAboutRecording).evaluate().isEmpty,
+      );
+
+      expect((await stored()).description, about);
+      expect(api.sent.single.description, about);
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.recording_fichaComplete).evaluate().isNotEmpty,
+      );
+      expect(find.text(l10n.recording_completeFicha), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('«Depois» keeps the earlier answer and the recording still '
+        'owes the description', (tester) async {
+      await openFicha(
+        tester,
+        owed: ['missing_storyteller', 'insufficient_description'],
+        first: l10n.saveForm_whoTold,
+        left: const [
+          ReviewFlag(code: 'insufficient_description', origin: 'server'),
+        ],
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await answer(tester, 'Dona Iraci', l10n.saveForm_whatAboutRecording);
+
+      await tester.tap(find.text(l10n.saveForm_later));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whatAboutRecording).evaluate().isEmpty,
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      expect((await stored()).storytellerId, 'st-iraci');
+      expect(find.text(l10n.recording_completeFicha), findsOneWidget);
+      expect(find.text(l10n.recording_fichaComplete), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('«Salvar» sends a description the device already holds but '
+        'the server does not', (tester) async {
+      const about = 'The river rose and took the bridge.';
+      await openFicha(
+        tester,
+        owed: ['insufficient_description'],
+        first: l10n.saveForm_whatAboutRecording,
+        held: about,
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.text(l10n.common_save));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whatAboutRecording).evaluate().isEmpty,
+      );
+
+      expect(api.sent.single.description, about);
       await unmount(tester);
     });
 
@@ -1040,6 +1170,8 @@ void main() {
         expect(api.sent.last.secondarySubcategoryId, 'public-speech');
         expect(api.sent.last.secondaryRegisterId, 'ceremonial');
         expect(api.sent.last.registerId, 'formal');
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text(l10n.recording_fichaComplete), findsNothing);
         await unmount(tester);
       },
     );
