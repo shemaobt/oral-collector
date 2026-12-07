@@ -96,18 +96,13 @@ ButtonStyle handCutButtonStyle(
   HandCutButtonTone tone,
   TextStyle? labelStyle, {
   HandCutButtonSize size = HandCutButtonSize.regular,
-  required bool dark,
 }) {
   final (fill, label, shadow) = switch (tone) {
     HandCutButtonTone.ink => (c.primary, c.onPrimary, shadows.ink),
     HandCutButtonTone.quiet => (c.card, c.foreground, shadows.paper),
     HandCutButtonTone.quietOnCard => (c.pale, c.foreground, shadows.paper),
     HandCutButtonTone.record => (c.mic, c.onColor, shadows.brick),
-    HandCutButtonTone.danger => (
-      c.error,
-      dark ? c.background : AppColors.white,
-      shadows.danger,
-    ),
+    HandCutButtonTone.danger => (c.error, c.onError, shadows.danger),
   };
   Color labelFor(Set<WidgetState> s) =>
       s.contains(WidgetState.disabled) ? c.secondary : label;

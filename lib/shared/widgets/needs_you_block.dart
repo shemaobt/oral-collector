@@ -91,6 +91,8 @@ class NeedsYouBlock extends StatelessWidget {
               secondary: AppColors.secondary,
               card: AppColors.noteGround,
               pale: AppColors.notePale,
+              error: AppColors.error,
+              onError: AppColors.white,
             ),
           }.values,
         ),

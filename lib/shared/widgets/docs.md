@@ -253,9 +253,9 @@ Path: @/lib/shared/widgets
   button fill `noteInk`, cream on that fill, muted `#5A5A3E`, `card` the
   note's ground `noteGround`, `pale` the note's `notePale`, and the warm
   printed shadow `PrintedShadows.onNote` through `PrintedShadowsOverride`.
-  Content that
-  reads those `AppColors` roles needs no colour of its own; `background`,
-  `soft`, `error` and the rest stay dark-mode values; with no
+  The danger button there is the light one: `error` `#872F00` with a white
+  `onError`. Content that reads those `AppColors` roles needs no colour of its
+  own; `background`, `soft` and the rest stay dark-mode values; with no
   `action` the block is the title and the sentence alone. `children` stack
   under the title, each 12 apart, for a block that holds several entries.
 - **Regression coverage** lives in

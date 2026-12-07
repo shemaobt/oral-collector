@@ -41,7 +41,6 @@ class AppButton extends StatelessWidget {
             : tone,
         Theme.of(context).textTheme.labelLarge,
         size: size,
-        dark: Theme.of(context).brightness == Brightness.dark,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

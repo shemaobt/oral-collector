@@ -68,6 +68,7 @@ void main() {
     WidgetTester tester,
     ThemeData theme, {
     bool enabled = true,
+    HandCutButtonTone tone = HandCutButtonTone.ink,
   }) async {
     await pumpAtTextScale(
       tester,
@@ -78,6 +79,7 @@ void main() {
         action: AppButton(
           label: 'Tentar de novo',
           onPressed: enabled ? () {} : null,
+          tone: tone,
         ),
       ),
     );
@@ -123,6 +125,37 @@ void main() {
     expect(
       contrast(inkOf(tester, 'Tentar de novo'), ground),
       greaterThanOrEqualTo(4.0),
+    );
+  });
+
+  testWidgets('its danger button is the light one in dark mode', (
+    tester,
+  ) async {
+    await pumpBlock(tester, AppTheme.darkTheme, tone: HandCutButtonTone.danger);
+    final fill = painterOf(tester).fill;
+    final label = inkOf(tester, 'Tentar de novo');
+
+    expect([fill, label], [AppColors.light.error, AppColors.white]);
+    expect(contrast(label, fill), greaterThanOrEqualTo(4.5));
+    expect(contrast(fill, AppColors.dark.soft), greaterThanOrEqualTo(3.0));
+  });
+
+  testWidgets('outside it the dark danger button stays as it was', (
+    tester,
+  ) async {
+    await pumpAtTextScale(
+      tester,
+      theme: AppTheme.darkTheme,
+      child: AppButton(
+        label: 'Excluir',
+        onPressed: () {},
+        tone: HandCutButtonTone.danger,
+      ),
+    );
+
+    expect(
+      [painterOf(tester).fill, inkOf(tester, 'Excluir')],
+      [AppColors.dark.error, AppColors.dark.background],
     );
   });
 
