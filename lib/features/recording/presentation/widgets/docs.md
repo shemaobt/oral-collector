@@ -8,7 +8,8 @@ Path: @/lib/features/recording/presentation/widgets
   category, classify, replace audio, edit details, leave-without-saving),
   the detail screen's
   header, needs block and file details, the guided ficha-completion overlay/pill/sheet
-  (`CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`, ENG-374),
+  (`CompleteFichaOverlay`/`CompleteFichaPill`, ENG-374; the question sheets
+  of `showCompleteFichaSteps`, ENG-3162),
   recording flow widgets
   (waveforms, finalizing overlays, recording step), the web's part rows
   (`WebPartRow`) and part panel (`WebPartPanel`), whose choices
@@ -66,9 +67,10 @@ Path: @/lib/features/recording/presentation/widgets
   is web-only.
 - The taxonomy-edit dialogs (classify, move category, secondary
   classification) return a value object the detail screen consumes to
-  call the server and mirror the change locally; the replace-audio
-  dialog is the confirmation gate that fronts
-  `_handleReplaceAudio` on the detail screen.
+  call the server and mirror the change locally. The replace-audio
+  dialog no longer fronts anything, and leaves in ENG-3170: «Trocar o
+  áudio» asks with the kit's question only when it cannot be undone
+  (ENG-3161).
 - Recording-flow widgets (the recording step, scrolling
   waveform, finalizing overlay, confirmation step) consume
   `recordingSessionNotifierProvider` and visualize the segmented
@@ -127,28 +129,24 @@ Path: @/lib/features/recording/presentation/widgets
   narrowing it (the narrowed rows if it was never read so), because a browser
   keeps no recordings;
   on a device, `recentStorytellersProvider`.
-- `CompleteFichaOverlay`/`CompleteFichaPill`/`CompleteFichaSheet`
+- `CompleteFichaOverlay`/`CompleteFichaPill`
   ([complete_ficha_overlay.dart](complete_ficha_overlay.dart) /
-  [complete_ficha_pill.dart](complete_ficha_pill.dart) /
-  [complete_ficha_sheet.dart](complete_ficha_sheet.dart), ENG-374) are the
-  guided-completion widgets that replaced the detail screen's classify
-  banner: a floating pill showing how many `PendencyKind`s
+  [complete_ficha_pill.dart](complete_ficha_pill.dart), ENG-374) show how
+  many `PendencyKind`s
   ([../../domain/entities/review_pendency.dart](../../domain/entities/review_pendency.dart))
-  a recording still owes, and the bottom-sheet checklist it opens. All three are
-  presentational — they take the step list, the resolved set, and callbacks —
-  and own no providers; the orchestration (opening the sheet, recomputing
-  what is resolved, routing a tapped step to an editor) lives on
-  [../recording_detail_screen.dart](../recording_detail_screen.dart), see
-  [../docs.md](../docs.md). Two layout rules are load-bearing and easy to undo
-  by accident. The overlay exists as a separate widget so the pill's placement
-  can be tested without the screen (which cannot be pumped loaded), and it is
-  where the safe-area offset, the wide-layout offset above the docked player
-  strip, and the width constraint on the pill all live. The sheet scrolls its
-  step list inside a `Flexible`/`SingleChildScrollView` and keeps the CTA
-  outside it: at 2.0x the steps alone outgrow a phone screen, and a CTA that
-  scrolled with them ended up below the bottom edge with nothing left to bring
-  it back. Its subtitle counts the steps that are still *open*, not the length
-  of the list, and disappears when that count reaches zero.
+  a recording still owes. The overlay exists as a separate widget so the
+  pill's placement can be tested without the screen, and it is where the
+  safe-area offset, the wide-layout offset above the docked player strip, and
+  the width constraint on the pill all live.
+- `showCompleteFichaSteps` ([complete_ficha_steps.dart](complete_ficha_steps.dart),
+  ENG-3162) asks what the classification is missing, one question per step.
+  What it asks is frozen when it opens; a tapped answer goes to the caller's
+  save with every answer so far, and the next step shows only once that save
+  succeeded. `FichaStepFrame` ([ficha_step_frame.dart](ficha_step_frame.dart))
+  is the one frame every step shares: it stays put, as tall as its step, and
+  only the question and its answers slide (forward from ahead, back from
+  behind; neither they nor back take a tap while they move; at once with less
+  motion). Its play, back and close discs are all pale (`onCard`).
 - `PendingWebUploadCard` (ENG-196) is the presentational, stateless card for
   one resumable web upload, rendered once per item by
   `PendingWebUploadsBanner` ([./pending_web_uploads_banner.dart](pending_web_uploads_banner.dart)).
@@ -214,7 +212,8 @@ Path: @/lib/features/recording/presentation/widgets
 
 - **«Para salvar» is `ParaSalvarSheet` with one `ParaSalvarRow` per kept
   recording (ENG-3134).** Home's «Falta fazer» opens it. A row's disc plays the
-  finished audio, else the segments in order, as one source. «Continuar
+  finished audio, else the segments in order, as one source; on the web it
+  plays the bytes kept in browser storage (ENG-3508). «Continuar
   gravando» shows only where it can work: on a phone, on a recording that was
   interrupted, never on one with finished audio (kept by «Depois»). It
   pushes `/record`, like every other phone entry to the recording screen. «Descartar todas» asks first and deletes exactly the

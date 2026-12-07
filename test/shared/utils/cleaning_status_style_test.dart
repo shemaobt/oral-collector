@@ -19,6 +19,7 @@ const _testColors = AppColorSet(
   onPrimary: Color(0xFFFFFFFF),
   border: Color(0xFFCCCCCC),
   error: Color(0xFFAA0000),
+  onError: Color(0xFFAA0000),
   deep: Color(0xFF000000),
   soft: Color(0xFF000000),
   wood: Color(0xFF000000),

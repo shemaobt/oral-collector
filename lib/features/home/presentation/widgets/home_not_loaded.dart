@@ -10,9 +10,10 @@ import '../../../../shared/widgets/brush_sign.dart';
 const double _gap = 14;
 
 class HomeNotLoaded extends StatelessWidget {
-  const HomeNotLoaded({super.key, required this.onRetry});
+  const HomeNotLoaded({super.key, required this.onRetry, this.message});
 
   final VoidCallback onRetry;
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +32,7 @@ class HomeNotLoaded extends StatelessWidget {
           ),
           const SizedBox(height: _gap),
           Text(
-            l10n.home_loadFailed,
+            message ?? l10n.home_loadFailed,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: AppColors.of(context).foreground,

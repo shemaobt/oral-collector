@@ -66,6 +66,34 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_retry => 'Jaribu tena';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'Saa zitaonekana mtandao utakaporudi.';
+
+  @override
+  String get projectHours_loadFailed => 'Imeshindwa kupakia saa.';
+
+  @override
+  String get projectHours_title => 'Saa kwa kila kategoria ndogo';
+
+  @override
+  String get projectHours_lead =>
+      'Kiasi kilichorekodiwa katika kila aina ya hadithi.';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rekodi $count',
+      one: 'rekodi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'Bado hakuna rekodi';
+
+  @override
   String get common_move => 'Hamisha';
 
   @override
@@ -705,6 +733,18 @@ class AppLocalizationsSw extends AppLocalizations {
       'Ikihifadhiwa, inaenda moja kwa moja kwenye mradi.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Ukifunga kichupo, utaendelea baadaye kwenye Rekodi.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'Kutuma kumesimama kwenye $percent%. Sauti imehifadhiwa kwenye kivinjari hiki.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'Kutuma kumefutwa';
+
+  @override
   String get saveForm_savedAndSent => 'Rekodi imehifadhiwa na kutumwa';
 
   @override
@@ -905,8 +945,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_replaceConfirm => 'Badilisha';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'Faili ya kubadilishia lazima iwe ya $expected, lakini ni $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Chagua faili ya $format, kama ya asili.';
   }
 
   @override
@@ -915,6 +955,16 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => 'Sauti imebadilishwa';
+
+  @override
+  String get recording_replaceForGoodTitle => 'Badilisha sauti?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'Sauti ya mradi itabadilishwa na faili utakalochagua. Huwezi kutendua hili.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Badilisha';
 
   @override
   String get recording_replaceFailed => 'Imeshindwa kubadilisha sauti';
@@ -1129,14 +1179,14 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'URL ya sauti haipatikani kwa rekodi hii.';
+      'Sauti ya rekodi hii bado haipatikani.';
 
   @override
   String get trim_localNotAvailable =>
       'Faili ya sauti ya ndani haipatikani. Pakua rekodi kwanza.';
 
   @override
-  String get trim_atLeastOneSegment => 'Angalau sehemu moja lazima ihifadhiwe';
+  String get trim_atLeastOneSegment => 'Sehemu moja ya rekodi lazima ibaki.';
 
   @override
   String get trim_segments => 'Sehemu';
@@ -1149,7 +1199,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Gusa kwenye wimbi la sauti hapo juu ili kuweka\nalama za kugawa na kugawa rekodi hii';
 
   @override
-  String get trim_splitting => 'Inagawa...';
+  String get trim_splitting => 'Inagawanya';
 
   @override
   String trim_saveSegments(int count) {
@@ -1202,11 +1252,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_saveConfirmTitle => 'Hifadhi mabadiliko?';
-
-  @override
-  String trim_saveConfirmBody(int count) {
-    return 'Hii itabadilisha rekodi ya awali na sehemu $count. Kitendo hiki hakiwezi kubatilishwa.';
-  }
 
   @override
   String get trim_copyFromPrevious => 'Nakili kutoka iliyotangulia';
@@ -1494,6 +1539,70 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'Lazima kibaki kipande cha rekodi.';
+
+  @override
+  String get trim_dividingDontClose => 'Inagawanya, usifunge kichupo';
+
+  @override
+  String get trim_savingDontClose => 'Inahifadhi, usifunge kichupo';
+
+  @override
+  String get trim_stillRunning =>
+      'Bado haijaisha. Mabadiliko yataonekana hapa yakiwa tayari.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'Uainishaji mbadala wa rekodi hii ni sawa na ule mkuu. Urekebishe kabla ya kugawanya.';
+
+  @override
+  String get common_fix => 'Rekebisha';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekodi ya awali inaondoka, na sehemu $count zinabaki kama rekodi. Kitendo hiki hakiwezi kubatilishwa.',
+      one:
+          'Rekodi ya awali inaondoka, na sehemu inabaki kama rekodi. Kitendo hiki hakiwezi kubatilishwa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekodi ya awali inaondoka, na sehemu $count zinabaki kama rekodi.',
+      one: 'Rekodi ya awali inaondoka, na sehemu inabaki kama rekodi.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Sehemu $parts zinatupwa.',
+      one: 'Sehemu $parts inatupwa.',
+    );
+    return '$_temp0 $_temp1 Kitendo hiki hakiwezi kubatilishwa.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'Hifadhi sauti?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'Rekodi inabadilishwa na mpya, yenye sauti iliyobadilishwa. Kitendo hiki hakiwezi kubatilishwa.';
+
+  @override
+  String get trim_volumeSaved => 'Sauti imehifadhiwa';
+
+  @override
+  String get trim_notSaved => 'Imeshindikana kuhifadhi.';
+
+  @override
+  String get common_see => 'Ona';
 
   @override
   String trim_recordedOn(String date) {
@@ -2248,6 +2357,18 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get genre_oralDiscourseDesc =>
       'Hotuba, mafundisho, sala, na aina za mazungumzo ya mdomo';
+
+  @override
+  String get genre_narrativeShort => 'simulizi';
+
+  @override
+  String get genre_poeticSongShort => 'ushairi';
+
+  @override
+  String get genre_instructionalShort => 'mafundisho';
+
+  @override
+  String get genre_oralDiscourseShort => 'hotuba';
 
   @override
   String get sub_historicalNarrative => 'Simulizi ya Kihistoria';

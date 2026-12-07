@@ -26,6 +26,14 @@ String localizedGenreName(
   return _genreNames[titleCase]?.call(l10n) ?? titleCase;
 }
 
+String localizedGenreShortName(
+  AppLocalizations l10n,
+  String fallback, {
+  required String id,
+}) =>
+    _genreShortNames[fallback]?.call(l10n) ??
+    localizedGenreName(l10n, fallback, id: id).toLowerCase();
+
 String localizedGenreDescription(
   AppLocalizations l10n,
   String fallback, {
@@ -68,6 +76,13 @@ final _genreNames = <String, String Function(AppLocalizations)>{
   'Poetic / Song': (l10n) => l10n.genre_poeticSong,
   'Instructional / Regulatory': (l10n) => l10n.genre_instructional,
   'Oral Discourse': (l10n) => l10n.genre_oralDiscourse,
+};
+
+final _genreShortNames = <String, String Function(AppLocalizations)>{
+  'Narrative': (l10n) => l10n.genre_narrativeShort,
+  'Poetic / Song': (l10n) => l10n.genre_poeticSongShort,
+  'Instructional / Regulatory': (l10n) => l10n.genre_instructionalShort,
+  'Oral Discourse': (l10n) => l10n.genre_oralDiscourseShort,
 };
 
 final _genreDescriptions = <String, String Function(AppLocalizations)>{

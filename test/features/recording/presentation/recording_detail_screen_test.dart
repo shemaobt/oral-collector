@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,14 +12,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/recording/data/local_recording_entity_to_companion.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/audio_downloader.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
+import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/move_category_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_edit_buttons.dart';
@@ -29,6 +38,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/pump_until.dart';
 import '../../../support/signed_in.dart';
 import '../../../support/text_scale.dart';
 
@@ -39,6 +49,45 @@ class _FakeApiRepo implements RecordingApiRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName} not expected');
+}
+
+class _SavingApi extends _FakeApiRepo {
+  _SavingApi({this.unreachableAfter});
+
+  final Future<void>? unreachableAfter;
+  final sent = <UpdateRecordingRequest>[];
+
+  @override
+  Future<UpdateRecordingOutcome> updateRecording(
+    String serverId,
+    UpdateRecordingRequest request,
+  ) async {
+    sent.add(request);
+    if (unreachableAfter case final gate?) {
+      await gate;
+      throw const SocketException('down');
+    }
+    return (success: true, reviewFlags: null);
+  }
+}
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState(
+    genres: [
+      Genre(
+        id: 'narrative',
+        name: 'Narrative',
+        subcategories: [
+          Subcategory(
+            id: 'origin',
+            genreId: 'narrative',
+            name: 'Origin / Creation Story',
+          ),
+        ],
+      ),
+    ],
+  );
 }
 
 class _OfflineSyncNotifier extends SyncNotifier {
@@ -54,12 +103,73 @@ class _ReconnectingSyncNotifier extends _OfflineSyncNotifier {
   void reconnect() => state = state.copyWith(isOnline: true);
 }
 
+class _ResendingSyncNotifier extends _OfflineSyncNotifier {
+  _ResendingSyncNotifier(this._repo);
+
+  final LocalRecordingRepository _repo;
+
+  @override
+  Future<void> resetAndRetry(String recordingId) => _repo.updateRecording(
+    recordingId,
+    const LocalRecordingsCompanion(uploadStatus: Value('local')),
+  );
+}
+
 class _RefusingSyncNotifier extends _OfflineSyncNotifier {
   @override
   Future<void> resetAndRetry(String recordingId) async {}
 }
 
 class _MockAudioPlayer extends Mock implements AudioPlayer {}
+
+class _BrokenPicker extends FilePicker {
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async => throw PlatformException(code: 'unknown_path');
+}
+
+class _CountingPicker extends FilePicker {
+  _CountingPicker({this.meanwhile});
+
+  final Future<String> Function()? meanwhile;
+  var opened = 0;
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async {
+    opened++;
+    final path = await meanwhile?.call();
+    return path == null
+        ? null
+        : FilePickerResult([
+            PlatformFile(name: path.split('/').last, path: path, size: 1),
+          ]);
+  }
+}
 
 _MockAudioPlayer _player() {
   final player = _MockAudioPlayer();
@@ -134,21 +244,30 @@ void main() {
     Size size = kPhoneSize,
     ValueListenable<bool>? shown,
     AudioCacheDownloader? downloader,
+    RecordingApiRepository? api,
+    Map<String, String>? storytellerNames,
+    String openedAs = recordingId,
   }) async {
-    const screen = RecordingDetailScreen(recordingId: recordingId);
+    final screen = RecordingDetailScreen(recordingId: openedAs);
     await pumpAtTextScale(
       tester,
       size: size,
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         // The real Drift watch stream leaves a pending Timer that flutter_test
         // flags on teardown; the screen reads the row directly during load, so
         // an empty stream is enough here.
         localRecordingStreamProvider(
-          recordingId,
+          openedAs,
         ).overrideWith((ref) => const Stream<LocalRecordingEntity?>.empty()),
-        recordingApiRepositoryProvider.overrideWithValue(_FakeApiRepo()),
+        recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
+        if (storytellerNames != null)
+          storytellerNamesProvider.overrideWith(
+            (ref) async => storytellerNames,
+          ),
         syncNotifierProvider.overrideWith(sync),
+        genreNotifierProvider.overrideWith(_Genres.new),
         signedInAs(as),
         audioPlayerFactoryProvider.overrideWithValue(_player),
         if (downloader != null)
@@ -173,11 +292,13 @@ void main() {
     String as = 'owner',
     String uploadStatus = 'uploaded',
     String? secondaryGenreId,
+    String? serverId = 'srv-1',
     Size size = kPhoneSize,
   }) async {
     await seedRecording(
       uploadStatus: uploadStatus,
       secondaryGenreId: secondaryGenreId,
+      serverId: serverId,
     );
     await pumpScreen(tester, as: as, size: size);
     for (var i = 0; i < 12; i++) {
@@ -222,6 +343,69 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text(l10n.common_save), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('opened by the server id, saving the details shows the new '
+      'name on the page', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await seedRecording();
+    await pumpScreen(
+      tester,
+      sync: _ReconnectingSyncNotifier.new,
+      api: _SavingApi(),
+      openedAs: 'srv-1',
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    (ProviderScope.containerOf(
+              tester.element(find.byType(RecordingDetailScreen)),
+            ).read(syncNotifierProvider.notifier)
+            as _ReconnectingSyncNotifier)
+        .reconnect();
+
+    await tester.tap(find.text(l10n.recording_editDetails));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.enterText(find.byType(TextField).first, 'The new name');
+    await tester.enterText(
+      find.byType(TextField).last,
+      'A folk tale about the river spirits.',
+    );
+    await tester.tap(find.text(l10n.common_save));
+    await pumpUntil(
+      tester,
+      () => find.text(l10n.common_save).evaluate().isEmpty,
+    );
+
+    expect(find.text('The new name'), findsWidgets);
+    expect((await repo.getRecordingById(recordingId))!.title, 'The new name');
+    await unmount(tester);
+  });
+
+  testWidgets('opened by the server id, «Tentar de novo» on a refused edited '
+      'audio sends it again and the page leaves «Falta»', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await seedRecording(uploadStatus: 'failed_refused');
+    await pumpScreen(
+      tester,
+      sync: () => _ResendingSyncNotifier(repo),
+      openedAs: 'srv-1',
+    );
+    await pumpUntil(
+      tester,
+      () => find.text(l10n.common_retry).evaluate().isNotEmpty,
+    );
+
+    await tester.tap(find.text(l10n.common_retry));
+    await pumpUntil(
+      tester,
+      () => find.text(l10n.common_retry).evaluate().isEmpty,
+    );
+
+    expect((await repo.getRecordingById(recordingId))!.uploadStatus, 'local');
     await unmount(tester);
   });
 
@@ -368,6 +552,210 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('opened by the server id, «Tirar a outra» clears the secondary '
+      'and the page leaves «Falta»', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await seedRecording(secondaryGenreId: 'g1');
+    await pumpScreen(tester, openedAs: 'srv-1');
+    await pumpUntil(
+      tester,
+      () => find.text(l10n.recording_needRemoveSecondary).evaluate().isNotEmpty,
+    );
+
+    await tester.tap(find.text(l10n.recording_needRemoveSecondary));
+    await pumpUntil(
+      tester,
+      () => find.text(l10n.recording_needRemoveSecondary).evaluate().isEmpty,
+    );
+
+    expect((await repo.getRecordingById(recordingId))!.secondaryGenreId, null);
+    await unmount(tester);
+  });
+
+  group('«Completar ficha»', () {
+    late _SavingApi api;
+
+    Future<LocalRecording> stored() async =>
+        (await repo.getRecordingById(recordingId))!;
+
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    Future<void> answer(WidgetTester tester, String label, String next) async {
+      await tester.tap(find.text(label));
+      await pumpUntil(tester, () => find.text(next).evaluate().isNotEmpty);
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    Future<void> openFicha(
+      WidgetTester tester, {
+      String openedAs = recordingId,
+      bool online = true,
+      Future<void>? unreachableAfter,
+    }) async {
+      api = _SavingApi(unreachableAfter: unreachableAfter);
+      await seedRecording();
+      await repo.updateRecording(
+        recordingId,
+        LocalRecordingsCompanion(
+          storytellerId: const Value('st-1'),
+          genreId: const Value(kUnclassifiedGenreId),
+          reviewFlagsJson: Value(
+            encodeReviewFlags(const [
+              ReviewFlag(code: 'missing_classification', origin: 'server'),
+            ]),
+          ),
+        ),
+      );
+      await pumpScreen(
+        tester,
+        sync: _ReconnectingSyncNotifier.new,
+        api: api,
+        storytellerNames: {'st-1': 'Dona Iraci'},
+        openedAs: openedAs,
+      );
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.recording_completeFicha).evaluate().isNotEmpty,
+      );
+      if (online) {
+        (ProviderScope.containerOf(
+                  tester.element(find.byType(RecordingDetailScreen)),
+                ).read(syncNotifierProvider.notifier)
+                as _ReconnectingSyncNotifier)
+            .reconnect();
+      }
+      await answer(
+        tester,
+        l10n.recording_completeFicha,
+        l10n.saveForm_whatGenre,
+      );
+    }
+
+    testWidgets('opened by the server id, an answer is saved on the '
+        'recording', (tester) async {
+      await openFicha(tester, openedAs: 'srv-1');
+
+      await answer(
+        tester,
+        l10n.genre_narrative,
+        l10n.saveForm_whatKind('narrative'),
+      );
+
+      expect((await stored()).genreId, 'narrative');
+      await unmount(tester);
+    });
+
+    testWidgets('the question names who told the story', (tester) async {
+      await openFicha(tester);
+
+      expect(find.textContaining('Dona Iraci · 8:02'), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('each answer is on the device and the server before the next '
+        'question shows', (tester) async {
+      await openFicha(tester);
+
+      await answer(
+        tester,
+        l10n.genre_narrative,
+        l10n.saveForm_whatKind('narrative'),
+      );
+      expect((await stored()).genreId, 'narrative');
+      expect(api.sent.single.genreId, 'narrative');
+
+      await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
+      expect((await stored()).subcategoryId, 'origin');
+      expect(api.sent.last.subcategoryId, 'origin');
+
+      await tester.tap(find.text(l10n.register_casual));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_howWasSpeech).evaluate().isEmpty,
+      );
+      final saved = await stored();
+      expect(
+        (saved.genreId, saved.subcategoryId, saved.registerId),
+        ('narrative', 'origin', 'casual'),
+      );
+      expect(api.sent.last.registerId, 'casual');
+      expect(api.sent, hasLength(3));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(l10n.recording_savedOnDeviceOnly), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('answers kept only on the device are told once, when the '
+        'sheet closes', (tester) async {
+      await openFicha(tester, online: false);
+
+      await answer(
+        tester,
+        l10n.genre_narrative,
+        l10n.saveForm_whatKind('narrative'),
+      );
+      await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
+      expect(find.text(l10n.recording_savedOnDeviceOnly), findsNothing);
+
+      await tester.tap(find.text(l10n.register_casual));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_howWasSpeech).evaluate().isEmpty,
+      );
+
+      expect(find.text(l10n.recording_savedOnDeviceOnly), findsOneWidget);
+      expect((await stored()).registerId, 'casual');
+      await unmount(tester);
+    });
+
+    testWidgets('an answer still saving when the sheet closes is told too, '
+        'once it stays on the device', (tester) async {
+      final network = Completer<void>();
+      await openFicha(tester, unreachableAfter: network.future);
+
+      await tester.tap(find.text(l10n.genre_narrative));
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(l10n.common_close).last);
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whatGenre).evaluate().isEmpty,
+      );
+      network.complete();
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.recording_savedOnDeviceOnly).evaluate().isNotEmpty,
+      );
+
+      expect((await stored()).genreId, 'narrative');
+      await unmount(tester);
+    });
+
+    testWidgets('closing after the first answer keeps it and leaves the rest '
+        'missing', (tester) async {
+      await openFicha(tester);
+
+      await answer(
+        tester,
+        l10n.genre_narrative,
+        l10n.saveForm_whatKind('narrative'),
+      );
+      await tester.tap(find.bySemanticsLabel(l10n.common_close).last);
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whatKind('narrative')).evaluate().isEmpty,
+      );
+
+      final saved = await stored();
+      expect(
+        (saved.genreId, saved.subcategoryId, saved.registerId),
+        ('narrative', null, null),
+      );
+      expect(api.sent, hasLength(1));
+      expect(find.text(l10n.saveForm_whatKind('narrative')), findsNothing);
+      await unmount(tester);
+    });
+  });
+
   Future<void> openMenu(WidgetTester tester) async {
     await tester.tap(find.bySemanticsLabel(l10n.common_moreActions));
     await tester.pump();
@@ -391,6 +779,165 @@ void main() {
       expect(find.text(word), findsOneWidget);
     }
     await unmount(tester);
+  });
+
+  testWidgets('a picker that fails says the audio was not replaced', (
+    tester,
+  ) async {
+    FilePicker.platform = _BrokenPicker();
+    await pumpLoaded(tester, uploadStatus: 'local', serverId: null);
+
+    await openMenu(tester);
+    await tester.tap(find.text(l10n.recording_menuReplaceAudio));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text(l10n.recording_replaceFailed), findsOneWidget);
+    await unmount(tester);
+  });
+
+  group('«Trocar o áudio» on a sent recording whose audio left the phone', () {
+    Future<_CountingPicker> tapReplace(
+      WidgetTester tester, {
+      String uploadStatus = 'uploaded',
+      String? serverId = 'srv-1',
+    }) async {
+      final picker = _CountingPicker();
+      FilePicker.platform = picker;
+      await pumpLoaded(tester, uploadStatus: uploadStatus, serverId: serverId);
+      await openMenu(tester);
+      await tester.tap(find.text(l10n.recording_menuReplaceAudio));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      return picker;
+    }
+
+    testWidgets('asks first, and «Cancelar» changes nothing', (tester) async {
+      final picker = await tapReplace(tester);
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsOneWidget);
+      expect(find.text(l10n.recording_replaceForGoodMessage), findsOneWidget);
+      await tester.tap(find.text(l10n.common_cancel));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(picker.opened, 0);
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('«Trocar» goes on to the picker', (tester) async {
+      final picker = await tapReplace(tester);
+
+      await tester.tap(find.text(l10n.recording_replaceForGoodConfirm));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(picker.opened, 1);
+      await unmount(tester);
+    });
+
+    testWidgets('«Trocar» and a picked file ask nothing a second time', (
+      tester,
+    ) async {
+      await tapReplace(tester);
+      final picker = _CountingPicker(meanwhile: () async => '/picked/new.wav');
+      FilePicker.platform = picker;
+
+      await tester.tap(find.text(l10n.recording_replaceForGoodConfirm));
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(picker.opened, 1);
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      expect(find.text(l10n.recording_replaceFormatMismatch('M4A')), findsOne);
+      await unmount(tester);
+    });
+
+    testWidgets('a recording only on the phone asks nothing', (tester) async {
+      final picker = await tapReplace(
+        tester,
+        uploadStatus: 'local',
+        serverId: null,
+      );
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      expect(picker.opened, 1);
+      await unmount(tester);
+    });
+  });
+
+  group('«Trocar o áudio» with the old audio on the phone', () {
+    late File old;
+
+    Future<void> seedWithOldFile(WidgetTester tester, String status) async {
+      final folder = Directory.systemTemp.createTempSync();
+      addTearDown(() => folder.deleteSync(recursive: true));
+      SharedPreferences.setMockInitialValues({});
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => folder.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      old = File('${folder.path}/rec.m4a')..writeAsBytesSync([1, 2, 3]);
+      await seedRecording(uploadStatus: status);
+      await repo.updateRecording(
+        recordingId,
+        LocalRecordingsCompanion(localFilePath: Value(old.path)),
+      );
+    }
+
+    Future<void> tapReplace(WidgetTester tester) async {
+      await pumpScreen(tester);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await openMenu(tester);
+      await tester.tap(find.text(l10n.recording_menuReplaceAudio));
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('a sent recording asks nothing and opens the picker', (
+      tester,
+    ) async {
+      final picker = _CountingPicker();
+      FilePicker.platform = picker;
+      await seedWithOldFile(tester, 'uploaded');
+
+      await tapReplace(tester);
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      expect(picker.opened, 1);
+      await unmount(tester);
+    });
+
+    testWidgets('an upload that ends and clears it while the picker is open '
+        'asks before the project audio is replaced for good', (tester) async {
+      FilePicker.platform = _CountingPicker(
+        meanwhile: () async {
+          await repo.updateRecording(
+            recordingId,
+            const LocalRecordingsCompanion(uploadStatus: Value('uploaded')),
+          );
+          old.deleteSync();
+          return '${old.parent.path}/new.m4a';
+        },
+      );
+      await seedWithOldFile(tester, 'uploading');
+
+      await tapReplace(tester);
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsOneWidget);
+      await unmount(tester);
+    });
   });
 
   testWidgets('the ⋮ disc is announced only as «More actions»', (tester) async {
