@@ -38,7 +38,7 @@ class WhoToldStep extends ConsumerWidget {
   );
 }
 
-class WhoToldChoices extends ConsumerStatefulWidget {
+class WhoToldChoices extends ConsumerWidget {
   const WhoToldChoices({
     super.key,
     required this.target,
@@ -49,28 +49,41 @@ class WhoToldChoices extends ConsumerStatefulWidget {
   final VoidCallback onChosen;
 
   @override
-  ConsumerState<WhoToldChoices> createState() => _WhoToldChoicesState();
+  Widget build(BuildContext context, WidgetRef ref) => StorytellerChoices(
+    chosenId: ref.watch(
+      saveRecordingProvider(target).select((s) => s.storytellerId),
+    ),
+    onChosen: (storyteller) {
+      ref.read(saveRecordingProvider(target).notifier).choose(storyteller.id);
+      onChosen();
+    },
+  );
 }
 
-class _WhoToldChoicesState extends ConsumerState<WhoToldChoices> {
+class StorytellerChoices extends ConsumerStatefulWidget {
+  const StorytellerChoices({
+    super.key,
+    required this.chosenId,
+    required this.onChosen,
+  });
+
+  final String? chosenId;
+  final ValueChanged<Storyteller> onChosen;
+
+  @override
+  ConsumerState<StorytellerChoices> createState() => _StorytellerChoicesState();
+}
+
+class _StorytellerChoicesState extends ConsumerState<StorytellerChoices> {
   Storyteller? _picked;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final chosen = ref.watch(
-      saveRecordingProvider(widget.target).select((s) => s.storytellerId),
-    );
+    final chosen = widget.chosenId;
     final recent =
         ref.watch(recentStorytellersProvider).valueOrNull ?? const [];
     final shown = _withChosen(recent, chosen);
-
-    void choose(Storyteller storyteller) {
-      ref
-          .read(saveRecordingProvider(widget.target).notifier)
-          .choose(storyteller.id);
-      widget.onChosen();
-    }
 
     Future<void> chooseAnother() async {
       final projectId = ref.read(projectNotifierProvider).activeProject?.id;
@@ -81,9 +94,9 @@ class _WhoToldChoicesState extends ConsumerState<WhoToldChoices> {
         showAddNew: true,
         chosenId: chosen,
       );
-      if (picked == null) return;
+      if (picked == null || !mounted) return;
       setState(() => _picked = picked);
-      choose(picked);
+      widget.onChosen(picked);
     }
 
     return BigChoiceRow(
@@ -93,7 +106,7 @@ class _WhoToldChoicesState extends ConsumerState<WhoToldChoices> {
             label: storyteller.name,
             initials: _initials(storyteller.name),
             chosen: storyteller.id == chosen,
-            onTap: () => choose(storyteller),
+            onTap: () => widget.onChosen(storyteller),
           ),
         BigChoice.person(
           label: l10n.saveForm_other,
