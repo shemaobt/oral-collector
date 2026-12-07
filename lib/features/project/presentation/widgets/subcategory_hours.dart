@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+
+import '../../../../../l10n/app_localizations.dart';
+import '../../../../core/l10n/content_l10n.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/tokens.dart';
+import '../../../../shared/utils/format.dart';
+import '../../../../shared/utils/genre_helpers.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/name_and_state.dart';
+import '../../../../shared/widgets/row_group.dart';
+import '../../../genre/domain/entities/genre.dart';
+import '../../domain/entities/stats.dart';
+
+class SubcategoryHours extends StatelessWidget {
+  const SubcategoryHours({super.key, required this.genre, this.stat});
+
+  final Genre genre;
+  final GenreStat? stat;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 34),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s4),
+            child: Row(
+              spacing: 10,
+              children: [
+                BrushSign(genreSign(genre.icon), size: 18),
+                Expanded(
+                  child: Text(
+                    localizedGenreName(l10n, genre.name, id: genre.id),
+                    style: text.headlineLarge?.copyWith(
+                      fontSize: 26,
+                      height: 1,
+                    ),
+                  ),
+                ),
+                Text(
+                  formatHoursMinutes(stat?.totalDurationSeconds ?? 0),
+                  style: _hoursStyle(context),
+                ),
+              ],
+            ),
+          ),
+        ),
+        RowGroup(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          children: [
+            for (final sub in genre.subcategories)
+              _SubcategoryRow(
+                name: localizedSubcategoryName(l10n, sub.name, id: sub.id),
+                stat: stat?.subcategories[sub.id],
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+TextStyle? _hoursStyle(BuildContext context) => Theme.of(
+  context,
+).textTheme.bodyLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w600);
+
+class _SubcategoryRow extends StatelessWidget {
+  const _SubcategoryRow({required this.name, required this.stat});
+
+  final String name;
+  final SubcategoryStat? stat;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final count = stat?.recordingCount ?? 0;
+    final seconds = stat?.totalDurationSeconds ?? 0;
+    final recorded = count > 0;
+    final meta = recorded
+        ? l10n.projectHours_recordings(count)
+        : l10n.projectHours_none;
+    return Semantics(
+      container: true,
+      label: [
+        name,
+        meta,
+        if (recorded) spokenHoursMinutes(l10n, seconds),
+      ].join(', '),
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 60),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          child: NameAndState(
+            name: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 2,
+              children: [
+                Text(name, style: text.bodyLarge?.copyWith(fontSize: 17)),
+                Text(
+                  meta,
+                  style: text.bodySmall?.copyWith(
+                    color: AppColors.of(context).secondary,
+                  ),
+                ),
+              ],
+            ),
+            state: recorded
+                ? Text(formatHoursMinutes(seconds), style: _hoursStyle(context))
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+}

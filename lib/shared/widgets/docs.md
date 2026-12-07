@@ -115,13 +115,16 @@ Path: @/lib/shared/widgets
 - [app_tile.dart](app_tile.dart) is the flat card, [row_group.dart](row_group.dart)
   stacks [app_row.dart](app_row.dart) and [app_data_row.dart](app_data_row.dart) in it.
   `RowGroup.padding` changes the card's inner padding (a list of choices uses
-  18 by 2). `AppRowKind.choice` is a row to tap that leads somewhere: at least
+  18 by 2); `card: false` drops the card, so the rows sit flush with the content
+  around them (the answers of a sheet's step). `AppRowKind.choice` is a row to tap that leads somewhere: at least
   56 high, its detail 2 below the title and up to two lines long.
   `AppRowKind.status` is a line that tells how something stands: at least 58
   high, a title that wraps, the detail 2 below, and `below` 10 above the bottom.
   `AppRowKind.door` is a card's only row that opens a list: at least 58 high, a
   title up to two lines, the detail 1 below. `muted` writes the title in the
   muted colour, for a stand-in such as «Sem título».
+  `AppRowKind.needsYou` is a recording's row inside the needs-you block: no
+  padding of its own.
 - [person_row.dart](person_row.dart) is a person to pick: initials (15, weight 600) in a hand-cut disc of
   44 (pale in a sheet or window, `card` elsewhere; never sand, no shadow), the name at 17 and, 1 below it, the place at 13 in the muted colour (no
   place, no second line); at least 62 high. The one `chosen` has its name at
@@ -246,8 +249,16 @@ Path: @/lib/shared/widgets
   is zero where the parent spaces it, as on the entrance sheet. **`NeedsYouBlock`**
   ([needs_you_block.dart](needs_you_block.dart)) is the «Precisa de você» block:
   a brush title, one sentence and the button that solves it, passed in as a
-  widget and held to the block's width at 44 high; with no `action` the
-  block is the title and the sentence alone.
+  widget and held to the block's width at 44 high; in dark the block is
+  peach, so it lays the note palette over everything it holds: ink and
+  button fill `noteInk`, cream on that fill, muted `#5A5A3E`, `card` the
+  note's ground `noteGround`, `pale` the note's `notePale`, and the warm
+  printed shadow `PrintedShadows.onNote` through `PrintedShadowsOverride`.
+  The danger button there is the light one: `error` `#872F00` with a white
+  `onError`. Content that reads those `AppColors` roles needs no colour of its
+  own; `background`, `soft` and the rest stay dark-mode values; with no
+  `action` the block is the title and the sentence alone. `children` stack
+  under the title, each 12 apart, for a block that holds several entries.
 - **Regression coverage** lives in
   [/test/shared/widgets](/test/shared/widgets), pumping each widget at the
   ceiling via [/test/support/text_scale.dart](/test/support/text_scale.dart)
@@ -483,7 +494,9 @@ Path: @/lib/shared/widgets
   shadow; on a phone sheet (`AppSheet.contains`) the `pale` tone on the paper
   shadow (a genre `onCard` too); in an `AppWindow` the `pale` tone with no shadow; chosen, `primary`
   with the mark in the card colour and the ink shadow, no ring. The name sits 8
-  below at 13, weight 500 (600 chosen), centred, up to two lines. A button in
+  below at 13, weight 500 (600 chosen), centred, at the person's text size: it
+  wraps between words on up to two lines, then «…»; a single word wider than its
+  place breaks inside the word. A button in
   semantics, `selected` when chosen, and it takes the press of `Pressable`;
   `semanticLabel` replaces the name for the screen reader («Outro» is heard
   as «Escolher outra pessoa»). `BigChoiceRow` is four equal columns 10 apart,

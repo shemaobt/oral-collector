@@ -80,10 +80,8 @@ class PlayPauseDisc extends StatelessWidget {
     return StreamBuilder<PlayerState>(
       stream: player.playerStateStream,
       builder: (context, snapshot) {
-        final playerState = snapshot.data;
         final showPlay =
-            playerState?.processingState == ProcessingState.completed ||
-            !(playerState?.playing ?? false);
+            !(snapshot.data?.playing ?? false) || hasPlayedToEnd(player);
         return RoundButton.sign(
           sign: showPlay ? Sign.play : Sign.pause,
           semanticLabel: showPlay ? l10n.a11y_playAudio : l10n.a11y_pauseAudio,
