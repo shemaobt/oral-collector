@@ -169,6 +169,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
       for (final k in part.kept) (state.partStart(k), state.partEnd(k)),
     ];
     final n = widget.index + 1;
+    final gone = state.becomesNoRecording(part);
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -218,11 +219,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                     semanticLabel: l10n.trim_listenPart(n),
                     size: RoundButtonSize.small,
                     tone: RoundButtonTone.onCard,
-                    onPressed:
-                        part.out &&
-                            !state.excludedSegments.contains(widget.index)
-                        ? null
-                        : () => unawaited(_listen(pieces)),
+                    onPressed: gone ? null : () => unawaited(_listen(pieces)),
                   ),
                 ),
                 Expanded(
@@ -286,7 +283,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                 ),
               ],
             ),
-            if (state.excludedSegments.contains(widget.index))
+            if (!gone && state.excludedSegments.contains(widget.index))
               AppButton(
                 label: l10n.common_back,
                 sign: Sign.undo,
@@ -298,7 +295,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                           .read(trimEditorProvider(widget.recordingId).notifier)
                           .toggleExclude(widget.index),
               )
-            else if (!part.out)
+            else if (!gone)
               AppWordButton(
                 label: l10n.trim_partTakeOutThis,
                 sign: Sign.trash,
