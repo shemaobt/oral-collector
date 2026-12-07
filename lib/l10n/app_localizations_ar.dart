@@ -667,9 +667,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_saveRecording => 'حفظ التسجيل';
 
   @override
-  String get recording_recordAgain => 'إعادة التسجيل';
-
-  @override
   String get recording_discard => 'تجاهل';
 
   @override

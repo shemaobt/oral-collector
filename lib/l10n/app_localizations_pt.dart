@@ -679,9 +679,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_saveRecording => 'Salvar Gravação';
 
   @override
-  String get recording_recordAgain => 'Gravar Novamente';
-
-  @override
   String get recording_discard => 'Descartar';
 
   @override

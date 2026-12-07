@@ -18,6 +18,7 @@ import 'package:oral_collector/features/sync/domain/repositories/connectivity_se
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_table.dart';
 import 'package:oral_collector/shared/widgets/app_tile.dart';
 import 'package:oral_collector/shared/widgets/clay_bar.dart';
 import 'package:oral_collector/shared/widgets/still_rows.dart';
@@ -378,6 +379,69 @@ void main() {
     });
   }
 
+  testWidgets('projects that did not load are not said to be none, on the '
+      'wide web and on the phone', (tester) async {
+    for (final (size, web) in [
+      (const Size(1280, 800), true),
+      (kPhoneSize, false),
+    ]) {
+      await _open(
+        tester,
+        FakeAdminData(failing: {#projects}),
+        size: size,
+        web: web,
+      );
+      if (!web) {
+        await tester.tap(find.widgetWithText(Tab, 'Projects'));
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.byType(ProjectsSection), findsOneWidget);
+      expect(find.text('No projects yet.'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle(const Duration(seconds: 20));
+    }
+  });
+
+  testWidgets('narrowing the window keeps the chosen tab highlighted', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      FakeAdminData(),
+      size: const Size(1280, 800),
+      web: true,
+    );
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(900, 800);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CleaningSection), findsOneWidget);
+    expect(
+      DefaultTabController.of(tester.element(find.byType(TabBar))).index,
+      2,
+    );
+  });
+
+  testWidgets('widening the window from the phone\'s Projects tab shows the '
+      'overview with the table', (tester) async {
+    await _open(tester, _OneProject(), size: const Size(900, 800), web: true);
+    await tester.tap(find.widgetWithText(Tab, 'Projects'));
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(1280, 800);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OverviewSection), findsOneWidget);
+    expect(find.byType(AppTable), findsOneWidget);
+    expect(
+      DefaultTabController.of(tester.element(find.byType(TabBar))).index,
+      0,
+    );
+  });
+
   testWidgets('on the phone the first load of the queue is still rows, and a '
       'pull on an empty queue keeps saying it is empty', (tester) async {
     final data = FakeAdminData()..hold = Completer<void>();
@@ -418,7 +482,7 @@ void main() {
     await tester.tap(find.text('Cleaning'));
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(StillRows), findsOneWidget);
     expect(find.byType(CleaningSection), findsNothing);
 
     data.hold!.complete();

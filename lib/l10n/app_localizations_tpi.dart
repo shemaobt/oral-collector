@@ -663,9 +663,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_saveRecording => 'Sevim Rekoding';
 
   @override
-  String get recording_recordAgain => 'Rekodim Gen';
-
-  @override
   String get recording_discard => 'Tromoi';
 
   @override

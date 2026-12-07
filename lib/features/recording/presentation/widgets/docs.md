@@ -78,11 +78,10 @@ Path: @/lib/features/recording/presentation/widgets
   actions. Reached from the bar's record disc, `RecordingStep` starts at once
   with the unclassified sentinels; classification is asked after the recording
   (ENG-3121).
-  `ConfirmationStep` is the only widget that triggers persisting a
-  freshly captured `local_recording` row, but it does not build the Drift
-  companion itself: both its save paths (`_save` native, `_saveWebDirect`
-  web-direct) construct a `LocalRecordingEntity` and pass it to
-  `LocalRecordingRepository.saveRecording`, and the data layer maps that entity
+  The save form ([../save_recording/](../save_recording/)) is the only place
+  that persists a freshly captured `local_recording` row, but it does not build
+  the Drift companion itself: it constructs a `LocalRecordingEntity` and passes
+  it to `LocalRecordingRepository.saveRecording`, and the data layer maps that entity
   to the companion (ENG-192, ENG-201 — see
   [../../data/repositories/docs.md](../../data/repositories/docs.md)). It is
   reused by both the normal recording flow and crash recovery via
@@ -93,8 +92,7 @@ Path: @/lib/features/recording/presentation/widgets
   and is measured in extended grapheme clusters, so no writing system pays more
   for the same amount of text. Two widgets gate on it, and both call that one
   predicate rather than re-implementing the comparison:
-  `ConfirmationStep._save` (the sole route into `_saveWebDirect`, so one guard
-  covers the native and the web-direct paths alike) and
+  `SaveRecordingState.canSave` (one guard for the phone and the browser) and
   `_EditRecordingDetailsSheetState._onSave`. Both surface the failure inline —
   `errorText` on the description field, cleared as the user types — and neither
   disables its Save button for it, matching how the sheet already treats a
@@ -302,7 +300,7 @@ Path: @/lib/features/recording/presentation/widgets
   [../../data/services/segmented_recorder.dart](../../data/services/segmented_recorder.dart),
   which subscribes to the platform `interruptionEventStream` and
   re-activates the session itself.
-- **`ConfirmationStep._saveWebDirect` deletes the uploaded recording's bytes
+- **The browser save (`SaveRecordingNotifier`) deletes the uploaded recording's bytes
   from browser storage once the upload succeeds (ENG-421).** On web the
   captured/imported audio bytes are read via `file_ops.readFileBytes` from
   the durable IndexedDB store in
@@ -330,14 +328,6 @@ Path: @/lib/features/recording/presentation/widgets
   [/lib/core/platform/docs.md](../../../../core/platform/docs.md). The cutoff is
   what keeps that sweep from taking the bytes of someone standing on this step
   right now — but a tab parked here for more than a day is past it.
-- **`ConfirmationStep` cancels its own preview-player stream subscriptions
-  on dispose (ENG-140 F16).** Its inline `AudioPlayer` preview subscribes to
-  `playerStateStream` / `positionStream` / `durationStream`; those handles are
-  stored and `cancel()`-ed in `dispose()` before `_player.dispose()`. just_audio
-  0.9.42 does not close those streams when the player is disposed, so dropping
-  the subscriptions is required to stop their `setState` callbacks from firing
-  on an unmounted widget. (This widget owns a short-lived preview player only;
-  the long-lived detail-screen player still lives in `RecordingPlayerNotifier`.)
 - **The recording "ready" state is responsive to system text scale,
   not text-clamped (ENG-171).** `recording_step.dart`'s not-recording layout
   must survive a large OS font (`MediaQuery` `textScaler`) without overflowing
@@ -363,7 +353,7 @@ Path: @/lib/features/recording/presentation/widgets
   of ENG-177).** Continuing the ENG-171 stance (responsive layout, never a
   per-screen low clamp), the remaining widgets were audited at 1.0×/1.3×/2.0×
   with the shared `pumpAtTextScale` / `expectNoOverflow` harness. Only five
-  needed code: `ConfirmationStep` wraps its whole body in a scroll-when-overflow
+  needed code: the old review form (since deleted) wrapped its body in a scroll-when-overflow
   shell (`LayoutBuilder` → `SingleChildScrollView` →
   `ConstrainedBox(minHeight: maxHeight)`) so the previously-fixed bottom section
   (title, storyteller picker, description, action buttons) scrolls instead of
@@ -417,53 +407,6 @@ Path: @/lib/features/recording/presentation/widgets
   same person and audio path key the same draft and a crash-recovered recording now opens
   filled in instead of always empty. Any code special to recovery would have
   been a sign the key was wrong.
-- **Leaving the confirmation form no longer costs the recording (ENG-518,
-  slice 2).** Back and tab-switch used to offer exactly two doors — stay, or
-  discard, which deletes the audio. That is how the field team lost two
-  recordings: they left to write the description in another app, and the only
-  door available deleted the file. There is now a third door, and both exits
-  share one dialog, [leave_recording_dialog.dart](leave_recording_dialog.dart):
-  `showLeaveRecordingDialog(context, canKeepForLater: ...)` returns a
-  `LeaveRecordingChoice?`, with null meaning "stayed". `ConfirmationStep._leave`
-  (renamed from `_discard`, wired to both the `PopScope` and the discard button)
-  and `_AppShellState._navigateToTab` are its two callers; the audio is deleted
-  in one branch of each and nowhere else. Load-bearing details:
-  - **The third door only appears when there is somewhere to park the audio.**
-    `RecordingResult` now carries a nullable `sessionId`, threaded from
-    `RecordingFinalizationService.finalize` (which already had the id) through
-    `_stopNative`, and from `InterruptedSessionsNotifier._finishedAudio` on the
-    recovery path. `_stopWeb` leaves it null, because the browser creates no
-    session row at all — so the browser keeps exactly today's two-door dialog
-    and today's copy, which still tells the truth there. Null is an answer, not
-    a missing value; a characterization test pins that the browser case is
-    never offered a door it cannot honour.
-  - **Keeping touches neither the file nor the draft.** It calls
-    `InterruptedSessionsNotifier.keepForLater(sessionId)` — see
-    [../notifiers/docs.md](../notifiers/docs.md) — and then the host's
-    `onKeepForLater`, a new required callback on `ConfirmationStep`. It is
-    separate from `onDiscard` because the recovery screen's `onDiscard` deletes
-    the session's segments: reusing it to *keep* a recording would delete it.
-  - **The copy is a second pair of keys, not an edit of the old one.**
-    `recording_leaveTitle`/`recording_leaveMessage` say the audio is kept;
-    `recording_discardTitle`/`recording_discardMessage` still say it is about to
-    be deleted, and are now the browser's. Rewriting the old pair would have
-    made the browser dialog promise something the browser cannot do.
-  - **Three buttons at 2.0x on 320dp.** `AlertDialog`'s `OverflowBar` stacks the
-    actions on its own; `leave_recording_dialog_text_scale_test.dart` pins it by
-    measuring each label's rect against the viewport, because an action bar that
-    clips silently reports no overflow exception.
-- **`ConfirmationStep` is parameterized for the recovery reuse (ENG-80).**
-  Two optional params let the recovery screen host the same widget
-  without duplicating the save logic: `onSaved` runs in place of the
-  default `go('/home')` after the row is written (recovery uses it to
-  mark the session recovered and route to `/recordings`), and
-  `showReRecord` hides the "record again" button (recovery has no live
-  segments to re-capture). Because the save row is created here, the
-  recovery flow must reach this screen — routing straight to the list
-  after finalize was the original ENG-80 data-loss bug. See
-  [../notifiers/docs.md](../notifiers/docs.md) for the deferred-resolution
-  invariant.
-
 - `recording_file_details.dart` closes the recording's page: «Sobre» only with a
   description; part, split origin and cleaning lines only when they apply. The
   origin's name comes from `splitOriginTitleProvider` (device, else server);

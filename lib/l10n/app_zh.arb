@@ -200,7 +200,6 @@
   "recording_descriptionTooShortToSend": "再多写一点才能发送。",
   "recording_detailsSaved": "详细信息已保存",
   "recording_saveRecording": "保存录音",
-  "recording_recordAgain": "重新录音",
   "recording_discard": "丢弃",
   "recording_discardTitle": "丢弃录音？",
   "recording_discardMessage": "此录音将被永久删除。",
