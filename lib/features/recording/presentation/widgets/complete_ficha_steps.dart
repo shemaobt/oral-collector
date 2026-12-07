@@ -76,7 +76,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
       secondaryRegisterId: widget.recording.secondaryRegisterId,
     ),
   );
-  late final _trail = [_asksGenre ? _Ask.genre : _Ask.register];
+  late final _trail = [_asks(null).first];
   bool _saving = false;
 
   bool get _asksGenre =>
@@ -90,10 +90,15 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     super.dispose();
   }
 
-  int _total(Genre? chosen) =>
-      (_asksGenre ? 1 : 0) +
-      (_asksGenre && (chosen?.subcategories.isNotEmpty ?? true) ? 1 : 0) +
-      (_asksRegister ? 1 : 0);
+  List<_Ask> _asks(Genre? chosen) => [
+    if (_asksGenre) _Ask.genre,
+    if (_asksGenre && (chosen?.subcategories.isNotEmpty ?? true))
+      _Ask.subcategory,
+    if (_asksRegister) _Ask.register,
+  ];
+
+  Genre? _genre(List<Genre> genres) =>
+      genres.where((g) => g.id == _now.value.genreId).firstOrNull;
 
   ClassifyResult _with(
     ClassifyResult now, {
@@ -122,11 +127,11 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
         secondaryRegisterId: answer.secondaryRegisterId,
       );
 
-  _Ask? _afterGenre(Genre genre) => genre.subcategories.isNotEmpty
-      ? _Ask.subcategory
-      : _asksRegister
-      ? _Ask.register
-      : null;
+  _Ask? _after(_Ask asked, Genre? genre) {
+    final asks = _asks(genre);
+    final next = asks.indexOf(asked) + 1;
+    return next < asks.length ? asks[next] : null;
+  }
 
   Future<void> _answer(
     _Ask asked, {
@@ -135,7 +140,6 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     String? registerId,
     required _Ask? next,
   }) async {
-    if (_saving) return;
     final answer = _with(
       _now.value,
       genreId: genreId,
@@ -146,22 +150,32 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
       _now.value = answer;
       return setState(() => _trail.add(next));
     }
-    _saving = true;
+    await _save(
+      asked,
+      () => widget.onAnswer(answer),
+      () => _now.value = answer,
+    );
+  }
+
+  Future<void> _save(
+    _Ask asked,
+    Future<RecordingMutationResult> Function() save,
+    VoidCallback keep,
+  ) async {
+    if (_saving) return;
+    setState(() => _saving = true);
     final RecordingMutationResult outcome;
     try {
-      outcome = await widget.onAnswer(answer);
+      outcome = await save();
     } finally {
       _saving = false;
+      if (mounted) setState(() {});
     }
     final saved =
         outcome == RecordingMutationResult.success ||
         outcome == RecordingMutationResult.savedLocallyOnly;
-    if (saved && mounted) _now.value = answer;
-    if (!mounted ||
-        !(ModalRoute.of(context)?.isCurrent ?? false) ||
-        _trail.last != asked) {
-      return;
-    }
+    if (saved && mounted) keep();
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     if (!saved) {
       return showQuickNotice(
         context,
@@ -169,8 +183,10 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
         tone: QuickNoticeTone.failed,
       );
     }
-    if (next == null) return Navigator.of(context).pop();
-    setState(() => _trail.add(next));
+    final asks = _asks(_genre(ref.read(genreNotifierProvider).genres));
+    final next = asks.indexOf(asked) + 1;
+    if (next == asks.length) return Navigator.of(context).pop();
+    setState(() => _trail.add(asks[next]));
   }
 
   @override
@@ -181,15 +197,12 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
         final ask = _trail.last;
         final l10n = AppLocalizations.of(context);
         final genres = ref.watch(genreNotifierProvider.select((s) => s.genres));
-        final chosen = genres.where((g) => g.id == now.genreId).firstOrNull;
-        final total = _total(chosen);
+        final chosen = _genre(genres);
+        final asks = _asks(chosen);
         return FichaStepFrame(
-          step: switch (ask) {
-            _Ask.genre => 1,
-            _Ask.subcategory => 2,
-            _Ask.register => total,
-          },
-          total: total,
+          busy: _saving,
+          step: asks.indexOf(ask) + 1,
+          total: asks.length,
           onBack: _trail.length > 1 ? () => setState(_trail.removeLast) : null,
           onClose: () => Navigator.of(context).pop(),
           recording: widget.recording,
@@ -210,7 +223,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                   if (recordingHasGenre(genre.id) &&
                       _offered(
                         _with(now, genreId: genre.id),
-                        next: _afterGenre(genre),
+                        next: _after(ask, genre),
                       ))
                     genreChoice(
                       l10n,
@@ -219,7 +232,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                       onTap: () => _answer(
                         ask,
                         genreId: genre.id,
-                        next: _afterGenre(genre),
+                        next: _after(ask, genre),
                       ),
                     ),
               ],
@@ -229,7 +242,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                   in chosen?.subcategories ?? <Subcategory>[])
                 if (_offered(
                   _with(now, subcategoryId: subcategory.id),
-                  next: _asksRegister ? _Ask.register : null,
+                  next: _after(ask, chosen),
                 ))
                   SaveChoiceRow(
                     name: localizedSubcategoryName(
@@ -245,18 +258,24 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                     onTap: () => _answer(
                       ask,
                       subcategoryId: subcategory.id,
-                      next: _asksRegister ? _Ask.register : null,
+                      next: _after(ask, chosen),
                     ),
                   ),
             ]),
             _Ask.register => _rows([
               for (final register in kRegisters)
-                if (_offered(_with(now, registerId: register.id), next: null))
+                if (_offered(
+                  _with(now, registerId: register.id),
+                  next: _after(ask, chosen),
+                ))
                   SaveChoiceRow(
                     name: localizedRegisterName(l10n, register.name),
                     chosen: register.id == now.registerId,
-                    onTap: () =>
-                        _answer(ask, registerId: register.id, next: null),
+                    onTap: () => _answer(
+                      ask,
+                      registerId: register.id,
+                      next: _after(ask, chosen),
+                    ),
                   ),
             ]),
           },

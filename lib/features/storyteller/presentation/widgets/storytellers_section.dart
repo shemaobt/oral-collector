@@ -10,6 +10,7 @@ import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../../shared/widgets/still_rows.dart';
 import '../../../auth/data/providers/role_provider.dart';
+import '../storyteller_form_location.dart';
 import 'project_storytellers.dart';
 import 'storyteller_card.dart';
 
@@ -39,7 +40,7 @@ class StorytellersSection extends ConsumerWidget {
                     onPressed: () => openScreen<void>(
                       context,
                       ref,
-                      '/project/$projectId/storytellers/new',
+                      storytellerFormLocation(projectId, fromProjectPage: true),
                     ),
                   )
                 : null,
@@ -58,6 +59,7 @@ class StorytellersSection extends ConsumerWidget {
               projectId: projectId,
               storytellers: view.held,
               arriving: view.arriving,
+              onProjectPage: true,
             ),
         ],
       ),

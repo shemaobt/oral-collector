@@ -20,8 +20,9 @@ class StatTile extends StatelessWidget {
     this.hot = false,
     this.semanticLabel,
     this.opens = false,
+    this.padding,
     this.onTap,
-    this.side = 14,
+    this.oneLine = false,
   });
 
   final String value;
@@ -29,8 +30,9 @@ class StatTile extends StatelessWidget {
   final bool hot;
   final String? semanticLabel;
   final bool opens;
+  final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
-  final double side;
+  final bool oneLine;
 
   @override
   Widget build(BuildContext context) {
@@ -42,16 +44,21 @@ class StatTile extends StatelessWidget {
     );
     final ink = hot ? colors.accent : colors.foreground;
     final spoken = semanticLabel ?? '$value $label';
+    final caption = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 3,
+      children: [
+        Flexible(child: Text(label, style: small)),
+        if (opens) BrushSign(Sign.next, size: 14, color: colors.secondary),
+      ],
+    );
     final body = ConstrainedBox(
       constraints: const BoxConstraints(minWidth: _minWidth),
       child: AppTile(
         radius: _radius,
-        padding: EdgeInsetsDirectional.fromSTEB(
-          side,
-          14,
-          opens ? 10 : side,
-          14,
-        ),
+        padding:
+            padding ??
+            EdgeInsetsDirectional.fromSTEB(14, 14, opens ? 10 : 14, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -72,15 +79,7 @@ class StatTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: SpacingScale.s8),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 3,
-              children: [
-                Flexible(child: Text(label, style: small)),
-                if (opens)
-                  BrushSign(Sign.next, size: 14, color: colors.secondary),
-              ],
-            ),
+            if (oneLine) _Fit(child: caption) else caption,
           ],
         ),
       ),
