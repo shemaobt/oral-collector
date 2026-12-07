@@ -35,6 +35,7 @@ import 'package:oral_collector/core/platform/web_file_store.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -74,6 +75,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(_FakeRecordConfig());
     registerFallbackValue(Duration.zero);
+    registerFallbackValue(AudioEncoder.opus);
   });
 
   late AppDatabase db;
@@ -83,6 +85,8 @@ void main() {
   late WebFileStore storage;
   int? freeBytes;
   var recordersBuilt = 0;
+  var appleBrowser = false;
+  var canRecord = {AudioEncoder.aacLc, AudioEncoder.opus};
 
   Uint8List audioBytes() => Uint8List.fromList([0x1a, 0x45, 0xdf, 0xa3, 0x01]);
 
@@ -94,6 +98,8 @@ void main() {
     storage = WebFileStore(newIdbFactoryMemory());
     freeBytes = null;
     recordersBuilt = 0;
+    appleBrowser = false;
+    canRecord = {AudioEncoder.aacLc, AudioEncoder.opus};
 
     when(() => recorder.hasPermission()).thenAnswer((_) async => true);
     when(
@@ -109,12 +115,16 @@ void main() {
       () => recorder.stop(),
     ).thenAnswer((_) async => 'https://recorder.invalid/captured-blob');
     when(() => recorder.dispose()).thenAnswer((_) async {});
+    when(() => recorder.isEncoderSupported(any())).thenAnswer(
+      (call) async => canRecord.contains(call.positionalArguments[0]),
+    );
 
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         signedInAs('user-a'),
         isWebPlatformProvider.overrideWithValue(true),
+        isAppleBrowserProvider.overrideWith((_) => appleBrowser),
         webAudioRecorderFactoryProvider.overrideWithValue(() {
           recordersBuilt++;
           return recorder;
@@ -144,7 +154,7 @@ void main() {
     expect(started, isTrue);
   }
 
-  Future<String> stopWebRecording() async {
+  Future<RecordingResult> stopWebRecording() async {
     final result = await http.runWithClient(
       container.read(recordingSessionNotifierProvider.notifier).stopRecording,
       () => MockClient((_) async => http.Response.bytes(audioBytes(), 200)),
@@ -156,7 +166,7 @@ void main() {
       final leftover = File(result!.filePath);
       if (leftover.existsSync()) leftover.deleteSync();
     });
-    return result!.filePath;
+    return result!;
   }
 
   Future<void> expectRefusedStart() async {
@@ -221,7 +231,7 @@ void main() {
     'a gravação no navegador deixa uma sessão apontando para o áudio',
     () async {
       await startWebRecording();
-      final producedKey = await stopWebRecording();
+      final producedKey = (await stopWebRecording()).filePath;
 
       final sessions = await container
           .read(recordingSessionRepositoryProvider)
@@ -301,14 +311,14 @@ void main() {
     'duas gravações seguidas no navegador não colidem de sessão nem de áudio',
     () async {
       await startWebRecording();
-      final firstKey = await stopWebRecording();
+      final firstKey = (await stopWebRecording()).filePath;
 
       // Uma segunda aba grava com o mesmo código; o que separa as duas é a
       // chave, montada a partir do relógio. Duas capturas no mesmo milissegundo
       // se sobreporiam — o que este caso pede é que o id da sessão e a âncora
       // andem juntos, cada sessão apontando para o seu próprio áudio.
       await startWebRecording();
-      final secondKey = await stopWebRecording();
+      final secondKey = (await stopWebRecording()).filePath;
 
       final sessions = await container
           .read(recordingSessionRepositoryProvider)
@@ -322,6 +332,61 @@ void main() {
       });
     },
   );
+
+  for (final (browser, apple, possible, asked, kept) in [
+    (
+      'Safari',
+      true,
+      {AudioEncoder.aacLc, AudioEncoder.opus},
+      AudioEncoder.aacLc,
+      'm4a',
+    ),
+    (
+      'another browser',
+      false,
+      {AudioEncoder.aacLc, AudioEncoder.opus},
+      AudioEncoder.opus,
+      'webm',
+    ),
+    (
+      'Safari that cannot record AAC',
+      true,
+      {AudioEncoder.opus},
+      AudioEncoder.opus,
+      'webm',
+    ),
+    (
+      'another browser that cannot record Opus',
+      false,
+      {AudioEncoder.aacLc},
+      AudioEncoder.aacLc,
+      'm4a',
+    ),
+  ]) {
+    test('in $browser the recorder is asked for ${asked.name} and the audio '
+        'is kept as $kept', () async {
+      appleBrowser = apple;
+      canRecord = possible;
+
+      await startWebRecording();
+      final result = await stopWebRecording();
+
+      final config =
+          verify(
+                () => recorder.start(captureAny(), path: any(named: 'path')),
+              ).captured.single
+              as RecordConfig;
+      expect(config.encoder, asked);
+      expect(result.format, kept);
+      expect(result.filePath, endsWith('.$kept'));
+      final session =
+          (await container
+                  .read(recordingSessionRepositoryProvider)
+                  .findFinishedSessions())
+              .single;
+      expect(session.finalizedAudioPath, result.filePath);
+    });
+  }
 
   test('uma captura que não produz áudio não deixa sessão concluída', () async {
     when(() => recorder.stop()).thenAnswer((_) async => null);

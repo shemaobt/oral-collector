@@ -212,6 +212,9 @@
   "saveForm_recordedWhen": "Imerekodiwa {when}",
   "saveForm_saveAndSend": "Hifadhi na tuma",
   "saveForm_sendsToProject": "Ikihifadhiwa, inaenda moja kwa moja kwenye mradi.",
+  "saveForm_closeTabHint": "Ukifunga kichupo, utaendelea baadaye kwenye Rekodi.",
+  "saveForm_sendStopped": "Kutuma kumesimama kwenye {percent}%. Sauti imehifadhiwa kwenye kivinjari hiki.",
+  "saveForm_sendDiscarded": "Kutuma kumefutwa",
   "saveForm_savedAndSent": "Rekodi imehifadhiwa na kutumwa",
   "saveForm_titleTaken": "Tayari kuna rekodi yenye jina hilo. Chagua jingine.",
   "saveForm_genre": "Aina",
@@ -274,19 +277,19 @@
   "recording_replaceMessage": "Sauti ya sasa itahamishiwa kwenye pipa la saa 24 na kubadilishwa na faili uliyochagua. Faili za sauti zenye umbizo sawa na asili pekee zinaweza kutumika.",
   "recording_replaceReuploadNotice": "Rekodi hii tayari imepakiwa. Faili mpya itaibadilisha kwenye seva.",
   "recording_replaceConfirm": "Badilisha",
-  "recording_replaceFormatMismatch": "Faili ya kubadilishia lazima iwe ya {expected}, lakini ni {actual}",
+  "recording_replaceFormatMismatch": "Chagua faili ya {format}, kama ya asili.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }
   },
   "recording_replaceInvalidAudio": "Haikuweza kusoma faili ya sauti uliyochagua",
   "recording_replaceSuccess": "Sauti imebadilishwa",
+  "recording_replaceForGoodTitle": "Badilisha sauti?",
+  "recording_replaceForGoodMessage": "Sauti ya mradi itabadilishwa na faili utakalochagua. Huwezi kutendua hili.",
+  "recording_replaceForGoodConfirm": "Badilisha",
   "recording_replaceFailed": "Imeshindwa kubadilisha sauti",
   "recording_replaceNotAvailableWeb": "Kubadilisha sauti hakupatikani kwenye programu ya wavuti",
   "recordings_title": "Rekodi",

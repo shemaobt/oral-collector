@@ -729,6 +729,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveForm_sendsToProject => 'بعد الحفظ، يذهب مباشرة إلى المشروع.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'إذا أغلقت التبويب، تكمل لاحقًا في التسجيلات.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'توقف الإرسال عند $percent%. الصوت محفوظ في هذا المتصفح.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'تم تجاهل الإرسال';
+
+  @override
   String get saveForm_savedAndSent => 'تم حفظ التسجيل وإرساله';
 
   @override
@@ -927,8 +939,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_replaceConfirm => 'استبدال';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'يجب أن يكون البديل ملفًا من نوع $expected، ولكن تم تقديم $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'اختر ملف $format، مثل الملف الأصلي.';
   }
 
   @override
@@ -936,6 +948,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => 'تم استبدال الصوت';
+
+  @override
+  String get recording_replaceForGoodTitle => 'استبدال الصوت؟';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'سيُستبدل صوت المشروع بالملف الذي تختاره. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'استبدال';
 
   @override
   String get recording_replaceFailed => 'فشل استبدال الصوت';

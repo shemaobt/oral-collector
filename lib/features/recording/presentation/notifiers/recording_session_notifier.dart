@@ -18,6 +18,7 @@ import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/observability/error_reporter.dart';
+import '../../../../core/platform/apple_browser.dart';
 import '../../../../core/platform/disk_space.dart' as disk_space;
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/platform/recording_active_flag.dart';
@@ -40,6 +41,7 @@ import '../../data/services/segmented_recorder.dart';
 import '../../data/services/session_audio.dart';
 import '../../data/services/session_recovery.dart';
 import '../../data/services/storage_guard.dart';
+import '../../data/supported_audio_formats.dart';
 import 'input_device_notifier.dart';
 import 'recording_session_state.dart';
 import 'single_flight_runner.dart';
@@ -95,6 +97,8 @@ final recordingForegroundServiceProvider = Provider<RecordingForegroundService>(
 /// `kIsWeb` is always false.
 final isWebPlatformProvider = Provider<bool>((_) => kIsWeb);
 
+final isAppleBrowserProvider = Provider<bool>((_) => isAppleBrowser());
+
 /// Injectable web recorder, so a browser that ends capture on its own — the
 /// microphone taken by another tab or app, the default device changing — can
 /// be reproduced without a browser.
@@ -133,6 +137,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   SegmentedRecorder? _segRecorder;
   AudioRecorder? _webRecorder;
   String? _webPendingKey;
+  late String _webFormat;
 
   /// A linha de sessão aberta por [_startWeb], lida no stop para ancorá-la ao
   /// áudio. Fica fora do estado porque o stop limpa o estado antes de os bytes
@@ -540,8 +545,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         );
 
     final device = ref.read(inputDeviceNotifierProvider).selectedDevice;
+    final (:encoder, :format) = await _webAudioFormat(recorder);
+    _webFormat = format;
     await recorder.start(
-      RecordConfig(encoder: AudioEncoder.opus, device: device),
+      RecordConfig(encoder: encoder, device: device),
       path: '',
     );
 
@@ -577,6 +584,18 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
 
     _startElapsedTimer();
     return true;
+  }
+
+  Future<({AudioEncoder encoder, String format})> _webAudioFormat(
+    AudioRecorder recorder,
+  ) async {
+    const aac = (encoder: AudioEncoder.aacLc, format: 'm4a');
+    const opus = (encoder: AudioEncoder.opus, format: 'webm');
+    final (preferred, other) = ref.read(isAppleBrowserProvider)
+        ? (aac, opus)
+        : (opus, aac);
+    if (await recorder.isEncoderSupported(preferred.encoder)) return preferred;
+    return await recorder.isEncoderSupported(other.encoder) ? other : preferred;
   }
 
   Future<void> pauseRecording() async {
@@ -1077,9 +1096,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       return null;
     }
 
-    // Web records with a fixed Opus encoder (see _startWeb); record_web
-    // packages Opus into a WebM container, so the format is always 'webm'.
-    const format = 'webm';
+    final format = _webFormat;
     final fullKey = '$pendingKey.$format';
     // Kept out of the download's catch: browser storage can refuse the write
     // (private browsing, storage blocked, quota) and reporting that as a
@@ -1203,7 +1220,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     final result = RecordingResult(
       filePath: key,
       durationSeconds: session?.finalizedDurationSeconds ?? 0,
-      format: 'webm',
+      format: audioFormatOfKey(key),
       sessionId: sessionId,
     );
     ref.read(pendingRecordingDecisionProvider.notifier).state = result;

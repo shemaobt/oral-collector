@@ -123,6 +123,8 @@ Path: @/lib/shared/widgets
   `AppRowKind.door` is a card's only row that opens a list: at least 58 high, a
   title up to two lines, the detail 1 below. `muted` writes the title in the
   muted colour, for a stand-in such as «Sem título».
+  `AppRowKind.needsYou` is a recording's row inside the needs-you block: no
+  padding of its own.
 - [person_row.dart](person_row.dart) is a person to pick: initials (15, weight 600) in a hand-cut disc of
   44 (pale in a sheet or window, `card` elsewhere; never sand, no shadow), the name at 17 and, 1 below it, the place at 13 in the muted colour (no
   place, no second line); at least 62 high. The one `chosen` has its name at
@@ -246,8 +248,16 @@ Path: @/lib/shared/widgets
   is zero where the parent spaces it, as on the entrance sheet. **`NeedsYouBlock`**
   ([needs_you_block.dart](needs_you_block.dart)) is the «Precisa de você» block:
   a brush title, one sentence and the button that solves it, passed in as a
-  widget and held to the block's width at 44 high; with no `action` the
-  block is the title and the sentence alone.
+  widget and held to the block's width at 44 high; in dark the block is
+  peach, so it lays the note palette over everything it holds: ink and
+  button fill `noteInk`, cream on that fill, muted `#5A5A3E`, `card` the
+  note's ground `noteGround`, `pale` the note's `notePale`, and the warm
+  printed shadow `PrintedShadows.onNote` through `PrintedShadowsOverride`.
+  The danger button there is the light one: `error` `#872F00` with a white
+  `onError`. Content that reads those `AppColors` roles needs no colour of its
+  own; `background`, `soft` and the rest stay dark-mode values; with no
+  `action` the block is the title and the sentence alone. `children` stack
+  under the title, each 12 apart, for a block that holds several entries.
 - **Regression coverage** lives in
   [/test/shared/widgets](/test/shared/widgets), pumping each widget at the
   ceiling via [/test/support/text_scale.dart](/test/support/text_scale.dart)
