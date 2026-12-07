@@ -1146,6 +1146,9 @@ void main() {
         () => recorder.onStateChanged(),
       ).thenAnswer((_) => const Stream<RecordState>.empty());
       when(() => recorder.dispose()).thenAnswer((_) async {});
+      when(
+        () => recorder.isEncoderSupported(AudioEncoder.opus),
+      ).thenAnswer((_) async => true);
     });
 
     Future<ProviderContainer> tapDisc(

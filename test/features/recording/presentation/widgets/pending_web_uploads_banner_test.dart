@@ -143,6 +143,7 @@ void main() {
     String title = 'Uma gravação longa',
     DateTime? createdAt,
     String owner = 'A',
+    String format = 'webm',
   }) => db
       .into(db.localRecordings)
       .insert(
@@ -152,7 +153,7 @@ void main() {
           genreId: 'genre-1',
           title: Value(title),
           fileSizeBytes: Value(fileSizeBytes),
-          format: const Value('webm'),
+          format: Value(format),
           localFilePath: localFilePath,
           uploadStatus: const Value('web_uploading'),
           serverId: Value(serverId),
@@ -263,6 +264,22 @@ void main() {
 
     expect(pickerOpened, 0);
     expect(upload.uploaded, hasLength(1));
+  });
+
+  testWidgets('sends a stored m4a recording as audio/mp4', (tester) async {
+    const key = 'web_record_1.m4a';
+    await browserStorage.write(key, recordedBytes(4096));
+    await pendingRow(
+      id: 'rec-1',
+      localFilePath: key,
+      fileSizeBytes: 4096,
+      format: 'm4a',
+    );
+
+    await pumpBanner(tester);
+    await tapResume(tester);
+
+    expect(upload.uploaded.single.mimeType, 'audio/mp4');
   });
 
   testWidgets('asks for the file when the row carries no address', (

@@ -33,6 +33,7 @@ import '../../data/providers.dart';
 import '../../data/services/audio_probe.dart';
 import '../../data/services/confirmation_draft_store.dart';
 import '../../data/services/direct_recording_uploader.dart';
+import '../../data/supported_audio_formats.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/server_recording.dart';
@@ -375,7 +376,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
           _log.warning('Recording file is empty at ${widget.result.filePath}');
           return;
         }
-        final mime = _mimeForFormat(widget.result.format);
+        final mime = audioMimeTypeOf(widget.result.format);
         _playerBlobUrl = createPlayableBlobUrl(bytes, mime);
         await _player!.setUrl(_playerBlobUrl!);
       } else {
@@ -391,24 +392,6 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
       }
     } catch (e, st) {
       _log.warning('Player load failed', e, st);
-    }
-  }
-
-  String _mimeForFormat(String format) {
-    switch (format) {
-      case 'webm':
-        return 'audio/webm';
-      case 'mp4':
-      case 'm4a':
-        return 'audio/mp4';
-      case 'ogg':
-        return 'audio/ogg';
-      case 'mp3':
-        return 'audio/mpeg';
-      case 'wav':
-        return 'audio/wav';
-      default:
-        return 'audio/mp4';
     }
   }
 
@@ -701,7 +684,7 @@ class _ConfirmationStepState extends ConsumerState<ConfirmationStep>
         bytes,
         name: widget.result.filePath,
         storageKey: widget.result.filePath,
-        mimeType: _mimeForFormat(widget.result.format),
+        mimeType: audioMimeTypeOf(widget.result.format),
       );
 
       var detailsSaved = true;

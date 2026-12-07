@@ -111,6 +111,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(_FakeRecordConfig());
     registerFallbackValue(Duration.zero);
+    registerFallbackValue(AudioEncoder.opus);
   });
 
   late Directory docs;
@@ -150,6 +151,9 @@ void main() {
       () => recorder.stop(),
     ).thenAnswer((_) async => 'https://recorder.invalid/captured-blob');
     when(() => recorder.dispose()).thenAnswer((_) async {});
+    when(
+      () => recorder.isEncoderSupported(any()),
+    ).thenAnswer((_) async => true);
   });
 
   tearDown(() async {
@@ -159,7 +163,10 @@ void main() {
     if (docs.existsSync()) docs.deleteSync(recursive: true);
   });
 
-  ProviderContainer makeContainer({required bool isWeb}) {
+  ProviderContainer makeContainer({
+    required bool isWeb,
+    bool appleBrowser = false,
+  }) {
     final container = ProviderContainer(
       overrides: [
         signedInAs('user-a'),
@@ -167,6 +174,7 @@ void main() {
         recordingSessionRepositoryProvider.overrideWithValue(sessions),
         audioPlayerFactoryProvider.overrideWithValue(_SilentPlayer.new),
         isWebPlatformProvider.overrideWithValue(isWeb),
+        isAppleBrowserProvider.overrideWithValue(appleBrowser),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
         recoveryCoordinatorProvider.overrideWith(
@@ -243,6 +251,20 @@ void main() {
           reason: 'o formato diz qual ramo respondeu, e vira o MIME do upload',
         );
         expect(result.sessionId, offered.single.sessionId);
+      });
+
+      test('one recorded in Safari is opened as m4a', () async {
+        final container = makeContainer(isWeb: true, appleBrowser: true);
+        final producedKey = await captureAndAbandon(container);
+
+        final offered = await nextLaunch(container);
+        final result = await container
+            .read(interruptedSessionsNotifierProvider.notifier)
+            .save(offered.single.sessionId);
+
+        expect(result!.filePath, producedKey);
+        expect(result.filePath, endsWith('.m4a'));
+        expect(result.format, 'm4a');
       });
 
       test(
