@@ -1438,14 +1438,25 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get trim_partTakeOutThis => 'Keluarkan bagian ini';
+
+  @override
   String trim_partSeconds(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
       other: '$n detik',
+      zero: '0 detik',
     );
     return '$_temp0';
   }
+
+  @override
+  String get trim_partOtherClassification => 'Klasifikasi lain';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'Pilih genre, subkategori, dan cara bicaranya';
 
   @override
   String get trim_partOut => 'Dikeluarkan';

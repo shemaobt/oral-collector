@@ -802,7 +802,8 @@
       }
     }
   },
-  "trim_partSeconds": "{n, plural, =1{1 second} other{{n} seconds}}",
+  "trim_partTakeOutThis": "Take out this part",
+  "trim_partSeconds": "{n, plural, =0{0 seconds} =1{1 second} other{{n} seconds}}",
   "@trim_partSeconds": {
     "placeholders": {
       "n": {
@@ -810,6 +811,8 @@
       }
     }
   },
+  "trim_partOtherClassification": "Another classification",
+  "trim_partOtherClassificationHint": "Choose the genre, subcategory and how the speech was",
   "trim_partOut": "Taken out",
   "trim_saveParts": "{count, plural, =1{Save 1 part} other{Save {count} parts}}",
   "@trim_saveParts": {

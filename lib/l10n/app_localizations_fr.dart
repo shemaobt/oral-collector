@@ -1486,15 +1486,26 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get trim_partTakeOutThis => 'Retirer cette partie';
+
+  @override
   String trim_partSeconds(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
       other: '$n secondes',
       one: '1 seconde',
+      zero: '0 seconde',
     );
     return '$_temp0';
   }
+
+  @override
+  String get trim_partOtherClassification => 'Une autre classification';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'Choisir le genre, la sous-catégorie et la façon de parler';
 
   @override
   String get trim_partOut => 'Retirée';

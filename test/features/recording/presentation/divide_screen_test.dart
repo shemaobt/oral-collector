@@ -10,6 +10,9 @@ import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/local_segment_exporter.dart';
@@ -23,6 +26,9 @@ import 'package:oral_collector/features/recording/presentation/notifiers/trim_ed
 import 'package:oral_collector/features/recording/presentation/parts_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/cut_wave_card.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/ficha_step_frame.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_player_controls.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
@@ -39,6 +45,32 @@ class _MockPlayer extends Mock implements AudioPlayer {}
 class _PlainDetail extends RecordingDetailNotifier {
   @override
   RecordingDetailState build(String arg) => const RecordingDetailState();
+}
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState(
+    genres: [
+      Genre(
+        id: 'narrative',
+        name: 'Narrative',
+        subcategories: [
+          Subcategory(
+            id: 'origin',
+            genreId: 'narrative',
+            name: 'Origin / Creation Story',
+          ),
+        ],
+      ),
+      Genre(
+        id: 'poetic',
+        name: 'Poetic / Song',
+        subcategories: [
+          Subcategory(id: 's-lament', genreId: 'poetic', name: 'Lament'),
+        ],
+      ),
+    ],
+  );
 }
 
 void main() {
@@ -60,7 +92,12 @@ void main() {
       LocalRecordingsCompanion(
         id: const Value(_recordingId),
         projectId: const Value('proj'),
-        genreId: const Value('g0'),
+        genreId: const Value('narrative'),
+        subcategoryId: const Value('origin'),
+        registerId: const Value('casual'),
+        secondaryGenreId: const Value('poetic'),
+        secondarySubcategoryId: const Value('s-lament'),
+        secondaryRegisterId: const Value('ceremonial'),
         durationSeconds: Value(_total.inSeconds.toDouble()),
         fileSizeBytes: const Value(1000),
         format: const Value('m4a'),
@@ -138,6 +175,7 @@ void main() {
             return player;
           }),
           storytellerNamesProvider.overrideWith((ref) => const {}),
+          genreNotifierProvider.overrideWith(_Genres.new),
           recordingDetailProvider.overrideWith(_PlainDetail.new),
           localRecordingRepositoryProvider.overrideWithValue(
             LocalRecordingRepository(db),
@@ -191,8 +229,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openPartsDividedAt1(WidgetTester tester) async {
-    await openCut(tester);
+  Future<void> openPartsDividedAt1(
+    WidgetTester tester, {
+    List<Override> overrides = const [],
+  }) async {
+    await openCut(tester, overrides: overrides);
     await tapWaveAt(tester, const Duration(minutes: 1));
     await tapText(tester, 'Dividir em partes');
     await tapText(tester, 'Dividir aqui · 1:00');
@@ -336,6 +377,119 @@ void main() {
     verify(() => player.pause()).called(1);
   });
 
+  testWidgets('«Tirar esta parte» closes the sheet and the row reads taken '
+      'out; «Voltar» on its sheet brings it back', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+
+    await tapText(tester, 'Tirar esta parte');
+    expect(find.text('120 segundos'), findsNothing);
+    expect(find.text('Tirada: não vira gravação'), findsOneWidget);
+
+    await tapPart(tester, 2);
+    expect(find.text('Tirar esta parte'), findsNothing);
+    await tapText(tester, 'Voltar');
+    expect(find.text('Tirada: não vira gravação'), findsNothing);
+    expect(find.text('Tirar esta parte'), findsOneWidget);
+  });
+
+  testWidgets('«Tirar esta parte» on the only part kept is refused and the '
+      'part stays kept', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tapText(tester, 'Tirar esta parte');
+    await tapPart(tester, 1);
+
+    await tapText(tester, 'Tirar esta parte');
+
+    expect(find.text('Precisa sobrar uma parte da gravação.'), findsOneWidget);
+    expect(find.text('Tirada: não vira gravação'), findsOneWidget);
+    expect(find.text('Tirar esta parte'), findsOneWidget);
+  });
+
+  Finder sameAsRecording() =>
+      find.bySemanticsLabel(RegExp(r'^Igual à gravação\.'));
+
+  Finder otherClassification() =>
+      find.bySemanticsLabel(RegExp('^Outra classificação'));
+
+  testWidgets('«Outra classificação» asks genre, subcategory and speech and '
+      'the row reads them; «Igual à gravação» gives the part the recording\'s '
+      'again', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    expect(
+      find.text('Narrativa · História de Origem / Criação · Informal'),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSemantics(sameAsRecording()),
+      isSemantics(isSelected: true),
+    );
+
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Poético');
+    await tapText(tester, 'Lamento');
+    await tapText(tester, 'Formal / Oficial');
+
+    expect(
+      find.text('Poético / Canção · Lamento · Formal / Oficial'),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSemantics(otherClassification()),
+      isSemantics(isSelected: true),
+    );
+
+    await tester.tap(sameAsRecording());
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Poético / Canção · Lamento · Formal / Oficial'),
+      findsNothing,
+    );
+    expect(
+      tester.getSemantics(sameAsRecording()),
+      isSemantics(isSelected: true),
+    );
+  });
+
+  testWidgets('«Outra classificação» hides only the last answer that would '
+      'equal the recording\'s other classification, and writes nothing '
+      'before it', (tester) async {
+    await (db.update(db.localRecordings)
+          ..where((r) => r.id.equals(_recordingId)))
+        .write(const LocalRecordingsCompanion(registerId: Value('ceremonial')));
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Poético');
+    await tapText(tester, 'Lamento');
+
+    expect(find.text('Cerimonial'), findsNothing);
+    expect(find.text('Formal / Oficial'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(sameAsRecording()),
+      isSemantics(isSelected: true),
+    );
+  });
+
+  testWidgets('«Outra classificação» pauses the part playing', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+    clearInteractions(player);
+
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+
+    verify(() => player.pause()).called(1);
+  });
+
   testWidgets('two quick taps on «Ouvir a parte» leave nothing playing after '
       'the sheet closes', (tester) async {
     await openPartsDividedAt1(tester);
@@ -353,5 +507,233 @@ void main() {
     positions.add(_total);
     await tester.pumpAndSettle();
     verifyNever(() => player.pause());
+  });
+
+  testWidgets('a part left out by a cut offers neither «Voltar» nor «Tirar '
+      'esta parte»', (tester) async {
+    await openPartsDividedAt1(tester);
+    ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 1 / 3, endFraction: 1);
+    await tester.pumpAndSettle();
+
+    await tapPart(tester, 2);
+    clearInteractions(player);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 segundos'), findsOneWidget);
+    expect(find.text('Voltar'), findsNothing);
+    expect(find.text('Tirar esta parte'), findsNothing);
+    verifyNever(() => player.seek(any()));
+    verifyNever(() => player.play());
+  });
+
+  for (final (cut, left) in [(1 / 3, 'emptied'), (60.5 / 180, 'a sliver')]) {
+    testWidgets('a part taken out and then left $left by a cut offers neither '
+        '«Ouvir», «Voltar» nor «Tirar esta parte»', (tester) async {
+      await openPartsDividedAt1(tester);
+      await tapPart(tester, 2);
+      await tapText(tester, 'Tirar esta parte');
+      ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+          .read(trimEditorProvider(_recordingId).notifier)
+          .confirmExcludedRange(startFraction: cut, endFraction: 1);
+      await tester.pumpAndSettle();
+
+      await tapPart(tester, 2);
+      clearInteractions(player);
+      await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Voltar'), findsNothing);
+      expect(find.text('Tirar esta parte'), findsNothing);
+      verifyNever(() => player.seek(any()));
+      verifyNever(() => player.play());
+    });
+  }
+
+  testWidgets('a part a cut leaves under a second offers neither «Ouvir», '
+      '«Voltar» nor «Tirar esta parte»', (tester) async {
+    await openPartsDividedAt1(tester);
+    ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 60.5 / 180, endFraction: 1);
+    await tester.pumpAndSettle();
+
+    await tapPart(tester, 2);
+    clearInteractions(player);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Voltar'), findsNothing);
+    expect(find.text('Tirar esta parte'), findsNothing);
+    verifyNever(() => player.seek(any()));
+    verifyNever(() => player.play());
+  });
+
+  testWidgets('a part with a stretch cut inside it counts and plays only what '
+      'stays, skipping the stretch', (tester) async {
+    await openPartsDividedAt1(tester);
+    ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 2 / 3, endFraction: 5 / 6);
+    await tester.pumpAndSettle();
+    await tapPart(tester, 2);
+    expect(find.text('90 segundos'), findsOneWidget);
+    clearInteractions(player);
+
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+    verify(() => player.seek(const Duration(minutes: 1))).called(1);
+    positions.add(const Duration(minutes: 2));
+    await tester.pumpAndSettle();
+    verify(
+      () => player.seek(const Duration(minutes: 2, seconds: 30)),
+    ).called(1);
+    verifyNever(() => player.pause());
+    positions.add(_total);
+    await tester.pumpAndSettle();
+    verify(() => player.pause()).called(1);
+  });
+
+  testWidgets('«Outra classificação» closed after the genre leaves the part '
+      'as it was', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Poético');
+
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(sameAsRecording()),
+      isSemantics(isSelected: true),
+    );
+  });
+
+  testWidgets('«Outra classificação» offers a genre whose subcategory is still '
+      'to be chosen', (tester) async {
+    await (db.update(
+      db.localRecordings,
+    )..where((r) => r.id.equals(_recordingId))).write(
+      const LocalRecordingsCompanion(
+        secondarySubcategoryId: Value(null),
+        secondaryRegisterId: Value('casual'),
+      ),
+    );
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Poético'), findsOneWidget);
+  });
+
+  testWidgets('the recording\'s disc in the questions stops when they close', (
+    tester,
+  ) async {
+    when(
+      () => player.playerState,
+    ).thenReturn(PlayerState(false, ProcessingState.ready));
+    await openPartsDividedAt1(
+      tester,
+      overrides: [audioPathResolverProvider.overrideWithValue((p) async => p)],
+    );
+    final beneath = ProviderScope.containerOf(
+      tester.element(find.byType(PartsScreen)),
+    ).listen(recordingPlayerProvider(_recordingId), (_, _) {});
+    addTearDown(beneath.close);
+    await tapPart(tester, 2);
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PlayPauseDisc));
+    await tester.pumpAndSettle();
+    verify(() => player.play()).called(1);
+    clearInteractions(player);
+
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+
+    verify(() => player.pause()).called(1);
+  });
+
+  testWidgets('the questions name the narrator known only by id, never '
+      '«Sem narrador»', (tester) async {
+    await (db.update(db.localRecordings)
+          ..where((r) => r.id.equals(_recordingId)))
+        .write(const LocalRecordingsCompanion(storytellerId: Value('st-1')));
+    await openPartsDividedAt1(
+      tester,
+      overrides: [
+        storytellerByIdProvider.overrideWith(
+          (ref, id) async => Storyteller(
+            id: id,
+            projectId: 'proj',
+            name: 'Dona Ana',
+            sex: StorytellerSex.female,
+            externalAcceptanceConfirmed: true,
+            createdAt: DateTime.utc(2026),
+          ),
+        ),
+      ],
+    );
+    await tapPart(tester, 2);
+
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+
+    final frame = find.byType(FichaStepFrame);
+    expect(
+      find.descendant(of: frame, matching: find.textContaining('Dona Ana')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Sem narrador'), findsNothing);
+  });
+
+  testWidgets('the questions say nothing of a narrator still loading', (
+    tester,
+  ) async {
+    await (db.update(db.localRecordings)
+          ..where((r) => r.id.equals(_recordingId)))
+        .write(const LocalRecordingsCompanion(storytellerId: Value('st-1')));
+    await openPartsDividedAt1(
+      tester,
+      overrides: [
+        storytellerByIdProvider.overrideWith(
+          (ref, id) => Completer<Storyteller?>().future,
+        ),
+      ],
+    );
+    await tapPart(tester, 2);
+
+    await tester.tap(otherClassification());
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.textContaining('Sem narrador'), findsNothing);
+    expect(find.textContaining('3:00 · '), findsOneWidget);
+  });
+
+  testWidgets('while «Dividir» saves, a tap on a part opens nothing', (
+    tester,
+  ) async {
+    final exported = Completer<List<SplitSegmentSpec>>();
+    await openPartsDividedAt1(
+      tester,
+      overrides: [
+        authNotifierProvider.overrideWith(FakeAuthNotifier.new),
+        syncNotifierProvider.overrideWith(OnlineSync.new),
+        localSegmentExporterProvider.overrideWithValue((_) => exported.future),
+      ],
+    );
+    await tapText(tester, 'Salvar 2 partes');
+    await tapText(tester, 'Dividir');
+
+    await tapPart(tester, 2);
+
+    expect(otherClassification(), findsNothing);
+    expect(find.bySemanticsLabel('Ouvir a parte 2'), findsNothing);
   });
 }
