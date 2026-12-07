@@ -144,9 +144,9 @@ Path: @/lib/features/recording/presentation/widgets
   the caller refuses (a part's sheet hides the one that would equal the
   secondary classification); with `saveAtTheEnd` the answers go to the save
   once, together, with the last one, and closing before it saves nothing.
-  What it asks is frozen when it opens; a tapped answer goes to the caller's
-  save with every answer so far, and the next step shows only once that save
-  succeeded. `FichaStepFrame` ([ficha_step_frame.dart](ficha_step_frame.dart))
+  What it asks is frozen when it opens; without `saveAtTheEnd` a tapped
+  answer goes to the caller's save with every answer so far, and the next
+  step shows only once that save succeeded. `FichaStepFrame` ([ficha_step_frame.dart](ficha_step_frame.dart))
   is the one frame every step shares: it stays put, as tall as its step, and
   only the question and its answers slide (forward from ahead, back from
   behind; neither they nor back take a tap while they move; at once with less
