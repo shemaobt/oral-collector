@@ -663,9 +663,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_saveRecording => 'Sevim Rekoding';
 
   @override
-  String get recording_recordAgain => 'Rekodim Gen';
-
-  @override
   String get recording_discard => 'Tromoi';
 
   @override
@@ -673,16 +670,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_discardMessage => 'Dispela rekoding bai lus olgeta.';
-
-  @override
-  String get recording_leaveTitle => 'Lusim na i no seivim?';
-
-  @override
-  String get recording_leaveMessage =>
-      'Rekoding i stap yet — yu inap pinisim bihain long ol rekoding i no seiv yet. Sapos yu tromoi nau, em bai lus olgeta.';
-
-  @override
-  String get recording_keepForLater => 'Holim bilong bihain';
 
   @override
   String get recording_saved => 'Rekoding i sev pinis';
@@ -788,6 +775,16 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get saveForm_whatAbout => 'Em i toktok long wanem?';
+
+  @override
+  String get saveForm_whatAboutRecording => 'Rekod i toktok long wanem?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'Olsem: Seu Joaquim i tingim taim ples i muv.';
+
+  @override
+  String get recording_fichaComplete => 'Ol samting i pulap pinis';
 
   @override
   String get saveForm_whatGenre => 'Em i wanem kain?';
@@ -2173,6 +2170,16 @@ class AppLocalizationsTpi extends AppLocalizations {
       'I no inap lodim lain bilong klining. Pulim i go daun na traim gen.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'I no inap lodim ol namba.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'I no inap lodim ol projek.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'I no inap lodim lain bilong klining.';
+
+  @override
   String get admin_totalProjects => 'ol projek';
 
   @override
@@ -2189,6 +2196,9 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get admin_projectName => 'Nem';
+
+  @override
+  String get admin_projectColumn => 'Projek';
 
   @override
   String get admin_projectLanguage => 'Tokples';

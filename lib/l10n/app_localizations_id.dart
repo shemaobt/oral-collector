@@ -661,9 +661,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_saveRecording => 'Simpan Rekaman';
 
   @override
-  String get recording_recordAgain => 'Rekam Ulang';
-
-  @override
   String get recording_discard => 'Buang';
 
   @override
@@ -672,16 +669,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_discardMessage =>
       'Rekaman ini akan dihapus secara permanen.';
-
-  @override
-  String get recording_leaveTitle => 'Keluar tanpa menyimpan?';
-
-  @override
-  String get recording_leaveMessage =>
-      'Audio tetap tersimpan — Anda bisa menyelesaikannya nanti dari rekaman yang belum disimpan. Menghapusnya sekarang tidak bisa dibatalkan.';
-
-  @override
-  String get recording_keepForLater => 'Simpan untuk nanti';
 
   @override
   String get recording_saved => 'Rekaman disimpan';
@@ -786,6 +773,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get saveForm_whatAbout => 'Tentang apa?';
+
+  @override
+  String get saveForm_whatAboutRecording => 'Rekaman ini tentang apa?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'Mis.: Seu Joaquim mengenang kepindahan desa.';
+
+  @override
+  String get recording_fichaComplete => 'Data lengkap';
 
   @override
   String get saveForm_whatGenre => 'Genre apa?';
@@ -2163,6 +2160,16 @@ class AppLocalizationsId extends AppLocalizations {
       'Antrean pembersihan tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'Angka tidak dapat dimuat.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Proyek tidak dapat dimuat.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Antrean pembersihan tidak dapat dimuat.';
+
+  @override
   String get admin_totalProjects => 'proyek';
 
   @override
@@ -2179,6 +2186,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get admin_projectName => 'Nama';
+
+  @override
+  String get admin_projectColumn => 'Proyek';
 
   @override
   String get admin_projectLanguage => 'Bahasa';

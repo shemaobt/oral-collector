@@ -679,9 +679,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_saveRecording => 'Salvar Gravação';
 
   @override
-  String get recording_recordAgain => 'Gravar Novamente';
-
-  @override
   String get recording_discard => 'Descartar';
 
   @override
@@ -690,16 +687,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get recording_discardMessage =>
       'Esta gravação será excluída permanentemente.';
-
-  @override
-  String get recording_leaveTitle => 'Sair sem salvar?';
-
-  @override
-  String get recording_leaveMessage =>
-      'O áudio fica guardado — você pode terminar depois em gravações não salvas. Apagar agora não tem volta.';
-
-  @override
-  String get recording_keepForLater => 'Guardar para depois';
 
   @override
   String get recording_saved => 'Gravação salva';
@@ -804,6 +791,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get saveForm_whatAbout => 'Do que fala?';
+
+  @override
+  String get saveForm_whatAboutRecording => 'Do que fala a gravação?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'Ex.: Seu Joaquim lembra a mudança da aldeia.';
+
+  @override
+  String get recording_fichaComplete => 'Ficha completa';
 
   @override
   String get saveForm_whatGenre => 'Que gênero é?';
@@ -2201,6 +2198,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não deu para carregar a fila de limpeza. Puxe para tentar de novo.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'Não deu para carregar os números.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Não deu para carregar os projetos.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Não deu para carregar a fila de limpeza.';
+
+  @override
   String get admin_totalProjects => 'projetos';
 
   @override
@@ -2217,6 +2224,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get admin_projectName => 'Nome';
+
+  @override
+  String get admin_projectColumn => 'Projeto';
 
   @override
   String get admin_projectLanguage => 'Idioma';

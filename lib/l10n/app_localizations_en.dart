@@ -673,9 +673,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_saveRecording => 'Save Recording';
 
   @override
-  String get recording_recordAgain => 'Record Again';
-
-  @override
   String get recording_discard => 'Discard';
 
   @override
@@ -684,16 +681,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recording_discardMessage =>
       'This recording will be permanently deleted.';
-
-  @override
-  String get recording_leaveTitle => 'Leave without saving?';
-
-  @override
-  String get recording_leaveMessage =>
-      'The audio is kept — you can finish it later from unsaved recordings. Deleting it now cannot be undone.';
-
-  @override
-  String get recording_keepForLater => 'Keep for later';
 
   @override
   String get recording_saved => 'Recording saved';
@@ -798,6 +785,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveForm_whatAbout => 'What is it about?';
+
+  @override
+  String get saveForm_whatAboutRecording => 'What is the recording about?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'E.g.: Seu Joaquim remembers when the village moved.';
+
+  @override
+  String get recording_fichaComplete => 'Details complete';
 
   @override
   String get saveForm_whatGenre => 'What genre is it?';
@@ -2190,6 +2187,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t load the cleaning queue. Pull to try again.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'Couldn\'t load the numbers.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Couldn\'t load the projects.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => 'Couldn\'t load the cleaning queue.';
+
+  @override
   String get admin_totalProjects => 'projects';
 
   @override
@@ -2206,6 +2212,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_projectName => 'Name';
+
+  @override
+  String get admin_projectColumn => 'Project';
 
   @override
   String get admin_projectLanguage => 'Language';

@@ -679,9 +679,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_saveRecording => 'Guardar Grabación';
 
   @override
-  String get recording_recordAgain => 'Grabar de Nuevo';
-
-  @override
   String get recording_discard => 'Descartar';
 
   @override
@@ -690,16 +687,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recording_discardMessage =>
       'Esta grabación será eliminada permanentemente.';
-
-  @override
-  String get recording_leaveTitle => '¿Salir sin guardar?';
-
-  @override
-  String get recording_leaveMessage =>
-      'El audio se conserva: puedes terminarlo más tarde desde las grabaciones sin guardar. Eliminarlo ahora no se puede deshacer.';
-
-  @override
-  String get recording_keepForLater => 'Guardar para después';
 
   @override
   String get recording_saved => 'Grabación guardada';
@@ -804,6 +791,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saveForm_whatAbout => '¿De qué trata?';
+
+  @override
+  String get saveForm_whatAboutRecording => '¿De qué trata la grabación?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'Ej.: Seu Joaquim recuerda la mudanza de la aldea.';
+
+  @override
+  String get recording_fichaComplete => 'Ficha completa';
 
   @override
   String get saveForm_whatGenre => '¿Qué género es?';
@@ -2204,6 +2201,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo cargar la cola de limpieza. Desliza hacia abajo para reintentar.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'No se pudieron cargar los números.';
+
+  @override
+  String get admin_projectsNotLoadedWeb =>
+      'No se pudieron cargar los proyectos.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'No se pudo cargar la cola de limpieza.';
+
+  @override
   String get admin_totalProjects => 'proyectos';
 
   @override
@@ -2220,6 +2228,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get admin_projectName => 'Nombre';
+
+  @override
+  String get admin_projectColumn => 'Proyecto';
 
   @override
   String get admin_projectLanguage => 'Idioma';

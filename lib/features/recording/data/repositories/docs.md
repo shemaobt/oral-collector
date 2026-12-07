@@ -38,7 +38,7 @@ Path: @/lib/features/recording/data/repositories
     (`getAllRecordings`, the hard delete) under
     [../../presentation/notifiers/](../../presentation/notifiers/), plus the
     screens still calling it directly
-    ([../../presentation/widgets/confirmation_step.dart](../../presentation/widgets/confirmation_step.dart),
+    ([../../presentation/save_recording/save_recording_notifier.dart](../../presentation/save_recording/save_recording_notifier.dart),
     [../../presentation/file_import_screen.dart](../../presentation/file_import_screen.dart)).
   - The upload pipeline:
     [../services/direct_recording_uploader.dart](../services/direct_recording_uploader.dart)
@@ -188,8 +188,8 @@ Path: @/lib/features/recording/data/repositories
   and delegates the result to `insertRecording`. Persisted columns are identical
   to the prior named-parameter version (ENG-192); the mapper reproduces that
   inline construction exactly. The sole caller is
-  [../../presentation/widgets/confirmation_step.dart](../../presentation/widgets/confirmation_step.dart),
-  which now constructs the entity on both its native and web-direct save paths.
+  [../../presentation/save_recording/save_recording_notifier.dart](../../presentation/save_recording/save_recording_notifier.dart),
+  which constructs the entity on the phone and in the browser.
   The mapper owns the column semantics — see the next bullet and Things to Know.
 - `localRecordingEntityToCompanion(entity)` is the **insert/save** companion
   projection, the inverse of `localRecordingToEntity`
@@ -856,8 +856,8 @@ Path: @/lib/features/recording/data/repositories
   went wrong: the startup scan finding an `active` row, and
   `_sweepFinishedSessionsWithUnsavedAudio` finding a finished row whose audio
   nobody saved. It has a third now —
-  `InterruptedSessionsNotifier.keepForLater`, which the confirmation form and
-  the tab bar call when the person chooses to leave without saving. The status
+  `InterruptedSessionsNotifier.keepForLater`, which the save form's «Depois»
+  and the menu call when the person leaves a recording unsaved. The status
   is reused rather than added to, because what it already means to every reader
   is "there is anchored audio nobody saved", and that is precisely what a
   deliberate exit leaves behind: the same row the sweep would promote on the

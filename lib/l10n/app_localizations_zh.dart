@@ -642,9 +642,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_saveRecording => '保存录音';
 
   @override
-  String get recording_recordAgain => '重新录音';
-
-  @override
   String get recording_discard => '丢弃';
 
   @override
@@ -652,15 +649,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_discardMessage => '此录音将被永久删除。';
-
-  @override
-  String get recording_leaveTitle => '不保存就离开？';
-
-  @override
-  String get recording_leaveMessage => '音频会保留 — 你可以稍后从未保存的录音中继续完成。现在删除将无法恢复。';
-
-  @override
-  String get recording_keepForLater => '留待稍后';
 
   @override
   String get recording_saved => '录音已保存';
@@ -760,6 +748,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saveForm_whatAbout => '讲的是什么？';
+
+  @override
+  String get saveForm_whatAboutRecording => '这段录音讲的是什么？';
+
+  @override
+  String get saveForm_aboutExample => '例如：若阿金先生回忆村子搬迁的事。';
+
+  @override
+  String get recording_fichaComplete => '信息已完整';
 
   @override
   String get saveForm_whatGenre => '是什么体裁？';
@@ -2084,6 +2081,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_cleaningNotLoaded => '无法加载清理队列。下拉重试。';
 
   @override
+  String get admin_statsNotLoadedWeb => '无法加载数字。';
+
+  @override
+  String get admin_projectsNotLoadedWeb => '无法加载项目。';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => '无法加载清理队列。';
+
+  @override
   String get admin_totalProjects => '个项目';
 
   @override
@@ -2100,6 +2106,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get admin_projectName => '名称';
+
+  @override
+  String get admin_projectColumn => '项目';
 
   @override
   String get admin_projectLanguage => '语言';

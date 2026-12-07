@@ -667,9 +667,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_saveRecording => 'حفظ التسجيل';
 
   @override
-  String get recording_recordAgain => 'إعادة التسجيل';
-
-  @override
   String get recording_discard => 'تجاهل';
 
   @override
@@ -677,16 +674,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_discardMessage => 'سيتم حذف هذا التسجيل نهائياً.';
-
-  @override
-  String get recording_leaveTitle => 'الخروج دون حفظ؟';
-
-  @override
-  String get recording_leaveMessage =>
-      'يبقى الصوت محفوظاً — يمكنك إكماله لاحقاً من التسجيلات غير المحفوظة. حذفه الآن لا يمكن التراجع عنه.';
-
-  @override
-  String get recording_keepForLater => 'احتفظ به لاحقاً';
 
   @override
   String get recording_saved => 'تم حفظ التسجيل';
@@ -790,6 +777,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveForm_whatAbout => 'عمّ تتحدث؟';
+
+  @override
+  String get saveForm_whatAboutRecording => 'عمّ يتحدث التسجيل؟';
+
+  @override
+  String get saveForm_aboutExample => 'مثال: يتذكر سيو جواكيم انتقال القرية.';
+
+  @override
+  String get recording_fichaComplete => 'اكتملت البيانات';
 
   @override
   String get saveForm_whatGenre => 'ما النوع الأدبي؟';
@@ -2268,6 +2264,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحميل قائمة انتظار التنظيف. اسحب للأسفل للمحاولة مرة أخرى.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'تعذّر تحميل الأرقام.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'تعذّر تحميل المشاريع.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => 'تعذّر تحميل قائمة انتظار التنظيف.';
+
+  @override
   String get admin_totalProjects => 'مشاريع';
 
   @override
@@ -2284,6 +2289,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get admin_projectName => 'الاسم';
+
+  @override
+  String get admin_projectColumn => 'المشروع';
 
   @override
   String get admin_projectLanguage => 'اللغة';

@@ -642,9 +642,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_saveRecording => '녹음 저장';
 
   @override
-  String get recording_recordAgain => '다시 녹음';
-
-  @override
   String get recording_discard => '삭제';
 
   @override
@@ -652,16 +649,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_discardMessage => '이 녹음은 영구적으로 삭제됩니다.';
-
-  @override
-  String get recording_leaveTitle => '저장하지 않고 나갈까요?';
-
-  @override
-  String get recording_leaveMessage =>
-      '오디오는 그대로 보관됩니다 — 저장되지 않은 녹음에서 나중에 마무리할 수 있습니다. 지금 삭제하면 되돌릴 수 없습니다.';
-
-  @override
-  String get recording_keepForLater => '나중에 이어하기';
 
   @override
   String get recording_saved => '녹음이 저장되었습니다';
@@ -762,6 +749,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get saveForm_whatAbout => '무엇에 관한 이야기인가요?';
+
+  @override
+  String get saveForm_whatAboutRecording => '녹음은 무엇에 관한 것인가요?';
+
+  @override
+  String get saveForm_aboutExample => '예: 조아킹 씨가 마을이 이사하던 때를 떠올립니다.';
+
+  @override
+  String get recording_fichaComplete => '정보를 모두 채웠습니다';
 
   @override
   String get saveForm_whatGenre => '어떤 장르인가요?';
@@ -2097,6 +2093,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_cleaningNotLoaded => '클리닝 대기열을 불러오지 못했습니다. 아래로 당겨 다시 시도하세요.';
 
   @override
+  String get admin_statsNotLoadedWeb => '숫자를 불러오지 못했습니다.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => '프로젝트를 불러오지 못했습니다.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => '클리닝 대기열을 불러오지 못했습니다.';
+
+  @override
   String get admin_totalProjects => '프로젝트';
 
   @override
@@ -2113,6 +2118,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get admin_projectName => '이름';
+
+  @override
+  String get admin_projectColumn => '프로젝트';
 
   @override
   String get admin_projectLanguage => '언어';

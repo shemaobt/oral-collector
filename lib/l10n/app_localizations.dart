@@ -1268,12 +1268,6 @@ abstract class AppLocalizations {
   /// **'Save Recording'**
   String get recording_saveRecording;
 
-  /// No description provided for @recording_recordAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Record Again'**
-  String get recording_recordAgain;
-
   /// No description provided for @recording_discard.
   ///
   /// In en, this message translates to:
@@ -1291,24 +1285,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This recording will be permanently deleted.'**
   String get recording_discardMessage;
-
-  /// No description provided for @recording_leaveTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave without saving?'**
-  String get recording_leaveTitle;
-
-  /// No description provided for @recording_leaveMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The audio is kept — you can finish it later from unsaved recordings. Deleting it now cannot be undone.'**
-  String get recording_leaveMessage;
-
-  /// No description provided for @recording_keepForLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep for later'**
-  String get recording_keepForLater;
 
   /// No description provided for @recording_saved.
   ///
@@ -1483,6 +1459,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What is it about?'**
   String get saveForm_whatAbout;
+
+  /// No description provided for @saveForm_whatAboutRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the recording about?'**
+  String get saveForm_whatAboutRecording;
+
+  /// No description provided for @saveForm_aboutExample.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g.: Seu Joaquim remembers when the village moved.'**
+  String get saveForm_aboutExample;
+
+  /// No description provided for @recording_fichaComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Details complete'**
+  String get recording_fichaComplete;
 
   /// No description provided for @saveForm_whatGenre.
   ///
@@ -3440,6 +3434,24 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load the cleaning queue. Pull to try again.'**
   String get admin_cleaningNotLoaded;
 
+  /// No description provided for @admin_statsNotLoadedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the numbers.'**
+  String get admin_statsNotLoadedWeb;
+
+  /// No description provided for @admin_projectsNotLoadedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the projects.'**
+  String get admin_projectsNotLoadedWeb;
+
+  /// No description provided for @admin_cleaningNotLoadedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the cleaning queue.'**
+  String get admin_cleaningNotLoadedWeb;
+
   /// No description provided for @admin_totalProjects.
   ///
   /// In en, this message translates to:
@@ -3475,6 +3487,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name'**
   String get admin_projectName;
+
+  /// No description provided for @admin_projectColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get admin_projectColumn;
 
   /// No description provided for @admin_projectLanguage.
   ///

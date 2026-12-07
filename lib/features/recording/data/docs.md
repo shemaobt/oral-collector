@@ -430,8 +430,8 @@ Path: @/lib/features/recording/data
   is never reused. A global key would survive process death just as well and be
   strictly worse — the next recording would open wearing the previous one's
   title, which is the failure
-  [/test/features/recording/presentation/widgets/confirmation_step_draft_test.dart](../../../../test/features/recording/presentation/widgets/confirmation_step_draft_test.dart)
-  test 3 exists to catch. It is `SharedPreferences`, not a table: a draft is
+  [/test/features/recording/presentation/save_recording_form_test.dart](../../../../test/features/recording/presentation/save_recording_form_test.dart)
+  test "3 —" exists to catch. It is `SharedPreferences`, not a table: a draft is
   never queried, never synced, and dies with the recording's decision, so a
   schema migration would buy nothing, and `shared_preferences_web` backs the
   same API with `localStorage`, which outlives the browser tab exactly as the

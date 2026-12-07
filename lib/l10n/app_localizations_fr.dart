@@ -687,9 +687,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_saveRecording => 'Sauvegarder l\'Enregistrement';
 
   @override
-  String get recording_recordAgain => 'Enregistrer à Nouveau';
-
-  @override
   String get recording_discard => 'Abandonner';
 
   @override
@@ -698,16 +695,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recording_discardMessage =>
       'Cet enregistrement sera définitivement supprimé.';
-
-  @override
-  String get recording_leaveTitle => 'Quitter sans enregistrer ?';
-
-  @override
-  String get recording_leaveMessage =>
-      'L\'audio est conservé — vous pourrez le terminer plus tard depuis les enregistrements non sauvegardés. Le supprimer maintenant est irréversible.';
-
-  @override
-  String get recording_keepForLater => 'Garder pour plus tard';
 
   @override
   String get recording_saved => 'Enregistrement sauvegardé';
@@ -813,6 +800,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get saveForm_whatAbout => 'De quoi ça parle ?';
+
+  @override
+  String get saveForm_whatAboutRecording => 'De quoi parle l\'enregistrement ?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'Ex. : Seu Joaquim se souvient du déménagement du village.';
+
+  @override
+  String get recording_fichaComplete => 'Fiche complète';
 
   @override
   String get saveForm_whatGenre => 'Quel genre ?';
@@ -2232,6 +2229,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger la file de nettoyage. Tirez vers le bas pour réessayer.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'Impossible de charger les chiffres.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Impossible de charger les projets.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Impossible de charger la file de nettoyage.';
+
+  @override
   String get admin_totalProjects => 'projets';
 
   @override
@@ -2248,6 +2255,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get admin_projectName => 'Nom';
+
+  @override
+  String get admin_projectColumn => 'Projet';
 
   @override
   String get admin_projectLanguage => 'Langue';
