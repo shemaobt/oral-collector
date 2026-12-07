@@ -4,10 +4,10 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:path/path.dart' as p;
 
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -15,33 +15,26 @@ import '../../../core/auth/auth_notifier.dart';
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
-import '../../project/presentation/notifiers/stats_notifier.dart';
-import '../../storyteller/domain/entities/storyteller.dart';
-import '../../storyteller/presentation/widgets/storyteller_picker.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
+import '../data/pick_audio_files.dart';
 import '../data/services/audio_exporter.dart';
-import '../data/supported_audio_formats.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/local_recording_entity_classification.dart';
-import '../domain/entities/pending_metadata_field.dart';
 import '../domain/entities/register.dart';
-import '../domain/entities/review_pendency.dart';
 import '../domain/recording_edit_policy.dart';
 import '../domain/recording_row_state.dart';
 import 'notifiers/recording_detail_notifier.dart';
 import 'notifiers/recording_detail_state.dart';
 import 'notifiers/recording_session_notifier.dart';
-import 'notifiers/recordings_list_notifier.dart';
-import 'notifiers/storyteller_names_provider.dart';
-import 'widgets/classify_recording_dialog.dart' show ClassifyResult;
-import 'widgets/complete_ficha_steps.dart';
-import 'widgets/edit_recording_details_sheet.dart';
+import 'notifiers/replace_audio_outcome.dart';
+import 'recording_need_actions.dart';
 import 'widgets/finish_recording_first.dart';
 import 'widgets/recording_action_menu.dart';
 import 'widgets/recording_edit_buttons.dart';
@@ -49,7 +42,6 @@ import 'widgets/recording_file_details.dart';
 import 'widgets/recording_needs_block.dart';
 import 'widgets/recording_page_header.dart';
 import 'widgets/recording_player_bar.dart';
-import 'widgets/replace_audio_dialog.dart';
 
 class RecordingDetailScreen extends ConsumerStatefulWidget {
   const RecordingDetailScreen({super.key, required this.recordingId});
@@ -63,6 +55,7 @@ class RecordingDetailScreen extends ConsumerStatefulWidget {
 
 class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   bool _exporting = false;
+  bool _replacing = false;
 
   RecordingDetailNotifier get _notifier =>
       ref.read(recordingDetailProvider(widget.recordingId).notifier);
@@ -85,69 +78,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   void initState() {
     super.initState();
     Future.microtask(_notifier.load);
-  }
-
-  Future<void> _onStorytellerChanged(Storyteller? storyteller) async {
-    final recording = _state.recording;
-    if (recording == null) return;
-    final result = await _notifier.setStoryteller(recording, storyteller);
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    switch (result) {
-      case RecordingMutationResult.forbidden:
-        showQuickNotice(
-          context,
-          l10n.recording_updateNoPermission,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.savedLocallyOnly:
-        _showSavedOnDeviceOnly();
-      // Only a title edit can clash; elsewhere it reads as a plain failure.
-      case RecordingMutationResult.failed ||
-          RecordingMutationResult.titleConflict:
-        showQuickNotice(
-          context,
-          l10n.recording_updateFailed,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.success:
-        break;
-    }
-  }
-
-  Future<void> _pickStoryteller() async {
-    final recording = _state.recording;
-    if (recording == null) return;
-    final picked = await showStorytellerPickerSheet(
-      context,
-      projectId: recording.projectId,
-      showAddNew: true,
-      chosenId: recording.storytellerId,
-    );
-    if (picked == null) return;
-    await _onStorytellerChanged(picked);
-  }
-
-  Future<void> _openEditDetails({bool forDescription = false}) async {
-    final recording = _state.recording;
-    if (recording == null) return;
-    final tried = <PendingMetadataField>{};
-    await showEditRecordingDetailsSheet(
-      context,
-      initialTitle: recording.title ?? '',
-      initialDescription: recording.description ?? '',
-      forDescription: forDescription,
-      projectId: recording.projectId,
-      initialStoryteller: _state.resolvedStoryteller,
-      initialStorytellerId: recording.storytellerId,
-      onSave: (details) => _notifier.saveDetails(
-        recording,
-        title: details.title,
-        description: details.description,
-        storyteller: details.storyteller,
-        tried: tried,
-      ),
-    );
   }
 
   Future<void> _toggleCleaningStatus() async {
@@ -173,7 +103,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
           tone: QuickNoticeTone.failed,
         );
       case RecordingMutationResult.savedLocallyOnly:
-        _showSavedOnDeviceOnly();
+        showSavedOnDeviceOnly(context);
       // Only a title edit can clash; elsewhere it reads as a plain failure.
       case RecordingMutationResult.failed ||
           RecordingMutationResult.titleConflict:
@@ -220,84 +150,11 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     );
   }
 
-  /// The edit is on this device and the metadata outbox will resend it on
-  /// reconnect (ENG-403), so the message says to expect that. Under ENG-399 it
-  /// asked the user to redo the edit online, which is now wasted work: every
-  /// mutation that reports `savedLocallyOnly` has a server copy to owe, and
-  /// marks the fields it touched as pending in the same breath.
-  ///
-  /// The one mutation that can report it without queuing is `moveCategory` on a
-  /// recording the server has never seen — it asks the server without checking
-  /// for a `serverId` first. The promise still holds there: that recording is
-  /// in the upload queue, and its genre and subcategory ride along on the
-  /// create call. (Reporting it as pending at all is an ENG-399 quirk, not a
-  /// lost edit.)
-  void _showSavedOnDeviceOnly() {
-    showQuickNotice(
-      context,
-      AppLocalizations.of(context).recording_savedOnDeviceOnly,
-      sign: Sign.device,
-    );
-  }
-
   Future<void> _deleteRecording() async {
     final recording = _state.recording;
     if (recording == null) return;
-
-    final colors = AppColors.of(context);
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.recording_deleteTitle),
-        content: Text(l10n.recording_deleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: colors.error),
-            child: Text(l10n.common_delete),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-
-    final result = await ref
-        .read(recordingsListNotifierProvider.notifier)
-        .deleteRecording(recording);
+    if (!await deleteRecording(context, ref, recording)) return;
     if (!mounted) return;
-    switch (result) {
-      case DeleteRecordingResult.forbidden:
-        showQuickNotice(
-          context,
-          l10n.recording_deleteNoPermission,
-          tone: QuickNoticeTone.failed,
-        );
-        return;
-      case DeleteRecordingResult.failed:
-        showQuickNotice(
-          context,
-          l10n.recording_deleteFailed,
-          tone: QuickNoticeTone.failed,
-        );
-        return;
-      case DeleteRecordingResult.ok:
-        break;
-    }
-
-    if (ref.read(syncNotifierProvider).isOnline) {
-      unawaited(
-        ref
-            .read(statsNotifierProvider.notifier)
-            .fetchGenreStats(recording.projectId),
-      );
-    }
-
     if (context.canPop()) {
       context.pop();
     } else {
@@ -548,194 +405,137 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   }
 
   Future<void> _handleReplaceAudio() async {
+    if (_replacing) return;
+    _replacing = true;
+    try {
+      await _replaceAudio();
+    } finally {
+      _replacing = false;
+    }
+  }
+
+  Future<bool> _askReplaceForGood() async {
+    final l10n = AppLocalizations.of(context);
+    final yes = await showAppQuestion<bool>(
+      context: context,
+      title: l10n.recording_replaceForGoodTitle,
+      message: l10n.recording_replaceForGoodMessage,
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: l10n.recording_replaceForGoodConfirm,
+          tone: HandCutButtonTone.danger,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+    );
+    return yes ?? false;
+  }
+
+  Future<void> _replaceAudio() async {
     final recording = _state.recording;
     if (recording == null) return;
-
     final l10n = AppLocalizations.of(context);
-    final fresh = recording;
-    final wasUploaded =
-        fresh.uploadStatus == 'uploaded' || fresh.uploadStatus == 'verified';
+    final notice = quickNoticeOf(context);
+    final keepAlive = _recordingKeeper();
+    final forGood = await _notifier.replaceCannotBeUndone(recording.id);
+    if (!mounted || forGood && !await _askReplaceForGood()) return;
 
-    if (!mounted) return;
-    final confirmed = await ReplaceAudioDialog.show(
-      context,
-      wasUploaded: wasUploaded,
-    );
-    if (!confirmed || !mounted) return;
-
-    FilePickerResult? picked;
+    final FilePickerResult? picked;
     try {
-      picked = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: kSupportedAudioExtensions.toList(),
-      );
-    } catch (_) {
-      picked = null;
-    }
-    if (picked == null || picked.files.isEmpty) return;
-
-    final pickedFile = picked.files.first;
-    final pickedPath = pickedFile.path;
-    if (pickedPath == null) return;
-
-    final pickedExt = p
-        .extension(pickedFile.name)
-        .replaceFirst('.', '')
-        .toLowerCase();
-    if (!kSupportedAudioExtensions.contains(pickedExt) ||
-        pickedExt != fresh.format.toLowerCase()) {
-      if (mounted) {
-        showQuickNotice(
-          context,
-          l10n.recording_replaceFormatMismatch(fresh.format, pickedExt),
-          tone: QuickNoticeTone.failed,
-        );
-      }
+      picked = await pickAudioFilesFromDevice(allowMultiple: false);
+    } on PlatformException {
+      notice.show(l10n.recording_replaceFailed, tone: QuickNoticeTone.failed);
       return;
     }
+    final file = picked?.files.firstOrNull;
+    final path = file?.path;
+    if (file == null || path == null) return;
 
-    final duration = await _probeDuration(pickedPath);
-    if (duration <= 0) {
-      if (mounted) {
-        showQuickNotice(
-          context,
+    final replacing = keepAlive();
+    final ReplaceAudioOutcome outcome;
+    try {
+      outcome = await replacing.read().replaceAudio(
+        recording,
+        sourcePath: path,
+        fileName: file.name,
+        durationOf: () => _probeDuration(path),
+        confirmForGood: () async =>
+            forGood || mounted && await _askReplaceForGood(),
+      );
+    } finally {
+      replacing.close();
+    }
+    switch (outcome) {
+      case AudioReplaced(trashedPath: null):
+        notice.show(l10n.recording_replaceSuccess);
+      case final AudioReplaced replaced:
+        _offerUndoOfReplace(notice, l10n, keepAlive, replaced);
+      case AudioRefused(reason: AudioRefusal.otherFormat):
+        notice.show(
+          l10n.recording_replaceFormatMismatch(recording.format.toUpperCase()),
+          tone: QuickNoticeTone.failed,
+        );
+      case AudioRefused(reason: AudioRefusal.unreadable):
+        notice.show(
           l10n.recording_replaceInvalidAudio,
           tone: QuickNoticeTone.failed,
         );
+      case AudioRefused(reason: AudioRefusal.failed):
+        notice.show(l10n.recording_replaceFailed, tone: QuickNoticeTone.failed);
+      case AudioRefused(reason: AudioRefusal.declined):
+        break;
+    }
+  }
+
+  void _offerUndoOfReplace(
+    QuickNotice notice,
+    AppLocalizations l10n,
+    ProviderSubscription<RecordingDetailNotifier> Function() keepAlive,
+    AudioReplaced replaced,
+  ) {
+    final shown = keepAlive();
+    Future<void> undo() async {
+      final undoing = keepAlive();
+      try {
+        if (!await undoing.read().undoReplaceAudio(replaced)) {
+          notice.show(l10n.common_undoFailed, tone: QuickNoticeTone.failed);
+        }
+      } finally {
+        undoing.close();
       }
-      return;
     }
 
-    if (!mounted) return;
-    unawaited(
-      showAppDialog(
-        context: context,
-        isDismissible: false,
-        builder: (_) => const PopScope(
-          canPop: false,
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ),
+    notice.show(
+      l10n.recording_replaceSuccess,
+      action: QuickNoticeAction.undo(() => unawaited(undo())),
+      onGone: shown.close,
     );
+  }
 
-    final ok = await _notifier.replaceAudio(
-      fresh,
-      sourcePath: pickedPath,
-      fileName: pickedFile.name,
-      durationSeconds: duration,
-    );
-    if (!mounted) return;
-    Navigator.of(context).pop();
-    showQuickNotice(
+  Future<void> _onNeed(RecordingNeedAction action) {
+    final recording = _state.recording;
+    if (recording == null) return Future.value();
+    return runNeedAction(
       context,
-      ok ? l10n.recording_replaceSuccess : l10n.recording_replaceFailed,
-      tone: ok ? QuickNoticeTone.calm : QuickNoticeTone.failed,
+      ref,
+      widget.recordingId,
+      recording,
+      action,
+      delete: _deleteRecording,
     );
   }
 
-  Future<void> _clearSecondaryClassification() async {
+  Future<void> _openCompleteFichaSheet() {
     final recording = _state.recording;
-    if (recording == null) return;
-    final outcome = await _notifier.saveSecondary(recording, null);
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    switch (outcome) {
-      case RecordingMutationResult.forbidden:
-        showQuickNotice(
-          context,
-          l10n.recording_moveNoPermission,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.savedLocallyOnly:
-        _showSavedOnDeviceOnly();
-      // Only a title edit can clash; elsewhere it reads as a plain failure.
-      case RecordingMutationResult.failed ||
-          RecordingMutationResult.titleConflict:
-        showQuickNotice(
-          context,
-          l10n.recording_updateFailed,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.success:
-        showQuickNotice(context, l10n.recording_secondaryRemoved);
-    }
-  }
-
-  Future<void> _retryUpload() async {
-    final recording = _state.recording;
-    if (recording == null) return;
-    await ref.read(syncNotifierProvider.notifier).resetAndRetry(recording.id);
-    await _notifier.load();
-  }
-
-  Future<void> _onNeed(RecordingNeedAction action) => switch (action) {
-    RecordingNeedAction.rename ||
-    RecordingNeedAction.editAgain => _openEditDetails(),
-    RecordingNeedAction.writeDescription => _openEditDetails(
-      forDescription: true,
-    ),
-    RecordingNeedAction.retry => _retryUpload(),
-    RecordingNeedAction.delete => _deleteRecording(),
-    RecordingNeedAction.removeSecondary => _clearSecondaryClassification(),
-  };
-
-  Future<void> _openClassificationSteps({bool askAll = false}) async {
-    final recording = _state.recording;
-    if (recording == null) return;
-    final saves = <Future<RecordingMutationResult>>[];
-    await showCompleteFichaSteps(
-      context,
-      recording: recording,
-      storyteller: storytellerNameOf(
-        recording,
-        resolved: _state.resolvedStoryteller,
-        names: ref.read(storytellerNamesProvider).valueOrNull,
-      ),
-      askAll: askAll,
-      onAnswer: (answer) {
-        final save = _saveAnswer(answer, move: askAll);
-        saves.add(save);
-        return save;
-      },
-    );
-    final outcomes = await Future.wait(saves);
-    if (outcomes.contains(RecordingMutationResult.savedLocallyOnly) &&
-        mounted) {
-      _showSavedOnDeviceOnly();
-    }
-  }
-
-  Future<RecordingMutationResult> _saveAnswer(
-    ClassifyResult answer, {
-    required bool move,
-  }) => switch (_state.recording) {
-    final now?
-        when move && !now.isUnclassified && (now.serverId ?? '').isNotEmpty =>
-      _notifier.moveCategory(
-        now,
-        MoveCategoryResult(
-          genreId: answer.genreId,
-          subcategoryId: answer.subcategoryId,
-          registerId: answer.registerId,
-          secondaryGenreId: now.secondaryGenreId,
-          secondarySubcategoryId: now.secondarySubcategoryId,
-          secondaryRegisterId: now.secondaryRegisterId,
-        ),
-      ),
-    final now? => _notifier.classify(now, answer),
-    null => Future.value(RecordingMutationResult.failed),
-  };
-
-  Future<void> _openCompleteFichaSheet() async {
-    final recording = _state.recording;
-    if (recording == null) return;
-    final missing = whatIsMissing(recording);
-    if (missing.contains(MissingDetail.genre) ||
-        missing.contains(MissingDetail.register)) {
-      return _openClassificationSteps();
-    }
-    if (missing.contains(MissingDetail.storyteller)) return _pickStoryteller();
-    if (missing.contains(MissingDetail.description)) return _openEditDetails();
+    if (recording == null) return Future.value();
+    return completeFicha(context, ref, widget.recordingId, recording);
   }
 
   @override
@@ -810,7 +610,8 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       isFlaggedForCleaning:
           recording.cleaningStatus != 'none' &&
           recording.cleaningStatus != 'cleaned',
-      onClassify: () => _openClassificationSteps(askAll: true),
+      onClassify: () =>
+          classifyRecording(context, ref, widget.recordingId, recording),
       onDownload: _handleExportAudio,
       onReplace: _handleReplaceAudio,
       onToggleCleaning: _toggleCleaningStatus,
@@ -846,7 +647,14 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
               RecordingPlayerBar(recording: recording),
               RecordingEditButtons(
                 onEditAudio: _canEditRecording ? _handleTrim : null,
-                onEditDetails: _canEditRecording ? _openEditDetails : null,
+                onEditDetails: _canEditRecording
+                    ? () => openEditDetails(
+                        context,
+                        ref,
+                        widget.recordingId,
+                        recording,
+                      )
+                    : null,
               ),
               if (RecordingNeedsBlock.showsFor(recording))
                 RecordingNeedsBlock(

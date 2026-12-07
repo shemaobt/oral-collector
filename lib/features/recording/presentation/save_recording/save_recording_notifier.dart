@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
+import '../../../../core/database/app_database.dart' show LocalRecording;
 import '../../../../core/errors/app_exception.dart'
     show ConflictException, ValidationException;
 import '../../../../core/network/error_boundary.dart' show guard;
@@ -50,6 +51,8 @@ class SaveRecordingState {
     this.title = '',
     this.classifying = false,
     this.sending = false,
+    this.sentPercent = 0,
+    this.stoppedAt,
   });
 
   final String? storytellerId;
@@ -60,6 +63,8 @@ class SaveRecordingState {
   final String title;
   final bool classifying;
   final bool sending;
+  final int sentPercent;
+  final int? stoppedAt;
 
   SaveRecordingState copyWith({
     String? storytellerId,
@@ -73,6 +78,9 @@ class SaveRecordingState {
     String? title,
     bool? classifying,
     bool? sending,
+    int? sentPercent,
+    int? stoppedAt,
+    bool clearStoppedAt = false,
   }) => SaveRecordingState(
     storytellerId: storytellerId ?? this.storytellerId,
     description: description ?? this.description,
@@ -84,6 +92,8 @@ class SaveRecordingState {
     title: title ?? this.title,
     classifying: classifying ?? this.classifying,
     sending: sending ?? this.sending,
+    sentPercent: sentPercent ?? this.sentPercent,
+    stoppedAt: clearStoppedAt ? null : (stoppedAt ?? this.stoppedAt),
   );
 
   bool get canSave =>
@@ -117,15 +127,35 @@ class SaveRecordingNotifier
     if (owner == null) return;
     final draft = await _drafts.read(owner, arg.filePath);
     if (_sentTitles.isEmpty) _sentTitles.addAll(draft?.sentTitles ?? const []);
-    if (draft == null || _touched) return;
-    state = SaveRecordingState(
-      storytellerId: draft.storytellerId,
-      description: draft.description,
-      genreId: draft.genreId,
-      subcategoryId: draft.subcategoryId,
-      registerId: draft.registerId,
-      title: ref.read(isWebPlatformProvider) ? draft.title : '',
-    );
+    if (draft != null && !_touched) {
+      state = SaveRecordingState(
+        storytellerId: draft.storytellerId,
+        description: draft.description,
+        genreId: draft.genreId,
+        subcategoryId: draft.subcategoryId,
+        registerId: draft.registerId,
+        title: ref.read(isWebPlatformProvider) ? draft.title : '',
+      );
+    }
+    final stoppedAt = await _stoppedAt();
+    if (!state.sending) state = state.copyWith(stoppedAt: stoppedAt);
+  }
+
+  Future<List<LocalRecording>> stoppedSends() async {
+    final sends = await ref
+        .read(localRecordingRepositoryProvider)
+        .getPendingWebUploads();
+    return [
+      for (final r in sends)
+        if (r.localFilePath == arg.filePath && r.userId == _owner) r,
+    ];
+  }
+
+  Future<int?> _stoppedAt() async {
+    final stopped = (await stoppedSends()).lastOrNull;
+    if (stopped == null) return null;
+    final size = stopped.fileSizeBytes;
+    return size > 0 ? stopped.uploadedBytes * 100 ~/ size : 0;
   }
 
   void choose(String storytellerId) =>
@@ -187,12 +217,13 @@ class SaveRecordingNotifier
   Future<void> save({required String locale}) async {
     if (_busy || !state.canSave) return;
     _busy = true;
-    state = state.copyWith(sending: true);
+    state = state.copyWith(sending: true, sentPercent: 0, clearStoppedAt: true);
     try {
       await _write(locale);
     } catch (_) {
       _busy = false;
       state = state.copyWith(sending: false);
+      state = state.copyWith(stoppedAt: await _stoppedAt());
       rethrow;
     }
   }
@@ -365,6 +396,9 @@ class SaveRecordingNotifier
         .upload(
           source: source,
           meta: meta,
+          onProgress: (sent, total) => state = state.copyWith(
+            sentPercent: total > 0 ? sent * 100 ~/ total : 0,
+          ),
           onDetailsNotSaved: () => unsaved = true,
         );
     if (unsaved) throw _changeRefused;

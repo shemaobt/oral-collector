@@ -67,6 +67,33 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_retry => 'Coba Lagi';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'Jam akan muncul saat internet kembali.';
+
+  @override
+  String get projectHours_loadFailed => 'Jam tidak dapat dimuat.';
+
+  @override
+  String get projectHours_title => 'Jam per subkategori';
+
+  @override
+  String get projectHours_lead =>
+      'Berapa banyak yang sudah direkam untuk setiap jenis cerita.';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'Belum ada rekaman';
+
+  @override
   String get common_move => 'Pindahkan';
 
   @override
@@ -698,6 +725,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Setelah disimpan, rekaman langsung masuk ke proyek.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Jika tab ditutup, Anda bisa melanjutkan nanti di Rekaman.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'Pengiriman berhenti di $percent%. Audio tersimpan di browser ini.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'Pengiriman dibuang';
+
+  @override
   String get saveForm_savedAndSent => 'Rekaman disimpan dan dikirim';
 
   @override
@@ -897,8 +936,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_replaceConfirm => 'Ganti';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'Pengganti harus file $expected, tetapi adalah $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Pilih file $format, seperti aslinya.';
   }
 
   @override
@@ -907,6 +946,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => 'Audio diganti';
+
+  @override
+  String get recording_replaceForGoodTitle => 'Ganti audio?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'Audio proyek diganti dengan file yang Anda pilih. Ini tidak bisa dibatalkan.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Ganti';
 
   @override
   String get recording_replaceFailed => 'Gagal mengganti audio';
@@ -1106,16 +1155,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_savingCut => 'Menyimpan potongan';
 
   @override
-  String get trim_audioUrlNotAvailable =>
-      'URL audio tidak tersedia untuk rekaman ini.';
+  String get trim_audioUrlNotAvailable => 'Audio rekaman ini belum tersedia.';
 
   @override
   String get trim_localNotAvailable =>
       'File audio lokal tidak tersedia. Unduh rekaman terlebih dahulu.';
 
   @override
-  String get trim_atLeastOneSegment =>
-      'Setidaknya satu segmen harus dipertahankan';
+  String get trim_atLeastOneSegment => 'Harus tersisa satu bagian rekaman.';
 
   @override
   String get trim_segments => 'Segmen';
@@ -1128,7 +1175,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Ketuk pada gelombang suara di atas untuk menempatkan\npenanda pembagian dan membagi rekaman ini';
 
   @override
-  String get trim_splitting => 'Membagi...';
+  String get trim_splitting => 'Sedang membagi';
 
   @override
   String trim_saveSegments(int count) {
@@ -1181,11 +1228,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trim_saveConfirmTitle => 'Simpan perubahan?';
-
-  @override
-  String trim_saveConfirmBody(int count) {
-    return 'Ini akan menggantikan rekaman asli dengan $count segmen. Tindakan ini tidak dapat dibatalkan.';
-  }
 
   @override
   String get trim_copyFromPrevious => 'Salin dari sebelumnya';
@@ -1474,6 +1516,65 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Harus ada bagian rekaman yang tersisa.';
+
+  @override
+  String get trim_dividingDontClose => 'Sedang membagi, jangan tutup tab';
+
+  @override
+  String get trim_savingDontClose => 'Sedang menyimpan, jangan tutup tab';
+
+  @override
+  String get trim_stillRunning =>
+      'Belum selesai. Perubahan akan muncul di sini setelah siap.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'Klasifikasi alternatif rekaman ini sama dengan klasifikasi utamanya. Perbaiki sebelum membagi.';
+
+  @override
+  String get common_fix => 'Perbaiki';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekaman asli dihapus, dan $count bagian tetap sebagai rekaman. Tindakan ini tidak dapat dibatalkan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rekaman asli dihapus, dan $count bagian tetap sebagai rekaman.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Bagian $parts dibuang.',
+    );
+    return '$_temp0 $_temp1 Tindakan ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'Simpan volume?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'Rekaman diganti dengan yang baru, dengan volume yang diubah. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get trim_volumeSaved => 'Volume disimpan';
+
+  @override
+  String get trim_notSaved => 'Gagal menyimpan.';
+
+  @override
+  String get common_see => 'Lihat';
 
   @override
   String trim_recordedOn(String date) {
