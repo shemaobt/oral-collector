@@ -41,13 +41,31 @@ class _RecordingObserver extends ProviderObserver {
 }
 
 class _EndedPlayer extends Fake implements AudioPlayer {
-  _EndedPlayer({required this.seekLeavesEnd});
+  _EndedPlayer({required this.webKit});
 
-  final bool seekLeavesEnd;
+  static const _length = Duration(seconds: 10);
+  final bool webKit;
+  final _source = AudioSource.uri(Uri.parse('blob:recording'));
   var _playing = true;
+  var _elementPlaying = false;
   var _state = ProcessingState.completed;
-  var _position = const Duration(seconds: 10);
+  var _elementTime = _length;
+  var _reported = _length;
   Duration? playedFrom;
+
+  void _transition(ProcessingState state) {
+    _state = state;
+    _reported = _elementTime;
+  }
+
+  void elapse(Duration time) {
+    if (!_elementPlaying) return;
+    final next = _elementTime + time;
+    _elementTime = next < _length ? next : _length;
+    if (_elementTime < _length) return;
+    _elementPlaying = false;
+    _transition(ProcessingState.completed);
+  }
 
   @override
   PlayerState get playerState => PlayerState(_playing, _state);
@@ -62,25 +80,52 @@ class _EndedPlayer extends Fake implements AudioPlayer {
   Stream<PlayerState> get playerStateStream => Stream.value(playerState);
 
   @override
-  Duration get position => _position;
+  Duration get position =>
+      _playing && _state == ProcessingState.ready ? _elementTime : _reported;
 
   @override
-  Duration get duration => const Duration(seconds: 10);
+  Duration get duration => _length;
 
   @override
-  Future<void> seek(Duration? position, {int? index}) async {
-    _position = position!;
-    if (!seekLeavesEnd) _state = ProcessingState.ready;
+  AudioSource get audioSource => _source;
+
+  @override
+  int get currentIndex => 0;
+
+  @override
+  Future<Duration?> setAudioSource(
+    AudioSource source, {
+    bool preload = true,
+    int? initialIndex,
+    Duration? initialPosition,
+  }) async {
+    expect(source, same(_source));
+    _elementPlaying = false;
+    _elementTime = initialPosition ?? Duration.zero;
+    _transition(ProcessingState.ready);
+    return _length;
   }
 
   @override
-  Future<void> pause() async => _playing = false;
+  Future<void> seek(Duration? position, {int? index}) async {
+    _elementTime = position!;
+    _reported = position;
+    if (!webKit) _state = ProcessingState.ready;
+  }
+
+  @override
+  Future<void> pause() async {
+    _playing = false;
+    _elementPlaying = false;
+    _reported = _elementTime;
+  }
 
   @override
   Future<void> play() async {
     if (_playing) return;
     _playing = true;
-    playedFrom = _position;
+    _elementPlaying = true;
+    playedFrom = position;
   }
 
   @override
@@ -365,10 +410,7 @@ void main() {
       verify(() => mockPlayer.pause()).called(1);
     });
 
-    for (final (browser, seekLeavesEnd) in [
-      ('Chrome', false),
-      ('WebKit', true),
-    ]) {
+    for (final (browser, webKit) in [('Chrome', false), ('WebKit', true)]) {
       for (final (tapped, from) in [
         (null, Duration.zero),
         (const Duration(seconds: 3), const Duration(seconds: 3)),
@@ -376,7 +418,7 @@ void main() {
       ]) {
         test('in $browser, ▶ after the end with ${tapped ?? 'no'} tap on the '
             'wave plays from $from', () async {
-          final player = _EndedPlayer(seekLeavesEnd: seekLeavesEnd);
+          final player = _EndedPlayer(webKit: webKit);
           final container = _container(mockPlayer: player);
           final notifier = container.read(
             recordingPlayerProvider(_recordingId).notifier,
@@ -391,7 +433,7 @@ void main() {
 
       test('in $browser, ▶ during the replay pauses, and a tap on the wave '
           'keeps it playing', () async {
-        final player = _EndedPlayer(seekLeavesEnd: seekLeavesEnd);
+        final player = _EndedPlayer(webKit: webKit);
         final container = _container(mockPlayer: player);
         final notifier = container.read(
           recordingPlayerProvider(_recordingId).notifier,
@@ -405,12 +447,32 @@ void main() {
         expect(player.playing, isFalse);
         expect(player.playedFrom, Duration.zero);
       });
+
+      test('in $browser, every replay after the end runs its clock, its seek '
+          'and its end', () async {
+        final player = _EndedPlayer(webKit: webKit);
+        final container = _container(mockPlayer: player);
+        final notifier = container.read(
+          recordingPlayerProvider(_recordingId).notifier,
+        );
+
+        for (var replay = 0; replay < 2; replay++) {
+          await notifier.togglePlay();
+          player.elapse(const Duration(seconds: 2));
+          expect(player.position, const Duration(seconds: 2));
+          await notifier.seek(const Duration(seconds: 7));
+          player.elapse(const Duration(seconds: 1));
+          expect(player.position, const Duration(seconds: 8));
+          player.elapse(const Duration(seconds: 2));
+          expect(hasPlayedToEnd(player), isTrue);
+        }
+      });
     }
 
     testWidgets('in WebKit the disc shows pause during the replay', (
       tester,
     ) async {
-      final player = _EndedPlayer(seekLeavesEnd: true);
+      final player = _EndedPlayer(webKit: true);
       final container = _container(mockPlayer: player);
       await container
           .read(recordingPlayerProvider(_recordingId).notifier)

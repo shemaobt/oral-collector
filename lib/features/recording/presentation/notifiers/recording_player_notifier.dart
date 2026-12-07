@@ -31,8 +31,7 @@ bool _isAtEnd(AudioPlayer player, Duration position) {
 }
 
 bool hasPlayedToEnd(AudioPlayer player) =>
-    player.playerState.processingState == ProcessingState.completed &&
-    _isAtEnd(player, player.position);
+    player.playerState.processingState == ProcessingState.completed;
 
 final recordingPlayerProvider = NotifierProvider.autoDispose
     .family<RecordingPlayerNotifier, RecordingPlayerState, String>(
@@ -187,10 +186,18 @@ class RecordingPlayerNotifier
     await load(url: url);
   }
 
+  Future<void> _reloadAt(Duration position, {int? index}) async {
+    await _player.pause();
+    await _player.setAudioSource(
+      _player.audioSource!,
+      initialIndex: index,
+      initialPosition: position,
+    );
+  }
+
   Future<void> togglePlay() async {
     if (hasPlayedToEnd(_player)) {
-      await _player.pause();
-      await _player.seek(Duration.zero);
+      await _reloadAt(Duration.zero, index: 0);
       await _player.play();
     } else if (_player.playerState.playing) {
       await _player.pause();
@@ -200,11 +207,9 @@ class RecordingPlayerNotifier
   }
 
   Future<void> seek(Duration position) async {
-    if (hasPlayedToEnd(_player)) {
-      if (_isAtEnd(_player, position)) return;
-      await _player.pause();
-    }
-    await _player.seek(position);
+    if (!hasPlayedToEnd(_player)) return _player.seek(position);
+    if (_isAtEnd(_player, position)) return;
+    await _reloadAt(position, index: _player.currentIndex);
   }
 
   Future<void> stop() async {
