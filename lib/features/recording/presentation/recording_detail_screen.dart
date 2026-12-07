@@ -38,6 +38,7 @@ import 'notifiers/recording_detail_notifier.dart';
 import 'notifiers/recording_detail_state.dart';
 import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
+import 'notifiers/replace_audio_outcome.dart';
 import 'notifiers/storyteller_names_provider.dart';
 import 'widgets/classify_recording_dialog.dart';
 import 'widgets/complete_ficha_steps.dart';
@@ -619,12 +620,13 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       ),
     );
 
-    final ok = await _notifier.replaceAudio(
+    final outcome = await _notifier.replaceAudio(
       fresh,
       sourcePath: pickedPath,
       fileName: pickedFile.name,
-      durationSeconds: duration,
+      durationOf: () async => duration,
     );
+    final ok = outcome is AudioReplaced;
     if (!mounted) return;
     Navigator.of(context).pop();
     showQuickNotice(
