@@ -8,6 +8,7 @@ import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_api_repository_impl.dart';
 import 'package:oral_collector/features/recording/domain/entities/split_segment_request.dart';
+import 'package:oral_collector/features/recording/domain/entities/split_status.dart';
 import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
 
 class _MockClient extends Mock implements AuthenticatedClient {}
@@ -36,48 +37,6 @@ void main() {
       SplitSegmentRequest(startSeconds: 0, endSeconds: 1, genreId: 'g-1'),
     ];
 
-    test('returns the recording ids on success', () async {
-      stubSplit({
-        'recording_ids': ['r-1', 'r-2'],
-      });
-
-      final ids = await repo.splitRecording(
-        serverId: 's-1',
-        segments: segments,
-      );
-
-      expect(ids, ['r-1', 'r-2']);
-    });
-
-    test('returns empty when recording_ids is absent', () async {
-      stubSplit({'ok': true});
-
-      expect(
-        await repo.splitRecording(serverId: 's-1', segments: segments),
-        isEmpty,
-      );
-    });
-
-    test(
-      'throws a catchable ParseException when an id is not a String',
-      () async {
-        stubSplit({
-          'recording_ids': ['r-1', 123],
-        });
-
-        await expectLater(
-          repo.splitRecording(serverId: 's-1', segments: segments),
-          throwsA(
-            isA<ParseException>().having(
-              (e) => e.field,
-              'field',
-              'recording_ids',
-            ),
-          ),
-        );
-      },
-    );
-
     test('throws UnauthorizedException on 401', () async {
       stubSplit('', status: 401);
 
@@ -86,6 +45,51 @@ void main() {
         throwsA(isA<UnauthorizedException>()),
       );
     });
+  });
+
+  group('splitStatus', () {
+    test('reads the division state and its parts from the status', () async {
+      when(() => client.get('/api/oc/recordings/s-1/split-status')).thenAnswer(
+        (_) async => http.Response(
+          jsonEncode({
+            'recording_id': 's-1',
+            'splitting_status': 'archived_after_split',
+            'segment_ids': ['p-1', 'p-2'],
+          }),
+          200,
+        ),
+      );
+
+      final status = await repo.splitStatus('s-1');
+
+      expect(status.state, SplitState.done);
+      expect(status.partIds, ['p-1', 'p-2']);
+    });
+
+    test('a status the server cannot give is a ServerException', () async {
+      when(
+        () => client.get(any()),
+      ).thenAnswer((_) async => http.Response('', 503));
+
+      await expectLater(
+        repo.splitStatus('s-1'),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test(
+      'a request that never reaches the server is a NetworkException',
+      () async {
+        when(
+          () => client.get(any()),
+        ).thenThrow(http.ClientException('XMLHttpRequest error.'));
+
+        await expectLater(
+          repo.splitStatus('s-1'),
+          throwsA(isA<NetworkException>()),
+        );
+      },
+    );
   });
 
   group('updateRecording', () {

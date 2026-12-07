@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/utils/genre_helpers.dart';
 import '../../../../shared/widgets/big_choice.dart';
 import '../../../genre/domain/entities/genre.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
+import '../../../genre/presentation/widgets/genre_choices.dart';
 import '../../domain/entities/classification.dart';
 import 'save_recording_notifier.dart';
 import 'save_step_frame.dart';
@@ -41,9 +40,9 @@ class GenreStep extends ConsumerWidget {
         choices: [
           for (final genre in genres)
             if (recordingHasGenre(genre.id))
-              BigChoice.genre(
-                label: localizedGenreName(l10n, genre.name, id: genre.id),
-                sign: genreSign(genre.icon),
+              genreChoice(
+                l10n,
+                genre,
                 chosen: genre.id == chosen,
                 onTap: busy ? null : () => onChosen(genre),
               ),

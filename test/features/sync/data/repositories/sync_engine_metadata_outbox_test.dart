@@ -24,6 +24,7 @@ import 'package:oral_collector/core/config/upload_retry_policy.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
@@ -198,6 +199,21 @@ void main() {
         'secondary_subcategory_id': null,
         'secondary_register_id': null,
       });
+      client.close();
+    });
+
+    test('a cleared kind goes up as the no-kind sentinel', () async {
+      await seedVerified();
+      await repo.updateRecording(
+        'rec-1',
+        const LocalRecordingsCompanion(subcategoryId: Value(null)),
+      );
+      await markPending('rec-1', {PendingMetadataField.subcategory});
+
+      final (client, log) = patchClient();
+      await buildEngine(client).processQueue();
+
+      expect(log.only, {'subcategory_id': kUnclassifiedSubcategoryId});
       client.close();
     });
 

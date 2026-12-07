@@ -17,7 +17,6 @@ class SubcategoryStep extends ConsumerWidget {
     super.key,
     required this.target,
     required this.genre,
-    required this.genreName,
     required this.recording,
     required this.onBack,
     required this.onChosen,
@@ -26,7 +25,6 @@ class SubcategoryStep extends ConsumerWidget {
 
   final SaveRecordingTarget target;
   final Genre genre;
-  final String genreName;
   final Widget recording;
   final VoidCallback onBack;
   final ValueChanged<Subcategory> onChosen;
@@ -42,7 +40,9 @@ class SubcategoryStep extends ConsumerWidget {
       step: 4,
       onBack: onBack,
       recording: recording,
-      title: l10n.saveForm_whatKind(genreName.toLowerCase()),
+      title: l10n.saveForm_whatKind(
+        localizedGenreShortName(l10n, genre.name, id: genre.id),
+      ),
       later: later,
       body: RowGroup(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
@@ -71,17 +71,20 @@ class SaveChoiceRow extends StatelessWidget {
     super.key,
     required this.name,
     this.explanation,
+    this.chosen = false,
     required this.onTap,
   });
 
   final String name;
   final String? explanation;
+  final bool chosen;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      selected: chosen,
       enabled: onTap != null,
       label: [name, ?explanation].join('. '),
       excludeSemantics: true,
@@ -93,9 +96,11 @@ class SaveChoiceRow extends StatelessWidget {
           title: name,
           detail: explanation,
           state: BrushSign(
-            Sign.next,
+            chosen ? Sign.check : Sign.next,
             size: 14,
-            color: AppColors.of(context).secondary,
+            color: chosen
+                ? AppColors.of(context).primary
+                : AppColors.of(context).secondary,
           ),
         ),
       ),

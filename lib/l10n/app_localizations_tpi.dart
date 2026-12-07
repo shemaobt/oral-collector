@@ -67,6 +67,34 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get common_retry => 'Traim gen';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'Ol aua bai kamap taim intanet i kam bek.';
+
+  @override
+  String get projectHours_loadFailed => 'I no inap lodim ol aua.';
+
+  @override
+  String get projectHours_title => 'Aua long olgeta liklik grup';
+
+  @override
+  String get projectHours_lead =>
+      'Hamas i go pinis long rekodim long olgeta kain stori.';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekod',
+      one: '1 rekod',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'I no gat rekod yet';
+
+  @override
   String get common_move => 'Muvim';
 
   @override
@@ -699,6 +727,18 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Taim yu sevim, em i go stret long projek.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Sapos yu pasim tab, yu ken go het bihain long Ol Rekoding.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'Salim i stop long $percent%. Odio i stap long dispela brausa.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'Salim i go pinis';
+
+  @override
   String get saveForm_savedAndSent => 'Rekoding i sev na i go pinis';
 
   @override
@@ -899,8 +939,8 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_replaceConfirm => 'Senisim';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'Nupela fail i mas kain $expected, tasol em kain $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Makim wanpela fail $format, wankain olsem namba wan.';
   }
 
   @override
@@ -909,6 +949,16 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => 'Sat i senis pinis';
+
+  @override
+  String get recording_replaceForGoodTitle => 'Senisim sat?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'Sat bilong projek bai senis long fail yu makim. Yu no inap senisim bek.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Senisim';
 
   @override
   String get recording_replaceFailed => 'I no inap senisim sat';
@@ -1112,14 +1162,15 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'Audio URL i no stap bilong dispela rekoding.';
+      'Odio bilong dispela rekoding i no redi yet.';
 
   @override
   String get trim_localNotAvailable =>
       'Lokal audio fail i no stap. Kisim rekoding i kam daun pastaim.';
 
   @override
-  String get trim_atLeastOneSegment => 'Wanpela segment i mas stap';
+  String get trim_atLeastOneSegment =>
+      'Wanpela hap bilong rekoding i mas stap.';
 
   @override
   String get trim_segments => 'Ol Segment';
@@ -1132,7 +1183,7 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Presim long wevfom antap bilong putim\nol maka bilong brukim dispela rekoding';
 
   @override
-  String get trim_splitting => 'Brukim...';
+  String get trim_splitting => 'Brukim i go long hap';
 
   @override
   String trim_saveSegments(int count) {
@@ -1185,11 +1236,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get trim_saveConfirmTitle => 'Sevim senis?';
-
-  @override
-  String trim_saveConfirmBody(int count) {
-    return 'Dispela bai senisim orijinel rekoding wantaim $count hap. Yu no inap tanim bek.';
-  }
 
   @override
   String get trim_copyFromPrevious => 'Kopim long paslain';
@@ -1479,6 +1525,67 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Sampela hap bilong rekoding i mas stap.';
+
+  @override
+  String get trim_dividingDontClose => 'Brukim i go long hap, no ken pasim tab';
+
+  @override
+  String get trim_savingDontClose => 'Sevim i wok, no ken pasim tab';
+
+  @override
+  String get trim_stillRunning =>
+      'I no pinis yet. Senis bai i kamap hia taim em i redi.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'Narapela klasifikesen bilong dispela rekoding i wankain olsem namba wan. Stretim pastaim long brukim.';
+
+  @override
+  String get common_fix => 'Stretim';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Orijinel i go, na $count hap i stap olsem rekoding. Yu no inap tanim bek.',
+      one: 'Orijinel i go, na hap i stap olsem rekoding. Yu no inap tanim bek.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Orijinel i go, na $count hap i stap olsem rekoding.',
+      one: 'Orijinel i go, na hap i stap olsem rekoding.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Hap $parts i go long rabis.',
+    );
+    return '$_temp0 $_temp1 Yu no inap tanim bek.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'Sevim volium?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'Rekoding i senis i go long nupela, wantaim volium i senis. Yu no inap tanim bek.';
+
+  @override
+  String get trim_volumeSaved => 'Volium i sev pinis';
+
+  @override
+  String get trim_notSaved => 'I no inap sevim.';
+
+  @override
+  String get common_see => 'Lukim';
 
   @override
   String trim_recordedOn(String date) {
@@ -2225,6 +2332,18 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get genre_oralDiscourseDesc =>
       'Ol toktok, skulim, beten, na ol kain tok bilong maus';
+
+  @override
+  String get genre_narrativeShort => 'stori';
+
+  @override
+  String get genre_poeticSongShort => 'singsing';
+
+  @override
+  String get genre_instructionalShort => 'lo';
+
+  @override
+  String get genre_oralDiscourseShort => 'tok';
 
   @override
   String get sub_historicalNarrative => 'Stori bilong Bipo';

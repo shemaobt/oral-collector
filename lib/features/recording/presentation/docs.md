@@ -251,8 +251,7 @@ Path: @/lib/features/recording/presentation
   (`destPath`) only when `compressToM4a` returns `true`, which now means a
   verified non-empty m4a exists on disk — the ENG-140 F18 delete-on-success
   contract documented in
-  [/lib/core/platform/docs.md](../../../core/platform/docs.md). The web path is only "no Drift row" for small
-  (single-shot, <5 MB) files; a large web import goes resumable and
+  [/lib/core/platform/docs.md](../../../core/platform/docs.md). On the web
   `DirectRecordingUploader` inserts a temporary `web_<serverId>` shadow row
   (`uploadStatus='web_uploading'`) to carry resume state, deleting it on
   success — see
@@ -283,8 +282,12 @@ Path: @/lib/features/recording/presentation
   entries stay on screen so the user can fix them and press save again. Import
   is the one screen where the description gate can reject several items at
   once, hence the per-entry inline error rather than a single banner.
-- The `_canEditRecording` getter on the detail screen is the single
-  client-side authorization chokepoint for the recording. The "⋮" menu
+- The page's need actions (edit details, retry, delete, remove the second
+  classification, complete the ficha) live in `recording_need_actions.dart`;
+  the page and the list's «Precisa de você» block call the same functions.
+  The list applies the same edit rule per recording.
+- The `_canEditRecording` getter on the detail screen is the
+  client-side authorization rule for the recording. The "⋮" menu
   is shown to everyone: whoever may edit finds Classificar, Baixar o áudio,
   Trocar o áudio (not on the web), Marcar/Desmarcar limpeza and Excluir,
   anyone else Baixar o áudio only. It also switches off the two buttons under the player
@@ -398,20 +401,12 @@ Path: @/lib/features/recording/presentation
   ([../domain/entities/review_pendency.dart](../domain/entities/review_pendency.dart)),
   the one function that turns the server's flags (once the recording has a
   `serverId`) or the local classification/description/storyteller fields
-  (before that) into an ordered list of steps. Tapping the pill opens
-  `CompleteFichaSheet`
-  ([./widgets/complete_ficha_sheet.dart](widgets/complete_ficha_sheet.dart)) in
-  a modal bottom sheet; `_onFichaStep` routes each step to the existing editor
-  (`_classifyRecording`, `_openEditDetails`, or the new `_pickStoryteller`,
-  which now owns opening `showStorytellerPickerSheet`). The step list itself is frozen at open time so the
-  sheet's ordering never reshuffles under the user's finger; only which steps
-  count as *resolved* is recomputed, by a `Consumer` that re-reads
-  `recordingDetailProvider` and diffs against the frozen list on every
-  rebuild — a step is crossed off only once it drops out of a fresh
-  `recordingPendencies` read. Because that requires the entity to be rebuilt
-  from the server, this works online (every successful edit reloads it) but
-  **cannot complete a step while offline** — the edit call fails before the
-  entity is ever refreshed.
+  (before that) into an ordered list of steps. «Completar ficha» opens
+  `showCompleteFichaSteps`
+  ([./widgets/complete_ficha_steps.dart](widgets/complete_ficha_steps.dart))
+  when the genre or the register is missing, saving each answer through
+  `RecordingDetailNotifier.classify`; otherwise it opens the storyteller
+  picker or the details editor (ENG-3164 brings those in as steps).
 - `notifiers/` holds the Riverpod notifiers for the recording list,
   recording flow, and detail-screen playback (see
   [./notifiers/docs.md](notifiers/docs.md)); `widgets/` holds the
@@ -419,6 +414,13 @@ Path: @/lib/features/recording/presentation
   (see [./widgets/docs.md](widgets/docs.md)).
 
 ### Things to Know
+
+- **On the web a stopped send is the `web_uploading` row of the form's audio**:
+  the save form shows it as «Precisa de você» at the row's percent; «Tentar de
+  novo» is the same save, resuming from the stored audio and offset.
+  «Descartar» there deletes the server's recording when «Envio descartado»
+  closes, and only then the row and the audio; if the server cannot be
+  reached nothing leaves and the recording goes back to «para salvar».
 
 - **The list re-asks the server after a visit to the detail screen.**
   `recordings_list_screen.dart` awaits its `context.push('/recording/:id')` and
@@ -737,17 +739,15 @@ Path: @/lib/features/recording/presentation
   regression where it lived inside a `StatefulWidget` State and a layout swap
   on rotation disposed it mid-playback; the fix hoists it into
   `RecordingPlayerNotifier`.
-- **The guided-completion flow is tested through its widgets, never through the
-  screen (ENG-374).** `_onFichaStep`'s wiring to the real
-  `_classifyRecording`/`_openEditDetails`/`_pickStoryteller` handlers stays
-  unverified by any test. Everything geometric was pulled out into
+- **The guided-completion flow is tested through its widgets (ENG-374), and
+  the question sheets also through the screen (ENG-3162).** The screen test
+  saves each answer to the device and the server. Everything geometric was pulled out into
   `CompleteFichaOverlay` precisely so it *could* be tested: its placement
   against a wide-layout player strip and against the home-indicator inset is
   covered in
   [/test/features/recording/presentation/widgets/complete_ficha_overlay_test.dart](../../../../test/features/recording/presentation/widgets/complete_ficha_overlay_test.dart),
-  and both widgets are covered at 1.0x/1.5x/2.0x (en, fr, pt) in
-  `complete_ficha_pill_text_scale_test.dart` and
-  `complete_ficha_sheet_text_scale_test.dart`. Behaviour lives in
+  and the pill is covered at 1.0x/1.5x/2.0x (en, fr, pt) in
+  `complete_ficha_pill_text_scale_test.dart`. Behaviour lives in
   [/test/features/recording/presentation/widgets/complete_ficha_test.dart](../../../../test/features/recording/presentation/widgets/complete_ficha_test.dart).
   The same constraint used to block any test of the conditional banners, which
   is why they were moved out of `build` into `RecordingUploadBanners`

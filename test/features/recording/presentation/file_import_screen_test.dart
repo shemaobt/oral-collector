@@ -781,7 +781,7 @@ void main() {
       await open(tester, l10nEn.import_genreField, 0);
       await chooseNarrative(tester);
       await open(tester, l10nEn.import_genreField, 0);
-      await press(tester, genreSquare(l10nEn.genre_poeticSong));
+      await press(tester, genreSquare('Poetry'));
       await press(tester, find.text(l10nEn.import_chooseLater).last);
 
       expect(
@@ -802,7 +802,7 @@ void main() {
       await open(tester, l10nEn.import_genreField, 0);
       await chooseNarrative(tester);
       await open(tester, l10nEn.import_genreField, 0);
-      await press(tester, genreSquare(l10nEn.genre_poeticSong));
+      await press(tester, genreSquare('Poetry'));
       await press(tester, find.bySemanticsLabel(l10nEn.common_close));
       await chooseCasual(tester, 0);
       await open(tester, l10nEn.import_speechField, 0);
@@ -891,7 +891,7 @@ void main() {
         await tester.pump();
       }
       await open(tester, l10nEn.import_genreField, 1);
-      await press(tester, genreSquare(l10nEn.genre_poeticSong));
+      await press(tester, genreSquare('Poetry'));
       await press(tester, find.text(l10nEn.import_done));
       await chooseCasual(tester, 2);
       await open(tester, l10nEn.import_toldByField, 0);
@@ -924,7 +924,7 @@ void main() {
         await open(tester, l10nEn.import_genreField, 0);
         await chooseNarrative(tester);
         await open(tester, l10nEn.import_genreField, 1);
-        await press(tester, genreSquare(l10nEn.genre_poeticSong));
+        await press(tester, genreSquare('Poetry'));
         await press(tester, find.text(l10nEn.import_done));
 
         await press(tester, find.text(l10nEn.import_sameForAll));
@@ -958,7 +958,7 @@ void main() {
         addTearDown(tester.view.reset);
         await dropOnWeb(tester, 2);
         await open(tester, l10nEn.import_genreField, 0);
-        await press(tester, genreSquare(l10nEn.genre_poeticSong));
+        await press(tester, genreSquare('Poetry'));
         await press(tester, find.text(l10nEn.import_done));
         await open(tester, l10nEn.import_toldByField, 0);
         await press(tester, find.text('Dona Iraci'));

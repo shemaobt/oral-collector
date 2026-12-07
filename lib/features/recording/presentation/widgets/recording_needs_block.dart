@@ -53,7 +53,12 @@ class RecordingNeedsBlock extends StatelessWidget {
                 ),
                 title: l10n.sendState_needsYou,
                 text: needSentence(l10n, need),
-                button: _button(l10n, need),
+                button: needActionButton(
+                  l10n,
+                  need,
+                  canEdit: canEdit,
+                  onAction: onAction,
+                ),
               ),
             if (missing.isNotEmpty)
               _NeedRow(
@@ -77,22 +82,27 @@ class RecordingNeedsBlock extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _button(AppLocalizations l10n, RecordingNeed need) {
-    final action = need.action;
-    final (label, sign) = needButton(l10n, action);
-    return AppButton(
-      label: label,
-      sign: sign,
-      tone: action == RecordingNeedAction.delete
-          ? HandCutButtonTone.danger
-          : HandCutButtonTone.ink,
-      size: HandCutButtonSize.small,
-      onPressed: needActionEnabled(need, canEdit: canEdit)
-          ? () => onAction(action)
-          : null,
-    );
-  }
+Widget needActionButton(
+  AppLocalizations l10n,
+  RecordingNeed need, {
+  required bool canEdit,
+  required ValueChanged<RecordingNeedAction> onAction,
+}) {
+  final action = need.action;
+  final (label, sign) = needButton(l10n, action);
+  return AppButton(
+    label: label,
+    sign: sign,
+    tone: action == RecordingNeedAction.delete
+        ? HandCutButtonTone.danger
+        : HandCutButtonTone.ink,
+    size: HandCutButtonSize.small,
+    onPressed: needActionEnabled(need, canEdit: canEdit)
+        ? () => onAction(action)
+        : null,
+  );
 }
 
 class _NeedRow extends StatelessWidget {
