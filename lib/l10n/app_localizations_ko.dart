@@ -1400,10 +1400,24 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get trim_partTakeOutThis => '이 부분 빼기';
+
+  @override
   String trim_partSeconds(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n초');
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n초',
+      zero: '0초',
+    );
     return '$_temp0';
   }
+
+  @override
+  String get trim_partOtherClassification => '다른 분류';
+
+  @override
+  String get trim_partOtherClassificationHint => '장르, 하위 분류, 말투 고르기';
 
   @override
   String get trim_partOut => '뺌';
