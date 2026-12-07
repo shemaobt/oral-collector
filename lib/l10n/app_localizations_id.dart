@@ -1448,6 +1448,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String trim_partSeconds(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n detik',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_partOut => 'Dikeluarkan';
 
   @override

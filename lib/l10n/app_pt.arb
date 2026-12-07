@@ -423,6 +423,7 @@
   "trim_listenPart": "Ouvir a parte {n}",
   "trim_partTakeOut": "Tirar",
   "trim_partTakeOutLabel": "Tirar a parte {n}",
+  "trim_partSeconds": "{n, plural, =1{1 segundo} other{{n} segundos}}",
   "trim_partOut": "Tirada",
   "trim_saveParts": "{count, plural, =1{Salvar 1 parte} other{Salvar {count} partes}}",
   "trim_divideQuestion": "{count, plural, =1{Dividir em 1 gravação?} other{Dividir em {count} gravações?}}",

@@ -412,6 +412,7 @@
   "trim_listenPart": "Dengarkan bagian {n}",
   "trim_partTakeOut": "Keluarkan",
   "trim_partTakeOutLabel": "Keluarkan bagian {n}",
+  "trim_partSeconds": "{n, plural, other{{n} detik}}",
   "trim_partOut": "Dikeluarkan",
   "trim_saveParts": "{count, plural, =1{Simpan 1 bagian} other{Simpan {count} bagian}}",
   "trim_divideQuestion": "{count, plural, =1{Bagi menjadi 1 rekaman?} other{Bagi menjadi {count} rekaman?}}",

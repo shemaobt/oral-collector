@@ -2522,6 +2522,12 @@ abstract class AppLocalizations {
   /// **'Take out part {n}'**
   String trim_partTakeOutLabel(int n);
 
+  /// No description provided for @trim_partSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 second} other{{n} seconds}}'**
+  String trim_partSeconds(int n);
+
   /// No description provided for @trim_partOut.
   ///
   /// In en, this message translates to:

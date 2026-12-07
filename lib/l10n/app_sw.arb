@@ -412,6 +412,7 @@
   "trim_listenPart": "Sikiliza sehemu ya {n}",
   "trim_partTakeOut": "Ondoa",
   "trim_partTakeOutLabel": "Ondoa sehemu ya {n}",
+  "trim_partSeconds": "{n, plural, =1{sekunde 1} other{sekunde {n}}}",
   "trim_partOut": "Imeondolewa",
   "trim_saveParts": "{count, plural, =1{Hifadhi sehemu 1} other{Hifadhi sehemu {count}}}",
   "trim_divideQuestion": "{count, plural, =1{Gawanya kuwa rekodi 1?} other{Gawanya kuwa rekodi {count}?}}",
