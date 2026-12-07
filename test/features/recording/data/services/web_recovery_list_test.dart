@@ -99,6 +99,9 @@ void main() {
       () => recorder.stop(),
     ).thenAnswer((_) async => 'https://recorder.invalid/captured-blob');
     when(() => recorder.dispose()).thenAnswer((_) async {});
+    when(
+      () => recorder.isEncoderSupported(AudioEncoder.opus),
+    ).thenAnswer((_) async => true);
 
     container = ProviderContainer(
       overrides: [

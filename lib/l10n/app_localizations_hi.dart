@@ -731,6 +731,18 @@ class AppLocalizationsHi extends AppLocalizations {
       'सहेजते ही यह सीधे प्रोजेक्ट में जाएगी।';
 
   @override
+  String get saveForm_closeTabHint =>
+      'टैब बंद करने पर आप बाद में रिकॉर्डिंग्स में जारी रख सकते हैं।';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'भेजना $percent% पर रुक गया। ऑडियो इसी ब्राउज़र में रखा है।';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'भेजना हटाया गया';
+
+  @override
   String get saveForm_savedAndSent => 'रिकॉर्डिंग सहेजी और भेजी गई';
 
   @override
@@ -932,8 +944,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_replaceConfirm => 'बदलें';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'प्रतिस्थापन $expected फ़ाइल होनी चाहिए, लेकिन $actual मिली';
+  String recording_replaceFormatMismatch(String format) {
+    return 'मूल फ़ाइल की तरह, एक $format फ़ाइल चुनें।';
   }
 
   @override
@@ -941,6 +953,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => 'ऑडियो बदल दिया गया';
+
+  @override
+  String get recording_replaceForGoodTitle => 'ऑडियो बदलें?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'प्रोजेक्ट का ऑडियो आपकी चुनी हुई फ़ाइल से बदल दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'बदलें';
 
   @override
   String get recording_replaceFailed => 'ऑडियो बदलने में विफल';

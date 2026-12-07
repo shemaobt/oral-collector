@@ -288,6 +288,9 @@ void main() {
       () => _recorder.stop(),
     ).thenAnswer((_) async => 'https://recorder.invalid/captured-blob');
     when(() => _recorder.dispose()).thenAnswer((_) async {});
+    when(
+      () => _recorder.isEncoderSupported(AudioEncoder.opus),
+    ).thenAnswer((_) async => true);
 
     final binding = TestWidgetsFlutterBinding.ensureInitialized();
     binding.platformDispatcher.views.first.physicalSize = const Size(

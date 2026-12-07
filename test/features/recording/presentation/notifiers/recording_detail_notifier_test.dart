@@ -7,10 +7,12 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +54,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/replace_audio_outcome.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/move_category_dialog.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/secondary_classification_fields.dart';
@@ -62,6 +65,7 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
+import 'package:oral_collector/features/sync/data/services/upload_downloader.dart';
 import 'package:oral_collector/features/sync/data/services/upload_foreground_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dart';
@@ -69,7 +73,9 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/pump_until.dart';
 import '../../../../support/signed_in.dart';
+import '../../../../support/sync_engine_api.dart';
 
 const recordingId = 'rec-1';
 
@@ -103,7 +109,6 @@ class _FakeApiRepo implements RecordingApiRepository {
   Completer<void>? holdNext;
   String? serverCleaning;
   int getRecordingCalls = 0;
-  String? lastServerId;
   String? lastGetServerId;
   Map<String, Object?> lastUpdate = const {};
   Map<String, dynamic> lastBody = const {};
@@ -115,7 +120,6 @@ class _FakeApiRepo implements RecordingApiRepository {
   ) async {
     updateCalls++;
     cleaningSent.add(request.cleaningStatus);
-    lastServerId = serverId;
     lastBody = request.toJson();
     lastUpdate = {
       'title': request.title,
@@ -257,26 +261,35 @@ class _ExportDownloaderSpy {
   }
 }
 
-class _ImporterSpy {
-  _ImporterSpy({this.path = '/recordings/new.m4a', this.sizeBytes = 4242});
-  final String path;
-  final int sizeBytes;
-  int calls = 0;
-  String? lastSourcePath;
-  String? lastOldPath;
+class _HeldDownloader implements UploadDownloader {
+  final puts = <String>[];
+  final putAt = <DateTime>[];
+  Completer<void>? hold;
 
-  Future<({String path, int sizeBytes})> call({
-    required String sourcePath,
-    required String fileName,
-    required String? oldPath,
-    required String recordingId,
-    required String format,
+  @override
+  Future<UploadResult> putChunk({
+    required String taskId,
+    required String url,
+    required String filePath,
+    required int offset,
+    required int end,
+    required Map<String, String> headers,
   }) async {
-    calls++;
-    lastSourcePath = sourcePath;
-    lastOldPath = oldPath;
-    return (path: path, sizeBytes: sizeBytes);
+    puts.add(filePath);
+    putAt.add(DateTime.now());
+    final held = hold;
+    hold = null;
+    if (held != null) await held.future;
+    return const UploadResult(statusCode: 200);
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+class _Token implements FlutterSecureStorage {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<String?>.value('t');
 }
 
 class _Wifi implements ConnectivityService {
@@ -364,6 +377,7 @@ void main() {
     String cleaningStatus = 'none',
     String description = 'initial',
     String localFilePath = '/audio/in.m4a',
+    int fileSizeBytes = 1000,
     String? gcsUrl = 'https://gcs/in.m4a',
     List<ReviewFlag> reviewFlags = const [],
     DateTime? uploadedAt,
@@ -383,7 +397,7 @@ void main() {
         title: const Value('Story'),
         description: Value(description),
         durationSeconds: const Value(30),
-        fileSizeBytes: const Value(1000),
+        fileSizeBytes: Value(fileSizeBytes),
         format: const Value('m4a'),
         localFilePath: Value(localFilePath),
         gcsUrl: Value(gcsUrl),
@@ -399,15 +413,15 @@ void main() {
 
   ProviderContainer makeContainer({
     bool isOnline = false,
-    _FakeApiRepo? api,
+    RecordingApiRepository? api,
     _SyncSpy? syncSpy,
     _ListSpy? listSpy,
     _CacheDownloaderSpy? cacheDownloader,
     _ExportDownloaderSpy? exportDownloader,
-    _ImporterSpy? importer,
     String signedIn = 'u1',
     bool liveRow = false,
     SyncEngine? engine,
+    RecordingFileImporter? importer,
   }) {
     final container = ProviderContainer(
       overrides: [
@@ -438,14 +452,14 @@ void main() {
         recordingsListNotifierProvider.overrideWith(
           () => _FakeListNotifier(listSpy ?? _ListSpy()),
         ),
+        if (importer != null)
+          recordingFileImporterProvider.overrideWithValue(importer),
         if (cacheDownloader != null)
           audioCacheDownloaderProvider.overrideWithValue(cacheDownloader.call),
         if (exportDownloader != null)
           audioExportDownloaderProvider.overrideWithValue(
             exportDownloader.call,
           ),
-        if (importer != null)
-          recordingFileImporterProvider.overrideWithValue(importer.call),
         storyteller_providers.storytellerApiRepositoryProvider
             .overrideWithValue(_OfflineStorytellerApi()),
       ],
@@ -1827,51 +1841,529 @@ void main() {
   });
 
   group('replaceAudio', () {
-    test('imports the file and updates the row', () async {
-      final recording = await seed(localFilePath: '/audio/old.m4a');
-      final importer = _ImporterSpy(path: '/recordings/x.m4a', sizeBytes: 999);
-      final c = makeContainer(importer: importer);
+    late Directory docs;
+    late String oldPath;
+    late String pickedPath;
 
-      final ok = await notifierOf(c).replaceAudio(
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      docs = Directory.systemTemp.createTempSync('replace_audio_');
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      addTearDown(() => docs.deleteSync(recursive: true));
+      Directory('${docs.path}/recordings').createSync();
+      oldPath = '${docs.path}/recordings/old.m4a';
+      File(oldPath).writeAsBytesSync([1, 2, 3]);
+      pickedPath = '${docs.path}/picked.m4a';
+      File(pickedPath).writeAsBytesSync([4, 5, 6, 7, 8]);
+    });
+
+    List<List<int>> trashedAudio() {
+      final trash = Directory('${docs.path}/.trash')..createSync();
+      return [
+        for (final f in trash.listSync().whereType<File>())
+          if (!f.path.endsWith('.json')) f.readAsBytesSync(),
+      ];
+    }
+
+    Future<LocalRecordingEntity> seedSent() => seed(
+      uploadStatus: 'uploaded',
+      serverId: 'srv-1',
+      localFilePath: oldPath,
+    );
+
+    Future<ReplaceAudioOutcome> replace(
+      ProviderContainer c,
+      LocalRecordingEntity recording, {
+      String fileName = 'picked.m4a',
+      double seconds = 42.0,
+      Future<bool> Function()? confirmForGood,
+    }) {
+      c.listen(recordingDetailProvider(recordingId), (_, _) {});
+      return notifierOf(c).replaceAudio(
         recording,
-        sourcePath: '/picked/new.m4a',
-        fileName: 'new.m4a',
-        durationSeconds: 42.0,
+        sourcePath: pickedPath,
+        fileName: fileName,
+        durationOf: () async => seconds,
+        confirmForGood:
+            confirmForGood ?? () async => fail('asked about a replace'),
+      );
+    }
+
+    test('a recording only on the phone points to the new audio and its old '
+        'audio waits in the trash', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+
+      final outcome = await replace(c, recording);
+
+      expect(outcome, isA<AudioReplaced>());
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(File(row.localFilePath).readAsBytesSync(), [4, 5, 6, 7, 8]);
+      expect(row.durationSeconds, 42.0);
+      expect(row.fileSizeBytes, 5);
+      expect(File(oldPath).existsSync(), isFalse);
+      expect(trashedAudio(), [
+        [1, 2, 3],
+      ]);
+    });
+
+    test('«Desfazer» of the last replace while the next one reads its file '
+        'leaves the old audio undoable', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+      final first = await replace(c, recording) as AudioReplaced;
+      final afterFirst = localRecordingToEntity(
+        (await repo.getRecordingById(recordingId))!,
       );
 
-      expect(ok, isTrue);
-      expect(importer.lastOldPath, '/audio/old.m4a');
+      final second = await notifierOf(c).replaceAudio(
+        afterFirst,
+        sourcePath: pickedPath,
+        fileName: 'picked.m4a',
+        durationOf: () async {
+          expect(await notifierOf(c).undoReplaceAudio(first), isTrue);
+          return 50.0;
+        },
+        confirmForGood: () async => fail('asked about a replace'),
+      );
+
+      final undoable = second as AudioReplaced;
+      expect(undoable.oldPath, oldPath);
+      expect(File(undoable.trashedPath!).readAsBytesSync(), [1, 2, 3]);
+    });
+
+    test('«Desfazer» of the last replace while the next one copies its file '
+        'waits for it, and then changes nothing', () async {
+      final recording = await seed(localFilePath: oldPath);
+      late Future<bool> undone;
+      late AudioReplaced first;
+      late ProviderContainer c;
+      var copies = 0;
+      c = makeContainer(
+        importer:
+            ({
+              required sourcePath,
+              required fileName,
+              required oldPath,
+              required recordingId,
+              required format,
+            }) {
+              if (++copies == 2) undone = notifierOf(c).undoReplaceAudio(first);
+              return importRecordingFile(
+                sourcePath: sourcePath,
+                fileName: fileName,
+                oldPath: oldPath,
+                recordingId: recordingId,
+                format: format,
+              );
+            },
+      );
+      first = await replace(c, recording) as AudioReplaced;
+      final second = await replace(c, recording) as AudioReplaced;
+
+      expect(await undone, isFalse);
       final row = (await repo.getRecordingById(recordingId))!;
-      expect(row.localFilePath, '/recordings/x.m4a');
-      expect(row.durationSeconds, 42.0);
-      expect(row.fileSizeBytes, 999);
+      expect(row.localFilePath, second.newPath);
+      expect(File(first.trashedPath!).readAsBytesSync(), [1, 2, 3]);
     });
 
     test(
-      'syncs server metadata and resets retry when previously uploaded',
+      '«Desfazer» of an earlier replace after a later one changes nothing',
       () async {
-        final recording = await seed(
-          uploadStatus: 'uploaded',
-          serverId: 'srv-1',
-          localFilePath: '/audio/old.m4a',
-        );
-        final api = _FakeApiRepo();
-        final spy = _SyncSpy();
-        final importer = _ImporterSpy(sizeBytes: 555);
-        final c = makeContainer(api: api, syncSpy: spy, importer: importer);
+        final recording = await seed(localFilePath: oldPath);
+        final c = makeContainer();
+        final first = await replace(c, recording) as AudioReplaced;
+        final second = await replace(c, recording) as AudioReplaced;
 
-        await notifierOf(c).replaceAudio(
-          recording,
-          sourcePath: '/picked/new.m4a',
-          fileName: 'new.m4a',
-          durationSeconds: 7.0,
-        );
-
-        expect(api.lastUpdate['durationSeconds'], 7.0);
-        expect(api.lastUpdate['fileSizeBytes'], 555);
-        expect(spy.resetAndRetryCalls, 1);
+        expect(await notifierOf(c).undoReplaceAudio(first), isFalse);
+        final row = (await repo.getRecordingById(recordingId))!;
+        expect(row.localFilePath, second.newPath);
       },
     );
+
+    test('undone, the row points again to the old audio and the new one is '
+        'gone', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+      final replaced = await replace(c, recording) as AudioReplaced;
+      final newPath = (await repo.getRecordingById(recordingId))!.localFilePath;
+
+      final undone = await notifierOf(c).undoReplaceAudio(replaced);
+
+      expect(undone, isTrue);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(File(row.localFilePath).readAsBytesSync(), [1, 2, 3]);
+      expect(row.durationSeconds, 30);
+      expect(row.fileSizeBytes, 1000);
+      expect(File(newPath).existsSync(), isFalse);
+    });
+
+    test('a sent recording sends the new audio, and undone sends the old '
+        'audio back', () async {
+      final recording = await seedSent();
+      final api = _FakeApiRepo();
+      final c = makeContainer(api: api);
+
+      final replaced = await replace(c, recording, seconds: 7.0);
+      await drainTo(api).processQueue();
+
+      expect(api.lastUpdate['durationSeconds'], 7.0);
+      expect(api.lastUpdate['fileSizeBytes'], 5);
+      expect(
+        [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
+        [recordingId],
+      );
+
+      final undone = await notifierOf(
+        c,
+      ).undoReplaceAudio(replaced as AudioReplaced);
+      await drainTo(api).processQueue();
+
+      expect(undone, isTrue);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(File(row.localFilePath).readAsBytesSync(), [1, 2, 3]);
+      expect(api.lastUpdate['durationSeconds'], 30);
+      expect(api.lastUpdate['fileSizeBytes'], 1000);
+      expect(
+        [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
+        [recordingId],
+      );
+    });
+
+    test('a recording with no row on the phone is refused and leaves no '
+        'copy', () async {
+      final recording = await seed(localFilePath: '');
+      await repo.deleteRecording(recordingId);
+      final c = makeContainer();
+
+      final outcome = await replace(c, recording);
+
+      expect((outcome as AudioRefused).reason, AudioRefusal.failed);
+      expect(
+        [
+          for (final f in Directory('${docs.path}/recordings').listSync())
+            f.path,
+        ],
+        [oldPath],
+      );
+    });
+
+    test('undone while the new audio is still going up, the server ends '
+        'with the old audio', () async {
+      final recording = await seed(
+        uploadStatus: 'uploaded',
+        serverId: 'srv-1',
+        localFilePath: oldPath,
+        fileSizeBytes: 3,
+      );
+      var serverSize = 3;
+      final gate = Completer<void>();
+      final up = _HeldDownloader()..hold = gate;
+      final client = AuthenticatedClient(
+        storage: _Token(),
+        client: MockClient((request) async {
+          final path = request.url.path;
+          if (request.method == 'PATCH') {
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            serverSize = body['file_size_bytes'] as int? ?? serverSize;
+            return http.Response(jsonEncode({'id': 'srv-1'}), 200);
+          }
+          if (path.endsWith('/confirm-upload')) {
+            return File(up.puts.last).lengthSync() == serverSize
+                ? http.Response(jsonEncode({'gcs_url': 'gs://b'}), 200)
+                : http.Response('size mismatch', 400);
+          }
+          return http.Response(
+            jsonEncode({
+              'upload_url': 'https://storage.googleapis.com/t',
+              'content_type': 'audio/mp4',
+            }),
+            200,
+          );
+        }),
+      );
+      final api = apiRepoFor(client);
+      final engine = SyncEngineImpl(
+        recordingRepo: repo,
+        storytellerRepo: LocalStorytellerRepository(db),
+        connectivity: _Wifi(),
+        client: client,
+        recordingApi: api,
+        signedInUserId: () => 'u1',
+        uploadDownloader: up,
+      );
+      final c = makeContainer(isOnline: true, api: api, engine: engine);
+      final passesEnded = <DateTime>[];
+      c.listen(syncNotifierProvider, (before, now) {
+        if (now.lastSyncAt != before?.lastSyncAt) {
+          passesEnded.add(DateTime.now());
+        }
+      });
+      await drain(c);
+
+      final replaced = await replace(c, recording) as AudioReplaced;
+      await waitUntil(() => up.puts.isNotEmpty);
+      final undone = notifierOf(c).undoReplaceAudio(replaced);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      gate.complete();
+      expect(await undone, isTrue);
+      await waitUntil(() {
+        final sentA = up.puts.lastIndexOf(oldPath);
+        return sentA >= 0 &&
+            passesEnded.any((end) => end.isAfter(up.putAt[sentA]));
+      });
+
+      expect(up.puts.last, oldPath);
+      expect(serverSize, 3);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect((row.localFilePath, row.uploadStatus), (oldPath, 'uploaded'));
+    });
+
+    test(
+      'a recording whose stored path went stale can still be undone',
+      () async {
+        final recording = await seed(
+          localFilePath: '/gone/Documents/recordings/old.m4a',
+        );
+        final c = makeContainer();
+        final replaced = await replace(c, recording) as AudioReplaced;
+
+        expect(await notifierOf(c).undoReplaceAudio(replaced), isTrue);
+        final row = (await repo.getRecordingById(recordingId))!;
+        expect(File(row.localFilePath).readAsBytesSync(), [1, 2, 3]);
+      },
+    );
+
+    test('undone after the recording was deleted, the old audio stays in '
+        'the trash', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+      final replaced = await replace(c, recording) as AudioReplaced;
+      await repo.deleteRecording(recordingId);
+
+      expect(await notifierOf(c).undoReplaceAudio(replaced), isFalse);
+      expect(File(oldPath).existsSync(), isFalse);
+      expect(trashedAudio(), [
+        [1, 2, 3],
+      ]);
+    });
+
+    test('undone when the new file cannot go to the trash, the page shows '
+        'the old audio', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+      final replaced =
+          await replace(c, recording, fileName: '${'x' * 231}.m4a')
+              as AudioReplaced;
+
+      expect(await notifierOf(c).undoReplaceAudio(replaced), isTrue);
+      expect(stateOf(c).recording?.localFilePath, oldPath);
+      expect(File(oldPath).readAsBytesSync(), [1, 2, 3]);
+    });
+
+    test(
+      'a sent recording whose old audio is on the phone can be undone',
+      () async {
+        await seedSent();
+        final c = makeContainer();
+
+        expect(await notifierOf(c).replaceCannotBeUndone(recordingId), isFalse);
+      },
+    );
+
+    test(
+      'a sent recording whose old audio left the phone cannot be undone',
+      () async {
+        await seedSent();
+        File(oldPath).deleteSync();
+        final c = makeContainer();
+
+        expect(await notifierOf(c).replaceCannotBeUndone(recordingId), isTrue);
+      },
+    );
+
+    test('a recording only on the phone whose file is lost has nothing to '
+        'lose', () async {
+      await seed(localFilePath: oldPath);
+      File(oldPath).deleteSync();
+      final c = makeContainer();
+
+      expect(await notifierOf(c).replaceCannotBeUndone(recordingId), isFalse);
+    });
+
+    Future<LocalRecordingEntity> sentWhilePicking() async {
+      final recording = await seed(
+        uploadStatus: 'uploading',
+        serverId: 'srv-1',
+        localFilePath: oldPath,
+      );
+      await repo.updateRecording(
+        recordingId,
+        const LocalRecordingsCompanion(uploadStatus: Value('uploaded')),
+      );
+      File(oldPath).deleteSync();
+      return recording;
+    }
+
+    test('a recording sent and cleared while the file was picked asks first, '
+        'and «Cancelar» changes nothing', () async {
+      final recording = await sentWhilePicking();
+      final c = makeContainer();
+
+      final outcome = await replace(
+        c,
+        recording,
+        confirmForGood: () async => false,
+      );
+
+      expect((outcome as AudioRefused).reason, AudioRefusal.declined);
+      expect(
+        (await repo.getRecordingById(recordingId))!.localFilePath,
+        oldPath,
+      );
+      expect(Directory('${docs.path}/recordings').listSync(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('u1'), isEmpty);
+    });
+
+    test('a recording sent and cleared while the file was picked is replaced '
+        'for good once confirmed', () async {
+      final recording = await sentWhilePicking();
+      final c = makeContainer();
+      var asked = 0;
+
+      final outcome = await replace(
+        c,
+        recording,
+        confirmForGood: () async => ++asked > 0,
+      );
+
+      expect(asked, 1);
+      expect((outcome as AudioReplaced).trashedPath, isNull);
+      expect(
+        [for (final r in await repo.getPendingMetadataSyncsOf('u1')) r.id],
+        [recordingId],
+      );
+    });
+
+    test('a recording sent and cleared while the new file is read asks '
+        'before it is replaced, and «Cancelar» leaves no copy', () async {
+      final recording = await seed(
+        uploadStatus: 'uploading',
+        serverId: 'srv-1',
+        localFilePath: oldPath,
+      );
+      final c = makeContainer();
+      c.listen(recordingDetailProvider(recordingId), (_, _) {});
+      var asked = 0;
+
+      final outcome = await notifierOf(c).replaceAudio(
+        recording,
+        sourcePath: pickedPath,
+        fileName: 'picked.m4a',
+        durationOf: () async {
+          await repo.updateRecording(
+            recordingId,
+            const LocalRecordingsCompanion(uploadStatus: Value('uploaded')),
+          );
+          File(oldPath).deleteSync();
+          return 42.0;
+        },
+        confirmForGood: () async {
+          asked++;
+          return false;
+        },
+      );
+
+      expect(
+        (asked, (outcome as AudioRefused).reason),
+        (1, AudioRefusal.declined),
+      );
+      expect(
+        (await repo.getRecordingById(recordingId))!.localFilePath,
+        oldPath,
+      );
+      expect(Directory('${docs.path}/recordings').listSync(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('u1'), isEmpty);
+    });
+
+    test('a recording sent and cleared while the new file is copied asks '
+        'before it is replaced', () async {
+      final recording = await seed(
+        uploadStatus: 'uploading',
+        serverId: 'srv-1',
+        localFilePath: oldPath,
+      );
+      final c = makeContainer(
+        importer:
+            ({
+              required sourcePath,
+              required fileName,
+              required oldPath,
+              required recordingId,
+              required format,
+            }) async {
+              await repo.updateRecording(
+                recordingId,
+                const LocalRecordingsCompanion(uploadStatus: Value('uploaded')),
+              );
+              File(oldPath!).deleteSync();
+              return importRecordingFile(
+                sourcePath: sourcePath,
+                fileName: fileName,
+                oldPath: oldPath,
+                recordingId: recordingId,
+                format: format,
+              );
+            },
+      );
+      c.listen(recordingDetailProvider(recordingId), (_, _) {});
+      var asked = 0;
+
+      final outcome = await notifierOf(c).replaceAudio(
+        recording,
+        sourcePath: pickedPath,
+        fileName: 'picked.m4a',
+        durationOf: () async => 42.0,
+        confirmForGood: () async {
+          asked++;
+          return false;
+        },
+      );
+
+      expect(
+        (asked, (outcome as AudioRefused).reason),
+        (1, AudioRefusal.declined),
+      );
+      expect(Directory('${docs.path}/recordings').listSync(), isEmpty);
+    });
+
+    test('a file of another format changes nothing', () async {
+      final recording = await seed(localFilePath: oldPath);
+      final c = makeContainer();
+
+      final outcome = await replace(c, recording, fileName: 'picked.wav');
+
+      expect(outcome, isA<AudioRefused>());
+      expect((outcome as AudioRefused).reason, AudioRefusal.otherFormat);
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect(row.localFilePath, oldPath);
+      expect(row.durationSeconds, 30);
+      expect(row.fileSizeBytes, 1000);
+      expect(File(oldPath).readAsBytesSync(), [1, 2, 3]);
+      expect(trashedAudio(), isEmpty);
+      expect(
+        [
+          for (final f in Directory('${docs.path}/recordings').listSync())
+            f.path,
+        ],
+        [oldPath],
+      );
+    });
   });
 
   group('a save from the details sheet sends every field still owed', () {

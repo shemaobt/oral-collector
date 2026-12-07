@@ -130,6 +130,33 @@ class PrintedShadows {
     danger: Color(0xFF16160E),
   );
 
+  static const onNote = PrintedShadows(
+    ink: Color(0xFFC99F82),
+    paper: Color(0xFFC99F82),
+    brick: Color(0xFFC99F82),
+    tile: Color(0xFFC99F82),
+    clay: Color(0xFFC99F82),
+    terracotta: Color(0xFFC99F82),
+    danger: Color(0xFFC99F82),
+  );
+
   static PrintedShadows of(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? dark : light;
+      context
+          .dependOnInheritedWidgetOfExactType<PrintedShadowsOverride>()
+          ?.shadows ??
+      (Theme.of(context).brightness == Brightness.dark ? dark : light);
+}
+
+class PrintedShadowsOverride extends InheritedWidget {
+  const PrintedShadowsOverride({
+    super.key,
+    required this.shadows,
+    required super.child,
+  });
+
+  final PrintedShadows shadows;
+
+  @override
+  bool updateShouldNotify(PrintedShadowsOverride oldWidget) =>
+      shadows != oldWidget.shadows;
 }

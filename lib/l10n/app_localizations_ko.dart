@@ -704,6 +704,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_sendsToProject => '저장하면 바로 프로젝트로 갑니다.';
 
   @override
+  String get saveForm_closeTabHint => '탭을 닫아도 나중에 녹음 목록에서 이어서 할 수 있어요.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return '$percent%에서 전송이 멈췄어요. 오디오는 이 브라우저에 보관되어 있어요.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => '전송을 버렸어요';
+
+  @override
   String get saveForm_savedAndSent => '녹음을 저장하고 보냈어요';
 
   @override
@@ -894,8 +905,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_replaceConfirm => '교체';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return '교체 파일은 $expected 형식이어야 하지만 $actual 파일입니다';
+  String recording_replaceFormatMismatch(String format) {
+    return '원본처럼 $format 파일을 선택하세요.';
   }
 
   @override
@@ -903,6 +914,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => '오디오가 교체되었습니다';
+
+  @override
+  String get recording_replaceForGoodTitle => '오디오를 교체할까요?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      '프로젝트의 오디오가 선택한 파일로 교체돼요. 되돌릴 수 없어요.';
+
+  @override
+  String get recording_replaceForGoodConfirm => '교체';
 
   @override
   String get recording_replaceFailed => '오디오 교체 실패';

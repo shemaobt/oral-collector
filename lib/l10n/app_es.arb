@@ -212,6 +212,9 @@
   "saveForm_recordedWhen": "Grabada {when}",
   "saveForm_saveAndSend": "Guardar y enviar",
   "saveForm_sendsToProject": "Al guardarla, va directo al proyecto.",
+  "saveForm_closeTabHint": "Si cierras la pestaña, sigues después en Grabaciones.",
+  "saveForm_sendStopped": "El envío se detuvo en {percent}%. El audio está guardado en este navegador.",
+  "saveForm_sendDiscarded": "Envío descartado",
   "saveForm_savedAndSent": "Grabación guardada y enviada",
   "saveForm_titleTaken": "Ya existe una grabación con ese nombre. Elige otro.",
   "saveForm_genre": "Género",
@@ -274,19 +277,19 @@
   "recording_replaceMessage": "El audio actual se moverá a una papelera de 24 horas y se cambiará por el archivo que elijas. Solo se pueden usar archivos de audio con el mismo formato que el original.",
   "recording_replaceReuploadNotice": "Esta grabación ya se ha subido. El nuevo archivo la sobrescribirá en el servidor.",
   "recording_replaceConfirm": "Reemplazar",
-  "recording_replaceFormatMismatch": "El reemplazo debe ser un archivo {expected}, pero es {actual}",
+  "recording_replaceFormatMismatch": "Elija un archivo {format}, como el original.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }
   },
   "recording_replaceInvalidAudio": "No se pudo leer el archivo de audio seleccionado",
   "recording_replaceSuccess": "Audio reemplazado",
+  "recording_replaceForGoodTitle": "¿Cambiar el audio?",
+  "recording_replaceForGoodMessage": "El audio del proyecto se reemplaza por el archivo que elijas. No se puede deshacer.",
+  "recording_replaceForGoodConfirm": "Cambiar",
   "recording_replaceFailed": "Error al reemplazar el audio",
   "recording_replaceNotAvailableWeb": "Reemplazar audio no está disponible en la aplicación web",
   "recordings_title": "Grabaciones",

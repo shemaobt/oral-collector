@@ -201,6 +201,62 @@ void main() {
     }
   });
 
+  group('«needs you» is exactly having a reason', () {
+    for (final details in [
+      MetadataSyncStatus.failedExhausted,
+      MetadataSyncStatus.failedForbidden,
+      MetadataSyncStatus.failedConflict,
+    ]) {
+      test('a sent recording whose details are $details needs you', () {
+        final r = _recording(
+          status: 'uploaded',
+          serverId: 's-1',
+          metadataSyncStatus: details,
+        );
+
+        expect(_stateOf(r), RecordingRowState.needsYou);
+      });
+    }
+
+    test('a details change still waiting for the server does not', () {
+      final r = _recording(
+        status: 'uploaded',
+        serverId: 's-1',
+        metadataSyncStatus: MetadataSyncStatus.pending,
+      );
+
+      expect(_stateOf(r), RecordingRowState.sent);
+    });
+
+    test('every state the row can have agrees with the reasons', () {
+      final rows = [
+        for (final status in [
+          'local',
+          'uploading',
+          'failed',
+          'uploaded',
+          ...stoppedUploadStatuses,
+        ])
+          for (final details in [
+            MetadataSyncStatus.synced,
+            MetadataSyncStatus.pending,
+            MetadataSyncStatus.failedExhausted,
+            MetadataSyncStatus.failedForbidden,
+            MetadataSyncStatus.failedConflict,
+          ])
+            _recording(status: status, metadataSyncStatus: details),
+      ];
+
+      for (final r in rows) {
+        expect(
+          _stateOf(r) == RecordingRowState.needsYou,
+          recordingNeeds(r).isNotEmpty,
+          reason: '${r.uploadStatus} / ${r.metadataSyncStatus}',
+        );
+      }
+    });
+  });
+
   group('whose button is on: for an editor, for a person who may not', () {
     (bool, bool) expected(RecordingNeed need) => switch (need) {
       RecordingNeed.nameTaken => (true, false),
