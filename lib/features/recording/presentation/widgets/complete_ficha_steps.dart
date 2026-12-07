@@ -280,6 +280,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                   ),
             ]),
             _Ask.storyteller => StorytellerChoices(
+              projectId: widget.recording.projectId,
               chosenId: _storytellerId,
               onChosen: (storyteller) => _save(
                 ask,
