@@ -20,7 +20,7 @@ final class AudioReplaced extends ReplaceAudioOutcome {
   final String? trashedPath;
 }
 
-enum AudioRefusal { otherFormat, unreadable, failed }
+enum AudioRefusal { otherFormat, unreadable, declined, failed }
 
 final class AudioRefused extends ReplaceAudioOutcome {
   const AudioRefused(this.reason);
