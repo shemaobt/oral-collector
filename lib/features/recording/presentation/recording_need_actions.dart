@@ -9,7 +9,6 @@ import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
-import '../../storyteller/domain/entities/storyteller.dart';
 import '../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/local_recording_entity.dart';
@@ -208,39 +207,6 @@ Future<void> runNeedAction(
     };
   } finally {
     hold.close();
-  }
-}
-
-Future<void> _changeStoryteller(
-  BuildContext context,
-  WidgetRef ref,
-  String detailId,
-  LocalRecordingEntity recording,
-  Storyteller? storyteller,
-) async {
-  final result = await ref
-      .read(recordingDetailProvider(detailId).notifier)
-      .setStoryteller(recording, storyteller);
-  if (!context.mounted) return;
-  final l10n = AppLocalizations.of(context);
-  switch (result) {
-    case RecordingMutationResult.forbidden:
-      showQuickNotice(
-        context,
-        l10n.recording_updateNoPermission,
-        tone: QuickNoticeTone.failed,
-      );
-    case RecordingMutationResult.savedLocallyOnly:
-      showSavedOnDeviceOnly(context);
-    case RecordingMutationResult.failed ||
-        RecordingMutationResult.titleConflict:
-      showQuickNotice(
-        context,
-        l10n.recording_updateFailed,
-        tone: QuickNoticeTone.failed,
-      );
-    case RecordingMutationResult.success:
-      break;
   }
 }
 

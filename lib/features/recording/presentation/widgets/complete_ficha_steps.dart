@@ -187,9 +187,12 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
       return;
     }
     if (!saved) {
+      final l10n = AppLocalizations.of(context);
       return showQuickNotice(
         context,
-        AppLocalizations.of(context).recording_updateFailed,
+        outcome == RecordingMutationResult.forbidden
+            ? l10n.recording_updateNoPermission
+            : l10n.recording_updateFailed,
         tone: QuickNoticeTone.failed,
       );
     }
