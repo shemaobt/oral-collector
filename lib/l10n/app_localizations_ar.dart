@@ -798,6 +798,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveForm_aboutExample => 'مثال: يتذكر سيو جواكيم انتقال القرية.';
 
   @override
+  String get recording_fichaComplete => 'اكتملت البيانات';
+
+  @override
   String get saveForm_whatGenre => 'ما النوع الأدبي؟';
 
   @override

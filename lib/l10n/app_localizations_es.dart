@@ -813,6 +813,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ej.: Seu Joaquim recuerda la mudanza de la aldea.';
 
   @override
+  String get recording_fichaComplete => 'Ficha completa';
+
+  @override
   String get saveForm_whatGenre => '¿Qué género es?';
 
   @override

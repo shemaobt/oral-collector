@@ -55,8 +55,9 @@ class _FakeApiRepo implements RecordingApiRepository {
 }
 
 class _SavingApi extends _FakeApiRepo {
-  _SavingApi({this.unreachableAfter});
+  _SavingApi({this.unreachableAfter, this.flags});
 
+  final List<ReviewFlag>? flags;
   final Future<void>? unreachableAfter;
   final sent = <UpdateRecordingRequest>[];
 
@@ -70,7 +71,7 @@ class _SavingApi extends _FakeApiRepo {
       await gate;
       throw const SocketException('down');
     }
-    return (success: true, reviewFlags: null);
+    return (success: true, reviewFlags: flags);
   }
 }
 
@@ -621,11 +622,12 @@ void main() {
       String openedAs = recordingId,
       bool online = true,
       Future<void>? unreachableAfter,
-      String flag = 'missing_classification',
+      List<String> owed = const ['missing_classification'],
       String? first,
+      List<ReviewFlag>? left,
       String? held,
     }) async {
-      api = _SavingApi(unreachableAfter: unreachableAfter);
+      api = _SavingApi(unreachableAfter: unreachableAfter, flags: left);
       await seedRecording();
       await repo.updateRecording(
         recordingId,
@@ -634,7 +636,9 @@ void main() {
           description: Value(held),
           genreId: const Value(kUnclassifiedGenreId),
           reviewFlagsJson: Value(
-            encodeReviewFlags([ReviewFlag(code: flag, origin: 'server')]),
+            encodeReviewFlags([
+              for (final code in owed) ReviewFlag(code: code, origin: 'server'),
+            ]),
           ),
         ),
       );
@@ -686,7 +690,7 @@ void main() {
     ) async {
       await openFicha(
         tester,
-        flag: 'missing_storyteller',
+        owed: ['missing_storyteller'],
         first: l10n.saveForm_whoTold,
       );
       await tester.pump(const Duration(seconds: 1));
@@ -703,11 +707,12 @@ void main() {
     });
 
     testWidgets('«Salvar» puts the description on the device and the '
-        'server', (tester) async {
+        'server, and the page says the ficha is complete', (tester) async {
       await openFicha(
         tester,
-        flag: 'insufficient_description',
+        owed: ['insufficient_description'],
         first: l10n.saveForm_whatAboutRecording,
+        left: const [],
       );
       await tester.pump(const Duration(seconds: 1));
 
@@ -721,6 +726,37 @@ void main() {
 
       expect((await stored()).description, about);
       expect(api.sent.single.description, about);
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.recording_fichaComplete).evaluate().isNotEmpty,
+      );
+      expect(find.text(l10n.recording_completeFicha), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('«Depois» keeps the earlier answer and the recording still '
+        'owes the description', (tester) async {
+      await openFicha(
+        tester,
+        owed: ['missing_storyteller', 'insufficient_description'],
+        first: l10n.saveForm_whoTold,
+        left: const [
+          ReviewFlag(code: 'insufficient_description', origin: 'server'),
+        ],
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await answer(tester, 'Dona Iraci', l10n.saveForm_whatAboutRecording);
+
+      await tester.tap(find.text(l10n.saveForm_later));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whatAboutRecording).evaluate().isEmpty,
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      expect((await stored()).storytellerId, 'st-iraci');
+      expect(find.text(l10n.recording_completeFicha), findsOneWidget);
+      expect(find.text(l10n.recording_fichaComplete), findsNothing);
       await unmount(tester);
     });
 
@@ -729,7 +765,7 @@ void main() {
       const about = 'The river rose and took the bridge.';
       await openFicha(
         tester,
-        flag: 'insufficient_description',
+        owed: ['insufficient_description'],
         first: l10n.saveForm_whatAboutRecording,
         held: about,
       );
@@ -1134,6 +1170,8 @@ void main() {
         expect(api.sent.last.secondarySubcategoryId, 'public-speech');
         expect(api.sent.last.secondaryRegisterId, 'ceremonial');
         expect(api.sent.last.registerId, 'formal');
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text(l10n.recording_fichaComplete), findsNothing);
         await unmount(tester);
       },
     );

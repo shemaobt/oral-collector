@@ -656,6 +656,33 @@ void main() {
     });
 
     group('who told it', () {
+      testWidgets('a slow save takes no second pick, not even through '
+          '«Outro»', (tester) async {
+        final saving = Completer<RecordingMutationResult>();
+        final told = <Storyteller>[];
+        await open(
+          tester,
+          genreId: 'narrative',
+          registerId: 'casual',
+          complete: true,
+          storytellerId: null,
+          told: told,
+          respond: () => saving.future,
+        );
+        await answer(tester, 'Dona Iraci');
+
+        await tester.tap(
+          find.bySemanticsLabel(pt.saveForm_otherPerson),
+          warnIfMissed: false,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Seu Joaquim'), findsNothing);
+        saving.complete(RecordingMutationResult.success);
+        await tester.pumpAndSettle();
+        expect(told.map((s) => s.id), ['st-iraci']);
+      });
+
       testWidgets('is asked after the classification, and the tap saves it', (
         tester,
       ) async {
@@ -772,6 +799,30 @@ void main() {
 
         expect(written, isEmpty);
         expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
+
+      testWidgets('a slow «Salvar» takes no correction and no second tap', (
+        tester,
+      ) async {
+        var calls = 0;
+        final saving = Completer<RecordingMutationResult>();
+        final written = await openLast(
+          tester,
+          respond: () => calls++ == 0
+              ? Future.value(RecordingMutationResult.success)
+              : saving.future,
+        );
+        await tester.enterText(find.byType(TextField), about);
+        await answer(tester, pt.common_save);
+
+        await tester.tap(find.byType(TextField), warnIfMissed: false);
+        await tester.pump();
+        expect(tester.testTextInput.isVisible, isFalse);
+        await tester.tap(find.text(pt.common_save), warnIfMissed: false);
+        saving.complete(RecordingMutationResult.success);
+        await tester.pumpAndSettle();
+
+        expect(written, [about]);
       });
 
       testWidgets('keeps the text when it was not saved', (tester) async {

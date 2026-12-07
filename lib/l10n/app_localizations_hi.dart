@@ -801,6 +801,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'जैसे: सेउ जोआकिम को गाँव का स्थानांतरण याद है।';
 
   @override
+  String get recording_fichaComplete => 'विवरण पूरा हुआ';
+
+  @override
   String get saveForm_whatGenre => 'कौन सी विधा है?';
 
   @override

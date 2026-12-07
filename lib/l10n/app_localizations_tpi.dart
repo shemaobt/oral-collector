@@ -797,6 +797,9 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Olsem: Seu Joaquim i tingim taim ples i muv.';
 
   @override
+  String get recording_fichaComplete => 'Ol samting i pulap pinis';
+
+  @override
   String get saveForm_whatGenre => 'Em i wanem kain?';
 
   @override

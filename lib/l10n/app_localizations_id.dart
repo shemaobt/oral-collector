@@ -795,6 +795,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Mis.: Seu Joaquim mengenang kepindahan desa.';
 
   @override
+  String get recording_fichaComplete => 'Data lengkap';
+
+  @override
   String get saveForm_whatGenre => 'Genre apa?';
 
   @override
