@@ -21,6 +21,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_s
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
@@ -266,6 +267,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_l10n.recording_editDetails), findsOneWidget);
+    });
+
+    testWidgets('holds a recording whose details were refused, with «Editar de '
+        'novo» off even for a manager', (tester) async {
+      await openAll(tester, [
+        _entity(
+          'r1',
+        ).copyWith(metadataSyncStatus: MetadataSyncStatus.failedForbidden),
+      ]);
+
+      final button = tester.widget<AppButton>(
+        find.widgetWithText(AppButton, _l10n.recording_needEditAgain),
+      );
+      expect(button.onPressed, isNull);
     });
 
     testWidgets('is absent in «Falta algo» and «Esperando»', (tester) async {
