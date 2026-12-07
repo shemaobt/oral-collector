@@ -252,9 +252,10 @@ Path: @/lib/features/recording/presentation/notifiers
   - **Audio mutations** behind the IO seams: `downloadAndCache` (GCS download +
     `cacheDownloadedAudio`, throws on failure so the widget dismisses its
     progress dialog and shows the error), `downloadForExport` (temp download for
-    share, throws), and `replaceAudio` (import the picked file, update the row,
-    sync new metadata + `resetAndRetry` when the recording was uploaded;
-    returns `false` on failure).
+    share, throws), and `replaceAudio` (refuse another format or an unreadable
+    file, import the picked file, write the row through
+    `replaceAudioAndQueueResend` and ask for a sync pass without waiting for
+    it; returns a `ReplaceAudioOutcome`).
 - `TrimEditorNotifier` (`trim_editor_notifier.dart`) is a
   `NotifierProvider.autoDispose.family<…, String>` keyed by recording id
   (`trimEditorProvider`). State is the immutable `TrimEditorState`
@@ -691,9 +692,8 @@ Path: @/lib/features/recording/presentation/notifiers
   shared `_showSavedOnDeviceOnly` helper (ENG-399); `success` → the success
   notice or nothing). This is the same headless →
   result → widget-owns-UI boundary as the trim editor's `TrimSaveOutcome`. The
-  audio paths instead **throw** (`downloadAndCache`, `downloadForExport`) or
-  return a `bool` (`replaceAudio`) because the screen wraps them in a progress
-  dialog it must dismiss; the screen maps those to its own snackbars too.
+  download paths instead **throw** (`downloadAndCache`, `downloadForExport`)
+  because the screen wraps them in a progress dialog it must dismiss.
 - **`RecordingDetailState` has no value `==`/`hashCode` (ENG-194), even though
   it now holds a `LocalRecordingEntity` (ENG-199/ENG-200).** The entity carries
   value equality but the state wrapping it uses identity equality. The dedup that
