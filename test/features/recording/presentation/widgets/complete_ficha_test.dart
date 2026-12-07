@@ -10,9 +10,6 @@ import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
-import 'package:oral_collector/features/project/domain/entities/project.dart';
-import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
-import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
@@ -71,24 +68,19 @@ class _Genres extends GenreNotifier {
   );
 }
 
-Storyteller _person(String id, String name) => Storyteller(
-  id: id,
-  projectId: 'p1',
-  name: name,
-  sex: StorytellerSex.female,
-  externalAcceptanceConfirmed: true,
-  createdAt: DateTime(2026),
-);
+Storyteller _person(String id, String name, {String projectId = 'p1'}) =>
+    Storyteller(
+      id: id,
+      projectId: projectId,
+      name: name,
+      sex: StorytellerSex.female,
+      externalAcceptanceConfirmed: true,
+      createdAt: DateTime(2026),
+    );
 
 final _iraci = _person('st-iraci', 'Dona Iraci');
 final _joaquim = _person('st-joaquim', 'Seu Joaquim');
-
-class _ActiveProject extends ProjectNotifier {
-  @override
-  ProjectState build() => const ProjectState(
-    activeProject: Project(id: 'p1', name: 'P', languageId: 'l'),
-  );
-}
+final _elsewhere = _person('st-else', 'Dona Zefa', projectId: 'p2');
 
 class _Storytellers extends ProjectStorytellersNotifier {
   @override
@@ -211,10 +203,11 @@ void main() {
         overrides: [
           genreNotifierProvider.overrideWith(_Genres.new),
           audioPlayerFactoryProvider.overrideWithValue(_player),
-          projectNotifierProvider.overrideWith(_ActiveProject.new),
           projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
           syncNotifierProvider.overrideWith(_Sync.new),
-          recentStorytellersProvider.overrideWith((_) async => [_iraci]),
+          recentStorytellersProvider.overrideWith(
+            (_) async => [_iraci, _elsewhere],
+          ),
         ],
         child: Builder(
           builder: (context) => TextButton(
@@ -617,6 +610,7 @@ void main() {
           told: told,
         );
         expect(dots(1, 1), findsOneWidget);
+        expect(find.text('Dona Zefa'), findsNothing);
 
         await tester.tap(find.bySemanticsLabel(pt.saveForm_otherPerson));
         await tester.pumpAndSettle();
@@ -641,18 +635,6 @@ void main() {
         expect(find.text(pt.saveForm_whoTold), findsOneWidget);
         expect(find.text(pt.recording_updateNoPermission), findsOneWidget);
       });
-
-      testWidgets('is not asked by «Classificar»', (tester) async {
-        await open(
-          tester,
-          genreId: 'narrative',
-          registerId: 'casual',
-          storytellerId: null,
-          askAll: true,
-        );
-
-        expect(dots(1, 3), findsOneWidget);
-      });
     });
 
     group('classificar', () {
@@ -665,6 +647,7 @@ void main() {
           registerId: 'casual',
           askAll: true,
           complete: true,
+          storytellerId: null,
         );
         expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
         expect(dots(1, 3), findsOneWidget);
