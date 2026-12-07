@@ -405,6 +405,29 @@ void main() {
     verifyNever(() => player.play());
   });
 
+  for (final (cut, left) in [(1 / 3, 'emptied'), (60.5 / 180, 'a sliver')]) {
+    testWidgets('a part taken out and then left $left by a cut offers neither '
+        '«Ouvir», «Voltar» nor «Tirar esta parte»', (tester) async {
+      await openPartsDividedAt1(tester);
+      await tapPart(tester, 2);
+      await tapText(tester, 'Tirar esta parte');
+      ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+          .read(trimEditorProvider(_recordingId).notifier)
+          .confirmExcludedRange(startFraction: cut, endFraction: 1);
+      await tester.pumpAndSettle();
+
+      await tapPart(tester, 2);
+      clearInteractions(player);
+      await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Voltar'), findsNothing);
+      expect(find.text('Tirar esta parte'), findsNothing);
+      verifyNever(() => player.seek(any()));
+      verifyNever(() => player.play());
+    });
+  }
+
   testWidgets('a part a cut leaves under a second offers neither «Ouvir», '
       '«Voltar» nor «Tirar esta parte»', (tester) async {
     await openPartsDividedAt1(tester);
