@@ -43,6 +43,7 @@ Map<String, GenreStat> _recorded(int count) => {
 };
 
 var _online = true;
+var _serverFails = false;
 Completer<void>? _server;
 
 class _Sync extends SyncNotifier {
@@ -60,6 +61,7 @@ class _Stats extends StatsNotifier {
   @override
   Future<void> fetchGenreStats(String projectId) async {
     await _server?.future;
+    if (_serverFails) return;
     state = StatsState(genreStats: _recorded(18), answeredFor: projectId);
   }
 }
@@ -90,6 +92,7 @@ Future<void> _pump(WidgetTester tester) async {
 void main() {
   setUp(() {
     _online = true;
+    _serverFails = false;
     _server = null;
   });
 
@@ -119,6 +122,20 @@ void main() {
       tester.element(find.byType(HoursSection)),
     );
     (app.read(syncNotifierProvider.notifier) as _Sync).comeBack();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text(_l10n.projectHours_recordings(18)), findsOneWidget);
+  });
+
+  testWidgets('a failed read says so, and retry loads', (tester) async {
+    _serverFails = true;
+    await _pump(tester);
+
+    expect(find.text(_l10n.projectHours_loadFailed), findsOneWidget);
+
+    _serverFails = false;
+    await tester.tap(find.text(_l10n.common_retry));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
