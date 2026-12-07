@@ -29,7 +29,7 @@ class _KeepingServer {
 
   final int? loseAnswerOfCreate;
   final recordings = <Map<String, dynamic>>[];
-  final _stored = <String, int>{};
+  final uploads = <(String, int)>[];
   var _creates = 0;
 
   Map<String, dynamic>? _byId(String id) =>
@@ -40,7 +40,7 @@ class _KeepingServer {
 
   late final client = MockClient((request) async {
     if (request.url.host == 'storage.googleapis.com') {
-      _stored[request.url.path.substring(1)] = request.bodyBytes.length;
+      uploads.add((request.url.path.substring(1), request.bodyBytes.length));
       return http.Response('', 200);
     }
     final path = request.url.path;
@@ -81,7 +81,8 @@ class _KeepingServer {
     ).firstMatch(path);
     if (request.method == 'POST' && confirmed != null) {
       final held = _byId(confirmed.group(1)!)!;
-      if (_stored[held['id']] != held['file_size_bytes']) {
+      if (uploads.lastWhere((u) => u.$1 == held['id']).$2 !=
+          held['file_size_bytes']) {
         return _json({'code': 'UPLOAD_SIZE_MISMATCH'}, 400);
       }
       held['gcs_url'] = 'https://example/${held['id']}';
@@ -269,6 +270,7 @@ void main() {
       [('srv-1', 2.7, 512, 'https://example/srv-1')],
       reason: 'the server refused the new audio against the first size',
     );
+    expect(server.uploads, [('srv-1', 512)]);
     final row = await recordingRepo.getRecordingById('rec-1');
     expect((row!.serverId, row.uploadStatus), ('srv-1', 'uploaded'));
     server.client.close();
