@@ -666,9 +666,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_saveRecording => 'रिकॉर्डिंग सहेजें';
 
   @override
-  String get recording_recordAgain => 'फिर से रिकॉर्ड करें';
-
-  @override
   String get recording_discard => 'छोड़ दें';
 
   @override
@@ -677,16 +674,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_discardMessage =>
       'यह रिकॉर्डिंग स्थायी रूप से हटा दी जाएगी।';
-
-  @override
-  String get recording_leaveTitle => 'बिना सहेजे बाहर जाएं?';
-
-  @override
-  String get recording_leaveMessage =>
-      'ऑडियो सुरक्षित रहता है — आप इसे बाद में बिना सहेजी गई रिकॉर्डिंग से पूरा कर सकते हैं। अभी हटाने पर वापस नहीं आएगा।';
-
-  @override
-  String get recording_keepForLater => 'बाद के लिए रखें';
 
   @override
   String get recording_saved => 'रिकॉर्डिंग सहेजी गई';
@@ -792,6 +779,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get saveForm_whatAbout => 'यह किस बारे में है?';
+
+  @override
+  String get saveForm_whatAboutRecording => 'रिकॉर्डिंग किस बारे में है?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'जैसे: सेउ जोआकिम को गाँव का स्थानांतरण याद है।';
+
+  @override
+  String get recording_fichaComplete => 'विवरण पूरा हुआ';
 
   @override
   String get saveForm_whatGenre => 'कौन सी विधा है?';
@@ -2205,6 +2202,15 @@ class AppLocalizationsHi extends AppLocalizations {
       'सफ़ाई की कतार लोड नहीं हो सकी। दोबारा कोशिश करने के लिए नीचे खींचें।';
 
   @override
+  String get admin_statsNotLoadedWeb => 'आँकड़े लोड नहीं हो सके।';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'प्रोजेक्ट लोड नहीं हो सके।';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => 'सफ़ाई की कतार लोड नहीं हो सकी।';
+
+  @override
   String get admin_totalProjects => 'प्रोजेक्ट';
 
   @override
@@ -2221,6 +2227,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get admin_projectName => 'नाम';
+
+  @override
+  String get admin_projectColumn => 'प्रोजेक्ट';
 
   @override
   String get admin_projectLanguage => 'भाषा';

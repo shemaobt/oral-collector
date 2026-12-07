@@ -350,6 +350,31 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('a dropped key takes down the notice on screen, and the next '
+        'one shows', (tester) async {
+      await _pump(tester);
+      final context = tester.element(find.text('show'));
+      var gone = 0;
+      showQuickNotice(
+        context,
+        'Failed',
+        key: #part,
+        uncut: true,
+        onGone: () => gone++,
+      );
+      showQuickNotice(context, 'Next', uncut: true);
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+
+      quickNoticeOf(context).drop(#part);
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+
+      expect(find.text('Failed'), findsNothing);
+      expect(find.text('Next'), findsOneWidget);
+      expect(gone, 1);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('a notice with the key of a waiting one takes its place', (
       tester,
     ) async {
