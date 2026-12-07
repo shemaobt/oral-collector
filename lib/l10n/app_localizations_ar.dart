@@ -66,6 +66,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_retry => 'إعادة المحاولة';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'تظهر الساعات عند عودة الإنترنت.';
+
+  @override
+  String get projectHours_loadFailed => 'تعذّر تحميل الساعات.';
+
+  @override
+  String get projectHours_title => 'الساعات حسب الفئة الفرعية';
+
+  @override
+  String get projectHours_lead => 'مقدار ما سُجّل من كل نوع من القصص.';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تسجيل',
+      many: '$count تسجيلًا',
+      few: '$count تسجيلات',
+      two: 'تسجيلان',
+      one: 'تسجيل واحد',
+      zero: 'لا تسجيلات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'لا تسجيلات بعد';
+
+  @override
   String get common_move => 'نقل';
 
   @override
@@ -698,6 +729,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveForm_sendsToProject => 'بعد الحفظ، يذهب مباشرة إلى المشروع.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'إذا أغلقت التبويب، تكمل لاحقًا في التسجيلات.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'توقف الإرسال عند $percent%. الصوت محفوظ في هذا المتصفح.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'تم تجاهل الإرسال';
+
+  @override
   String get saveForm_savedAndSent => 'تم حفظ التسجيل وإرساله';
 
   @override
@@ -896,8 +939,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_replaceConfirm => 'استبدال';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'يجب أن يكون البديل ملفًا من نوع $expected، ولكن تم تقديم $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'اختر ملف $format، مثل الملف الأصلي.';
   }
 
   @override
@@ -905,6 +948,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => 'تم استبدال الصوت';
+
+  @override
+  String get recording_replaceForGoodTitle => 'استبدال الصوت؟';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'سيُستبدل صوت المشروع بالملف الذي تختاره. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'استبدال';
 
   @override
   String get recording_replaceFailed => 'فشل استبدال الصوت';
@@ -1111,14 +1164,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_savingCut => 'جارٍ حفظ القص';
 
   @override
-  String get trim_audioUrlNotAvailable => 'رابط الصوت غير متاح لهذا التسجيل.';
+  String get trim_audioUrlNotAvailable => 'صوت هذا التسجيل غير متاح بعد.';
 
   @override
   String get trim_localNotAvailable =>
       'ملف الصوت المحلي غير متاح. قم بتحميل التسجيل أولاً.';
 
   @override
-  String get trim_atLeastOneSegment => 'يجب الاحتفاظ بمقطع واحد على الأقل';
+  String get trim_atLeastOneSegment => 'يجب أن يبقى جزء من التسجيل.';
 
   @override
   String get trim_segments => 'المقاطع';
@@ -1131,7 +1184,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'انقر على شكل الموجة أعلاه لوضع\nعلامات التقسيم وتقسيم هذا التسجيل';
 
   @override
-  String get trim_splitting => 'جارٍ التقسيم...';
+  String get trim_splitting => 'جارٍ التقسيم';
 
   @override
   String trim_saveSegments(int count) {
@@ -1184,11 +1237,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_saveConfirmTitle => 'حفظ التغييرات؟';
-
-  @override
-  String trim_saveConfirmBody(int count) {
-    return 'سيؤدي هذا إلى استبدال التسجيل الأصلي بـ $count مقطع. لا يمكن التراجع عن هذا الإجراء.';
-  }
 
   @override
   String get trim_copyFromPrevious => 'نسخ من السابق';
@@ -1510,6 +1558,77 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_somethingMustRemain => 'يجب أن يبقى جزء من التسجيل.';
+
+  @override
+  String get trim_dividingDontClose => 'جارٍ التقسيم، لا تغلق علامة التبويب';
+
+  @override
+  String get trim_savingDontClose => 'جارٍ الحفظ، لا تغلق علامة التبويب';
+
+  @override
+  String get trim_stillRunning =>
+      'لم ينتهِ بعد. سيظهر التغيير هنا عندما يصبح جاهزًا.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'التصنيف البديل لهذا التسجيل مطابق للتصنيف الرئيسي. صحّحه قبل التقسيم.';
+
+  @override
+  String get common_fix => 'تصحيح';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'يُحذف الأصل، ويبقى $count جزء كتسجيلات. لا يمكن التراجع عن هذا الإجراء.',
+      many:
+          'يُحذف الأصل، ويبقى $count جزءًا كتسجيلات. لا يمكن التراجع عن هذا الإجراء.',
+      few:
+          'يُحذف الأصل، وتبقى $count أجزاء كتسجيلات. لا يمكن التراجع عن هذا الإجراء.',
+      two:
+          'يُحذف الأصل، ويبقى الجزآن كتسجيلين. لا يمكن التراجع عن هذا الإجراء.',
+      one: 'يُحذف الأصل، ويبقى الجزء كتسجيل. لا يمكن التراجع عن هذا الإجراء.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يُحذف الأصل، ويبقى $count جزء كتسجيلات.',
+      many: 'يُحذف الأصل، ويبقى $count جزءًا كتسجيلات.',
+      few: 'يُحذف الأصل، وتبقى $count أجزاء كتسجيلات.',
+      two: 'يُحذف الأصل، ويبقى الجزآن كتسجيلين.',
+      one: 'يُحذف الأصل، ويبقى الجزء كتسجيل.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'تُستبعد الأجزاء $parts.',
+      one: 'يُستبعد الجزء $parts.',
+    );
+    return '$_temp0 $_temp1 لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'حفظ مستوى الصوت؟';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'يُستبدل التسجيل بتسجيل جديد بمستوى صوت مُعدَّل. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get trim_volumeSaved => 'تم حفظ مستوى الصوت';
+
+  @override
+  String get trim_notSaved => 'تعذّر الحفظ.';
+
+  @override
+  String get common_see => 'عرض';
 
   @override
   String trim_recordedOn(String date) {
@@ -2323,6 +2442,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get genre_oralDiscourseDesc =>
       'الخطب والتعاليم والصلوات والأشكال الخطابية الشفهية';
+
+  @override
+  String get genre_narrativeShort => 'السرد';
+
+  @override
+  String get genre_poeticSongShort => 'الشعر';
+
+  @override
+  String get genre_instructionalShort => 'التعليم';
+
+  @override
+  String get genre_oralDiscourseShort => 'الخطاب';
 
   @override
   String get sub_historicalNarrative => 'سرد تاريخي';

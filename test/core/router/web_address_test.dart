@@ -300,7 +300,7 @@ void main() {
     final app = await _pumpWeb(tester, at: '/recording/r1/trim');
     expect(find.byType(TrimEditorScreen), findsOneWidget);
 
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.bySemanticsLabel('Back'));
     await settle(tester);
 
     expect(addressOf(app), '/recording/r1');

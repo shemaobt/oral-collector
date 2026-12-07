@@ -67,6 +67,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_retry => 'Réessayer';
 
   @override
+  String get projectHours_noInternetDescription =>
+      'Les heures apparaîtront au retour d\'internet.';
+
+  @override
+  String get projectHours_loadFailed => 'Impossible de charger les heures.';
+
+  @override
+  String get projectHours_title => 'Heures par sous-catégorie';
+
+  @override
+  String get projectHours_lead =>
+      'Ce qui a déjà été enregistré pour chaque type d\'histoire.';
+
+  @override
+  String projectHours_recordings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enregistrements',
+      one: '1 enregistrement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectHours_none => 'Aucun enregistrement pour l\'instant';
+
+  @override
   String get common_move => 'Déplacer';
 
   @override
@@ -724,6 +752,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une fois enregistré, il part directement au projet.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Si vous fermez l’onglet, vous reprenez plus tard dans Enregistrements.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'L’envoi s’est arrêté à $percent %. L’audio est gardé dans ce navigateur.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'Envoi abandonné';
+
+  @override
   String get saveForm_savedAndSent => 'Enregistrement sauvegardé et envoyé';
 
   @override
@@ -925,8 +965,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_replaceConfirm => 'Remplacer';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'Le remplacement doit être un fichier $expected, mais il est au format $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Choisissez un fichier $format, comme l\'original.';
   }
 
   @override
@@ -935,6 +975,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => 'Audio remplacé';
+
+  @override
+  String get recording_replaceForGoodTitle => 'Remplacer l\'audio ?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'L\'audio du projet est remplacé par le fichier que vous choisissez. C\'est irréversible.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Remplacer';
 
   @override
   String get recording_replaceFailed => 'Échec du remplacement de l\'audio';
@@ -1142,14 +1192,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable =>
-      'URL audio non disponible pour cet enregistrement.';
+      'L\'audio de cet enregistrement n\'est pas encore disponible.';
 
   @override
   String get trim_localNotAvailable =>
       'Fichier audio local non disponible. Téléchargez l\'enregistrement d\'abord.';
 
   @override
-  String get trim_atLeastOneSegment => 'Au moins un segment doit être conservé';
+  String get trim_atLeastOneSegment =>
+      'Une partie de l\'enregistrement doit rester.';
 
   @override
   String get trim_segments => 'Segments';
@@ -1162,7 +1213,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Appuyez sur la forme d\'onde ci-dessus pour placer\ndes marqueurs de division et diviser cet enregistrement';
 
   @override
-  String get trim_splitting => 'Division en cours...';
+  String get trim_splitting => 'Découpage';
 
   @override
   String trim_saveSegments(int count) {
@@ -1223,11 +1274,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trim_saveConfirmTitle => 'Enregistrer les modifications ?';
-
-  @override
-  String trim_saveConfirmBody(int count) {
-    return 'Ceci remplace l\'enregistrement original par $count segment(s). Cette action est irréversible.';
-  }
 
   @override
   String get trim_copyFromPrevious => 'Copier du précédent';
@@ -1519,6 +1565,72 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trim_somethingMustRemain =>
       'Il doit rester un morceau de l\'enregistrement.';
+
+  @override
+  String get trim_dividingDontClose =>
+      'Découpage en cours, ne fermez pas l\'onglet';
+
+  @override
+  String get trim_savingDontClose =>
+      'Enregistrement en cours, ne fermez pas l\'onglet';
+
+  @override
+  String get trim_stillRunning =>
+      'Pas encore terminé. La modification apparaîtra ici une fois prête.';
+
+  @override
+  String get trim_secondaryEqualsPrimary =>
+      'La classification alternative de cet enregistrement est identique à la principale. Corrigez-la avant de découper.';
+
+  @override
+  String get common_fix => 'Corriger';
+
+  @override
+  String trim_webDivideBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'L\'original disparaît, et les $count parties restent comme enregistrements. Cette action est irréversible.',
+      one:
+          'L\'original disparaît, et la partie reste comme enregistrement. Cette action est irréversible.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_webDivideBodyTakenOut(int count, int out, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'L\'original disparaît, et les $count parties restent comme enregistrements.',
+      one: 'L\'original disparaît, et la partie reste comme enregistrement.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      out,
+      locale: localeName,
+      other: 'Les parties $parts sont supprimées.',
+      one: 'La partie $parts est supprimée.',
+    );
+    return '$_temp0 $_temp1 Cette action est irréversible.';
+  }
+
+  @override
+  String get trim_saveVolumeQuestion => 'Enregistrer le volume ?';
+
+  @override
+  String get trim_saveVolumeBody =>
+      'L\'enregistrement est remplacé par un nouveau, avec le volume modifié. Cette action est irréversible.';
+
+  @override
+  String get trim_volumeSaved => 'Volume enregistré';
+
+  @override
+  String get trim_notSaved => 'Impossible d\'enregistrer.';
+
+  @override
+  String get common_see => 'Voir';
 
   @override
   String trim_recordedOn(String date) {
@@ -2285,6 +2397,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get genre_oralDiscourseDesc =>
       'Discours, enseignements, prières et formes discursives orales';
+
+  @override
+  String get genre_narrativeShort => 'récit';
+
+  @override
+  String get genre_poeticSongShort => 'poésie';
+
+  @override
+  String get genre_instructionalShort => 'consigne';
+
+  @override
+  String get genre_oralDiscourseShort => 'discours';
 
   @override
   String get sub_historicalNarrative => 'Récit Historique';
