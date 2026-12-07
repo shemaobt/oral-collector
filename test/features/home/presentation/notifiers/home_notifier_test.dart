@@ -550,6 +550,7 @@ void main() {
     test('counts the rows of «Precisa de você», and follows them without '
         'a refresh', () async {
       await seed(id: 'begun', uploadStatus: 'web_uploading');
+      await seed(id: 'theirs', uploadStatus: 'web_uploading', userId: 'b');
       final container = makeContainer(web: true);
       container.read(homeNotifierProvider);
       await pumpEventQueue();
