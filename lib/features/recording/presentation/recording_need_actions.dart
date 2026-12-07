@@ -9,8 +9,7 @@ import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
-import '../../storyteller/domain/entities/storyteller.dart';
-import '../../storyteller/presentation/widgets/storyteller_picker.dart';
+import '../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/pending_metadata_field.dart';
@@ -211,55 +210,6 @@ Future<void> runNeedAction(
   }
 }
 
-Future<void> _changeStoryteller(
-  BuildContext context,
-  WidgetRef ref,
-  String detailId,
-  LocalRecordingEntity recording,
-  Storyteller? storyteller,
-) async {
-  final result = await ref
-      .read(recordingDetailProvider(detailId).notifier)
-      .setStoryteller(recording, storyteller);
-  if (!context.mounted) return;
-  final l10n = AppLocalizations.of(context);
-  switch (result) {
-    case RecordingMutationResult.forbidden:
-      showQuickNotice(
-        context,
-        l10n.recording_updateNoPermission,
-        tone: QuickNoticeTone.failed,
-      );
-    case RecordingMutationResult.savedLocallyOnly:
-      showSavedOnDeviceOnly(context);
-    case RecordingMutationResult.failed ||
-        RecordingMutationResult.titleConflict:
-      showQuickNotice(
-        context,
-        l10n.recording_updateFailed,
-        tone: QuickNoticeTone.failed,
-      );
-    case RecordingMutationResult.success:
-      break;
-  }
-}
-
-Future<void> _pickStoryteller(
-  BuildContext context,
-  WidgetRef ref,
-  String detailId,
-  LocalRecordingEntity recording,
-) async {
-  final picked = await showStorytellerPickerSheet(
-    context,
-    projectId: recording.projectId,
-    showAddNew: true,
-    chosenId: recording.storytellerId,
-  );
-  if (picked == null || !context.mounted) return;
-  await _changeStoryteller(context, ref, detailId, recording, picked);
-}
-
 Future<void> completeFicha(
   BuildContext context,
   WidgetRef ref,
@@ -267,16 +217,15 @@ Future<void> completeFicha(
   LocalRecordingEntity recording,
 ) async {
   final missing = whatIsMissing(recording);
-  if (missing.contains(MissingDetail.genre) ||
-      missing.contains(MissingDetail.register)) {
-    return _classificationSteps(context, ref, detailId, recording);
-  }
   if (missing.contains(MissingDetail.storyteller)) {
-    return _pickStoryteller(context, ref, detailId, recording);
+    unawaited(
+      ref
+          .read(projectStorytellersNotifierProvider.notifier)
+          .fetch(recording.projectId),
+    );
   }
-  if (missing.contains(MissingDetail.description)) {
-    return openEditDetails(context, ref, detailId, recording);
-  }
+  if (missing.isEmpty) return;
+  return _fichaSteps(context, ref, detailId, recording);
 }
 
 Future<void> classifyRecording(
@@ -284,9 +233,9 @@ Future<void> classifyRecording(
   WidgetRef ref,
   String detailId,
   LocalRecordingEntity recording,
-) => _classificationSteps(context, ref, detailId, recording, askAll: true);
+) => _fichaSteps(context, ref, detailId, recording, askAll: true);
 
-Future<void> _classificationSteps(
+Future<void> _fichaSteps(
   BuildContext context,
   WidgetRef ref,
   String detailId,
@@ -295,6 +244,11 @@ Future<void> _classificationSteps(
 }) async {
   final provider = recordingDetailProvider(detailId);
   final saves = <Future<RecordingMutationResult>>[];
+  Future<RecordingMutationResult> track(Future<RecordingMutationResult> save) {
+    saves.add(save);
+    return save;
+  }
+
   await showCompleteFichaSteps(
     context,
     recording: recording,
@@ -304,17 +258,42 @@ Future<void> _classificationSteps(
       names: ref.read(storytellerNamesProvider).valueOrNull,
     ),
     askAll: askAll,
-    onAnswer: (answer) {
-      final save = ref
+    onAnswer: (answer) => track(
+      ref
           .read(provider.notifier)
-          .saveClassification(answer, reclassify: askAll);
-      saves.add(save);
-      return save;
+          .saveClassification(answer, reclassify: askAll),
+    ),
+    onStoryteller: (storyteller) => track(
+      ref
+          .read(provider.notifier)
+          .setStoryteller(
+            ref.read(provider).recording ?? recording,
+            storyteller,
+          ),
+    ),
+    onDescription: (description) {
+      final now = ref.read(provider).recording ?? recording;
+      return track(
+        ref
+            .read(provider.notifier)
+            .saveDetails(
+              now,
+              title: (now.title ?? '').trim(),
+              description: description,
+              tried: {PendingMetadataField.description},
+            ),
+      );
     },
   );
   final outcomes = await Future.wait(saves);
-  if (outcomes.contains(RecordingMutationResult.savedLocallyOnly) &&
-      context.mounted) {
+  if (!context.mounted) return;
+  final now = ref.read(provider).recording;
+  if (outcomes.contains(RecordingMutationResult.savedLocallyOnly)) {
     showSavedOnDeviceOnly(context);
+  } else if (!askAll && now != null && whatIsMissing(now).isEmpty) {
+    showQuickNotice(
+      context,
+      AppLocalizations.of(context).recording_fichaComplete,
+    );
   }
 }
