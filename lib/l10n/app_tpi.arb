@@ -556,6 +556,7 @@
   "admin_totalHours": "rekodim olgeta",
   "admin_activeUsers": "ol aktiv manmeri",
   "admin_projectName": "Nem",
+  "admin_projectColumn": "Projek",
   "admin_projectLanguage": "Tokples",
   "admin_projectMembers": "Ol Memba",
   "admin_projectRecordings": "Ol Rekoding",

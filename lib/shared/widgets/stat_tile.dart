@@ -20,6 +20,7 @@ class StatTile extends StatelessWidget {
     this.hot = false,
     this.semanticLabel,
     this.opens = false,
+    this.padding,
     this.onTap,
   });
 
@@ -28,6 +29,7 @@ class StatTile extends StatelessWidget {
   final bool hot;
   final String? semanticLabel;
   final bool opens;
+  final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
 
   @override
@@ -44,7 +46,9 @@ class StatTile extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: _minWidth),
       child: AppTile(
         radius: _radius,
-        padding: EdgeInsetsDirectional.fromSTEB(14, 14, opens ? 10 : 14, 14),
+        padding:
+            padding ??
+            EdgeInsetsDirectional.fromSTEB(14, 14, opens ? 10 : 14, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

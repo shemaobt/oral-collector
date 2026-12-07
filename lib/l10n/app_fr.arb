@@ -556,6 +556,7 @@
   "admin_totalHours": "enregistrées au total",
   "admin_activeUsers": "personnes actives",
   "admin_projectName": "Nom",
+  "admin_projectColumn": "Projet",
   "admin_projectLanguage": "Langue",
   "admin_projectMembers": "Membres",
   "admin_projectRecordings": "Enregistrements",

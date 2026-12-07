@@ -2219,6 +2219,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_projectName => 'Nome';
 
   @override
+  String get admin_projectColumn => 'Projeto';
+
+  @override
   String get admin_projectLanguage => 'Idioma';
 
   @override
