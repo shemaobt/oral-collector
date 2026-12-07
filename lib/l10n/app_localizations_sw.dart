@@ -2210,6 +2210,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_projectName => 'Jina';
 
   @override
+  String get admin_projectColumn => 'Mradi';
+
+  @override
   String get admin_projectLanguage => 'Lugha';
 
   @override

@@ -33,7 +33,9 @@ class ProjectNumbers extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final incomplete = unknown ? null : withoutRecord;
-    final side = wide ? 16.0 : 14.0;
+    final padding = wide
+        ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
+        : null;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -42,7 +44,7 @@ class ProjectNumbers extends StatelessWidget {
           Expanded(
             flex: 100,
             child: StatTile(
-              side: side,
+              padding: padding,
               value: unknown ? _dash : '${project.recordingCount}',
               label: l10n.projectPage_recordings,
               semanticLabel: unknown ? null : '${project.recordingCount}',
@@ -51,7 +53,7 @@ class ProjectNumbers extends StatelessWidget {
           Expanded(
             flex: wide ? 130 : 145,
             child: StatTile(
-              side: side,
+              padding: padding,
               value: unknown
                   ? _dash
                   : formatHoursMinutes(project.totalDurationSeconds),
@@ -65,7 +67,9 @@ class ProjectNumbers extends StatelessWidget {
             Expanded(
               flex: 100,
               child: StatTile(
-                side: side,
+                padding: wide
+                    ? const EdgeInsetsDirectional.fromSTEB(16, 14, 10, 14)
+                    : null,
                 value: '$incomplete',
                 label: l10n.projectPage_incomplete,
                 hot: incomplete > 0,
@@ -80,7 +84,7 @@ class ProjectNumbers extends StatelessWidget {
             Expanded(
               flex: 100,
               child: StatTile(
-                side: side,
+                padding: padding,
                 value: _dash,
                 label: l10n.projectPage_incomplete,
               ),
