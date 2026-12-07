@@ -336,6 +336,36 @@ void main() {
     verify(() => player.pause()).called(1);
   });
 
+  testWidgets('«Tirar esta parte» closes the sheet and the row reads taken '
+      'out; «Voltar» on its sheet brings it back', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+
+    await tapText(tester, 'Tirar esta parte');
+    expect(find.text('120 segundos'), findsNothing);
+    expect(find.text('Tirada: não vira gravação'), findsOneWidget);
+
+    await tapPart(tester, 2);
+    expect(find.text('Tirar esta parte'), findsNothing);
+    await tapText(tester, 'Voltar');
+    expect(find.text('Tirada: não vira gravação'), findsNothing);
+    expect(find.text('Tirar esta parte'), findsOneWidget);
+  });
+
+  testWidgets('«Tirar esta parte» on the only part kept is refused and the '
+      'part stays kept', (tester) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tapText(tester, 'Tirar esta parte');
+    await tapPart(tester, 1);
+
+    await tapText(tester, 'Tirar esta parte');
+
+    expect(find.text('Precisa sobrar uma parte da gravação.'), findsOneWidget);
+    expect(find.text('Tirada: não vira gravação'), findsOneWidget);
+    expect(find.text('Tirar esta parte'), findsOneWidget);
+  });
+
   testWidgets('two quick taps on «Ouvir a parte» leave nothing playing after '
       'the sheet closes', (tester) async {
     await openPartsDividedAt1(tester);
@@ -353,5 +383,92 @@ void main() {
     positions.add(_total);
     await tester.pumpAndSettle();
     verifyNever(() => player.pause());
+  });
+
+  testWidgets('a part left out by a cut offers neither «Voltar» nor «Tirar '
+      'esta parte»', (tester) async {
+    await openPartsDividedAt1(tester);
+    ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 1 / 3, endFraction: 1);
+    await tester.pumpAndSettle();
+
+    await tapPart(tester, 2);
+    clearInteractions(player);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 segundos'), findsOneWidget);
+    expect(find.text('Voltar'), findsNothing);
+    expect(find.text('Tirar esta parte'), findsNothing);
+    verifyNever(() => player.seek(any()));
+    verifyNever(() => player.play());
+  });
+
+  for (final (cut, left) in [(1 / 3, 'emptied'), (60.5 / 180, 'a sliver')]) {
+    testWidgets('a part taken out and then left $left by a cut offers neither '
+        '«Ouvir», «Voltar» nor «Tirar esta parte»', (tester) async {
+      await openPartsDividedAt1(tester);
+      await tapPart(tester, 2);
+      await tapText(tester, 'Tirar esta parte');
+      ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+          .read(trimEditorProvider(_recordingId).notifier)
+          .confirmExcludedRange(startFraction: cut, endFraction: 1);
+      await tester.pumpAndSettle();
+
+      await tapPart(tester, 2);
+      clearInteractions(player);
+      await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Voltar'), findsNothing);
+      expect(find.text('Tirar esta parte'), findsNothing);
+      verifyNever(() => player.seek(any()));
+      verifyNever(() => player.play());
+    });
+  }
+
+  testWidgets('a part a cut leaves under a second offers neither «Ouvir», '
+      '«Voltar» nor «Tirar esta parte»', (tester) async {
+    await openPartsDividedAt1(tester);
+    ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 60.5 / 180, endFraction: 1);
+    await tester.pumpAndSettle();
+
+    await tapPart(tester, 2);
+    clearInteractions(player);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Voltar'), findsNothing);
+    expect(find.text('Tirar esta parte'), findsNothing);
+    verifyNever(() => player.seek(any()));
+    verifyNever(() => player.play());
+  });
+
+  testWidgets('a part with a stretch cut inside it counts and plays only what '
+      'stays, skipping the stretch', (tester) async {
+    await openPartsDividedAt1(tester);
+    ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 2 / 3, endFraction: 5 / 6);
+    await tester.pumpAndSettle();
+    await tapPart(tester, 2);
+    expect(find.text('90 segundos'), findsOneWidget);
+    clearInteractions(player);
+
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+    verify(() => player.seek(const Duration(minutes: 1))).called(1);
+    positions.add(const Duration(minutes: 2));
+    await tester.pumpAndSettle();
+    verify(
+      () => player.seek(const Duration(minutes: 2, seconds: 30)),
+    ).called(1);
+    verifyNever(() => player.pause());
+    positions.add(_total);
+    await tester.pumpAndSettle();
+    verify(() => player.pause()).called(1);
   });
 }

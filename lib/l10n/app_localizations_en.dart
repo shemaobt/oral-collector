@@ -1460,12 +1460,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get trim_partTakeOutThis => 'Take out this part';
+
+  @override
   String trim_partSeconds(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
       other: '$n seconds',
       one: '1 second',
+      zero: '0 seconds',
     );
     return '$_temp0';
   }

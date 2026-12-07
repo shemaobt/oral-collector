@@ -159,9 +159,14 @@ Path: @/lib/features/recording/presentation
   (`parts_screen.dart`, `/recording/:id/trim/divide/parts`): one row per
   part with its times and its own classification or «Igual à gravação»,
   a part taken out marked «Tirada». A tap on a row opens the part's sheet
-  (`part_sheet.dart`): its disc plays only that part through the editor's
-  player and stops at its end or when the sheet closes. «Salvar N partes»
-  asks once, then
+  (`part_sheet.dart`): its disc plays only what of that part becomes a
+  recording through the editor's player, seeking past stretches cut inside
+  it, and stops at its end or when the sheet closes; its seconds count the
+  same; «Tirar esta parte»
+  takes it out and closes, refused with a notice on the last part kept; a
+  part taken out shows «Voltar» instead, and a part a cut left empty or
+  under a second, even one taken out, shows neither and cannot be listened to (an empty one
+  reads «0 segundos»). «Salvar N partes» asks once, then
   `saveParts`; back does nothing while it saves, and after it Gravações
   replaces the whole stack, with the quick notice «Dividida em N
   gravações». On the phone «Cortar»'s «Salvar» never asks «Salvar

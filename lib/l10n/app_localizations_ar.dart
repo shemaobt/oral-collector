@@ -1454,6 +1454,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get trim_partTakeOutThis => 'أزِل هذا الجزء';
+
+  @override
   String trim_partSeconds(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
@@ -1462,6 +1465,7 @@ class AppLocalizationsAr extends AppLocalizations {
       few: '$n ثوانٍ',
       two: 'ثانيتان',
       one: 'ثانية واحدة',
+      zero: '0 ثانية',
     );
     return '$_temp0';
   }

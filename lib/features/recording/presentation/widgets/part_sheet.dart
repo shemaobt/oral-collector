@@ -9,8 +9,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_sheet.dart';
+import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../notifiers/trim_editor_notifier.dart';
 import '../notifiers/trim_player_provider.dart';
@@ -57,13 +60,15 @@ class _PartSheetState extends ConsumerState<PartSheet> {
     super.dispose();
   }
 
-  Future<void> _listen(Duration start, Duration end) async {
+  Future<void> _listen(List<(Duration, Duration)> pieces) async {
     if (_untilEnd != null) return _stop();
-    await _player.seek(start);
+    await _player.seek(pieces.first.$1);
     if (!mounted || _untilEnd != null) return;
     setState(() {
       _untilEnd = _player.positionStream.listen((at) {
-        if (at >= end) unawaited(_stop());
+        final next = pieces.where((p) => p.$2 > at).firstOrNull;
+        if (next == null) return unawaited(_stop());
+        if (at < next.$1) unawaited(_player.seek(next.$1));
       });
     });
     unawaited(_player.play());
@@ -75,6 +80,19 @@ class _PartSheetState extends ConsumerState<PartSheet> {
     await _player.pause();
   }
 
+  void _takeOut() {
+    final notifier = ref.read(trimEditorProvider(widget.recordingId).notifier);
+    if (notifier.toggleExclude(widget.index)) {
+      Navigator.of(context).pop();
+    } else {
+      showQuickNotice(
+        context,
+        AppLocalizations.of(context).trim_atLeastOneSegment,
+        tone: QuickNoticeTone.failed,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -83,7 +101,11 @@ class _PartSheetState extends ConsumerState<PartSheet> {
     final part = state.divisionParts.firstWhere((p) => p.index == widget.index);
     final start = state.totalDuration * part.start;
     final end = state.totalDuration * part.end;
+    final pieces = [
+      for (final k in part.kept) (state.partStart(k), state.partEnd(k)),
+    ];
     final n = widget.index + 1;
+    final gone = state.becomesNoRecording(part);
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -133,7 +155,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                     semanticLabel: l10n.trim_listenPart(n),
                     size: RoundButtonSize.small,
                     tone: RoundButtonTone.onCard,
-                    onPressed: () => unawaited(_listen(start, end)),
+                    onPressed: gone ? null : () => unawaited(_listen(pieces)),
                   ),
                 ),
                 Expanded(
@@ -149,10 +171,17 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                       ),
                       Text(
                         l10n.trim_partSeconds(
-                          state.shownLength((
-                            start: part.start,
-                            end: part.end,
-                          )).inSeconds,
+                          part.kept
+                              .fold(
+                                Duration.zero,
+                                (sum, k) =>
+                                    sum +
+                                    state.shownLength((
+                                      start: k.startFraction,
+                                      end: k.endFraction,
+                                    )),
+                              )
+                              .inSeconds,
                         ),
                         style: text.bodySmall?.copyWith(
                           color: AppColors.of(context).secondary,
@@ -163,6 +192,24 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                 ),
               ],
             ),
+            if (!gone && state.excludedSegments.contains(widget.index))
+              AppButton(
+                label: l10n.common_back,
+                sign: Sign.undo,
+                tone: HandCutButtonTone.quietOnCard,
+                size: HandCutButtonSize.band,
+                onPressed: state.isSaving
+                    ? null
+                    : () => ref
+                          .read(trimEditorProvider(widget.recordingId).notifier)
+                          .toggleExclude(widget.index),
+              )
+            else if (!gone)
+              AppWordButton(
+                label: l10n.trim_partTakeOutThis,
+                sign: Sign.trash,
+                onPressed: state.isSaving ? null : _takeOut,
+              ),
           ],
         ),
       ),

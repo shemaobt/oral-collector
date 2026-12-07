@@ -1384,8 +1384,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get trim_partTakeOutThis => '去掉这一段';
+
+  @override
   String trim_partSeconds(int n) {
-    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n 秒');
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 秒',
+      zero: '0 秒',
+    );
     return '$_temp0';
   }
 
