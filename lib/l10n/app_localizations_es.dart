@@ -743,6 +743,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveForm_sendsToProject => 'Al guardarla, va directo al proyecto.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Si cierras la pestaña, sigues después en Grabaciones.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'El envío se detuvo en $percent%. El audio está guardado en este navegador.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'Envío descartado';
+
+  @override
   String get saveForm_savedAndSent => 'Grabación guardada y enviada';
 
   @override

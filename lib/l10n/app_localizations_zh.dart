@@ -703,6 +703,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveForm_sendsToProject => '保存后会直接进入项目。';
 
   @override
+  String get saveForm_closeTabHint => '关闭标签页后，可以稍后在“录音列表”中继续。';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return '上传在 $percent% 处停止。音频保存在此浏览器中。';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => '上传已丢弃';
+
+  @override
   String get saveForm_savedAndSent => '录音已保存并发送';
 
   @override
