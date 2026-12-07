@@ -23,7 +23,12 @@ Project _project(
   totalDurationSeconds: seconds,
 );
 
-Future<void> _show(WidgetTester tester, List<Project> projects) async {
+Future<void> _show(
+  WidgetTester tester,
+  List<Project> projects, {
+  bool unknown = false,
+  bool wide = false,
+}) async {
   tester.view.physicalSize = kPhoneSize;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -34,7 +39,13 @@ Future<void> _show(WidgetTester tester, List<Project> projects) async {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: SingleChildScrollView(child: ProjectsSection(projects: projects)),
+        body: SingleChildScrollView(
+          child: ProjectsSection(
+            projects: projects,
+            unknown: unknown,
+            wide: wide,
+          ),
+        ),
       ),
     ),
   );
@@ -83,4 +94,13 @@ void main() {
     expect(find.text('Ainda não há projetos.'), findsOneWidget);
     expect(find.text('Todos os projetos'), findsNothing);
   });
+
+  for (final wide in [false, true]) {
+    testWidgets('an empty list that is only unknown does not say there is '
+        'none yet (wide: $wide)', (tester) async {
+      await _show(tester, const [], unknown: true, wide: wide);
+
+      expect(find.text('Ainda não há projetos.'), findsNothing);
+    });
+  }
 }
