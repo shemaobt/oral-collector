@@ -111,6 +111,18 @@ class TrimEditorState {
         )),
   );
 
+  Duration? staysFrom(Duration at) {
+    for (final part in cutDecision.keptParts) {
+      if (part.endFraction == 1 || at < partEnd(part)) {
+        final start = partStart(part);
+        return at < start ? start : at;
+      }
+    }
+    return null;
+  }
+
+  Duration get lastKeptEnd => partEnd(cutDecision.keptParts.last);
+
   Duration shownLength(ExcludeRangeDraft draft) =>
       Duration(seconds: _atFraction(draft.end).inSeconds) -
       Duration(seconds: _atFraction(draft.start).inSeconds);
@@ -235,6 +247,9 @@ class TrimEditorState {
           ),
     ];
   }
+
+  bool becomesNoRecording(DivisionPart part) =>
+      _becomesNoRecording(part.kept, part.index);
 
   bool _becomesNoRecording(List<KeptPart> kept, int i) {
     final left = kept
