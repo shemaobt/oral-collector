@@ -920,6 +920,7 @@ class SyncEngineImpl implements SyncEngine {
     final after = await _recordingRepo.getRecordingById(sent.id);
     if (after == null || after.uploadStatus == row.uploadStatus) return;
     await _putBack(row);
+    if (after.localFilePath != row.localFilePath) return;
     if (after.uploadStatus == 'failed') {
       await _recordingRepo.markMetadataSyncFailed(sent.id);
     } else {

@@ -24,7 +24,10 @@ import '../../data/recording_heal_companion.dart';
 import '../../data/repositories/local_recording_repository.dart';
 import '../../data/server_to_local_recording.dart';
 import '../../data/services/audio_downloader.dart';
+import '../../data/services/audio_path_resolver.dart';
 import '../../data/services/recording_file_importer.dart';
+import '../../data/services/recording_trash.dart';
+import '../../data/services/waveform_extractor.dart';
 import '../../data/shown_to.dart';
 import '../../data/use_cases/save_recording_description.dart';
 import '../../data/use_cases/save_recording_title.dart';
@@ -992,17 +995,20 @@ class RecordingDetailNotifier
     }
     final seconds = await durationOf();
     if (seconds <= 0) return const AudioRefused(AudioRefusal.unreadable);
+    final oldPath =
+        await resolveRecordingPath(recording.localFilePath) ??
+        recording.localFilePath;
     try {
       final imported = await _fileImporter(
         sourcePath: sourcePath,
         fileName: fileName,
-        oldPath: recording.localFilePath,
+        oldPath: oldPath,
         recordingId: recording.id,
         format: recording.format,
       );
       final replaced = AudioReplaced(
         recordingId: recording.id,
-        oldPath: recording.localFilePath,
+        oldPath: oldPath,
         oldDurationSeconds: recording.durationSeconds,
         oldSizeBytes: recording.fileSizeBytes,
         newPath: imported.path,
@@ -1024,6 +1030,32 @@ class RecordingDetailNotifier
     } on FileSystemException {
       return const AudioRefused(AudioRefusal.failed);
     }
+  }
+
+  Future<bool> undoReplaceAudio(AudioReplaced replaced) async {
+    final trashed = replaced.trashedPath;
+    if (trashed == null) return false;
+    if (await _localRepo.getRecordingById(replaced.recordingId) == null) {
+      return false;
+    }
+    if (!await RecordingTrash.giveBackFile(trashed, to: replaced.oldPath)) {
+      return false;
+    }
+    if (_disposed) return true;
+    await _swapAudioAndResend(
+      replaced.recordingId,
+      replaced.oldPath,
+      replaced.oldDurationSeconds,
+      replaced.oldSizeBytes,
+    );
+    await RecordingTrash.putInTrash(
+      sourcePath: replaced.newPath,
+      metadata: {'recordingId': replaced.recordingId, 'reason': 'undone'},
+    ).catchError((_) => null, test: (e) => e is FileSystemException);
+    WaveformExtractor.invalidate(replaced.newPath);
+    if (_disposed) return true;
+    await load();
+    return true;
   }
 
   Future<bool> _swapAudioAndResend(
