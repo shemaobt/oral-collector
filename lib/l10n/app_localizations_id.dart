@@ -1446,6 +1446,7 @@ class AppLocalizationsId extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n detik',
+      zero: '0 detik',
     );
     return '$_temp0';
   }

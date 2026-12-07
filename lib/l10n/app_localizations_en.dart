@@ -1469,6 +1469,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$n seconds',
       one: '1 second',
+      zero: '0 seconds',
     );
     return '$_temp0';
   }

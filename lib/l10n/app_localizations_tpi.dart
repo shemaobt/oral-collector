@@ -1456,6 +1456,7 @@ class AppLocalizationsTpi extends AppLocalizations {
       locale: localeName,
       other: '$n sekon',
       one: '1 sekon',
+      zero: '0 sekon',
     );
     return '$_temp0';
   }

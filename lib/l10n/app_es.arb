@@ -410,7 +410,7 @@
   "trim_partTakeOut": "Quitar",
   "trim_partTakeOutLabel": "Quitar la parte {n}",
   "trim_partTakeOutThis": "Quitar esta parte",
-  "trim_partSeconds": "{n, plural, =1{1 segundo} other{{n} segundos}}",
+  "trim_partSeconds": "{n, plural, =0{0 segundos} =1{1 segundo} other{{n} segundos}}",
   "trim_partOut": "Quitada",
   "trim_saveParts": "{count, plural, =1{Guardar 1 parte} other{Guardar {count} partes}}",
   "trim_divideQuestion": "{count, plural, =1{¿Dividir en 1 grabación?} other{¿Dividir en {count} grabaciones?}}",

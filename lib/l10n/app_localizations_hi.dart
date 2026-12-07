@@ -1470,6 +1470,7 @@ class AppLocalizationsHi extends AppLocalizations {
       locale: localeName,
       other: '$n सेकंड',
       one: '1 सेकंड',
+      zero: '0 सेकंड',
     );
     return '$_temp0';
   }

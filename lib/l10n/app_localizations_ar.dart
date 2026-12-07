@@ -1465,6 +1465,7 @@ class AppLocalizationsAr extends AppLocalizations {
       few: '$n ثوانٍ',
       two: 'ثانيتان',
       one: 'ثانية واحدة',
+      zero: '0 ثانية',
     );
     return '$_temp0';
   }

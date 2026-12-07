@@ -1471,6 +1471,7 @@ class AppLocalizationsSw extends AppLocalizations {
       locale: localeName,
       other: 'sekunde $n',
       one: 'sekunde 1',
+      zero: 'sekunde 0',
     );
     return '$_temp0';
   }
