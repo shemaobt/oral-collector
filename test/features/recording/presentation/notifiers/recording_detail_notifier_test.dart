@@ -1885,6 +1885,24 @@ void main() {
       );
     });
 
+    test('a recording with no row on the phone is refused and leaves no '
+        'copy', () async {
+      final recording = await seed(localFilePath: '');
+      await repo.deleteRecording(recordingId);
+      final c = makeContainer();
+
+      final outcome = await replace(c, recording);
+
+      expect((outcome as AudioRefused).reason, AudioRefusal.failed);
+      expect(
+        [
+          for (final f in Directory('${docs.path}/recordings').listSync())
+            f.path,
+        ],
+        [oldPath],
+      );
+    });
+
     test('a file of another format changes nothing', () async {
       final recording = await seed(localFilePath: oldPath);
       final c = makeContainer();
