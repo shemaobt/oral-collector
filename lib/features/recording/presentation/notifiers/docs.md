@@ -442,7 +442,8 @@ Path: @/lib/features/recording/presentation/notifiers
   it sent them; the text sieves only the device's rows (ENG-3172).
   Offline the text sieves the list as it was without a search (the pages the
   server answered unsearched plus the device's rows); a list a search
-  narrowed is never that base. Opened offline, the device's rows.
+  narrowed is never that base. Opened offline, the device's rows. Those held
+  pages carry the device's marks as an online answer does.
   `unnarrowed` holds the rows last read with no filter, search or «Falta algo»,
   for `filterStorytellersProvider`; a deleted recording is dropped from it, and a
   project or account change forgets it.

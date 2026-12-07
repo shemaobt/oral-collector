@@ -3255,6 +3255,44 @@ void main() {
       expect({for (final r in leaving.listed) r.id}, {'plain', 'stopped'});
     });
 
+    test('offline, the pages held keep what the device knows about each '
+        'recording', () async {
+      await onDevice('r1', uploadStatus: 'uploaded', serverId: 'srv-1');
+      await onDevice('r2', uploadStatus: 'uploaded', serverId: 'srv-2');
+      onServer(
+        anyMissing: false,
+        answer: () async => [
+          _makeServerRecording('srv-1'),
+          _makeServerRecording('srv-2'),
+        ],
+      );
+      missingOnServer(0);
+      final c = viewsContainer();
+      addTearDown(c.dispose);
+      final notifier = c.read(recordingsListNotifierProvider.notifier);
+      Map<String, String> statuses() => {
+        for (final r in c.read(recordingsListNotifierProvider).listed)
+          r.id: r.uploadStatus,
+      };
+      await notifier.fetchRecordings();
+      await realLocal.markMetadataSyncTerminal(
+        'r1',
+        status: MetadataSyncStatus.failedConflict,
+      );
+      await realLocal.resetRetryCount('r2');
+      await pumpUntil(
+        () => needsYouIds(c).isNotEmpty && statuses()['srv-2'] == 'local',
+      );
+
+      (c.read(syncNotifierProvider.notifier) as _FakeSyncNotifier).setOnline(
+        false,
+      );
+      await notifier.fetchRecordings();
+
+      expect(needsYouIds(c), {'srv-1'});
+      expect(statuses(), {'srv-2': 'local'});
+    });
+
     test('«Tudo» gives the block a recording whose details never reached the '
         'project', () async {
       await onDevice('plain');

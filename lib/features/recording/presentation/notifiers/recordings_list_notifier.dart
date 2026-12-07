@@ -345,7 +345,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _answered = question;
       state = state.copyWith(
         recordings: _withoutDeleted(
-          _withPagesHeld(question, local) ?? state.recordings,
+          _withDevice(_withPagesHeld(question, local) ?? state.recordings),
           gen,
         ),
         isLoading: false,
