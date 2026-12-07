@@ -175,8 +175,9 @@ void main() {
         contrast(dark[0], AppColors.dark.soft) >= 4.0,
         contrast(dark[1], AppColors.dark.soft) >= 4.0,
         contrast(dark[2], dark[3]) >= 4.0,
+        dark[3],
       ],
-      [true, true, true],
+      [true, true, true, const Color(0xFFF6E4D4)],
     );
     expect(await inksIn(AppTheme.lightTheme), [
       AppColors.light.foreground,

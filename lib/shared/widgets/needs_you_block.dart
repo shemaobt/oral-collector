@@ -82,7 +82,7 @@ class NeedsYouBlock extends StatelessWidget {
               onPrimary: colors.primary,
               secondary: AppColors.secondary,
               card: AppColors.noteGround,
-              pale: AppColors.noteGround,
+              pale: AppColors.notePale,
             ),
           }.values,
         ),
