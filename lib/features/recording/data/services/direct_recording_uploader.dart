@@ -265,7 +265,7 @@ class DirectRecordingUploader {
       LocalRecordingsCompanion(uploadedBytes: Value(bytes.length)),
     );
     onProgress?.call(bytes.length, bytes.length);
-    await _confirm(serverId, crc32c: clientCrc);
+    await confirm(serverId, crc32c: clientCrc);
   }
 
   Future<void> _keepShadow(
@@ -331,10 +331,10 @@ class DirectRecordingUploader {
       );
     }
 
-    await _confirm(serverId, crc32c: result.clientCrc32c);
+    await confirm(serverId, crc32c: result.clientCrc32c);
   }
 
-  Future<void> _confirm(String serverId, {required String? crc32c}) async {
+  Future<void> confirm(String serverId, {required String? crc32c}) async {
     final confirmBody = <String, dynamic>{};
     if (crc32c != null) confirmBody['crc32c'] = crc32c;
 
