@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -120,6 +121,55 @@ class _RefusingSyncNotifier extends _OfflineSyncNotifier {
 }
 
 class _MockAudioPlayer extends Mock implements AudioPlayer {}
+
+class _BrokenPicker extends FilePicker {
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async => throw PlatformException(code: 'unknown_path');
+}
+
+class _CountingPicker extends FilePicker {
+  _CountingPicker({this.meanwhile});
+
+  final Future<String> Function()? meanwhile;
+  var opened = 0;
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async {
+    opened++;
+    final path = await meanwhile?.call();
+    return path == null
+        ? null
+        : FilePickerResult([
+            PlatformFile(name: path.split('/').last, path: path, size: 1),
+          ]);
+  }
+}
 
 _MockAudioPlayer _player() {
   final player = _MockAudioPlayer();
@@ -242,11 +292,13 @@ void main() {
     String as = 'owner',
     String uploadStatus = 'uploaded',
     String? secondaryGenreId,
+    String? serverId = 'srv-1',
     Size size = kPhoneSize,
   }) async {
     await seedRecording(
       uploadStatus: uploadStatus,
       secondaryGenreId: secondaryGenreId,
+      serverId: serverId,
     );
     await pumpScreen(tester, as: as, size: size);
     for (var i = 0; i < 12; i++) {
@@ -727,6 +779,165 @@ void main() {
       expect(find.text(word), findsOneWidget);
     }
     await unmount(tester);
+  });
+
+  testWidgets('a picker that fails says the audio was not replaced', (
+    tester,
+  ) async {
+    FilePicker.platform = _BrokenPicker();
+    await pumpLoaded(tester, uploadStatus: 'local', serverId: null);
+
+    await openMenu(tester);
+    await tester.tap(find.text(l10n.recording_menuReplaceAudio));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text(l10n.recording_replaceFailed), findsOneWidget);
+    await unmount(tester);
+  });
+
+  group('«Trocar o áudio» on a sent recording whose audio left the phone', () {
+    Future<_CountingPicker> tapReplace(
+      WidgetTester tester, {
+      String uploadStatus = 'uploaded',
+      String? serverId = 'srv-1',
+    }) async {
+      final picker = _CountingPicker();
+      FilePicker.platform = picker;
+      await pumpLoaded(tester, uploadStatus: uploadStatus, serverId: serverId);
+      await openMenu(tester);
+      await tester.tap(find.text(l10n.recording_menuReplaceAudio));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      return picker;
+    }
+
+    testWidgets('asks first, and «Cancelar» changes nothing', (tester) async {
+      final picker = await tapReplace(tester);
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsOneWidget);
+      expect(find.text(l10n.recording_replaceForGoodMessage), findsOneWidget);
+      await tester.tap(find.text(l10n.common_cancel));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(picker.opened, 0);
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('«Trocar» goes on to the picker', (tester) async {
+      final picker = await tapReplace(tester);
+
+      await tester.tap(find.text(l10n.recording_replaceForGoodConfirm));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(picker.opened, 1);
+      await unmount(tester);
+    });
+
+    testWidgets('«Trocar» and a picked file ask nothing a second time', (
+      tester,
+    ) async {
+      await tapReplace(tester);
+      final picker = _CountingPicker(meanwhile: () async => '/picked/new.wav');
+      FilePicker.platform = picker;
+
+      await tester.tap(find.text(l10n.recording_replaceForGoodConfirm));
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(picker.opened, 1);
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      expect(find.text(l10n.recording_replaceFormatMismatch('M4A')), findsOne);
+      await unmount(tester);
+    });
+
+    testWidgets('a recording only on the phone asks nothing', (tester) async {
+      final picker = await tapReplace(
+        tester,
+        uploadStatus: 'local',
+        serverId: null,
+      );
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      expect(picker.opened, 1);
+      await unmount(tester);
+    });
+  });
+
+  group('«Trocar o áudio» with the old audio on the phone', () {
+    late File old;
+
+    Future<void> seedWithOldFile(WidgetTester tester, String status) async {
+      final folder = Directory.systemTemp.createTempSync();
+      addTearDown(() => folder.deleteSync(recursive: true));
+      SharedPreferences.setMockInitialValues({});
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => folder.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      old = File('${folder.path}/rec.m4a')..writeAsBytesSync([1, 2, 3]);
+      await seedRecording(uploadStatus: status);
+      await repo.updateRecording(
+        recordingId,
+        LocalRecordingsCompanion(localFilePath: Value(old.path)),
+      );
+    }
+
+    Future<void> tapReplace(WidgetTester tester) async {
+      await pumpScreen(tester);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await openMenu(tester);
+      await tester.tap(find.text(l10n.recording_menuReplaceAudio));
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('a sent recording asks nothing and opens the picker', (
+      tester,
+    ) async {
+      final picker = _CountingPicker();
+      FilePicker.platform = picker;
+      await seedWithOldFile(tester, 'uploaded');
+
+      await tapReplace(tester);
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      expect(picker.opened, 1);
+      await unmount(tester);
+    });
+
+    testWidgets('an upload that ends and clears it while the picker is open '
+        'asks before the project audio is replaced for good', (tester) async {
+      FilePicker.platform = _CountingPicker(
+        meanwhile: () async {
+          await repo.updateRecording(
+            recordingId,
+            const LocalRecordingsCompanion(uploadStatus: Value('uploaded')),
+          );
+          old.deleteSync();
+          return '${old.parent.path}/new.m4a';
+        },
+      );
+      await seedWithOldFile(tester, 'uploading');
+
+      await tapReplace(tester);
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsOneWidget);
+      await unmount(tester);
+    });
   });
 
   testWidgets('the ⋮ disc is announced only as «More actions»', (tester) async {

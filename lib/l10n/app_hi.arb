@@ -277,19 +277,19 @@
   "recording_replaceMessage": "वर्तमान ऑडियो को 24 घंटे के लिए ट्रैश में ले जाया जाएगा और आपके द्वारा चुनी गई फ़ाइल से बदला जाएगा। केवल वही ऑडियो फ़ाइलें उपयोग की जा सकती हैं जिनका प्रारूप मूल से मेल खाता हो।",
   "recording_replaceReuploadNotice": "यह रिकॉर्डिंग पहले ही अपलोड हो चुकी है। नई फ़ाइल सर्वर पर इसे बदल देगी।",
   "recording_replaceConfirm": "बदलें",
-  "recording_replaceFormatMismatch": "प्रतिस्थापन {expected} फ़ाइल होनी चाहिए, लेकिन {actual} मिली",
+  "recording_replaceFormatMismatch": "मूल फ़ाइल की तरह, एक {format} फ़ाइल चुनें।",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }
   },
   "recording_replaceInvalidAudio": "चयनित ऑडियो फ़ाइल पढ़ नहीं सके",
   "recording_replaceSuccess": "ऑडियो बदल दिया गया",
+  "recording_replaceForGoodTitle": "ऑडियो बदलें?",
+  "recording_replaceForGoodMessage": "प्रोजेक्ट का ऑडियो आपकी चुनी हुई फ़ाइल से बदल दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।",
+  "recording_replaceForGoodConfirm": "बदलें",
   "recording_replaceFailed": "ऑडियो बदलने में विफल",
   "recording_replaceNotAvailableWeb": "ऑडियो बदलने की सुविधा वेब ऐप पर उपलब्ध नहीं है",
   "recordings_title": "रिकॉर्डिंग्स",

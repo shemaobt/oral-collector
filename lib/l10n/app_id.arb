@@ -277,19 +277,19 @@
   "recording_replaceMessage": "Audio saat ini akan dipindahkan ke tempat sampah 24 jam dan ditukar dengan file yang Anda pilih. Hanya file audio dengan format yang sama dengan aslinya yang dapat digunakan.",
   "recording_replaceReuploadNotice": "Rekaman ini sudah diunggah. File baru akan menimpanya di server.",
   "recording_replaceConfirm": "Ganti",
-  "recording_replaceFormatMismatch": "Pengganti harus file {expected}, tetapi adalah {actual}",
+  "recording_replaceFormatMismatch": "Pilih file {format}, seperti aslinya.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }
   },
   "recording_replaceInvalidAudio": "Tidak dapat membaca file audio yang dipilih",
   "recording_replaceSuccess": "Audio diganti",
+  "recording_replaceForGoodTitle": "Ganti audio?",
+  "recording_replaceForGoodMessage": "Audio proyek diganti dengan file yang Anda pilih. Ini tidak bisa dibatalkan.",
+  "recording_replaceForGoodConfirm": "Ganti",
   "recording_replaceFailed": "Gagal mengganti audio",
   "recording_replaceNotAvailableWeb": "Penggantian audio tidak tersedia di aplikasi web",
   "recordings_title": "Rekaman",

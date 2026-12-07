@@ -4,10 +4,10 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:path/path.dart' as p;
 
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -15,6 +15,7 @@ import '../../../core/auth/auth_notifier.dart';
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
@@ -24,8 +25,8 @@ import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../storyteller/domain/entities/storyteller.dart';
 import '../../storyteller/presentation/widgets/storyteller_picker.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
+import '../data/pick_audio_files.dart';
 import '../data/services/audio_exporter.dart';
-import '../data/supported_audio_formats.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/local_recording_entity_classification.dart';
 import '../domain/entities/register.dart';
@@ -48,7 +49,6 @@ import 'widgets/recording_file_details.dart';
 import 'widgets/recording_needs_block.dart';
 import 'widgets/recording_page_header.dart';
 import 'widgets/recording_player_bar.dart';
-import 'widgets/replace_audio_dialog.dart';
 
 class RecordingDetailScreen extends ConsumerStatefulWidget {
   const RecordingDetailScreen({super.key, required this.recordingId});
@@ -62,6 +62,7 @@ class RecordingDetailScreen extends ConsumerStatefulWidget {
 
 class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   bool _exporting = false;
+  bool _replacing = false;
 
   RecordingDetailNotifier get _notifier =>
       ref.read(recordingDetailProvider(widget.recordingId).notifier);
@@ -452,89 +453,117 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   }
 
   Future<void> _handleReplaceAudio() async {
+    if (_replacing) return;
+    _replacing = true;
+    try {
+      await _replaceAudio();
+    } finally {
+      _replacing = false;
+    }
+  }
+
+  Future<bool> _askReplaceForGood() async {
+    final l10n = AppLocalizations.of(context);
+    final yes = await showAppQuestion<bool>(
+      context: context,
+      title: l10n.recording_replaceForGoodTitle,
+      message: l10n.recording_replaceForGoodMessage,
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: l10n.recording_replaceForGoodConfirm,
+          tone: HandCutButtonTone.danger,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+    );
+    return yes ?? false;
+  }
+
+  Future<void> _replaceAudio() async {
     final recording = _state.recording;
     if (recording == null) return;
-
     final l10n = AppLocalizations.of(context);
-    final fresh = recording;
-    final wasUploaded =
-        fresh.uploadStatus == 'uploaded' || fresh.uploadStatus == 'verified';
+    final notice = quickNoticeOf(context);
+    final keepAlive = _recordingKeeper();
+    final forGood = await _notifier.replaceCannotBeUndone(recording.id);
+    if (!mounted || forGood && !await _askReplaceForGood()) return;
 
-    if (!mounted) return;
-    final confirmed = await ReplaceAudioDialog.show(
-      context,
-      wasUploaded: wasUploaded,
-    );
-    if (!confirmed || !mounted) return;
-
-    FilePickerResult? picked;
+    final FilePickerResult? picked;
     try {
-      picked = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: kSupportedAudioExtensions.toList(),
-      );
-    } catch (_) {
-      picked = null;
-    }
-    if (picked == null || picked.files.isEmpty) return;
-
-    final pickedFile = picked.files.first;
-    final pickedPath = pickedFile.path;
-    if (pickedPath == null) return;
-
-    final pickedExt = p
-        .extension(pickedFile.name)
-        .replaceFirst('.', '')
-        .toLowerCase();
-    if (!kSupportedAudioExtensions.contains(pickedExt) ||
-        pickedExt != fresh.format.toLowerCase()) {
-      if (mounted) {
-        showQuickNotice(
-          context,
-          l10n.recording_replaceFormatMismatch(fresh.format, pickedExt),
-          tone: QuickNoticeTone.failed,
-        );
-      }
+      picked = await pickAudioFilesFromDevice(allowMultiple: false);
+    } on PlatformException {
+      notice.show(l10n.recording_replaceFailed, tone: QuickNoticeTone.failed);
       return;
     }
+    final file = picked?.files.firstOrNull;
+    final path = file?.path;
+    if (file == null || path == null) return;
 
-    final duration = await _probeDuration(pickedPath);
-    if (duration <= 0) {
-      if (mounted) {
-        showQuickNotice(
-          context,
+    final replacing = keepAlive();
+    final ReplaceAudioOutcome outcome;
+    try {
+      outcome = await replacing.read().replaceAudio(
+        recording,
+        sourcePath: path,
+        fileName: file.name,
+        durationOf: () => _probeDuration(path),
+        confirmForGood: () async =>
+            forGood || mounted && await _askReplaceForGood(),
+      );
+    } finally {
+      replacing.close();
+    }
+    switch (outcome) {
+      case AudioReplaced(trashedPath: null):
+        notice.show(l10n.recording_replaceSuccess);
+      case final AudioReplaced replaced:
+        _offerUndoOfReplace(notice, l10n, keepAlive, replaced);
+      case AudioRefused(reason: AudioRefusal.otherFormat):
+        notice.show(
+          l10n.recording_replaceFormatMismatch(recording.format.toUpperCase()),
+          tone: QuickNoticeTone.failed,
+        );
+      case AudioRefused(reason: AudioRefusal.unreadable):
+        notice.show(
           l10n.recording_replaceInvalidAudio,
           tone: QuickNoticeTone.failed,
         );
+      case AudioRefused(reason: AudioRefusal.failed):
+        notice.show(l10n.recording_replaceFailed, tone: QuickNoticeTone.failed);
+      case AudioRefused(reason: AudioRefusal.declined):
+        break;
+    }
+  }
+
+  void _offerUndoOfReplace(
+    QuickNotice notice,
+    AppLocalizations l10n,
+    ProviderSubscription<RecordingDetailNotifier> Function() keepAlive,
+    AudioReplaced replaced,
+  ) {
+    final shown = keepAlive();
+    Future<void> undo() async {
+      final undoing = keepAlive();
+      try {
+        if (!await undoing.read().undoReplaceAudio(replaced)) {
+          notice.show(l10n.common_undoFailed, tone: QuickNoticeTone.failed);
+        }
+      } finally {
+        undoing.close();
       }
-      return;
     }
 
-    if (!mounted) return;
-    unawaited(
-      showAppDialog(
-        context: context,
-        isDismissible: false,
-        builder: (_) => const PopScope(
-          canPop: false,
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ),
-    );
-
-    final outcome = await _notifier.replaceAudio(
-      fresh,
-      sourcePath: pickedPath,
-      fileName: pickedFile.name,
-      durationOf: () async => duration,
-    );
-    final ok = outcome is AudioReplaced;
-    if (!mounted) return;
-    Navigator.of(context).pop();
-    showQuickNotice(
-      context,
-      ok ? l10n.recording_replaceSuccess : l10n.recording_replaceFailed,
-      tone: ok ? QuickNoticeTone.calm : QuickNoticeTone.failed,
+    notice.show(
+      l10n.recording_replaceSuccess,
+      action: QuickNoticeAction.undo(() => unawaited(undo())),
+      onGone: shown.close,
     );
   }
 

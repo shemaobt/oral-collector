@@ -24,7 +24,10 @@ import '../../data/recording_heal_companion.dart';
 import '../../data/repositories/local_recording_repository.dart';
 import '../../data/server_to_local_recording.dart';
 import '../../data/services/audio_downloader.dart';
+import '../../data/services/audio_path_resolver.dart';
 import '../../data/services/recording_file_importer.dart';
+import '../../data/services/recording_trash.dart';
+import '../../data/services/waveform_extractor.dart';
 import '../../data/shown_to.dart';
 import '../../data/use_cases/save_recording_description.dart';
 import '../../data/use_cases/save_recording_title.dart';
@@ -980,41 +983,91 @@ class RecordingDetailNotifier
     );
   }
 
+  Future<bool> replaceCannotBeUndone(String recordingId) async {
+    final row = await _localRepo.getRecordingById(recordingId);
+    return row != null &&
+        serverHasRecording(
+          serverId: row.serverId,
+          uploadStatus: row.uploadStatus,
+        ) &&
+        await resolveRecordingPath(row.localFilePath) == null;
+  }
+
   Future<ReplaceAudioOutcome> replaceAudio(
     LocalRecordingEntity recording, {
     required String sourcePath,
     required String fileName,
     required Future<double> Function() durationOf,
+    required Future<bool> Function() confirmForGood,
   }) async {
+    var confirmed = false;
+    Future<bool> askedAndRefused() async {
+      if (confirmed || !await replaceCannotBeUndone(recording.id)) return false;
+      confirmed = await confirmForGood();
+      return !confirmed;
+    }
+
+    if (await askedAndRefused()) {
+      return const AudioRefused(AudioRefusal.declined);
+    }
     final picked = p.extension(fileName).replaceFirst('.', '').toLowerCase();
     if (picked != recording.format.toLowerCase()) {
       return const AudioRefused(AudioRefusal.otherFormat);
     }
     final seconds = await durationOf();
     if (seconds <= 0) return const AudioRefused(AudioRefusal.unreadable);
+    return _inAudioTurn(
+      () => _importAndSwap(
+        recording,
+        sourcePath: sourcePath,
+        fileName: fileName,
+        seconds: seconds,
+        askedAndRefused: askedAndRefused,
+      ),
+    );
+  }
+
+  Future<ReplaceAudioOutcome> _importAndSwap(
+    LocalRecordingEntity recording, {
+    required String sourcePath,
+    required String fileName,
+    required double seconds,
+    required Future<bool> Function() askedAndRefused,
+  }) async {
+    final row = await _localRepo.getRecordingById(recording.id);
+    if (row == null) return const AudioRefused(AudioRefusal.failed);
+    final oldPath =
+        await resolveRecordingPath(row.localFilePath) ?? row.localFilePath;
     try {
       final imported = await _fileImporter(
         sourcePath: sourcePath,
         fileName: fileName,
-        oldPath: recording.localFilePath,
+        oldPath: oldPath,
         recordingId: recording.id,
         format: recording.format,
       );
       final replaced = AudioReplaced(
         recordingId: recording.id,
-        oldPath: recording.localFilePath,
-        oldDurationSeconds: recording.durationSeconds,
-        oldSizeBytes: recording.fileSizeBytes,
+        oldPath: oldPath,
+        oldDurationSeconds: row.durationSeconds,
+        oldSizeBytes: row.fileSizeBytes,
         newPath: imported.path,
         trashedPath: imported.trashedPath,
       );
+      if (imported.trashedPath == null && await askedAndRefused()) {
+        await file_ops.deleteFile(imported.path);
+        return const AudioRefused(AudioRefusal.declined);
+      }
       if (_disposed) return replaced;
-      await _swapAudio(
+      if (!await _swapAudioAndResend(
         recording.id,
         imported.path,
         seconds,
         imported.sizeBytes,
-      );
+      )) {
+        await file_ops.deleteFile(imported.path);
+        return const AudioRefused(AudioRefusal.failed);
+      }
       if (_disposed) return replaced;
       await load();
       return replaced;
@@ -1023,20 +1076,64 @@ class RecordingDetailNotifier
     }
   }
 
-  Future<void> _swapAudio(
+  Future<void> _audioTurn = Future.value();
+
+  Future<T> _inAudioTurn<T>(Future<T> Function() step) {
+    final run = _audioTurn.then((_) => step());
+    _audioTurn = run.then<void>((_) {}, onError: (Object _) {});
+    return run;
+  }
+
+  Future<bool> undoReplaceAudio(AudioReplaced replaced) =>
+      _inAudioTurn(() => _undoReplaceAudio(replaced));
+
+  Future<bool> _undoReplaceAudio(AudioReplaced replaced) async {
+    final trashed = replaced.trashedPath;
+    if (trashed == null) return false;
+    final row = await _localRepo.getRecordingById(replaced.recordingId);
+    if (row?.localFilePath != replaced.newPath) return false;
+    if (!await RecordingTrash.giveBackFile(trashed, to: replaced.oldPath)) {
+      return false;
+    }
+    if (_disposed) return true;
+    if (!await _swapAudioAndResend(
+      replaced.recordingId,
+      replaced.oldPath,
+      replaced.oldDurationSeconds,
+      replaced.oldSizeBytes,
+    )) {
+      await RecordingTrash.putInTrash(
+        sourcePath: replaced.oldPath,
+        metadata: {'recordingId': replaced.recordingId, 'reason': 'replaced'},
+      );
+      return false;
+    }
+    await RecordingTrash.putInTrash(
+      sourcePath: replaced.newPath,
+      metadata: {'recordingId': replaced.recordingId, 'reason': 'undone'},
+    ).catchError((_) => null, test: (e) => e is FileSystemException);
+    WaveformExtractor.invalidate(replaced.newPath);
+    if (_disposed) return true;
+    await load();
+    return true;
+  }
+
+  Future<bool> _swapAudioAndResend(
     String recordingId,
     String path,
     double seconds,
     int sizeBytes,
   ) async {
-    await _localRepo.replaceAudioAndQueueResend(
+    final swapped = await _localRepo.replaceAudioAndQueueResend(
       recordingId: recordingId,
       newFilePath: path,
       newDurationSeconds: seconds,
       newFileSizeBytes: sizeBytes,
       editedBy: ref.read(authNotifierProvider).currentUser?.id,
     );
-    if (_disposed) return;
-    unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
+    if (swapped && !_disposed) {
+      unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
+    }
+    return swapped;
   }
 }
