@@ -287,8 +287,14 @@ Future<void> _fichaSteps(
     },
   );
   final outcomes = await Future.wait(saves);
-  if (outcomes.contains(RecordingMutationResult.savedLocallyOnly) &&
-      context.mounted) {
+  if (!context.mounted) return;
+  final now = ref.read(provider).recording;
+  if (outcomes.contains(RecordingMutationResult.savedLocallyOnly)) {
     showSavedOnDeviceOnly(context);
+  } else if (!askAll && now != null && whatIsMissing(now).isEmpty) {
+    showQuickNotice(
+      context,
+      AppLocalizations.of(context).recording_fichaComplete,
+    );
   }
 }

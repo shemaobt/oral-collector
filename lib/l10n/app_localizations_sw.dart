@@ -803,6 +803,9 @@ class AppLocalizationsSw extends AppLocalizations {
       'Mf.: Seu Joaquim anakumbuka kijiji kilivyohama.';
 
   @override
+  String get recording_fichaComplete => 'Maelezo yamekamilika';
+
+  @override
   String get saveForm_whatGenre => 'Ni aina gani ya utanzu?';
 
   @override

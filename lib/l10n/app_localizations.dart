@@ -1496,6 +1496,12 @@ abstract class AppLocalizations {
   /// **'E.g.: Seu Joaquim remembers when the village moved.'**
   String get saveForm_aboutExample;
 
+  /// No description provided for @recording_fichaComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Details complete'**
+  String get recording_fichaComplete;
+
   /// No description provided for @saveForm_whatGenre.
   ///
   /// In en, this message translates to:

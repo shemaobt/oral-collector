@@ -406,7 +406,8 @@ Path: @/lib/features/recording/presentation
   ([./widgets/complete_ficha_steps.dart](widgets/complete_ficha_steps.dart))
   for whatever is missing, saving each answer through
   `RecordingDetailNotifier.saveClassification`, `setStoryteller` or
-  `saveDetails`.
+  `saveDetails`, and says «Ficha completa» when nothing is left (not offline
+  on a sent recording, whose flags are still the server's old ones).
   «Classificar» in the ⋮ menu opens the same steps asking all three, the
   recording's answers chosen: a classified recording the server has goes
   through `moveCategory` with its own second classification, sending the way

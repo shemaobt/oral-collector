@@ -822,6 +822,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ex. : Seu Joaquim se souvient du déménagement du village.';
 
   @override
+  String get recording_fichaComplete => 'Fiche complète';
+
+  @override
   String get saveForm_whatGenre => 'Quel genre ?';
 
   @override

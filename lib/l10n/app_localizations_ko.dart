@@ -770,6 +770,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_aboutExample => '예: 조아킹 씨가 마을이 이사하던 때를 떠올립니다.';
 
   @override
+  String get recording_fichaComplete => '정보를 모두 채웠습니다';
+
+  @override
   String get saveForm_whatGenre => '어떤 장르인가요?';
 
   @override
