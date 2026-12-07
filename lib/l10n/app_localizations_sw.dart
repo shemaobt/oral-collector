@@ -669,9 +669,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_saveRecording => 'Hifadhi Rekodi';
 
   @override
-  String get recording_recordAgain => 'Rekodi Tena';
-
-  @override
   String get recording_discard => 'Tupa';
 
   @override

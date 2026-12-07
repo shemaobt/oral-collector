@@ -642,9 +642,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_saveRecording => '녹음 저장';
 
   @override
-  String get recording_recordAgain => '다시 녹음';
-
-  @override
   String get recording_discard => '삭제';
 
   @override

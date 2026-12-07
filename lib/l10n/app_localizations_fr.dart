@@ -687,9 +687,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_saveRecording => 'Sauvegarder l\'Enregistrement';
 
   @override
-  String get recording_recordAgain => 'Enregistrer à Nouveau';
-
-  @override
   String get recording_discard => 'Abandonner';
 
   @override

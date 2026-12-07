@@ -1268,12 +1268,6 @@ abstract class AppLocalizations {
   /// **'Save Recording'**
   String get recording_saveRecording;
 
-  /// No description provided for @recording_recordAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Record Again'**
-  String get recording_recordAgain;
-
   /// No description provided for @recording_discard.
   ///
   /// In en, this message translates to:
