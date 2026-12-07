@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/admin/data/providers.dart';
 import 'package:oral_collector/features/admin/domain/entities/admin_stats.dart';
@@ -18,6 +20,7 @@ import 'package:oral_collector/features/sync/domain/repositories/connectivity_se
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_table.dart';
 import 'package:oral_collector/shared/widgets/app_tile.dart';
 import 'package:oral_collector/shared/widgets/clay_bar.dart';
 import 'package:oral_collector/shared/widgets/still_rows.dart';
@@ -111,6 +114,7 @@ void main() {
     while (find.textContaining('Pull to try again').evaluate().isNotEmpty) {
       final notice = find.textContaining('Pull to try again');
       said.add(tester.widget<Text>(notice).data!);
+      expect(find.text('Retry'), findsNothing);
       await tester.pump(const Duration(seconds: 15));
       await tester.pumpAndSettle();
     }
@@ -312,6 +316,13 @@ void main() {
     await _pull(tester);
     expect(data.asked, isEmpty);
 
+    await tester.tap(find.widgetWithText(Tab, 'Projects'));
+    await tester.pumpAndSettle();
+    expect(find.text(_offline), findsOneWidget);
+    expect(find.text('No projects yet.'), findsNothing);
+    await tester.tap(find.widgetWithText(Tab, 'Overview'));
+    await tester.pumpAndSettle();
+
     sync.reconnect();
     await tester.pumpAndSettle();
     expect(find.text(_offline), findsNothing);
@@ -335,6 +346,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_offline), findsOneWidget);
     expect(find.textContaining('Pull to try again'), findsNothing);
+
+    await tester.tap(find.widgetWithText(Tab, 'Projects'));
+    await tester.pumpAndSettle();
+    expect(find.text(_offline), findsOneWidget);
+    expect(find.textContaining('Pull to try again'), findsNothing);
+  });
+
+  testWidgets('someone who is not a platform admin asks the admin routes '
+      'nothing, even when the internet comes back', (tester) async {
+    final data = FakeAdminData(failing: {#stats, #projects, #cleaning});
+    final sync = _OfflineSync();
+    final router = GoRouter(
+      initialLocation: '/admin',
+      routes: [
+        GoRoute(
+          path: '/admin',
+          builder: (_, _) => const AdminDashboardScreen(),
+        ),
+        GoRoute(path: '/profile', builder: (_, _) => const Scaffold()),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authNotifierProvider.overrideWith(FakeAuthNotifier.new),
+          syncNotifierProvider.overrideWith(() => sync),
+          adminRepositoryProvider.overrideWithValue(data),
+          connectivityServiceProvider.overrideWithValue(_Network()),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.lightTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    sync.reconnect();
+    await tester.pumpAndSettle();
+
+    expect(data.asked, isEmpty);
+    expect(find.textContaining('Pull to try again'), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 20));
   });
 
   testWidgets('on the phone the admin screen has three tabs and no Genres, '
@@ -378,6 +433,176 @@ void main() {
     });
   }
 
+  testWidgets('projects that did not load are not said to be none, on the '
+      'wide web and on the phone', (tester) async {
+    for (final (size, web, sentence) in [
+      (const Size(1280, 800), true, "Couldn't load the projects."),
+      (kPhoneSize, false, "Couldn't load the projects. Pull to try again."),
+    ]) {
+      final data = FakeAdminData(failing: {#projects});
+      await _open(tester, data, size: size, web: web);
+      if (!web) {
+        await tester.tap(find.widgetWithText(Tab, 'Projects'));
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.byType(ProjectsSection), findsOneWidget);
+      expect(find.text('No projects yet.'), findsNothing);
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pumpAndSettle();
+      expect(find.text(sentence), findsOneWidget);
+      if (web) {
+        data.asked.clear();
+        await tester.tap(find.text('Retry'));
+        await tester.pumpAndSettle();
+        expect(data.asked, contains(#projects));
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle(const Duration(seconds: 20));
+    }
+  });
+
+  testWidgets('on the web, even narrow, each failed part is said without the '
+      'pull, and its Retry asks every part again', (tester) async {
+    final failing = {#stats, #projects, #cleaning};
+    final data = FakeAdminData(failing: failing);
+    await _open(tester, data, web: true);
+
+    final said = <String>[];
+    while (find.textContaining("Couldn't load").evaluate().isNotEmpty) {
+      final notice = find.textContaining("Couldn't load");
+      said.add(tester.widget<Text>(notice).data!);
+      expect(find.text('Retry'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pumpAndSettle();
+    }
+    expect(
+      said,
+      unorderedEquals([
+        "Couldn't load the numbers.",
+        "Couldn't load the projects.",
+        "Couldn't load the cleaning queue.",
+      ]),
+    );
+
+    await _pull(tester);
+    data.asked.clear();
+    failing.clear();
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(data.asked, unorderedEquals([#stats, #projects, #cleaning]));
+    expect(find.textContaining("Couldn't load"), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 20));
+  });
+
+  testWidgets('the card\'s Retry leaves no failed notice over what then '
+      'loaded', (tester) async {
+    final failing = {#stats, #projects};
+    await _open(
+      tester,
+      FakeAdminData(failing: failing),
+      size: const Size(1280, 800),
+      web: true,
+    );
+    expect(find.text("Couldn't load the numbers."), findsOneWidget);
+    failing.clear();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ProjectsSection),
+        matching: find.text('Retry'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining("Couldn't load"), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 20));
+  });
+
+  testWidgets('a notice\'s Retry tapped after leaving the page asks nothing', (
+    tester,
+  ) async {
+    final data = FakeAdminData(failing: {#stats});
+    await _open(tester, data, web: true);
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .pushReplacement(
+            MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+          ),
+    );
+    await tester.pumpAndSettle();
+    data.asked.clear();
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(data.asked, isEmpty);
+    await tester.pumpAndSettle(const Duration(seconds: 20));
+  });
+
+  testWidgets('on the web, coming back to the page from the menu asks every '
+      'part again', (tester) async {
+    final data = FakeAdminData();
+    final app = await pumpApp(
+      tester,
+      at: '/admin',
+      auth: PlatformAdmin.new,
+      overrides: [
+        isWebPlatformProvider.overrideWithValue(true),
+        adminRepositoryProvider.overrideWithValue(data),
+        connectivityServiceProvider.overrideWithValue(_Network()),
+      ],
+    );
+    app.read(routerProvider).go('/recordings');
+    await tester.pumpAndSettle();
+    data.asked.clear();
+
+    app.read(routerProvider).go('/admin');
+    await tester.pumpAndSettle();
+
+    expect(data.asked, unorderedEquals([#stats, #projects, #cleaning]));
+  });
+
+  testWidgets('narrowing the window keeps the chosen tab highlighted', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      FakeAdminData(),
+      size: const Size(1280, 800),
+      web: true,
+    );
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(900, 800);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CleaningSection), findsOneWidget);
+    expect(
+      DefaultTabController.of(tester.element(find.byType(TabBar))).index,
+      2,
+    );
+  });
+
+  testWidgets('widening the window from the phone\'s Projects tab shows the '
+      'overview with the table', (tester) async {
+    await _open(tester, _OneProject(), size: const Size(900, 800), web: true);
+    await tester.tap(find.widgetWithText(Tab, 'Projects'));
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(1280, 800);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OverviewSection), findsOneWidget);
+    expect(find.byType(AppTable), findsOneWidget);
+    expect(
+      DefaultTabController.of(tester.element(find.byType(TabBar))).index,
+      0,
+    );
+  });
+
   testWidgets('on the phone the first load of the queue is still rows, and a '
       'pull on an empty queue keeps saying it is empty', (tester) async {
     final data = FakeAdminData()..hold = Completer<void>();
@@ -418,7 +643,7 @@ void main() {
     await tester.tap(find.text('Cleaning'));
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(StillRows), findsOneWidget);
     expect(find.byType(CleaningSection), findsNothing);
 
     data.hold!.complete();

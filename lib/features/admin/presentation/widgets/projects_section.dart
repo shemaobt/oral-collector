@@ -1,11 +1,12 @@
-// ignore_for_file: only_kit_pieces
 import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
+import '../../../../shared/widgets/app_table.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/row_group.dart';
@@ -17,83 +18,55 @@ const double _headingGap = 6;
 const double _rowHeight = 76;
 const double _signGap = 14;
 const double _lineGap = 2;
+const _dash = '—';
 
 class ProjectsSection extends StatelessWidget {
   const ProjectsSection({
     super.key,
     required this.projects,
     this.waiting = false,
+    this.unknown = false,
+    this.failed = false,
+    this.wide = false,
+    this.onRetry,
   });
 
   final List<Project> projects;
   final bool waiting;
+  final bool unknown;
+  final bool failed;
+  final bool wide;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (waiting) {
-      return const AppTile(padding: EdgeInsets.all(18), child: StillRows());
-    }
-    if (projects.isEmpty) {
-      return SizedBox(
-        width: double.infinity,
-        child: AppTile(
-          padding: const EdgeInsets.all(18),
-          child: Text(
-            l10n.admin_noProjects,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.of(context).secondary,
-            ),
-          ),
-        ),
+    final kept = switch (projects) {
+      _ when waiting => const AppTile(
+        padding: EdgeInsets.all(18),
+        child: StillRows(),
+      ),
+      [] when failed && onRetry != null => _NoProjects(
+        l10n.admin_projectsNotLoadedWeb,
+        onRetry: onRetry,
+      ),
+      [] when failed => _NoProjects(l10n.admin_projectsNotLoaded),
+      [] when unknown => const SizedBox.shrink(),
+      [] => _NoProjects(l10n.admin_noProjects),
+      _ when wide => _ProjectsTable(projects),
+      _ => null,
+    };
+    if (wide) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: _headingGap,
+        children: [
+          SectionHeader(title: l10n.admin_projects),
+          ?kept,
+        ],
       );
     }
-
-    final isWide = MediaQuery.of(context).size.width >= 800;
-
-    if (isWide) {
-      return Card(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(RadiusScale.r16),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            columns: [
-              DataColumn(label: Text(l10n.admin_projectName)),
-              DataColumn(label: Text(l10n.admin_projectLanguage)),
-              DataColumn(label: Text(l10n.admin_projectMembers), numeric: true),
-              DataColumn(
-                label: Text(l10n.admin_projectRecordings),
-                numeric: true,
-              ),
-              DataColumn(label: Text(l10n.admin_projectDuration)),
-              DataColumn(label: Text(l10n.admin_projectCreated)),
-            ],
-            rows: projects.map((p) {
-              return DataRow(
-                cells: [
-                  DataCell(
-                    Text(
-                      p.name,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  DataCell(Text(p.languageName ?? '\u2014')),
-                  DataCell(Text('${p.memberCount}')),
-                  DataCell(Text('${p.recordingCount}')),
-                  DataCell(Text(formatDurationCompact(p.totalDurationSeconds))),
-                  DataCell(Text(formatDateISO(p.createdAt))),
-                ],
-              );
-            }).toList(),
-          ),
-        ),
-      );
-    }
+    if (kept != null) return kept;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,6 +85,103 @@ class ProjectsSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
           children: [for (final p in projects) _ProjectRow(p)],
         ),
+      ],
+    );
+  }
+}
+
+class _NoProjects extends StatelessWidget {
+  const _NoProjects(this.words, {this.onRetry});
+
+  final String words;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: AppTile(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: SpacingScale.s12,
+        children: [
+          Text(
+            words,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.of(context).secondary,
+            ),
+          ),
+          if (onRetry != null)
+            AppButton(
+              label: AppLocalizations.of(context).common_retry,
+              sign: Sign.again,
+              tone: HandCutButtonTone.quietOnCard,
+              size: HandCutButtonSize.small,
+              onPressed: onRetry,
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _ProjectsTable extends StatelessWidget {
+  const _ProjectsTable(this.projects);
+
+  final List<Project> projects;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final text = Theme.of(context).textTheme;
+    final muted = AppColors.of(context).secondary;
+    final body = text.bodyLarge?.copyWith(fontSize: 15);
+    final name = body?.copyWith(fontWeight: FontWeight.w600);
+    Text cell(String value, [TextStyle? style]) =>
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    return AppTable.plain(
+      columns: [
+        AppTableColumn.share(l10n.admin_projectColumn, 16),
+        AppTableColumn.share(l10n.admin_projectLanguage, 12),
+        AppTableColumn.share(
+          l10n.admin_projectMembers,
+          8,
+          end: true,
+          fits: true,
+        ),
+        AppTableColumn.share(
+          l10n.admin_projectRecordings,
+          9,
+          end: true,
+          fits: true,
+        ),
+        AppTableColumn.share(
+          l10n.admin_projectDuration,
+          10,
+          end: true,
+          fits: true,
+        ),
+        AppTableColumn.share(l10n.admin_projectCreated, 10, fits: true),
+      ],
+      rows: [
+        for (final p in projects)
+          AppTableRow(
+            cells: [
+              cell(p.name, name),
+              cell(
+                p.languageName ?? _dash,
+                p.languageName == null ? body?.copyWith(color: muted) : body,
+              ),
+              cell('${p.memberCount}', body),
+              cell('${p.recordingCount}', body),
+              cell(formatHoursMinutes(p.totalDurationSeconds), body),
+              cell(switch (p.createdAt) {
+                final created? => formatDayMonthYear(created.toLocal(), locale),
+                null => _dash,
+              }, body),
+            ],
+          ),
       ],
     );
   }

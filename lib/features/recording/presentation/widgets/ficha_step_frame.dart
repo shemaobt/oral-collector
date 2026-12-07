@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/context_tokens.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/step_dots.dart';
@@ -26,6 +27,7 @@ class FichaStepFrame extends StatefulWidget {
     required this.storyteller,
     required this.question,
     required this.answers,
+    this.busy = false,
   });
 
   final int step;
@@ -36,6 +38,7 @@ class FichaStepFrame extends StatefulWidget {
   final String? storyteller;
   final String question;
   final Widget answers;
+  final bool busy;
 
   @override
   State<FichaStepFrame> createState() => _FichaStepFrameState();
@@ -106,13 +109,34 @@ class _FichaStepFrameState extends State<FichaStepFrame>
       spacing: 16,
       children: [
         Text(question, style: Theme.of(context).textTheme.displayMedium),
-        Flexible(child: SingleChildScrollView(child: answers)),
+        Flexible(
+          child: SingleChildScrollView(
+            child: AbsorbPointer(
+              absorbing: widget.busy,
+              child: ExcludeFocus(
+                excluding: widget.busy,
+                child: Opacity(
+                  opacity: widget.busy ? OpacityScale.o40 : 1,
+                  child: answers,
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
     return ColoredBox(
       color: AppColors.of(context).card,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          24,
+          20,
+          28 +
+              (AppWindow.contains(context)
+                  ? 0
+                  : MediaQuery.viewInsetsOf(context).bottom),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -130,7 +154,7 @@ class _FichaStepFrameState extends State<FichaStepFrame>
                       semanticLabel: MaterialLocalizations.of(
                         context,
                       ).backButtonTooltip,
-                      onPressed: back,
+                      onPressed: widget.busy ? null : back,
                       size: RoundButtonSize.small,
                       tone: RoundButtonTone.onCard,
                     ),
