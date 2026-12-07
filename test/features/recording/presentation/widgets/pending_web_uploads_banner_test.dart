@@ -439,6 +439,24 @@ void main() {
     expect(find.text('Escolher o arquivo'), findsNWidgets(2));
   });
 
+  testWidgets('a send without a name is called by when it was recorded', (
+    tester,
+  ) async {
+    await pendingRow(
+      id: 'rec-1',
+      localFilePath: '',
+      fileSizeBytes: 4096,
+      title: '',
+    );
+
+    await pumpBanner(tester);
+
+    expect(
+      find.textContaining(RegExp(r'^\S.* · 5:05\. Escolha de novo')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a send being continued here cannot be continued again', (
     tester,
   ) async {

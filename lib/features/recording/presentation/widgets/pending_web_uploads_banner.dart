@@ -20,7 +20,9 @@ import '../notifiers/stopped_web_sends_provider.dart';
 import 'stopped_web_send_row.dart';
 
 class PendingWebUploadsBanner extends ConsumerStatefulWidget {
-  const PendingWebUploadsBanner({super.key});
+  const PendingWebUploadsBanner({super.key, this.padding = EdgeInsets.zero});
+
+  final EdgeInsetsGeometry padding;
 
   @override
   ConsumerState<PendingWebUploadsBanner> createState() =>
@@ -92,6 +94,7 @@ class _PendingWebUploadsBannerState
     final deleteFile = ref.read(deleteFileProvider);
     final list = ref.read(recordingsListNotifierProvider.notifier);
     setState(() => _continuing[row.id] = row);
+    var gone = false;
     try {
       final ext = row.format;
       var source = await _storedAudio(row);
@@ -116,6 +119,7 @@ class _PendingWebUploadsBannerState
       final serverId = row.serverId;
       if (serverId == null) {
         await rows.deleteRecording(row.id);
+        gone = true;
         source.dispose();
         return;
       }
@@ -148,13 +152,14 @@ class _PendingWebUploadsBannerState
         await deleteFile(storageKey);
       }
       await rows.deleteRecording(row.id);
+      gone = true;
       unawaited(list.fetchRecordings());
     } on Exception catch (e) {
       if (mounted) {
         showErrorNotice(context, e);
       }
     } finally {
-      busy.release(row.id);
+      if (!gone) busy.release(row.id);
       if (mounted) {
         setState(() {
           _continuing.remove(row.id);
@@ -174,23 +179,26 @@ class _PendingWebUploadsBannerState
     setState(() => _leaving[row.id] = row);
     var givenBack = false;
 
-    void settle() {
-      busy.release(row.id);
-      if (mounted) setState(() => _leaving.remove(row.id));
-    }
-
     Future<void> forget() async {
-      final still = [
-        for (final r in await rows.getPendingWebUploads())
-          if (r.id == row.id) r,
-      ];
-      if (!await discardStoppedWebSends(api, rows, still)) {
-        settle();
-        notice.show(l10n.recording_deleteFailed, tone: QuickNoticeTone.failed);
-        return;
+      var gone = false;
+      try {
+        final still = [
+          for (final r in await rows.getPendingWebUploads())
+            if (r.id == row.id) r,
+        ];
+        gone = await discardStoppedWebSends(api, rows, still);
+        if (!gone) {
+          notice.show(
+            l10n.recording_deleteFailed,
+            tone: QuickNoticeTone.failed,
+          );
+        } else if (row.localFilePath.isNotEmpty) {
+          await deleteFile(row.localFilePath);
+        }
+      } finally {
+        if (!gone) busy.release(row.id);
+        if (mounted) setState(() => _leaving.remove(row.id));
       }
-      if (row.localFilePath.isNotEmpty) await deleteFile(row.localFilePath);
-      settle();
     }
 
     notice.show(
@@ -198,7 +206,8 @@ class _PendingWebUploadsBannerState
       sign: Sign.trash,
       action: QuickNoticeAction.undo(() {
         givenBack = true;
-        settle();
+        busy.release(row.id);
+        if (mounted) setState(() => _leaving.remove(row.id));
       }),
       onGone: () {
         if (!givenBack) unawaited(forget());
@@ -219,7 +228,7 @@ class _PendingWebUploadsBannerState
         shown.every((s) => _leaving.containsKey(s.id))) {
       return const SizedBox.shrink();
     }
-    return NeedsYouBlock(
+    final block = NeedsYouBlock(
       title: AppLocalizations.of(context).sendState_needsYou,
       children: [
         for (final send in shown)
@@ -238,5 +247,6 @@ class _PendingWebUploadsBannerState
           ),
       ],
     );
+    return Padding(padding: widget.padding, child: block);
   }
 }
