@@ -22,25 +22,20 @@ import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
-import '../../storyteller/domain/entities/storyteller.dart';
-import '../../storyteller/presentation/widgets/storyteller_picker.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/pick_audio_files.dart';
 import '../data/services/audio_exporter.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/local_recording_entity_classification.dart';
 import '../domain/entities/register.dart';
-import '../domain/entities/review_pendency.dart';
 import '../domain/recording_edit_policy.dart';
 import '../domain/recording_row_state.dart';
 import 'notifiers/recording_detail_notifier.dart';
 import 'notifiers/recording_detail_state.dart';
 import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/replace_audio_outcome.dart';
-import 'notifiers/storyteller_names_provider.dart';
 import 'recording_need_actions.dart';
 import 'widgets/classify_recording_dialog.dart';
-import 'widgets/complete_ficha_steps.dart';
 import 'widgets/finish_recording_first.dart';
 import 'widgets/move_category_dialog.dart';
 import 'widgets/recording_action_menu.dart';
@@ -85,47 +80,6 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   void initState() {
     super.initState();
     Future.microtask(_notifier.load);
-  }
-
-  Future<void> _onStorytellerChanged(Storyteller? storyteller) async {
-    final recording = _state.recording;
-    if (recording == null) return;
-    final result = await _notifier.setStoryteller(recording, storyteller);
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    switch (result) {
-      case RecordingMutationResult.forbidden:
-        showQuickNotice(
-          context,
-          l10n.recording_updateNoPermission,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.savedLocallyOnly:
-        showSavedOnDeviceOnly(context);
-      // Only a title edit can clash; elsewhere it reads as a plain failure.
-      case RecordingMutationResult.failed ||
-          RecordingMutationResult.titleConflict:
-        showQuickNotice(
-          context,
-          l10n.recording_updateFailed,
-          tone: QuickNoticeTone.failed,
-        );
-      case RecordingMutationResult.success:
-        break;
-    }
-  }
-
-  Future<void> _pickStoryteller() async {
-    final recording = _state.recording;
-    if (recording == null) return;
-    final picked = await showStorytellerPickerSheet(
-      context,
-      projectId: recording.projectId,
-      showAddNew: true,
-      chosenId: recording.storytellerId,
-    );
-    if (picked == null) return;
-    await _onStorytellerChanged(picked);
   }
 
   Future<void> _toggleCleaningStatus() async {
@@ -659,41 +613,10 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     );
   }
 
-  Future<void> _openCompleteFichaSheet() async {
+  Future<void> _openCompleteFichaSheet() {
     final recording = _state.recording;
-    if (recording == null) return;
-    final missing = whatIsMissing(recording);
-    if (missing.contains(MissingDetail.genre) ||
-        missing.contains(MissingDetail.register)) {
-      final saves = <Future<RecordingMutationResult>>[];
-      await showCompleteFichaSteps(
-        context,
-        recording: recording,
-        storyteller: storytellerNameOf(
-          recording,
-          resolved: _state.resolvedStoryteller,
-          names: ref.read(storytellerNamesProvider).valueOrNull,
-        ),
-        onAnswer: (answer) {
-          final save = switch (_state.recording) {
-            final now? => _notifier.classify(now, answer),
-            null => Future.value(RecordingMutationResult.failed),
-          };
-          saves.add(save);
-          return save;
-        },
-      );
-      final outcomes = await Future.wait(saves);
-      if (outcomes.contains(RecordingMutationResult.savedLocallyOnly) &&
-          mounted) {
-        showSavedOnDeviceOnly(context);
-      }
-      return;
-    }
-    if (missing.contains(MissingDetail.storyteller)) return _pickStoryteller();
-    if (missing.contains(MissingDetail.description)) {
-      return openEditDetails(context, ref, widget.recordingId, recording);
-    }
+    if (recording == null) return Future.value();
+    return completeFicha(context, ref, widget.recordingId, recording);
   }
 
   @override
