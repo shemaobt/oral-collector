@@ -103,6 +103,7 @@ class DirectRecordingUploader {
     final (id: serverId, :change) = await _createMetadata(meta);
     final shadowId = webShadowRecordingId(serverId);
     _busy?.hold(shadowId);
+    var sent = false;
     try {
       await _keepShadow(serverId, source, meta);
       if (source.length < _smallFileThreshold) {
@@ -121,8 +122,9 @@ class DirectRecordingUploader {
         );
       }
       await _recordingRepo.deleteRecording(shadowId);
+      sent = true;
     } finally {
-      _busy?.release(shadowId);
+      if (!sent) _busy?.release(shadowId);
     }
     if (change != null) {
       await _sendDetails(serverId, change, onDetailsNotSaved);
