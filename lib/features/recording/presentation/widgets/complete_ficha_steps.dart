@@ -300,7 +300,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
 
   Widget _aboutAnswer(AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 18,
+    spacing: 6,
     children: [
       AppField(
         controller: _about,

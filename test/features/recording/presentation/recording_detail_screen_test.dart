@@ -623,6 +623,7 @@ void main() {
       Future<void>? unreachableAfter,
       String flag = 'missing_classification',
       String? first,
+      String? held,
     }) async {
       api = _SavingApi(unreachableAfter: unreachableAfter);
       await seedRecording();
@@ -630,6 +631,7 @@ void main() {
         recordingId,
         LocalRecordingsCompanion(
           storytellerId: const Value('st-1'),
+          description: Value(held),
           genreId: const Value(kUnclassifiedGenreId),
           reviewFlagsJson: Value(
             encodeReviewFlags([ReviewFlag(code: flag, origin: 'server')]),
@@ -718,6 +720,27 @@ void main() {
       );
 
       expect((await stored()).description, about);
+      expect(api.sent.single.description, about);
+      await unmount(tester);
+    });
+
+    testWidgets('«Salvar» sends a description the device already holds but '
+        'the server does not', (tester) async {
+      const about = 'The river rose and took the bridge.';
+      await openFicha(
+        tester,
+        flag: 'insufficient_description',
+        first: l10n.saveForm_whatAboutRecording,
+        held: about,
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.text(l10n.common_save));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whatAboutRecording).evaluate().isEmpty,
+      );
+
       expect(api.sent.single.description, about);
       await unmount(tester);
     });
