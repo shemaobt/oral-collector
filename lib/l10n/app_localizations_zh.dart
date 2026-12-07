@@ -703,6 +703,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveForm_sendsToProject => '保存后会直接进入项目。';
 
   @override
+  String get saveForm_closeTabHint => '关闭标签页后，可以稍后在“录音列表”中继续。';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return '上传在 $percent% 处停止。音频保存在此浏览器中。';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => '上传已丢弃';
+
+  @override
   String get saveForm_savedAndSent => '录音已保存并发送';
 
   @override
@@ -889,8 +900,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_replaceConfirm => '替换';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return '替换文件必须是 $expected,但得到的是 $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return '请选择 $format 文件，与原文件相同。';
   }
 
   @override
@@ -898,6 +909,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => '音频已替换';
+
+  @override
+  String get recording_replaceForGoodTitle => '替换音频？';
+
+  @override
+  String get recording_replaceForGoodMessage => '项目中的音频将被你选择的文件替换。此操作无法撤销。';
+
+  @override
+  String get recording_replaceForGoodConfirm => '替换';
 
   @override
   String get recording_replaceFailed => '替换音频失败';

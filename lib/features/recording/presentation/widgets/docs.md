@@ -67,9 +67,10 @@ Path: @/lib/features/recording/presentation/widgets
   is web-only.
 - The taxonomy-edit dialogs (classify, move category, secondary
   classification) return a value object the detail screen consumes to
-  call the server and mirror the change locally; the replace-audio
-  dialog is the confirmation gate that fronts
-  `_handleReplaceAudio` on the detail screen.
+  call the server and mirror the change locally. The replace-audio
+  dialog no longer fronts anything, and leaves in ENG-3170: «Trocar o
+  áudio» asks with the kit's question only when it cannot be undone
+  (ENG-3161).
 - Recording-flow widgets (the recording step, scrolling
   waveform, finalizing overlay, confirmation step) consume
   `recordingSessionNotifierProvider` and visualize the segmented
