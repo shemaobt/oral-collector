@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/admin/data/providers.dart';
@@ -313,6 +314,13 @@ void main() {
     await _pull(tester);
     expect(data.asked, isEmpty);
 
+    await tester.tap(find.widgetWithText(Tab, 'Projects'));
+    await tester.pumpAndSettle();
+    expect(find.text(_offline), findsOneWidget);
+    expect(find.text('No projects yet.'), findsNothing);
+    await tester.tap(find.widgetWithText(Tab, 'Overview'));
+    await tester.pumpAndSettle();
+
     sync.reconnect();
     await tester.pumpAndSettle();
     expect(find.text(_offline), findsNothing);
@@ -336,6 +344,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_offline), findsOneWidget);
     expect(find.textContaining('Pull to try again'), findsNothing);
+
+    await tester.tap(find.widgetWithText(Tab, 'Projects'));
+    await tester.pumpAndSettle();
+    expect(find.text(_offline), findsOneWidget);
+    expect(find.textContaining('Pull to try again'), findsNothing);
+  });
+
+  testWidgets('someone who is not a platform admin asks the admin routes '
+      'nothing, even when the internet comes back', (tester) async {
+    final data = FakeAdminData(failing: {#stats, #projects, #cleaning});
+    final sync = _OfflineSync();
+    final router = GoRouter(
+      initialLocation: '/admin',
+      routes: [
+        GoRoute(
+          path: '/admin',
+          builder: (_, _) => const AdminDashboardScreen(),
+        ),
+        GoRoute(path: '/profile', builder: (_, _) => const Scaffold()),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authNotifierProvider.overrideWith(FakeAuthNotifier.new),
+          syncNotifierProvider.overrideWith(() => sync),
+          adminRepositoryProvider.overrideWithValue(data),
+          connectivityServiceProvider.overrideWithValue(_Network()),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.lightTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    sync.reconnect();
+    await tester.pumpAndSettle();
+
+    expect(data.asked, isEmpty);
+    expect(find.textContaining('Pull to try again'), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 20));
   });
 
   testWidgets('on the phone the admin screen has three tabs and no Genres, '
@@ -398,6 +450,12 @@ void main() {
 
       expect(find.byType(ProjectsSection), findsOneWidget);
       expect(find.text('No projects yet.'), findsNothing);
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pumpAndSettle();
+      expect(
+        find.text("Couldn't load the projects. Pull to try again."),
+        findsOneWidget,
+      );
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle(const Duration(seconds: 20));
     }
