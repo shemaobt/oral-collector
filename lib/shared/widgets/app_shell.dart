@@ -13,6 +13,7 @@ import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../features/recording/presentation/notifiers/recording_session_state.dart';
+import '../../features/recording/presentation/save_recording/save_recording_notifier.dart';
 import '../../features/recording/presentation/widgets/leave_recording_dialog.dart';
 import '../../features/recording/presentation/widgets/reduced_quality_notice.dart';
 import '../../l10n/app_localizations.dart';
@@ -140,7 +141,10 @@ class _AppShellState extends ConsumerState<AppShell> {
     final state = ref.read(recordingSessionNotifierProvider);
     final l10n = AppLocalizations.of(context);
     final web = ref.read(isWebPlatformProvider);
-    if (state.isFinalizing || (state.hasFinalizationError && !web)) {
+    final form = _waitingForm;
+    if (form?.discarding ?? false) return;
+    final sending = form?.sending ?? false;
+    if (state.isFinalizing || sending || (state.hasFinalizationError && !web)) {
       showQuickNotice(
         context,
         l10n.recording_savingPleaseWait,
@@ -157,19 +161,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     final pendingResult = ref.read(pendingRecordingDecisionProvider);
     if (pendingResult != null) {
       final sessionId = pendingResult.sessionId;
-      final interrupted = ref.read(
-        interruptedSessionsNotifierProvider.notifier,
-      );
-      final choice = _parksSilently(sessionId)
-          ? LeaveRecordingChoice.keepForLater
-          : await showLeaveRecordingDialog(
-              context,
-              canKeepForLater: sessionId != null,
-            );
-      if (choice == null) return;
-      if (choice == LeaveRecordingChoice.keepForLater) {
-        await interrupted.keepForLater(sessionId!);
+      if (sessionId != null) {
+        await ref
+            .read(interruptedSessionsNotifierProvider.notifier)
+            .keepForLater(sessionId);
       } else {
+        if (!await showLeaveRecordingDialog(context)) return;
         try {
           await file_ops.deleteFile(pendingResult.filePath);
         } catch (_) {}
@@ -211,8 +208,13 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
   }
 
-  bool _parksSilently(String? sessionId) =>
-      sessionId != null && !ref.read(isWebPlatformProvider);
+  SaveRecordingState? get _waitingForm {
+    final waiting = ref.read(pendingRecordingDecisionProvider);
+    if (waiting == null || !ref.exists(saveRecordingProvider(waiting))) {
+      return null;
+    }
+    return ref.read(saveRecordingProvider(waiting));
+  }
 
   List<TabItem> _buildWebTabs(AppLocalizations l10n) {
     final tabs = AppShell._mobileTabs(

@@ -911,8 +911,8 @@ Path: @/lib/features/recording/presentation/notifiers
   tap the item and watch nothing happen, on every launch.
 - **A recovered session is only resolved after the user confirms — no
   silent data loss (ENG-80).** The materialization of a `local_recording`
-  row happens *only* in `ConfirmationStep._save` (see
-  [../widgets/confirmation_step.dart](../widgets/confirmation_step.dart));
+  row happens *only* in the save form (see
+  [../save_recording/save_recording_notifier.dart](../save_recording/save_recording_notifier.dart));
   nothing else creates one. The original recovery "Save" path discarded
   the finalized `RecordingResult` and routed straight to `/recordings`,
   so the assembled audio was left orphaned on disk and no row was ever
