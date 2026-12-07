@@ -14,6 +14,7 @@ import '../../../../shared/widgets/app_choice.dart';
 import '../../../../shared/widgets/app_row.dart';
 import '../../../../shared/widgets/app_rule.dart';
 import '../../../../shared/widgets/app_sheet.dart';
+import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/quick_notice.dart';
@@ -203,7 +204,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                         : Sign.play,
                     semanticLabel: l10n.trim_listenPart(n),
                     size: RoundButtonSize.small,
-                    tone: RoundButtonTone.action,
+                    tone: RoundButtonTone.onCard,
                     onPressed: pieces.isEmpty
                         ? null
                         : () => unawaited(_listen(pieces)),
@@ -283,11 +284,9 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                           .toggleExclude(widget.index),
               )
             else if (!part.out)
-              AppButton(
+              AppWordButton(
                 label: l10n.trim_partTakeOutThis,
                 sign: Sign.trash,
-                tone: HandCutButtonTone.danger,
-                size: HandCutButtonSize.band,
                 onPressed: state.isSaving ? null : _takeOut,
               ),
           ],
