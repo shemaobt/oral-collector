@@ -682,7 +682,11 @@ class LocalRecordingRepository {
       row.secondaryRegisterId,
     ),
     PendingMetadataField.cleaningStatus => row.cleaningStatus,
-    PendingMetadataField.audio => (row.durationSeconds, row.fileSizeBytes),
+    PendingMetadataField.audio => (
+      row.durationSeconds,
+      row.fileSizeBytes,
+      row.localFilePath,
+    ),
     PendingMetadataField.storyteller => row.storytellerId,
   };
 
@@ -1258,4 +1262,7 @@ Set<PendingMetadataField> _editedBetween(
       now.secondaryRegisterId != sent.secondaryRegisterId)
     PendingMetadataField.secondary,
   if (now.storytellerId != sent.storytellerId) PendingMetadataField.storyteller,
+  if ((now.durationSeconds, now.fileSizeBytes) !=
+      (sent.durationSeconds, sent.fileSizeBytes))
+    PendingMetadataField.audio,
 };
