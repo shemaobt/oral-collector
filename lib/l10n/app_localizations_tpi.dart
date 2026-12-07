@@ -790,6 +790,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get saveForm_whatAbout => 'Em i toktok long wanem?';
 
   @override
+  String get saveForm_whatAboutRecording => 'Rekod i toktok long wanem?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'Olsem: Seu Joaquim i tingim taim ples i muv.';
+
+  @override
+  String get recording_fichaComplete => 'Ol samting i pulap pinis';
+
+  @override
   String get saveForm_whatGenre => 'Em i wanem kain?';
 
   @override
