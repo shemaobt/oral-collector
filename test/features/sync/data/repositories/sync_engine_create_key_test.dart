@@ -51,10 +51,7 @@ class KeepingServer {
       final sent = recordings
           .where(
             (r) =>
-                key != null &&
-                r['client_key'] == key &&
-                r['project_id'] == body['project_id'] &&
-                r['gcs_url'] == null,
+                key != null && r['client_key'] == key && r['gcs_url'] == null,
           )
           .firstOrNull;
       if (sent != null) return _json(sent, 200);
@@ -64,7 +61,6 @@ class KeepingServer {
         'user_id': 'user-a',
         'upload_status': 'local',
         'cleaning_status': 'pending',
-        'gcs_url': null,
       };
       recordings.add(made);
       if (_creates == loseAnswerOfCreate) {
