@@ -158,13 +158,34 @@ Path: @/lib/features/recording/presentation
   With a division that counts, «Continuar» pushes «As partes»
   (`parts_screen.dart`, `/recording/:id/trim/divide/parts`): one row per
   part with its times and its own classification or «Igual à gravação»,
-  a part taken out marked «Tirada». «Salvar N partes» asks once, then
+  a part taken out marked «Tirada». A tap on a row opens the part's sheet
+  (`part_sheet.dart`; while «Dividir» saves nothing opens and the sheet
+  writes nothing, since the save already read the parts): its disc plays only what of that part becomes a
+  recording through the editor's player, seeking past stretches cut inside
+  it, and stops at its end or when the sheet closes; its seconds count the
+  same. «Igual à gravação» removes the part's own classification;
+  «Outra classificação» pauses the part and asks genre, subcategory and
+  speech as «Completar ficha» does, writing them to the editor once,
+  together, with the last answer (closed before it, the part stays as it
+  was); only the last question hides an answer that would equal the
+  recording's secondary classification. Closing the questions pauses the
+  recording's disc they show (the recording's screen beneath keeps that
+  player alive), and they name the narrator as the editor's header does,
+  saying nothing while that name is still loading. «Tirar esta parte»
+  takes it out and closes, refused with a notice on the last part kept; a
+  part taken out shows «Voltar» instead, and a part a cut left empty or
+  under a second, even one taken out, shows neither and cannot be listened to (an empty one
+  reads «0 segundos»). «Salvar N partes» asks once, then
   `saveParts`; back does nothing while it saves, and after it Gravações
   replaces the whole stack, with the quick notice «Dividida em N
   gravações». On the phone «Cortar»'s «Salvar» never asks «Salvar
   alterações?»: with nothing taken out (only the volume) it saves at once.
   A part's classification is its genre, subcategory and speech, written
   with « · » between their names (`part_classification.dart`).
+  On the phone «Cortar»'s «Ouvir» plays only what its «Salvar» keeps: it
+  jumps over what is marked to leave and stops after the last audio that
+  stays. The playhead can still be put anywhere. The web's editor and
+  «Dividir em partes» play the whole audio.
   On the web the second column lists the parts (`WebPartRow`): a click on
   the disc plays only that part, «Tirar» takes it out and «Voltar» keeps it
   again; «Juntar tudo de novo» removes every division; with no division the
@@ -283,7 +304,7 @@ Path: @/lib/features/recording/presentation
   is the one screen where the description gate can reject several items at
   once, hence the per-entry inline error rather than a single banner.
 - The page's need actions (edit details, retry, delete, remove the second
-  classification, complete the ficha) live in `recording_need_actions.dart`;
+  classification, complete the ficha, classify) live in `recording_need_actions.dart`;
   the page and the list's «Precisa de você» block call the same functions.
   The list applies the same edit rule per recording.
 - The `_canEditRecording` getter on the detail screen is the
@@ -405,8 +426,13 @@ Path: @/lib/features/recording/presentation
   `showCompleteFichaSteps`
   ([./widgets/complete_ficha_steps.dart](widgets/complete_ficha_steps.dart))
   when the genre or the register is missing, saving each answer through
-  `RecordingDetailNotifier.classify`; otherwise it opens the storyteller
+  `RecordingDetailNotifier.saveClassification`; otherwise it opens the storyteller
   picker or the details editor (ENG-3164 brings those in as steps).
+  «Classificar» in the ⋮ menu opens the same steps asking all three, the
+  recording's answers chosen: a classified recording the server has goes
+  through `moveCategory` with its own second classification, sending the way
+  of speaking only when it changed, any other
+  through `classify` (ENG-3163).
 - `notifiers/` holds the Riverpod notifiers for the recording list,
   recording flow, and detail-screen playback (see
   [./notifiers/docs.md](notifiers/docs.md)); `widgets/` holds the
