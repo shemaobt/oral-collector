@@ -552,6 +552,7 @@
   "admin_totalHours": "zilizorekodiwa kwa jumla",
   "admin_activeUsers": "watu hai",
   "admin_projectName": "Jina",
+  "admin_projectColumn": "Mradi",
   "admin_projectLanguage": "Lugha",
   "admin_projectMembers": "Wanachama",
   "admin_projectRecordings": "Rekodi",

@@ -2197,6 +2197,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_projectName => 'नाम';
 
   @override
+  String get admin_projectColumn => 'प्रोजेक्ट';
+
+  @override
   String get admin_projectLanguage => 'भाषा';
 
   @override

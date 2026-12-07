@@ -611,6 +611,7 @@
   "admin_totalHours": "累计录音",
   "admin_activeUsers": "位活跃用户",
   "admin_projectName": "名称",
+  "admin_projectColumn": "项目",
   "admin_projectLanguage": "语言",
   "admin_projectMembers": "成员",
   "admin_projectRecordings": "录音",

@@ -552,6 +552,7 @@
   "admin_totalHours": "total terekam",
   "admin_activeUsers": "orang aktif",
   "admin_projectName": "Nama",
+  "admin_projectColumn": "Proyek",
   "admin_projectLanguage": "Bahasa",
   "admin_projectMembers": "Anggota",
   "admin_projectRecordings": "Rekaman",

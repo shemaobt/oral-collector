@@ -1259,6 +1259,7 @@
   "admin_totalHours": "recorded in total",
   "admin_activeUsers": "active people",
   "admin_projectName": "Name",
+  "admin_projectColumn": "Project",
   "admin_projectLanguage": "Language",
   "admin_projectMembers": "Members",
   "admin_projectRecordings": "Recordings",

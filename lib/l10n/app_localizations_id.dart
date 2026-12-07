@@ -2168,6 +2168,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_projectName => 'Nama';
 
   @override
+  String get admin_projectColumn => 'Proyek';
+
+  @override
   String get admin_projectLanguage => 'Bahasa';
 
   @override

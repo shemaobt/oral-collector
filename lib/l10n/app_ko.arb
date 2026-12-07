@@ -552,6 +552,7 @@
   "admin_totalHours": "총 녹음 시간",
   "admin_activeUsers": "활동 중인 사람",
   "admin_projectName": "이름",
+  "admin_projectColumn": "프로젝트",
   "admin_projectLanguage": "언어",
   "admin_projectMembers": "구성원",
   "admin_projectRecordings": "녹음",

@@ -2090,6 +2090,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_projectName => '名称';
 
   @override
+  String get admin_projectColumn => '项目';
+
+  @override
   String get admin_projectLanguage => '语言';
 
   @override
