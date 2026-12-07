@@ -132,7 +132,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                         : Sign.play,
                     semanticLabel: l10n.trim_listenPart(n),
                     size: RoundButtonSize.small,
-                    tone: RoundButtonTone.action,
+                    tone: RoundButtonTone.onCard,
                     onPressed: () => unawaited(_listen(start, end)),
                   ),
                 ),
