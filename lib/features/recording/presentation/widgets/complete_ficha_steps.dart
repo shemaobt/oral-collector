@@ -28,6 +28,7 @@ Future<void> showCompleteFichaSteps(
   required String? storyteller,
   required SaveClassification onAnswer,
   bool askAll = false,
+  bool saveAtTheEnd = false,
 }) => showAppSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -38,6 +39,7 @@ Future<void> showCompleteFichaSteps(
     storyteller: storyteller,
     onAnswer: onAnswer,
     askAll: askAll,
+    saveAtTheEnd: saveAtTheEnd,
   ),
 );
 
@@ -49,12 +51,14 @@ class _CompleteFichaSteps extends ConsumerStatefulWidget {
     required this.storyteller,
     required this.onAnswer,
     required this.askAll,
+    required this.saveAtTheEnd,
   });
 
   final LocalRecordingEntity recording;
   final String? storyteller;
   final SaveClassification onAnswer;
   final bool askAll;
+  final bool saveAtTheEnd;
 
   @override
   ConsumerState<_CompleteFichaSteps> createState() => _StepsState();
@@ -107,14 +111,22 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     secondaryRegisterId: now.secondaryRegisterId,
   );
 
-  bool _offered(ClassifyResult answer) => !secondaryEqualsPrimary(
-    primaryGenreId: answer.genreId,
-    primarySubcategoryId: answer.subcategoryId,
-    primaryRegisterId: answer.registerId,
-    secondaryGenreId: answer.secondaryGenreId,
-    secondarySubcategoryId: answer.secondarySubcategoryId,
-    secondaryRegisterId: answer.secondaryRegisterId,
-  );
+  bool _offered(ClassifyResult answer, {required _Ask? next}) =>
+      (widget.saveAtTheEnd && next != null) ||
+      !secondaryEqualsPrimary(
+        primaryGenreId: answer.genreId,
+        primarySubcategoryId: answer.subcategoryId,
+        primaryRegisterId: answer.registerId,
+        secondaryGenreId: answer.secondaryGenreId,
+        secondarySubcategoryId: answer.secondarySubcategoryId,
+        secondaryRegisterId: answer.secondaryRegisterId,
+      );
+
+  _Ask? _afterGenre(Genre genre) => genre.subcategories.isNotEmpty
+      ? _Ask.subcategory
+      : _asksRegister
+      ? _Ask.register
+      : null;
 
   Future<void> _answer(
     _Ask asked, {
@@ -130,6 +142,10 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
       subcategoryId: subcategoryId,
       registerId: registerId,
     );
+    if (widget.saveAtTheEnd && next != null) {
+      _now.value = answer;
+      return setState(() => _trail.add(next));
+    }
     _saving = true;
     final RecordingMutationResult outcome;
     try {
@@ -192,7 +208,10 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
               choices: [
                 for (final genre in genres)
                   if (recordingHasGenre(genre.id) &&
-                      _offered(_with(now, genreId: genre.id)))
+                      _offered(
+                        _with(now, genreId: genre.id),
+                        next: _afterGenre(genre),
+                      ))
                     genreChoice(
                       l10n,
                       genre,
@@ -200,11 +219,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                       onTap: () => _answer(
                         ask,
                         genreId: genre.id,
-                        next: genre.subcategories.isNotEmpty
-                            ? _Ask.subcategory
-                            : _asksRegister
-                            ? _Ask.register
-                            : null,
+                        next: _afterGenre(genre),
                       ),
                     ),
               ],
@@ -212,7 +227,10 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
             _Ask.subcategory => _rows([
               for (final subcategory
                   in chosen?.subcategories ?? <Subcategory>[])
-                if (_offered(_with(now, subcategoryId: subcategory.id)))
+                if (_offered(
+                  _with(now, subcategoryId: subcategory.id),
+                  next: _asksRegister ? _Ask.register : null,
+                ))
                   SaveChoiceRow(
                     name: localizedSubcategoryName(
                       l10n,
@@ -233,7 +251,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
             ]),
             _Ask.register => _rows([
               for (final register in kRegisters)
-                if (_offered(_with(now, registerId: register.id)))
+                if (_offered(_with(now, registerId: register.id), next: null))
                   SaveChoiceRow(
                     name: localizedRegisterName(l10n, register.name),
                     chosen: register.id == now.registerId,
