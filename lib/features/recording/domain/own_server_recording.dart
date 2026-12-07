@@ -55,23 +55,25 @@ bool isOwnFinishedRecording(ServerRecording server, OwnRecordingClaim claim) =>
 Set<PendingMetadataField> detailsToChange(
   Map<String, dynamic> sent,
   ServerRecording held,
-) => !_isCutShort(held)
-    ? const {}
-    : {
-        if (sent['description'] != held.description)
-          PendingMetadataField.description,
-        if (sent['genre_id'] != held.genreId) PendingMetadataField.genre,
-        if (sent['subcategory_id'] != held.subcategoryId)
-          PendingMetadataField.subcategory,
-        if (sent['register_id'] != held.registerId)
-          PendingMetadataField.register,
-        if (sent['secondary_genre_id'] != held.secondaryGenreId ||
-            sent['secondary_subcategory_id'] != held.secondarySubcategoryId ||
-            sent['secondary_register_id'] != held.secondaryRegisterId)
-          PendingMetadataField.secondary,
-        if (sent['storyteller_id'] != held.storytellerId)
-          PendingMetadataField.storyteller,
-      };
+) => _isCutShort(held) ? detailsDiffering(sent, held) : const {};
+
+Set<PendingMetadataField> detailsDiffering(
+  Map<String, dynamic> sent,
+  ServerRecording held,
+) => {
+  if (sent['title'] != held.title) PendingMetadataField.title,
+  if (sent['description'] != held.description) PendingMetadataField.description,
+  if (sent['genre_id'] != held.genreId) PendingMetadataField.genre,
+  if (sent['subcategory_id'] != held.subcategoryId)
+    PendingMetadataField.subcategory,
+  if (sent['register_id'] != held.registerId) PendingMetadataField.register,
+  if (sent['secondary_genre_id'] != held.secondaryGenreId ||
+      sent['secondary_subcategory_id'] != held.secondarySubcategoryId ||
+      sent['secondary_register_id'] != held.secondaryRegisterId)
+    PendingMetadataField.secondary,
+  if (sent['storyteller_id'] != held.storytellerId)
+    PendingMetadataField.storyteller,
+};
 
 Future<ServerRecording?> findOwnFinishedRecording(
   RecordingApiRepository api,

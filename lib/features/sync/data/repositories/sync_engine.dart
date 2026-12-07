@@ -29,6 +29,7 @@ import '../../../../shared/utils/recording_title.dart';
 import '../../../recording/data/repositories/local_recording_repository.dart';
 import '../../../recording/domain/entities/pending_metadata_field.dart';
 import '../../../recording/domain/entities/review_flag.dart';
+import '../../../recording/domain/entities/server_recording.dart';
 import '../../../recording/domain/own_server_recording.dart';
 import '../../../recording/domain/repositories/recording_api_repository.dart';
 import '../../../recording/domain/upload_refusal.dart';
@@ -414,6 +415,7 @@ class SyncEngineImpl implements SyncEngine {
           'file_size_bytes': recording.fileSizeBytes,
           'format': recording.format,
           'recorded_at': recording.recordedAt.toUtc().toIso8601String(),
+          'client_key': recording.id,
         };
         _addOptionalCreateFields(createBody, recording);
         final storytellerId = await _withoutLostTemporaryStoryteller(recording);
@@ -602,6 +604,13 @@ class SyncEngineImpl implements SyncEngine {
       final response = await _postCreate(recording, body);
       if (response.statusCode != 409) {
         final data = decodeObject(response);
+        if (response.statusCode == 200) {
+          await _oweDetails(
+            recording.id,
+            detailsDiffering(body, ServerRecording.fromJson(data)),
+            sender,
+          );
+        }
         return (
           id: readString(data, 'id'),
           flags: readReviewFlagsOrNull(data),
@@ -620,13 +629,7 @@ class SyncEngineImpl implements SyncEngine {
       );
       if (own != null &&
           await _recordingRepo.getRecordingByServerId(own.id) == null) {
-        final owed = detailsToChange(body, own);
-        await _recordingRepo.markMetadataPending(
-          recording.id,
-          owed,
-          editedBy: sender,
-        );
-        _createLeftEditsOwed |= owed.isNotEmpty;
+        await _oweDetails(recording.id, detailsToChange(body, own), sender);
         return (id: own.id, flags: own.reviewFlags, sent: sentAs(title));
       }
       final automatic = recording.automaticTitle;
@@ -647,6 +650,15 @@ class SyncEngineImpl implements SyncEngine {
       }
       title = renamed;
     }
+  }
+
+  Future<void> _oweDetails(
+    String id,
+    Set<PendingMetadataField> owed,
+    String sender,
+  ) async {
+    await _recordingRepo.markMetadataPending(id, owed, editedBy: sender);
+    _createLeftEditsOwed |= owed.isNotEmpty;
   }
 
   Future<http.Response> _postCreate(
