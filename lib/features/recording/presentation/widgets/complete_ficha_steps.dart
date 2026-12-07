@@ -10,23 +10,27 @@ import '../../../../shared/widgets/row_group.dart';
 import '../../../genre/domain/entities/genre.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../../genre/presentation/widgets/genre_choices.dart';
+import '../../../storyteller/domain/entities/storyteller.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/register.dart';
 import '../../domain/entities/review_pendency.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../save_recording/subcategory_step.dart' show SaveChoiceRow;
+import '../save_recording/who_told_step.dart' show StorytellerChoices;
 import 'classify_recording_dialog.dart' show ClassifyResult;
 import 'ficha_step_frame.dart';
 
 typedef SaveClassification =
     Future<RecordingMutationResult> Function(ClassifyResult);
+typedef SaveStoryteller = Future<RecordingMutationResult> Function(Storyteller);
 
 Future<void> showCompleteFichaSteps(
   BuildContext context, {
   required LocalRecordingEntity recording,
   required String? storyteller,
   required SaveClassification onAnswer,
+  SaveStoryteller? onStoryteller,
   bool askAll = false,
   bool saveAtTheEnd = false,
 }) => showAppSheet<void>(
@@ -38,18 +42,20 @@ Future<void> showCompleteFichaSteps(
     recording: recording,
     storyteller: storyteller,
     onAnswer: onAnswer,
+    onStoryteller: onStoryteller,
     askAll: askAll,
     saveAtTheEnd: saveAtTheEnd,
   ),
 );
 
-enum _Ask { genre, subcategory, register }
+enum _Ask { genre, subcategory, register, storyteller }
 
 class _CompleteFichaSteps extends ConsumerStatefulWidget {
   const _CompleteFichaSteps({
     required this.recording,
     required this.storyteller,
     required this.onAnswer,
+    required this.onStoryteller,
     required this.askAll,
     required this.saveAtTheEnd,
   });
@@ -57,6 +63,7 @@ class _CompleteFichaSteps extends ConsumerStatefulWidget {
   final LocalRecordingEntity recording;
   final String? storyteller;
   final SaveClassification onAnswer;
+  final SaveStoryteller? onStoryteller;
   final bool askAll;
   final bool saveAtTheEnd;
 
@@ -77,6 +84,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     ),
   );
   late final _trail = [_asks(null).first];
+  late String? _storytellerId = widget.recording.storytellerId;
   bool _saving = false;
 
   bool get _asksGenre =>
@@ -95,6 +103,10 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     if (_asksGenre && (chosen?.subcategories.isNotEmpty ?? true))
       _Ask.subcategory,
     if (_asksRegister) _Ask.register,
+    if (!widget.askAll &&
+        widget.onStoryteller != null &&
+        _missing.contains(MissingDetail.storyteller))
+      _Ask.storyteller,
   ];
 
   Genre? _genre(List<Genre> genres) =>
@@ -177,9 +189,12 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     if (saved && mounted) keep();
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     if (!saved) {
+      final l10n = AppLocalizations.of(context);
       return showQuickNotice(
         context,
-        AppLocalizations.of(context).recording_updateFailed,
+        outcome == RecordingMutationResult.forbidden
+            ? l10n.recording_updateNoPermission
+            : l10n.recording_updateFailed,
         tone: QuickNoticeTone.failed,
       );
     }
@@ -215,6 +230,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                   : localizedGenreShortName(l10n, chosen.name, id: chosen.id),
             ),
             _Ask.register => l10n.saveForm_howWasSpeech,
+            _Ask.storyteller => l10n.saveForm_whoTold,
           },
           answers: switch (ask) {
             _Ask.genre => BigChoiceRow(
@@ -278,6 +294,15 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                     ),
                   ),
             ]),
+            _Ask.storyteller => StorytellerChoices(
+              projectId: widget.recording.projectId,
+              chosenId: _storytellerId,
+              onChosen: (storyteller) => _save(
+                ask,
+                () => widget.onStoryteller!(storyteller),
+                () => _storytellerId = storyteller.id,
+              ),
+            ),
           },
         );
       },

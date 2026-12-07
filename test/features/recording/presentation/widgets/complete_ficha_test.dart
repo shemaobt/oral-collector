@@ -20,6 +20,12 @@ import 'package:oral_collector/features/recording/presentation/widgets/classify_
 import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_pill.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_steps.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/ficha_step_frame.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
 
@@ -62,6 +68,36 @@ class _Genres extends GenreNotifier {
       Genre(id: 'discourse', name: 'Oral Discourse'),
     ],
   );
+}
+
+Storyteller _person(String id, String name, {String projectId = 'p1'}) =>
+    Storyteller(
+      id: id,
+      projectId: projectId,
+      name: name,
+      sex: StorytellerSex.female,
+      externalAcceptanceConfirmed: true,
+      createdAt: DateTime(2026),
+    );
+
+final _iraci = _person('st-iraci', 'Dona Iraci');
+final _joaquim = _person('st-joaquim', 'Seu Joaquim');
+final _elsewhere = _person('st-else', 'Dona Zefa', projectId: 'p2');
+
+class _Storytellers extends ProjectStorytellersNotifier {
+  @override
+  ProjectStorytellersState build() => ProjectStorytellersState(
+    projectId: 'p1',
+    storytellers: [_iraci, _joaquim],
+  );
+
+  @override
+  Future<void> fetch(String projectId) async {}
+}
+
+class _Sync extends SyncNotifier {
+  @override
+  SyncState build() => const SyncState(isOnline: true);
 }
 
 Widget host(Widget child) => MaterialApp(
@@ -128,6 +164,8 @@ void main() {
       String? secondarySubcategoryId,
       String? secondaryRegisterId,
       Future<RecordingMutationResult> Function()? respond,
+      String? storytellerId = 'st-0',
+      List<Storyteller>? told,
       bool saveAtTheEnd = false,
     }) async {
       final saved = <ClassifyResult>[];
@@ -148,6 +186,8 @@ void main() {
         uploadedBytes: 0,
         subcategoryId: subcategoryId,
         registerId: registerId,
+        storytellerId: storytellerId,
+        description: 'Seu Joaquim lembra a mudança da aldeia.',
         secondaryGenreId: secondaryGenreId,
         secondarySubcategoryId: secondarySubcategoryId,
         secondaryRegisterId: secondaryRegisterId,
@@ -155,6 +195,8 @@ void main() {
         reviewFlags: [
           if (registerId != null && !complete)
             const ReviewFlag(code: 'missing_classification', origin: 'server'),
+          if (registerId != null && storytellerId == null)
+            const ReviewFlag(code: 'missing_storyteller', origin: 'server'),
         ],
       );
       await pumpAtTextScale(
@@ -164,6 +206,11 @@ void main() {
         overrides: [
           genreNotifierProvider.overrideWith(_Genres.new),
           audioPlayerFactoryProvider.overrideWithValue(_player),
+          projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
+          syncNotifierProvider.overrideWith(_Sync.new),
+          recentStorytellersProvider.overrideWith(
+            (_) async => [_iraci, _elsewhere],
+          ),
         ],
         child: Builder(
           builder: (context) => TextButton(
@@ -176,6 +223,11 @@ void main() {
                     storyteller: null,
                     askAll: askAll,
                     saveAtTheEnd: saveAtTheEnd,
+                    onStoryteller: (storyteller) {
+                      told?.add(storyteller);
+                      return respond?.call() ??
+                          Future.value(RecordingMutationResult.success);
+                    },
                     onAnswer: (answer) {
                       saved.add(answer);
                       return respond?.call() ??
@@ -591,6 +643,64 @@ void main() {
       expect(saved.last.subcategoryId, 'origin');
     });
 
+    group('who told it', () {
+      testWidgets('is asked after the classification, and the tap saves it', (
+        tester,
+      ) async {
+        final told = <Storyteller>[];
+        await open(
+          tester,
+          genreId: 'narrative',
+          storytellerId: null,
+          told: told,
+        );
+        expect(dots(1, 2), findsOneWidget);
+
+        await answer(tester, pt.register_casual);
+        expect(find.text(pt.saveForm_whoTold), findsOneWidget);
+        expect(dots(2, 2), findsOneWidget);
+        await answer(tester, 'Dona Iraci');
+
+        expect(told.map((s) => s.id), ['st-iraci']);
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
+
+      testWidgets('is the only step when only it is missing, and «Outro» '
+          'picks from the whole list', (tester) async {
+        final told = <Storyteller>[];
+        await open(
+          tester,
+          genreId: 'narrative',
+          registerId: 'casual',
+          complete: true,
+          storytellerId: null,
+          told: told,
+        );
+        expect(dots(1, 1), findsOneWidget);
+        expect(find.text('Dona Zefa'), findsNothing);
+        await tester.tap(find.bySemanticsLabel(pt.saveForm_otherPerson));
+        await tester.pumpAndSettle();
+        await answer(tester, 'Seu Joaquim');
+
+        expect(told.map((s) => s.id), ['st-joaquim']);
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
+
+      testWidgets('stays when the person may not change it', (tester) async {
+        await open(
+          tester,
+          genreId: 'narrative',
+          registerId: 'casual',
+          complete: true,
+          storytellerId: null,
+          respond: () => Future.value(RecordingMutationResult.forbidden),
+        );
+        await answer(tester, 'Dona Iraci');
+        expect(find.text(pt.saveForm_whoTold), findsOneWidget);
+        expect(find.text(pt.recording_updateNoPermission), findsOneWidget);
+      });
+    });
+
     group('classificar', () {
       testWidgets('a classified recording is asked all three steps, each with '
           'its answer chosen', (tester) async {
@@ -601,6 +711,7 @@ void main() {
           registerId: 'casual',
           askAll: true,
           complete: true,
+          storytellerId: null,
         );
         expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
         expect(dots(1, 3), findsOneWidget);
