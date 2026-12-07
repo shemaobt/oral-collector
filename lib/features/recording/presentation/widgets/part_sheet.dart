@@ -270,16 +270,22 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                     ),
                   ),
                   chosen: !state.hasOwnClassification(widget.index),
-                  onTap: () => ref
-                      .read(trimEditorProvider(widget.recordingId).notifier)
-                      .sameAsRecording(widget.index),
+                  onTap: state.isSaving
+                      ? null
+                      : () => ref
+                            .read(
+                              trimEditorProvider(widget.recordingId).notifier,
+                            )
+                            .sameAsRecording(widget.index),
                 ),
                 const AppRule(),
                 _ClassificationRow(
                   title: l10n.trim_partOtherClassification,
                   detail: l10n.trim_partOtherClassificationHint,
                   chosen: state.hasOwnClassification(widget.index),
-                  onTap: () => unawaited(_classifyOtherwise()),
+                  onTap: state.isSaving
+                      ? null
+                      : () => unawaited(_classifyOtherwise()),
                 ),
               ],
             ),
@@ -319,7 +325,7 @@ class _ClassificationRow extends StatelessWidget {
   final String title;
   final String detail;
   final bool chosen;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(

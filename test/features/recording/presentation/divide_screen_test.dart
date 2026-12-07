@@ -715,4 +715,25 @@ void main() {
     expect(find.textContaining('Sem narrador'), findsNothing);
     expect(find.textContaining('3:00 · '), findsOneWidget);
   });
+
+  testWidgets('while «Dividir» saves, a tap on a part opens nothing', (
+    tester,
+  ) async {
+    final exported = Completer<List<SplitSegmentSpec>>();
+    await openPartsDividedAt1(
+      tester,
+      overrides: [
+        authNotifierProvider.overrideWith(FakeAuthNotifier.new),
+        syncNotifierProvider.overrideWith(OnlineSync.new),
+        localSegmentExporterProvider.overrideWithValue((_) => exported.future),
+      ],
+    );
+    await tapText(tester, 'Salvar 2 partes');
+    await tapText(tester, 'Dividir');
+
+    await tapPart(tester, 2);
+
+    expect(otherClassification(), findsNothing);
+    expect(find.bySemanticsLabel('Ouvir a parte 2'), findsNothing);
+  });
 }
