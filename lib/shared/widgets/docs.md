@@ -248,9 +248,10 @@ Path: @/lib/shared/widgets
   a brush title, one sentence and the button that solves it, passed in as a
   widget and held to the block's width at 44 high; in dark the block is
   peach, so it lays the note palette over everything it holds: ink and
-  button fill `noteInk`, cream on that fill, muted `#5A5A3E`, `card` and
-  `pale` the note's ground `noteGround`, and the warm printed shadow
-  `PrintedShadows.onNote` through `PrintedShadowsOverride`. Content that
+  button fill `noteInk`, cream on that fill, muted `#5A5A3E`, `card` the
+  note's ground `noteGround`, `pale` the note's `notePale`, and the warm
+  printed shadow `PrintedShadows.onNote` through `PrintedShadowsOverride`.
+  Content that
   reads those `AppColors` roles needs no colour of its own; `background`,
   `soft`, `error` and the rest stay dark-mode values; with no
   `action` the block is the title and the sentence alone.
