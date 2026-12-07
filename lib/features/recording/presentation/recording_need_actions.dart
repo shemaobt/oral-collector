@@ -175,28 +175,41 @@ Future<void> runNeedAction(
   BuildContext context,
   WidgetRef ref,
   String detailId,
-  LocalRecordingEntity recording,
+  LocalRecordingEntity listed,
   RecordingNeedAction action, {
   required Future<void> Function() delete,
-}) => switch (action) {
-  RecordingNeedAction.rename || RecordingNeedAction.editAgain =>
-    openEditDetails(context, ref, detailId, recording),
-  RecordingNeedAction.writeDescription => openEditDetails(
-    context,
-    ref,
-    detailId,
-    recording,
-    forDescription: true,
-  ),
-  RecordingNeedAction.retry => retryUpload(ref, detailId, recording),
-  RecordingNeedAction.delete => delete(),
-  RecordingNeedAction.removeSecondary => clearSecondaryClassification(
-    context,
-    ref,
-    detailId,
-    recording,
-  ),
-};
+}) async {
+  final provider = recordingDetailProvider(detailId);
+  final hold = ref.listenManual(provider, (_, _) {});
+  try {
+    if (ref.read(provider).recording == null) {
+      await ref.read(provider.notifier).load();
+    }
+    if (!context.mounted) return;
+    final recording = ref.read(provider).recording ?? listed;
+    await switch (action) {
+      RecordingNeedAction.rename || RecordingNeedAction.editAgain =>
+        openEditDetails(context, ref, detailId, recording),
+      RecordingNeedAction.writeDescription => openEditDetails(
+        context,
+        ref,
+        detailId,
+        recording,
+        forDescription: true,
+      ),
+      RecordingNeedAction.retry => retryUpload(ref, detailId, recording),
+      RecordingNeedAction.delete => delete(),
+      RecordingNeedAction.removeSecondary => clearSecondaryClassification(
+        context,
+        ref,
+        detailId,
+        recording,
+      ),
+    };
+  } finally {
+    hold.close();
+  }
+}
 
 Future<void> _changeStoryteller(
   BuildContext context,

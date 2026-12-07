@@ -254,7 +254,8 @@ Path: @/lib/shared/widgets
   Content that
   reads those `AppColors` roles needs no colour of its own; `background`,
   `soft`, `error` and the rest stay dark-mode values; with no
-  `action` the block is the title and the sentence alone.
+  `action` the block is the title and the sentence alone. `children` stack
+  under the title, each 12 apart, for a block that holds several entries.
 - **Regression coverage** lives in
   [/test/shared/widgets](/test/shared/widgets), pumping each widget at the
   ceiling via [/test/support/text_scale.dart](/test/support/text_scale.dart)
