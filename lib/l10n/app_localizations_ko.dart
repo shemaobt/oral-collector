@@ -2229,6 +2229,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_clean => '클리닝';
 
   @override
+  String get admin_markAll => '모두 선택';
+
+  @override
+  String admin_markRecording(String title) {
+    return '$title 선택';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return '$title 클리닝';
+  }
+
+  @override
   String get admin_deselectAll => '전체 선택 해제';
 
   @override

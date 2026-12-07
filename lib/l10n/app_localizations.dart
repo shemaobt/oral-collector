@@ -3656,6 +3656,24 @@ abstract class AppLocalizations {
   /// **'Clean'**
   String get admin_clean;
 
+  /// No description provided for @admin_markAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all'**
+  String get admin_markAll;
+
+  /// No description provided for @admin_markRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {title}'**
+  String admin_markRecording(String title);
+
+  /// No description provided for @admin_cleanRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean {title}'**
+  String admin_cleanRecording(String title);
+
   /// No description provided for @admin_deselectAll.
   ///
   /// In en, this message translates to:

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
@@ -9,6 +10,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_table.dart';
 
 import '../../../../support/router_app.dart';
 import '../../../../support/text_scale.dart';
@@ -105,8 +107,8 @@ void main() {
     );
   });
 
-  testWidgets('on the web a narrow window shows the table, with no band about '
-      'the web', (tester) async {
+  testWidgets('on the web a narrow window shows the table at its width, '
+      'scrolling sideways, with no band about the web', (tester) async {
     await _show(
       tester,
       [_recording('a', title: 'A criação')],
@@ -117,6 +119,7 @@ void main() {
     expect(find.text('Duração'), findsOneWidget);
     expect(find.text('A criação'), findsOneWidget);
     expect(find.textContaining('exclusivo para web'), findsNothing);
+    expect(tester.getSize(find.byType(AppTable)).width, greaterThan(600));
   });
 
   testWidgets('on the web an empty queue says so, and with no internet a band '
@@ -134,5 +137,55 @@ void main() {
       find.text('Sem internet. Os números voltam quando a internet voltar.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('on the web each row shows its length, size, format and day, and '
+      'names its tick and its «Limpar» by the title', (tester) async {
+    await _show(
+      tester,
+      [_recording('a', title: 'A criação'), _recording('b')],
+      web: true,
+      size: const Size(1280, 800),
+    );
+
+    expect(find.text('3:12'), findsNWidgets(2));
+    expect(find.text('4,2 MB'), findsNWidgets(2));
+    expect(find.text('M4A'), findsNWidgets(2));
+    expect(find.text('1 jan 2026'), findsNWidgets(2));
+    expect(find.bySemanticsLabel('Marcar A criação'), findsOneWidget);
+    expect(find.bySemanticsLabel('Limpar A criação'), findsOneWidget);
+    expect(find.bySemanticsLabel('Marcar Sem título'), findsOneWidget);
+    final untitled = tester.widget<Text>(find.text('Sem título'));
+    final context = tester.element(find.byType(CleaningSection));
+    expect(untitled.style?.color, AppColors.of(context).secondary);
+  });
+
+  testWidgets('«Marcar todas» marks every row, and again unmarks every row', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      [
+        _recording('a', title: 'A criação'),
+        _recording('b', title: 'O dilúvio'),
+      ],
+      web: true,
+      size: const Size(1280, 800),
+    );
+    Matcher marked(bool on) => isSemantics(isChecked: on);
+    SemanticsNode tick(String title) =>
+        tester.getSemantics(find.bySemanticsLabel('Marcar $title'));
+
+    await tester.tap(find.bySemanticsLabel('Marcar todas'));
+    await tester.pump();
+
+    expect(tick('A criação'), marked(true));
+    expect(tick('O dilúvio'), marked(true));
+
+    await tester.tap(find.bySemanticsLabel('Marcar todas'));
+    await tester.pump();
+
+    expect(tick('A criação'), marked(false));
+    expect(tick('O dilúvio'), marked(false));
   });
 }
