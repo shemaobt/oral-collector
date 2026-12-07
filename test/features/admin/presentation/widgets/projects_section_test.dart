@@ -29,6 +29,7 @@ Future<void> _show(
   bool unknown = false,
   bool failed = false,
   bool wide = false,
+  VoidCallback? onRetry,
 }) async {
   tester.view.physicalSize = kPhoneSize;
   tester.view.devicePixelRatio = 1;
@@ -46,6 +47,7 @@ Future<void> _show(
             unknown: unknown,
             failed: failed,
             wide: wide,
+            onRetry: onRetry,
           ),
         ),
       ),
@@ -122,7 +124,25 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(find.text('Tentar de novo'), findsNothing);
       expect(find.text('Ainda não há projetos.'), findsNothing);
+    });
+
+    testWidgets('on the web the failed card names no pull, and its button '
+        'asks again (wide: $wide)', (tester) async {
+      var asked = 0;
+      await _show(
+        tester,
+        const [],
+        unknown: true,
+        failed: true,
+        wide: wide,
+        onRetry: () => asked++,
+      );
+
+      expect(find.text('Não deu para carregar os projetos.'), findsOneWidget);
+      await tester.tap(find.text('Tentar de novo'));
+      expect(asked, 1);
     });
   }
 }

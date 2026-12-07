@@ -2170,6 +2170,16 @@ class AppLocalizationsTpi extends AppLocalizations {
       'I no inap lodim lain bilong klining. Pulim i go daun na traim gen.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'I no inap lodim ol namba.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'I no inap lodim ol projek.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'I no inap lodim lain bilong klining.';
+
+  @override
   String get admin_totalProjects => 'ol projek';
 
   @override

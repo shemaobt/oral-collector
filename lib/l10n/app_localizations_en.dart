@@ -2187,6 +2187,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t load the cleaning queue. Pull to try again.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'Couldn\'t load the numbers.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Couldn\'t load the projects.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => 'Couldn\'t load the cleaning queue.';
+
+  @override
   String get admin_totalProjects => 'projects';
 
   @override

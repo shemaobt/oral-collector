@@ -3434,6 +3434,24 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load the cleaning queue. Pull to try again.'**
   String get admin_cleaningNotLoaded;
 
+  /// No description provided for @admin_statsNotLoadedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the numbers.'**
+  String get admin_statsNotLoadedWeb;
+
+  /// No description provided for @admin_projectsNotLoadedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the projects.'**
+  String get admin_projectsNotLoadedWeb;
+
+  /// No description provided for @admin_cleaningNotLoadedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the cleaning queue.'**
+  String get admin_cleaningNotLoadedWeb;
+
   /// No description provided for @admin_totalProjects.
   ///
   /// In en, this message translates to:

@@ -2093,6 +2093,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_cleaningNotLoaded => '클리닝 대기열을 불러오지 못했습니다. 아래로 당겨 다시 시도하세요.';
 
   @override
+  String get admin_statsNotLoadedWeb => '숫자를 불러오지 못했습니다.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => '프로젝트를 불러오지 못했습니다.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => '클리닝 대기열을 불러오지 못했습니다.';
+
+  @override
   String get admin_totalProjects => '프로젝트';
 
   @override

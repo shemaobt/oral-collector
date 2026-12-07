@@ -82,6 +82,12 @@ class QuickNotice {
       uncut: uncut || action != null,
     ),
   );
+
+  void drop(Object key) {
+    final waiting = _stages[_overlay]?.waiting;
+    final at = waiting?.indexWhere((r) => r.key == key) ?? -1;
+    if (at >= 0) waiting!.removeAt(at).onGone?.call();
+  }
 }
 
 class _Request {

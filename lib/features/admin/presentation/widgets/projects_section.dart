@@ -4,6 +4,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_table.dart';
 import '../../../../shared/widgets/app_tile.dart';
@@ -16,6 +17,7 @@ import '../../../project/domain/entities/project.dart';
 const double _headingGap = 6;
 const double _rowHeight = 76;
 const double _signGap = 14;
+const double _retryGap = 14;
 const double _lineGap = 2;
 const _dash = '—';
 
@@ -27,6 +29,7 @@ class ProjectsSection extends StatelessWidget {
     this.unknown = false,
     this.failed = false,
     this.wide = false,
+    this.onRetry,
   });
 
   final List<Project> projects;
@@ -34,6 +37,7 @@ class ProjectsSection extends StatelessWidget {
   final bool unknown;
   final bool failed;
   final bool wide;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +46,10 @@ class ProjectsSection extends StatelessWidget {
       _ when waiting => const AppTile(
         padding: EdgeInsets.all(18),
         child: StillRows(),
+      ),
+      [] when failed && onRetry != null => _NoProjects(
+        l10n.admin_projectsNotLoadedWeb,
+        onRetry: onRetry,
       ),
       [] when failed => _NoProjects(l10n.admin_projectsNotLoaded),
       [] when unknown => const SizedBox.shrink(),
@@ -84,20 +92,35 @@ class ProjectsSection extends StatelessWidget {
 }
 
 class _NoProjects extends StatelessWidget {
-  const _NoProjects(this.words);
+  const _NoProjects(this.words, {this.onRetry});
 
   final String words;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
     child: AppTile(
       padding: const EdgeInsets.all(18),
-      child: Text(
-        words,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: AppColors.of(context).secondary,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: _retryGap,
+        children: [
+          Text(
+            words,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.of(context).secondary,
+            ),
+          ),
+          if (onRetry != null)
+            AppButton(
+              label: AppLocalizations.of(context).common_retry,
+              sign: Sign.again,
+              tone: HandCutButtonTone.quietOnCard,
+              size: HandCutButtonSize.small,
+              onPressed: onRetry,
+            ),
+        ],
       ),
     ),
   );
