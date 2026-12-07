@@ -1733,8 +1733,8 @@ abstract class AppLocalizations {
   /// No description provided for @recording_replaceFormatMismatch.
   ///
   /// In en, this message translates to:
-  /// **'Replacement must be a {expected} file, but got {actual}'**
-  String recording_replaceFormatMismatch(String expected, String actual);
+  /// **'Choose a {format} file, like the original.'**
+  String recording_replaceFormatMismatch(String format);
 
   /// No description provided for @recording_replaceInvalidAudio.
   ///
@@ -1747,6 +1747,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Audio replaced'**
   String get recording_replaceSuccess;
+
+  /// No description provided for @recording_replaceForGoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the audio?'**
+  String get recording_replaceForGoodTitle;
+
+  /// No description provided for @recording_replaceForGoodMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The project\'s audio is replaced by the file you pick. This can\'t be undone.'**
+  String get recording_replaceForGoodMessage;
+
+  /// No description provided for @recording_replaceForGoodConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get recording_replaceForGoodConfirm;
 
   /// No description provided for @recording_replaceFailed.
   ///
