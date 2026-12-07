@@ -13,7 +13,6 @@ import 'package:oral_collector/features/genre/presentation/notifiers/genre_state
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
-import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
@@ -119,12 +118,14 @@ void main() {
     Future<List<ClassifyResult>> open(
       WidgetTester tester, {
       String genreId = kUnclassifiedGenreId,
-      String? registerId,
       String? subcategoryId,
+      String? registerId,
+      bool askAll = false,
+      bool complete = false,
+      String? secondaryGenreId,
+      String? secondarySubcategoryId,
+      String? secondaryRegisterId,
       Future<RecordingMutationResult> Function()? respond,
-      List<MissingDetail>? asks,
-      bool Function(ClassifyResult)? offered,
-      bool classified = false,
       bool saveAtTheEnd = false,
     }) async {
       final saved = <ClassifyResult>[];
@@ -145,9 +146,12 @@ void main() {
         uploadedBytes: 0,
         subcategoryId: subcategoryId,
         registerId: registerId,
+        secondaryGenreId: secondaryGenreId,
+        secondarySubcategoryId: secondarySubcategoryId,
+        secondaryRegisterId: secondaryRegisterId,
         serverId: registerId == null ? null : 'srv-1',
         reviewFlags: [
-          if (registerId != null && !classified)
+          if (registerId != null && !complete)
             const ReviewFlag(code: 'missing_classification', origin: 'server'),
         ],
       );
@@ -168,8 +172,7 @@ void main() {
                     page,
                     recording: recording,
                     storyteller: null,
-                    asks: asks,
-                    offered: offered,
+                    askAll: askAll,
                     saveAtTheEnd: saveAtTheEnd,
                     onAnswer: (answer) {
                       saved.add(answer);
@@ -259,47 +262,31 @@ void main() {
       expect(find.bySemanticsLabel(pt.common_close), findsNothing);
     });
 
-    testWidgets('asked for genre and register of a ficha that has them, it '
-        'asks genre, subcategory and speech from what is chosen', (
-      tester,
-    ) async {
+    testWidgets('kept to the end, only the last question hides the answer '
+        'that would equal the second classification', (tester) async {
       final saved = await open(
         tester,
         genreId: 'narrative',
         subcategoryId: 'origin',
-        registerId: 'casual',
-        classified: true,
-        asks: const [MissingDetail.genre, MissingDetail.register],
+        registerId: 'ceremonial',
+        askAll: true,
+        complete: true,
+        secondaryGenreId: 'poetic',
+        secondarySubcategoryId: 's-lament',
+        secondaryRegisterId: 'ceremonial',
+        saveAtTheEnd: true,
       );
-      expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
-      expectChosen(tester, pt.genre_narrative);
-
       await answer(tester, 'Poético');
+      expect(find.text(pt.sub_lament), findsOneWidget);
+
       await answer(tester, pt.sub_lament);
-      expect(dots(3, 3), findsOneWidget);
-      await answer(tester, pt.register_ceremonial);
+      expect(find.text(pt.register_ceremonial), findsNothing);
+      await answer(tester, pt.register_formal);
 
-      expect(saved.last.genreId, 'poetic');
-      expect(saved.last.subcategoryId, 's-lament');
-      expect(saved.last.registerId, 'ceremonial');
-      expect(find.bySemanticsLabel(pt.common_close), findsNothing);
-    });
-
-    testWidgets('only the last question hides an answer that is not offered, '
-        'since the earlier ones do not finish the classification', (
-      tester,
-    ) async {
-      await open(
-        tester,
-        offered: (r) => r.subcategoryId != 'origin' || r.registerId != 'formal',
+      expect(
+        [for (final s in saved) (s.genreId, s.subcategoryId, s.registerId)],
+        [('poetic', 's-lament', 'formal')],
       );
-      await answer(tester, pt.genre_narrative);
-      expect(find.text(pt.sub_originStory), findsOneWidget);
-
-      await answer(tester, pt.sub_originStory);
-
-      expect(find.text(pt.register_formal), findsNothing);
-      expect(find.text(pt.register_casual), findsOneWidget);
     });
 
     testWidgets('kept to the end, the answers are saved once, together, with '
@@ -589,6 +576,115 @@ void main() {
       await answer(tester, pt.genre_narrative);
 
       expect(saved.last.subcategoryId, 'origin');
+    });
+
+    group('classificar', () {
+      testWidgets('a classified recording is asked all three steps, each with '
+          'its answer chosen', (tester) async {
+        final saved = await open(
+          tester,
+          genreId: 'narrative',
+          subcategoryId: 'origin',
+          registerId: 'casual',
+          askAll: true,
+          complete: true,
+        );
+        expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
+        expect(dots(1, 3), findsOneWidget);
+        expectChosen(tester, pt.genre_narrative);
+
+        await answer(tester, pt.genre_narrative);
+        expectChosen(tester, pt.sub_originStory);
+
+        await answer(tester, pt.sub_originStory);
+        expect(dots(3, 3), findsOneWidget);
+        expectChosen(tester, pt.register_casual);
+
+        await answer(tester, pt.register_formal);
+        expect(
+          (saved.last.genreId, saved.last.subcategoryId, saved.last.registerId),
+          ('narrative', 'origin', 'formal'),
+        );
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
+
+      testWidgets('a genre with no subcategory asks two steps', (tester) async {
+        await open(
+          tester,
+          genreId: 'narrative',
+          registerId: 'casual',
+          askAll: true,
+          complete: true,
+        );
+
+        await answer(tester, 'Discurso');
+
+        expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
+        expect(dots(2, 2), findsOneWidget);
+      });
+
+      testWidgets('no genre is offered that would make the classification '
+          'equal to the second one', (tester) async {
+        await open(
+          tester,
+          genreId: 'narrative',
+          subcategoryId: 'origin',
+          registerId: 'casual',
+          askAll: true,
+          complete: true,
+          secondaryGenreId: 'discourse',
+          secondaryRegisterId: 'casual',
+        );
+
+        expect(find.text('Discurso'), findsNothing);
+        expect(find.text('Poético'), findsOneWidget);
+      });
+
+      testWidgets('the kind that would equal the second classification is not '
+          'offered', (tester) async {
+        await open(
+          tester,
+          genreId: 'narrative',
+          subcategoryId: 'origin',
+          registerId: 'casual',
+          askAll: true,
+          complete: true,
+          secondaryGenreId: 'poetic',
+          secondarySubcategoryId: 's-lament',
+          secondaryRegisterId: 'casual',
+        );
+
+        await answer(tester, 'Poético');
+
+        expect(find.text(pt.saveForm_whatKind('poético')), findsOneWidget);
+        expect(find.text(pt.sub_lament), findsNothing);
+      });
+
+      testWidgets('the way that would equal the second classification is not '
+          'offered, so the run ends saved whole', (tester) async {
+        final saved = await open(
+          tester,
+          genreId: 'narrative',
+          subcategoryId: 'origin',
+          registerId: 'casual',
+          askAll: true,
+          complete: true,
+          secondaryGenreId: 'poetic',
+          secondarySubcategoryId: 's-lament',
+          secondaryRegisterId: 'formal',
+        );
+
+        await answer(tester, 'Poético');
+        await answer(tester, pt.sub_lament);
+        expect(find.text(pt.register_formal), findsNothing);
+        await answer(tester, pt.register_consultative);
+
+        expect(
+          (saved.last.genreId, saved.last.subcategoryId, saved.last.registerId),
+          ('poetic', 's-lament', 'consultative'),
+        );
+        expect(find.bySemanticsLabel(pt.common_close), findsNothing);
+      });
     });
   });
 }

@@ -300,7 +300,7 @@ Path: @/lib/features/recording/presentation
   is the one screen where the description gate can reject several items at
   once, hence the per-entry inline error rather than a single banner.
 - The page's need actions (edit details, retry, delete, remove the second
-  classification, complete the ficha) live in `recording_need_actions.dart`;
+  classification, complete the ficha, classify) live in `recording_need_actions.dart`;
   the page and the list's «Precisa de você» block call the same functions.
   The list applies the same edit rule per recording.
 - The `_canEditRecording` getter on the detail screen is the
@@ -422,7 +422,7 @@ Path: @/lib/features/recording/presentation
   `showCompleteFichaSteps`
   ([./widgets/complete_ficha_steps.dart](widgets/complete_ficha_steps.dart))
   when the genre or the register is missing, saving each answer through
-  `RecordingDetailNotifier.classify`; otherwise it opens the storyteller
+  `RecordingDetailNotifier.saveClassification`; otherwise it opens the storyteller
   picker or the details editor (ENG-3164 brings those in as steps).
 - `notifiers/` holds the Riverpod notifiers for the recording list,
   recording flow, and detail-screen playback (see

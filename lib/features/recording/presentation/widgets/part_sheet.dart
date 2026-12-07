@@ -20,8 +20,6 @@ import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
-import '../../domain/entities/classification.dart';
-import '../../domain/entities/review_pendency.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_player_notifier.dart';
 import '../notifiers/storyteller_names_provider.dart';
@@ -132,16 +130,8 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                 : ref.read(storytellerByIdProvider(storytellerId)).valueOrNull),
         names: ref.read(storytellerNamesProvider).valueOrNull,
       ),
-      asks: const [MissingDetail.genre, MissingDetail.register],
+      askAll: true,
       saveAtTheEnd: true,
-      offered: (answer) => !secondaryEqualsPrimary(
-        primaryRegisterId: answer.registerId,
-        primaryGenreId: answer.genreId,
-        primarySubcategoryId: answer.subcategoryId,
-        secondaryRegisterId: recording.secondaryRegisterId,
-        secondaryGenreId: recording.secondaryGenreId,
-        secondarySubcategoryId: recording.secondarySubcategoryId,
-      ),
       onAnswer: (answer) {
         notifier.setSegmentTaxonomy(
           index: widget.index,
