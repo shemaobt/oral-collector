@@ -95,10 +95,7 @@ class AppTable extends StatelessWidget {
   );
 
   List<double> _widths(double room) {
-    final held = {
-      for (final (i, column) in columns.indexed)
-        if (column.width case final width?) i: width,
-    };
+    final held = {for (final (i, column) in columns.indexed) i: ?column.width};
     while (true) {
       var free = room;
       var parts = 0;
