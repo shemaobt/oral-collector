@@ -1704,6 +1704,19 @@ class AppLocalizationsKo extends AppLocalizations {
       '다른 파일입니다. 업로드하던 것과 똑같은 파일을 선택하세요.';
 
   @override
+  String recording_sendStoppedAt(int percent) {
+    return '$percent%에서 전송이 멈췄습니다';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. 계속하려면 같은 파일을 다시 선택하세요.';
+  }
+
+  @override
+  String get recording_pickFileAgain => '파일 선택';
+
+  @override
   String import_largeFileWarning(String size) {
     return '큰 파일($size). 업로드가 완료될 때까지 이 탭을 열어 두세요.';
   }

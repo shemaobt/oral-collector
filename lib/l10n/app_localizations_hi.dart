@@ -1785,6 +1785,19 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह एक अलग फ़ाइल है। ठीक वही फ़ाइल चुनें जिसे आप अपलोड कर रहे थे।';
 
   @override
+  String recording_sendStoppedAt(int percent) {
+    return 'भेजना $percent% पर रुक गया';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. जारी रखने के लिए वही फ़ाइल फिर से चुनें।';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'फ़ाइल चुनें';
+
+  @override
   String import_largeFileWarning(String size) {
     return 'बड़ी फ़ाइल ($size)। अपलोड पूरा होने तक यह टैब खुला रखें।';
   }

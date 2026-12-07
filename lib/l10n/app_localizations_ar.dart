@@ -1829,6 +1829,19 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا ملف مختلف. اختر الملف نفسه تمامًا الذي كنت ترفعه.';
 
   @override
+  String recording_sendStoppedAt(int percent) {
+    return 'توقف الإرسال عند $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. اختر الملف نفسه مرة أخرى للمتابعة.';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'اختيار الملف';
+
+  @override
   String import_largeFileWarning(String size) {
     return 'ملف كبير ($size). أبقِ هذه التبويبة مفتوحة حتى ينتهي الرفع.';
   }
