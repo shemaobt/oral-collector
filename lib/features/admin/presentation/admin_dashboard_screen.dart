@@ -8,6 +8,7 @@ import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
+import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
@@ -20,6 +21,7 @@ import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/admin_notifier.dart';
 import 'notifiers/admin_state.dart';
 import 'widgets/admin_phone_frame.dart';
+import 'widgets/admin_wide_page.dart';
 import 'widgets/cleaning_section.dart';
 import 'widgets/overview_section.dart';
 import 'widgets/projects_section.dart';
@@ -28,6 +30,9 @@ import 'widgets/projects_section.dart';
 Widget adminDashboardPreview() => const AdminDashboardScreen();
 
 enum _Section { overview, projects, cleaning }
+
+bool _notKnown(AdminState state, AdminPart part, bool offline) =>
+    !state.isLoading && (offline || state.failedParts.contains(part));
 
 class AdminDashboardScreen extends ConsumerStatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -92,7 +97,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final adminState = ref.watch(adminNotifierProvider);
-    final isWide = MediaQuery.of(context).size.width >= 700;
+    final isWeb = ref.watch(isWebPlatformProvider);
+    final wide =
+        isWeb && MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
     final isOffline = ref.watch(
       syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
     );
@@ -133,30 +140,47 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     };
 
     final firstLoad = adminState.isLoading && adminState.stats == null;
-    final isWeb = ref.watch(isWebPlatformProvider);
-    final body = switch (_selected) {
+    final shown = wide && _selected == _Section.projects
+        ? _Section.overview
+        : _selected;
+    final projectsUnknown = _notKnown(
+      adminState,
+      AdminPart.projects,
+      isOffline,
+    );
+    final body = switch (shown) {
       _Section.cleaning when firstLoad && isWeb => const Center(
         child: CircularProgressIndicator(),
       ),
       _Section.overview => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: wide ? adminWidePartGap : 0,
         children: [
           if (isOffline)
             StatusBanner(
               sign: Sign.offline,
               text: l10n.admin_offline,
-              margin: const EdgeInsets.only(bottom: SpacingScale.s12),
+              margin: wide
+                  ? EdgeInsets.zero
+                  : const EdgeInsets.only(bottom: SpacingScale.s12),
             ),
           OverviewSection(
+            wide: wide,
             stats: adminState.stats,
-            unknown:
-                !adminState.isLoading &&
-                (isOffline || adminState.failedParts.contains(AdminPart.stats)),
+            unknown: _notKnown(adminState, AdminPart.stats, isOffline),
           ),
+          if (wide)
+            ProjectsSection(
+              wide: true,
+              unknown: projectsUnknown,
+              projects: adminState.projects,
+              waiting: adminState.isLoading && adminState.projects.isEmpty,
+            ),
         ],
       ),
       _Section.projects => ProjectsSection(
         projects: adminState.projects,
+        unknown: projectsUnknown,
         waiting: adminState.isLoading && adminState.projects.isEmpty,
       ),
       _Section.cleaning => CleaningSection(
@@ -164,6 +188,24 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         waiting: firstLoad,
       ),
     };
+
+    if (wide) {
+      return UpdatingLine(
+        checking: adminState.isLoading && adminState.stats != null,
+        child: AdminWidePage(
+          tabs: [
+            sections[_Section.overview]!.label,
+            sections[_Section.cleaning]!.label,
+          ],
+          selected: shown == _Section.cleaning ? 1 : 0,
+          onTab: (i) => setState(
+            () => _selected = i == 0 ? _Section.overview : _Section.cleaning,
+          ),
+          onRefresh: _refresh,
+          child: body,
+        ),
+      );
+    }
 
     if (!isWeb) {
       return UpdatingLine(
@@ -173,48 +215,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           onTab: (i) => setState(() => _selected = _Section.values[i]),
           onRefresh: _refresh,
           child: body,
-        ),
-      );
-    }
-
-    if (isWide) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(LucideIcons.arrowLeft),
-            onPressed: () => popOrGo(context, '/profile'),
-          ),
-          title: Text(l10n.admin_title),
-        ),
-        body: Row(
-          children: [
-            NavigationRail(
-              selectedIndex: _selected.index,
-              onDestinationSelected: (index) {
-                setState(() => _selected = _Section.values[index]);
-              },
-              labelType: NavigationRailLabelType.all,
-              destinations: sections.values
-                  .map(
-                    (s) => NavigationRailDestination(
-                      icon: Icon(s.icon),
-                      label: Text(s.label),
-                    ),
-                  )
-                  .toList(),
-            ),
-            const VerticalDivider(thickness: 1, width: 1),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: _refresh,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(SpacingScale.s24),
-                  child: body,
-                ),
-              ),
-            ),
-          ],
         ),
       );
     }
