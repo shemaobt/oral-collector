@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -32,7 +33,9 @@ import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
+import 'package:oral_collector/features/recording/data/services/recovery_disk.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
@@ -45,6 +48,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
+import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/edit_recording_details_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
@@ -283,9 +287,11 @@ Widget _harness({
   required GoRouter router,
   Project? activeProject = _project,
   bool web = false,
+  List<Override> alsoOverride = const [],
 }) {
   return ProviderScope(
     overrides: [
+      ...alsoOverride,
       isWebPlatformProvider.overrideWithValue(web),
       recordingSessionNotifierProvider.overrideWith(
         () => _FakeRecordingSessionNotifier(recordingState),
@@ -822,6 +828,7 @@ void main() {
       expect(find.text('Discard Recording?'), findsOneWidget);
       expect(find.text('Discard'), findsOneWidget);
       expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Keep for later'), findsNothing);
 
       // Cancel keeps user on /home
       await tester.tap(find.text('Cancel'));
@@ -831,6 +838,73 @@ void main() {
       expect(find.text('home page'), findsOneWidget);
     },
   );
+
+  for (final (where, web, size, sending) in [
+    ('in the browser', true, const Size(400, 800), false),
+    ('on a wide phone', false, const Size(1200, 900), false),
+    ('in the browser while it is sent', true, const Size(400, 800), true),
+  ]) {
+    testWidgets('$where, a tap on Home while a recording with a session waits '
+        'on its form asks nothing and keeps it in «To save» once not sent', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final docs = Directory.systemTemp.createTempSync('eng3132_');
+      addTearDown(() => docs.deleteSync(recursive: true));
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final waiting = await _seedFinishedRecording(db, docs.path);
+      final router = _buildRouter();
+
+      await tester.pumpWidget(
+        _harness(
+          recordingState: const RecordingState(),
+          pendingDecision: waiting,
+          router: router,
+          web: web,
+          alsoOverride: [
+            appDatabaseProvider.overrideWithValue(db),
+            authNotifierProvider.overrideWith(
+              () => _FakeAuthNotifier(const AuthState(currentUser: _testUser)),
+            ),
+            recoveryCoordinatorProvider.overrideWith(
+              (ref) => RecoveryCoordinator(
+                ref,
+                disk: RecoveryDisk(documentsPath: () async => docs.path),
+              ),
+            ),
+            if (sending) saveRecordingProvider.overrideWith(_Sending.new),
+          ],
+        ),
+      );
+      router.go('/recordings');
+      await tester.pumpAndSettle();
+      final app = ProviderScope.containerOf(
+        tester.element(find.byType(AppShell)),
+      );
+      if (sending) app.listen(saveRecordingProvider(waiting), (_, _) {});
+
+      await tester.runAsync(() async {
+        await tester.tap(find.bySemanticsLabel('Home tab'));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
+
+      expect(
+        find.text('Saving the recording. Wait a moment.'),
+        sending ? findsOneWidget : findsNothing,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(sending ? 'recordings page' : 'home page'), findsOne);
+      expect(File(waiting.filePath).existsSync(), isTrue);
+      expect(app.read(interruptedSessionsProvider).map((s) => s.sessionId), [
+        if (!sending) waiting.sessionId,
+      ]);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   for (final (name, active, opens, label) in [
     (
@@ -2463,6 +2537,40 @@ void main() {
       expect(find.text('login page'), findsOneWidget);
     });
   });
+}
+
+class _Sending extends SaveRecordingNotifier {
+  @override
+  SaveRecordingState build(RecordingResult arg) =>
+      const SaveRecordingState(sending: true);
+}
+
+Future<RecordingResult> _seedFinishedRecording(
+  AppDatabase db,
+  String docs,
+) async {
+  final sessions = RecordingSessionRepository(db);
+  final audio = '$docs/recording_waiting.m4a';
+  File(audio).createSync();
+  await sessions.insertSession(
+    RecordingSessionsCompanion.insert(
+      id: 'waiting',
+      userId: Value(_testUser.id),
+      projectId: _project.id,
+      genreId: 'g1',
+      startedAt: DateTime(2026, 12, 7),
+    ),
+  );
+  await sessions.completeWithFinalizedAudio(
+    'waiting',
+    filePath: audio,
+    durationSeconds: 5,
+  );
+  return RecordingResult(
+    filePath: audio,
+    durationSeconds: 5,
+    sessionId: 'waiting',
+  );
 }
 
 Future<void> _openKeptThenGoHome(

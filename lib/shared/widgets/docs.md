@@ -147,10 +147,10 @@ Path: @/lib/shared/widgets
   project the disc is switched off and says why (ENG-3095).
 - **Switching tabs away from the save form is a second way out of it
   (ENG-518).** `_AppShellState._navigateToTab` sees the form through
-  `pendingRecordingDecisionProvider`. On the web it shows the shared
-  `showLeaveRecordingDialog`, the same one the back button uses; on the phone
-  it keeps the recording for later without asking, as «Depois» does, and the
-  phone bar is hidden while the form is up (ENG-3127).
+  `pendingRecordingDecisionProvider`. On the phone and on the web it keeps a
+  recording with a session for later without asking, as «Depois» does
+  (ENG-3132); only one with no session asks «Discard Recording?». The phone
+  bar is hidden while the form is up (ENG-3127).
 - **A screen with a pinned foot hides the bar too.** Under 1024 on the web
   the shell drops `FloatingNavBar` while a `PinnedFoot` screen is shown, so
   the screen's own foot sits at the bottom alone; the wide layout keeps its
