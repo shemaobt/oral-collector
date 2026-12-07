@@ -32,6 +32,10 @@ import 'package:oral_collector/features/recording/presentation/recording_detail_
 import 'package:oral_collector/features/recording/presentation/widgets/recording_edit_buttons.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_file_details.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_needs_block.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -193,6 +197,24 @@ _MockAudioPlayer _player() {
   return player;
 }
 
+final _iraci = Storyteller(
+  id: 'st-iraci',
+  projectId: 'p1',
+  name: 'Dona Iraci',
+  sex: StorytellerSex.female,
+  externalAcceptanceConfirmed: true,
+  createdAt: DateTime(2026),
+);
+
+class _Storytellers extends ProjectStorytellersNotifier {
+  @override
+  ProjectStorytellersState build() =>
+      ProjectStorytellersState(projectId: 'p1', storytellers: [_iraci]);
+
+  @override
+  Future<void> fetch(String projectId) async {}
+}
+
 void main() {
   const recordingId = 'rec-1';
 
@@ -253,6 +275,7 @@ void main() {
     RecordingApiRepository? api,
     Map<String, String>? storytellerNames,
     String openedAs = recordingId,
+    List<Override> overrides = const [],
   }) async {
     final screen = RecordingDetailScreen(recordingId: openedAs);
     await pumpAtTextScale(
@@ -278,6 +301,7 @@ void main() {
         audioPlayerFactoryProvider.overrideWithValue(_player),
         if (downloader != null)
           audioCacheDownloaderProvider.overrideWithValue(downloader),
+        ...overrides,
       ],
       child: shown == null
           ? screen
@@ -597,6 +621,8 @@ void main() {
       String openedAs = recordingId,
       bool online = true,
       Future<void>? unreachableAfter,
+      String flag = 'missing_classification',
+      String? first,
     }) async {
       api = _SavingApi(unreachableAfter: unreachableAfter);
       await seedRecording();
@@ -606,9 +632,7 @@ void main() {
           storytellerId: const Value('st-1'),
           genreId: const Value(kUnclassifiedGenreId),
           reviewFlagsJson: Value(
-            encodeReviewFlags(const [
-              ReviewFlag(code: 'missing_classification', origin: 'server'),
-            ]),
+            encodeReviewFlags([ReviewFlag(code: flag, origin: 'server')]),
           ),
         ),
       );
@@ -616,6 +640,10 @@ void main() {
         tester,
         sync: _ReconnectingSyncNotifier.new,
         api: api,
+        overrides: [
+          projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
+          recentStorytellersProvider.overrideWith((_) async => [_iraci]),
+        ],
         storytellerNames: {'st-1': 'Dona Iraci'},
         openedAs: openedAs,
       );
@@ -633,7 +661,7 @@ void main() {
       await answer(
         tester,
         l10n.recording_completeFicha,
-        l10n.saveForm_whatGenre,
+        first ?? l10n.saveForm_whatGenre,
       );
     }
 
@@ -648,6 +676,27 @@ void main() {
       );
 
       expect((await stored()).genreId, 'narrative');
+      await unmount(tester);
+    });
+
+    testWidgets('who told it is on the device and the server once tapped', (
+      tester,
+    ) async {
+      await openFicha(
+        tester,
+        flag: 'missing_storyteller',
+        first: l10n.saveForm_whoTold,
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.text('Dona Iraci'));
+      await pumpUntil(
+        tester,
+        () => find.text(l10n.saveForm_whoTold).evaluate().isEmpty,
+      );
+
+      expect((await stored()).storytellerId, 'st-iraci');
+      expect(api.sent.single.storytellerId, 'st-iraci');
       await unmount(tester);
     });
 
