@@ -156,22 +156,19 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     VoidCallback keep,
   ) async {
     if (_saving) return;
-    _saving = true;
+    setState(() => _saving = true);
     final RecordingMutationResult outcome;
     try {
       outcome = await save();
     } finally {
       _saving = false;
+      if (mounted) setState(() {});
     }
     final saved =
         outcome == RecordingMutationResult.success ||
         outcome == RecordingMutationResult.savedLocallyOnly;
     if (saved && mounted) keep();
-    if (!mounted ||
-        !(ModalRoute.of(context)?.isCurrent ?? false) ||
-        _trail.last != asked) {
-      return;
-    }
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     if (!saved) {
       final l10n = AppLocalizations.of(context);
       return showQuickNotice(
@@ -199,6 +196,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
         final chosen = _genre(genres);
         final asks = _asks(chosen);
         return FichaStepFrame(
+          busy: _saving,
           step: asks.indexOf(ask) + 1,
           total: asks.length,
           onBack: _trail.length > 1 ? () => setState(_trail.removeLast) : null,
