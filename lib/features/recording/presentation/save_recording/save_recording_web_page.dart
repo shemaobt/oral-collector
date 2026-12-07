@@ -134,7 +134,7 @@ class SaveRecordingWebPage extends ConsumerWidget {
                     label: l10n.common_retry,
                     sign: Sign.again,
                     size: HandCutButtonSize.small,
-                    onPressed: onSend,
+                    onPressed: canSave ? onSend : null,
                   ),
                 ),
                 SizedBox(

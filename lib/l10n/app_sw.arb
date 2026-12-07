@@ -214,6 +214,7 @@
   "saveForm_sendsToProject": "Ikihifadhiwa, inaenda moja kwa moja kwenye mradi.",
   "saveForm_closeTabHint": "Ukifunga kichupo, utaendelea baadaye kwenye Rekodi.",
   "saveForm_sendStopped": "Kutuma kumesimama kwenye {percent}%. Sauti imehifadhiwa kwenye kivinjari hiki.",
+  "saveForm_sendDiscarded": "Kutuma kumefutwa",
   "saveForm_savedAndSent": "Rekodi imehifadhiwa na kutumwa",
   "saveForm_titleTaken": "Tayari kuna rekodi yenye jina hilo. Chagua jingine.",
   "saveForm_genre": "Aina",

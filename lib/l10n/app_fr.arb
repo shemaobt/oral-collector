@@ -214,6 +214,7 @@
   "saveForm_sendsToProject": "Une fois enregistré, il part directement au projet.",
   "saveForm_closeTabHint": "Si vous fermez l’onglet, vous reprenez plus tard dans Enregistrements.",
   "saveForm_sendStopped": "L’envoi s’est arrêté à {percent} %. L’audio est gardé dans ce navigateur.",
+  "saveForm_sendDiscarded": "Envoi abandonné",
   "saveForm_savedAndSent": "Enregistrement sauvegardé et envoyé",
   "saveForm_titleTaken": "Un enregistrement porte déjà ce nom. Choisissez-en un autre.",
   "saveForm_genre": "Genre",

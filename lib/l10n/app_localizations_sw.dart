@@ -742,6 +742,9 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get saveForm_sendDiscarded => 'Kutuma kumefutwa';
+
+  @override
   String get saveForm_savedAndSent => 'Rekodi imehifadhiwa na kutumwa';
 
   @override

@@ -736,6 +736,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get saveForm_sendDiscarded => 'Salim i go pinis';
+
+  @override
   String get saveForm_savedAndSent => 'Rekoding i sev na i go pinis';
 
   @override

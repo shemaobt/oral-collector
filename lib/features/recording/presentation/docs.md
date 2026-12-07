@@ -414,6 +414,9 @@ Path: @/lib/features/recording/presentation
 - **On the web a stopped send is the `web_uploading` row of the form's audio**:
   the save form shows it as «Precisa de você» at the row's percent; «Tentar de
   novo» is the same save, resuming from the stored audio and offset.
+  «Descartar» there deletes the server's recording when «Envio descartado»
+  closes, and only then the row and the audio; if the server cannot be
+  reached nothing leaves and the recording goes back to «para salvar».
 
 - **The list re-asks the server after a visit to the detail screen.**
   `recordings_list_screen.dart` awaits its `context.push('/recording/:id')` and

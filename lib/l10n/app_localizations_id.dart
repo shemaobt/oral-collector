@@ -734,6 +734,9 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get saveForm_sendDiscarded => 'Pengiriman dibuang';
+
+  @override
   String get saveForm_savedAndSent => 'Rekaman disimpan dan dikirim';
 
   @override

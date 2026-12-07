@@ -711,6 +711,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get saveForm_sendDiscarded => '上传已丢弃';
+
+  @override
   String get saveForm_savedAndSent => '录音已保存并发送';
 
   @override
