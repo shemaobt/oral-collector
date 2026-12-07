@@ -7,6 +7,7 @@ import '../../../../shared/widgets/arrive.dart';
 import '../../../../shared/widgets/row_group.dart';
 import '../../../auth/data/providers/role_provider.dart';
 import '../../domain/entities/storyteller.dart';
+import '../storyteller_form_location.dart';
 import 'storyteller_row.dart';
 
 class StorytellerCard extends ConsumerWidget {
@@ -15,11 +16,13 @@ class StorytellerCard extends ConsumerWidget {
     required this.projectId,
     required this.storytellers,
     required this.arriving,
+    this.onProjectPage = false,
   });
 
   final String projectId;
   final List<Storyteller> storytellers;
   final bool arriving;
+  final bool onProjectPage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,7 +45,11 @@ class StorytellerCard extends ConsumerWidget {
                   ? () => openScreen<void>(
                       context,
                       ref,
-                      '/project/$projectId/storytellers/${st.id}/edit',
+                      storytellerFormLocation(
+                        projectId,
+                        storytellerId: st.id,
+                        fromProjectPage: onProjectPage,
+                      ),
                     )
                   : null,
             ),

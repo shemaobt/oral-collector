@@ -197,6 +197,7 @@ Future<ProviderContainer> _openDoorPage(
   int? count = 14,
   Project active = project,
   Exception? failure,
+  String? at,
 }) async {
   _asked.clear();
   final db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -206,7 +207,7 @@ Future<ProviderContainer> _openDoorPage(
   if (unsent) await phone.insertLocal(_iraciAs(id));
   final app = await pumpApp(
     tester,
-    at: '/project/p1/storytellers',
+    at: at ?? '/project/p1/storytellers',
     overrides: [
       localStorytellerRepositoryProvider.overrideWithValue(phone),
       storytellerApiRepositoryProvider.overrideWithValue(
@@ -217,7 +218,7 @@ Future<ProviderContainer> _openDoorPage(
       homeNotifierProvider.overrideWith(_QuietHome.new),
     ],
   );
-  await _tap(tester, 'Dona Iraci');
+  if (at == null) await _tap(tester, 'Dona Iraci');
   return app;
 }
 
@@ -401,6 +402,24 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+  });
+
+  testWidgets('opened from the project page, back from the list and close '
+      'reach that page', (tester) async {
+    await _openDoorPage(
+      tester,
+      at: '/project/p1/storytellers/s1/edit?from=project',
+    );
+    await _tap(tester, _door);
+
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+    expect(find.byType(StorytellersListScreen), findsNothing);
   });
 
   for (final (count, said) in [
