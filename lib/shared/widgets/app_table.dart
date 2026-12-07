@@ -46,14 +46,20 @@ const _plain = _Measure(
 
 class AppTableColumn {
   const AppTableColumn.fixed(this.label, double this.width, {this.end = false})
-    : parts = 0;
-  const AppTableColumn.share(this.label, this.parts, {this.end = false})
-    : width = null;
+    : parts = 0,
+      min = 0;
+  const AppTableColumn.share(
+    this.label,
+    this.parts, {
+    this.end = false,
+    this.min = 0,
+  }) : width = null;
 
   final String label;
   final double? width;
   final int parts;
   final bool end;
+  final double min;
 }
 
 class AppTableRow {
@@ -73,16 +79,47 @@ class AppTable extends StatelessWidget {
   final List<AppTableRow> rows;
   final _Measure _measure;
 
-  Widget _line(List<Widget> cells) => Row(
-    spacing: _measure.gap,
-    children: [
-      for (final (i, column) in columns.indexed)
-        if (column.width case final width?)
-          SizedBox(width: width, child: _cell(column, cells[i]))
-        else
-          Expanded(flex: column.parts, child: _cell(column, cells[i])),
-    ],
+  Widget _line(List<Widget> cells) => LayoutBuilder(
+    builder: (context, constraints) {
+      final widths = _widths(
+        constraints.maxWidth - _measure.gap * (columns.length - 1),
+      );
+      return Row(
+        spacing: _measure.gap,
+        children: [
+          for (final (i, column) in columns.indexed)
+            SizedBox(width: widths[i], child: _cell(column, cells[i])),
+        ],
+      );
+    },
   );
+
+  List<double> _widths(double room) {
+    final held = {
+      for (final (i, column) in columns.indexed)
+        if (column.width case final width?) i: width,
+    };
+    while (true) {
+      var free = room;
+      var parts = 0;
+      for (final (i, column) in columns.indexed) {
+        free -= held[i] ?? 0;
+        if (!held.containsKey(i)) parts += column.parts;
+      }
+      final widths = [
+        for (final (i, column) in columns.indexed)
+          held[i] ?? free * column.parts / parts,
+      ];
+      final short = [
+        for (final (i, column) in columns.indexed)
+          if (widths[i] < column.min) i,
+      ];
+      if (short.isEmpty) return widths;
+      for (final i in short) {
+        held[i] = columns[i].min;
+      }
+    }
+  }
 
   Widget _cell(AppTableColumn column, Widget cell) => Align(
     alignment: column.end
