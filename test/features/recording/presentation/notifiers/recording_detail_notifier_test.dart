@@ -1580,6 +1580,63 @@ void main() {
     );
   });
 
+  group('saveClassification', () {
+    test('a reclassify keeps the second classification and sends the way '
+        'only when it changed', () async {
+      await seed(
+        serverId: 'srv-1',
+        secondaryGenreId: 'genre-3',
+        secondaryRegisterId: 'reg-3',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+      await notifierOf(c).load();
+
+      await notifierOf(c).saveClassification(
+        const ClassifyResult(genreId: 'genre-2', registerId: 'reg-1'),
+        reclassify: true,
+      );
+      expect(
+        (api.lastUpdate['registerId'], api.lastUpdate['secondaryGenreId']),
+        (null, 'genre-3'),
+      );
+
+      await notifierOf(c).saveClassification(
+        const ClassifyResult(genreId: 'genre-2', registerId: 'reg-2'),
+        reclassify: true,
+      );
+      expect(api.lastUpdate['registerId'], 'reg-2');
+      expect((await repo.getRecordingById(recordingId))!.registerId, 'reg-2');
+    });
+
+    test('a ficha completion sends the answer as it is', () async {
+      await seed(serverId: 'srv-1');
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+      await notifierOf(c).load();
+
+      await notifierOf(c).saveClassification(
+        const ClassifyResult(genreId: 'genre-2', registerId: 'reg-1'),
+        reclassify: false,
+      );
+
+      expect(api.lastUpdate['registerId'], 'reg-1');
+    });
+
+    test('fails with no recording loaded', () async {
+      await seed(serverId: 'srv-1');
+      final c = makeContainer(isOnline: true, api: _FakeApiRepo());
+
+      expect(
+        await notifierOf(c).saveClassification(
+          const ClassifyResult(genreId: 'genre-2'),
+          reclassify: true,
+        ),
+        RecordingMutationResult.failed,
+      );
+    });
+  });
+
   group('classify', () {
     test('a genre without a kind sends the no-kind sentinel', () async {
       final recording = await seed(subcategoryId: 'sub-1', serverId: 'srv-1');
