@@ -743,6 +743,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ao salvar, ela vai direto para o projeto.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'Se fechar a aba, você continua depois em Gravações.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'O envio parou em $percent%. O áudio está guardado neste navegador.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'Envio descartado';
+
+  @override
   String get saveForm_savedAndSent => 'Gravação salva e enviada';
 
   @override

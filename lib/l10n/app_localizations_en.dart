@@ -737,6 +737,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Once saved, it goes straight to the project.';
 
   @override
+  String get saveForm_closeTabHint =>
+      'If you close the tab, you can carry on later in Recordings.';
+
+  @override
+  String saveForm_sendStopped(int percent) {
+    return 'The upload stopped at $percent%. The audio is kept in this browser.';
+  }
+
+  @override
+  String get saveForm_sendDiscarded => 'Upload discarded';
+
+  @override
   String get saveForm_savedAndSent => 'Recording saved and sent';
 
   @override
