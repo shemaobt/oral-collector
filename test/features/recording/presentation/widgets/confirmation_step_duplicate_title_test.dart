@@ -146,7 +146,7 @@ class _TitleLookupApiRepo implements RecordingApiRepository {
       throw UnimplementedError('${invocation.memberName} not expected in test');
 }
 
-class _RefusingUploader implements DirectRecordingUploader {
+class _RefusingUploader extends Fake implements DirectRecordingUploader {
   _RefusingUploader(this.refusals);
 
   final int refusals;
@@ -181,7 +181,7 @@ ServerRecording _finished(String title, DateTime at) => ServerRecording(
   recordedAt: at,
 );
 
-class _LostAnswerUploader implements DirectRecordingUploader {
+class _LostAnswerUploader extends Fake implements DirectRecordingUploader {
   _LostAnswerUploader(this.server);
 
   final _TitleLookupApiRepo server;
@@ -203,7 +203,7 @@ class _LostAnswerUploader implements DirectRecordingUploader {
   }
 }
 
-class _FailingOnceUploader implements DirectRecordingUploader {
+class _FailingOnceUploader extends Fake implements DirectRecordingUploader {
   final sent = <String>[];
 
   @override
