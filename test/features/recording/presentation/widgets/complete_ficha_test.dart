@@ -125,6 +125,7 @@ void main() {
       List<MissingDetail>? asks,
       bool Function(ClassifyResult)? offered,
       bool classified = false,
+      bool saveAtTheEnd = false,
     }) async {
       final saved = <ClassifyResult>[];
       final recording = LocalRecordingEntity(
@@ -169,6 +170,7 @@ void main() {
                     storyteller: null,
                     asks: asks,
                     offered: offered,
+                    saveAtTheEnd: saveAtTheEnd,
                     onAnswer: (answer) {
                       saved.add(answer);
                       return respond?.call() ??
@@ -283,20 +285,47 @@ void main() {
       expect(find.bySemanticsLabel(pt.common_close), findsNothing);
     });
 
-    testWidgets('an answer that is not offered is not shown', (tester) async {
+    testWidgets('only the last question hides an answer that is not offered, '
+        'since the earlier ones do not finish the classification', (
+      tester,
+    ) async {
       await open(
         tester,
-        offered: (r) =>
-            r.genreId != 'discourse' && r.registerId != 'consultative',
+        offered: (r) => r.subcategoryId != 'origin' || r.registerId != 'formal',
       );
-      expect(find.text('Discurso'), findsNothing);
-      expect(find.text(pt.genre_narrative), findsOneWidget);
-
       await answer(tester, pt.genre_narrative);
+      expect(find.text(pt.sub_originStory), findsOneWidget);
+
       await answer(tester, pt.sub_originStory);
 
-      expect(find.text(pt.register_consultative), findsNothing);
+      expect(find.text(pt.register_formal), findsNothing);
       expect(find.text(pt.register_casual), findsOneWidget);
+    });
+
+    testWidgets('kept to the end, the answers are saved once, together, with '
+        'the last one', (tester) async {
+      final saved = await open(tester, saveAtTheEnd: true);
+      await answer(tester, pt.genre_narrative);
+      await answer(tester, pt.sub_originStory);
+      expect(saved, isEmpty);
+
+      await answer(tester, pt.register_ceremonial);
+
+      expect(
+        [for (final s in saved) (s.genreId, s.subcategoryId, s.registerId)],
+        [('narrative', 'origin', 'ceremonial')],
+      );
+    });
+
+    testWidgets('kept to the end and closed before the last answer, nothing '
+        'is saved', (tester) async {
+      final saved = await open(tester, saveAtTheEnd: true);
+      await answer(tester, pt.genre_narrative);
+
+      await tester.tap(find.bySemanticsLabel(pt.common_close));
+      await tester.pumpAndSettle();
+
+      expect(saved, isEmpty);
     });
 
     testWidgets('a genre with no subcategory skips that step and counts one '
