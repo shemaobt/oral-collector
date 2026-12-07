@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/theme/tokens.dart';
 import 'hand_cut_rect.dart';
 
@@ -28,7 +29,7 @@ class NeedsYouBlock extends StatelessWidget {
     final colors = AppColors.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return CustomPaint(
+    final block = CustomPaint(
       painter: HandCutRectPainter(fill: colors.soft, radius: _radius),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -75,5 +76,27 @@ class NeedsYouBlock extends StatelessWidget {
         ),
       ),
     );
+    return isDark ? _notePalette(theme, colors, block) : block;
   }
+
+  Widget _notePalette(ThemeData theme, AppColorSet colors, Widget block) =>
+      Theme(
+        data: theme.copyWith(
+          extensions: {
+            ...theme.extensions,
+            AppColorSet: colors.copyWith(
+              foreground: colors.noteInk,
+              primary: colors.noteInk,
+              onPrimary: colors.primary,
+              secondary: AppColors.secondary,
+              card: AppColors.noteGround,
+              pale: AppColors.notePale,
+            ),
+          }.values,
+        ),
+        child: PrintedShadowsOverride(
+          shadows: PrintedShadows.onNote,
+          child: block,
+        ),
+      );
 }
