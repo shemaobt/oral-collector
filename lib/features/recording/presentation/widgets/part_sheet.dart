@@ -218,7 +218,9 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                     semanticLabel: l10n.trim_listenPart(n),
                     size: RoundButtonSize.small,
                     tone: RoundButtonTone.onCard,
-                    onPressed: pieces.isEmpty
+                    onPressed:
+                        part.out &&
+                            !state.excludedSegments.contains(widget.index)
                         ? null
                         : () => unawaited(_listen(pieces)),
                   ),

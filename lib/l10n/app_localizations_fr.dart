@@ -1495,6 +1495,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$n secondes',
       one: '1 seconde',
+      zero: '0 seconde',
     );
     return '$_temp0';
   }

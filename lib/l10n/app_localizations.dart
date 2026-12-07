@@ -2513,7 +2513,7 @@ abstract class AppLocalizations {
   /// No description provided for @trim_partSeconds.
   ///
   /// In en, this message translates to:
-  /// **'{n, plural, =1{1 second} other{{n} seconds}}'**
+  /// **'{n, plural, =0{0 seconds} =1{1 second} other{{n} seconds}}'**
   String trim_partSeconds(int n);
 
   /// No description provided for @trim_partOtherClassification.

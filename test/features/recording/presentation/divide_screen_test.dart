@@ -522,6 +522,26 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
     await tester.pumpAndSettle();
 
+    expect(find.text('0 segundos'), findsOneWidget);
+    expect(find.text('Voltar'), findsNothing);
+    expect(find.text('Tirar esta parte'), findsNothing);
+    verifyNever(() => player.seek(any()));
+    verifyNever(() => player.play());
+  });
+
+  testWidgets('a part a cut leaves under a second offers neither «Ouvir», '
+      '«Voltar» nor «Tirar esta parte»', (tester) async {
+    await openPartsDividedAt1(tester);
+    ProviderScope.containerOf(tester.element(find.byType(PartsScreen)))
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 60.5 / 180, endFraction: 1);
+    await tester.pumpAndSettle();
+
+    await tapPart(tester, 2);
+    clearInteractions(player);
+    await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Voltar'), findsNothing);
     expect(find.text('Tirar esta parte'), findsNothing);
     verifyNever(() => player.seek(any()));
