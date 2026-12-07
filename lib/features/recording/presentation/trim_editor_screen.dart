@@ -322,7 +322,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       unawaited(player.seek(from));
       return;
     }
-    final stop = _state.partEnd(_state.cutDecision.keptParts.last);
+    final stop = _state.lastKeptEnd;
     unawaited(player.pause());
     unawaited(player.seek(stop));
     setState(() => _transportPosition = stop);

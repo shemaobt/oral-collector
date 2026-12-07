@@ -121,6 +121,8 @@ class TrimEditorState {
     return null;
   }
 
+  Duration get lastKeptEnd => partEnd(cutDecision.keptParts.last);
+
   Duration shownLength(ExcludeRangeDraft draft) =>
       Duration(seconds: _atFraction(draft.end).inSeconds) -
       Duration(seconds: _atFraction(draft.start).inSeconds);
