@@ -25,12 +25,14 @@ class ProjectsSection extends StatelessWidget {
     required this.projects,
     this.waiting = false,
     this.unknown = false,
+    this.failed = false,
     this.wide = false,
   });
 
   final List<Project> projects;
   final bool waiting;
   final bool unknown;
+  final bool failed;
   final bool wide;
 
   @override
@@ -41,6 +43,7 @@ class ProjectsSection extends StatelessWidget {
         padding: EdgeInsets.all(18),
         child: StillRows(),
       ),
+      [] when failed => _NoProjects(l10n.admin_projectsNotLoaded),
       [] when unknown => const SizedBox.shrink(),
       [] => _NoProjects(l10n.admin_noProjects),
       _ when wide => _ProjectsTable(projects),
@@ -112,9 +115,10 @@ class _ProjectsTable extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final muted = AppColors.of(context).secondary;
     final body = text.bodyLarge?.copyWith(fontSize: 15);
+    final name = body?.copyWith(fontWeight: FontWeight.w600);
     Text cell(String value, [TextStyle? style]) =>
         Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
-    return AppTable(
+    return AppTable.plain(
       columns: [
         AppTableColumn.share(l10n.admin_projectColumn, 16),
         AppTableColumn.share(l10n.admin_projectLanguage, 12),
@@ -127,13 +131,7 @@ class _ProjectsTable extends StatelessWidget {
         for (final p in projects)
           AppTableRow(
             cells: [
-              cell(
-                p.name,
-                text.bodyLarge?.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              cell(p.name, name),
               cell(
                 p.languageName ?? _dash,
                 p.languageName == null ? body?.copyWith(color: muted) : body,
@@ -142,9 +140,9 @@ class _ProjectsTable extends StatelessWidget {
               cell('${p.recordingCount}', body),
               cell(formatHoursMinutes(p.totalDurationSeconds), body),
               cell(switch (p.createdAt) {
-                final created? => formatDayMonthYear(created, locale),
+                final created? => formatDayMonthYear(created.toLocal(), locale),
                 null => _dash,
-              }, body?.copyWith(color: muted)),
+              }, body),
             ],
           ),
       ],

@@ -27,6 +27,7 @@ Future<void> _show(
   WidgetTester tester,
   List<Project> projects, {
   bool unknown = false,
+  bool failed = false,
   bool wide = false,
 }) async {
   tester.view.physicalSize = kPhoneSize;
@@ -43,6 +44,7 @@ Future<void> _show(
           child: ProjectsSection(
             projects: projects,
             unknown: unknown,
+            failed: failed,
             wide: wide,
           ),
         ),
@@ -95,11 +97,31 @@ void main() {
     expect(find.text('Todos os projetos'), findsNothing);
   });
 
+  testWidgets('projects held stay when the next load failed', (tester) async {
+    await _show(tester, [_project('Atos')], unknown: true, failed: true);
+
+    expect(find.text('Atos'), findsOneWidget);
+    expect(find.textContaining('Não deu para carregar'), findsNothing);
+  });
+
   for (final wide in [false, true]) {
     testWidgets('an empty list that is only unknown does not say there is '
         'none yet (wide: $wide)', (tester) async {
       await _show(tester, const [], unknown: true, wide: wide);
 
+      expect(find.text('Ainda não há projetos.'), findsNothing);
+    });
+
+    testWidgets('with nothing held, projects that failed to load say so in '
+        'the list\'s place (wide: $wide)', (tester) async {
+      await _show(tester, const [], unknown: true, failed: true, wide: wide);
+
+      expect(
+        find.text(
+          'Não deu para carregar os projetos. Puxe para tentar de novo.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Ainda não há projetos.'), findsNothing);
     });
   }
