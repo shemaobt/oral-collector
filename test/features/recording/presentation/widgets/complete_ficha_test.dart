@@ -626,20 +626,20 @@ void main() {
         expect(find.bySemanticsLabel(pt.common_close), findsNothing);
       });
 
-      testWidgets('stays when it was not saved', (tester) async {
+      testWidgets('stays when the person may not change it', (tester) async {
         await open(
           tester,
           genreId: 'narrative',
           registerId: 'casual',
           complete: true,
           storytellerId: null,
-          respond: () => Future.value(RecordingMutationResult.failed),
+          respond: () => Future.value(RecordingMutationResult.forbidden),
         );
 
         await answer(tester, 'Dona Iraci');
 
         expect(find.text(pt.saveForm_whoTold), findsOneWidget);
-        expect(find.text(pt.recording_updateFailed), findsOneWidget);
+        expect(find.text(pt.recording_updateNoPermission), findsOneWidget);
       });
 
       testWidgets('is not asked by «Classificar»', (tester) async {
