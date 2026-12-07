@@ -965,8 +965,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_replaceConfirm => 'Remplacer';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'Le remplacement doit être un fichier $expected, mais il est au format $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Choisissez un fichier $format, comme l\'original.';
   }
 
   @override
@@ -975,6 +975,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_replaceSuccess => 'Audio remplacé';
+
+  @override
+  String get recording_replaceForGoodTitle => 'Remplacer l\'audio ?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'L\'audio du projet est remplacé par le fichier que vous choisissez. C\'est irréversible.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Remplacer';
 
   @override
   String get recording_replaceFailed => 'Échec du remplacement de l\'audio';

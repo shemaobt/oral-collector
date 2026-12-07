@@ -277,19 +277,19 @@
   "recording_replaceMessage": "현재 오디오는 24시간 동안 임시 보관함으로 이동하고 선택한 파일로 교체됩니다. 원본과 동일한 형식의 오디오 파일만 사용할 수 있습니다.",
   "recording_replaceReuploadNotice": "이 녹음은 이미 업로드되었습니다. 새 파일이 서버의 기존 파일을 덮어씁니다.",
   "recording_replaceConfirm": "교체",
-  "recording_replaceFormatMismatch": "교체 파일은 {expected} 형식이어야 하지만 {actual} 파일입니다",
+  "recording_replaceFormatMismatch": "원본처럼 {format} 파일을 선택하세요.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }
   },
   "recording_replaceInvalidAudio": "선택한 오디오 파일을 읽을 수 없습니다",
   "recording_replaceSuccess": "오디오가 교체되었습니다",
+  "recording_replaceForGoodTitle": "오디오를 교체할까요?",
+  "recording_replaceForGoodMessage": "프로젝트의 오디오가 선택한 파일로 교체돼요. 되돌릴 수 없어요.",
+  "recording_replaceForGoodConfirm": "교체",
   "recording_replaceFailed": "오디오 교체 실패",
   "recording_replaceNotAvailableWeb": "오디오 교체는 웹 앱에서 지원되지 않습니다",
   "recordings_title": "녹음 목록",
