@@ -223,7 +223,10 @@ class _RecordingLine extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final player = ref.watch(recordingPlayerProvider(recording.id).notifier);
     final meta = [
-      storyteller ?? l10n.recordings_noStoryteller,
+      if (storyteller != null)
+        storyteller!
+      else if (recording.storytellerId?.isEmpty ?? true)
+        l10n.recordings_noStoryteller,
       formatLength(recording.durationSeconds),
       formatDayAndMonth(
         recording.recordedAt,

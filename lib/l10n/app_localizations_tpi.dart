@@ -1457,15 +1457,26 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get trim_partTakeOutThis => 'Rausim dispela hap';
+
+  @override
   String trim_partSeconds(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
       other: '$n sekon',
       one: '1 sekon',
+      zero: '0 sekon',
     );
     return '$_temp0';
   }
+
+  @override
+  String get trim_partOtherClassification => 'Narapela kain';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'Makim kain, liklik kain na pasin bilong toktok';
 
   @override
   String get trim_partOut => 'Rausim pinis';

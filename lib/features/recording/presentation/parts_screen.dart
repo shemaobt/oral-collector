@@ -104,11 +104,13 @@ class PartsScreen extends ConsumerWidget {
                                   ? l10n.trim_partTakenOut
                                   : _classification(ref, l10n, state, part),
                               out: part.out,
-                              onTap: () => showPartSheet(
-                                context,
-                                recordingId: recordingId,
-                                index: part.index,
-                              ),
+                              onTap: state.isSaving
+                                  ? null
+                                  : () => showPartSheet(
+                                      context,
+                                      recordingId: recordingId,
+                                      index: part.index,
+                                    ),
                             ),
                         ],
                       ),

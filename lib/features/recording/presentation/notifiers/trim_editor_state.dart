@@ -248,6 +248,9 @@ class TrimEditorState {
     ];
   }
 
+  bool becomesNoRecording(DivisionPart part) =>
+      _becomesNoRecording(part.kept, part.index);
+
   bool _becomesNoRecording(List<KeptPart> kept, int i) {
     final left = kept
         .where((p) => p.segmentIndex == i)
