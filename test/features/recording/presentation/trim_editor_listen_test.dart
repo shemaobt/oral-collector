@@ -30,6 +30,7 @@ Duration _s(int seconds) => Duration(seconds: seconds);
 class _FakePlayer extends Fake implements AudioPlayer {
   final asked = <String>[];
   Completer<void>? seeking;
+  Completer<void>? settingVolume;
 
   @override
   bool playing = false;
@@ -55,7 +56,7 @@ class _FakePlayer extends Fake implements AudioPlayer {
   }) async => _total;
 
   @override
-  Future<void> setVolume(double volume) async {}
+  Future<void> setVolume(double volume) async => settingVolume?.future;
 
   @override
   Future<void> play() async {
@@ -229,5 +230,18 @@ void main() {
     await settle(tester);
 
     expect(player.asked, ['seek 10.0']);
+  });
+
+  testWidgets('leaving while «Ouvir» is still setting the volume plays '
+      'nothing', (tester) async {
+    await openEditor(tester);
+    final settingVolume = player.settingVolume = Completer<void>();
+    await listen(tester);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    settingVolume.complete();
+    await settle(tester);
+
+    expect(player.asked, isEmpty);
   });
 }

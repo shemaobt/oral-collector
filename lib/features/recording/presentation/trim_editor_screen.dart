@@ -283,6 +283,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       }
     } else {
       await _applyPreviewVolume();
+      if (!mounted) return;
       if (!ref.read(isWebPlatformProvider) && !await _cueWhatStays(player)) {
         return;
       }
