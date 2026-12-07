@@ -1462,6 +1462,28 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get trim_partTakeOutThis => 'Ondoa sehemu hii';
+
+  @override
+  String trim_partSeconds(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'sekunde $n',
+      one: 'sekunde 1',
+      zero: 'sekunde 0',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_partOtherClassification => 'Uainishaji mwingine';
+
+  @override
+  String get trim_partOtherClassificationHint =>
+      'Chagua aina, kategoria ndogo na jinsi usemi ulivyokuwa';
+
+  @override
   String get trim_partOut => 'Imeondolewa';
 
   @override
