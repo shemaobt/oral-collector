@@ -251,8 +251,7 @@ Path: @/lib/features/recording/presentation
   (`destPath`) only when `compressToM4a` returns `true`, which now means a
   verified non-empty m4a exists on disk — the ENG-140 F18 delete-on-success
   contract documented in
-  [/lib/core/platform/docs.md](../../../core/platform/docs.md). The web path is only "no Drift row" for small
-  (single-shot, <5 MB) files; a large web import goes resumable and
+  [/lib/core/platform/docs.md](../../../core/platform/docs.md). On the web
   `DirectRecordingUploader` inserts a temporary `web_<serverId>` shadow row
   (`uploadStatus='web_uploading'`) to carry resume state, deleting it on
   success — see
@@ -411,6 +410,13 @@ Path: @/lib/features/recording/presentation
   (see [./widgets/docs.md](widgets/docs.md)).
 
 ### Things to Know
+
+- **On the web a stopped send is the `web_uploading` row of the form's audio**:
+  the save form shows it as «Precisa de você» at the row's percent; «Tentar de
+  novo» is the same save, resuming from the stored audio and offset.
+  «Descartar» there deletes the server's recording when «Envio descartado»
+  closes, and only then the row and the audio; if the server cannot be
+  reached nothing leaves and the recording goes back to «para salvar».
 
 - **The list re-asks the server after a visit to the detail screen.**
   `recordings_list_screen.dart` awaits its `context.push('/recording/:id')` and
