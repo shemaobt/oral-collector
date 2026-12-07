@@ -277,13 +277,10 @@
   "recording_replaceMessage": "سيتم نقل الصوت الحالي إلى سلة المهملات لمدة 24 ساعة واستبداله بالملف الذي تختاره. يمكن استخدام الملفات الصوتية التي لها نفس صيغة الأصل فقط.",
   "recording_replaceReuploadNotice": "تم رفع هذا التسجيل بالفعل. سيحل الملف الجديد محله على الخادم.",
   "recording_replaceConfirm": "استبدال",
-  "recording_replaceFormatMismatch": "يجب أن يكون البديل ملفًا من نوع {expected}، ولكن تم تقديم {actual}",
+  "recording_replaceFormatMismatch": "اختر ملف {format}، مثل الملف الأصلي.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }

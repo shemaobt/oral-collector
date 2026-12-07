@@ -277,13 +277,10 @@
   "recording_replaceMessage": "Sat yumi gat nau bai i go long 24-aua rabis na senisim long fail yu makim. Tasol sat fail wantaim wanpela kain fomet olsem asua i ken yusim.",
   "recording_replaceReuploadNotice": "Dispela rekoding i aplot pinis. Nupela fail bai kisim ples long seva.",
   "recording_replaceConfirm": "Senisim",
-  "recording_replaceFormatMismatch": "Nupela fail i mas kain {expected}, tasol em kain {actual}",
+  "recording_replaceFormatMismatch": "Makim wanpela fail {format}, wankain olsem namba wan.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }

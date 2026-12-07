@@ -956,8 +956,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_replaceConfirm => 'Reemplazar';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'El reemplazo debe ser un archivo $expected, pero es $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Elija un archivo $format, como el original.';
   }
 
   @override

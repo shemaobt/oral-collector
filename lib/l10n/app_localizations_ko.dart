@@ -905,8 +905,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_replaceConfirm => '교체';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return '교체 파일은 $expected 형식이어야 하지만 $actual 파일입니다';
+  String recording_replaceFormatMismatch(String format) {
+    return '원본처럼 $format 파일을 선택하세요.';
   }
 
   @override

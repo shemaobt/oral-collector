@@ -1733,8 +1733,8 @@ abstract class AppLocalizations {
   /// No description provided for @recording_replaceFormatMismatch.
   ///
   /// In en, this message translates to:
-  /// **'Replacement must be a {expected} file, but got {actual}'**
-  String recording_replaceFormatMismatch(String expected, String actual);
+  /// **'Choose a {format} file, like the original.'**
+  String recording_replaceFormatMismatch(String format);
 
   /// No description provided for @recording_replaceInvalidAudio.
   ///

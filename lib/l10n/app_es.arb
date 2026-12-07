@@ -277,13 +277,10 @@
   "recording_replaceMessage": "El audio actual se moverá a una papelera de 24 horas y se cambiará por el archivo que elijas. Solo se pueden usar archivos de audio con el mismo formato que el original.",
   "recording_replaceReuploadNotice": "Esta grabación ya se ha subido. El nuevo archivo la sobrescribirá en el servidor.",
   "recording_replaceConfirm": "Reemplazar",
-  "recording_replaceFormatMismatch": "El reemplazo debe ser un archivo {expected}, pero es {actual}",
+  "recording_replaceFormatMismatch": "Elija un archivo {format}, como el original.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
-      "expected": {
-        "type": "String"
-      },
-      "actual": {
+      "format": {
         "type": "String"
       }
     }

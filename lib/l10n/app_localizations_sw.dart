@@ -945,8 +945,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_replaceConfirm => 'Badilisha';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'Faili ya kubadilishia lazima iwe ya $expected, lakini ni $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Chagua faili ya $format, kama ya asili.';
   }
 
   @override

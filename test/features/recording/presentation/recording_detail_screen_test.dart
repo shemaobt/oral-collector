@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -108,6 +109,24 @@ class _RefusingSyncNotifier extends _OfflineSyncNotifier {
 }
 
 class _MockAudioPlayer extends Mock implements AudioPlayer {}
+
+class _BrokenPicker extends FilePicker {
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async => throw PlatformException(code: 'unknown_path');
+}
 
 _MockAudioPlayer _player() {
   final player = _MockAudioPlayer();
@@ -614,6 +633,21 @@ void main() {
     ]) {
       expect(find.text(word), findsOneWidget);
     }
+    await unmount(tester);
+  });
+
+  testWidgets('a picker that fails says the audio was not replaced', (
+    tester,
+  ) async {
+    FilePicker.platform = _BrokenPicker();
+    await pumpLoaded(tester);
+
+    await openMenu(tester);
+    await tester.tap(find.text(l10n.recording_menuReplaceAudio));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text(l10n.recording_replaceFailed), findsOneWidget);
     await unmount(tester);
   });
 

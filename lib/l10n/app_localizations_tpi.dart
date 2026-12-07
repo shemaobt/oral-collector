@@ -939,8 +939,8 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_replaceConfirm => 'Senisim';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return 'Nupela fail i mas kain $expected, tasol em kain $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return 'Makim wanpela fail $format, wankain olsem namba wan.';
   }
 
   @override

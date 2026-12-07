@@ -900,8 +900,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_replaceConfirm => '替换';
 
   @override
-  String recording_replaceFormatMismatch(String expected, String actual) {
-    return '替换文件必须是 $expected,但得到的是 $actual';
+  String recording_replaceFormatMismatch(String format) {
+    return '请选择 $format 文件，与原文件相同。';
   }
 
   @override
