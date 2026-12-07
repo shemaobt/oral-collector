@@ -120,12 +120,22 @@ class _ProjectsTable extends StatelessWidget {
         Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
     return AppTable.plain(
       columns: [
-        AppTableColumn.share(l10n.admin_projectColumn, 14),
-        AppTableColumn.share(l10n.admin_projectLanguage, 10),
-        AppTableColumn.share(l10n.admin_projectMembers, 9, end: true),
-        AppTableColumn.share(l10n.admin_projectRecordings, 11, end: true),
-        AppTableColumn.share(l10n.admin_projectDuration, 12, end: true),
-        AppTableColumn.share(l10n.admin_projectCreated, 13),
+        AppTableColumn.share(l10n.admin_projectColumn, 16),
+        AppTableColumn.share(l10n.admin_projectLanguage, 12),
+        AppTableColumn.share(l10n.admin_projectMembers, 8, end: true, min: 96),
+        AppTableColumn.share(
+          l10n.admin_projectRecordings,
+          9,
+          end: true,
+          min: 112,
+        ),
+        AppTableColumn.share(
+          l10n.admin_projectDuration,
+          10,
+          end: true,
+          min: 126,
+        ),
+        AppTableColumn.share(l10n.admin_projectCreated, 10, min: 134),
       ],
       rows: [
         for (final p in projects)
