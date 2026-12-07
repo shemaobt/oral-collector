@@ -1382,6 +1382,24 @@ abstract class AppLocalizations {
   /// **'Once saved, it goes straight to the project.'**
   String get saveForm_sendsToProject;
 
+  /// No description provided for @saveForm_closeTabHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you close the tab, you can carry on later in Recordings.'**
+  String get saveForm_closeTabHint;
+
+  /// No description provided for @saveForm_sendStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The upload stopped at {percent}%. The audio is kept in this browser.'**
+  String saveForm_sendStopped(int percent);
+
+  /// No description provided for @saveForm_sendDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload discarded'**
+  String get saveForm_sendDiscarded;
+
   /// No description provided for @saveForm_savedAndSent.
   ///
   /// In en, this message translates to:
@@ -1715,8 +1733,8 @@ abstract class AppLocalizations {
   /// No description provided for @recording_replaceFormatMismatch.
   ///
   /// In en, this message translates to:
-  /// **'Replacement must be a {expected} file, but got {actual}'**
-  String recording_replaceFormatMismatch(String expected, String actual);
+  /// **'Choose a {format} file, like the original.'**
+  String recording_replaceFormatMismatch(String format);
 
   /// No description provided for @recording_replaceInvalidAudio.
   ///
@@ -1729,6 +1747,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Audio replaced'**
   String get recording_replaceSuccess;
+
+  /// No description provided for @recording_replaceForGoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the audio?'**
+  String get recording_replaceForGoodTitle;
+
+  /// No description provided for @recording_replaceForGoodMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The project\'s audio is replaced by the file you pick. This can\'t be undone.'**
+  String get recording_replaceForGoodMessage;
+
+  /// No description provided for @recording_replaceForGoodConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get recording_replaceForGoodConfirm;
 
   /// No description provided for @recording_replaceFailed.
   ///

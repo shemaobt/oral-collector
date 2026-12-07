@@ -2930,6 +2930,7 @@ void main() {
       String? storytellerId = 'teller-1',
       String? serverId,
       String reviewFlagsJson = '[]',
+      String metadataSyncStatus = 'synced',
     }) => realLocal.insertRecording(
       LocalRecordingsCompanion.insert(
         id: id,
@@ -2944,6 +2945,7 @@ void main() {
         serverId: Value(serverId),
         uploadStatus: Value(uploadStatus),
         reviewFlagsJson: Value(reviewFlagsJson),
+        metadataSyncStatus: Value(metadataSyncStatus),
       ),
     );
 
@@ -3091,6 +3093,89 @@ void main() {
       await notifier.setView(RecordingsView.missing);
 
       expect(shownIds(container), {'local'});
+    });
+
+    Set<String> listedIds(ProviderContainer c) => {
+      for (final r in c.read(recordingsListNotifierProvider).listed) r.id,
+    };
+
+    Set<String> needsYouIds(ProviderContainer c) => {
+      for (final r in c.read(recordingsListNotifierProvider).needsYou) r.id,
+    };
+
+    test('«Tudo» gives the recordings that need the person to the block and '
+        'leaves them out of the list', () async {
+      await onDevice('plain');
+      await onDevice('stopped', uploadStatus: 'failed_conflict');
+      await onDevice('sent', uploadStatus: 'uploaded', serverId: 'srv-sent');
+      final container = makeContainer(online: false, device: realLocal);
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+
+      expect(needsYouIds(container), {'stopped'});
+      expect(listedIds(container), {'plain', 'sent'});
+    });
+
+    test('«Tudo» keeps a stopped recording being deleted in the list while '
+        'it leaves, and out of the block', () async {
+      await onDevice('plain');
+      await onDevice('stopped', uploadStatus: 'failed_conflict');
+      final container = makeContainer(online: false, device: realLocal);
+      addTearDown(container.dispose);
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+
+      final leaving = container
+          .read(recordingsListNotifierProvider)
+          .copyWith(leaving: {'stopped'});
+
+      expect({for (final r in leaving.needsYou) r.id}, isEmpty);
+      expect({for (final r in leaving.listed) r.id}, {'plain', 'stopped'});
+    });
+
+    test('«Tudo» gives the block a recording whose details never reached the '
+        'project', () async {
+      await onDevice('plain');
+      await onDevice(
+        'unsent-details',
+        uploadStatus: 'uploaded',
+        serverId: 'srv-1',
+        metadataSyncStatus: 'failed_exhausted',
+      );
+      final container = makeContainer(online: false, device: realLocal);
+      addTearDown(container.dispose);
+
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+
+      expect(needsYouIds(container), {'unsent-details'});
+      expect(listedIds(container), {'plain'});
+    });
+
+    test('«Falta algo» and «Esperando» have no block: a stopped recording '
+        'missing a detail stays a row in the first', () async {
+      await onDevice('plain');
+      await onDevice(
+        'stopped',
+        uploadStatus: 'failed_conflict',
+        storytellerId: null,
+      );
+      final container = makeContainer(online: false, device: realLocal);
+      addTearDown(container.dispose);
+      final notifier = container.read(recordingsListNotifierProvider.notifier);
+
+      await notifier.setView(RecordingsView.missing);
+      expect(needsYouIds(container), isEmpty);
+      expect(listedIds(container), {'stopped'});
+
+      await notifier.setView(RecordingsView.waiting);
+      expect(needsYouIds(container), isEmpty);
+      expect(listedIds(container), {'plain'});
     });
 
     test('the answer for a view left behind never lands', () async {

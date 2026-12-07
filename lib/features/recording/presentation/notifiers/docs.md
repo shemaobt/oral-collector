@@ -252,9 +252,22 @@ Path: @/lib/features/recording/presentation/notifiers
   - **Audio mutations** behind the IO seams: `downloadAndCache` (GCS download +
     `cacheDownloadedAudio`, throws on failure so the widget dismisses its
     progress dialog and shows the error), `downloadForExport` (temp download for
-    share, throws), and `replaceAudio` (import the picked file, update the row,
-    sync new metadata + `resetAndRetry` when the recording was uploaded;
-    returns `false` on failure).
+    share, throws), and `replaceAudio` (refuse another format or an unreadable
+    file, import the picked file, write the row through
+    `replaceAudioAndQueueResend` and ask for a sync pass without waiting for
+    it; returns a `ReplaceAudioOutcome`). `undoReplaceAudio` gives the
+    trashed audio back and writes it back the same way (ENG-3161).
+    `replaceCannotBeUndone` says when there is nothing to give back: the
+    server has the recording and its old audio is no longer on the phone.
+    It reads the row, so it is asked twice: by the screen before the
+    picker, and by `replaceAudio` right after the pick, which calls
+    `confirmForGood` when an upload ended and cleared the file meanwhile,
+    and once more after the copy when no old file went to the trash: that
+    is the last fact before the new audio is sent (ENG-3161, case 5). The
+    person sees the question at most once per replace. Declined, the copy
+    is removed and nothing changes. A replace and an undo run one at a
+    time: the replace takes the old audio from the row as it is in its
+    turn, and an undo refuses once the row points at another file.
 - `TrimEditorNotifier` (`trim_editor_notifier.dart`) is a
   `NotifierProvider.autoDispose.family<…, String>` keyed by recording id
   (`trimEditorProvider`). State is the immutable `TrimEditorState`
@@ -691,9 +704,8 @@ Path: @/lib/features/recording/presentation/notifiers
   shared `_showSavedOnDeviceOnly` helper (ENG-399); `success` → the success
   notice or nothing). This is the same headless →
   result → widget-owns-UI boundary as the trim editor's `TrimSaveOutcome`. The
-  audio paths instead **throw** (`downloadAndCache`, `downloadForExport`) or
-  return a `bool` (`replaceAudio`) because the screen wraps them in a progress
-  dialog it must dismiss; the screen maps those to its own snackbars too.
+  download paths instead **throw** (`downloadAndCache`, `downloadForExport`)
+  because the screen wraps them in a progress dialog it must dismiss.
 - **`RecordingDetailState` has no value `==`/`hashCode` (ENG-194), even though
   it now holds a `LocalRecordingEntity` (ENG-199/ENG-200).** The entity carries
   value equality but the state wrapping it uses identity equality. The dedup that

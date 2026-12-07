@@ -151,6 +151,9 @@ class _PendingWebUploadsBannerState
         return;
       }
 
+      await ref
+          .read(directRecordingUploaderProvider)
+          .confirm(serverId, crc32c: result.clientCrc32c);
       final storageKey = source.storageKey;
       if (storageKey != null) {
         // The upload is through, so nothing needs these bytes any more. Left
