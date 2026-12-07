@@ -266,39 +266,55 @@ Future<void> completeFicha(
   String detailId,
   LocalRecordingEntity recording,
 ) async {
-  final provider = recordingDetailProvider(detailId);
   final missing = whatIsMissing(recording);
   if (missing.contains(MissingDetail.genre) ||
       missing.contains(MissingDetail.register)) {
-    final saves = <Future<RecordingMutationResult>>[];
-    await showCompleteFichaSteps(
-      context,
-      recording: recording,
-      storyteller: storytellerNameOf(
-        recording,
-        resolved: ref.read(provider).resolvedStoryteller,
-        names: ref.read(storytellerNamesProvider).valueOrNull,
-      ),
-      onAnswer: (answer) {
-        final save = switch (ref.read(provider).recording) {
-          final now? => ref.read(provider.notifier).classify(now, answer),
-          null => Future.value(RecordingMutationResult.failed),
-        };
-        saves.add(save);
-        return save;
-      },
-    );
-    final outcomes = await Future.wait(saves);
-    if (outcomes.contains(RecordingMutationResult.savedLocallyOnly) &&
-        context.mounted) {
-      showSavedOnDeviceOnly(context);
-    }
-    return;
+    return _classificationSteps(context, ref, detailId, recording);
   }
   if (missing.contains(MissingDetail.storyteller)) {
     return _pickStoryteller(context, ref, detailId, recording);
   }
   if (missing.contains(MissingDetail.description)) {
     return openEditDetails(context, ref, detailId, recording);
+  }
+}
+
+Future<void> classifyRecording(
+  BuildContext context,
+  WidgetRef ref,
+  String detailId,
+  LocalRecordingEntity recording,
+) => _classificationSteps(context, ref, detailId, recording, askAll: true);
+
+Future<void> _classificationSteps(
+  BuildContext context,
+  WidgetRef ref,
+  String detailId,
+  LocalRecordingEntity recording, {
+  bool askAll = false,
+}) async {
+  final provider = recordingDetailProvider(detailId);
+  final saves = <Future<RecordingMutationResult>>[];
+  await showCompleteFichaSteps(
+    context,
+    recording: recording,
+    storyteller: storytellerNameOf(
+      recording,
+      resolved: ref.read(provider).resolvedStoryteller,
+      names: ref.read(storytellerNamesProvider).valueOrNull,
+    ),
+    askAll: askAll,
+    onAnswer: (answer) {
+      final save = ref
+          .read(provider.notifier)
+          .saveClassification(answer, reclassify: askAll);
+      saves.add(save);
+      return save;
+    },
+  );
+  final outcomes = await Future.wait(saves);
+  if (outcomes.contains(RecordingMutationResult.savedLocallyOnly) &&
+      context.mounted) {
+    showSavedOnDeviceOnly(context);
   }
 }
