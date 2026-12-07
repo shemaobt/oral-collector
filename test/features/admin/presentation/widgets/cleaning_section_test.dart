@@ -5,6 +5,7 @@ import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/cleaning_section.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -39,13 +40,18 @@ Future<void> _show(
   WidgetTester tester,
   List<Recording> recordings, {
   SyncNotifier Function() sync = OnlineSync.new,
+  bool web = false,
+  Size size = kPhoneSize,
 }) async {
-  tester.view.physicalSize = kPhoneSize;
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [syncNotifierProvider.overrideWith(sync)],
+      overrides: [
+        syncNotifierProvider.overrideWith(sync),
+        isWebPlatformProvider.overrideWithValue(web),
+      ],
       child: MaterialApp(
         theme: AppTheme.lightTheme,
         locale: const Locale('pt'),
@@ -93,6 +99,37 @@ void main() {
   testWidgets('with no internet a band says so', (tester) async {
     await _show(tester, const [], sync: _Offline.new);
 
+    expect(
+      find.text('Sem internet. Os números voltam quando a internet voltar.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('on the web a narrow window shows the table, with no band about '
+      'the web', (tester) async {
+    await _show(
+      tester,
+      [_recording('a', title: 'A criação')],
+      web: true,
+      size: const Size(600, 800),
+    );
+
+    expect(find.text('Duração'), findsOneWidget);
+    expect(find.text('A criação'), findsOneWidget);
+    expect(find.textContaining('exclusivo para web'), findsNothing);
+  });
+
+  testWidgets('on the web an empty queue says so, and with no internet a band '
+      'says so', (tester) async {
+    await _show(
+      tester,
+      const [],
+      web: true,
+      sync: _Offline.new,
+      size: const Size(1280, 800),
+    );
+
+    expect(find.text(_none), findsOneWidget);
     expect(
       find.text('Sem internet. Os números voltam quando a internet voltar.'),
       findsOneWidget,
