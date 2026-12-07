@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
+import 'package:oral_collector/core/theme/app_theme.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
+import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/needs_you_block.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/widgets/app_disc.dart';
+import 'package:oral_collector/shared/widgets/needs_you_block.dart';
+
+import '../../../../support/text_scale.dart';
+
+final _l10n = AppLocalizationsEn();
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState();
+}
+
+class _Idle extends SyncNotifier {
+  @override
+  SyncState build() => const SyncState();
+}
+
+Future<void> _pump(WidgetTester tester, ThemeData theme) => pumpAtTextScale(
+  tester,
+  theme: theme,
+  overrides: [
+    genreNotifierProvider.overrideWith(_Genres.new),
+    syncNotifierProvider.overrideWith(_Idle.new),
+    storytellerNamesProvider.overrideWith((_) async => const {}),
+  ],
+  child: SingleChildScrollView(
+    child: RecordingsNeedsYouBlock(
+      recordings: [
+        LocalRecordingEntity(
+          id: 'r1',
+          projectId: 'p1',
+          genreId: 'g1',
+          title: 'River story',
+          durationSeconds: 30,
+          fileSizeBytes: 1024,
+          format: 'm4a',
+          cleaningStatus: 'none',
+          retryCount: 0,
+          uploadedBytes: 0,
+          localFilePath: '/nowhere/r1.m4a',
+          uploadStatus: 'failed_conflict',
+          recordedAt: DateTime(2026, 1, 1),
+          createdAt: DateTime(2026, 1, 1),
+        ),
+      ],
+      canEdit: (_) => true,
+      onOpen: (_) {},
+      onAction: (_, _) {},
+    ),
+  ),
+);
+
+Color? _ink(WidgetTester tester, String text) => tester
+    .widget<RichText>(
+      find.descendant(of: find.text(text), matching: find.byType(RichText)),
+    )
+    .text
+    .style
+    ?.color;
+
+void main() {
+  for (final (mode, theme, name, reason) in [
+    (
+      'light',
+      AppTheme.lightTheme,
+      AppColors.light.foreground,
+      AppColors.light.secondary,
+    ),
+    (
+      'dark',
+      AppTheme.darkTheme,
+      AppColors.dark.noteInk,
+      AppColors.dark.noteInk,
+    ),
+  ]) {
+    testWidgets('in $mode the name and the reason are ink the peach ground '
+        'can show', (tester) async {
+      await _pump(tester, theme);
+
+      expect(_ink(tester, 'River story'), name);
+      expect(_ink(tester, _l10n.recording_needNameTaken), reason);
+    });
+  }
+
+  testWidgets('an entry sits where cv01 draws it', (tester) async {
+    await _pump(tester, AppTheme.lightTheme);
+
+    final block = tester.getRect(find.byType(NeedsYouBlock));
+    final square = tester.getRect(find.byType(AppDisc));
+    final button = tester.getRect(
+      find.descendant(
+        of: find.byType(FilledButton),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(square.top - block.top, closeTo(53, 3));
+    expect(button.top - square.bottom, closeTo(14, 3));
+  });
+}

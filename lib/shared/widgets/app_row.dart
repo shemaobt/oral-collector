@@ -5,6 +5,7 @@ import 'name_and_state.dart';
 
 enum AppRowKind {
   recording(height: 44, leadWidth: 44, pad: 11),
+  needsYou(height: 44, leadWidth: 44, pad: 0, onSoft: true),
   setting(height: 40, leadWidth: 28, pad: 9),
   compact(height: 38, leadWidth: 28, pad: 8),
   choice(height: 40, leadWidth: 28, pad: 8, detailGap: 2, detailLines: 2),
@@ -27,6 +28,7 @@ enum AppRowKind {
     this.detailLines = 1,
     this.titleLines = 1,
     this.belowPad = 12,
+    this.onSoft = false,
   });
 
   final double height;
@@ -36,6 +38,7 @@ enum AppRowKind {
   final int detailLines;
   final int titleLines;
   final double belowPad;
+  final bool onSoft;
 }
 
 const double _gap = 14;
@@ -70,6 +73,10 @@ class AppRow extends StatelessWidget {
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
     final ink = destructive ? colors.error : colors.foreground;
+    final softInk =
+        kind.onSoft && Theme.of(context).brightness == Brightness.dark
+        ? colors.noteInk
+        : null;
     final row = Row(
       spacing: _gap,
       children: [
@@ -92,14 +99,16 @@ class AppRow extends StatelessWidget {
                   title,
                   maxLines: kind.titleLines,
                   style: text.bodyLarge?.copyWith(
-                    color: muted ? colors.secondary : ink,
+                    color: softInk ?? (muted ? colors.secondary : ink),
                     fontSize: 17,
                     height: 1.25,
                   ),
                 ),
                 if (detail != null || detailLead != null)
                   DefaultTextStyle.merge(
-                    style: text.bodySmall?.copyWith(color: colors.secondary),
+                    style: text.bodySmall?.copyWith(
+                      color: softInk ?? colors.secondary,
+                    ),
                     maxLines: kind.detailLines,
                     child: _Detail(lead: detailLead, rest: detail),
                   ),

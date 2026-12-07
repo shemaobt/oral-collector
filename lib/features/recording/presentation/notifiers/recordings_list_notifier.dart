@@ -108,7 +108,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       }
       _remarkDevice();
     });
-    ref.listen(unsettledUploadsProvider, (_, _) => _remarkDevice());
+    ref.listen(unsettledUploadsProvider, (previous, next) {
+      _remarkDevice();
+      unawaited(_rereadSettled(previous?.valueOrNull, next.valueOrNull));
+    });
     ref.listen(
       projectNotifierProvider.select((s) => s.activeProject?.id),
       (_, _) => unawaited(fetchRecordings()),
@@ -157,6 +160,31 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     state = state.copyWith(recordings: remarked);
   }
 
+  Future<void> _rereadSettled(
+    Map<String, UnsettledUpload>? before,
+    Map<String, UnsettledUpload>? now,
+  ) async {
+    if (before == null || now == null) return;
+    final settled = {
+      for (final r in state.recordings)
+        if (r.serverUploadStatus == null &&
+            before.containsKey(r.id) &&
+            !now.containsKey(r.id))
+          r.id,
+    };
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    if (settled.isEmpty || projectId == null) return;
+    final gen = _fetchGeneration;
+    final local = await _loadLocal(projectId) ?? const <LocalRecordingEntity>[];
+    final rows = {for (final r in local) r.id: r};
+    if (gen != _fetchGeneration) return;
+    final reread = [
+      for (final r in state.recordings)
+        settled.contains(r.id) ? rows[r.id] ?? r : r,
+    ];
+    if (_anyRemarked(reread)) state = state.copyWith(recordings: reread);
+  }
+
   bool _anyRemarked(List<LocalRecordingEntity> remarked) {
     for (var i = 0; i < remarked.length; i++) {
       if (!identical(remarked[i], state.recordings[i])) return true;
@@ -198,16 +226,16 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   /// [recording]: a refused, queued or failed resend leaves the server row
   /// untouched, so the copy still says uploaded while the device holds an audio
   /// the server has not taken. The server's own status returns only once the
-  /// device has nothing unsettled. A device row is never touched: only a copy
-  /// the server gave carries [LocalRecordingEntity.serverUploadStatus].
+  /// device has nothing unsettled. A device row, which the server does not list
+  /// before its audio is confirmed, follows the device's send the same way.
   static LocalRecordingEntity _withUnsettledUpload(
     LocalRecordingEntity recording,
     Map<String, UnsettledUpload> unsettled,
   ) {
     final serverStatus = recording.serverUploadStatus;
-    if (serverStatus == null) return recording;
     final resend = unsettled[recording.id];
     if (resend == null) {
+      if (serverStatus == null) return recording;
       return serverStatus == recording.uploadStatus &&
               recording.deviceId == null
           ? recording
@@ -218,14 +246,15 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
               resumableSessionUri: null,
             );
     }
+    final deviceId = serverStatus == null ? null : resend.deviceId;
     return resend.status == recording.uploadStatus &&
-            resend.deviceId == recording.deviceId &&
+            deviceId == recording.deviceId &&
             resend.uploadedBytes == recording.uploadedBytes &&
             resend.resumableSessionUri == recording.resumableSessionUri
         ? recording
         : recording.copyWith(
             uploadStatus: resend.status,
-            deviceId: resend.deviceId,
+            deviceId: deviceId,
             uploadedBytes: resend.uploadedBytes,
             resumableSessionUri: resend.resumableSessionUri,
           );

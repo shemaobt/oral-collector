@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -81,8 +83,15 @@ class _Manager extends RoleNotifier {
 }
 
 class _RecordingRetries extends SyncNotifier {
-  _RecordingRetries(this._repo, this._retried, {bool online = false})
-    : _online = online;
+  _RecordingRetries(
+    this._repo,
+    this._retried, {
+    bool online = false,
+    Future<void>? sending,
+  }) : _online = online,
+       _sending = sending;
+
+  final Future<void>? _sending;
 
   final bool _online;
 
@@ -102,6 +111,10 @@ class _RecordingRetries extends SyncNotifier {
       recordingId,
       const LocalRecordingsCompanion(uploadStatus: Value('local')),
     );
+    if (_sending case final sending?) {
+      await _repo.markAsUploading(recordingId);
+      await sending;
+    }
   }
 }
 
@@ -246,6 +259,65 @@ void main() {
     await pumpUntil(tester, () => retried.isNotEmpty);
 
     expect(retried, ['r1']);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('«Tentar de novo» on a first send the project refused takes it '
+      'out of the block while it is sending', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = LocalRecordingRepository(db);
+    final upload = Completer<void>();
+    await repo.insertRecording(
+      LocalRecordingsCompanion.insert(
+        id: 'r1',
+        projectId: 'p1',
+        genreId: 'g1',
+        registerId: const Value('formal'),
+        title: const Value('First send'),
+        description: const Value('A folk tale about the river spirits.'),
+        storytellerId: const Value('st-1'),
+        localFilePath: '/nowhere/r1.m4a',
+        recordedAt: DateTime(2026, 1, 1),
+        userId: const Value('owner'),
+        serverId: const Value('srv-1'),
+        uploadStatus: const Value('failed_refused'),
+      ),
+    );
+
+    await pumpAtTextScale(
+      tester,
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        localRecordingRepositoryProvider.overrideWithValue(repo),
+        recordingApiRepositoryProvider.overrideWithValue(_ServerRows()),
+        projectNotifierProvider.overrideWith(_Project.new),
+        genreNotifierProvider.overrideWith(_Genres.new),
+        roleNotifierProvider.overrideWith(_Manager.new),
+        syncNotifierProvider.overrideWith(
+          () =>
+              _RecordingRetries(repo, [], online: true, sending: upload.future),
+        ),
+        signedInAs('owner'),
+      ],
+      child: const RecordingsListScreen(),
+    );
+    await pumpUntil(
+      tester,
+      () => find.text(_l10n.common_retry).evaluate().isNotEmpty,
+    );
+
+    await tester.tap(find.text(_l10n.common_retry));
+    await pumpUntil(
+      tester,
+      () => find.text(_l10n.sendState_sending).evaluate().isNotEmpty,
+    );
+
+    expect(find.text(_l10n.sendState_needsYou), findsNothing);
+    expect(find.text(_l10n.common_retry), findsNothing);
+    upload.complete();
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
   });
