@@ -425,9 +425,10 @@ Path: @/lib/features/recording/presentation
   (before that) into an ordered list of steps. «Completar ficha» opens
   `showCompleteFichaSteps`
   ([./widgets/complete_ficha_steps.dart](widgets/complete_ficha_steps.dart))
-  when the genre or the register is missing, saving each answer through
-  `RecordingDetailNotifier.saveClassification`; otherwise it opens the storyteller
-  picker or the details editor (ENG-3164 brings those in as steps).
+  for whatever is missing, saving each answer through
+  `RecordingDetailNotifier.saveClassification`, `setStoryteller` or
+  `saveDetails`, and says «Ficha completa» when nothing is left (not offline
+  on a sent recording, whose flags are still the server's old ones).
   «Classificar» in the ⋮ menu opens the same steps asking all three, the
   recording's answers chosen: a classified recording the server has goes
   through `moveCategory` with its own second classification, sending the way
