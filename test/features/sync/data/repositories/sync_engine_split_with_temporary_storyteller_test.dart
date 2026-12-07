@@ -288,11 +288,12 @@ void main() {
             b['split_from_id'],
             b['split_index'],
             b['split_segment_count'],
+            b['client_key'],
           ),
         ),
         [
-          ('Ruth: the sons marry', 'srv-parent', 0, 2),
-          ('Ruth: the sons marry', 'srv-parent', 1, 2),
+          ('Ruth: the sons marry', 'srv-parent', 0, 2, 'part-1'),
+          ('Ruth: the sons marry', 'srv-parent', 1, 2, 'part-2'),
         ],
       );
       for (final id in ['part-1', 'part-2']) {

@@ -788,6 +788,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveForm_whatAbout => 'Tentang apa?';
 
   @override
+  String get saveForm_whatAboutRecording => 'Rekaman ini tentang apa?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'Mis.: Seu Joaquim mengenang kepindahan desa.';
+
+  @override
+  String get recording_fichaComplete => 'Data lengkap';
+
+  @override
   String get saveForm_whatGenre => 'Genre apa?';
 
   @override
