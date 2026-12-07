@@ -236,7 +236,7 @@ class SyncEngineImpl implements SyncEngine {
 
       final outcome = await _uploadRecording(
         recording,
-        sender: uploadSenderOf(recording),
+        senderOf: uploadSenderOf,
         deleteAfterUpload: deleteAfterUpload,
         onProgress: onProgress,
       );
@@ -276,7 +276,7 @@ class SyncEngineImpl implements SyncEngine {
         entry =
             _uploadRecording(
                   recording,
-                  sender: uploadSenderOf(recording),
+                  senderOf: uploadSenderOf,
                   deleteAfterUpload: deleteAfterUpload,
                   onProgress: onProgress,
                 )
@@ -313,7 +313,7 @@ class SyncEngineImpl implements SyncEngine {
 
     await _uploadRecording(
       recording,
-      sender: uploadSenderOf(recording),
+      senderOf: uploadSenderOf,
       deleteAfterUpload: deleteAfterUpload,
       onProgress: onProgress,
     );
@@ -336,18 +336,28 @@ class SyncEngineImpl implements SyncEngine {
     return null;
   }
 
+  Future<(String, String)?> _pathToSend(
+    String id,
+    String? Function(LocalRecording row) senderOf,
+  ) async {
+    final fresh = await _recordingRepo.getRecordingById(id);
+    if (fresh == null) return null;
+    final sender = senderOf(fresh);
+    if (sender == null || sender != _signedInUserId()) return null;
+    return (fresh.localFilePath, sender);
+  }
+
   Future<_UploadOutcome> _uploadRecording(
     LocalRecording queued, {
-    required String? sender,
+    required String? Function(LocalRecording row) senderOf,
     bool deleteAfterUpload = false,
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
   }) async {
     final id = queued.id;
-    final localFilePath = queued.localFilePath;
-    if (sender == null || sender != _signedInUserId()) {
-      return _UploadOutcome.skipped;
-    }
+    final toSend = await _pathToSend(id, senderOf);
+    if (toSend == null) return _UploadOutcome.skipped;
+    final (localFilePath, sender) = toSend;
     try {
       final resolvedPath = await _resolveFilePath(localFilePath);
       if (resolvedPath == null) {
@@ -906,9 +916,13 @@ class SyncEngineImpl implements SyncEngine {
   }) async {
     final row = await _recordingRepo.getRecordingById(sent.id);
     if (row == null) return;
+    if ((row.durationSeconds, row.fileSizeBytes) !=
+        (sent.durationSeconds, sent.fileSizeBytes)) {
+      return;
+    }
     final outcome = await _uploadRecording(
       row,
-      sender: sent.metadataEditedByUserId,
+      senderOf: (_) => sent.metadataEditedByUserId,
       deleteAfterUpload: deleteAfterUpload,
     );
     if (outcome == _UploadOutcome.uploaded) {
