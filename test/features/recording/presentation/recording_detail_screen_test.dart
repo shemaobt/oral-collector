@@ -129,6 +129,9 @@ class _BrokenPicker extends FilePicker {
 }
 
 class _CountingPicker extends FilePicker {
+  _CountingPicker({this.meanwhile});
+
+  final Future<String> Function()? meanwhile;
   var opened = 0;
 
   @override
@@ -147,7 +150,12 @@ class _CountingPicker extends FilePicker {
     bool readSequential = false,
   }) async {
     opened++;
-    return null;
+    final path = await meanwhile?.call();
+    return path == null
+        ? null
+        : FilePickerResult([
+            PlatformFile(name: path.split('/').last, path: path, size: 1),
+          ]);
   }
 }
 
@@ -717,6 +725,28 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('«Trocar» and a picked file ask nothing a second time', (
+      tester,
+    ) async {
+      final picker = await tapReplace(tester);
+      FilePicker.platform = _CountingPicker(
+        meanwhile: () async => '/picked/new.wav',
+      );
+
+      await tester.tap(find.text(l10n.recording_replaceForGoodConfirm));
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(picker.opened, 0);
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      expect(find.text(l10n.recording_replaceFormatMismatch('M4A')), findsOne);
+      await unmount(tester);
+    });
+
     testWidgets('a recording only on the phone asks nothing', (tester) async {
       final picker = await tapReplace(
         tester,
@@ -726,6 +756,75 @@ void main() {
 
       expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
       expect(picker.opened, 1);
+      await unmount(tester);
+    });
+  });
+
+  group('«Trocar o áudio» with the old audio on the phone', () {
+    late File old;
+
+    Future<void> seedWithOldFile(WidgetTester tester, String status) async {
+      final folder = Directory.systemTemp.createTempSync();
+      addTearDown(() => folder.deleteSync(recursive: true));
+      SharedPreferences.setMockInitialValues({});
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => folder.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      old = File('${folder.path}/rec.m4a')..writeAsBytesSync([1, 2, 3]);
+      await seedRecording(uploadStatus: status);
+      await repo.updateRecording(
+        recordingId,
+        LocalRecordingsCompanion(localFilePath: Value(old.path)),
+      );
+    }
+
+    Future<void> tapReplace(WidgetTester tester) async {
+      await pumpScreen(tester);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await openMenu(tester);
+      await tester.tap(find.text(l10n.recording_menuReplaceAudio));
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('a sent recording asks nothing and opens the picker', (
+      tester,
+    ) async {
+      final picker = _CountingPicker();
+      FilePicker.platform = picker;
+      await seedWithOldFile(tester, 'uploaded');
+
+      await tapReplace(tester);
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      expect(picker.opened, 1);
+      await unmount(tester);
+    });
+
+    testWidgets('an upload that ends and clears it while the picker is open '
+        'asks before the project audio is replaced for good', (tester) async {
+      FilePicker.platform = _CountingPicker(
+        meanwhile: () async {
+          await repo.updateRecording(
+            recordingId,
+            const LocalRecordingsCompanion(uploadStatus: Value('uploaded')),
+          );
+          old.deleteSync();
+          return '${old.parent.path}/new.m4a';
+        },
+      );
+      await seedWithOldFile(tester, 'uploading');
+
+      await tapReplace(tester);
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsOneWidget);
       await unmount(tester);
     });
   });

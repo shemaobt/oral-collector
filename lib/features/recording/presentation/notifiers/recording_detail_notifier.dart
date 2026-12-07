@@ -983,19 +983,31 @@ class RecordingDetailNotifier
     );
   }
 
-  Future<bool> replaceCannotBeUndone(LocalRecordingEntity recording) async =>
-      serverHasRecording(
-        serverId: recording.serverId,
-        uploadStatus: recording.uploadStatus,
-      ) &&
-      await resolveRecordingPath(recording.localFilePath) == null;
+  Future<bool> replaceCannotBeUndone(String recordingId) async {
+    final row = await _localRepo.getRecordingById(recordingId);
+    return row != null &&
+        serverHasRecording(
+          serverId: row.serverId,
+          uploadStatus: row.uploadStatus,
+        ) &&
+        await resolveRecordingPath(row.localFilePath) == null;
+  }
 
   Future<ReplaceAudioOutcome> replaceAudio(
     LocalRecordingEntity recording, {
     required String sourcePath,
     required String fileName,
     required Future<double> Function() durationOf,
+    required Future<bool> Function() confirmForGood,
   }) async {
+    var confirmed = false;
+    Future<bool> declined() async {
+      if (confirmed || !await replaceCannotBeUndone(recording.id)) return false;
+      confirmed = await confirmForGood();
+      return !confirmed;
+    }
+
+    if (await declined()) return const AudioRefused(AudioRefusal.declined);
     final picked = p.extension(fileName).replaceFirst('.', '').toLowerCase();
     if (picked != recording.format.toLowerCase()) {
       return const AudioRefused(AudioRefusal.otherFormat);
@@ -1021,6 +1033,10 @@ class RecordingDetailNotifier
         newPath: imported.path,
         trashedPath: imported.trashedPath,
       );
+      if (imported.trashedPath == null && await declined()) {
+        await file_ops.deleteFile(imported.path);
+        return const AudioRefused(AudioRefusal.declined);
+      }
       if (_disposed) return replaced;
       if (!await _swapAudioAndResend(
         recording.id,
