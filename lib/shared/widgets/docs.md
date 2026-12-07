@@ -241,8 +241,8 @@ Path: @/lib/shared/widgets
   quiet heading, 46-high rows and 1 px `border` lines.
   **`AppTable`** ([app_table.dart](app_table.dart)) is the wide window's table
   on a tile: a screen passes columns (fixed width or a share) and rows of
-  cells; a share may name a `min` it never goes under, and the other shares
-  split what is left; the heading takes that quiet style, rows are 58 high, columns 16
+  cells; a share that `fits` is never narrower than its heading and its widest
+  plain `Text` cell, measured, and the other shares split what is left; the heading takes that quiet style, rows are 58 high, columns 16
   apart, each row presses, and a 1 px line parts them.
   `AppTable.plain` is the second measure, for a table of figures: the card
   padded 4, 16 at each side of a cell, rows 46 and the heading row 43 high.
@@ -319,8 +319,8 @@ Path: @/lib/shared/widgets
   `uncut`, is never cut short: newcomers wait (all of those, in order; of the
   plain ones only the latest) and show when it has left. A `key` makes a notice replace
   the showing or waiting one with the same key at once, and
-  `quickNoticeOf(context).drop(key)` takes away a waiting one, not the one on
-  screen. Plain over plain is
+  `quickNoticeOf(context).drop(key)` takes away the waiting one and the one on
+  screen, at once. Plain over plain is
   immediate only when nothing waits: the line holds. Tones:
   calm and failed (`error`). It jumps in (`base`, `noticeJump`), leaves in
   `fast`; a live region. It stays long enough to be read, even under less

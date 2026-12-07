@@ -17,7 +17,6 @@ import '../../../project/domain/entities/project.dart';
 const double _headingGap = 6;
 const double _rowHeight = 76;
 const double _signGap = 14;
-const double _retryGap = 14;
 const double _lineGap = 2;
 const _dash = '—';
 
@@ -104,7 +103,7 @@ class _NoProjects extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: _retryGap,
+        spacing: SpacingScale.s12,
         children: [
           Text(
             words,
@@ -145,20 +144,25 @@ class _ProjectsTable extends StatelessWidget {
       columns: [
         AppTableColumn.share(l10n.admin_projectColumn, 16),
         AppTableColumn.share(l10n.admin_projectLanguage, 12),
-        AppTableColumn.share(l10n.admin_projectMembers, 8, end: true, min: 96),
+        AppTableColumn.share(
+          l10n.admin_projectMembers,
+          8,
+          end: true,
+          fits: true,
+        ),
         AppTableColumn.share(
           l10n.admin_projectRecordings,
           9,
           end: true,
-          min: 112,
+          fits: true,
         ),
         AppTableColumn.share(
           l10n.admin_projectDuration,
           10,
           end: true,
-          min: 126,
+          fits: true,
         ),
-        AppTableColumn.share(l10n.admin_projectCreated, 10, min: 134),
+        AppTableColumn.share(l10n.admin_projectCreated, 10, fits: true),
       ],
       rows: [
         for (final p in projects)

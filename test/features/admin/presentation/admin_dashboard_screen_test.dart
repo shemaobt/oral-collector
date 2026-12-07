@@ -495,6 +495,30 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 20));
   });
 
+  testWidgets('the card\'s Retry leaves no failed notice over what then '
+      'loaded', (tester) async {
+    final failing = {#stats, #projects};
+    await _open(
+      tester,
+      FakeAdminData(failing: failing),
+      size: const Size(1280, 800),
+      web: true,
+    );
+    expect(find.text("Couldn't load the numbers."), findsOneWidget);
+    failing.clear();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ProjectsSection),
+        matching: find.text('Retry'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining("Couldn't load"), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 20));
+  });
+
   testWidgets('a notice\'s Retry tapped after leaving the page asks nothing', (
     tester,
   ) async {
