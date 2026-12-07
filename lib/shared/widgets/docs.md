@@ -243,6 +243,8 @@ Path: @/lib/shared/widgets
   on a tile: a screen passes columns (fixed width or a share) and rows of
   cells; the heading takes that quiet style, rows are 58 high, columns 16
   apart, each row presses, and a 1 px line parts them.
+  `AppTable.plain` is the second measure, for a table of figures: the card
+  padded 4, 16 at each side of a cell, rows 46 and the heading row 43 high.
 - **`StatusBanner`** ([status_banner.dart](status_banner.dart)) is a notice on a
   hand-cut sheet in one of three tones: calm (`pale`), attention (`wood`) or
   failed (`soft`, text in `onSoft`); `margin` (16 at the sides, 12 on top)
