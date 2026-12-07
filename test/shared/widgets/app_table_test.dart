@@ -50,7 +50,17 @@ void main() {
       expect(name.left - card.left, side);
       expect(card.right - count.left, last);
       expect(
-        count.left - tester.getRect(find.byType(Expanded).first).right,
+        count.left -
+            tester
+                .getRect(
+                  find
+                      .ancestor(
+                        of: find.text('Atos'),
+                        matching: find.byType(Align),
+                      )
+                      .first,
+                )
+                .right,
         16,
       );
       expect(tester.getRect(find.byType(AppRule)).left - card.left, rule);
