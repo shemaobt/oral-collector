@@ -26,6 +26,9 @@ import 'package:oral_collector/features/recording/presentation/notifiers/trim_ed
 import 'package:oral_collector/features/recording/presentation/parts_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/cut_wave_card.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/ficha_step_frame.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_player_controls.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
@@ -226,8 +229,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openPartsDividedAt1(WidgetTester tester) async {
-    await openCut(tester);
+  Future<void> openPartsDividedAt1(
+    WidgetTester tester, {
+    List<Override> overrides = const [],
+  }) async {
+    await openCut(tester, overrides: overrides);
     await tapWaveAt(tester, const Duration(minutes: 1));
     await tapText(tester, 'Dividir em partes');
     await tapText(tester, 'Dividir aqui · 1:00');
@@ -581,5 +587,89 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Poético'), findsOneWidget);
+  });
+
+  testWidgets('the recording\'s disc in the questions stops when they close', (
+    tester,
+  ) async {
+    when(
+      () => player.playerState,
+    ).thenReturn(PlayerState(false, ProcessingState.ready));
+    await openPartsDividedAt1(
+      tester,
+      overrides: [audioPathResolverProvider.overrideWithValue((p) async => p)],
+    );
+    final beneath = ProviderScope.containerOf(
+      tester.element(find.byType(PartsScreen)),
+    ).listen(recordingPlayerProvider(_recordingId), (_, _) {});
+    addTearDown(beneath.close);
+    await tapPart(tester, 2);
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PlayPauseDisc));
+    await tester.pumpAndSettle();
+    verify(() => player.play()).called(1);
+    clearInteractions(player);
+
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+
+    verify(() => player.pause()).called(1);
+  });
+
+  testWidgets('the questions name the narrator known only by id, never '
+      '«Sem narrador»', (tester) async {
+    await (db.update(db.localRecordings)
+          ..where((r) => r.id.equals(_recordingId)))
+        .write(const LocalRecordingsCompanion(storytellerId: Value('st-1')));
+    await openPartsDividedAt1(
+      tester,
+      overrides: [
+        storytellerByIdProvider.overrideWith(
+          (ref, id) async => Storyteller(
+            id: id,
+            projectId: 'proj',
+            name: 'Dona Ana',
+            sex: StorytellerSex.female,
+            externalAcceptanceConfirmed: true,
+            createdAt: DateTime.utc(2026),
+          ),
+        ),
+      ],
+    );
+    await tapPart(tester, 2);
+
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+
+    final frame = find.byType(FichaStepFrame);
+    expect(
+      find.descendant(of: frame, matching: find.textContaining('Dona Ana')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Sem narrador'), findsNothing);
+  });
+
+  testWidgets('the questions say nothing of a narrator still loading', (
+    tester,
+  ) async {
+    await (db.update(db.localRecordings)
+          ..where((r) => r.id.equals(_recordingId)))
+        .write(const LocalRecordingsCompanion(storytellerId: Value('st-1')));
+    await openPartsDividedAt1(
+      tester,
+      overrides: [
+        storytellerByIdProvider.overrideWith(
+          (ref, id) => Completer<Storyteller?>().future,
+        ),
+      ],
+    );
+    await tapPart(tester, 2);
+
+    await tester.tap(otherClassification());
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.textContaining('Sem narrador'), findsNothing);
+    expect(find.textContaining('3:00 · '), findsOneWidget);
   });
 }

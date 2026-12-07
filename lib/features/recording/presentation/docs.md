@@ -167,7 +167,10 @@ Path: @/lib/features/recording/presentation
   speech as «Completar ficha» does, writing them to the editor once,
   together, with the last answer (closed before it, the part stays as it
   was); only the last question hides an answer that would equal the
-  recording's secondary classification. «Tirar esta parte»
+  recording's secondary classification. Closing the questions pauses the
+  recording's disc they show (the recording's screen beneath keeps that
+  player alive), and they name the narrator as the editor's header does,
+  saying nothing while that name is still loading. «Tirar esta parte»
   takes it out and closes, refused with a notice on the last part kept; a
   part taken out shows «Voltar» instead, and a part a cut left empty shows
   neither. «Salvar N partes» asks once, then

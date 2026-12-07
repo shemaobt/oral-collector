@@ -23,6 +23,7 @@ import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/review_pendency.dart';
 import '../notifiers/recording_detail_notifier.dart';
+import '../notifiers/recording_player_notifier.dart';
 import '../notifiers/storyteller_names_provider.dart';
 import '../notifiers/trim_editor_notifier.dart';
 import '../notifiers/trim_player_provider.dart';
@@ -104,13 +105,16 @@ class _PartSheetState extends ConsumerState<PartSheet> {
     }
   }
 
-  Future<void> _classifyOtherwise() {
+  Future<void> _classifyOtherwise() async {
     final notifier = ref.read(trimEditorProvider(widget.recordingId).notifier);
     final state = ref.read(trimEditorProvider(widget.recordingId));
     final recording = state.recording!;
     final now = state.part(widget.index);
+    final storytellerId = recording.storytellerId;
+    final recordingPlayer = recordingPlayerProvider(recording.id);
+    final scope = ProviderScope.containerOf(context, listen: false);
     if (_untilEnd != null) unawaited(_stop());
-    return showCompleteFichaSteps(
+    await showCompleteFichaSteps(
       context,
       recording: recording.copyWith(
         genreId: now.genreId,
@@ -119,7 +123,13 @@ class _PartSheetState extends ConsumerState<PartSheet> {
       ),
       storyteller: storytellerNameOf(
         recording,
-        resolved: null,
+        resolved:
+            ref
+                .read(recordingDetailProvider(recording.id))
+                .resolvedStoryteller ??
+            (storytellerId == null
+                ? null
+                : ref.read(storytellerByIdProvider(storytellerId)).valueOrNull),
         names: ref.read(storytellerNamesProvider).valueOrNull,
       ),
       asks: const [MissingDetail.genre, MissingDetail.register],
@@ -142,6 +152,9 @@ class _PartSheetState extends ConsumerState<PartSheet> {
         return Future.value(RecordingMutationResult.success);
       },
     );
+    if (scope.exists(recordingPlayer)) {
+      unawaited(scope.read(recordingPlayer.notifier).audioPlayer().pause());
+    }
   }
 
   @override
