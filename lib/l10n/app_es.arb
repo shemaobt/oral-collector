@@ -410,7 +410,7 @@
   "trim_partTakeOut": "Quitar",
   "trim_partTakeOutLabel": "Quitar la parte {n}",
   "trim_partTakeOutThis": "Quitar esta parte",
-  "trim_partSeconds": "{n, plural, =1{1 segundo} other{{n} segundos}}",
+  "trim_partSeconds": "{n, plural, =0{0 segundos} =1{1 segundo} other{{n} segundos}}",
   "trim_partOtherClassification": "Otra clasificación",
   "trim_partOtherClassificationHint": "Elegir género, subcategoría y cómo fue el habla",
   "trim_partOut": "Quitada",

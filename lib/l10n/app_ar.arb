@@ -410,7 +410,7 @@
   "trim_partTakeOut": "أزِل",
   "trim_partTakeOutLabel": "أزِل الجزء {n}",
   "trim_partTakeOutThis": "أزِل هذا الجزء",
-  "trim_partSeconds": "{n, plural, =1{ثانية واحدة} =2{ثانيتان} few{{n} ثوانٍ} other{{n} ثانية}}",
+  "trim_partSeconds": "{n, plural, =0{0 ثانية} =1{ثانية واحدة} =2{ثانيتان} few{{n} ثوانٍ} other{{n} ثانية}}",
   "trim_partOtherClassification": "تصنيف آخر",
   "trim_partOtherClassificationHint": "اختر النوع والفئة الفرعية وطريقة الكلام",
   "trim_partOut": "مُزال",

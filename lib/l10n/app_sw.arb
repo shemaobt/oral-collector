@@ -410,7 +410,7 @@
   "trim_partTakeOut": "Ondoa",
   "trim_partTakeOutLabel": "Ondoa sehemu ya {n}",
   "trim_partTakeOutThis": "Ondoa sehemu hii",
-  "trim_partSeconds": "{n, plural, =1{sekunde 1} other{sekunde {n}}}",
+  "trim_partSeconds": "{n, plural, =0{sekunde 0} =1{sekunde 1} other{sekunde {n}}}",
   "trim_partOtherClassification": "Uainishaji mwingine",
   "trim_partOtherClassificationHint": "Chagua aina, kategoria ndogo na jinsi usemi ulivyokuwa",
   "trim_partOut": "Imeondolewa",

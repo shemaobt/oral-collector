@@ -448,7 +448,7 @@
   "trim_partTakeOut": "去掉",
   "trim_partTakeOutLabel": "去掉第 {n} 段",
   "trim_partTakeOutThis": "去掉这一段",
-  "trim_partSeconds": "{n, plural, other{{n} 秒}}",
+  "trim_partSeconds": "{n, plural, =0{0 秒} other{{n} 秒}}",
   "trim_partOtherClassification": "其他分类",
   "trim_partOtherClassificationHint": "选择体裁、子类和说话方式",
   "trim_partOut": "已去掉",

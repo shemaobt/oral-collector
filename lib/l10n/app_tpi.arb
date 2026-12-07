@@ -410,7 +410,7 @@
   "trim_partTakeOut": "Rausim",
   "trim_partTakeOutLabel": "Rausim hap {n}",
   "trim_partTakeOutThis": "Rausim dispela hap",
-  "trim_partSeconds": "{n, plural, =1{1 sekon} other{{n} sekon}}",
+  "trim_partSeconds": "{n, plural, =0{0 sekon} =1{1 sekon} other{{n} sekon}}",
   "trim_partOtherClassification": "Narapela kain",
   "trim_partOtherClassificationHint": "Makim kain, liklik kain na pasin bilong toktok",
   "trim_partOut": "Rausim pinis",
