@@ -361,12 +361,10 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
       Row(
         spacing: 12,
         children: [
-          Expanded(
-            child: AppButton(
-              label: l10n.saveForm_later,
-              tone: HandCutButtonTone.quietOnCard,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
+          AppButton(
+            label: l10n.saveForm_later,
+            tone: HandCutButtonTone.quietOnCard,
+            onPressed: () => Navigator.of(context).pop(),
           ),
           Expanded(
             child: AppButton(label: l10n.common_save, onPressed: _describe),
