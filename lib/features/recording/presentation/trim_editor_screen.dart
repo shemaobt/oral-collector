@@ -66,6 +66,8 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   int? _playingSegment;
 
   StreamSubscription<Duration>? _previewSub;
+  StreamSubscription<Duration>? _keptSub;
+  bool _dividing = false;
   StreamSubscription<Duration>? _transportPositionSub;
   StreamSubscription<PlayerState>? _transportStateSub;
 
@@ -97,6 +99,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   @override
   void dispose() {
     _previewSub?.cancel();
+    _keptSub?.cancel();
     _transportPositionSub?.cancel();
     _transportStateSub?.cancel();
     super.dispose();
@@ -295,7 +298,33 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         _state.staysFrom(player.position) ?? _state.staysFrom(Duration.zero);
     if (from == null) return false;
     if (from != player.position) await player.seek(from);
-    return mounted;
+    if (!mounted) return false;
+    _watchWhatStays(player);
+    return true;
+  }
+
+  void _watchWhatStays(AudioPlayer player) {
+    _keptSub ??= player
+        .createPositionStream(
+          minPeriod: const Duration(milliseconds: 20),
+          maxPeriod: const Duration(milliseconds: 20),
+        )
+        .listen(_keepToWhatStays);
+  }
+
+  void _keepToWhatStays(Duration position) {
+    final player = _player;
+    if (player == null || !player.playing || _dividing) return;
+    final from = _state.staysFrom(position);
+    if (from == position) return;
+    if (from != null) {
+      unawaited(player.seek(from));
+      return;
+    }
+    final stop = _state.partEnd(_state.cutDecision.keptParts.last);
+    unawaited(player.pause());
+    unawaited(player.seek(stop));
+    setState(() => _transportPosition = stop);
   }
 
   Future<void> _applyPreviewVolume() async {
@@ -313,10 +342,17 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   void _leave() => popOrGo(context, '/recording/${widget.recordingId}');
 
   Future<void> _openDivide() async {
+    _dividing = true;
     final left = await context.push<bool>(
       '/recording/${widget.recordingId}/trim/divide',
     );
-    if (left == true && mounted) _leave();
+    _dividing = false;
+    if (!mounted) return;
+    if (left == true) return _leave();
+    final player = _player;
+    if (player == null || !player.playing) return;
+    _watchWhatStays(player);
+    _keepToWhatStays(player.position);
   }
 
   void _confirmExcludeRange() {
