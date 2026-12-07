@@ -669,9 +669,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_saveRecording => 'Hifadhi Rekodi';
 
   @override
-  String get recording_recordAgain => 'Rekodi Tena';
-
-  @override
   String get recording_discard => 'Tupa';
 
   @override
@@ -679,16 +676,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_discardMessage => 'Rekodi hii itafutwa kabisa.';
-
-  @override
-  String get recording_leaveTitle => 'Ondoka bila kuhifadhi?';
-
-  @override
-  String get recording_leaveMessage =>
-      'Sauti inabaki — unaweza kuikamilisha baadaye kutoka kwa rekodi ambazo hazijahifadhiwa. Ukiifuta sasa hairudi.';
-
-  @override
-  String get recording_keepForLater => 'Weka kwa baadaye';
 
   @override
   String get recording_saved => 'Rekodi imehifadhiwa';
@@ -794,6 +781,16 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get saveForm_whatAbout => 'Inahusu nini?';
+
+  @override
+  String get saveForm_whatAboutRecording => 'Rekodi inahusu nini?';
+
+  @override
+  String get saveForm_aboutExample =>
+      'Mf.: Seu Joaquim anakumbuka kijiji kilivyohama.';
+
+  @override
+  String get recording_fichaComplete => 'Maelezo yamekamilika';
 
   @override
   String get saveForm_whatGenre => 'Ni aina gani ya utanzu?';
@@ -2205,6 +2202,16 @@ class AppLocalizationsSw extends AppLocalizations {
       'Imeshindwa kupakia foleni ya usafishaji. Vuta chini ujaribu tena.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'Imeshindwa kupakia nambari.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Imeshindwa kupakia miradi.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Imeshindwa kupakia foleni ya usafishaji.';
+
+  @override
   String get admin_totalProjects => 'miradi';
 
   @override
@@ -2221,6 +2228,9 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get admin_projectName => 'Jina';
+
+  @override
+  String get admin_projectColumn => 'Mradi';
 
   @override
   String get admin_projectLanguage => 'Lugha';
