@@ -2064,6 +2064,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_cleaningNotLoaded => '无法加载清理队列。下拉重试。';
 
   @override
+  String get admin_statsNotLoadedWeb => '无法加载数字。';
+
+  @override
+  String get admin_projectsNotLoadedWeb => '无法加载项目。';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => '无法加载清理队列。';
+
+  @override
   String get admin_totalProjects => '个项目';
 
   @override

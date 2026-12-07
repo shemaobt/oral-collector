@@ -2170,6 +2170,16 @@ class AppLocalizationsSw extends AppLocalizations {
       'Imeshindwa kupakia foleni ya usafishaji. Vuta chini ujaribu tena.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'Imeshindwa kupakia nambari.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Imeshindwa kupakia miradi.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Imeshindwa kupakia foleni ya usafishaji.';
+
+  @override
   String get admin_totalProjects => 'miradi';
 
   @override

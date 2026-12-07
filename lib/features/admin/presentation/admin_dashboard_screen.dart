@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -75,15 +77,23 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       return;
     }
     final l10n = AppLocalizations.of(context);
+    final onWeb = ref.read(isWebPlatformProvider);
+    final retry = QuickNoticeAction(l10n.common_retry, () {
+      if (mounted) unawaited(_refresh());
+    });
     for (final part in parts) {
       showQuickNotice(
         context,
         switch (part) {
+          AdminPart.stats when onWeb => l10n.admin_statsNotLoadedWeb,
           AdminPart.stats => l10n.admin_statsNotLoaded,
+          AdminPart.projects when onWeb => l10n.admin_projectsNotLoadedWeb,
           AdminPart.projects => l10n.admin_projectsNotLoaded,
+          AdminPart.cleaningQueue when onWeb => l10n.admin_cleaningNotLoadedWeb,
           AdminPart.cleaningQueue => l10n.admin_cleaningNotLoaded,
         },
         tone: QuickNoticeTone.failed,
+        action: onWeb ? retry : null,
         key: part,
         uncut: true,
       );
@@ -143,6 +153,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       unknown: !adminState.isLoading && (isOffline || projectsFailed),
       failed: !adminState.isLoading && !isOffline && projectsFailed,
       waiting: adminState.isLoading && adminState.projects.isEmpty,
+      onRetry: isWeb ? _refresh : null,
     );
     final body = switch (shown) {
       _Section.cleaning when firstLoad && isWeb => const AppTile(

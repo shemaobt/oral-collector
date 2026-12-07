@@ -2210,6 +2210,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger la file de nettoyage. Tirez vers le bas pour réessayer.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'Impossible de charger les chiffres.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Impossible de charger les projets.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Impossible de charger la file de nettoyage.';
+
+  @override
   String get admin_totalProjects => 'projets';
 
   @override

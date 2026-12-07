@@ -2142,6 +2142,16 @@ class AppLocalizationsId extends AppLocalizations {
       'Antrean pembersihan tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'Angka tidak dapat dimuat.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Proyek tidak dapat dimuat.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Antrean pembersihan tidak dapat dimuat.';
+
+  @override
   String get admin_totalProjects => 'proyek';
 
   @override

@@ -113,6 +113,7 @@ void main() {
     while (find.textContaining('Pull to try again').evaluate().isNotEmpty) {
       final notice = find.textContaining('Pull to try again');
       said.add(tester.widget<Text>(notice).data!);
+      expect(find.text('Retry'), findsNothing);
       await tester.pump(const Duration(seconds: 15));
       await tester.pumpAndSettle();
     }
@@ -433,16 +434,12 @@ void main() {
 
   testWidgets('projects that did not load are not said to be none, on the '
       'wide web and on the phone', (tester) async {
-    for (final (size, web) in [
-      (const Size(1280, 800), true),
-      (kPhoneSize, false),
+    for (final (size, web, sentence) in [
+      (const Size(1280, 800), true, "Couldn't load the projects."),
+      (kPhoneSize, false, "Couldn't load the projects. Pull to try again."),
     ]) {
-      await _open(
-        tester,
-        FakeAdminData(failing: {#projects}),
-        size: size,
-        web: web,
-      );
+      final data = FakeAdminData(failing: {#projects});
+      await _open(tester, data, size: size, web: web);
       if (!web) {
         await tester.tap(find.widgetWithText(Tab, 'Projects'));
         await tester.pumpAndSettle();
@@ -452,13 +449,68 @@ void main() {
       expect(find.text('No projects yet.'), findsNothing);
       await tester.pump(const Duration(seconds: 15));
       await tester.pumpAndSettle();
-      expect(
-        find.text("Couldn't load the projects. Pull to try again."),
-        findsOneWidget,
-      );
+      expect(find.text(sentence), findsOneWidget);
+      if (web) {
+        data.asked.clear();
+        await tester.tap(find.text('Retry'));
+        await tester.pumpAndSettle();
+        expect(data.asked, contains(#projects));
+      }
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle(const Duration(seconds: 20));
     }
+  });
+
+  testWidgets('on the web, even narrow, each failed part is said without the '
+      'pull, and its Retry asks every part again', (tester) async {
+    final data = FakeAdminData(failing: {#stats, #projects, #cleaning});
+    await _open(tester, data, web: true);
+
+    final said = <String>[];
+    while (find.textContaining("Couldn't load").evaluate().isNotEmpty) {
+      final notice = find.textContaining("Couldn't load");
+      said.add(tester.widget<Text>(notice).data!);
+      expect(find.text('Retry'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pumpAndSettle();
+    }
+    expect(
+      said,
+      unorderedEquals([
+        "Couldn't load the numbers.",
+        "Couldn't load the projects.",
+        "Couldn't load the cleaning queue.",
+      ]),
+    );
+
+    await _pull(tester);
+    data.asked.clear();
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(data.asked, unorderedEquals([#stats, #projects, #cleaning]));
+    await tester.pumpAndSettle(const Duration(seconds: 20));
+  });
+
+  testWidgets('a notice\'s Retry tapped after leaving the page asks nothing', (
+    tester,
+  ) async {
+    final data = FakeAdminData(failing: {#stats});
+    await _open(tester, data, web: true);
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .pushReplacement(
+            MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+          ),
+    );
+    await tester.pumpAndSettle();
+    data.asked.clear();
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(data.asked, isEmpty);
+    await tester.pumpAndSettle(const Duration(seconds: 20));
   });
 
   testWidgets('narrowing the window keeps the chosen tab highlighted', (

@@ -2170,6 +2170,15 @@ class AppLocalizationsHi extends AppLocalizations {
       'सफ़ाई की कतार लोड नहीं हो सकी। दोबारा कोशिश करने के लिए नीचे खींचें।';
 
   @override
+  String get admin_statsNotLoadedWeb => 'आँकड़े लोड नहीं हो सके।';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'प्रोजेक्ट लोड नहीं हो सके।';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => 'सफ़ाई की कतार लोड नहीं हो सकी।';
+
+  @override
   String get admin_totalProjects => 'प्रोजेक्ट';
 
   @override

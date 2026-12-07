@@ -2179,6 +2179,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não deu para carregar a fila de limpeza. Puxe para tentar de novo.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'Não deu para carregar os números.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Não deu para carregar os projetos.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Não deu para carregar a fila de limpeza.';
+
+  @override
   String get admin_totalProjects => 'projetos';
 
   @override

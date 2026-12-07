@@ -2182,6 +2182,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo cargar la cola de limpieza. Desliza hacia abajo para reintentar.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'No se pudieron cargar los números.';
+
+  @override
+  String get admin_projectsNotLoadedWeb =>
+      'No se pudieron cargar los proyectos.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'No se pudo cargar la cola de limpieza.';
+
+  @override
   String get admin_totalProjects => 'proyectos';
 
   @override

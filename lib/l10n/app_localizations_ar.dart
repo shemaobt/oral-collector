@@ -2244,6 +2244,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحميل قائمة انتظار التنظيف. اسحب للأسفل للمحاولة مرة أخرى.';
 
   @override
+  String get admin_statsNotLoadedWeb => 'تعذّر تحميل الأرقام.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'تعذّر تحميل المشاريع.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => 'تعذّر تحميل قائمة انتظار التنظيف.';
+
+  @override
   String get admin_totalProjects => 'مشاريع';
 
   @override
