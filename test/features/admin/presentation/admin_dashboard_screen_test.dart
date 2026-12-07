@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/admin/data/providers.dart';
 import 'package:oral_collector/features/admin/domain/entities/admin_stats.dart';
@@ -463,7 +464,8 @@ void main() {
 
   testWidgets('on the web, even narrow, each failed part is said without the '
       'pull, and its Retry asks every part again', (tester) async {
-    final data = FakeAdminData(failing: {#stats, #projects, #cleaning});
+    final failing = {#stats, #projects, #cleaning};
+    final data = FakeAdminData(failing: failing);
     await _open(tester, data, web: true);
 
     final said = <String>[];
@@ -485,9 +487,11 @@ void main() {
 
     await _pull(tester);
     data.asked.clear();
+    failing.clear();
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(data.asked, unorderedEquals([#stats, #projects, #cleaning]));
+    expect(find.textContaining("Couldn't load"), findsNothing);
     await tester.pumpAndSettle(const Duration(seconds: 20));
   });
 
@@ -511,6 +515,29 @@ void main() {
 
     expect(data.asked, isEmpty);
     await tester.pumpAndSettle(const Duration(seconds: 20));
+  });
+
+  testWidgets('on the web, coming back to the page from the menu asks every '
+      'part again', (tester) async {
+    final data = FakeAdminData();
+    final app = await pumpApp(
+      tester,
+      at: '/admin',
+      auth: PlatformAdmin.new,
+      overrides: [
+        isWebPlatformProvider.overrideWithValue(true),
+        adminRepositoryProvider.overrideWithValue(data),
+        connectivityServiceProvider.overrideWithValue(_Network()),
+      ],
+    );
+    app.read(routerProvider).go('/recordings');
+    await tester.pumpAndSettle();
+    data.asked.clear();
+
+    app.read(routerProvider).go('/admin');
+    await tester.pumpAndSettle();
+
+    expect(data.asked, unorderedEquals([#stats, #projects, #cleaning]));
   });
 
   testWidgets('narrowing the window keeps the chosen tab highlighted', (

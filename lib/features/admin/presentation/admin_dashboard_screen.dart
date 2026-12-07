@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/router/navigation.dart';
+import '../../../core/router/tab_visits.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_shell.dart';
@@ -40,8 +41,15 @@ class AdminDashboardScreen extends ConsumerStatefulWidget {
       _AdminDashboardScreenState();
 }
 
-class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
+class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen>
+    with RefreshOnReturn {
   _Section _selected = _Section.overview;
+
+  @override
+  ShellTab get tab => ShellTab.admin;
+
+  @override
+  void refreshOnReturn() => unawaited(_refresh());
 
   @override
   void initState() {
@@ -67,6 +75,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         !ref.read(syncNotifierProvider).isOnline) {
       return;
     }
+    AdminPart.values.forEach(quickNoticeOf(context).drop);
     await ref.read(adminNotifierProvider.notifier).fetchAll();
   }
 
