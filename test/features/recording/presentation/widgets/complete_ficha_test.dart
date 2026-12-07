@@ -695,9 +695,7 @@ void main() {
           storytellerId: null,
           respond: () => Future.value(RecordingMutationResult.forbidden),
         );
-
         await answer(tester, 'Dona Iraci');
-
         expect(find.text(pt.saveForm_whoTold), findsOneWidget);
         expect(find.text(pt.recording_updateNoPermission), findsOneWidget);
       });
