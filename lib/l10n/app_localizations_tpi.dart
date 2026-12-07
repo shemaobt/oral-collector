@@ -951,6 +951,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_replaceSuccess => 'Sat i senis pinis';
 
   @override
+  String get recording_replaceForGoodTitle => 'Senisim sat?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'Sat bilong projek bai senis long fail yu makim. Yu no inap senisim bek.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Senisim';
+
+  @override
   String get recording_replaceFailed => 'I no inap senisim sat';
 
   @override

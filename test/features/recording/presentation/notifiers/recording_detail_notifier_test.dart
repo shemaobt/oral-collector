@@ -2085,6 +2085,36 @@ void main() {
       expect(File(oldPath).readAsBytesSync(), [1, 2, 3]);
     });
 
+    test(
+      'a sent recording whose old audio is on the phone can be undone',
+      () async {
+        final recording = await seedSent();
+        final c = makeContainer();
+
+        expect(await notifierOf(c).replaceCannotBeUndone(recording), isFalse);
+      },
+    );
+
+    test(
+      'a sent recording whose old audio left the phone cannot be undone',
+      () async {
+        final recording = await seedSent();
+        File(oldPath).deleteSync();
+        final c = makeContainer();
+
+        expect(await notifierOf(c).replaceCannotBeUndone(recording), isTrue);
+      },
+    );
+
+    test('a recording only on the phone whose file is lost has nothing to '
+        'lose', () async {
+      final recording = await seed(localFilePath: oldPath);
+      File(oldPath).deleteSync();
+      final c = makeContainer();
+
+      expect(await notifierOf(c).replaceCannotBeUndone(recording), isFalse);
+    });
+
     test('a file of another format changes nothing', () async {
       final recording = await seed(localFilePath: oldPath);
       final c = makeContainer();

@@ -128,6 +128,29 @@ class _BrokenPicker extends FilePicker {
   }) async => throw PlatformException(code: 'unknown_path');
 }
 
+class _CountingPicker extends FilePicker {
+  var opened = 0;
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async {
+    opened++;
+    return null;
+  }
+}
+
 _MockAudioPlayer _player() {
   final player = _MockAudioPlayer();
   when(() => player.dispose()).thenAnswer((_) async {});
@@ -248,11 +271,13 @@ void main() {
     String as = 'owner',
     String uploadStatus = 'uploaded',
     String? secondaryGenreId,
+    String? serverId = 'srv-1',
     Size size = kPhoneSize,
   }) async {
     await seedRecording(
       uploadStatus: uploadStatus,
       secondaryGenreId: secondaryGenreId,
+      serverId: serverId,
     );
     await pumpScreen(tester, as: as, size: size);
     for (var i = 0; i < 12; i++) {
@@ -640,7 +665,7 @@ void main() {
     tester,
   ) async {
     FilePicker.platform = _BrokenPicker();
-    await pumpLoaded(tester);
+    await pumpLoaded(tester, uploadStatus: 'local', serverId: null);
 
     await openMenu(tester);
     await tester.tap(find.text(l10n.recording_menuReplaceAudio));
@@ -649,6 +674,60 @@ void main() {
 
     expect(find.text(l10n.recording_replaceFailed), findsOneWidget);
     await unmount(tester);
+  });
+
+  group('«Trocar o áudio» on a sent recording whose audio left the phone', () {
+    Future<_CountingPicker> tapReplace(
+      WidgetTester tester, {
+      String uploadStatus = 'uploaded',
+      String? serverId = 'srv-1',
+    }) async {
+      final picker = _CountingPicker();
+      FilePicker.platform = picker;
+      await pumpLoaded(tester, uploadStatus: uploadStatus, serverId: serverId);
+      await openMenu(tester);
+      await tester.tap(find.text(l10n.recording_menuReplaceAudio));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      return picker;
+    }
+
+    testWidgets('asks first, and «Cancelar» changes nothing', (tester) async {
+      final picker = await tapReplace(tester);
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsOneWidget);
+      expect(find.text(l10n.recording_replaceForGoodMessage), findsOneWidget);
+      await tester.tap(find.text(l10n.common_cancel));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(picker.opened, 0);
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('«Trocar» goes on to the picker', (tester) async {
+      final picker = await tapReplace(tester);
+
+      await tester.tap(find.text(l10n.recording_replaceForGoodConfirm));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(picker.opened, 1);
+      await unmount(tester);
+    });
+
+    testWidgets('a recording only on the phone asks nothing', (tester) async {
+      final picker = await tapReplace(
+        tester,
+        uploadStatus: 'local',
+        serverId: null,
+      );
+
+      expect(find.text(l10n.recording_replaceForGoodTitle), findsNothing);
+      expect(picker.opened, 1);
+      await unmount(tester);
+    });
   });
 
   testWidgets('the ⋮ disc is announced only as «More actions»', (tester) async {

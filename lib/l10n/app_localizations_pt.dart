@@ -968,6 +968,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_replaceSuccess => 'Áudio trocado';
 
   @override
+  String get recording_replaceForGoodTitle => 'Trocar o áudio?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'O áudio do projeto é trocado pelo arquivo que você escolher. Não dá para desfazer.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Trocar';
+
+  @override
   String get recording_replaceFailed => 'Falha ao substituir o áudio';
 
   @override

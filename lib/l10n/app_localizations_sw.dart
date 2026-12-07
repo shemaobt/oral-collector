@@ -957,6 +957,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_replaceSuccess => 'Sauti imebadilishwa';
 
   @override
+  String get recording_replaceForGoodTitle => 'Badilisha sauti?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'Sauti ya mradi itabadilishwa na faili utakalochagua. Huwezi kutendua hili.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Badilisha';
+
+  @override
   String get recording_replaceFailed => 'Imeshindwa kubadilisha sauti';
 
   @override

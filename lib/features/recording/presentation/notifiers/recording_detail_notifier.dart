@@ -983,6 +983,13 @@ class RecordingDetailNotifier
     );
   }
 
+  Future<bool> replaceCannotBeUndone(LocalRecordingEntity recording) async =>
+      serverHasRecording(
+        serverId: recording.serverId,
+        uploadStatus: recording.uploadStatus,
+      ) &&
+      await resolveRecordingPath(recording.localFilePath) == null;
+
   Future<ReplaceAudioOutcome> replaceAudio(
     LocalRecordingEntity recording, {
     required String sourcePath,

@@ -961,6 +961,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_replaceSuccess => 'Audio replaced';
 
   @override
+  String get recording_replaceForGoodTitle => 'Replace the audio?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'The project\'s audio is replaced by the file you pick. This can\'t be undone.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Replace';
+
+  @override
   String get recording_replaceFailed => 'Failed to replace audio';
 
   @override

@@ -950,6 +950,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_replaceSuccess => 'تم استبدال الصوت';
 
   @override
+  String get recording_replaceForGoodTitle => 'استبدال الصوت؟';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'سيُستبدل صوت المشروع بالملف الذي تختاره. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'استبدال';
+
+  @override
   String get recording_replaceFailed => 'فشل استبدال الصوت';
 
   @override

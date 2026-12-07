@@ -948,6 +948,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_replaceSuccess => 'Audio diganti';
 
   @override
+  String get recording_replaceForGoodTitle => 'Ganti audio?';
+
+  @override
+  String get recording_replaceForGoodMessage =>
+      'Audio proyek diganti dengan file yang Anda pilih. Ini tidak bisa dibatalkan.';
+
+  @override
+  String get recording_replaceForGoodConfirm => 'Ganti';
+
+  @override
   String get recording_replaceFailed => 'Gagal mengganti audio';
 
   @override
