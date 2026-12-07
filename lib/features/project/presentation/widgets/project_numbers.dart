@@ -16,6 +16,7 @@ class ProjectNumbers extends StatelessWidget {
     required this.onIncomplete,
     this.waiting = false,
     this.unknown = false,
+    this.wide = false,
   });
 
   final Project project;
@@ -26,27 +27,31 @@ class ProjectNumbers extends StatelessWidget {
   final VoidCallback onIncomplete;
   final bool waiting;
   final bool unknown;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final incomplete = unknown ? null : withoutRecord;
+    final side = wide ? 16.0 : 14.0;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
+        spacing: wide ? 12 : 10,
         children: [
           Expanded(
             flex: 100,
             child: StatTile(
+              side: side,
               value: unknown ? _dash : '${project.recordingCount}',
               label: l10n.projectPage_recordings,
               semanticLabel: unknown ? null : '${project.recordingCount}',
             ),
           ),
           Expanded(
-            flex: 145,
+            flex: wide ? 130 : 145,
             child: StatTile(
+              side: side,
               value: unknown
                   ? _dash
                   : formatHoursMinutes(project.totalDurationSeconds),
@@ -60,6 +65,7 @@ class ProjectNumbers extends StatelessWidget {
             Expanded(
               flex: 100,
               child: StatTile(
+                side: side,
                 value: '$incomplete',
                 label: l10n.projectPage_incomplete,
                 hot: incomplete > 0,
@@ -73,7 +79,11 @@ class ProjectNumbers extends StatelessWidget {
           else if (unknown)
             Expanded(
               flex: 100,
-              child: StatTile(value: _dash, label: l10n.projectPage_incomplete),
+              child: StatTile(
+                side: side,
+                value: _dash,
+                label: l10n.projectPage_incomplete,
+              ),
             ),
         ],
       ),

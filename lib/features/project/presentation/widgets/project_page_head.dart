@@ -5,9 +5,10 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../domain/entities/project.dart';
 
 class ProjectPageHead extends StatelessWidget {
-  const ProjectPageHead({super.key, required this.project});
+  const ProjectPageHead({super.key, required this.project, this.wide = false});
 
   final Project project;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +20,7 @@ class ProjectPageHead extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
+        spacing: wide ? 6 : 8,
         children: [
           Text(
             project.name,
@@ -46,7 +47,7 @@ class ProjectPageHead extends StatelessWidget {
             ),
           if (description != null && description.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: EdgeInsets.only(top: wide ? 0 : 4),
               child: Text(
                 description,
                 style: text.bodyMedium?.copyWith(fontSize: 15, height: 1.45),
