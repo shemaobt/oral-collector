@@ -141,9 +141,10 @@ class _AppShellState extends ConsumerState<AppShell> {
     final state = ref.read(recordingSessionNotifierProvider);
     final l10n = AppLocalizations.of(context);
     final web = ref.read(isWebPlatformProvider);
-    if (state.isFinalizing ||
-        _sending ||
-        (state.hasFinalizationError && !web)) {
+    final form = _waitingForm;
+    if (form?.discarding ?? false) return;
+    final sending = form?.sending ?? false;
+    if (state.isFinalizing || sending || (state.hasFinalizationError && !web)) {
       showQuickNotice(
         context,
         l10n.recording_savingPleaseWait,
@@ -207,11 +208,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
   }
 
-  bool get _sending {
+  SaveRecordingState? get _waitingForm {
     final waiting = ref.read(pendingRecordingDecisionProvider);
-    return waiting != null &&
-        ref.exists(saveRecordingProvider(waiting)) &&
-        ref.read(saveRecordingProvider(waiting)).sending;
+    if (waiting == null || !ref.exists(saveRecordingProvider(waiting))) {
+      return null;
+    }
+    return ref.read(saveRecordingProvider(waiting));
   }
 
   List<TabItem> _buildWebTabs(AppLocalizations l10n) {

@@ -839,13 +839,21 @@ void main() {
     },
   );
 
-  for (final (where, web, size, sending) in [
-    ('in the browser', true, const Size(400, 800), false),
-    ('on a wide phone', false, const Size(1200, 900), false),
-    ('in the browser while it is sent', true, const Size(400, 800), true),
+  const sent = SaveRecordingState(sending: true);
+  const discarded = SaveRecordingState(discarding: true);
+  for (final (where, web, size, busy) in [
+    ('in the browser', true, const Size(400, 800), null),
+    ('on a wide phone', false, const Size(1200, 900), null),
+    ('in the browser while it is sent', true, const Size(400, 800), sent),
+    (
+      'in the browser while it is discarded',
+      true,
+      const Size(400, 800),
+      discarded,
+    ),
   ]) {
     testWidgets('$where, a tap on Home while a recording with a session waits '
-        'on its form asks nothing and keeps it in «To save» once not sent', (
+        'on its form asks nothing, and keeps it in «To save» unless busy', (
       tester,
     ) async {
       tester.view.physicalSize = size;
@@ -875,7 +883,8 @@ void main() {
                 disk: RecoveryDisk(documentsPath: () async => docs.path),
               ),
             ),
-            if (sending) saveRecordingProvider.overrideWith(_Sending.new),
+            if (busy != null)
+              saveRecordingProvider.overrideWith(() => _Busy(busy)),
           ],
         ),
       );
@@ -884,7 +893,7 @@ void main() {
       final app = ProviderScope.containerOf(
         tester.element(find.byType(AppShell)),
       );
-      if (sending) app.listen(saveRecordingProvider(waiting), (_, _) {});
+      if (busy != null) app.listen(saveRecordingProvider(waiting), (_, _) {});
 
       await tester.runAsync(() async {
         await tester.tap(find.bySemanticsLabel('Home tab'));
@@ -894,13 +903,16 @@ void main() {
 
       expect(
         find.text('Saving the recording. Wait a moment.'),
-        sending ? findsOneWidget : findsNothing,
+        busy == sent ? findsOneWidget : findsNothing,
       );
       await tester.pumpAndSettle();
-      expect(find.text(sending ? 'recordings page' : 'home page'), findsOne);
+      expect(
+        find.text(busy != null ? 'recordings page' : 'home page'),
+        findsOne,
+      );
       expect(File(waiting.filePath).existsSync(), isTrue);
       expect(app.read(interruptedSessionsProvider).map((s) => s.sessionId), [
-        if (!sending) waiting.sessionId,
+        if (busy == null) waiting.sessionId,
       ]);
       await tester.pumpWidget(const SizedBox());
     });
@@ -2539,10 +2551,12 @@ void main() {
   });
 }
 
-class _Sending extends SaveRecordingNotifier {
+class _Busy extends SaveRecordingNotifier {
+  _Busy(this._busy);
+  final SaveRecordingState _busy;
+
   @override
-  SaveRecordingState build(RecordingResult arg) =>
-      const SaveRecordingState(sending: true);
+  SaveRecordingState build(RecordingResult arg) => _busy;
 }
 
 Future<RecordingResult> _seedFinishedRecording(
