@@ -106,6 +106,10 @@ Path: @/lib/features/project/data
 - The notifier hydrates from `ProjectCache.read()` on build (fire-and-forget, so
   cached data appears before the network returns) and persists the enriched
   project list via `ProjectCache.write()` after a successful fetch.
+- The saved projects and the active-project id belong to the person who last
+  signed in. A sign-in or sign-up by someone else removes them and resets the
+  notifier, and a fetch asked before that is dropped. Sign-out and an expired
+  session leave them for the same person to come back to.
 
 ### Things to Know
 
