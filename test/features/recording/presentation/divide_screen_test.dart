@@ -335,6 +335,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sair sem salvar?'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Sair sem salvar?'), findsNothing);
+    expect(find.byType(TrimEditorScreen), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Sair sem salvar?'), findsOneWidget);
   });
 
   testWidgets('with no change, the close disc of «Onde divide?» leaves the '
@@ -888,6 +897,19 @@ void main() {
     final editor = await openDivide(tester);
     editor.setEnd(fraction(120));
     await play(tester);
+
+    await reach(tester, 120);
+
+    expect(asked, ['play', 'pause', 'seek 120']);
+  });
+
+  testWidgets('behind «Sair sem salvar?», playing on «Onde divide?» still '
+      'stops at the end disc', (tester) async {
+    final editor = await openDivide(tester);
+    editor.setEnd(fraction(120));
+    await play(tester);
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
 
     await reach(tester, 120);
 
