@@ -227,6 +227,8 @@
   "saveForm_whatAboutRecording": "عمّ يتحدث التسجيل؟",
   "saveForm_aboutExample": "مثال: يتذكر سيو جواكيم انتقال القرية.",
   "recording_fichaComplete": "اكتملت البيانات",
+  "recording_fichaOnlyThisLeft": "{recording}. لا ينقص البيانات إلا هذا.",
+  "recording_fichaOf": "{recording}.",
   "saveForm_whatGenre": "ما النوع الأدبي؟",
   "saveForm_whatKind": "ما نوع {genre}؟",
   "saveForm_howWasSpeech": "كيف كان الكلام؟",

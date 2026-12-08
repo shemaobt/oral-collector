@@ -800,6 +800,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_fichaComplete => 'Ficha completa';
 
   @override
+  String recording_fichaOnlyThisLeft(String recording) {
+    return '$recording. Só falta isto na ficha.';
+  }
+
+  @override
+  String recording_fichaOf(String recording) {
+    return '$recording.';
+  }
+
+  @override
   String get saveForm_whatGenre => 'Que gênero é?';
 
   @override
