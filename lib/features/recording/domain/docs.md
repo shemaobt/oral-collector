@@ -250,7 +250,8 @@ Path: @/lib/features/recording/domain
   excluded: each would be refused the same way on the next attempt (a
   duplicate title, a description under the minimum, or no audio file at
   all), and each already has its own banner leading to its own fix.
-  `LocalRecordingRepository.requeueFailedUploads` agrees on it.
+  `LocalRecordingRepository.requeueFailedUploads` agrees on it, except for a
+  missing file found again (ENG-1483).
 - `serverHasRecording({serverId, uploadStatus})` returns true only
   for a non-empty `serverId` whose `uploadStatus` is `uploaded` or
   `verified`; an empty string and a null id are the same "no id" case. Any

@@ -83,6 +83,7 @@ void main() {
       int retryCount = 0,
       String? serverId,
       int fileSizeBytes = 0,
+      String userId = 'user-a',
     }) async {
       await db
           .into(db.localRecordings)
@@ -90,7 +91,7 @@ void main() {
             LocalRecordingsCompanion.insert(
               id: id,
               projectId: 'proj-1',
-              userId: const Value('user-a'),
+              userId: Value(userId),
               genreId: 'genre-1',
               localFilePath: localFilePath,
               title: const Value('A recording'),
@@ -150,35 +151,84 @@ void main() {
       httpClient.close();
     });
 
-    test('a recording whose audio is gone leaves the queue for good', () async {
-      // _resolveFilePath falls back to the documents directory; point it at an
-      // empty one so all three lookups miss, as they do on a device where the
-      // file was deleted.
-      final docsDir = Directory('${tempDir.path}/docs')..createSync();
-      const channel = MethodChannel('plugins.flutter.io/path_provider');
-      final messenger =
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(channel, (_) async => docsDir.path);
-      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    group('a recording whose audio is gone', () {
+      late int creates;
+      late MockClient httpClient;
 
-      await insertUploadable('rec-1', '${tempDir.path}/never_written.m4a');
+      setUp(() {
+        final docsDir = Directory('${tempDir.path}/docs')..createSync();
+        const channel = MethodChannel('plugins.flutter.io/path_provider');
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(channel, (_) async => docsDir.path);
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-      final httpClient = MockClient(
-        (request) async => http.Response('Not Found', 404),
-      );
-      final engine = buildEngine(httpClient);
+        creates = 0;
+        httpClient = MockClient((request) async {
+          if (request.method == 'POST' &&
+              request.url.path == '/api/oc/recordings') {
+            creates++;
+            return http.Response('bad request', 400);
+          }
+          return http.Response('Not Found', 404);
+        });
+        addTearDown(httpClient.close);
+      });
 
-      await engine.processQueue();
-      await engine.processQueue();
+      test('leaves the queue while its file stays gone', () async {
+        await insertUploadable(
+          'rec-1',
+          '${tempDir.path}/never_written.m4a',
+          uploadStatus: 'failed_missing_file',
+          retryCount: kMaxUploadRetries,
+        );
+        final parked = await repo.getRecordingById('rec-1');
 
-      expect(
-        (await repo.getRecordingById('rec-1'))!.uploadStatus,
-        'failed_missing_file',
-      );
-      // The old code left it 'failed' without spending a retry, so it came back
-      // here on every pass, forever, and the badge counted it every time.
-      expect(await repo.getPendingUploadsOf('user-a'), isEmpty);
-      httpClient.close();
+        await buildEngine(httpClient).processQueue();
+
+        expect(await repo.getRecordingById('rec-1'), parked);
+        expect(creates, 0);
+      });
+
+      test('is uploaded on the next pass once its file is back', () async {
+        final path = '${tempDir.path}/restored.m4a';
+        await insertUploadable('rec-1', path);
+        final engine = buildEngine(httpClient);
+
+        await engine.processQueue();
+        expect(
+          (await repo.getRecordingById('rec-1'))!.uploadStatus,
+          'failed_missing_file',
+        );
+        expect(creates, 0);
+
+        File(path).writeAsBytesSync([0]);
+        await engine.processQueue();
+
+        expect(creates, 1);
+      });
+
+      test('of another person stays parked when its file is back', () async {
+        final file = File('${tempDir.path}/back.m4a')..writeAsBytesSync([0]);
+        for (final (id, owner) in [('rec-a', 'user-a'), ('rec-b', 'user-b')]) {
+          await insertUploadable(
+            id,
+            file.path,
+            uploadStatus: 'failed_missing_file',
+            retryCount: kMaxUploadRetries,
+            userId: owner,
+          );
+        }
+
+        await buildEngine(httpClient).processQueue();
+        await repo.requeueFailedUploads('proj-1', 'user-a');
+
+        expect(creates, 1, reason: 'only the signed-in person\'s row is sent');
+        expect(
+          (await repo.getRecordingById('rec-b'))!.uploadStatus,
+          'failed_missing_file',
+        );
+      });
     });
 
     test(

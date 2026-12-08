@@ -393,9 +393,8 @@ Path: @/lib/features/recording/presentation
   `resetAndRetry` — and a retry is exactly what it is waiting for. The stored
   `uploadStopCause` (ENG-3380) is not said on the page. The missing-file row
   deliberately does
-  not offer a retry: `_resolveFilePath` already looked in all three places the
-  app puts a recording and the app hard-deletes, so another attempt finds the
-  same nothing; the action is delete, gated on `canEdit` — the same
+  not offer a retry: a retry cannot bring the file back, and a pass that finds
+  it requeues the row by itself (ENG-1483); the action is delete, gated on `canEdit` — the same
   gate `RecordingActionMenu` already puts on delete,
   so the screen answers "who may delete this" the same way in both places.
   Retry is gated nowhere, on the same screen, because requeueing an upload the

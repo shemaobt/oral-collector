@@ -17,6 +17,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -235,5 +236,65 @@ void main() {
     expect(await repo.getRecordingById('rec-1'), isNotNull);
     expect(file.existsSync(), isTrue);
     probe.client.close();
+  });
+  test('a failed recording whose last retry was stamped by a clock running '
+      'ahead is retried on the next pass', () async {
+    final file = File('${tempDir.path}/ahead.m4a')..writeAsBytesSync([0]);
+    await insertUploadable(
+      'rec-1',
+      file.path,
+      uploadStatus: 'failed',
+      retryCount: 1,
+      lastRetryAt: DateTime.now().add(const Duration(days: 1)),
+    );
+    final probe = countingClient();
+
+    await buildEngine(probe.client).processQueue();
+
+    expect(probe.creates(), 1);
+    probe.client.close();
+  });
+
+  group('a recording whose audio was gone', () {
+    setUp(() {
+      final docsDir = Directory('${tempDir.path}/docs')..createSync();
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => docsDir.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    });
+
+    test('is requeued once its file is back', () async {
+      final file = File('${tempDir.path}/restored.m4a')..writeAsBytesSync([0]);
+      await insertUploadable(
+        'rec-1',
+        file.path,
+        uploadStatus: 'failed_missing_file',
+        retryCount: kMaxUploadRetries,
+      );
+
+      await repo.requeueFailedUploads('proj-1', 'user-a');
+
+      expect((await repo.getPendingUploadsOf('user-a')).map((r) => r.id), [
+        'rec-1',
+      ]);
+    });
+
+    test('stays parked while its file is still gone', () async {
+      await insertUploadable(
+        'rec-1',
+        '${tempDir.path}/never_written.m4a',
+        uploadStatus: 'failed_missing_file',
+        retryCount: kMaxUploadRetries,
+      );
+
+      expect(await repo.requeueFailedUploads('proj-1', 'user-a'), 0);
+
+      expect(
+        (await repo.getRecordingById('rec-1'))!.uploadStatus,
+        'failed_missing_file',
+      );
+    });
   });
 }
