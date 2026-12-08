@@ -78,6 +78,8 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   ExcludeRangeDraft? _excludeDraft;
 
   bool _saving = false;
+  final Object _failedSave = Object();
+  QuickNotice? _failedSaveOn;
 
   int? _openPart;
 
@@ -101,6 +103,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _keptSub?.cancel();
     _transportPositionSub?.cancel();
     _transportStateSub?.cancel();
+    _takeFailedSaveDown();
     super.dispose();
   }
 
@@ -439,8 +442,11 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (mounted) setState(() => _playingSegment = null);
   }
 
+  void _takeFailedSaveDown() => _failedSaveOn?.drop(_failedSave);
+
   Future<void> _saveSplit() async {
     if (_saving || !mounted) return;
+    _takeFailedSaveDown();
     final recording = _state.recording;
     if (recording == null) return;
     final withDivisions = ref.read(isWebPlatformProvider);
@@ -537,14 +543,16 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         );
         _leave();
       case TrimSaveFailed():
-        showQuickNotice(
-          context,
+        final notices = quickNoticeOf(context);
+        _failedSaveOn = withDivisions ? null : notices;
+        notices.show(
           l10n.trim_notSaved,
           tone: QuickNoticeTone.failed,
           action: QuickNoticeAction(
             l10n.common_retry,
             () => unawaited(retry()),
           ),
+          key: _failedSave,
         );
       case TrimSaveStillRunning():
         showQuickNotice(context, l10n.trim_stillRunning);
