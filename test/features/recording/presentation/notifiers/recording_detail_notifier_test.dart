@@ -109,6 +109,7 @@ class _FakeApiRepo implements RecordingApiRepository {
   String? serverCleaning;
   int getRecordingCalls = 0;
   String? lastGetServerId;
+  Completer<void>? holdGet;
   Map<String, Object?> lastUpdate = const {};
   Map<String, dynamic> lastBody = const {};
 
@@ -148,6 +149,7 @@ class _FakeApiRepo implements RecordingApiRepository {
   Future<ServerRecording> getRecording(String serverId) async {
     getRecordingCalls++;
     lastGetServerId = serverId;
+    await holdGet?.future;
     if (getRecordingError != null) throw getRecordingError!;
     final result = getRecordingResult;
     if (result == null) throw StateError('getRecording not expected');
@@ -174,6 +176,7 @@ class _SyncNotifier extends SyncNotifier {
 
   @override
   SyncState build() => SyncState(isOnline: _online);
+  void goOnline() => state = state.copyWith(isOnline: true);
   @override
   Future<void> processQueue() async => _spy.processQueueCalls++;
   @override
@@ -576,7 +579,182 @@ void main() {
 
       expect(stateOf(c).recording, isNull);
       expect(stateOf(c).isLoading, isFalse);
+      expect(stateOf(c).isGone, isFalse);
     });
+
+    test('a reload keeps the recording on screen while it checks', () async {
+      await seed();
+      final c = makeContainer();
+      await notifierOf(c).load();
+      final seen = <RecordingDetailState>[];
+      addTearDown(
+        c
+            .listen(
+              recordingDetailProvider(recordingId),
+              (_, next) => seen.add(next),
+            )
+            .close,
+      );
+
+      await notifierOf(c).load();
+
+      expect(seen.map((s) => s.recording?.id), everyElement(recordingId));
+      expect(seen.map((s) => s.isLoading), everyElement(isFalse));
+      expect(seen.first.isRefreshing, isTrue);
+      expect(stateOf(c).isRefreshing, isFalse);
+    });
+
+    test(
+      'a first open shows the device\'s row while the server is asked',
+      () async {
+        await seed(serverId: 'srv-1', gcsUrl: '', uploadStatus: 'uploaded');
+        final api = _FakeApiRepo(
+          getRecordingResult: ServerRecording(
+            id: 'srv-1',
+            projectId: 'proj',
+            genreId: 'genre-1',
+            durationSeconds: 30,
+            fileSizeBytes: 1000,
+            format: 'm4a',
+            gcsUrl: 'https://gcs/healed.m4a',
+            uploadStatus: 'verified',
+            cleaningStatus: 'none',
+            userId: 'u1',
+            recordedAt: DateTime.utc(2026, 5, 1),
+          ),
+        )..holdGet = Completer<void>();
+        final c = makeContainer(isOnline: true, api: api);
+        addTearDown(
+          c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+        );
+
+        final loading = notifierOf(c).load();
+        await waitUntil(() => api.getRecordingCalls == 1);
+
+        expect(stateOf(c).recording?.id, recordingId);
+        expect(stateOf(c).isLoading, isFalse);
+        expect(stateOf(c).isRefreshing, isTrue);
+
+        api.holdGet!.complete();
+        await loading;
+
+        expect(stateOf(c).recording?.gcsUrl, 'https://gcs/healed.m4a');
+        expect(stateOf(c).isRefreshing, isFalse);
+      },
+    );
+
+    ServerRecording answer({String description = 'old'}) => ServerRecording(
+      id: 'srv-1',
+      projectId: 'proj',
+      genreId: 'genre-1',
+      durationSeconds: 30,
+      fileSizeBytes: 1000,
+      format: 'm4a',
+      gcsUrl: 'https://gcs/in.m4a',
+      uploadStatus: 'uploaded',
+      cleaningStatus: 'none',
+      userId: 'u1',
+      description: description,
+      recordedAt: DateTime.utc(2026, 5, 1),
+    );
+
+    test(
+      'a first open of a row without its owner waits for the server',
+      () async {
+        await seed(serverId: 'srv-1', userId: '', uploadStatus: 'uploaded');
+        final api = _FakeApiRepo(getRecordingResult: answer())
+          ..holdGet = Completer<void>();
+        final c = makeContainer(isOnline: true, api: api);
+        addTearDown(
+          c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+        );
+
+        final loading = notifierOf(c).load();
+        await waitUntil(() => api.getRecordingCalls == 1);
+
+        expect(stateOf(c).recording, isNull);
+        expect(stateOf(c).isLoading, isTrue);
+
+        api.holdGet!.complete();
+        await loading;
+
+        expect(stateOf(c).recording?.description, 'old');
+      },
+    );
+
+    test(
+      'an edit saved while a reload asks the server outlives the answer',
+      () async {
+        await seed(serverId: 'srv-1', userId: '', uploadStatus: 'uploaded');
+        final api = _FakeApiRepo(getRecordingResult: answer());
+        final c = makeContainer(api: api);
+        addTearDown(
+          c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+        );
+        await notifierOf(c).load();
+        (c.read(syncNotifierProvider.notifier) as _SyncNotifier).goOnline();
+        api.holdGet = Completer<void>();
+
+        final reloading = notifierOf(c).load();
+        await waitUntil(() => api.getRecordingCalls == 1);
+        await repo.updateRecording(
+          recordingId,
+          const LocalRecordingsCompanion(description: Value('mine')),
+        );
+        api.holdGet!.complete();
+        await reloading;
+
+        expect((await repo.getRecordingById(recordingId))!.description, 'mine');
+        expect(stateOf(c).recording?.description, 'mine');
+      },
+    );
+
+    test('a reload that finds the recording deleted on the server erases it '
+        'and says it is gone', () async {
+      final dir = Directory.systemTemp.createTempSync('eng3165_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/in.m4a')..writeAsStringSync('audio');
+      await seed(
+        serverId: 'srv-1',
+        userId: '',
+        uploadStatus: 'uploaded',
+        localFilePath: file.path,
+      );
+      final api = _FakeApiRepo(
+        getRecordingError: const ValidationException(
+          code: 'client_404',
+          statusCode: 404,
+        ),
+      );
+      final c = makeContainer(api: api);
+      addTearDown(
+        c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+      );
+      await notifierOf(c).load();
+      (c.read(syncNotifierProvider.notifier) as _SyncNotifier).goOnline();
+
+      await notifierOf(c).load();
+
+      expect(await repo.getRecordingById(recordingId), isNull);
+      expect(file.existsSync(), isFalse);
+      expect(stateOf(c).recording, isNull);
+      expect(stateOf(c).isGone, isTrue);
+    });
+
+    test(
+      'a reload that fails keeps the recording and stops checking',
+      () async {
+        await seed();
+        final c = makeContainer();
+        await notifierOf(c).load();
+        await db.close();
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.id, recordingId);
+        expect(stateOf(c).isRefreshing, isFalse);
+      },
+    );
 
     test(
       'heals the gcs url from the server when online and uploaded',
@@ -686,6 +864,7 @@ void main() {
       expect(file.existsSync(), isFalse);
       expect(stateOf(c).recording, isNull);
       expect(stateOf(c).isLoading, isFalse);
+      expect(stateOf(c).isGone, isTrue);
       expect(
         api.getRecordingCalls,
         1,
@@ -1125,6 +1304,28 @@ void main() {
   });
 
   group('toggleCleaningStatus', () {
+    test('a second tap while the mark is on its way sends it once', () async {
+      final recording = await seed(
+        uploadStatus: 'uploaded',
+        serverId: 'srv-1',
+        uploadedAt: DateTime(2026, 5, 2),
+      );
+      final arrives = Completer<void>();
+      final api = _FakeApiRepo()..holdNext = arrives;
+      final c = makeContainer(isOnline: true, api: api);
+      addTearDown(
+        c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+      );
+
+      final first = notifierOf(c).toggleCleaningStatus(recording);
+      final second = notifierOf(c).toggleCleaningStatus(recording);
+      arrives.complete();
+
+      expect(await first, RecordingMutationResult.success);
+      expect(await second, RecordingMutationResult.success);
+      expect(api.cleaningSent, ['needs_cleaning']);
+    });
+
     test(
       'flips the status locally without an API call when not uploaded',
       () async {
