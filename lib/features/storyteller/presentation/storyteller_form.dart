@@ -32,7 +32,6 @@ const double _linkGap = 6;
 const double _deleteSign = 18;
 const double _windowWidth = 480;
 const double _windowGap = 14;
-const double _windowRowGap = 12;
 const double _windowButtonGap = 10;
 const _sexes = [StorytellerSex.female, StorytellerSex.male];
 
@@ -89,6 +88,14 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
   );
 
   bool get _window => AppWindow.contains(context);
+
+  void _leave([Object? result]) {
+    if (_window) {
+      Navigator.of(context).pop(result);
+    } else {
+      popOrGo(context, _opener, result);
+    }
+  }
 
   @override
   void initState() {
@@ -203,7 +210,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
             AppLocalizations.of(context).storyteller_saved,
           );
         }
-        popOrGo(context, _opener, created);
+        _leave(created);
       }
     } finally {
       if (mounted && !leaving) setState(() => _isBusy = false);
@@ -257,7 +264,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
     );
     if (!mounted) return;
     if (deleted) {
-      popOrGo(context, _opener);
+      _leave();
     } else {
       setState(() => _isBusy = false);
     }
@@ -333,7 +340,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
           if (window)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: _windowRowGap,
+              spacing: SpacingScale.s12,
               children: [
                 Expanded(child: age),
                 Expanded(child: place),

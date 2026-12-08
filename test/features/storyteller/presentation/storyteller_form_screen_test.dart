@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -544,6 +545,7 @@ void main() {
     expect(saved.externalAcceptanceConfirmed, isTrue);
     expect(find.byType(StorytellerFormScreen), findsNothing);
     expect(find.text('Beto Nzinga'), findsOneWidget);
+    expect(find.text('Storyteller saved'), findsNothing);
   });
 
   testWidgets('«New storyteller» has no door', (tester) async {
@@ -844,13 +846,27 @@ void main() {
   group('web window', () {
     testWidgets('«New storyteller» creates her once, closes the window and the '
         'page lists her', (tester) async {
-      final (phone, app) = await _openPage(tester);
+      final posted = <Object?>[];
+      final (_, app) = await _openPage(
+        tester,
+        web: true,
+        server: _serverOver((request) async {
+          if (request.method == 'GET') return http.Response('[]', 200);
+          posted.add(jsonDecode(request.body));
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+          return http.Response(
+            _listedIraci.replaceAll('Dona Iraci', 'Beto Nzinga'),
+            201,
+          );
+        }),
+      );
 
       await _fillNew(tester);
 
-      final [saved] = await phone.getPendingSyncs();
-      expect(saved.name, 'Beto Nzinga');
-      expect(saved.externalAcceptanceConfirmed, isTrue);
+      expect(
+        posted.single,
+        containsPair('external_acceptance_confirmed', true),
+      );
       expect(find.byType(StorytellerForm), findsNothing);
       expect(find.byType(ProjectSettingsScreen), findsOneWidget);
       expect(find.text('Beto Nzinga'), findsOneWidget);
@@ -860,13 +876,15 @@ void main() {
 
     testWidgets('a row\'s «Delete» deletes her once, closes the window and her '
         'row leaves the page', (tester) async {
-      final server = _Server([_iraci]);
+      final server = _Server([_iraci])..answer = Completer<void>();
       final (phone, app) = await _openPage(tester, server: server);
 
       await _press(tester, find.text('Dona Iraci'));
       await _press(tester, _inWindow(find.text('Delete')));
       expect(find.text('Delete storyteller?'), findsOneWidget);
       await _press(tester, find.text('Delete').last);
+      server.answer!.complete();
+      await _frames(tester);
 
       expect(server.asked, ['s1']);
       expect(await phone.getById('s1'), isNull);
