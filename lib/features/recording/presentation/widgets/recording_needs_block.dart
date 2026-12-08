@@ -53,6 +53,7 @@ class RecordingNeedsBlock extends StatelessWidget {
                 ),
                 title: l10n.sendState_needsYou,
                 text: needSentence(l10n, need),
+                cause: needCause(l10n, need, recording.uploadStopCause),
                 button: needActionButton(
                   l10n,
                   need,
@@ -111,17 +112,23 @@ class _NeedRow extends StatelessWidget {
     required this.title,
     required this.text,
     required this.button,
+    this.cause,
   });
 
   final Widget disc;
   final String title;
   final String text;
+  final String? cause;
   final Widget button;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final textStyle = textTheme.bodyMedium!.copyWith(
+      fontSize: 13,
+      color: colors.secondary,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(
@@ -146,13 +153,8 @@ class _NeedRow extends StatelessWidget {
                         color: colors.foreground,
                       ),
                     ),
-                    Text(
-                      text,
-                      style: textTheme.bodyMedium!.copyWith(
-                        fontSize: 13,
-                        color: colors.secondary,
-                      ),
-                    ),
+                    Text(text, style: textStyle),
+                    if (cause case final cause?) Text(cause, style: textStyle),
                   ],
                 ),
                 button,
