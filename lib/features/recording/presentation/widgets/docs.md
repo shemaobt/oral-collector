@@ -358,6 +358,7 @@ Path: @/lib/features/recording/presentation/widgets
     changed, the stored draft is not restored over it.
   - **Only a save clears the draft.** A discard can be undone and a recording
     kept for later is coming back, so both keep it.
+
   [../recovery_confirm_screen.dart](../recovery_confirm_screen.dart) needed
   **no change at all**: it already passes the same `RecordingResult`, so the
   same person and audio path key the same draft and a crash-recovered recording now opens

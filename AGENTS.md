@@ -187,15 +187,16 @@ lib/
 
 ## 7. Theme and Styling
 
-- **Centralized theme**: Define `AppTheme.lightTheme` (and dark if needed) in `core/theme/app_theme.dart`. Use `ThemeData` with `colorScheme`, `textTheme`, `appBarTheme`, `cardTheme`, `textButtonTheme`, `inputDecorationTheme` as appropriate.
-- **Colors**: Define semantic colors in `core/theme/app_colors.dart` (e.g. `primary`, `background`, `foreground`, `card`, `border`, `error`) and use them in `ColorScheme` and in widgets via `AppColors.primary` or `Theme.of(context).colorScheme.primary`.
-- **Spacing & radii**: Use the design tokens in `core/theme/` instead of hardcoded numbers. The `const` scales `SpacingScale.s16` / `RadiusScale.r12` are the source of truth (preserve `const`: `const EdgeInsets.all(SpacingScale.s16)`); `context.spacing.s16` / `context.radii.r12` are the theme-aware accessors for dynamic code. Only on-grid (4px) values are tokenized. Motion: `context.motion` (`MotionScale` / `AppMotion`) gives the times, curves and distances; read it, and ask `context.motion.still` before starting a loop. A value for one moment is a constant of `MotionScale`. See ADR-0002.
+- **Kit only**: A screen draws only with the kit's pieces (`shared/widgets/`) and the tokens (`core/theme/`); a look the kit lacks enters the kit first. See [ADR-0012](docs/adr/ADR-0012-screens-use-only-kit-pieces.md).
+- **Centralized theme**: `AppTheme.lightTheme` and `AppTheme.darkTheme` hold the Material theming the kit builds on; a screen does not style Material widgets.
+- **Colors**: Define semantic colors in `core/theme/app_colors.dart` (e.g. `primary`, `background`, `foreground`, `card`, `border`, `error`) and use them in `ColorScheme` and in widgets via `AppColors.of(context)`.
+- **Spacing & radii**: Use the design tokens in `core/theme/` instead of hardcoded numbers. The `const` scales `SpacingScale.s16` / `RadiusScale.r12` are the source of truth (preserve `const`: `const EdgeInsets.all(SpacingScale.s16)`); `context.spacing.s16` / `context.radii.r12` are the theme-aware accessors for dynamic code. Only on-grid (4px) values are tokenized. Motion: `context.motion` (`MotionScale` / `AppMotion`) gives the times, curves and distances; read it, and ask `context.motion.still` before starting a loop. A value for one moment is a constant of `MotionScale`. See ADR-0002 for the tokens and [ADR-0014](docs/adr/ADR-0014-how-the-app-moves.md) for how the app moves.
 - **Typography**: Families are set once in the theme's text roles; widgets read `Theme.of(context).textTheme` and never name a font.
 - **Consistency**: Use theme and `AppColors` instead of raw `Colors.blue` or arbitrary hex in widget code.
 
 **Examples:**
 
-- Good: `Theme.of(context).textTheme.titleMedium`, `AppColors.foreground`, `const EdgeInsets.all(SpacingScale.s16)`, `BorderRadius.circular(RadiusScale.r12)`.
+- Good: `Theme.of(context).textTheme.titleMedium`, `AppColors.of(context).foreground`, `const EdgeInsets.all(SpacingScale.s16)`, `BorderRadius.circular(RadiusScale.r12)`.
 - Bad: `TextStyle(fontSize: 16, color: Color(0xFF333333))` or `EdgeInsets.all(16)` scattered in screens.
 
 ---
@@ -242,7 +243,7 @@ lib/
 
 **Examples:**
 
-- Good: `MeaningMapsScreen` as `ConsumerWidget` that `ref.watch(meaningMapsProvider).when(data: (maps) => ListView.builder(...), ...)` and uses `Card`, `ListTile`, theme.
+- Good: `MeaningMapsScreen` as `ConsumerWidget` that `ref.watch(meaningMapsProvider)` and draws it with kit pieces: `StillRows` while it loads, a `RowGroup` of `AppRow`, `EmptyState` when there is none.
 - Bad: One 800-line screen file with all logic and inline widgets; extract list item and empty state into separate widgets.
 
 ---
@@ -313,6 +314,8 @@ and `obt/.claude/quality-gates-plan.md`.
   value identical to the English template without being on the accepted-coincidence list in
   `tool/check_l10n_parity.dart`. **Hard gate.** A coincidence is accepted per key *and per locale*,
   with a one-line reason — see `@/lib/l10n/docs.md`.
+- **Kit pieces only** (`only_kit_pieces`, [ADR-0012](docs/adr/ADR-0012-screens-use-only-kit-pieces.md)):
+  `dart run custom_lint`, in CI and the pre-commit hook; `make quality` does not run it. **Hard gate.**
 - **Import cycles** (`layerlens --fail-on-cycles`): **advisory** — reported in CI, does not block.
   The codebase has known cycles documented in ADR-0009.
 - **Coverage** (`flutter test --coverage`): **advisory** — generated and uploaded in CI as four
@@ -342,6 +345,17 @@ User-facing strings live in the ARB catalogues under `lib/l10n/`, one per langua
   translation intact. Arabic has six plural categories — do not copy the English structure into it.
 
 See `lib/l10n/docs.md` for the full context.
+
+---
+
+## 17. Reviewing a Screen Locally
+
+A screen is judged on a running app beside its approved board: [ADR-0015](docs/adr/ADR-0015-a-screen-is-reviewed-beside-its-board.md). The run never touches production.
+
+- Run against a local tripod-api with a local Postgres; its `DATABASE_URL` is never staging's or production's.
+- Give the API `GCS_OC_BUCKET=tripod-image-uploads-staging`. Unset, it uploads to production's bucket.
+- Always give the app `--dart-define=BACKEND_URL=…`. A debug build with no value talks to production.
+- The Android emulator reaches the host at `10.0.2.2`, and the web build's port must be in the API's `CORS_ORIGINS`.
 
 ---
 

@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-11-26
 - Related: ENG-3068, ENG-3069, ENG-3067, ADR-0002, ADR-0007
+- Update (2026-12-08, ENG-3249): `only_kit_pieces` shipped (ENG-3069), and its exemption list is the measure of what is left to rebuild.
 
 ## Context
 
@@ -25,6 +26,5 @@ A screen is built only from the kit's pieces, and a new piece enters the kit bef
 
 - A screen reads as an arrangement of kit pieces. A restyle changes the kit once instead of every screen.
 - A screen change that needs a new look is a kit change first. That costs one extra piece and one `docs.md` line, and is reviewed as such.
-- Until `only_kit_pieces` ships (ENG-3069), the rule is enforced by review only.
 - While exemptions remain, old screens still draw with raw Material pieces. The exemption list is the measure of what is left to rebuild.
 - The catalogue screen (ENG-3067) shows every kit piece, so a missing piece is visible before a screen reinvents it.
