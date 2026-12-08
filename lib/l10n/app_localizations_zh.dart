@@ -91,9 +91,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get projectHours_none => '还没有录音';
 
   @override
-  String get common_move => '移动';
-
-  @override
   String get common_invite => '邀请';
 
   @override
@@ -870,9 +867,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_moveNoPermission => '您没有权限移动此录音';
 
   @override
-  String get recording_movedSuccess => '录音移动成功';
-
-  @override
   String get recording_updateFailed => '更新服务器失败';
 
   @override
@@ -907,19 +901,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_markedForCleaning => '已标记为待清理';
-
-  @override
-  String get recording_replaceTitle => '替换音频?';
-
-  @override
-  String get recording_replaceMessage =>
-      '当前音频将被移至 24 小时回收站,并替换为您选择的文件。只能使用与原始文件格式相同的音频文件。';
-
-  @override
-  String get recording_replaceReuploadNotice => '此录音已上传。新文件将在服务器上覆盖它。';
-
-  @override
-  String get recording_replaceConfirm => '替换';
 
   @override
   String recording_replaceFormatMismatch(String format) {
@@ -1071,19 +1052,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionGapMessage => '补充更长的描述后才能上传这段录音。';
-
-  @override
-  String get recording_uploadExhaustedMessage => '多次尝试后上传已停止。你可以重试。';
-
-  @override
   String get recording_uploadStoppedNoNetwork => '没有网络。';
 
   @override
   String get recording_uploadStoppedProjectRefused => '项目不允许发送。';
-
-  @override
-  String get recording_fileMissingMessage => '这段录音的音频文件已不在本设备上，因此无法上传。';
 
   @override
   String get recording_duplicateTitleTitle => '名称已被使用';
@@ -1870,9 +1842,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get moveCategory_title => '移动分类';
-
-  @override
   String get moveCategory_genre => '体裁';
 
   @override
@@ -2596,9 +2565,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detail_cleaning => '清理';
 
   @override
-  String get detail_retry => '重试';
-
-  @override
   String get detail_notFlagged => '未标记';
 
   @override
@@ -2682,9 +2648,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get quickRecord_classifyLater => '稍后分类';
 
   @override
-  String get classify_title => '分类录音';
-
-  @override
   String get classify_action => '分类';
 
   @override
@@ -2695,12 +2658,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get classify_selectRegister => '选择语域';
-
-  @override
-  String get classify_predominantHeader => '主要分类';
-
-  @override
-  String get classify_addAlternativeTitle => '有歧义？添加替代分类';
 
   @override
   String get classify_secondaryNote => '仅主要分类计入类型时间总计。';
@@ -2718,17 +2675,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get classify_clearAlternative => '清除替代';
 
   @override
-  String get recording_removeSecondary => '移除替代分类';
-
-  @override
   String get recording_secondaryRemoved => '替代分类已移除';
 
   @override
   String get recording_secondaryCollisionBanner =>
       '此录音的主要和次要分类相同。清除次要分类或更改主要分类以进行同步。';
-
-  @override
-  String get recording_clearSecondary => '清除次要';
 
   @override
   String get recording_unclassified => '未分类';
@@ -3563,27 +3514,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_excludeRange => '排除片段';
-
-  @override
-  String recording_uploadRefusedEditMessage(String reason) {
-    return '服务器拒绝了编辑后的音频（$reason）。之前的音频仍保持发布。';
-  }
-
-  @override
-  String get recording_uploadRefusedEditNoReasonMessage =>
-      '服务器拒绝了编辑后的音频。之前的音频仍保持发布。';
-
-  @override
-  String get recording_uploadRefusedMessage => '上传被拒绝。您可以重试。';
-
-  @override
-  String get recording_uploadRefusalObjectMissing => '音频未到达服务器';
-
-  @override
-  String get recording_uploadRefusalSizeMismatch => '音频大小与记录的大小不一致';
-
-  @override
-  String get recording_uploadRefusalChecksumMismatch => '音频内容与发送的不一致';
 
   @override
   String get recordings_viewAll => '全部';

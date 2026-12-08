@@ -94,9 +94,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get projectHours_none => 'Belum ada rekaman';
 
   @override
-  String get common_move => 'Pindahkan';
-
-  @override
   String get common_invite => 'Undang';
 
   @override
@@ -904,9 +901,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Anda tidak memiliki izin untuk memindahkan rekaman ini';
 
   @override
-  String get recording_movedSuccess => 'Rekaman berhasil dipindahkan';
-
-  @override
   String get recording_updateFailed => 'Gagal memperbarui di server';
 
   @override
@@ -943,20 +937,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_markedForCleaning => 'Ditandai untuk dibersihkan';
-
-  @override
-  String get recording_replaceTitle => 'Ganti audio?';
-
-  @override
-  String get recording_replaceMessage =>
-      'Audio saat ini akan dipindahkan ke tempat sampah 24 jam dan ditukar dengan file yang Anda pilih. Hanya file audio dengan format yang sama dengan aslinya yang dapat digunakan.';
-
-  @override
-  String get recording_replaceReuploadNotice =>
-      'Rekaman ini sudah diunggah. File baru akan menimpanya di server.';
-
-  @override
-  String get recording_replaceConfirm => 'Ganti';
 
   @override
   String recording_replaceFormatMismatch(String format) {
@@ -1115,23 +1095,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionGapMessage =>
-      'Rekaman ini tidak dapat diunggah sampai Anda menambahkan deskripsi yang lebih panjang.';
-
-  @override
-  String get recording_uploadExhaustedMessage =>
-      'Unggahan berhenti setelah beberapa percobaan. Anda dapat mencoba lagi.';
-
-  @override
   String get recording_uploadStoppedNoNetwork => 'Tidak ada internet.';
 
   @override
   String get recording_uploadStoppedProjectRefused =>
       'Proyek tidak mengizinkannya dikirim.';
-
-  @override
-  String get recording_fileMissingMessage =>
-      'Berkas audio rekaman ini tidak ada lagi di perangkat ini, jadi tidak dapat diunggah.';
 
   @override
   String get recording_duplicateTitleTitle => 'Nama sudah digunakan';
@@ -1942,9 +1910,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get moveCategory_title => 'Pindah Kategori';
-
-  @override
   String get moveCategory_genre => 'Genre';
 
   @override
@@ -2707,9 +2672,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get detail_cleaning => 'Pembersihan';
 
   @override
-  String get detail_retry => 'Coba lagi';
-
-  @override
   String get detail_notFlagged => 'Tidak ditandai';
 
   @override
@@ -2795,9 +2757,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get quickRecord_classifyLater => 'Klasifikasi nanti';
 
   @override
-  String get classify_title => 'Klasifikasi Rekaman';
-
-  @override
   String get classify_action => 'Klasifikasi';
 
   @override
@@ -2808,13 +2767,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get classify_selectRegister => 'Pilih register';
-
-  @override
-  String get classify_predominantHeader => 'KLASIFIKASI DOMINAN';
-
-  @override
-  String get classify_addAlternativeTitle =>
-      'Ambigu? Tambah klasifikasi alternatif';
 
   @override
   String get classify_secondaryNote =>
@@ -2833,17 +2785,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get classify_clearAlternative => 'Bersihkan alternatif';
 
   @override
-  String get recording_removeSecondary => 'Hapus klasifikasi alternatif';
-
-  @override
   String get recording_secondaryRemoved => 'Klasifikasi alternatif dihapus';
 
   @override
   String get recording_secondaryCollisionBanner =>
       'Rekaman ini memiliki klasifikasi primer dan sekunder yang sama. Hapus yang sekunder atau ubah yang primer untuk sinkronisasi.';
-
-  @override
-  String get recording_clearSecondary => 'Hapus sekunder';
 
   @override
   String get recording_unclassified => 'Belum diklasifikasi';
@@ -3730,31 +3676,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trim_excludeRange => 'Kecualikan bagian';
-
-  @override
-  String recording_uploadRefusedEditMessage(String reason) {
-    return 'Server menolak audio yang diedit ($reason). Audio sebelumnya tetap dipublikasikan.';
-  }
-
-  @override
-  String get recording_uploadRefusedEditNoReasonMessage =>
-      'Server menolak audio yang diedit. Audio sebelumnya tetap dipublikasikan.';
-
-  @override
-  String get recording_uploadRefusedMessage =>
-      'Pengiriman ditolak. Anda dapat mencoba lagi.';
-
-  @override
-  String get recording_uploadRefusalObjectMissing =>
-      'audio tidak sampai ke server';
-
-  @override
-  String get recording_uploadRefusalSizeMismatch =>
-      'ukuran audio tidak sesuai dengan yang tercatat';
-
-  @override
-  String get recording_uploadRefusalChecksumMismatch =>
-      'isi audio tiba berbeda dari yang dikirim';
 
   @override
   String get recordings_viewAll => 'Semua';

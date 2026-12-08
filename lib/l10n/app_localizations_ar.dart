@@ -97,9 +97,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectHours_none => 'لا تسجيلات بعد';
 
   @override
-  String get common_move => 'نقل';
-
-  @override
   String get common_invite => 'دعوة';
 
   @override
@@ -906,9 +903,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_moveNoPermission => 'ليس لديك صلاحية لنقل هذا التسجيل';
 
   @override
-  String get recording_movedSuccess => 'تم نقل التسجيل بنجاح';
-
-  @override
   String get recording_updateFailed => 'فشل في التحديث على الخادم';
 
   @override
@@ -945,20 +939,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_markedForCleaning => 'تم وضع علامة للتنظيف';
-
-  @override
-  String get recording_replaceTitle => 'استبدال الصوت؟';
-
-  @override
-  String get recording_replaceMessage =>
-      'سيتم نقل الصوت الحالي إلى سلة المهملات لمدة 24 ساعة واستبداله بالملف الذي تختاره. يمكن استخدام الملفات الصوتية التي لها نفس صيغة الأصل فقط.';
-
-  @override
-  String get recording_replaceReuploadNotice =>
-      'تم رفع هذا التسجيل بالفعل. سيحل الملف الجديد محله على الخادم.';
-
-  @override
-  String get recording_replaceConfirm => 'استبدال';
 
   @override
   String recording_replaceFormatMismatch(String format) {
@@ -1119,23 +1099,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionGapMessage =>
-      'لا يمكن رفع هذا التسجيل حتى تضيف وصفًا أطول.';
-
-  @override
-  String get recording_uploadExhaustedMessage =>
-      'توقف الرفع بعد عدة محاولات. يمكنك إعادة المحاولة.';
-
-  @override
   String get recording_uploadStoppedNoNetwork => 'لم يكن هناك إنترنت.';
 
   @override
   String get recording_uploadStoppedProjectRefused =>
       'لم يسمح المشروع بإرساله.';
-
-  @override
-  String get recording_fileMissingMessage =>
-      'لم يعد ملف الصوت لهذا التسجيل موجودًا على هذا الجهاز، لذا لا يمكن رفعه.';
 
   @override
   String get recording_duplicateTitleTitle => 'الاسم مستخدم بالفعل';
@@ -2027,9 +1995,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get moveCategory_title => 'نقل الفئة';
-
-  @override
   String get moveCategory_genre => 'النوع';
 
   @override
@@ -2820,9 +2785,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get detail_cleaning => 'التنظيف';
 
   @override
-  String get detail_retry => 'إعادة المحاولة';
-
-  @override
   String get detail_notFlagged => 'غير مُعلّم';
 
   @override
@@ -2912,9 +2874,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickRecord_classifyLater => 'تصنيف لاحقاً';
 
   @override
-  String get classify_title => 'تصنيف التسجيل';
-
-  @override
   String get classify_action => 'تصنيف';
 
   @override
@@ -2925,12 +2884,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classify_selectRegister => 'اختر السجل';
-
-  @override
-  String get classify_predominantHeader => 'التصنيف السائد';
-
-  @override
-  String get classify_addAlternativeTitle => 'غامض؟ أضف تصنيفًا بديلاً';
 
   @override
   String get classify_secondaryNote =>
@@ -2949,17 +2902,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classify_clearAlternative => 'مسح البديل';
 
   @override
-  String get recording_removeSecondary => 'إزالة التصنيف البديل';
-
-  @override
   String get recording_secondaryRemoved => 'تمت إزالة التصنيف البديل';
 
   @override
   String get recording_secondaryCollisionBanner =>
       'هذا التسجيل له نفس التصنيف الأساسي والثانوي. امسح الثانوي أو غيّر الأساسي للمزامنة.';
-
-  @override
-  String get recording_clearSecondary => 'مسح الثانوي';
 
   @override
   String get recording_unclassified => 'غير مصنف';
@@ -3859,30 +3806,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_excludeRange => 'استبعاد مقطع';
-
-  @override
-  String recording_uploadRefusedEditMessage(String reason) {
-    return 'رفض الخادم الصوت المعدَّل ($reason). لا يزال الصوت السابق منشورًا.';
-  }
-
-  @override
-  String get recording_uploadRefusedEditNoReasonMessage =>
-      'رفض الخادم الصوت المعدَّل. لا يزال الصوت السابق منشورًا.';
-
-  @override
-  String get recording_uploadRefusedMessage =>
-      'تم رفض الرفع. يمكنك المحاولة مرة أخرى.';
-
-  @override
-  String get recording_uploadRefusalObjectMissing => 'لم يصل الصوت إلى الخادم';
-
-  @override
-  String get recording_uploadRefusalSizeMismatch =>
-      'حجم الصوت لا يطابق الحجم المسجَّل';
-
-  @override
-  String get recording_uploadRefusalChecksumMismatch =>
-      'وصل محتوى الصوت مختلفًا عمّا أُرسل';
 
   @override
   String get recordings_viewAll => 'الكل';

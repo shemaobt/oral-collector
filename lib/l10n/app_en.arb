@@ -28,7 +28,6 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "projectHours_none": "No recordings yet",
-  "common_move": "Move",
   "common_invite": "Invite",
   "common_download": "Download",
   "common_clear": "Clear",
@@ -455,7 +454,6 @@
   },
   "recording_updateNoPermission": "You do not have permission to update this recording",
   "recording_moveNoPermission": "You do not have permission to move this recording",
-  "recording_movedSuccess": "Recording moved successfully",
   "recording_updateFailed": "Failed to update on server",
   "recording_exportAudio": "Export audio",
   "recording_exportShareFailed": "Failed to share audio file",
@@ -468,10 +466,6 @@
   "recording_downloadAudioFailed": "Couldn't download the audio. Try again.",
   "recording_downloadNeedsInternet": "You need internet to download the audio.",
   "recording_markedForCleaning": "Marked for cleaning",
-  "recording_replaceTitle": "Replace audio?",
-  "recording_replaceMessage": "The current audio will be moved to a 24-hour trash and swapped for the file you pick. Only audio files with the same format as the original can be used.",
-  "recording_replaceReuploadNotice": "This recording has already been uploaded. The new file will overwrite it on the server.",
-  "recording_replaceConfirm": "Replace",
   "recording_replaceFormatMismatch": "Choose a {format} file, like the original.",
   "@recording_replaceFormatMismatch": {
     "placeholders": {
@@ -561,11 +555,8 @@
       }
     }
   },
-  "recording_descriptionGapMessage": "This recording can't be uploaded until you add a longer description.",
-  "recording_uploadExhaustedMessage": "The upload stopped after several attempts. You can try again.",
   "recording_uploadStoppedNoNetwork": "There was no internet.",
   "recording_uploadStoppedProjectRefused": "The project did not let it be sent.",
-  "recording_fileMissingMessage": "The audio file for this recording is no longer on this device, so it can't be uploaded.",
   "recording_duplicateTitleTitle": "Name already used",
   "recording_duplicateTitleMessage": "An audio named \"{title}\" already exists in this project. Choose another name.",
   "@recording_duplicateTitleMessage": {
@@ -1146,7 +1137,6 @@
       }
     }
   },
-  "moveCategory_title": "Move Category",
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",
   "moveCategory_selectSubcategory": "Select subcategory",
@@ -1513,7 +1503,6 @@
   "detail_duration": "Duration",
   "detail_size": "Size",
   "detail_cleaning": "Cleaning",
-  "detail_retry": "Retry",
   "detail_notFlagged": "Not flagged",
   "action_flagClean": "Flag Clean",
   "action_clearFlag": "Clear Flag",
@@ -1545,22 +1534,17 @@
   "recording_pause": "Pause",
   "quickRecord_subtitle": "Classify later",
   "quickRecord_classifyLater": "Classify later",
-  "classify_title": "Classify Recording",
   "classify_action": "Classify",
   "classify_success": "Recording classified",
   "classify_register": "Register",
   "classify_selectRegister": "Select register",
-  "classify_predominantHeader": "PREDOMINANT CLASSIFICATION",
-  "classify_addAlternativeTitle": "Ambiguous? Add alternative classification",
   "classify_secondaryNote": "Only the predominant classification counts toward genre time totals.",
   "classify_secondaryGenre": "Secondary genre",
   "classify_secondarySubcategory": "Secondary subcategory",
   "classify_secondaryRegister": "Secondary register",
   "classify_clearAlternative": "Clear alternative",
-  "recording_removeSecondary": "Remove alternative classification",
   "recording_secondaryRemoved": "Alternative classification removed",
   "recording_secondaryCollisionBanner": "This recording's primary and secondary classifications are the same. Clear the secondary or change the primary to sync.",
-  "recording_clearSecondary": "Clear secondary",
   "recording_unclassified": "Unclassified",
   "recording_unclassifiedDesc": "Recordings pending classification",
   "recording_unclassifiedSubcategoryDesc": "Holds recordings still waiting to be classified",
@@ -2058,17 +2042,6 @@
     "description": "Step context line explaining what the storyteller field is for."
   },
   "trim_excludeRange": "Exclude stretch",
-  "recording_uploadRefusedEditMessage": "The server refused the edited audio ({reason}). The earlier audio is still published.",
-  "@recording_uploadRefusedEditMessage": {
-    "placeholders": {
-      "reason": {"type": "String"}
-    }
-  },
-  "recording_uploadRefusedEditNoReasonMessage": "The server refused the edited audio. The earlier audio is still published.",
-  "recording_uploadRefusedMessage": "The upload was refused. You can try again.",
-  "recording_uploadRefusalObjectMissing": "the audio did not reach the server",
-  "recording_uploadRefusalSizeMismatch": "the audio size does not match the recorded size",
-  "recording_uploadRefusalChecksumMismatch": "the audio content arrived different from what was sent",
   "recordings_viewAll": "All",
   "recordings_viewMissing": "Missing something",
   "recordings_viewMissingCount": "Missing something · {count}",

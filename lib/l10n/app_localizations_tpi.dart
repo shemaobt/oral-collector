@@ -95,9 +95,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get projectHours_none => 'I no gat rekod yet';
 
   @override
-  String get common_move => 'Muvim';
-
-  @override
   String get common_invite => 'Singautim';
 
   @override
@@ -907,9 +904,6 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Yu no gat pemisin bilong muvim dispela rekoding';
 
   @override
-  String get recording_movedSuccess => 'Rekoding i muv pinis';
-
-  @override
   String get recording_updateFailed => 'No inap apdet long seva';
 
   @override
@@ -946,20 +940,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_markedForCleaning => 'Makim pinis long klinim';
-
-  @override
-  String get recording_replaceTitle => 'Senisim sat?';
-
-  @override
-  String get recording_replaceMessage =>
-      'Sat yumi gat nau bai i go long 24-aua rabis na senisim long fail yu makim. Tasol sat fail wantaim wanpela kain fomet olsem asua i ken yusim.';
-
-  @override
-  String get recording_replaceReuploadNotice =>
-      'Dispela rekoding i aplot pinis. Nupela fail bai kisim ples long seva.';
-
-  @override
-  String get recording_replaceConfirm => 'Senisim';
 
   @override
   String recording_replaceFormatMismatch(String format) {
@@ -1119,23 +1099,11 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionGapMessage =>
-      'Yu no inap salim dispela rekod inap yu putim wanpela longpela stori.';
-
-  @override
-  String get recording_uploadExhaustedMessage =>
-      'Salim i stop bihain long planti traim. Yu inap traim gen.';
-
-  @override
   String get recording_uploadStoppedNoNetwork => 'I no gat intanet.';
 
   @override
   String get recording_uploadStoppedProjectRefused =>
       'Projek i no larim yu salim.';
-
-  @override
-  String get recording_fileMissingMessage =>
-      'Odio fail bilong dispela rekod i no stap moa long dispela masin, olsem na yu no inap salim.';
 
   @override
   String get recording_duplicateTitleTitle => 'Nem i stap pinis';
@@ -1953,9 +1921,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get moveCategory_title => 'Muvim Kategori';
-
-  @override
   String get moveCategory_genre => 'Kain';
 
   @override
@@ -2709,9 +2674,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get detail_cleaning => 'Klining';
 
   @override
-  String get detail_retry => 'Traim gen';
-
-  @override
   String get detail_notFlagged => 'I no makim';
 
   @override
@@ -2797,9 +2759,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get quickRecord_classifyLater => 'Makim kain bihain';
 
   @override
-  String get classify_title => 'Makim Kain bilong Rekoding';
-
-  @override
   String get classify_action => 'Makim Kain';
 
   @override
@@ -2810,13 +2769,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get classify_selectRegister => 'Makim rejista';
-
-  @override
-  String get classify_predominantHeader => 'NAMBAWAN KLASIFIKESEN';
-
-  @override
-  String get classify_addAlternativeTitle =>
-      'Tupela mining? Putim narapela klasifikesen';
 
   @override
   String get classify_secondaryNote =>
@@ -2835,17 +2787,11 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get classify_clearAlternative => 'Rausim narapela';
 
   @override
-  String get recording_removeSecondary => 'Rausim narapela klasifikesen';
-
-  @override
   String get recording_secondaryRemoved => 'Rausim pinis narapela klasifikesen';
 
   @override
   String get recording_secondaryCollisionBanner =>
       'Dispela rekoding i gat wankain primary na sekondari klasifikesen. Klinim sekondari o senisim primary bilong sinkronaisim.';
-
-  @override
-  String get recording_clearSecondary => 'Klinim sekondari';
 
   @override
   String get recording_unclassified => 'I no makim kain yet';
@@ -3730,31 +3676,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get trim_excludeRange => 'Rausim wanpela hap';
-
-  @override
-  String recording_uploadRefusedEditMessage(String reason) {
-    return 'Server i no laikim edited audio ($reason). Audio bipo yet i stap pablis.';
-  }
-
-  @override
-  String get recording_uploadRefusedEditNoReasonMessage =>
-      'Server i no laikim edited audio. Audio bipo yet i stap pablis.';
-
-  @override
-  String get recording_uploadRefusedMessage =>
-      'Server i no laikim dispela send. Yu ken traim gen.';
-
-  @override
-  String get recording_uploadRefusalObjectMissing =>
-      'audio i no kamap long server';
-
-  @override
-  String get recording_uploadRefusalSizeMismatch =>
-      'bikpela bilong audio i no stret long dispela i stap long rekod';
-
-  @override
-  String get recording_uploadRefusalChecksumMismatch =>
-      'samting insait long audio i kamap narapela kain long wanem i go';
 
   @override
   String get recordings_viewAll => 'Olgeta';
