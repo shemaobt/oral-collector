@@ -196,6 +196,27 @@ void main() {
     expect(await status(), 'discarded');
   });
 
+  test('a file in the trash is kept by a prune within 24 h and erased by '
+      'one after', () async {
+    final old = '${docs.path}/old.m4a';
+    File(old).writeAsBytesSync([1, 2, 3]);
+    final trashed = File(
+      (await RecordingTrash.putInTrash(sourcePath: old, metadata: const {}))!,
+    );
+
+    trashed.setLastModifiedSync(
+      DateTime.now().subtract(const Duration(hours: 23)),
+    );
+    await RecordingTrash.pruneOldTrash();
+    expect(trashed.readAsBytesSync(), [1, 2, 3]);
+
+    trashed.setLastModifiedSync(
+      DateTime.now().subtract(const Duration(hours: 25)),
+    );
+    await RecordingTrash.pruneOldTrash();
+    expect(trashed.existsSync(), isFalse);
+  });
+
   test('a give-back missing one file puts back none of them', () async {
     final paths = await seedSession();
     await RecordingTrash.putRecordingInTrash(sessions, 's1');
