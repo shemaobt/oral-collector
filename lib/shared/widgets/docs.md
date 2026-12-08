@@ -244,7 +244,8 @@ Path: @/lib/shared/widgets
   on a tile: a screen passes columns (fixed width or a share) and rows of
   cells; a share that `fits` is never narrower than its heading and its widest
   plain `Text` cell, measured, and the other shares split what is left; the heading takes that quiet style, rows are 58 high, columns 16
-  apart, each row presses, and a 1 px line parts them.
+  apart, a row with an `onTap` presses (one without leaves its cells their own
+  taps), and a 1 px line parts them.
   `AppTable.plain` is the second measure, for a table of figures: the card
   padded 4, 16 at each side of a cell, rows 46 and the heading row 43 high.
   A fixed column may hold a `heading` widget in place of its label (a tick).
