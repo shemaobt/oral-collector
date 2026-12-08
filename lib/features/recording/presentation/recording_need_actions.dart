@@ -20,6 +20,8 @@ import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/storyteller_names_provider.dart';
 import 'widgets/complete_ficha_steps.dart';
 import 'widgets/edit_recording_details_sheet.dart';
+import 'widgets/second_classification_window.dart';
+import 'widgets/secondary_classification_fields.dart' show SecondaryValues;
 
 /// The edit is on this device and the metadata outbox will resend it on
 /// reconnect (ENG-403), so the message says to expect that. Under ENG-399 it
@@ -70,15 +72,27 @@ Future<void> openEditDetails(
   );
 }
 
-Future<void> clearSecondaryClassification(
+Future<void> changeSecondClassification(
   BuildContext context,
   WidgetRef ref,
   String detailId,
   LocalRecordingEntity recording,
 ) async {
+  final choice = await showSecondClassificationWindow(context, recording);
+  if (choice == null || !context.mounted) return;
+  await _saveSecondary(context, ref, detailId, recording, choice.values);
+}
+
+Future<void> _saveSecondary(
+  BuildContext context,
+  WidgetRef ref,
+  String detailId,
+  LocalRecordingEntity recording,
+  SecondaryValues? values,
+) async {
   final outcome = await ref
       .read(recordingDetailProvider(detailId).notifier)
-      .saveSecondary(recording, null);
+      .saveSecondary(recording, values);
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
   switch (outcome) {
@@ -98,7 +112,9 @@ Future<void> clearSecondaryClassification(
         tone: QuickNoticeTone.failed,
       );
     case RecordingMutationResult.success:
-      showQuickNotice(context, l10n.recording_secondaryRemoved);
+      if (values == null) {
+        showQuickNotice(context, l10n.recording_secondaryRemoved);
+      }
   }
 }
 
@@ -216,11 +232,12 @@ Future<void> runNeedAction(
       ),
       RecordingNeedAction.retry => retryUpload(ref, detailId, recording),
       RecordingNeedAction.delete => delete(),
-      RecordingNeedAction.removeSecondary => clearSecondaryClassification(
+      RecordingNeedAction.removeSecondary => _saveSecondary(
         context,
         ref,
         detailId,
         recording,
+        null,
       ),
     };
   } finally {

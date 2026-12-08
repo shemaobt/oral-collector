@@ -591,9 +591,20 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         localizedRegisterName(l10n, secondaryRegister),
     ].join(' · ');
 
+    final web = ref.watch(isWebPlatformProvider);
+    final changeSecond = web && _canEditRecording && !isUnclassified
+        ? () => changeSecondClassification(
+            context,
+            ref,
+            widget.recordingId,
+            recording,
+          )
+        : null;
+
     final menuButton = RecordingActionMenu(
       canEdit: _canEditRecording,
-      canReplace: !ref.watch(isWebPlatformProvider),
+      canReplace: !web,
+      onSecondClassification: changeSecond,
       isFlaggedForCleaning:
           recording.cleaningStatus != 'none' &&
           recording.cleaningStatus != 'cleaned',

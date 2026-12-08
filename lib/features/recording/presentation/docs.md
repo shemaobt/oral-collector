@@ -311,6 +311,8 @@ Path: @/lib/features/recording/presentation
   classification, complete the ficha, classify) live in `recording_need_actions.dart`;
   the page and the list's «Precisa de você» block call the same functions.
   The list applies the same edit rule per recording.
+- On the web, a classified recording the person may edit has ⋮ «Outra
+  classificação»; what its window returns is saved as the need action's removal is.
 - The `_canEditRecording` getter on the detail screen is the
   client-side authorization rule for the recording. The "⋮" menu
   is shown to everyone: whoever may edit finds Classificar, Baixar o áudio,

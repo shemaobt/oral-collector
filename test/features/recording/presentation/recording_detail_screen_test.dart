@@ -128,6 +128,11 @@ class _OfflineSyncNotifier extends SyncNotifier {
   Future<void> syncOne(String recordingId) async {}
 }
 
+class _OnlineSyncNotifier extends _OfflineSyncNotifier {
+  @override
+  SyncState build() => const SyncState(isOnline: true);
+}
+
 class _ReconnectingSyncNotifier extends _OfflineSyncNotifier {
   void reconnect() => state = state.copyWith(isOnline: true);
 }
@@ -1497,4 +1502,105 @@ void main() {
       },
     );
   }
+
+  group('«Outra classificação»', () {
+    Future<_SavingApi> openPage(
+      WidgetTester tester, {
+      bool web = true,
+      String as = 'owner',
+      String genreId = 'narrative',
+    }) async {
+      await seedRecording(secondaryGenreId: 'discourse');
+      await repo.updateRecording(
+        recordingId,
+        LocalRecordingsCompanion(
+          genreId: Value(genreId),
+          registerId: const Value('casual'),
+          secondaryRegisterId: const Value('formal'),
+          reviewFlagsJson: Value(
+            encodeReviewFlags([
+              if (genreId == kUnclassifiedGenreId)
+                const ReviewFlag(
+                  code: 'missing_classification',
+                  origin: 'server',
+                ),
+            ]),
+          ),
+        ),
+      );
+      final api = _SavingApi();
+      await pumpScreen(
+        tester,
+        as: as,
+        api: api,
+        sync: _OnlineSyncNotifier.new,
+        size: const Size(800, 900),
+        overrides: [isWebPlatformProvider.overrideWithValue(web)],
+      );
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await openMenu(tester);
+      return api;
+    }
+
+    Future<void> choose(WidgetTester tester, String word) async {
+      await tapAndSettle(tester, l10n.recording_secondClassification);
+      await tapAndSettle(tester, word);
+    }
+
+    for (final (name, web, who, genreId, offered) in [
+      (
+        'is on the web menu of a classified recording',
+        true,
+        'owner',
+        'narrative',
+        1,
+      ),
+      ('is not on the phone', false, 'owner', 'narrative', 0),
+      ('is not offered to who may not edit', true, 'other', 'narrative', 0),
+      (
+        'is not offered with no first genre',
+        true,
+        'owner',
+        kUnclassifiedGenreId,
+        0,
+      ),
+    ]) {
+      testWidgets(name, (tester) async {
+        await openPage(tester, web: web, as: who, genreId: genreId);
+
+        expect(
+          find.text(l10n.recording_secondClassification),
+          findsNWidgets(offered),
+        );
+        await unmount(tester);
+      });
+    }
+
+    testWidgets('«Salvar» sends the three to the server', (tester) async {
+      final api = await openPage(tester);
+
+      await choose(tester, l10n.common_save);
+
+      expect(api.sent.single.toJson(), {
+        'secondary_genre_id': 'discourse',
+        'secondary_subcategory_id': null,
+        'secondary_register_id': 'formal',
+      });
+      await unmount(tester);
+    });
+
+    testWidgets('«Tirar a outra» clears it and the line leaves', (
+      tester,
+    ) async {
+      final api = await openPage(tester);
+
+      await choose(tester, l10n.recording_needRemoveSecondary);
+
+      expect(api.sent.single.clearSecondary, isTrue);
+      expect(find.textContaining('Oral Discourse'), findsNothing);
+      await unmount(tester);
+    });
+  });
 }
