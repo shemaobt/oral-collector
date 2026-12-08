@@ -7,6 +7,7 @@ import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/l10n/locale_provider.dart';
 import 'package:oral_collector/core/router/app_router.dart';
+import 'package:oral_collector/core/router/screen_title.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/core/theme/screen_transition.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
@@ -229,6 +230,12 @@ Future<ProviderContainer> pumpApp(
       container: container,
       child: MaterialApp.router(
         routerConfig: container.read(routerProvider),
+        title: 'Oral Collector',
+        builder: (context, child) => ScreenTitle(
+          router: container.read(routerProvider),
+          isWeb: container.read(isWebPlatformProvider),
+          child: child!,
+        ),
         theme: ScreenTransition.pick(
           AppTheme.lightTheme,
           isWeb: container.read(isWebPlatformProvider),
