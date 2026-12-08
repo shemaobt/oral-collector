@@ -1203,6 +1203,7 @@
   "recording_partOfCount": "{count} में से {index}",
   "recording_splitOrigin": "इससे विभाजित",
   "recording_alsoClassifiedAsLine": "इस रूप में भी वर्गीकृत: {classification}",
+  "recording_spaceKeyHint": "स्पेस कुंजी: चलाएँ या रोकें",
   "recording_needsTitle": "बाकी है",
   "recording_needNameTaken": "इस नाम की एक रिकॉर्डिंग पहले से है।",
   "recording_needDescriptionShort": "भेजने के लिए विवरण में थोड़ा और लिखें।",

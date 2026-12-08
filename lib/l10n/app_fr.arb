@@ -1203,6 +1203,7 @@
   "recording_partOfCount": "{index} sur {count}",
   "recording_splitOrigin": "Issu de la division de",
   "recording_alsoClassifiedAsLine": "Aussi classé comme {classification}",
+  "recording_spaceKeyHint": "Barre d’espace : écouter ou mettre en pause",
   "recording_needsTitle": "Il manque",
   "recording_needNameTaken": "Un enregistrement porte déjà ce nom.",
   "recording_needDescriptionShort": "Écrivez un peu plus dans la description pour l'envoyer.",

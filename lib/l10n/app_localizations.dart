@@ -6302,6 +6302,12 @@ abstract class AppLocalizations {
   /// **'Also classified as {classification}'**
   String recording_alsoClassifiedAsLine(String classification);
 
+  /// No description provided for @recording_spaceKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Space bar: play or pause'**
+  String get recording_spaceKeyHint;
+
   /// No description provided for @recording_needsTitle.
   ///
   /// In en, this message translates to:

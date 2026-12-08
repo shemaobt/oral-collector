@@ -3918,6 +3918,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get recording_spaceKeyHint => 'Spes ki: pilai o pasim liklik';
+
+  @override
   String get recording_needsTitle => 'I sot';
 
   @override
