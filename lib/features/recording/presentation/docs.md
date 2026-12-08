@@ -316,6 +316,7 @@ Path: @/lib/features/recording/presentation
 - On the web, a classified recording the person may edit has ⋮ «Outra
   classificação», and from `AppShell.wideBreakpoint` its second-classification row
   ends with «Mudar»; what the window returns is saved as the need action's removal is.
+  Second-classification writes go to the server one at a time, in the order asked.
 - The `_canEditRecording` getter on the detail screen is the
   client-side authorization rule for the recording. The "⋮" menu
   is shown to everyone: whoever may edit finds Classificar, Baixar o áudio,

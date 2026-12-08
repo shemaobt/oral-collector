@@ -52,10 +52,13 @@ void main() {
       () => client.get('/api/oc/recordings/s-1/download-url'),
     ).thenAnswer((_) async => http.Response(jsonEncode(body), status));
 
-    test('is the signed address the server gives for the recording', () async {
-      answer(200, {'download_url': 'https://storage/signed'});
+    test('is the signed address and file name the server gives', () async {
+      answer(200, {'download_url': 'https://s/signed', 'filename': 'a.m4a'});
 
-      expect(await repo.downloadUrl('s-1'), 'https://storage/signed');
+      expect(await repo.downloadUrl('s-1'), (
+        url: 'https://s/signed',
+        filename: 'a.m4a',
+      ));
     });
 
     test('with no audio published it is a ConflictException', () async {

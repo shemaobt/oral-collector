@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/network/error_boundary.dart';
 import '../../../../core/platform/browser_download.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
 
@@ -36,6 +39,11 @@ final audioCacheDownloaderProvider = Provider<AudioCacheDownloader>(
   (_) => downloadAudioToCache,
 );
 
-final browserDownloadProvider = Provider<void Function(String url)>(
-  (_) => downloadFromUrl,
-);
+Future<Uint8List> fetchSignedAudio(http.Client storage, String url) =>
+    guard(() async {
+      final response = await storage.get(Uri.parse(url));
+      if (response.statusCode != 200) throwForResponse(response);
+      return response.bodyBytes;
+    });
+
+final browserSaveProvider = Provider((_) => saveInBrowser);

@@ -1961,6 +1961,33 @@ void main() {
     );
   });
 
+  test('a later second classification waits for the one still going, and goes '
+      'though the page is left', () async {
+    final recording = await seed(uploadStatus: 'verified', serverId: 'srv-1');
+    final held = Completer<void>();
+    final api = _FakeApiRepo()..holdNext = held;
+    final c = makeContainer(isOnline: true, api: api);
+    final page = c.listen(recordingDetailProvider(recordingId), (_, _) {});
+    Future<RecordingMutationResult> save(String genre) =>
+        notifierOf(c).saveSecondary(
+          recording,
+          SecondaryValues(genreId: genre, registerId: 'sr-1'),
+        );
+
+    final saves = [save('older'), save('newer')];
+    page.close();
+    await pumpEventQueue();
+    expect(api.updateCalls, 1);
+    held.complete();
+    await Future.wait(saves);
+
+    expect(api.lastUpdate['secondaryGenreId'], 'newer');
+    expect(
+      (await repo.getRecordingById(recordingId))!.secondaryGenreId,
+      'newer',
+    );
+  });
+
   group('saveSecondary', () {
     test('clears the secondary classification when values are null', () async {
       final recording = await seed(

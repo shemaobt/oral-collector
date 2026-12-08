@@ -12,6 +12,7 @@ import '../../../../core/errors/app_exception.dart'
     show AppException, ConflictException, UnauthorizedException;
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
+import '../../../../core/providers/http_client_provider.dart';
 import '../../../auth/data/providers/role_provider.dart';
 import '../../../project/presentation/notifiers/member_notifier.dart';
 import '../../../project/presentation/notifiers/stats_notifier.dart';
@@ -971,7 +972,23 @@ class RecordingDetailNotifier
   }
 
   /// Persists (or clears, when [values] is null) the secondary classification.
+  Future<void> _secondaryWrites = Future.value();
+
   Future<RecordingMutationResult> saveSecondary(
+    LocalRecordingEntity recording,
+    SecondaryValues? values,
+  ) {
+    final alive = ref.keepAlive();
+    final write = _secondaryWrites.then(
+      (_) => _writeSecondary(recording, values),
+    );
+    _secondaryWrites = write
+        .then<void>((_) {}, onError: (_) {})
+        .whenComplete(alive.close);
+    return write;
+  }
+
+  Future<RecordingMutationResult> _writeSecondary(
     LocalRecordingEntity recording,
     SecondaryValues? values,
   ) async {
@@ -1041,8 +1058,10 @@ class RecordingDetailNotifier
   }
 
   Future<void> downloadInBrowser(LocalRecordingEntity recording) async {
-    final save = ref.read(browserDownloadProvider);
-    save(await _apiRepo.downloadUrl(recording.serverId!));
+    final save = ref.read(browserSaveProvider);
+    final storage = ref.read(httpClientProvider);
+    final signed = await _apiRepo.downloadUrl(recording.serverId!);
+    save(await fetchSignedAudio(storage, signed.url), signed.filename);
   }
 
   Future<bool> replaceCannotBeUndone(String recordingId) async {
