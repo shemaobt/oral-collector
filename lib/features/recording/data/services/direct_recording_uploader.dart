@@ -38,6 +38,11 @@ bool isDuplicateRecordingTitle(Object error) =>
 
 String webShadowRecordingId(String serverId) => 'web_$serverId';
 
+abstract interface class WebSendsHolder {
+  void hold(String id);
+  void release(String id);
+}
+
 class DirectUploadMetadata {
   const DirectUploadMetadata({
     required this.projectId,
@@ -74,7 +79,9 @@ class DirectRecordingUploader {
     required RecordingApiRepository recordingApi,
     required ResumableUploadService resumableUploadService,
     required LocalRecordingRepository recordingRepo,
+    WebSendsHolder? busy,
   }) : _client = client,
+       _busy = busy,
        _recordingApi = recordingApi,
        _resumableUploadService = resumableUploadService,
        _recordingRepo = recordingRepo;
@@ -83,6 +90,7 @@ class DirectRecordingUploader {
   final RecordingApiRepository _recordingApi;
   final ResumableUploadService _resumableUploadService;
   final LocalRecordingRepository _recordingRepo;
+  final WebSendsHolder? _busy;
 
   static const Duration _apiTimeout = Duration(seconds: 30);
 
@@ -93,24 +101,31 @@ class DirectRecordingUploader {
     void Function()? onDetailsNotSaved,
   }) async {
     final (id: serverId, :change) = await _createMetadata(meta);
-    await _keepShadow(serverId, source, meta);
-
-    if (source.length < _smallFileThreshold) {
-      await _uploadSingleShot(
-        serverId: serverId,
-        source: source,
-        meta: meta,
-        onProgress: onProgress,
-      );
-    } else {
-      await _uploadResumable(
-        serverId: serverId,
-        source: source,
-        meta: meta,
-        onProgress: onProgress,
-      );
+    final shadowId = webShadowRecordingId(serverId);
+    _busy?.hold(shadowId);
+    var sent = false;
+    try {
+      await _keepShadow(serverId, source, meta);
+      if (source.length < _smallFileThreshold) {
+        await _uploadSingleShot(
+          serverId: serverId,
+          source: source,
+          meta: meta,
+          onProgress: onProgress,
+        );
+      } else {
+        await _uploadResumable(
+          serverId: serverId,
+          source: source,
+          meta: meta,
+          onProgress: onProgress,
+        );
+      }
+      await _recordingRepo.deleteRecording(shadowId);
+      sent = true;
+    } finally {
+      if (!sent) _busy?.release(shadowId);
     }
-    await _recordingRepo.deleteRecording(webShadowRecordingId(serverId));
     if (change != null) {
       await _sendDetails(serverId, change, onDetailsNotSaved);
     }

@@ -300,15 +300,19 @@ class LocalRecordingRepository {
   Stream<void> watchChanges() =>
       _db.tableUpdates(TableUpdateQuery.onTable(_db.localRecordings));
 
-  Future<List<LocalRecording>> getPendingWebUploads() async {
-    return (_db.select(_db.localRecordings)
-          ..where((t) => t.uploadStatus.equals('web_uploading'))
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.createdAt),
-            (t) => OrderingTerm.asc(t.id),
-          ]))
-        .get();
-  }
+  Future<List<LocalRecording>> getPendingWebUploads() =>
+      _pendingWebUploads().get();
+
+  Stream<List<LocalRecording>> watchPendingWebUploads() =>
+      _pendingWebUploads().watch();
+
+  SimpleSelectStatement<$LocalRecordingsTable, LocalRecording>
+  _pendingWebUploads() => _db.select(_db.localRecordings)
+    ..where((t) => t.uploadStatus.equals('web_uploading'))
+    ..orderBy([
+      (t) => OrderingTerm.asc(t.createdAt),
+      (t) => OrderingTerm.asc(t.id),
+    ]);
 
   /// Where the audio of every upload waiting to resume is stored.
   ///
