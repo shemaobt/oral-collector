@@ -141,7 +141,7 @@ Future<bool> deleteRecording(
         tone: QuickNoticeTone.failed,
       );
       return false;
-    case DeleteRecordingResult.ok:
+    case DeleteRecordingResult.ok || DeleteRecordingResult.alreadyGone:
       break;
   }
   if (!inProject) {
