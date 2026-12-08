@@ -17,6 +17,7 @@ import 'core/observability/app_logger.dart';
 import 'core/observability/error_reporter.dart';
 import 'core/platform/file_ops.dart' as platform;
 import 'core/router/app_router.dart';
+import 'core/router/screen_title.dart';
 import 'core/startup/app_frame.dart';
 import 'core/startup/app_startup.dart';
 import 'core/startup/font_licenses.dart';
@@ -242,7 +243,10 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: router,
-      builder: (context, child) => AppFrame(child: child!),
+      builder: (context, child) => ScreenTitle(
+        router: router,
+        child: AppFrame(child: child!),
+      ),
     );
   }
 }
