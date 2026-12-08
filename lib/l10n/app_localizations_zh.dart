@@ -2268,6 +2268,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '队列中 $count 条';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '已选 $count 条';
+  }
+
+  @override
   String get admin_deselectAll => '取消全选';
 
   @override
@@ -2278,6 +2288,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => '触发清理失败';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '其余的没有开始。',
+    );
+    return '$started。$_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {
@@ -3106,6 +3126,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyteller_dialectHint => '例如：巴拉那州的 Kaingang 语';
+
+  @override
+  String get storyteller_nameHint => '例如：Dona Iraci';
+
+  @override
+  String get storyteller_ageHint => '例如：72';
+
+  @override
+  String get storyteller_locationHint => '例如：Rio das Cobras';
+
+  @override
+  String get storyteller_saved => '讲述者已保存';
 
   @override
   String storyteller_ageYearsShort(int age) {

@@ -3746,6 +3746,18 @@ abstract class AppLocalizations {
   /// **'Clean {title}'**
   String admin_cleanRecording(String title);
 
+  /// No description provided for @admin_inQueueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in the queue'**
+  String admin_inQueueCount(int count);
+
+  /// No description provided for @admin_markedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} marked'**
+  String admin_markedCount(int count);
+
   /// No description provided for @admin_deselectAll.
   ///
   /// In en, this message translates to:
@@ -3769,6 +3781,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to trigger cleaning'**
   String get admin_cleaningFailed;
+
+  /// No description provided for @admin_cleaningOthersNot.
+  ///
+  /// In en, this message translates to:
+  /// **'{started}. {missed, plural, =1{The other did not.} other{The others did not.}}'**
+  String admin_cleaningOthersNot(String started, int missed);
 
   /// No description provided for @admin_cleaningPartial.
   ///
@@ -5335,6 +5353,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'E.g. Kaingang from Paraná'**
   String get storyteller_dialectHint;
+
+  /// No description provided for @storyteller_nameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Dona Iraci'**
+  String get storyteller_nameHint;
+
+  /// No description provided for @storyteller_ageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. 72'**
+  String get storyteller_ageHint;
+
+  /// No description provided for @storyteller_locationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Rio das Cobras'**
+  String get storyteller_locationHint;
+
+  /// No description provided for @storyteller_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Storyteller saved'**
+  String get storyteller_saved;
 
   /// No description provided for @storyteller_ageYearsShort.
   ///
