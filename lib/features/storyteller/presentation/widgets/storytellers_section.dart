@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -8,20 +7,18 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../../shared/widgets/still_rows.dart';
-import '../../../auth/data/providers/role_provider.dart';
 import '../storyteller_form.dart';
 import 'project_storytellers.dart';
 import 'storyteller_card.dart';
 
-class StorytellersSection extends ConsumerWidget {
+class StorytellersSection extends StatelessWidget {
   const StorytellersSection({super.key, required this.projectId});
 
   final String projectId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final canManage = ref.watch(canManageProjectProvider(projectId));
     return ProjectStorytellers(
       projectId: projectId,
       builder: (context, view) => Column(
@@ -30,16 +27,14 @@ class StorytellersSection extends ConsumerWidget {
         children: [
           SectionHeader(
             title: l10n.storyteller_title,
-            trailing: canManage
-                ? AppButton(
-                    label: l10n.storyteller_createTitle,
-                    sign: Sign.plus,
-                    tone: HandCutButtonTone.quiet,
-                    size: HandCutButtonSize.small,
-                    onPressed: () =>
-                        showStorytellerWindow(context, projectId: projectId),
-                  )
-                : null,
+            trailing: AppButton(
+              label: l10n.storyteller_createTitle,
+              sign: Sign.plus,
+              tone: HandCutButtonTone.quiet,
+              size: HandCutButtonSize.small,
+              onPressed: () =>
+                  showStorytellerWindow(context, projectId: projectId),
+            ),
           ),
           if (view.waiting)
             const AppTile(padding: EdgeInsets.all(18), child: StillRows())
