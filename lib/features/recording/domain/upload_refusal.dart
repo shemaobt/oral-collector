@@ -36,12 +36,5 @@ String refusalStatusFor(String? code) {
   return refusedWithoutReasonStatus;
 }
 
-UploadRefusalReason? refusalReasonOf(String uploadStatus) {
-  for (final reason in UploadRefusalReason.values) {
-    if (reason.status == uploadStatus) return reason;
-  }
-  return null;
-}
-
 bool isRefusalStatus(String uploadStatus) =>
     refusalStatuses.contains(uploadStatus);
