@@ -70,6 +70,15 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
     await _player.play();
   }
 
+  void _putPlayhead(Duration at) {
+    final state = ref.read(trimEditorProvider(widget.recordingId));
+    if (!ref.read(isWebPlatformProvider) && state.staysFrom(at) != at) {
+      unawaited(_player.pause());
+    }
+    setState(() => _position = at);
+    unawaited(_player.seek(at));
+  }
+
   @override
   void dispose() {
     unawaited(Future.wait([for (final s in _subscriptions) s.cancel()]));
@@ -95,11 +104,7 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
           onLeave: () =>
               popOrGo(context, '/recording/${widget.recordingId}', true),
           onToggle: () => unawaited(_toggle()),
-          onSeek: (f) {
-            final at = state.totalDuration * f;
-            setState(() => _position = at);
-            unawaited(_player.seek(at));
-          },
+          onSeek: (f) => _putPlayhead(state.totalDuration * f),
           start: state.startFraction,
           end: state.endFraction,
           takenOut: state.takenOut,

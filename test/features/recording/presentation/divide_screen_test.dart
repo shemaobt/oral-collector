@@ -26,6 +26,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/trim_ed
 import 'package:oral_collector/features/recording/presentation/parts_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/cut_wave_card.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/divide_phone_body.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/ficha_step_frame.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_player_controls.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
@@ -840,6 +841,20 @@ void main() {
     await reach(tester, 120);
 
     expect(asked, ['play', 'pause', 'seek 120']);
+  });
+
+  testWidgets('a playhead put in audio marked to leave while it plays stays '
+      'there, paused', (tester) async {
+    final editor = await openDivide(tester);
+    editor.setEnd(fraction(120));
+    await play(tester);
+
+    tester
+        .widget<DividePhoneBody>(find.byType(DividePhoneBody))
+        .onSeek(fraction(150));
+    await reach(tester, 150);
+
+    expect(asked, ['play', 'pause', 'seek 150']);
   });
 
   testWidgets('with nothing marked, play on «Onde divide?» goes from the '
