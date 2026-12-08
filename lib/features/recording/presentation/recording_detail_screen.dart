@@ -37,6 +37,7 @@ import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/replace_audio_outcome.dart';
 import 'recording_need_actions.dart';
 import 'widgets/finish_recording_first.dart';
+import 'widgets/recording_about.dart';
 import 'widgets/recording_action_menu.dart';
 import 'widgets/recording_edit_buttons.dart';
 import 'widgets/recording_file_details.dart';
@@ -668,6 +669,8 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
                     onAction: _onNeed,
                     onCompleteFicha: _openCompleteFichaSheet,
                   ),
+                if (RecordingAbout.showsFor(recording))
+                  RecordingAbout(recording: recording),
                 RecordingFileDetails(recording: recording),
               ],
             ),
