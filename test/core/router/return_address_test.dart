@@ -17,14 +17,14 @@ import 'package:oral_collector/shared/widgets/app_button.dart';
 import '../../support/router_app.dart';
 
 class _Session extends AuthNotifier {
-  _Session({this.signedIn = false});
+  _Session({bool signedIn = false}) : _signedIn = signedIn;
 
-  final bool signedIn;
+  final bool _signedIn;
 
   static const _user = User(id: 'u1', email: 'a@b.c', isPlatformAdmin: false);
 
   @override
-  AuthState build() => AuthState(currentUser: signedIn ? _user : null);
+  AuthState build() => AuthState(currentUser: _signedIn ? _user : null);
 
   @override
   Future<void> login(String email, String password) async =>
