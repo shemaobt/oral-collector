@@ -149,6 +149,12 @@ Path: @/lib/core/auth
   shows sign-in at once, then asks `POST /api/auth/logout` to revoke the refresh
   token. Offline or a timeout stays silent; any other failure, a keychain that
   fails to clear included, is reported, and none is thrown to the callers.
+- **A «Sair» the keychain refused never signs the person back in (ENG-3294).**
+  The refusal is marked in SharedPreferences. While the mark stands, nothing
+  restores, refreshes or sends the leftover tokens. The next opening clears them
+  first and drops the mark once they are gone; a sign-in drops it too, and fails
+  if it cannot. A mark that cannot be written is reported and «Sair» still signs
+  out; unreadable preferences at an opening restore as before.
 - **Only the project roles follow the signed-in user, not a sign-out call
   (ENG-3088).** `RoleNotifier` watches `currentUser?.id` and rebuilds empty
   when it changes, and a fetch that returns after the user changed is dropped.
