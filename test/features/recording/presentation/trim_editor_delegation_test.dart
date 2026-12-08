@@ -536,6 +536,7 @@ void main() {
     WidgetTester tester,
     _FakeTrimEditorNotifier fake, {
     bool isWeb = true,
+    Locale locale = const Locale('en'),
   }) async {
     final router = GoRouter(
       initialLocation: isWeb
@@ -562,6 +563,7 @@ void main() {
       tester,
       size: const Size(1280, 800),
       routerConfig: router,
+      locale: locale,
       overrides: [
         audioPlayerFactoryProvider.overrideWithValue(() => player),
         fileExistsProvider.overrideWithValue((_) async => true),
@@ -1128,6 +1130,7 @@ void main() {
     WidgetTester tester, {
     bool isSaving = false,
     double gainDb = 0,
+    Locale locale = const Locale('en'),
   }) async {
     when(() => player.setVolume(any())).thenAnswer((_) async {});
     final fake = _FakeTrimEditorNotifier(
@@ -1137,7 +1140,7 @@ void main() {
       isSaving: isSaving,
       gainDb: gainDb,
     );
-    final router = await pumpRouted(tester, fake, isWeb: false);
+    final router = await pumpRouted(tester, fake, isWeb: false, locale: locale);
     return (router, fake);
   }
 
@@ -1190,6 +1193,33 @@ void main() {
       expect(location(router), '/recording/$_recordingId');
       expect(fake._saveCalls, 0);
     });
+  }
+
+  for (final (language, from, pull, title) in [
+    ('en', 5.0, 200.0, 'Leave without saving?'),
+    ('ar', 1275.0, -200.0, 'الخروج بدون حفظ؟'),
+  ]) {
+    testWidgets(
+      'after a change, the iPhone\'s swipe from the leading edge asks ($language)',
+      (tester) async {
+        final (router, _) = await openOnPhone(
+          tester,
+          gainDb: VolumeStep.louder.gainDb,
+          locale: Locale(language),
+        );
+
+        await tester.dragFrom(Offset(640, 400), Offset(pull, 0));
+        await settle(tester);
+        expect(find.text(title), findsNothing);
+
+        await tester.dragFrom(Offset(from, 400), Offset(pull, 0));
+        await settle(tester);
+
+        expect(find.text(title), findsOneWidget);
+        expect(location(router), '/recording/$_recordingId/trim');
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
   }
 
   testWidgets('with nothing changed, the close disc leaves at once', (

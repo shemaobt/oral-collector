@@ -40,6 +40,7 @@ import 'widgets/cut_saving_row.dart';
 import 'widgets/cut_top.dart';
 import 'widgets/cut_waiting.dart';
 import 'widgets/divide_where_listening.dart';
+import 'widgets/leave_cut_guard.dart';
 import 'widgets/leave_cut_question.dart';
 import 'widgets/playback_key_handler.dart';
 import 'widgets/trim_save_choice_dialog.dart';
@@ -840,11 +841,9 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   }
 
   Widget _phoneScaffold(TrimEditorState state, double playheadFraction) =>
-      PopScope(
-        canPop: !state.decision.hasEdits,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) unawaited(_close());
-        },
+      LeaveCutGuard(
+        guarding: state.decision.hasEdits,
+        onLeave: () => unawaited(_close()),
         child: Scaffold(
           body: SafeArea(
             bottom: false,
