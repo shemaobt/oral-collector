@@ -25,13 +25,16 @@ class ProjectNotifier extends Notifier<ProjectState> {
   static const _lookTimeout = Duration(seconds: 30);
 
   ({String name, String languageId, Set<String> listedBefore})? _unanswered;
+  Future<void> _cacheLoaded = Future.value();
 
   ProjectRepository get _repo => ref.read(projectRepositoryProvider);
   ProjectCache get _cache => ref.read(projectCacheProvider);
 
+  Future<void> get cacheLoaded => _cacheLoaded;
+
   @override
   ProjectState build() {
-    _hydrateFromCache();
+    _cacheLoaded = _hydrateFromCache();
     return const ProjectState();
   }
 
