@@ -131,6 +131,14 @@ class LocalRecordingRepository {
     return rows > 0;
   }
 
+  Future<bool> updateRecordingIfUnchanged(
+    LocalRecording seen,
+    LocalRecordingsCompanion data,
+  ) => _db.transaction(() async {
+    if (await getRecordingById(seen.id) != seen) return false;
+    return updateRecording(seen.id, data);
+  });
+
   // Typed classification/metadata writes (ENG-194): the detail screen used to
   // build these companions inline in the presentation layer. The null handling
   // is load-bearing and intentionally NOT unified — `classify` omits a null

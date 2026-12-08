@@ -551,6 +551,14 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     }
 
     final recording = state.recording;
+    if (recording == null && !state.isGone) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: BackButton(onPressed: () => popOrGo(context, '/recordings')),
+        ),
+        body: Center(child: Text(l10n.recording_notFound)),
+      );
+    }
     if (recording == null) {
       return RecordingGone(
         onBack: () => popOrGo(context, '/recordings'),

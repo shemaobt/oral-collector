@@ -417,6 +417,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "Stop",
+  "recording_notFound": "Recording not found",
   "recording_gone": "This recording is not here any more.",
   "@recording_gone": {
     "description": "The recording's page when the recording was deleted, for example on another phone"

@@ -337,6 +337,20 @@ void main() {
     }
   }
 
+  testWidgets('an absent recording renders the not-found state', (
+    tester,
+  ) async {
+    // Empty db + offline -> load resolves to null without hitting the API, and
+    // the null branch renders before any player widget is built.
+    await pumpScreen(tester);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+
+    expect(find.text(l10n.recording_notFound), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
   testWidgets('the recording plays from one bar, with edit audio and edit '
       'details side by side', (tester) async {
     await pumpLoaded(tester);
