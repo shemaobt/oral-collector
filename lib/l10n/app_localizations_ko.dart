@@ -757,6 +757,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_fichaComplete => '정보를 모두 채웠습니다';
 
   @override
+  String recording_fichaOnlyThisLeft(String recording) {
+    return '$recording. 이것만 채우면 됩니다.';
+  }
+
+  @override
+  String recording_fichaOf(String recording) {
+    return '$recording.';
+  }
+
+  @override
   String get saveForm_whatGenre => '어떤 장르인가요?';
 
   @override

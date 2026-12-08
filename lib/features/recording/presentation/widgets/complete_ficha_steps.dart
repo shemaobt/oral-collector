@@ -6,7 +6,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/recording_description.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/app_filter_choice.dart';
 import '../../../../shared/widgets/app_sheet.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/big_choice.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/row_group.dart';
@@ -56,6 +58,15 @@ Future<void> showCompleteFichaSteps(
 
 enum _Ask { genre, subcategory, register, storyteller, description }
 
+const double _choiceGap = 10;
+
+typedef _Choice = ({
+  String name,
+  String? explanation,
+  bool chosen,
+  VoidCallback onTap,
+});
+
 class _CompleteFichaSteps extends ConsumerStatefulWidget {
   const _CompleteFichaSteps({
     required this.recording,
@@ -92,6 +103,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     ),
   );
   late final _trail = [_asks(null).first];
+  late final _alone = _asks(null).length == 1;
   late String? _storytellerId = widget.recording.storytellerId;
   late String? _storyteller = widget.storyteller;
   late final _about = TextEditingController(text: widget.recording.description);
@@ -240,6 +252,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
         final asks = _asks(chosen);
         return FichaStepFrame(
           busy: _saving,
+          alone: _alone,
           step: asks.indexOf(ask) + 1,
           total: asks.length,
           onBack: _trail.length > 1 ? () => setState(_trail.removeLast) : null,
@@ -278,14 +291,14 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                     ),
               ],
             ),
-            _Ask.subcategory => _rows([
+            _Ask.subcategory => _choices(context, [
               for (final subcategory
                   in chosen?.subcategories ?? <Subcategory>[])
                 if (_offered(
                   _with(now, subcategoryId: subcategory.id),
                   next: _after(ask, chosen),
                 ))
-                  SaveChoiceRow(
+                  (
                     name: localizedSubcategoryName(
                       l10n,
                       subcategory.name,
@@ -303,14 +316,15 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
                     ),
                   ),
             ]),
-            _Ask.register => _rows([
+            _Ask.register => _choices(context, [
               for (final register in kRegisters)
                 if (_offered(
                   _with(now, registerId: register.id),
                   next: _after(ask, chosen),
                 ))
-                  SaveChoiceRow(
+                  (
                     name: localizedRegisterName(l10n, register.name),
+                    explanation: null,
                     chosen: register.id == now.registerId,
                     onTap: () => _answer(
                       ask,
@@ -374,6 +388,33 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     ],
   );
 
-  Widget _rows(List<Widget> children) =>
-      RowGroup(card: false, children: children);
+  Widget _choices(BuildContext context, List<_Choice> choices) {
+    if (AppWindow.contains(context)) {
+      return Wrap(
+        spacing: _choiceGap,
+        runSpacing: _choiceGap - filterChoiceTouchSlack,
+        children: [
+          for (final choice in choices)
+            AppFilterChoice(
+              label: choice.name,
+              chosen: choice.chosen,
+              onCard: true,
+              onTap: choice.onTap,
+            ),
+        ],
+      );
+    }
+    return RowGroup(
+      card: false,
+      children: [
+        for (final choice in choices)
+          SaveChoiceRow(
+            name: choice.name,
+            explanation: choice.explanation,
+            chosen: choice.chosen,
+            onTap: choice.onTap,
+          ),
+      ],
+    );
+  }
 }

@@ -234,6 +234,8 @@
   "saveForm_whatAboutRecording": "这段录音讲的是什么？",
   "saveForm_aboutExample": "例如：若阿金先生回忆村子搬迁的事。",
   "recording_fichaComplete": "信息已完整",
+  "recording_fichaOnlyThisLeft": "{recording}。信息里只差这一项。",
+  "recording_fichaOf": "{recording}。",
   "saveForm_whatGenre": "是什么体裁？",
   "saveForm_whatKind": "是哪种{genre}？",
   "saveForm_howWasSpeech": "说话方式是怎样的？",
