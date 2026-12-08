@@ -120,11 +120,11 @@ The client mirrors the invariant locally so we never POST/PATCH a body the serve
 Enforcement points on the client:
 
 - `SecondClassificationFields` («Outra classificação») hides, in each of its three pickers, the primary's value for that field, and only when the other two fields already match the primary.
-- The three dialogs additionally gate their submit button on `secondaryEqualsPrimary` as a backstop; under normal editing it never fires.
+- The «Outra classificação» window also holds «Salvar» off for a colliding triple.
 - `SegmentTaxonomySheet` (trim editor's per-segment override picker) receives the parent's primary *and* secondary triples and hides options the same way, comparing the segment's **effective** triple (override falling back to the parent's value) against the parent's secondary triple. Its "Inherit" option is withheld when the value it would apply is the hidden one. Save is never disabled.
-- `TrimEditorScreen` refuses to open at all for a parent that already violates the invariant, showing the same "primary and secondary are the same" message the detail banner uses. Such a parent cannot be split under any selection — every child inherits the colliding triple — and the export runs *before* the persist, so opening the editor would cost a full FFmpeg export before the failure surfaced.
+- `TrimEditorScreen` refuses to open at all for a parent that already violates the invariant, showing the same "primary and secondary are the same" message. Such a parent cannot be split under any selection — every child inherits the colliding triple — and the export runs *before* the persist, so opening the editor would cost a full FFmpeg export before the failure surfaced.
 - `LocalRecordingRepository.splitRecordingReplacingParent` throws `SegmentClassificationCollisionException` when a child's effective primary triple would equal the secondary triple it inherits from the parent. This is defense in depth — reaching it means a UI path slipped past prevention and the regression should be fixed at the UI layer.
-- `RecordingDetailScreen` shows a red banner with a "Clear secondary" button when a row already on the device violates the invariant (rows persisted before this enforcement landed). The user resolves manually; the client never auto-strips data the user once entered.
+- `RecordingDetailScreen` says it in «Falta», with the button that removes the secondary, when a row already on the device violates the invariant (rows persisted before this enforcement landed). The user resolves manually; the client never auto-strips data the user once entered.
 
 ## Upload trigger after split (client)
 
