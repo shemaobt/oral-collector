@@ -13,3 +13,8 @@ String storytellerFormLocation(
 
 bool openedFromProjectPage(Uri location) =>
     location.queryParameters[_opener] == _projectPage;
+
+String storytellerFormOpener(
+  String projectId, {
+  bool fromProjectPage = false,
+}) => '/project/$projectId/${fromProjectPage ? 'settings' : 'storytellers'}';

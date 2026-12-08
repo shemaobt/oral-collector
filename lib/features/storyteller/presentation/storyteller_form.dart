@@ -1,0 +1,408 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/errors/app_exception.dart';
+import '../../../core/router/navigation.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../shared/utils/error_helpers.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_field.dart';
+import '../../../shared/widgets/app_labelled.dart';
+import '../../../shared/widgets/app_link.dart';
+import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/app_selector.dart';
+import '../../../shared/widgets/app_tick.dart';
+import '../../../shared/widgets/app_word_button.dart';
+import '../../../shared/widgets/brush_sign.dart';
+import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/screen_foot.dart';
+import '../../recording/presentation/notifiers/recording_session_notifier.dart'
+    show isWebPlatformProvider;
+import '../domain/entities/storyteller.dart';
+import 'notifiers/project_storytellers_notifier.dart';
+import 'storyteller_form_location.dart';
+import 'widgets/storyteller_recordings_door.dart';
+
+const double _partGap = 18;
+const double _linkGap = 6;
+const double _deleteSign = 18;
+const _sexes = [StorytellerSex.female, StorytellerSex.male];
+
+class StorytellerForm extends ConsumerStatefulWidget {
+  const StorytellerForm({
+    super.key,
+    required this.projectId,
+    this.storytellerId,
+    this.fromProjectPage = false,
+  });
+
+  final String projectId;
+  final String? storytellerId;
+  final bool fromProjectPage;
+
+  bool get isEdit => storytellerId != null;
+
+  @override
+  ConsumerState<StorytellerForm> createState() => _StorytellerFormState();
+}
+
+class _StorytellerFormState extends ConsumerState<StorytellerForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _ageCtrl = TextEditingController();
+  final _locationCtrl = TextEditingController();
+  final _dialectCtrl = TextEditingController();
+
+  StorytellerSex? _sex;
+  bool _acceptanceChecked = false;
+  bool _isBusy = false;
+  Storyteller? _existing;
+  bool _refused = false;
+
+  String get _opener => storytellerFormOpener(
+    widget.projectId,
+    fromProjectPage: widget.fromProjectPage,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isEdit) {
+      Future.microtask(_loadExisting);
+    }
+  }
+
+  void _loadExisting() {
+    final list = ref.read(projectStorytellersNotifierProvider).storytellers;
+    final found = list.where((s) => s.id == widget.storytellerId).firstOrNull;
+    if (found != null) {
+      _populateFrom(found);
+    } else {
+      ref
+          .read(projectStorytellersNotifierProvider.notifier)
+          .fetch(widget.projectId)
+          .then((_) {
+            if (!mounted) return;
+            final updated = ref
+                .read(projectStorytellersNotifierProvider)
+                .storytellers
+                .where((s) => s.id == widget.storytellerId)
+                .firstOrNull;
+            if (updated != null) _populateFrom(updated);
+          });
+    }
+  }
+
+  void _populateFrom(Storyteller s) {
+    setState(() {
+      _existing = s;
+      _nameCtrl.text = s.name;
+      _ageCtrl.text = s.age?.toString() ?? '';
+      _locationCtrl.text = s.location ?? '';
+      _dialectCtrl.text = s.dialect ?? '';
+      _sex = s.sex;
+      _acceptanceChecked = s.externalAcceptanceConfirmed;
+    });
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _ageCtrl.dispose();
+    _locationCtrl.dispose();
+    _dialectCtrl.dispose();
+    super.dispose();
+  }
+
+  bool get _canSubmit {
+    if (_isBusy) return false;
+    if (_sex == null) return false;
+    if (_nameCtrl.text.trim().isEmpty) return false;
+    if (!widget.isEdit && !_acceptanceChecked) return false;
+    return true;
+  }
+
+  Future<void> _submit() async {
+    if (!_canSubmit) return;
+    if (!_formKey.currentState!.validate()) {
+      setState(() => _refused = true);
+      return;
+    }
+
+    setState(() => _isBusy = true);
+
+    final notifier = ref.read(projectStorytellersNotifierProvider.notifier);
+    final name = _nameCtrl.text.trim();
+    final ageText = _ageCtrl.text.trim();
+    final age = ageText.isEmpty ? null : int.tryParse(ageText);
+    final loc = _locationCtrl.text.trim();
+    final dia = _dialectCtrl.text.trim();
+    var leaving = false;
+
+    try {
+      Storyteller? created;
+      if (widget.isEdit) {
+        await notifier.update(
+          widget.storytellerId!,
+          name: name,
+          sex: _sex,
+          age: age,
+          location: loc.isEmpty ? '' : loc,
+          dialect: dia.isEmpty ? '' : dia,
+        );
+      } else {
+        created = await notifier.create(
+          projectId: widget.projectId,
+          name: name,
+          sex: _sex!,
+          age: age,
+          location: loc.isEmpty ? null : loc,
+          dialect: dia.isEmpty ? null : dia,
+          externalAcceptanceConfirmed: _acceptanceChecked,
+        );
+      }
+      if (!mounted) return;
+      final error = ref.read(projectStorytellersNotifierProvider).error;
+      if (error != null) {
+        showQuickNotice(
+          context,
+          _saveFailure(error),
+          tone: QuickNoticeTone.failed,
+        );
+      } else {
+        leaving = true;
+        popOrGo(context, _opener, created);
+      }
+    } finally {
+      if (mounted && !leaving) setState(() => _isBusy = false);
+    }
+  }
+
+  String _saveFailure(Object error) {
+    final l10n = AppLocalizations.of(context);
+    if (widget.isEdit || !ref.read(isWebPlatformProvider)) {
+      return l10n.projectSettings_saveFailed;
+    }
+    return error is NetworkException
+        ? l10n.storyteller_createRequiresConnection
+        : friendlyErrorFor(error, l10n);
+  }
+
+  Future<void> _delete(Storyteller storyteller) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showAppQuestion<bool>(
+      context: context,
+      title: l10n.storyteller_deleteTitle,
+      message: l10n.storyteller_deleteMessage(storyteller.name),
+      actionsBuilder: (dialog) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(dialog).pop(false),
+        ),
+        AppButton(
+          label: l10n.common_delete,
+          tone: HandCutButtonTone.danger,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(dialog).pop(true),
+        ),
+      ],
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isBusy = true);
+    final notice = quickNoticeOf(context);
+    final deleted = await ref
+        .read(projectStorytellersNotifierProvider.notifier)
+        .delete(storyteller.id);
+    notice.show(
+      deleted ? l10n.storyteller_deleted : l10n.storyteller_deleteFailed,
+      tone: deleted ? QuickNoticeTone.calm : QuickNoticeTone.failed,
+    );
+    if (!mounted) return;
+    if (deleted) {
+      popOrGo(context, _opener);
+    } else {
+      setState(() => _isBusy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final age = AppLabelled(
+      label: l10n.storyteller_age,
+      child: AppField(
+        controller: _ageCtrl,
+        keyboardType: TextInputType.number,
+        textInputAction: TextInputAction.next,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        validator: (v) {
+          if (v == null || v.trim().isEmpty) return null;
+          final n = int.tryParse(v.trim());
+          if (n == null || n < 1 || n > 120) {
+            return l10n.storyteller_ageValidator;
+          }
+          return null;
+        },
+      ),
+    );
+    final place = AppLabelled(
+      label: l10n.storyteller_location,
+      child: AppField(
+        controller: _locationCtrl,
+        textInputAction: TextInputAction.next,
+      ),
+    );
+    final form = Form(
+      key: _formKey,
+      autovalidateMode: _refused
+          ? AutovalidateMode.always
+          : AutovalidateMode.disabled,
+      onChanged: () => setState(() {}),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppLabelled(
+            label: l10n.storyteller_speakerName,
+            child: AppField(
+              controller: _nameCtrl,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+            ),
+          ),
+          const SizedBox(height: _partGap),
+          AppLabelled(
+            label: l10n.storyteller_sex,
+            child: AppSelector(
+              labels: [l10n.storyteller_sexFemale, l10n.storyteller_sexMale],
+              selectedIndex: switch (_sex) {
+                StorytellerSex.female => 0,
+                StorytellerSex.male => 1,
+                StorytellerSex.unknown || null => null,
+              },
+              onChanged: (i) => setState(() => _sex = _sexes[i]),
+            ),
+          ),
+          const SizedBox(height: _partGap),
+          age,
+          const SizedBox(height: _partGap),
+          place,
+          const SizedBox(height: _partGap),
+          AppLabelled(
+            label: l10n.storyteller_dialect,
+            child: AppField(
+              controller: _dialectCtrl,
+              hint: l10n.storyteller_dialectHint,
+            ),
+          ),
+          if (!widget.isEdit) ...[
+            const SizedBox(height: _partGap),
+            _Consent(
+              confirmed: _acceptanceChecked,
+              onChanged: (v) => setState(() => _acceptanceChecked = v),
+            ),
+          ],
+          if (widget.storytellerId case final id?)
+            StorytellerRecordingsDoor(
+              projectId: widget.projectId,
+              fromProjectPage: widget.fromProjectPage,
+              storytellerId: id,
+            ),
+          if (_existing case final existing?) ...[
+            const SizedBox(height: _partGap),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppWordButton(
+                label: l10n.storyteller_delete,
+                sign: Sign.trash,
+                signSize: _deleteSign,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SpacingScale.s4,
+                ),
+                onPressed: _isBusy ? null : () => _delete(existing),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              SpacingScale.s16,
+              _partGap,
+              SpacingScale.s16,
+              SpacingScale.s16,
+            ),
+            child: form,
+          ),
+        ),
+        ScreenFoot(
+          children: [
+            AppButton(
+              label: l10n.common_save,
+              onPressed: _canSubmit ? _submit : null,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Consent extends StatelessWidget {
+  const _Consent({required this.confirmed, required this.onChanged});
+
+  final bool confirmed;
+  final ValueChanged<bool> onChanged;
+
+  void _explain(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    showAppQuestion<void>(
+      context: context,
+      title: l10n.storyteller_howToRecordConsent,
+      message: l10n.storyteller_externalAcceptanceInfo,
+      actionsBuilder: (dialog) => [
+        AppButton(
+          label: l10n.storyteller_gotIt,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(dialog).pop(),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: _linkGap,
+      children: [
+        AppTick(
+          marked: confirmed,
+          onChanged: onChanged,
+          label: l10n.storyteller_externalAcceptanceDescription,
+          sentence: true,
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: AppTick.textInset - AppLink.flushInset,
+          ),
+          child: AppLink(
+            label: l10n.storyteller_howToRecordConsent,
+            flush: true,
+            onPressed: () => _explain(context),
+          ),
+        ),
+      ],
+    );
+  }
+}
