@@ -35,7 +35,7 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
-import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
+import 'package:oral_collector/features/storyteller/presentation/storyteller_form.dart';
 import 'package:oral_collector/features/storyteller/presentation/storytellers_list_screen.dart';
 import 'package:oral_collector/features/sync/data/pending_metadata_request.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';

@@ -398,8 +398,8 @@ Path: @/lib/features/recording/data
   session whose row is not `discarded`, prunes, then runs the recovery scan; a
   kill mid-discard or mid-give-back loses nothing. A filesystem error there is
   reported and skips the prune and the scan, never the rest of the boot.
-- `RecordingTrash.putInTrash` writes its note before it moves the file, and a
-  move that fails takes the note away (ENG-3160).
+- `RecordingTrash.putInTrash` writes its note before it moves the file; a
+  move that fails, or a file that cannot be dated, is undone (ENG-3160).
 - `RecordingTrash.putInTrash` returns where the file went; `giveBackFile` moves
   it back to a path that is free, never over a file (ENG-3161). Reuse it to
   undo any single-file trash.

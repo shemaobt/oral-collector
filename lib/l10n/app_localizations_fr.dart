@@ -2398,6 +2398,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String get admin_clean => 'Nettoyer';
 
   @override
+  String get admin_markAll => 'Tout cocher';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'Cocher $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'Nettoyer $title';
+  }
+
+  @override
+  String admin_inQueueCount(int count) {
+    return '$count dans la file';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cochées',
+      one: '1 cochée',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get admin_deselectAll => 'Tout Désélectionner';
 
   @override
@@ -2408,6 +2437,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => 'Échec du déclenchement du nettoyage';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'Les autres non.',
+      one: 'L’autre non.',
+    );
+    return '$started. $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {

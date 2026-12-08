@@ -53,11 +53,14 @@ class RecordingTrash {
         await source.copy(trashedPath);
         await source.delete();
       }
+      await File(trashedPath).setLastModified(DateTime.now());
     } on FileSystemException {
+      if (await File(trashedPath).exists() && !await source.exists()) {
+        await File(trashedPath).rename(sourcePath);
+      }
       await note.delete();
       rethrow;
     }
-    await File(trashedPath).setLastModified(DateTime.now());
     return trashedPath;
   }
 
