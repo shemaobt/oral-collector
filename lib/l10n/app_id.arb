@@ -245,7 +245,8 @@
     }
   },
   "recording_serviceNotificationStopAction": "Berhenti",
-  "recording_notFound": "Rekaman tidak ditemukan",
+  "recording_gone": "Rekaman ini sudah tidak ada di sini.",
+  "recording_seeRecordings": "Lihat rekaman",
   "recording_splitRecording": "Edit Rekaman",
   "recording_moveCategory": "Pindah Kategori",
   "recording_downloadAudio": "Unduh Audio",

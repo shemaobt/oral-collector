@@ -857,7 +857,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'Arrêter';
 
   @override
-  String get recording_notFound => 'Enregistrement introuvable';
+  String get recording_gone => 'Cet enregistrement n\'est plus là.';
+
+  @override
+  String get recording_seeRecordings => 'Voir les enregistrements';
 
   @override
   String get recording_splitRecording => 'Modifier l\'Enregistrement';

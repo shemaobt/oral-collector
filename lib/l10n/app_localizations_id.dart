@@ -829,7 +829,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'Berhenti';
 
   @override
-  String get recording_notFound => 'Rekaman tidak ditemukan';
+  String get recording_gone => 'Rekaman ini sudah tidak ada di sini.';
+
+  @override
+  String get recording_seeRecordings => 'Lihat rekaman';
 
   @override
   String get recording_splitRecording => 'Edit Rekaman';
