@@ -32,6 +32,7 @@ class AppField extends StatelessWidget {
     this.maxLines = 1,
     this.onCard = false,
     this.lineHeight,
+    this.visualDensity,
   });
 
   final TextEditingController? controller;
@@ -58,6 +59,7 @@ class AppField extends StatelessWidget {
   final int maxLines;
   final bool onCard;
   final double? lineHeight;
+  final VisualDensity? visualDensity;
 
   Widget _error(String message) => Padding(
     padding: EdgeInsets.only(top: errorGap),
@@ -102,6 +104,7 @@ class AppField extends StatelessWidget {
           error: errorText == null ? null : _error(errorText!),
           prefixIcon: prefixIcon,
           suffixIcon: suffixIcon,
+          visualDensity: visualDensity,
         ),
       ),
     );
