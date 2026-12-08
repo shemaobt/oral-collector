@@ -344,21 +344,6 @@ void main() {
     expect(after.excludedRanges, before.excludedRanges);
   });
 
-  testWidgets('what plays on «Dividir em partes» is left alone', (
-    tester,
-  ) async {
-    await openEditor(tester);
-    await listen(tester);
-    await tester.tap(find.text('Dividir em partes'));
-    await settle(tester);
-    takeOut(tester, 60, 70);
-    player.asked.clear();
-
-    await reach(tester, _s(65));
-
-    expect(player.asked, isEmpty);
-  });
-
   testWidgets('the web\'s editor plays what it played before', (tester) async {
     await openEditor(tester, web: true);
     takeOut(tester, 60, 70);

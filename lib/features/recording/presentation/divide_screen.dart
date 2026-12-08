@@ -7,8 +7,10 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../../core/router/navigation.dart';
 
+import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_player_provider.dart';
+import 'notifiers/what_stays_playback.dart';
 import 'widgets/divide_phone_body.dart';
 
 class DivideScreen extends ConsumerStatefulWidget {
@@ -24,6 +26,7 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
   late final AudioPlayer _player;
   late Duration _position;
   late bool _playing;
+  bool _onTop = true;
   final _subscriptions = <StreamSubscription<Object?>>[];
 
   @override
@@ -41,6 +44,39 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
           (s) => setState(() => _playing = s.playing),
         ),
       );
+    if (!ref.read(isWebPlatformProvider)) {
+      _subscriptions.add(watchPlayhead(_player, _keepToWhatStays));
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _onTop = ModalRoute.isCurrentOf(context) ?? true;
+  }
+
+  void _keepToWhatStays(Duration position) {
+    if (!_onTop) return;
+    final state = ref.read(trimEditorProvider(widget.recordingId));
+    keepToWhatStays(_player, state, position);
+  }
+
+  Future<void> _toggle() async {
+    if (_playing) return _player.pause();
+    if (!ref.read(isWebPlatformProvider)) {
+      final state = ref.read(trimEditorProvider(widget.recordingId));
+      if (!await seekToWhatStays(_player, state) || !mounted) return;
+    }
+    await _player.play();
+  }
+
+  void _putPlayhead(Duration at) {
+    final state = ref.read(trimEditorProvider(widget.recordingId));
+    if (!ref.read(isWebPlatformProvider) && state.staysFrom(at) != at) {
+      unawaited(_player.pause());
+    }
+    setState(() => _position = at);
+    unawaited(_player.seek(at));
   }
 
   @override
@@ -67,13 +103,8 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
           bars: state.bars,
           onLeave: () =>
               popOrGo(context, '/recording/${widget.recordingId}', true),
-          onToggle: () =>
-              unawaited(_playing ? _player.pause() : _player.play()),
-          onSeek: (f) {
-            final at = state.totalDuration * f;
-            setState(() => _position = at);
-            unawaited(_player.seek(at));
-          },
+          onToggle: () => unawaited(_toggle()),
+          onSeek: (f) => _putPlayhead(state.totalDuration * f),
           start: state.startFraction,
           end: state.endFraction,
           takenOut: state.takenOut,
