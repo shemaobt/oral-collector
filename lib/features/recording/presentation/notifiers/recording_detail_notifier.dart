@@ -80,6 +80,50 @@ enum RecordingMutationResult {
 /// apart from not having reached the server at all (ENG-399).
 enum _ServerWrite { accepted, rejected, forbidden, unreachable }
 
+ClassifyResult? _missingFilled(
+  LocalRecordingEntity own,
+  LocalRecordingEntity ficha,
+) {
+  ClassifyResult fill({required bool genre}) {
+    final genreId = genre && !recordingHasGenre(own.genreId)
+        ? ficha.genreId
+        : own.genreId;
+    final kind = blankToNull(own.subcategoryId);
+    return ClassifyResult(
+      genreId: genreId,
+      subcategoryId:
+          genreId == ficha.genreId &&
+              (kind == null || kind == kUnclassifiedSubcategoryId)
+          ? ficha.subcategoryId
+          : own.subcategoryId,
+      registerId: blankToNull(own.registerId) ?? ficha.registerId,
+      secondaryGenreId: own.secondaryGenreId,
+      secondarySubcategoryId: own.secondarySubcategoryId,
+      secondaryRegisterId: own.secondaryRegisterId,
+    );
+  }
+
+  final filled = [fill(genre: true), fill(genre: false)]
+      .where(
+        (result) => !secondaryEqualsPrimary(
+          primaryGenreId: result.genreId,
+          primarySubcategoryId: result.subcategoryId,
+          primaryRegisterId: result.registerId,
+          secondaryGenreId: result.secondaryGenreId,
+          secondarySubcategoryId: result.secondarySubcategoryId,
+          secondaryRegisterId: result.secondaryRegisterId,
+        ),
+      )
+      .firstOrNull;
+  if (filled == null ||
+      (filled.genreId == own.genreId &&
+          filled.subcategoryId == own.subcategoryId &&
+          filled.registerId == own.registerId)) {
+    return null;
+  }
+  return filled;
+}
+
 const _kept = {
   RecordingMutationResult.success,
   RecordingMutationResult.savedLocallyOnly,
@@ -365,21 +409,15 @@ class RecordingDetailNotifier
   ) async {
     final own = await _localRepo.getRecordingEntityById(arg);
     if (own == null || _disposed) return null;
-    final classified = recordingHasGenre(ficha.genreId)
-        ? await classify(
-            own,
-            ClassifyResult(
-              genreId: ficha.genreId,
-              subcategoryId: ficha.subcategoryId,
-              registerId: ficha.registerId,
-              secondaryGenreId: own.secondaryGenreId,
-              secondarySubcategoryId: own.secondarySubcategoryId,
-              secondaryRegisterId: own.secondaryRegisterId,
-            ),
-          )
-        : RecordingMutationResult.success;
+    final filled = _missingFilled(own, ficha);
+    final classified = filled == null
+        ? RecordingMutationResult.success
+        : await classify(own, filled);
     final storytellerId = ficha.storytellerId;
-    if (storytellerId == null || _disposed || !_kept.contains(classified)) {
+    if (storytellerId == null ||
+        blankToNull(own.storytellerId) != null ||
+        _disposed ||
+        !_kept.contains(classified)) {
       return classified;
     }
     final told = await _tellStoryteller(state.recording ?? own, storytellerId);

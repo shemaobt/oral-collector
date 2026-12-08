@@ -908,14 +908,38 @@ void _steps({required bool wide}) {
       expect(used, isEmpty);
     });
 
-    testWidgets('the close disc on the last step uses it too', (tester) async {
+    for (final (way, close) in <(String, Future<void> Function(WidgetTester))>[
+      (
+        'the close disc',
+        (tester) => tester.tap(find.bySemanticsLabel(pt.common_close).last),
+      ),
+      ('the system back', (tester) => tester.binding.handlePopRoute()),
+    ]) {
+      testWidgets('closing the last step by $way uses it for no one', (
+        tester,
+      ) async {
+        final used = <bool>[];
+        await open(tester, genreId: 'narrative', others: others, used: used);
+        expect(row(), findsOneWidget);
+
+        await close(tester);
+        await tester.pumpAndSettle();
+
+        expect(find.text(pt.saveForm_howWasSpeech), findsNothing);
+        expect(used, isEmpty);
+      });
+    }
+
+    testWidgets('a genre with no kind, answered where the switch was not '
+        'shown, uses it for no one', (tester) async {
       final used = <bool>[];
-      await open(tester, genreId: 'narrative', others: others, used: used);
+      await open(tester, registerId: 'casual', others: others, used: used);
+      expect(row(), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel(pt.common_close).last);
-      await tester.pumpAndSettle();
+      await answer(tester, 'Discurso');
 
-      expect(used, [true]);
+      expect(find.text(pt.saveForm_whatGenre), findsNothing);
+      expect(used, isEmpty);
     });
 
     testWidgets('a step before the last shows no switch, and closing there '

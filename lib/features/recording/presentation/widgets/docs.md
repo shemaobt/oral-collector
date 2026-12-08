@@ -140,8 +140,9 @@ Path: @/lib/features/recording/presentation/widgets
   answer, with it only the last step does, since earlier answers are not
   saved and the way of speaking still to come may make them valid. Given
   `others` (ENG-3193), the last step ends with «Usar esta ficha nos N áudios»,
-  their names and a switch, on; leaving that step by any way with the switch
-  on calls `others.use`, leaving earlier never does. `FichaStepFrame` ([ficha_step_frame.dart](ficha_step_frame.dart))
+  their names and a switch, on; leaving that step by «Salvar», «Depois» or
+  its answer with the switch on calls `others.use`; closing it, or leaving
+  any earlier step, never does. `FichaStepFrame` ([ficha_step_frame.dart](ficha_step_frame.dart))
   is the one frame every step shares: it stays put, as tall as its step, and
   only the question and its answers slide (forward from ahead, back from
   behind; neither they nor back take a tap while they move; at once with less
