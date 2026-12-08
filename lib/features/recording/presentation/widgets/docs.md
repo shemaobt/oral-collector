@@ -152,32 +152,31 @@ Path: @/lib/features/recording/presentation/widgets
   only the question and its answers slide (forward from ahead, back from
   behind; neither they nor back take a tap while they move; at once with less
   motion). Its play, back and close discs are all pale (`onCard`).
-- `PendingWebUploadCard` (ENG-196) is the presentational, stateless card for
-  one resumable web upload, rendered once per item by
-  `PendingWebUploadsBanner` ([./pending_web_uploads_banner.dart](pending_web_uploads_banner.dart)).
-  It takes a `LocalRecordingEntity` plus `hasStoredAudio` / `isResuming` flags
-  and `onResume` / `onDiscard` callbacks; it owns no state and no providers.
-  It was split out of the banner's inline per-item body precisely because
-  the banner is gated on the platform and so never rendered under the CI
-  widget tests — extracting the card let the card's layout be exercised
-  directly on the VM while the banner kept the platform gate, the repository
-  read, and the resume/discard orchestration. `hasStoredAudio` (ENG-427)
-  picks between the two bodies: with the audio still in browser storage the
-  card says the upload will carry on from where it stopped, and without it the
-  card asks for the file again, because those are two different things to the
-  person reading. Its actions sit in an `OverflowBar`, not a `Row`: at 2.0x on
-  a 320dp phone the two labels do not fit side by side in most locales, and
-  they stack instead of running off the card
-  ([/test/features/recording/presentation/widgets/pending_web_upload_card_text_scale_test.dart](../../../../../test/features/recording/presentation/widgets/pending_web_upload_card_text_scale_test.dart)
-  holds all eleven).
-- `PendingWebUploadsBanner` is the stateful half: it reads the signed-in
-  person's `web_uploading` rows through
-  `LocalRecordingRepository.getPendingWebUploads` (another person's never
-  show, ENG-3308), asks storage
-  whether each row's audio is still there, and owns resume and discard. Since
+- `StoppedWebSendRow` (ENG-3173) is one row of the web's stopped sends:
+  with the audio still in browser storage it reads where the send stopped,
+  with «Descartar» and «Continuar»; without it, it asks for the same file
+  with «Escolher o arquivo» (ENG-427: those are two different things to read).
+  Below the shell's wide breakpoint the actions sit under the name, and they
+  stack when they do not fit side by side, so a narrow screen or large text
+  never hides one.
+- `PendingWebUploadsBanner` is the «Precisa de você» block of those rows
+  (ENG-3173): it reads `stoppedWebSendsProvider` (the signed-in person's sends
+  of the active project, live; another person's never show, ENG-3308), asks
+  storage whether each row's audio is still there, and owns continue and
+  discard. A send it continues or discards is held in `webSendsBusyProvider`,
+  so it leaves Home's count too. Rows leave and come back with the leaving
+  motion (ENG-3064), and so does the whole block when its last row leaves.
+  «Descartar» shows «Envio descartado ·
+  Desfazer»; the server's recording, the row and the audio leave only when
+  the notice closes, through `discardStoppedWebSends` as on the save form; if
+  the server cannot be reached nothing leaves and the row comes back. The
+  audio stays when a recording still to be saved («para salvar») uses the
+  same storage key: it is that recording's only copy. A tab
+  closed while the notice shows keeps the row and the audio (the 24-hour
+  sweep collects the audio). Since
   ENG-427 a resume takes one of two paths. When the row carries a storage
   address **and the bytes are still under it**, the banner reads them and
-  uploads straight from them — the person presses Resume and nothing else is
+  uploads straight from them — the person presses «Continuar» and nothing else is
   asked of them. Otherwise it opens the file chooser exactly as before. The
   discriminator is the address plus a live existence check, never the origin of
   the audio: a web import's bytes come from a browser `File` and die with the
@@ -198,8 +197,7 @@ Path: @/lib/features/recording/presentation/widgets
   recording is not on the server — title conflict, description gap, spent
   retry budget, missing audio file, secondary-classification collision — in a
   fixed order, each configured from the shared `RecordingActionBanner`. Split
-  out of `RecordingDetailScreen.build` for the same reason as
-  `PendingWebUploadCard` above: the loaded detail screen cannot be pumped in a
+  out of `RecordingDetailScreen.build` because the loaded detail screen cannot be pumped in a
   widget test, so the wiring was untestable while it lived there. It is
   presentational — a `LocalRecordingEntity`, a `canEdit` flag and four
   callbacks, no providers. `canEdit` disables the action but never hides the

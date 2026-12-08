@@ -98,6 +98,10 @@ class FakeLocal implements LocalRecordingRepository {
   Future<List<LocalRecording>> getPendingWebUploads() async => const [];
 
   @override
+  Stream<List<LocalRecording>> watchPendingWebUploads() =>
+      Stream.value(const []);
+
+  @override
   Future<LocalRecording?> getRecordingByServerId(String serverId) async => null;
 
   @override

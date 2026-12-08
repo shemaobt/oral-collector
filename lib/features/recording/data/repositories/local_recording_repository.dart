@@ -131,6 +131,14 @@ class LocalRecordingRepository {
     return rows > 0;
   }
 
+  Future<bool> updateRecordingIfUnchanged(
+    LocalRecording seen,
+    LocalRecordingsCompanion data,
+  ) => _db.transaction(() async {
+    if (await getRecordingById(seen.id) != seen) return false;
+    return updateRecording(seen.id, data);
+  });
+
   // Typed classification/metadata writes (ENG-194): the detail screen used to
   // build these companions inline in the presentation layer. The null handling
   // is load-bearing and intentionally NOT unified — `classify` omits a null
@@ -300,15 +308,19 @@ class LocalRecordingRepository {
   Stream<void> watchChanges() =>
       _db.tableUpdates(TableUpdateQuery.onTable(_db.localRecordings));
 
-  Future<List<LocalRecording>> getPendingWebUploads() async {
-    return (_db.select(_db.localRecordings)
-          ..where((t) => t.uploadStatus.equals('web_uploading'))
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.createdAt),
-            (t) => OrderingTerm.asc(t.id),
-          ]))
-        .get();
-  }
+  Future<List<LocalRecording>> getPendingWebUploads() =>
+      _pendingWebUploads().get();
+
+  Stream<List<LocalRecording>> watchPendingWebUploads() =>
+      _pendingWebUploads().watch();
+
+  SimpleSelectStatement<$LocalRecordingsTable, LocalRecording>
+  _pendingWebUploads() => _db.select(_db.localRecordings)
+    ..where((t) => t.uploadStatus.equals('web_uploading'))
+    ..orderBy([
+      (t) => OrderingTerm.asc(t.createdAt),
+      (t) => OrderingTerm.asc(t.id),
+    ]);
 
   /// Where the audio of every upload waiting to resume is stored.
   ///

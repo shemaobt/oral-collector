@@ -118,7 +118,9 @@ Path: @/lib/features/recording/presentation/notifiers
   ENG-199/ENG-200 / F5a, completing the detail tree migration —
   [../recording_detail_screen.dart](../recording_detail_screen.dart) and the
   child section widgets type their `recording` as the entity too), an
-  `isLoading` flag, and the `resolvedStoryteller`. The notifier owns:
+  `isLoading` flag (a first load with nothing held), an `isRefreshing` flag (a
+  reload of a recording on screen, ADR-0004), an `isGone` flag (only a 404:
+  the server deleted it), and the `resolvedStoryteller`. The notifier owns:
   - **Load orchestration** (`load`), reproducing the screen's old
     `_loadRecording`. The resolution stays **row-typed internally** because the
     heal path and the server fallback still operate on rows: native resolves a
@@ -127,7 +129,10 @@ Path: @/lib/features/recording/presentation/notifiers
     time) heals it via
     `buildHealMetadataCompanion`
     ([../../data/recording_heal_companion.dart](../../data/recording_heal_companion.dart)),
-    then (online, still no row) falls back to a server fetch mapped through
+    in one transaction that drops the answer when the row changed after the
+    request (an edit saved meanwhile wins); a row without its owner is not
+    shown before that answer. Then (online, still no row) it falls back to a
+    server fetch mapped through
     `serverRecordingToLocal`; web always fetches the server DTO. Since ENG-45,
     if that heal call 404s for a row that `serverHasRecording`
     ([../../domain/server_deletion_policy.dart](../../domain/server_deletion_policy.dart))
