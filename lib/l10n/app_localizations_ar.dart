@@ -2462,6 +2462,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '$count في القائمة';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محددة',
+      many: '$count محددة',
+      few: '$count محددة',
+      two: 'اثنتان محددتان',
+      one: 'واحدة محددة',
+      zero: 'لا شيء محدد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get admin_deselectAll => 'إلغاء تحديد الكل';
 
   @override
@@ -2472,6 +2492,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => 'فشل في بدء التنظيف';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'البقية لم تبدأ.',
+      many: 'البقية لم تبدأ.',
+      few: 'البقية لم تبدأ.',
+      two: 'الأخريان لم تبدآ.',
+      one: 'الأخرى لم تبدأ.',
+      zero: '',
+    );
+    return '$started. $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {
@@ -3346,6 +3381,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyteller_dialectHint => 'مثال: كاينغانغ من بارانا';
+
+  @override
+  String get storyteller_nameHint => 'مثال: Dona Iraci';
+
+  @override
+  String get storyteller_ageHint => 'مثال: 72';
+
+  @override
+  String get storyteller_locationHint => 'مثال: Rio das Cobras';
+
+  @override
+  String get storyteller_saved => 'تم حفظ الراوي';
 
   @override
   String storyteller_ageYearsShort(int age) {

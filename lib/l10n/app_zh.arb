@@ -662,10 +662,13 @@
   "admin_markAll": "全选",
   "admin_markRecording": "选择{title}",
   "admin_cleanRecording": "清理{title}",
+  "admin_inQueueCount": "队列中 {count} 条",
+  "admin_markedCount": "已选 {count} 条",
   "admin_deselectAll": "取消全选",
   "admin_selectAll": "全选",
   "admin_cleaningTriggered": "清理已触发",
   "admin_cleaningFailed": "触发清理失败",
+  "admin_cleaningOthersNot": "{started}。{missed, plural, other{其余的没有开始。}}",
   "admin_cleaningPartial": "已触发 {total} 条录音中 {success} 条的清理",
   "@admin_cleaningPartial": {
     "placeholders": {
@@ -981,6 +984,10 @@
   "storyteller_howToRecordConsent": "如何记录同意",
   "storyteller_gotIt": "知道了",
   "storyteller_dialectHint": "例如：巴拉那州的 Kaingang 语",
+  "storyteller_nameHint": "例如：Dona Iraci",
+  "storyteller_ageHint": "例如：72",
+  "storyteller_locationHint": "例如：Rio das Cobras",
+  "storyteller_saved": "讲述者已保存",
   "storyteller_ageYearsShort": "{age}岁",
   "@storyteller_ageYearsShort": {
     "placeholders": {

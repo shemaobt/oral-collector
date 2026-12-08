@@ -49,16 +49,12 @@ class AdminNotifier extends Notifier<AdminState> {
     }
   }
 
-  Future<bool> triggerClean(String recordingId) async {
-    try {
-      await _repo.triggerClean(recordingId);
-      await refreshCleaningQueue();
-      return true;
-    } on Exception catch (e, st) {
-      _reportUnexpected(e, st);
-      state = state.copyWith(error: e);
-      return false;
-    }
+  List<String> stillQueued(List<String> ids) {
+    final waiting = {for (final r in state.cleaningQueue) r.id};
+    return [
+      for (final id in ids)
+        if (waiting.contains(id)) id,
+    ];
   }
 
   static const _batchCleanConcurrency = 6;
@@ -71,7 +67,8 @@ class AdminNotifier extends Notifier<AdminState> {
         try {
           await _repo.triggerClean(id);
           return true;
-        } on Exception {
+        } on Exception catch (e, st) {
+          _reportUnexpected(e, st);
           return false;
         }
       },

@@ -1350,10 +1350,37 @@
       }
     }
   },
+  "admin_inQueueCount": "{count} in the queue",
+  "@admin_inQueueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admin_markedCount": "{count} marked",
+  "@admin_markedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "admin_deselectAll": "Deselect All",
   "admin_selectAll": "Select All",
   "admin_cleaningTriggered": "Cleaning triggered",
   "admin_cleaningFailed": "Failed to trigger cleaning",
+  "admin_cleaningOthersNot": "{started}. {missed, plural, =1{The other did not.} other{The others did not.}}",
+  "@admin_cleaningOthersNot": {
+    "placeholders": {
+      "started": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "int"
+      }
+    }
+  },
   "admin_cleaningPartial": "Cleaning triggered for {success} of {total} recordings",
   "@admin_cleaningPartial": {
     "placeholders": {
@@ -1718,6 +1745,10 @@
   "storyteller_howToRecordConsent": "How to record consent",
   "storyteller_gotIt": "Got it",
   "storyteller_dialectHint": "E.g. Kaingang from Paraná",
+  "storyteller_nameHint": "E.g. Dona Iraci",
+  "storyteller_ageHint": "E.g. 72",
+  "storyteller_locationHint": "E.g. Rio das Cobras",
+  "storyteller_saved": "Storyteller saved",
   "storyteller_ageYearsShort": "{age}y",
   "@storyteller_ageYearsShort": {
     "placeholders": {
