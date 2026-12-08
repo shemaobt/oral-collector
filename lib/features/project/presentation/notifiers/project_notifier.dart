@@ -30,7 +30,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
   ProjectRepository get _repo => ref.read(projectRepositoryProvider);
   ProjectCache get _cache => ref.read(projectCacheProvider);
 
-  Future<void> get cacheLoaded => _cacheLoaded;
+  Future<void> waitForCache() => _cacheLoaded;
 
   @override
   ProjectState build() {

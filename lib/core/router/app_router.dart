@@ -160,7 +160,7 @@ GoRouterRedirect _requireActiveProject(Ref ref) => (context, state) {
   }
   return ref
       .read(projectNotifierProvider.notifier)
-      .cacheLoaded
+      .waitForCache()
       .then((_) => _homeWithoutProject(ref));
 };
 
