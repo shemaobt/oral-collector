@@ -16,14 +16,13 @@ import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_tick.dart';
 import '../../../shared/widgets/app_word_button.dart';
 import '../../../shared/widgets/brush_sign.dart';
-import '../../../shared/widgets/pinned_foot.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/screen_foot.dart';
-import '../../../shared/widgets/screen_header.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart'
     show isWebPlatformProvider;
 import '../domain/entities/storyteller.dart';
 import 'notifiers/project_storytellers_notifier.dart';
+import 'storyteller_form_location.dart';
 import 'widgets/storyteller_recordings_door.dart';
 
 const double _partGap = 18;
@@ -31,8 +30,8 @@ const double _linkGap = 6;
 const double _deleteSign = 18;
 const _sexes = [StorytellerSex.female, StorytellerSex.male];
 
-class StorytellerFormScreen extends ConsumerStatefulWidget {
-  const StorytellerFormScreen({
+class StorytellerForm extends ConsumerStatefulWidget {
+  const StorytellerForm({
     super.key,
     required this.projectId,
     this.storytellerId,
@@ -46,11 +45,10 @@ class StorytellerFormScreen extends ConsumerStatefulWidget {
   bool get isEdit => storytellerId != null;
 
   @override
-  ConsumerState<StorytellerFormScreen> createState() =>
-      _StorytellerFormScreenState();
+  ConsumerState<StorytellerForm> createState() => _StorytellerFormState();
 }
 
-class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
+class _StorytellerFormState extends ConsumerState<StorytellerForm> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
   final _ageCtrl = TextEditingController();
@@ -63,9 +61,10 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
   Storyteller? _existing;
   bool _refused = false;
 
-  String get _opener =>
-      '/project/${widget.projectId}/'
-      '${widget.fromProjectPage ? 'settings' : 'storytellers'}';
+  String get _opener => storytellerFormOpener(
+    widget.projectId,
+    fromProjectPage: widget.fromProjectPage,
+  );
 
   @override
   void initState() {
@@ -234,139 +233,125 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-
-    return PinnedFoot(
-      child: Scaffold(
-        appBar: ScreenHeader(
-          title: widget.isEdit
-              ? l10n.storyteller_editTitle
-              : l10n.storyteller_createTitle,
-          onClose: () => popOrGo(context, _opener),
-        ),
-        body: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  SpacingScale.s16,
-                  _partGap,
-                  SpacingScale.s16,
-                  SpacingScale.s16,
+    final age = AppLabelled(
+      label: l10n.storyteller_age,
+      child: AppField(
+        controller: _ageCtrl,
+        keyboardType: TextInputType.number,
+        textInputAction: TextInputAction.next,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        validator: (v) {
+          if (v == null || v.trim().isEmpty) return null;
+          final n = int.tryParse(v.trim());
+          if (n == null || n < 1 || n > 120) {
+            return l10n.storyteller_ageValidator;
+          }
+          return null;
+        },
+      ),
+    );
+    final place = AppLabelled(
+      label: l10n.storyteller_location,
+      child: AppField(
+        controller: _locationCtrl,
+        textInputAction: TextInputAction.next,
+      ),
+    );
+    final form = Form(
+      key: _formKey,
+      autovalidateMode: _refused
+          ? AutovalidateMode.always
+          : AutovalidateMode.disabled,
+      onChanged: () => setState(() {}),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppLabelled(
+            label: l10n.storyteller_speakerName,
+            child: AppField(
+              controller: _nameCtrl,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+            ),
+          ),
+          const SizedBox(height: _partGap),
+          AppLabelled(
+            label: l10n.storyteller_sex,
+            child: AppSelector(
+              labels: [l10n.storyteller_sexFemale, l10n.storyteller_sexMale],
+              selectedIndex: switch (_sex) {
+                StorytellerSex.female => 0,
+                StorytellerSex.male => 1,
+                StorytellerSex.unknown || null => null,
+              },
+              onChanged: (i) => setState(() => _sex = _sexes[i]),
+            ),
+          ),
+          const SizedBox(height: _partGap),
+          age,
+          const SizedBox(height: _partGap),
+          place,
+          const SizedBox(height: _partGap),
+          AppLabelled(
+            label: l10n.storyteller_dialect,
+            child: AppField(
+              controller: _dialectCtrl,
+              hint: l10n.storyteller_dialectHint,
+            ),
+          ),
+          if (!widget.isEdit) ...[
+            const SizedBox(height: _partGap),
+            _Consent(
+              confirmed: _acceptanceChecked,
+              onChanged: (v) => setState(() => _acceptanceChecked = v),
+            ),
+          ],
+          if (widget.storytellerId case final id?)
+            StorytellerRecordingsDoor(
+              projectId: widget.projectId,
+              fromProjectPage: widget.fromProjectPage,
+              storytellerId: id,
+            ),
+          if (_existing case final existing?) ...[
+            const SizedBox(height: _partGap),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppWordButton(
+                label: l10n.storyteller_delete,
+                sign: Sign.trash,
+                signSize: _deleteSign,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SpacingScale.s4,
                 ),
-                child: Form(
-                  key: _formKey,
-                  autovalidateMode: _refused
-                      ? AutovalidateMode.always
-                      : AutovalidateMode.disabled,
-                  onChanged: () => setState(() {}),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppLabelled(
-                        label: l10n.storyteller_speakerName,
-                        child: AppField(
-                          controller: _nameCtrl,
-                          textCapitalization: TextCapitalization.words,
-                          textInputAction: TextInputAction.next,
-                        ),
-                      ),
-                      const SizedBox(height: _partGap),
-                      AppLabelled(
-                        label: l10n.storyteller_sex,
-                        child: AppSelector(
-                          labels: [
-                            l10n.storyteller_sexFemale,
-                            l10n.storyteller_sexMale,
-                          ],
-                          selectedIndex: switch (_sex) {
-                            StorytellerSex.female => 0,
-                            StorytellerSex.male => 1,
-                            StorytellerSex.unknown || null => null,
-                          },
-                          onChanged: (i) => setState(() => _sex = _sexes[i]),
-                        ),
-                      ),
-                      const SizedBox(height: _partGap),
-                      AppLabelled(
-                        label: l10n.storyteller_age,
-                        child: AppField(
-                          controller: _ageCtrl,
-                          keyboardType: TextInputType.number,
-                          textInputAction: TextInputAction.next,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) return null;
-                            final n = int.tryParse(v.trim());
-                            if (n == null || n < 1 || n > 120) {
-                              return l10n.storyteller_ageValidator;
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: _partGap),
-                      AppLabelled(
-                        label: l10n.storyteller_location,
-                        child: AppField(
-                          controller: _locationCtrl,
-                          textInputAction: TextInputAction.next,
-                        ),
-                      ),
-                      const SizedBox(height: _partGap),
-                      AppLabelled(
-                        label: l10n.storyteller_dialect,
-                        child: AppField(
-                          controller: _dialectCtrl,
-                          hint: l10n.storyteller_dialectHint,
-                        ),
-                      ),
-                      if (!widget.isEdit) ...[
-                        const SizedBox(height: _partGap),
-                        _Consent(
-                          confirmed: _acceptanceChecked,
-                          onChanged: (v) =>
-                              setState(() => _acceptanceChecked = v),
-                        ),
-                      ],
-                      if (widget.storytellerId case final id?)
-                        StorytellerRecordingsDoor(
-                          projectId: widget.projectId,
-                          fromProjectPage: widget.fromProjectPage,
-                          storytellerId: id,
-                        ),
-                      if (_existing case final existing?) ...[
-                        const SizedBox(height: _partGap),
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: AppWordButton(
-                            label: l10n.storyteller_delete,
-                            sign: Sign.trash,
-                            signSize: _deleteSign,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: SpacingScale.s4,
-                            ),
-                            onPressed: _isBusy ? null : () => _delete(existing),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+                onPressed: _isBusy ? null : () => _delete(existing),
               ),
             ),
-            ScreenFoot(
-              children: [
-                AppButton(
-                  label: l10n.common_save,
-                  onPressed: _canSubmit ? _submit : null,
-                ),
-              ],
+          ],
+        ],
+      ),
+    );
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              SpacingScale.s16,
+              _partGap,
+              SpacingScale.s16,
+              SpacingScale.s16,
+            ),
+            child: form,
+          ),
+        ),
+        ScreenFoot(
+          children: [
+            AppButton(
+              label: l10n.common_save,
+              onPressed: _canSubmit ? _submit : null,
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }
