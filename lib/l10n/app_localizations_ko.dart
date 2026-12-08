@@ -866,9 +866,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_deleted => '녹음을 삭제했어요';
 
   @override
-  String get recording_deleteFailedLocal => '서버에서 삭제하지 못했습니다. 로컬에서 제거합니다.';
-
-  @override
   String get recording_cleaningStatusFailed => '서버에서 클리닝 상태를 업데이트하지 못했습니다';
 
   @override
@@ -2175,11 +2172,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String format_dateAt(String date, String time) {
-    return '$date $time';
-  }
-
-  @override
   String get genre_narrative => '서사';
 
   @override
@@ -2674,10 +2666,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_storageForceStopped =>
-      '저장 공간이 부족하여 녹음이 중지되었습니다. 진행 상황이 저장되었습니다.';
-
-  @override
   String recording_savedAt(String time) {
     return '$time에 저장됨';
   }
@@ -2687,24 +2675,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_cancel => '취소';
-
-  @override
-  String get recording_recoverTitle => '중단된 녹음을 복구하시겠습니까?';
-
-  @override
-  String recording_recoverBody(int minutes) {
-    return '이전 세션에서 약 $minutes분의 오디오를 발견했습니다.';
-  }
-
-  @override
-  String get recording_recoverButton => '복구';
-
-  @override
-  String get recording_recoverDiscard => '버리기';
-
-  @override
-  String get recording_recoverFailedLastSegment =>
-      '끝부분의 일부 오디오를 읽을 수 없어 건너뛰었습니다.';
 
   @override
   String get recording_finishFirst => '녹음 중입니다. 먼저 끝내세요.';
@@ -2765,9 +2735,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_finalizationErrorBack => '뒤로';
-
-  @override
-  String get recording_discardAndReturn => '버리고 돌아가기';
 
   @override
   String get recording_savingRecording => '저장 중';
@@ -3151,19 +3118,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get invite_onlyAccounts => '앱에 이미 계정이 있는 사람만 표시됩니다. 2글자 이상 입력하세요.';
 
   @override
-  String get recording_recoveryInProgress => '복구 중…';
-
-  @override
   String get recording_recoveryFailed => '복구 실패';
-
-  @override
-  String get recording_recoverySessionNotFound => '세션을 찾을 수 없음';
-
-  @override
-  String get recording_recoveryNoAudio => '복구할 오디오가 없음';
-
-  @override
-  String get recording_recoveryConcatFailed => '결합 실패';
 
   @override
   String get a11y_startRecording => '녹음 시작';

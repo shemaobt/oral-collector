@@ -261,7 +261,6 @@
   "recording_deleteEverywhereTitle": "Rausim long olgeta hap?",
   "recording_deleteEverywhereMessage": "Yu no inap senisim bek.",
   "recording_deleted": "Rekoding i raus pinis",
-  "recording_deleteFailedLocal": "No inap rausim long seva. Rausim long lokal.",
   "recording_cleaningStatusFailed": "No inap apdet klining stetas long seva",
   "recording_savedOnDeviceOnly": "I stap long dispela masin — seva i no kisim dispela senis yet. Em bai go em yet taim koneksen i kam bek.",
   "recording_updateNoPermission": "Yu no gat pemisin bilong apdet dispela rekoding",
@@ -558,7 +557,6 @@
   "admin_cleaningFailed": "Klining i no inap stat",
   "admin_cleaningOthersNot": "{started}. {missed, plural, =1{Narapela i no stat.} other{Ol narapela i no stat.}}",
   "admin_cleaningPartial": "Klining i stat long {success} bilong {total} rekoding",
-  "format_dateAt": "{date} long {time}",
   "genre_narrative": "Stori",
   "genre_narrativeDesc": "Ol stori, tok save, na ol pasin bilong tokim stori long maus",
   "genre_poeticSong": "Poem / Singsing",
@@ -731,7 +729,6 @@
       }
     }
   },
-  "recording_storageForceStopped": "Rekodim i stap pinis bikos spes i pinis. Wok bilong yu i sef pinis.",
   "recording_savedAt": "Sef long {time}",
   "@recording_savedAt": {
     "placeholders": {
@@ -742,18 +739,6 @@
   },
   "recording_continuedInBackground": "Rekod i go het long baksait.",
   "recording_cancel": "Kanselim",
-  "recording_recoverTitle": "Bringim bek rekodim i stop?",
-  "recording_recoverBody": "Mipela painim klostu {minutes} minit bilong audio long bipo sesin.",
-  "@recording_recoverBody": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_recoverButton": "Bringim bek",
-  "recording_recoverDiscard": "Rausim",
-  "recording_recoverFailedLastSegment": "Sampela audio klostu long pinis ino inap rid na mipela skipim.",
   "recording_finishFirst": "Yu wok long rekodim. Pinisim pastaim.",
   "recording_inProgressNotificationTitle": "Rekodim i wok",
   "recording_inProgressNotificationBody": "Tasim bilong go bek long ap",
@@ -773,7 +758,6 @@
   "recording_finalizationFailedBody": "Mipela traim long kisim bek audio tasol i nogat ol hap.",
   "recording_finalizationFailedBodyPipeline": "Mipela i no inap pinisim wok long dispela rekoding. Em i stap long ol rekoding yu no bin sevim.",
   "recording_finalizationErrorBack": "Go bek",
-  "recording_discardAndReturn": "Lusim na go bek",
   "recording_savingRecording": "I sevim",
   "recording_processingYourAudio": "Wok long stretim audio bilong yu",
   "recording_dontCloseSaveNext": "Noken pasim ep. Pom bai i op bihain liklik.",
@@ -915,11 +899,7 @@
   "invite_managerCan": "Maneja tu inap singautim, rausim man long tim na senisim projek.",
   "invite_failed": "I no inap singautim. Traim gen.",
   "invite_onlyAccounts": "Ol man i gat akaun long app pinis tasol bai kamap. Raitim 2 leta o moa.",
-  "recording_recoveryInProgress": "Wok long kamap bek…",
   "recording_recoveryFailed": "Kamap bek i bagarap",
-  "recording_recoverySessionNotFound": "I no lukim sesen",
-  "recording_recoveryNoAudio": "I no gat sat long kamap bek",
-  "recording_recoveryConcatFailed": "I no inap bungim ol pisis",
   "a11y_startRecording": "Kirapim rekoding",
   "a11y_createProject": "Wokim projek",
   "a11y_playAudio": "Plei sat",

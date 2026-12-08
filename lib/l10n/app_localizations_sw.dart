@@ -901,10 +901,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_deleted => 'Rekodi imefutwa';
 
   @override
-  String get recording_deleteFailedLocal =>
-      'Imeshindwa kufuta kutoka seva. Inafuta kwa ndani.';
-
-  @override
   String get recording_cleaningStatusFailed =>
       'Imeshindwa kusasisha hali ya usafishaji kwenye seva';
 
@@ -2275,11 +2271,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String format_dateAt(String date, String time) {
-    return '$date saa $time';
-  }
-
-  @override
   String get genre_narrative => 'Simulizi';
 
   @override
@@ -2803,10 +2794,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_storageForceStopped =>
-      'Kurekodi kumesimamishwa kwa sababu ya hifadhi. Maendeleo yako yamehifadhiwa.';
-
-  @override
   String recording_savedAt(String time) {
     return 'Imehifadhiwa saa $time';
   }
@@ -2817,24 +2804,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_cancel => 'Ghairi';
-
-  @override
-  String get recording_recoverTitle => 'Rejesha kurekodi kulikoingiliwa?';
-
-  @override
-  String recording_recoverBody(int minutes) {
-    return 'Tulipata takriban dakika $minutes za sauti kutoka kipindi cha awali.';
-  }
-
-  @override
-  String get recording_recoverButton => 'Rejesha';
-
-  @override
-  String get recording_recoverDiscard => 'Tupa';
-
-  @override
-  String get recording_recoverFailedLastSegment =>
-      'Sauti fulani karibu na mwisho haikuweza kusomwa na ikarukwa.';
 
   @override
   String get recording_finishFirst => 'Unarekodi. Maliza kwanza.';
@@ -2901,9 +2870,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_finalizationErrorBack => 'Rudi';
-
-  @override
-  String get recording_discardAndReturn => 'Tupa na urudi';
 
   @override
   String get recording_savingRecording => 'Inahifadhi';
@@ -3308,19 +3274,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Wanaoonekana ni wenye akaunti kwenye programu tu. Andika angalau herufi 2.';
 
   @override
-  String get recording_recoveryInProgress => 'Inarekebisha…';
-
-  @override
   String get recording_recoveryFailed => 'Urejeshaji umeshindikana';
-
-  @override
-  String get recording_recoverySessionNotFound => 'Kipindi hakipatikani';
-
-  @override
-  String get recording_recoveryNoAudio => 'Hakuna sauti ya kurekebisha';
-
-  @override
-  String get recording_recoveryConcatFailed => 'Imeshindwa kuunganisha';
 
   @override
   String get a11y_startRecording => 'Anza kurekodi';

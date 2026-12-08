@@ -261,7 +261,6 @@
   "recording_deleteEverywhereTitle": "Hapus dari semua tempat?",
   "recording_deleteEverywhereMessage": "Ini tidak bisa dibatalkan.",
   "recording_deleted": "Rekaman dihapus",
-  "recording_deleteFailedLocal": "Gagal menghapus dari server. Menghapus secara lokal.",
   "recording_cleaningStatusFailed": "Gagal memperbarui status pembersihan di server",
   "recording_savedOnDeviceOnly": "Disimpan di perangkat ini — server belum menerima perubahan ini. Perubahan akan terkirim sendiri saat koneksi kembali.",
   "recording_updateNoPermission": "Anda tidak memiliki izin untuk memperbarui rekaman ini",
@@ -558,7 +557,6 @@
   "admin_cleaningFailed": "Gagal memulai pembersihan",
   "admin_cleaningOthersNot": "{started}. {missed, plural, other{Sisanya tidak.}}",
   "admin_cleaningPartial": "Pembersihan dimulai untuk {success} dari {total} rekaman",
-  "format_dateAt": "{date} pukul {time}",
   "genre_narrative": "Naratif",
   "genre_narrativeDesc": "Cerita, kisah, dan bentuk naratif dari tradisi lisan",
   "genre_poeticSong": "Puisi / Lagu",
@@ -731,7 +729,6 @@
       }
     }
   },
-  "recording_storageForceStopped": "Perekaman berhenti karena penyimpanan habis. Kemajuan Anda telah disimpan.",
   "recording_savedAt": "Disimpan pada {time}",
   "@recording_savedAt": {
     "placeholders": {
@@ -742,18 +739,6 @@
   },
   "recording_continuedInBackground": "Rekaman berlanjut di latar belakang.",
   "recording_cancel": "Batal",
-  "recording_recoverTitle": "Pulihkan rekaman yang terputus?",
-  "recording_recoverBody": "Kami menemukan sekitar {minutes} menit audio dari sesi sebelumnya.",
-  "@recording_recoverBody": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_recoverButton": "Pulihkan",
-  "recording_recoverDiscard": "Buang",
-  "recording_recoverFailedLastSegment": "Sebagian audio di dekat akhir tidak dapat dibaca dan dilewati.",
   "recording_finishFirst": "Anda sedang merekam. Selesaikan dulu.",
   "recording_inProgressNotificationTitle": "Perekaman berlangsung",
   "recording_inProgressNotificationBody": "Ketuk untuk kembali ke aplikasi",
@@ -773,7 +758,6 @@
   "recording_finalizationFailedBody": "Kami mencoba memulihkan audio tetapi tidak ada segmen yang tersedia.",
   "recording_finalizationFailedBodyPipeline": "Kami tidak dapat menyelesaikan pemrosesan rekaman ini. Rekaman disimpan di rekaman yang belum tersimpan.",
   "recording_finalizationErrorBack": "Kembali",
-  "recording_discardAndReturn": "Buang dan kembali",
   "recording_savingRecording": "Menyimpan",
   "recording_processingYourAudio": "Memproses audio Anda",
   "recording_dontCloseSaveNext": "Jangan tutup aplikasi. Formulir segera terbuka.",
@@ -915,11 +899,7 @@
   "invite_managerCan": "Manajer juga dapat mengundang, mengeluarkan anggota tim, dan mengubah proyek.",
   "invite_failed": "Tidak bisa mengundang. Coba lagi.",
   "invite_onlyAccounts": "Hanya yang sudah punya akun di aplikasi yang muncul. Ketik minimal 2 huruf.",
-  "recording_recoveryInProgress": "Memulihkan…",
   "recording_recoveryFailed": "Pemulihan gagal",
-  "recording_recoverySessionNotFound": "Sesi tidak ditemukan",
-  "recording_recoveryNoAudio": "Tidak ada audio untuk dipulihkan",
-  "recording_recoveryConcatFailed": "Gagal menggabungkan",
   "a11y_startRecording": "Mulai rekaman",
   "a11y_createProject": "Buat proyek",
   "a11y_playAudio": "Putar audio",

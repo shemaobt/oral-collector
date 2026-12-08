@@ -923,10 +923,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_deleted => 'Enregistrement supprimé';
 
   @override
-  String get recording_deleteFailedLocal =>
-      'Échec de la suppression du serveur. Suppression locale.';
-
-  @override
   String get recording_cleaningStatusFailed =>
       'Échec de la mise à jour du statut de nettoyage sur le serveur';
 
@@ -2314,11 +2310,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String format_dateAt(String date, String time) {
-    return '$date à $time';
-  }
-
-  @override
   String get genre_narrative => 'Narratif';
 
   @override
@@ -2855,10 +2846,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get recording_storageForceStopped =>
-      'Enregistrement arrêté faute de stockage. Votre progression a été enregistrée.';
-
-  @override
   String recording_savedAt(String time) {
     return 'Enregistré à $time';
   }
@@ -2869,25 +2856,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_cancel => 'Annuler';
-
-  @override
-  String get recording_recoverTitle =>
-      'Récupérer l\'enregistrement interrompu ?';
-
-  @override
-  String recording_recoverBody(int minutes) {
-    return 'Nous avons trouvé environ $minutes min d\'audio d\'une session précédente.';
-  }
-
-  @override
-  String get recording_recoverButton => 'Récupérer';
-
-  @override
-  String get recording_recoverDiscard => 'Ignorer';
-
-  @override
-  String get recording_recoverFailedLastSegment =>
-      'Une partie de l\'audio près de la fin n\'a pas pu être lue et a été ignorée.';
 
   @override
   String get recording_finishFirst => 'Vous enregistrez. Terminez d\'abord.';
@@ -2954,9 +2922,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_finalizationErrorBack => 'Retour';
-
-  @override
-  String get recording_discardAndReturn => 'Ignorer et revenir';
 
   @override
   String get recording_savingRecording => 'Sauvegarde';
@@ -3363,19 +3328,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Seules les personnes ayant déjà un compte apparaissent. Écrivez au moins 2 lettres.';
 
   @override
-  String get recording_recoveryInProgress => 'Récupération en cours…';
-
-  @override
   String get recording_recoveryFailed => 'Échec de la récupération';
-
-  @override
-  String get recording_recoverySessionNotFound => 'Session introuvable';
-
-  @override
-  String get recording_recoveryNoAudio => 'Aucun audio à récupérer';
-
-  @override
-  String get recording_recoveryConcatFailed => 'Échec de la concaténation';
 
   @override
   String get a11y_startRecording => 'Démarrer l\'enregistrement';

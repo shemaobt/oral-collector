@@ -894,10 +894,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_deleted => 'Rekaman dihapus';
 
   @override
-  String get recording_deleteFailedLocal =>
-      'Gagal menghapus dari server. Menghapus secara lokal.';
-
-  @override
   String get recording_cleaningStatusFailed =>
       'Gagal memperbarui status pembersihan di server';
 
@@ -2243,11 +2239,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String format_dateAt(String date, String time) {
-    return '$date pukul $time';
-  }
-
-  @override
   String get genre_narrative => 'Naratif';
 
   @override
@@ -2778,10 +2769,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_storageForceStopped =>
-      'Perekaman berhenti karena penyimpanan habis. Kemajuan Anda telah disimpan.';
-
-  @override
   String recording_savedAt(String time) {
     return 'Disimpan pada $time';
   }
@@ -2792,24 +2779,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_cancel => 'Batal';
-
-  @override
-  String get recording_recoverTitle => 'Pulihkan rekaman yang terputus?';
-
-  @override
-  String recording_recoverBody(int minutes) {
-    return 'Kami menemukan sekitar $minutes menit audio dari sesi sebelumnya.';
-  }
-
-  @override
-  String get recording_recoverButton => 'Pulihkan';
-
-  @override
-  String get recording_recoverDiscard => 'Buang';
-
-  @override
-  String get recording_recoverFailedLastSegment =>
-      'Sebagian audio di dekat akhir tidak dapat dibaca dan dilewati.';
 
   @override
   String get recording_finishFirst => 'Anda sedang merekam. Selesaikan dulu.';
@@ -2876,9 +2845,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_finalizationErrorBack => 'Kembali';
-
-  @override
-  String get recording_discardAndReturn => 'Buang dan kembali';
 
   @override
   String get recording_savingRecording => 'Menyimpan';
@@ -3285,19 +3251,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Hanya yang sudah punya akun di aplikasi yang muncul. Ketik minimal 2 huruf.';
 
   @override
-  String get recording_recoveryInProgress => 'Memulihkan…';
-
-  @override
   String get recording_recoveryFailed => 'Pemulihan gagal';
-
-  @override
-  String get recording_recoverySessionNotFound => 'Sesi tidak ditemukan';
-
-  @override
-  String get recording_recoveryNoAudio => 'Tidak ada audio untuk dipulihkan';
-
-  @override
-  String get recording_recoveryConcatFailed => 'Gagal menggabungkan';
 
   @override
   String get a11y_startRecording => 'Mulai rekaman';

@@ -261,7 +261,6 @@
   "recording_deleteEverywhereTitle": "حذف من كل مكان؟",
   "recording_deleteEverywhereMessage": "لا يمكن التراجع عن ذلك.",
   "recording_deleted": "حُذف التسجيل",
-  "recording_deleteFailedLocal": "فشل الحذف من الخادم. جارٍ الحذف محلياً.",
   "recording_cleaningStatusFailed": "فشل في تحديث حالة التنظيف على الخادم",
   "recording_savedOnDeviceOnly": "تم الحفظ على هذا الجهاز — لم يستلم الخادم هذا التغيير بعد. سيُرسل تلقائيًا عند عودة الاتصال.",
   "recording_updateNoPermission": "ليس لديك صلاحية لتحديث هذا التسجيل",
@@ -558,7 +557,6 @@
   "admin_cleaningFailed": "فشل في بدء التنظيف",
   "admin_cleaningOthersNot": "{started}. {missed, plural, zero{} one{الأخرى لم تبدأ.} two{الأخريان لم تبدآ.} few{البقية لم تبدأ.} many{البقية لم تبدأ.} other{البقية لم تبدأ.}}",
   "admin_cleaningPartial": "تم بدء التنظيف لـ {success} من {total} تسجيلات",
-  "format_dateAt": "{date} الساعة {time}",
   "genre_narrative": "سردي",
   "genre_narrativeDesc": "القصص والروايات والأشكال السردية من التراث الشفهي",
   "genre_poeticSong": "شعر / أغنية",
@@ -731,7 +729,6 @@
       }
     }
   },
-  "recording_storageForceStopped": "تم إيقاف التسجيل بسبب نفاد مساحة التخزين. تم حفظ تقدمك.",
   "recording_savedAt": "تم الحفظ في {time}",
   "@recording_savedAt": {
     "placeholders": {
@@ -742,18 +739,6 @@
   },
   "recording_continuedInBackground": "استمر التسجيل في الخلفية.",
   "recording_cancel": "إلغاء",
-  "recording_recoverTitle": "هل تريد استعادة التسجيل المتوقف؟",
-  "recording_recoverBody": "وجدنا حوالي {minutes} دقيقة من الصوت من جلسة سابقة.",
-  "@recording_recoverBody": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_recoverButton": "استعادة",
-  "recording_recoverDiscard": "تجاهل",
-  "recording_recoverFailedLastSegment": "تعذرت قراءة بعض الصوت قرب النهاية وتم تخطيه.",
   "recording_finishFirst": "أنت تسجّل الآن. أنهِ التسجيل أولًا.",
   "recording_inProgressNotificationTitle": "جاري التسجيل",
   "recording_inProgressNotificationBody": "اضغط للعودة إلى التطبيق",
@@ -773,7 +758,6 @@
   "recording_finalizationFailedBody": "حاولنا استرداد الصوت لكن لم تكن هناك أجزاء متاحة.",
   "recording_finalizationFailedBodyPipeline": "لم نتمكن من إنهاء معالجة هذا التسجيل. إنه محفوظ ضمن تسجيلاتك غير المحفوظة.",
   "recording_finalizationErrorBack": "رجوع",
-  "recording_discardAndReturn": "تجاهل والعودة",
   "recording_savingRecording": "جارٍ الحفظ",
   "recording_processingYourAudio": "جارٍ معالجة الصوت",
   "recording_dontCloseSaveNext": "لا تغلق التطبيق. ستُفتح البطاقة بعد ذلك.",
@@ -915,11 +899,7 @@
   "invite_managerCan": "يمكن للمدير أيضًا الدعوة وإزالة أعضاء من الفريق وتعديل المشروع.",
   "invite_failed": "تعذّرت الدعوة. حاول مرة أخرى.",
   "invite_onlyAccounts": "لا يظهر إلا من لديه حساب في التطبيق. اكتب حرفين على الأقل.",
-  "recording_recoveryInProgress": "جاري الاسترداد…",
   "recording_recoveryFailed": "فشل الاسترداد",
-  "recording_recoverySessionNotFound": "لم يتم العثور على الجلسة",
-  "recording_recoveryNoAudio": "لا يوجد صوت للاسترداد",
-  "recording_recoveryConcatFailed": "فشل دمج المقاطع",
   "a11y_startRecording": "بدء التسجيل",
   "a11y_createProject": "إنشاء مشروع",
   "a11y_playAudio": "تشغيل الصوت",

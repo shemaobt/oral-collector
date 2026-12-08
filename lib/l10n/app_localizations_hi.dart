@@ -901,10 +901,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_deleted => 'रिकॉर्डिंग हटा दी गई';
 
   @override
-  String get recording_deleteFailedLocal =>
-      'सर्वर से हटाने में विफल। स्थानीय रूप से हटाया जा रहा है।';
-
-  @override
   String get recording_cleaningStatusFailed =>
       'सर्वर पर सफ़ाई स्थिति अपडेट करने में विफल';
 
@@ -2262,11 +2258,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String format_dateAt(String date, String time) {
-    return '$date को $time बजे';
-  }
-
-  @override
   String get genre_narrative => 'कथा';
 
   @override
@@ -2789,10 +2780,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get recording_storageForceStopped =>
-      'स्टोरेज समाप्त होने के कारण रिकॉर्डिंग रुकी। आपकी प्रगति सहेज ली गई है।';
-
-  @override
   String recording_savedAt(String time) {
     return '$time पर सहेजा गया';
   }
@@ -2803,24 +2790,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_cancel => 'रद्द करें';
-
-  @override
-  String get recording_recoverTitle => 'बाधित रिकॉर्डिंग पुनर्प्राप्त करें?';
-
-  @override
-  String recording_recoverBody(int minutes) {
-    return 'हमें पिछले सत्र से लगभग $minutes मिनट का ऑडियो मिला।';
-  }
-
-  @override
-  String get recording_recoverButton => 'पुनर्प्राप्त करें';
-
-  @override
-  String get recording_recoverDiscard => 'हटाएँ';
-
-  @override
-  String get recording_recoverFailedLastSegment =>
-      'अंत के निकट का कुछ ऑडियो पढ़ा नहीं जा सका और छोड़ दिया गया।';
 
   @override
   String get recording_finishFirst =>
@@ -2888,9 +2857,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_finalizationErrorBack => 'वापस';
-
-  @override
-  String get recording_discardAndReturn => 'त्यागें और लौटें';
 
   @override
   String get recording_savingRecording => 'सहेजा जा रहा है';
@@ -3295,20 +3261,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'केवल वही दिखते हैं जिनका ऐप में पहले से खाता है। कम से कम 2 अक्षर लिखें।';
 
   @override
-  String get recording_recoveryInProgress => 'पुनर्प्राप्त किया जा रहा है…';
-
-  @override
   String get recording_recoveryFailed => 'पुनर्प्राप्ति विफल';
-
-  @override
-  String get recording_recoverySessionNotFound => 'सत्र नहीं मिला';
-
-  @override
-  String get recording_recoveryNoAudio =>
-      'पुनर्प्राप्त करने के लिए कोई ऑडियो नहीं';
-
-  @override
-  String get recording_recoveryConcatFailed => 'जोड़ने में विफल';
 
   @override
   String get a11y_startRecording => 'रिकॉर्डिंग शुरू करें';

@@ -261,7 +261,6 @@
   "recording_deleteEverywhereTitle": "Supprimer de partout ?",
   "recording_deleteEverywhereMessage": "C'est irréversible.",
   "recording_deleted": "Enregistrement supprimé",
-  "recording_deleteFailedLocal": "Échec de la suppression du serveur. Suppression locale.",
   "recording_cleaningStatusFailed": "Échec de la mise à jour du statut de nettoyage sur le serveur",
   "recording_savedOnDeviceOnly": "Enregistré sur cet appareil — le serveur n'a pas encore reçu cette modification. Elle sera envoyée toute seule au retour de la connexion.",
   "recording_updateNoPermission": "Vous n'avez pas la permission de mettre à jour cet enregistrement",
@@ -558,7 +557,6 @@
   "admin_cleaningFailed": "Échec du déclenchement du nettoyage",
   "admin_cleaningOthersNot": "{started}. {missed, plural, =1{L’autre non.} other{Les autres non.}}",
   "admin_cleaningPartial": "Nettoyage déclenché pour {success} sur {total} enregistrements",
-  "format_dateAt": "{date} à {time}",
   "genre_narrative": "Narratif",
   "genre_narrativeDesc": "Histoires, récits et formes narratives de la tradition orale",
   "genre_poeticSong": "Poétique / Chant",
@@ -731,7 +729,6 @@
       }
     }
   },
-  "recording_storageForceStopped": "Enregistrement arrêté faute de stockage. Votre progression a été enregistrée.",
   "recording_savedAt": "Enregistré à {time}",
   "@recording_savedAt": {
     "placeholders": {
@@ -742,18 +739,6 @@
   },
   "recording_continuedInBackground": "L'enregistrement a continué en arrière-plan.",
   "recording_cancel": "Annuler",
-  "recording_recoverTitle": "Récupérer l'enregistrement interrompu ?",
-  "recording_recoverBody": "Nous avons trouvé environ {minutes} min d'audio d'une session précédente.",
-  "@recording_recoverBody": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_recoverButton": "Récupérer",
-  "recording_recoverDiscard": "Ignorer",
-  "recording_recoverFailedLastSegment": "Une partie de l'audio près de la fin n'a pas pu être lue et a été ignorée.",
   "recording_finishFirst": "Vous enregistrez. Terminez d'abord.",
   "recording_inProgressNotificationTitle": "Enregistrement en cours",
   "recording_inProgressNotificationBody": "Touchez pour revenir à l'application",
@@ -773,7 +758,6 @@
   "recording_finalizationFailedBody": "Nous avons essayé de récupérer l'audio mais aucun segment n'était disponible.",
   "recording_finalizationFailedBodyPipeline": "Nous n'avons pas pu terminer le traitement de cet enregistrement. Il est conservé dans vos enregistrements non sauvegardés.",
   "recording_finalizationErrorBack": "Retour",
-  "recording_discardAndReturn": "Ignorer et revenir",
   "recording_savingRecording": "Sauvegarde",
   "recording_processingYourAudio": "Traitement de votre audio",
   "recording_dontCloseSaveNext": "Ne fermez pas l'application. La fiche s'ouvre ensuite.",
@@ -915,11 +899,7 @@
   "invite_managerCan": "Le gestionnaire peut aussi inviter, retirer de l’équipe et modifier le projet.",
   "invite_failed": "Impossible d’inviter. Réessayez.",
   "invite_onlyAccounts": "Seules les personnes ayant déjà un compte apparaissent. Écrivez au moins 2 lettres.",
-  "recording_recoveryInProgress": "Récupération en cours…",
   "recording_recoveryFailed": "Échec de la récupération",
-  "recording_recoverySessionNotFound": "Session introuvable",
-  "recording_recoveryNoAudio": "Aucun audio à récupérer",
-  "recording_recoveryConcatFailed": "Échec de la concaténation",
   "a11y_startRecording": "Démarrer l'enregistrement",
   "a11y_createProject": "Créer un projet",
   "a11y_playAudio": "Lire l'audio",

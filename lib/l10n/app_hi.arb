@@ -261,7 +261,6 @@
   "recording_deleteEverywhereTitle": "हर जगह से हटाएँ?",
   "recording_deleteEverywhereMessage": "इसे पूर्ववत नहीं किया जा सकता।",
   "recording_deleted": "रिकॉर्डिंग हटा दी गई",
-  "recording_deleteFailedLocal": "सर्वर से हटाने में विफल। स्थानीय रूप से हटाया जा रहा है।",
   "recording_cleaningStatusFailed": "सर्वर पर सफ़ाई स्थिति अपडेट करने में विफल",
   "recording_savedOnDeviceOnly": "इस डिवाइस पर सहेजा गया — सर्वर को यह बदलाव अभी तक नहीं मिला है। कनेक्शन लौटने पर यह अपने आप भेज दिया जाएगा।",
   "recording_updateNoPermission": "आपको यह रिकॉर्डिंग अपडेट करने की अनुमति नहीं है",
@@ -558,7 +557,6 @@
   "admin_cleaningFailed": "सफ़ाई शुरू करने में विफल",
   "admin_cleaningOthersNot": "{started}। {missed, plural, =1{दूसरी नहीं।} other{बाकी नहीं।}}",
   "admin_cleaningPartial": "{total} में से {success} रिकॉर्डिंग्स के लिए सफ़ाई शुरू की गई",
-  "format_dateAt": "{date} को {time} बजे",
   "genre_narrative": "कथा",
   "genre_narrativeDesc": "मौखिक परंपरा की कहानियाँ, वृत्तांत और कथात्मक रूप",
   "genre_poeticSong": "काव्य / गीत",
@@ -731,7 +729,6 @@
       }
     }
   },
-  "recording_storageForceStopped": "स्टोरेज समाप्त होने के कारण रिकॉर्डिंग रुकी। आपकी प्रगति सहेज ली गई है।",
   "recording_savedAt": "{time} पर सहेजा गया",
   "@recording_savedAt": {
     "placeholders": {
@@ -742,18 +739,6 @@
   },
   "recording_continuedInBackground": "रिकॉर्डिंग पृष्ठभूमि में जारी रही।",
   "recording_cancel": "रद्द करें",
-  "recording_recoverTitle": "बाधित रिकॉर्डिंग पुनर्प्राप्त करें?",
-  "recording_recoverBody": "हमें पिछले सत्र से लगभग {minutes} मिनट का ऑडियो मिला।",
-  "@recording_recoverBody": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_recoverButton": "पुनर्प्राप्त करें",
-  "recording_recoverDiscard": "हटाएँ",
-  "recording_recoverFailedLastSegment": "अंत के निकट का कुछ ऑडियो पढ़ा नहीं जा सका और छोड़ दिया गया।",
   "recording_finishFirst": "आप रिकॉर्ड कर रहे हैं। पहले इसे पूरा करें।",
   "recording_inProgressNotificationTitle": "रिकॉर्डिंग जारी है",
   "recording_inProgressNotificationBody": "ऐप पर लौटने के लिए टैप करें",
@@ -773,7 +758,6 @@
   "recording_finalizationFailedBody": "हमने ऑडियो पुनर्प्राप्त करने का प्रयास किया लेकिन कोई खंड उपलब्ध नहीं था।",
   "recording_finalizationFailedBodyPipeline": "हम इस रिकॉर्डिंग की प्रोसेसिंग पूरी नहीं कर सके। यह आपकी बिना सहेजी रिकॉर्डिंग में रखी है।",
   "recording_finalizationErrorBack": "वापस",
-  "recording_discardAndReturn": "त्यागें और लौटें",
   "recording_savingRecording": "सहेजा जा रहा है",
   "recording_processingYourAudio": "आपका ऑडियो प्रोसेस हो रहा है",
   "recording_dontCloseSaveNext": "ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।",
@@ -915,11 +899,7 @@
   "invite_managerCan": "प्रबंधक आमंत्रित भी कर सकता है, टीम से हटा सकता है और परियोजना बदल सकता है।",
   "invite_failed": "आमंत्रित नहीं हो सका। फिर से कोशिश करें।",
   "invite_onlyAccounts": "केवल वही दिखते हैं जिनका ऐप में पहले से खाता है। कम से कम 2 अक्षर लिखें।",
-  "recording_recoveryInProgress": "पुनर्प्राप्त किया जा रहा है…",
   "recording_recoveryFailed": "पुनर्प्राप्ति विफल",
-  "recording_recoverySessionNotFound": "सत्र नहीं मिला",
-  "recording_recoveryNoAudio": "पुनर्प्राप्त करने के लिए कोई ऑडियो नहीं",
-  "recording_recoveryConcatFailed": "जोड़ने में विफल",
   "a11y_startRecording": "रिकॉर्डिंग शुरू करें",
   "a11y_createProject": "प्रोजेक्ट बनाएं",
   "a11y_playAudio": "ऑडियो चलाएं",

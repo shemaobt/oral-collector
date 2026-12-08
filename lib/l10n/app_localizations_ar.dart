@@ -899,10 +899,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_deleted => 'حُذف التسجيل';
 
   @override
-  String get recording_deleteFailedLocal =>
-      'فشل الحذف من الخادم. جارٍ الحذف محلياً.';
-
-  @override
   String get recording_cleaningStatusFailed =>
       'فشل في تحديث حالة التنظيف على الخادم';
 
@@ -2377,11 +2373,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String format_dateAt(String date, String time) {
-    return '$date الساعة $time';
-  }
-
-  @override
   String get genre_narrative => 'سردي';
 
   @override
@@ -2896,10 +2887,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recording_storageForceStopped =>
-      'تم إيقاف التسجيل بسبب نفاد مساحة التخزين. تم حفظ تقدمك.';
-
-  @override
   String recording_savedAt(String time) {
     return 'تم الحفظ في $time';
   }
@@ -2909,24 +2896,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_cancel => 'إلغاء';
-
-  @override
-  String get recording_recoverTitle => 'هل تريد استعادة التسجيل المتوقف؟';
-
-  @override
-  String recording_recoverBody(int minutes) {
-    return 'وجدنا حوالي $minutes دقيقة من الصوت من جلسة سابقة.';
-  }
-
-  @override
-  String get recording_recoverButton => 'استعادة';
-
-  @override
-  String get recording_recoverDiscard => 'تجاهل';
-
-  @override
-  String get recording_recoverFailedLastSegment =>
-      'تعذرت قراءة بعض الصوت قرب النهاية وتم تخطيه.';
 
   @override
   String get recording_finishFirst => 'أنت تسجّل الآن. أنهِ التسجيل أولًا.';
@@ -2990,9 +2959,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_finalizationErrorBack => 'رجوع';
-
-  @override
-  String get recording_discardAndReturn => 'تجاهل والعودة';
 
   @override
   String get recording_savingRecording => 'جارٍ الحفظ';
@@ -3400,19 +3366,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يظهر إلا من لديه حساب في التطبيق. اكتب حرفين على الأقل.';
 
   @override
-  String get recording_recoveryInProgress => 'جاري الاسترداد…';
-
-  @override
   String get recording_recoveryFailed => 'فشل الاسترداد';
-
-  @override
-  String get recording_recoverySessionNotFound => 'لم يتم العثور على الجلسة';
-
-  @override
-  String get recording_recoveryNoAudio => 'لا يوجد صوت للاسترداد';
-
-  @override
-  String get recording_recoveryConcatFailed => 'فشل دمج المقاطع';
 
   @override
   String get a11y_startRecording => 'بدء التسجيل';

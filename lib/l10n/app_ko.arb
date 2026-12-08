@@ -261,7 +261,6 @@
   "recording_deleteEverywhereTitle": "모든 곳에서 삭제할까요?",
   "recording_deleteEverywhereMessage": "되돌릴 수 없어요.",
   "recording_deleted": "녹음을 삭제했어요",
-  "recording_deleteFailedLocal": "서버에서 삭제하지 못했습니다. 로컬에서 제거합니다.",
   "recording_cleaningStatusFailed": "서버에서 클리닝 상태를 업데이트하지 못했습니다",
   "recording_savedOnDeviceOnly": "이 기기에 저장되었습니다 — 서버는 아직 이 변경을 받지 못했습니다. 연결이 돌아오면 자동으로 전송됩니다.",
   "recording_updateNoPermission": "이 녹음을 업데이트할 권한이 없습니다",
@@ -558,7 +557,6 @@
   "admin_cleaningFailed": "클리닝 시작에 실패했습니다",
   "admin_cleaningOthersNot": "{started}. {missed, plural, other{나머지는 시작되지 않았습니다.}}",
   "admin_cleaningPartial": "{total}개 녹음 중 {success}개 클리닝이 시작되었습니다",
-  "format_dateAt": "{date} {time}",
   "genre_narrative": "서사",
   "genre_narrativeDesc": "구전 전통의 이야기, 기록 및 서사적 형태",
   "genre_poeticSong": "시 / 노래",
@@ -731,7 +729,6 @@
       }
     }
   },
-  "recording_storageForceStopped": "저장 공간이 부족하여 녹음이 중지되었습니다. 진행 상황이 저장되었습니다.",
   "recording_savedAt": "{time}에 저장됨",
   "@recording_savedAt": {
     "placeholders": {
@@ -742,18 +739,6 @@
   },
   "recording_continuedInBackground": "녹음이 백그라운드에서 계속되었습니다.",
   "recording_cancel": "취소",
-  "recording_recoverTitle": "중단된 녹음을 복구하시겠습니까?",
-  "recording_recoverBody": "이전 세션에서 약 {minutes}분의 오디오를 발견했습니다.",
-  "@recording_recoverBody": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_recoverButton": "복구",
-  "recording_recoverDiscard": "버리기",
-  "recording_recoverFailedLastSegment": "끝부분의 일부 오디오를 읽을 수 없어 건너뛰었습니다.",
   "recording_finishFirst": "녹음 중입니다. 먼저 끝내세요.",
   "recording_inProgressNotificationTitle": "녹음 중",
   "recording_inProgressNotificationBody": "탭하여 앱으로 돌아가기",
@@ -773,7 +758,6 @@
   "recording_finalizationFailedBody": "오디오 복구를 시도했지만 사용 가능한 구간이 없었습니다.",
   "recording_finalizationFailedBodyPipeline": "이 녹음의 처리를 끝내지 못했습니다. 저장되지 않은 녹음에 보관되어 있습니다.",
   "recording_finalizationErrorBack": "뒤로",
-  "recording_discardAndReturn": "버리고 돌아가기",
   "recording_savingRecording": "저장 중",
   "recording_processingYourAudio": "오디오 처리 중",
   "recording_dontCloseSaveNext": "앱을 닫지 마세요. 곧 기록지가 열려요.",
@@ -915,11 +899,7 @@
   "invite_managerCan": "관리자는 초대하고, 팀에서 내보내고, 프로젝트를 수정할 수도 있습니다.",
   "invite_failed": "초대하지 못했습니다. 다시 시도하세요.",
   "invite_onlyAccounts": "앱에 이미 계정이 있는 사람만 표시됩니다. 2글자 이상 입력하세요.",
-  "recording_recoveryInProgress": "복구 중…",
   "recording_recoveryFailed": "복구 실패",
-  "recording_recoverySessionNotFound": "세션을 찾을 수 없음",
-  "recording_recoveryNoAudio": "복구할 오디오가 없음",
-  "recording_recoveryConcatFailed": "결합 실패",
   "a11y_startRecording": "녹음 시작",
   "a11y_createProject": "프로젝트 만들기",
   "a11y_playAudio": "오디오 재생",

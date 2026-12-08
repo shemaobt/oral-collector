@@ -1634,12 +1634,6 @@ abstract class AppLocalizations {
   /// **'Recording deleted'**
   String get recording_deleted;
 
-  /// No description provided for @recording_deleteFailedLocal.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to delete from server. Removing locally.'**
-  String get recording_deleteFailedLocal;
-
   /// No description provided for @recording_cleaningStatusFailed.
   ///
   /// In en, this message translates to:
@@ -3536,12 +3530,6 @@ abstract class AppLocalizations {
   /// **'Cleaning triggered for {success} of {total} recordings'**
   String admin_cleaningPartial(int success, int total);
 
-  /// No description provided for @format_dateAt.
-  ///
-  /// In en, this message translates to:
-  /// **'{date} at {time}'**
-  String format_dateAt(String date, String time);
-
   /// No description provided for @genre_narrative.
   ///
   /// In en, this message translates to:
@@ -4490,12 +4478,6 @@ abstract class AppLocalizations {
   /// **'{minutes, plural, =0{Less than 1 minute fits.} =1{About 1 minute fits.} other{About {minutes} minutes fit.}}'**
   String recording_storageBandBody(int minutes);
 
-  /// No description provided for @recording_storageForceStopped.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording stopped due to critically low storage. Your progress has been saved.'**
-  String get recording_storageForceStopped;
-
   /// No description provided for @recording_savedAt.
   ///
   /// In en, this message translates to:
@@ -4513,36 +4495,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get recording_cancel;
-
-  /// No description provided for @recording_recoverTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Recover interrupted recording?'**
-  String get recording_recoverTitle;
-
-  /// No description provided for @recording_recoverBody.
-  ///
-  /// In en, this message translates to:
-  /// **'We found about {minutes} min of audio from an earlier session.'**
-  String recording_recoverBody(int minutes);
-
-  /// No description provided for @recording_recoverButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Recover'**
-  String get recording_recoverButton;
-
-  /// No description provided for @recording_recoverDiscard.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard'**
-  String get recording_recoverDiscard;
-
-  /// No description provided for @recording_recoverFailedLastSegment.
-  ///
-  /// In en, this message translates to:
-  /// **'Some audio near the end could not be read and was skipped.'**
-  String get recording_recoverFailedLastSegment;
 
   /// Quick notice when a door is refused because a recording is in course or paused
   ///
@@ -4657,12 +4609,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get recording_finalizationErrorBack;
-
-  /// No description provided for @recording_discardAndReturn.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard and return'**
-  String get recording_discardAndReturn;
 
   /// Headline shown under the timer while audio is being finalized after stop
   ///
@@ -5336,35 +5282,11 @@ abstract class AppLocalizations {
   /// **'Only people who already have an account in the app appear. Type at least 2 letters.'**
   String get invite_onlyAccounts;
 
-  /// No description provided for @recording_recoveryInProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Recovering…'**
-  String get recording_recoveryInProgress;
-
   /// No description provided for @recording_recoveryFailed.
   ///
   /// In en, this message translates to:
   /// **'Recovery failed'**
   String get recording_recoveryFailed;
-
-  /// No description provided for @recording_recoverySessionNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Session not found'**
-  String get recording_recoverySessionNotFound;
-
-  /// No description provided for @recording_recoveryNoAudio.
-  ///
-  /// In en, this message translates to:
-  /// **'No audio to recover'**
-  String get recording_recoveryNoAudio;
-
-  /// No description provided for @recording_recoveryConcatFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Concatenation failed'**
-  String get recording_recoveryConcatFailed;
 
   /// No description provided for @a11y_startRecording.
   ///
