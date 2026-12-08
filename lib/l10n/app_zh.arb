@@ -396,6 +396,8 @@
   "trim_saveAsNewRecording": "另存为新录音",
   "trim_removeStretch": "删除片段",
   "trim_savedAsNewRecording": "已另存为新录音",
+  "trim_cutSaved": "剪辑已保存",
+  "trim_volumeAdjusted": "音量已调整",
   "trim_saveCutTitle": "保存剪辑",
   "trim_saveOver": "覆盖保存",
   "trim_saveOverMeta": "只留下剩下的部分。",

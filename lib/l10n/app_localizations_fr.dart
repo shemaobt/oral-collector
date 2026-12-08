@@ -1279,6 +1279,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Enregistré comme nouvel enregistrement';
 
   @override
+  String get trim_cutSaved => 'Coupe enregistrée';
+
+  @override
+  String get trim_volumeAdjusted => 'Volume ajusté';
+
+  @override
   String get trim_saveCutTitle => 'Enregistrer la coupe';
 
   @override

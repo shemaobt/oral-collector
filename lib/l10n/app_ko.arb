@@ -358,6 +358,8 @@
   "trim_saveAsNewRecording": "새 녹음으로 저장",
   "trim_removeStretch": "구간 삭제",
   "trim_savedAsNewRecording": "새 녹음으로 저장됨",
+  "trim_cutSaved": "자른 내용 저장됨",
+  "trim_volumeAdjusted": "볼륨 조정됨",
   "trim_saveCutTitle": "자른 내용 저장",
   "trim_saveOver": "덮어쓰기",
   "trim_saveOverMeta": "남은 부분만 남아요.",

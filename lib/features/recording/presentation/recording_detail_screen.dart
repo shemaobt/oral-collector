@@ -323,20 +323,9 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     }
 
     if (!mounted) return;
-    final result = await openScreen<bool>(
-      context,
-      ref,
-      '/recording/${widget.recordingId}/trim',
+    unawaited(
+      openScreen<void>(context, ref, '/recording/${widget.recordingId}/trim'),
     );
-    if (result == true) {
-      if (mounted) {
-        if (context.canPop()) {
-          context.pop(true);
-        } else {
-          context.go('/recordings');
-        }
-      }
-    }
   }
 
   Future<void> _handleExportAudio() async {

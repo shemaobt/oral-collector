@@ -358,6 +358,8 @@
   "trim_saveAsNewRecording": "Seivim olsem nupela rekoding",
   "trim_removeStretch": "Rausim hap",
   "trim_savedAsNewRecording": "Seivim pinis olsem nupela rekoding",
+  "trim_cutSaved": "Kat i seiv pinis",
+  "trim_volumeAdjusted": "Volium i stret pinis",
   "trim_saveCutTitle": "Seivim kat",
   "trim_saveOver": "Seivim antap",
   "trim_saveOverMeta": "Hap i stap yet tasol i stap.",

@@ -628,6 +628,8 @@
   "trim_saveAsNewRecording": "Save as a new recording",
   "trim_removeStretch": "Remove stretch",
   "trim_savedAsNewRecording": "Saved as a new recording",
+  "trim_cutSaved": "Cut saved",
+  "trim_volumeAdjusted": "Volume adjusted",
   "trim_saveCutTitle": "Save the cut",
   "trim_saveOver": "Save over it",
   "trim_saveOverMeta": "Only what is left stays.",

@@ -1241,6 +1241,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_savedAsNewRecording => 'تم الحفظ كتسجيل جديد';
 
   @override
+  String get trim_cutSaved => 'تم حفظ القص';
+
+  @override
+  String get trim_volumeAdjusted => 'تم ضبط الصوت';
+
+  @override
   String get trim_saveCutTitle => 'حفظ القص';
 
   @override

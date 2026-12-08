@@ -1257,6 +1257,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_savedAsNewRecording => 'Imehifadhiwa kama rekodi mpya';
 
   @override
+  String get trim_cutSaved => 'Ukataji umehifadhiwa';
+
+  @override
+  String get trim_volumeAdjusted => 'Sauti imerekebishwa';
+
+  @override
   String get trim_saveCutTitle => 'Hifadhi ukataji';
 
   @override

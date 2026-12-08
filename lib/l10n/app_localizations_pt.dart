@@ -1263,6 +1263,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_savedAsNewRecording => 'Salva como nova gravação';
 
   @override
+  String get trim_cutSaved => 'Corte salvo';
+
+  @override
+  String get trim_volumeAdjusted => 'Volume ajustado';
+
+  @override
   String get trim_saveCutTitle => 'Salvar o corte';
 
   @override

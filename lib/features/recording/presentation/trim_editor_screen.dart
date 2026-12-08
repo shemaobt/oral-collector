@@ -13,7 +13,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../shared/utils/error_helpers.dart';
 import '../../../shared/utils/format.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_link.dart';
@@ -464,7 +463,19 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _saving = false;
     if (!mounted) return;
     if (outcome == null) return _saveSplit();
-    _endSave(AppLocalizations.of(context), outcome, withDivisions: true);
+    _endSave(
+      AppLocalizations.of(context),
+      outcome,
+      withDivisions: true,
+      retry: _retryServerSave,
+    );
+  }
+
+  Future<void> _retryLocalSave(TrimSaveMode chosenMode) {
+    final cuts = _state.cutDecision.mode != TrimSaveMode.boostOnly;
+    return cuts == (chosenMode != TrimSaveMode.boostOnly)
+        ? _runSave(chosenMode, withDivisions: false)
+        : _saveSplit();
   }
 
   Future<void> _runSave(
@@ -486,7 +497,14 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       withDivisions: withDivisions,
     );
     if (!mounted) return;
-    _endSave(l10n, outcome, withDivisions: withDivisions);
+    _endSave(
+      l10n,
+      outcome,
+      withDivisions: withDivisions,
+      retry: withDivisions
+          ? _retryServerSave
+          : () => _retryLocalSave(chosenMode),
+    );
     _saving = false;
   }
 
@@ -494,49 +512,39 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     AppLocalizations l10n,
     TrimSaveOutcome outcome, {
     required bool withDivisions,
+    required Future<void> Function() retry,
   }) {
     switch (outcome) {
       case TrimSaveSucceeded() when withDivisions:
         _landOnRecordings(l10n, outcome);
-      case TrimSaveSucceeded(
-        :final mode,
-        :final keptCount,
-        :final excludedCount,
-      ):
-        // The local save path haptic-confirms; the server path never did.
-        if (!kIsWeb) unawaited(HapticFeedback.mediumImpact());
-        final msg = switch (mode) {
-          TrimSaveMode.boostOnly => l10n.trim_boostApplied,
-          TrimSaveMode.removeStretch => l10n.trim_stretchRemoved,
-          TrimSaveMode.saveAsNew => l10n.trim_savedAsNewRecording,
-          TrimSaveMode.split when excludedCount > 0 => l10n.trim_savedSegments(
-            keptCount,
-            excludedCount,
-          ),
-          TrimSaveMode.split => l10n.trim_splitInto(keptCount),
-        };
-        showQuickNotice(context, msg);
-        if (context.canPop()) {
-          context.pop(true);
-        } else {
-          context.go('/recordings');
-        }
-      case TrimSaveFailed() when withDivisions:
+      case TrimSaveSucceeded(:final mode, :final recordingIds):
+        unawaited(HapticFeedback.mediumImpact());
+        final router = GoRouter.of(context);
+        final newId = recordingIds.firstOrNull;
+        showQuickNotice(
+          context,
+          switch (mode) {
+            TrimSaveMode.boostOnly => l10n.trim_volumeAdjusted,
+            TrimSaveMode.saveAsNew => l10n.trim_savedAsNewRecording,
+            _ => l10n.trim_cutSaved,
+          },
+          action: mode == TrimSaveMode.saveAsNew && newId != null
+              ? QuickNoticeAction(
+                  l10n.common_see,
+                  () => unawaited(router.push('/recording/$newId')),
+                )
+              : null,
+        );
+        _leave();
+      case TrimSaveFailed():
         showQuickNotice(
           context,
           l10n.trim_notSaved,
           tone: QuickNoticeTone.failed,
           action: QuickNoticeAction(
             l10n.common_retry,
-            () => unawaited(_retryServerSave()),
+            () => unawaited(retry()),
           ),
-        );
-      case TrimSaveFailed(:final error):
-        final friendly = friendlyErrorFor(error, l10n);
-        showQuickNotice(
-          context,
-          l10n.trim_splitError(friendly),
-          tone: QuickNoticeTone.failed,
         );
       case TrimSaveStillRunning():
         showQuickNotice(context, l10n.trim_stillRunning);

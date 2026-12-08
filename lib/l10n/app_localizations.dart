@@ -2198,6 +2198,18 @@ abstract class AppLocalizations {
   /// **'Saved as a new recording'**
   String get trim_savedAsNewRecording;
 
+  /// No description provided for @trim_cutSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut saved'**
+  String get trim_cutSaved;
+
+  /// No description provided for @trim_volumeAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume adjusted'**
+  String get trim_volumeAdjusted;
+
   /// No description provided for @trim_saveCutTitle.
   ///
   /// In en, this message translates to:

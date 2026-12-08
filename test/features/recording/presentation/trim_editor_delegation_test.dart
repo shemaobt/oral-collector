@@ -41,9 +41,11 @@ import 'package:oral_collector/features/recording/presentation/parts_screen.dart
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/trim_waveform.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/volume_section.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/web_part_row.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_selector.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
@@ -103,6 +105,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
   final double _gainDb;
   final List<ExcludedRange> _excludedRanges;
   int _saveCalls = 0;
+  final List<TrimSaveMode?> _modes = [];
 
   @override
   TrimEditorState build(String arg) => TrimEditorState(
@@ -134,6 +137,7 @@ class _FakeTrimEditorNotifier extends TrimEditorNotifier {
     bool withDivisions = true,
   }) async {
     _saveCalls++;
+    _modes.add(mode);
     return _outcome;
   }
 
@@ -530,10 +534,13 @@ void main() {
 
   Future<GoRouter> pumpRouted(
     WidgetTester tester,
-    _FakeTrimEditorNotifier fake,
-  ) async {
+    _FakeTrimEditorNotifier fake, {
+    bool isWeb = true,
+  }) async {
     final router = GoRouter(
-      initialLocation: '/recording/$_recordingId/trim',
+      initialLocation: isWeb
+          ? '/recording/$_recordingId/trim'
+          : '/recording/$_recordingId',
       routes: [
         GoRoute(
           path: '/recording/:id/trim',
@@ -553,19 +560,24 @@ void main() {
       routerConfig: router,
       overrides: [
         audioPlayerFactoryProvider.overrideWithValue(() => player),
-        isWebPlatformProvider.overrideWithValue(true),
+        fileExistsProvider.overrideWithValue((_) async => true),
+        waveformLoaderProvider.overrideWithValue(
+          (path, {required int targetCount}) async =>
+              List<double>.filled(targetCount, 0.5),
+        ),
+        isWebPlatformProvider.overrideWithValue(isWeb),
         storytellerNamesProvider.overrideWith((ref) => const {}),
         recordingDetailProvider.overrideWith(_PlainDetail.new),
         trimEditorProvider.overrideWith(() => fake),
         genreNotifierProvider.overrideWith(_Genres.new),
       ],
     );
+    if (!isWeb) unawaited(router.push('/recording/$_recordingId/trim'));
     await settle(tester);
     return router;
   }
 
-  String location(GoRouter router) =>
-      router.routerDelegate.currentConfiguration.uri.toString();
+  String location(GoRouter router) => router.state.uri.toString();
 
   testWidgets('on the web, «Salvar 2 partes» asks «Dividir em 2 gravações?»; '
       '«Dividir» lands on Gravações, and «Ver» opens the first part', (
@@ -858,22 +870,131 @@ void main() {
   });
 
   testWidgets('on the phone, «Salvar» with only the volume changed saves '
-      'without «Salvar alterações?»', (tester) async {
+      'at once; a failed save keeps the editor as it was, and «Tentar de '
+      'novo» saves the volume again', (tester) async {
     final fake = _FakeTrimEditorNotifier(
       recording: recording,
-      outcome: const TrimSaveAborted(),
+      outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
       splitPoints: const [],
       gainDb: VolumeStep.louder.gainDb,
     );
-    await pump(tester, fake, isWeb: false);
+    final router = await pumpRouted(tester, fake, isWeb: false);
 
     await tester.tap(find.widgetWithText(AppButton, l10n.common_save));
-    for (var i = 0; i < 4; i++) {
-      await tester.pump(const Duration(milliseconds: 20));
-    }
+    await settle(tester);
 
-    expect(find.text(l10n.trim_saveConfirmTitle), findsNothing);
-    expect(fake._saveCalls, 1);
+    expect(find.text(l10n.trim_saveCutTitle), findsNothing);
+    expect(location(router), '/recording/$_recordingId/trim');
+    expect(find.text(l10n.trim_notSaved), findsOneWidget);
+    expect(
+      tester
+          .widget<AppSelector>(
+            find.descendant(
+              of: find.byType(VolumeSection),
+              matching: find.byType(AppSelector),
+            ),
+          )
+          .selectedIndex,
+      VolumeStep.louder.index,
+    );
+
+    await tester.tap(find.text(l10n.common_retry));
+    await settle(tester);
+
+    expect(fake._modes, [TrimSaveMode.boostOnly, TrimSaveMode.boostOnly]);
+  });
+
+  testWidgets('on the phone, «Tentar de novo» after a stretch was taken out '
+      'since the failed volume save asks «Salvar o corte» first', (
+    tester,
+  ) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
+      splitPoints: const [],
+      gainDb: VolumeStep.louder.gainDb,
+    );
+    await pumpRouted(tester, fake, isWeb: false);
+    await tester.tap(find.widgetWithText(AppButton, l10n.common_save));
+    await settle(tester);
+
+    fake.confirmExcludedRange(startFraction: 0.4, endFraction: 0.5);
+    await settle(tester);
+    await tester.tap(find.text(l10n.common_retry));
+    await settle(tester);
+
+    expect(find.text(l10n.trim_saveCutTitle), findsOneWidget);
+    expect(fake._modes, [TrimSaveMode.boostOnly]);
+  });
+
+  Future<GoRouter> saveOnPhone(
+    WidgetTester tester,
+    TrimSaveMode mode, {
+    String? pick,
+  }) async {
+    final router = await pumpRouted(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: TrimSaveSucceeded(
+          mode: mode,
+          keptCount: 1,
+          excludedCount: 1,
+          recordingIds: const ['new-1'],
+        ),
+        splitPoints: const [],
+        gainDb: VolumeStep.louder.gainDb,
+        excludedRanges: [
+          if (pick != null)
+            const ExcludedRange(startFraction: 0.4, endFraction: 0.5),
+        ],
+      ),
+      isWeb: false,
+    );
+    await tester.tap(find.widgetWithText(AppButton, l10n.common_save));
+    await settle(tester);
+    if (pick != null) await tester.tap(find.text(pick));
+    await settle(tester);
+    return router;
+  }
+
+  testWidgets('on the phone, a cut saved over lands on the recording\'s page '
+      'with «Corte salvo»', (tester) async {
+    final router = await saveOnPhone(
+      tester,
+      TrimSaveMode.removeStretch,
+      pick: l10n.trim_saveOver,
+    );
+
+    expect(location(router), '/recording/$_recordingId');
+    expect(find.text(l10n.trim_cutSaved), findsOneWidget);
+  });
+
+  testWidgets('on the phone, a cut saved as new lands on the original\'s page '
+      'with «Salva como nova gravação», and «Ver» opens the new one', (
+    tester,
+  ) async {
+    final router = await saveOnPhone(
+      tester,
+      TrimSaveMode.saveAsNew,
+      pick: l10n.trim_saveAsNew,
+    );
+
+    expect(location(router), '/recording/$_recordingId');
+    expect(find.text(l10n.trim_savedAsNewRecording), findsOneWidget);
+
+    await tester.tap(find.text(l10n.common_see));
+    await settle(tester);
+
+    expect(location(router), '/recording/new-1');
+  });
+
+  testWidgets('on the phone, a volume saved alone lands on the recording\'s '
+      'page with «Volume ajustado»', (tester) async {
+    final router = await saveOnPhone(tester, TrimSaveMode.boostOnly);
+
+    expect(location(router), '/recording/$_recordingId');
+    expect(find.text(l10n.trim_volumeAdjusted), findsOneWidget);
   });
 
   testWidgets('while saving, the action button is disabled and shows the '

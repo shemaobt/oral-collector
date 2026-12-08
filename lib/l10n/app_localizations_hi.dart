@@ -1257,6 +1257,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_savedAsNewRecording => 'नई रिकॉर्डिंग के रूप में सहेजा गया';
 
   @override
+  String get trim_cutSaved => 'कट सहेजा गया';
+
+  @override
+  String get trim_volumeAdjusted => 'आवाज़ ठीक की गई';
+
+  @override
   String get trim_saveCutTitle => 'कट सहेजें';
 
   @override
