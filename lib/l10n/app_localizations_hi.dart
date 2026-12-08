@@ -2348,6 +2348,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_clean => 'साफ़ करें';
 
   @override
+  String get admin_markAll => 'सभी चुनें';
+
+  @override
+  String admin_markRecording(String title) {
+    return '$title चुनें';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return '$title साफ़ करें';
+  }
+
+  @override
   String get admin_deselectAll => 'सभी अचयनित करें';
 
   @override
@@ -3962,6 +3975,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'इस रूप में भी वर्गीकृत: $classification';
   }
+
+  @override
+  String get recording_spaceKeyHint => 'स्पेस कुंजी: चलाएँ या रोकें';
 
   @override
   String get recording_needsTitle => 'बाकी है';

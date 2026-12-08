@@ -47,17 +47,23 @@ const _plain = _Measure(
 );
 
 class AppTableColumn {
-  const AppTableColumn.fixed(this.label, double this.width, {this.end = false})
-    : parts = 0,
-      fits = false;
+  const AppTableColumn.fixed(
+    this.label,
+    double this.width, {
+    this.end = false,
+    this.heading,
+  }) : parts = 0,
+       fits = false;
   const AppTableColumn.share(
     this.label,
     this.parts, {
     this.end = false,
     this.fits = false,
-  }) : width = null;
+  }) : width = null,
+       heading = null;
 
   final String label;
+  final Widget? heading;
   final double? width;
   final int parts;
   final bool end;
@@ -165,6 +171,9 @@ class AppTable extends StatelessWidget {
     ),
   );
 
+  Widget _pressed(VoidCallback? onTap, Widget row) =>
+      onTap == null ? row : Pressable(onTap: onTap, child: row);
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: PaintingBinding.instance.systemFonts,
@@ -185,20 +194,21 @@ class AppTable extends StatelessWidget {
               padding: _measure.heading,
               child: _line([
                 for (final column in columns)
-                  Text(
-                    column.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: heading,
-                  ),
+                  column.heading ??
+                      Text(
+                        column.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: heading,
+                      ),
               ], minimums),
             ),
           ),
           for (final row in rows) ...[
             const AppRule(),
-            Pressable(
-              onTap: row.onTap,
-              child: ConstrainedBox(
+            _pressed(
+              row.onTap,
+              ConstrainedBox(
                 constraints: BoxConstraints(minHeight: _measure.row),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: _measure.line),

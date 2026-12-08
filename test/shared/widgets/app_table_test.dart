@@ -14,8 +14,10 @@ const _columns = [
   AppTableColumn.fixed('Count', 100),
 ];
 
+void _open() {}
+
 const _rows = [
-  AppTableRow(cells: [Text('Atos'), Text('8')]),
+  AppTableRow(cells: [Text('Atos'), Text('8')], onTap: _open),
 ];
 
 Future<void> _show(WidgetTester tester, Widget table) => tester.pumpWidget(
@@ -80,6 +82,48 @@ void main() {
     expect(heading.top - card.top, 14);
     expect(tester.getRect(find.byType(AppRule)).top - heading.bottom, 10);
     expect(card.bottom - tester.getRect(find.byType(Pressable)).bottom, 4);
+  });
+
+  testWidgets('a fixed column shows its own heading in place of its label', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      const AppTable.plain(
+        columns: [
+          AppTableColumn.share('Name', 1),
+          AppTableColumn.fixed('Count', 100, heading: Icon(Icons.check)),
+        ],
+        rows: _rows,
+      ),
+    );
+
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.text('Count'), findsNothing);
+  });
+
+  testWidgets('a row with no tap leaves a button in a cell pressable', (
+    tester,
+  ) async {
+    var pressed = 0;
+    await _show(
+      tester,
+      AppTable.plain(
+        columns: _columns,
+        rows: [
+          AppTableRow(
+            cells: [
+              const Text('Atos'),
+              TextButton(onPressed: () => pressed++, child: const Text('Go')),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    await tester.tap(find.text('Go'));
+
+    expect(pressed, 1);
   });
 
   testWidgets('the plain heading row is 43 high', (tester) async {
