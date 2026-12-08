@@ -17,6 +17,7 @@ import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
@@ -45,6 +46,7 @@ import 'widgets/recording_needs_block.dart';
 import 'widgets/recording_page_header.dart';
 import 'widgets/recording_page_stand_ins.dart';
 import 'widgets/recording_player_bar.dart';
+import 'widgets/recording_secondary_row.dart';
 
 class RecordingDetailScreen extends ConsumerStatefulWidget {
   const RecordingDetailScreen({super.key, required this.recordingId});
@@ -622,61 +624,79 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       onDelete: _deleteRecording,
     );
 
+    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    void back() => popOrGo(context, '/recordings');
+    final secondary = isUnclassified || secondaryLine.isEmpty
+        ? null
+        : secondaryLine;
+    final recordingParts = [
+      RecordingPageHeader(
+        recording: recording,
+        resolvedStoryteller: state.resolvedStoryteller,
+        genreName: genreName,
+        subcategoryName: subcategoryName,
+        registerName: registerName,
+        secondaryLine: wide ? null : secondary,
+        onBack: wide ? null : back,
+        menu: menuButton,
+      ),
+      if (wide && secondary != null)
+        RecordingSecondaryRow(classification: secondary),
+      RecordingPlayerBar(recording: recording),
+      RecordingEditButtons(
+        onEditAudio: _canEditRecording ? _handleTrim : null,
+        onEditDetails: _canEditRecording
+            ? () => openEditDetails(context, ref, widget.recordingId, recording)
+            : null,
+      ),
+      if (RecordingNeedsBlock.showsFor(recording))
+        RecordingNeedsBlock(
+          recording: recording,
+          canEdit: _canEditRecording,
+          onAction: _onNeed,
+          onCompleteFicha: _openCompleteFichaSheet,
+        ),
+      if (RecordingAbout.showsFor(recording))
+        RecordingAbout(recording: recording),
+    ];
+    final fileDetails = RecordingFileDetails(recording: recording);
+
     return UpdatingLine(
       checking: state.isRefreshing,
       child: Scaffold(
         body: SafeArea(
           bottom: false,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              6,
-              16,
-              24 + MediaQuery.paddingOf(context).bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 18,
-              children: [
-                RecordingPageHeader(
-                  recording: recording,
-                  resolvedStoryteller: state.resolvedStoryteller,
-                  genreName: genreName,
-                  subcategoryName: subcategoryName,
-                  registerName: registerName,
-                  secondaryLine: isUnclassified || secondaryLine.isEmpty
-                      ? null
-                      : secondaryLine,
-                  onBack: () => popOrGo(context, '/recordings'),
-                  menu: menuButton,
-                ),
-                RecordingPlayerBar(recording: recording),
-                RecordingEditButtons(
-                  onEditAudio: _canEditRecording ? _handleTrim : null,
-                  onEditDetails: _canEditRecording
-                      ? () => openEditDetails(
-                          context,
-                          ref,
-                          widget.recordingId,
-                          recording,
-                        )
-                      : null,
-                ),
-                if (RecordingNeedsBlock.showsFor(recording))
-                  RecordingNeedsBlock(
-                    recording: recording,
-                    canEdit: _canEditRecording,
-                    onAction: _onNeed,
-                    onCompleteFicha: _openCompleteFichaSheet,
-                  ),
-                if (RecordingAbout.showsFor(recording))
-                  RecordingAbout(recording: recording),
-                RecordingFileDetails(recording: recording),
-              ],
-            ),
+            padding: wide
+                ? EdgeInsetsDirectional.fromSTEB(28, 20, 12, 40 + bottomInset)
+                : EdgeInsets.fromLTRB(16, 6, 16, 24 + bottomInset),
+            child: wide
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 22,
+                    children: [
+                      RecordingPageTopRow(onBack: back, menu: menuButton),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 28,
+                        children: [
+                          Expanded(child: _stacked(recordingParts)),
+                          SizedBox(width: 340, child: fileDetails),
+                        ],
+                      ),
+                    ],
+                  )
+                : _stacked([...recordingParts, fileDetails]),
           ),
         ),
       ),
     );
   }
+
+  Widget _stacked(List<Widget> children) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 18,
+    children: children,
+  );
 }

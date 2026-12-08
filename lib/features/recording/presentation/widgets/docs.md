@@ -64,7 +64,7 @@ Path: @/lib/features/recording/presentation/widgets
   `notifier.audioPlayer()` and wires the wave's `onSeek` to
   `notifier.seek`; the disc calls `notifier.togglePlay`.
   The space-bar shortcut is provided by `PlaybackKeyHandler`, which
-  is web-only.
+  is web-only; on a wide web window the bar says so under the controls.
 - The secondary classification fields (classify and move category have no
   caller since ENG-3163) return a value object the detail screen consumes to
   call the server and mirror the change locally. The replace-audio

@@ -109,7 +109,9 @@ Path: @/lib/features/recording/presentation
   notifier (see [./notifiers/docs.md](notifiers/docs.md)) — the screen no longer
   imports `drift`'s `Value`, `http`, `dart:io`, the heal companion, or
   `serverRecordingToLocal`.
-- The page ends with `RecordingAbout` and `RecordingFileDetails`.
+- Below `AppShell.wideBreakpoint` the page is one column that ends with
+  `RecordingAbout` and `RecordingFileDetails`. From it up, the file details
+  sit in a second column and the second classification gets its own row.
 - What stays in the widget: the dialogs / bottom sheets, the snackbar mapping,
   the `file_picker` invocation, the share/export UI (`AudioExporter`),
   `_probeDuration` (it spins up a real `AudioPlayer` to read the picked file's
