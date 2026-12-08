@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -85,6 +87,7 @@ Widget _hostApp({
   required VoidCallback onDone,
   RecordingMutationResult outcome = RecordingMutationResult.success,
   bool forDescription = false,
+  Future<RecordingMutationResult>? answer,
 }) {
   return MaterialApp(
     theme: AppTheme.lightTheme,
@@ -104,7 +107,7 @@ Widget _hostApp({
                 forDescription: forDescription,
                 onSave: (details) async {
                   onResult(details);
-                  return outcome;
+                  return answer ?? outcome;
                 },
               );
               onDone();
@@ -303,6 +306,36 @@ void _cases({required bool wide}) {
       10,
     );
   });
+
+  if (wide) {
+    testWidgets('«Cancelar» waits for a save already on its way', (
+      tester,
+    ) async {
+      final saving = Completer<RecordingMutationResult>();
+      var done = false;
+      await tester.pumpWidget(
+        _hostApp(
+          initialTitle: 'Old',
+          initialDescription: _validDescription,
+          onResult: (_) {},
+          onDone: () => done = true,
+          answer: saving.future,
+        ),
+      );
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10nEn.common_save));
+      await tester.pump();
+
+      await tester.tap(find.text(l10nEn.common_cancel), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(done, isFalse);
+      saving.complete(RecordingMutationResult.titleConflict);
+      await tester.pumpAndSettle();
+      expect(find.text(l10nEn.recording_nameTaken), findsOneWidget);
+    });
+  }
 
   testWidgets('Save with empty title blocks pop and shows error', (
     tester,
