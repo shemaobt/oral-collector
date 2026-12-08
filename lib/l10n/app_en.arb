@@ -1740,6 +1740,10 @@
   "storyteller_howToRecordConsent": "How to record consent",
   "storyteller_gotIt": "Got it",
   "storyteller_dialectHint": "E.g. Kaingang from Paraná",
+  "storyteller_nameHint": "E.g. Dona Iraci",
+  "storyteller_ageHint": "E.g. 72",
+  "storyteller_locationHint": "E.g. Rio das Cobras",
+  "storyteller_saved": "Storyteller saved",
   "storyteller_ageYearsShort": "{age}y",
   "@storyteller_ageYearsShort": {
     "placeholders": {

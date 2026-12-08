@@ -3257,6 +3257,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_dialectHint => 'Mis.: Kaingang dari Paraná';
 
   @override
+  String get storyteller_nameHint => 'Mis.: Dona Iraci';
+
+  @override
+  String get storyteller_ageHint => 'Mis.: 72';
+
+  @override
+  String get storyteller_locationHint => 'Mis.: Rio das Cobras';
+
+  @override
+  String get storyteller_saved => 'Pencerita disimpan';
+
+  @override
   String storyteller_ageYearsShort(int age) {
     return '$age thn';
   }

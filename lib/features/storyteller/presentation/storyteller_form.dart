@@ -14,10 +14,12 @@ import '../../../shared/widgets/app_link.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_tick.dart';
+import '../../../shared/widgets/app_window.dart';
 import '../../../shared/widgets/app_word_button.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/screen_foot.dart';
+import '../../project/presentation/widgets/sheet_parts.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart'
     show isWebPlatformProvider;
 import '../domain/entities/storyteller.dart';
@@ -28,7 +30,26 @@ import 'widgets/storyteller_recordings_door.dart';
 const double _partGap = 18;
 const double _linkGap = 6;
 const double _deleteSign = 18;
+const double _windowWidth = 480;
+const double _windowGap = 14;
+const double _windowButtonGap = 10;
 const _sexes = [StorytellerSex.female, StorytellerSex.male];
+
+Future<void> showStorytellerWindow(
+  BuildContext context, {
+  required String projectId,
+  String? storytellerId,
+}) => showAppDialog<void>(
+  context: context,
+  builder: (_) => AppWindow(
+    width: _windowWidth,
+    child: StorytellerForm(
+      projectId: projectId,
+      storytellerId: storytellerId,
+      fromProjectPage: true,
+    ),
+  ),
+);
 
 class StorytellerForm extends ConsumerStatefulWidget {
   const StorytellerForm({
@@ -65,6 +86,16 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
     widget.projectId,
     fromProjectPage: widget.fromProjectPage,
   );
+
+  bool get _window => AppWindow.contains(context);
+
+  void _leave([Object? result]) {
+    if (_window) {
+      Navigator.of(context).pop(result);
+    } else {
+      popOrGo(context, _opener, result);
+    }
+  }
 
   @override
   void initState() {
@@ -173,7 +204,13 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
         );
       } else {
         leaving = true;
-        popOrGo(context, _opener, created);
+        if (_window) {
+          showQuickNotice(
+            context,
+            AppLocalizations.of(context).storyteller_saved,
+          );
+        }
+        _leave(created);
       }
     } finally {
       if (mounted && !leaving) setState(() => _isBusy = false);
@@ -224,7 +261,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
     );
     if (!mounted) return;
     if (deleted) {
-      popOrGo(context, _opener);
+      _leave();
     } else {
       setState(() => _isBusy = false);
     }
@@ -233,10 +270,14 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final window = _window;
+    final gap = window ? _windowGap : _partGap;
     final age = AppLabelled(
       label: l10n.storyteller_age,
       child: AppField(
         controller: _ageCtrl,
+        hint: window ? l10n.storyteller_ageHint : null,
+        onCard: window,
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.next,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -254,6 +295,8 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
       label: l10n.storyteller_location,
       child: AppField(
         controller: _locationCtrl,
+        hint: window ? l10n.storyteller_locationHint : null,
+        onCard: window,
         textInputAction: TextInputAction.next,
       ),
     );
@@ -270,11 +313,14 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
             label: l10n.storyteller_speakerName,
             child: AppField(
               controller: _nameCtrl,
+              hint: window ? l10n.storyteller_nameHint : null,
+              autofocus: window,
+              onCard: window,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
             ),
           ),
-          const SizedBox(height: _partGap),
+          SizedBox(height: gap),
           AppLabelled(
             label: l10n.storyteller_sex,
             child: AppSelector(
@@ -287,21 +333,34 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
               onChanged: (i) => setState(() => _sex = _sexes[i]),
             ),
           ),
-          const SizedBox(height: _partGap),
-          age,
-          const SizedBox(height: _partGap),
-          place,
-          const SizedBox(height: _partGap),
+          SizedBox(height: gap),
+          if (window)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: SpacingScale.s12,
+              children: [
+                Expanded(child: age),
+                Expanded(child: place),
+              ],
+            )
+          else ...[
+            age,
+            SizedBox(height: gap),
+            place,
+          ],
+          SizedBox(height: gap),
           AppLabelled(
             label: l10n.storyteller_dialect,
             child: AppField(
               controller: _dialectCtrl,
+              onCard: window,
               hint: l10n.storyteller_dialectHint,
             ),
           ),
           if (!widget.isEdit) ...[
-            const SizedBox(height: _partGap),
+            SizedBox(height: gap),
             _Consent(
+              inWindow: window,
               confirmed: _acceptanceChecked,
               onChanged: (v) => setState(() => _acceptanceChecked = v),
             ),
@@ -313,7 +372,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
               storytellerId: id,
             ),
           if (_existing case final existing?) ...[
-            const SizedBox(height: _partGap),
+            SizedBox(height: gap),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: AppWordButton(
@@ -330,6 +389,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
         ],
       ),
     );
+    if (window) return _windowFrame(l10n, form);
     return Column(
       children: [
         Expanded(
@@ -354,11 +414,57 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
       ],
     );
   }
+
+  Widget _windowFrame(AppLocalizations l10n, Widget form) => PopScope(
+    canPop: !_isBusy,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: _windowButtonGap,
+      children: [
+        SheetTitle(
+          widget.isEdit
+              ? l10n.storyteller_editTitle
+              : l10n.storyteller_createTitle,
+          closing: _isBusy,
+          fontSize: 30,
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: SpacingScale.s4),
+          child: form,
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: _windowButtonGap),
+          child: Row(
+            spacing: _windowButtonGap,
+            children: [
+              const Spacer(),
+              AppButton(
+                label: l10n.common_cancel,
+                tone: HandCutButtonTone.quietOnCard,
+                size: HandCutButtonSize.small,
+                onPressed: _isBusy ? null : () => Navigator.of(context).pop(),
+              ),
+              AppButton(
+                label: l10n.common_save,
+                size: HandCutButtonSize.small,
+                onPressed: _canSubmit ? _submit : null,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Consent extends StatelessWidget {
-  const _Consent({required this.confirmed, required this.onChanged});
+  const _Consent({
+    required this.inWindow,
+    required this.confirmed,
+    required this.onChanged,
+  });
 
+  final bool inWindow;
   final bool confirmed;
   final ValueChanged<bool> onChanged;
 
@@ -391,17 +497,19 @@ class _Consent extends StatelessWidget {
           onChanged: onChanged,
           label: l10n.storyteller_externalAcceptanceDescription,
           sentence: true,
+          onCard: inWindow,
         ),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: AppTick.textInset - AppLink.flushInset,
+        if (!inWindow)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: AppTick.textInset - AppLink.flushInset,
+            ),
+            child: AppLink(
+              label: l10n.storyteller_howToRecordConsent,
+              flush: true,
+              onPressed: () => _explain(context),
+            ),
           ),
-          child: AppLink(
-            label: l10n.storyteller_howToRecordConsent,
-            flush: true,
-            onPressed: () => _explain(context),
-          ),
-        ),
       ],
     );
   }

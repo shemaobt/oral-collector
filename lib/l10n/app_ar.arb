@@ -886,6 +886,10 @@
   "storyteller_howToRecordConsent": "كيف تُسجَّل الموافقة",
   "storyteller_gotIt": "فهمت",
   "storyteller_dialectHint": "مثال: كاينغانغ من بارانا",
+  "storyteller_nameHint": "مثال: Dona Iraci",
+  "storyteller_ageHint": "مثال: 72",
+  "storyteller_locationHint": "مثال: Rio das Cobras",
+  "storyteller_saved": "تم حفظ الراوي",
   "storyteller_ageYearsShort": "{age} سنة",
   "@storyteller_ageYearsShort": {
     "placeholders": {

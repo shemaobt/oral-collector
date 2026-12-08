@@ -942,6 +942,10 @@
   "storyteller_howToRecordConsent": "Como registrar o aceite",
   "storyteller_gotIt": "Entendi",
   "storyteller_dialectHint": "Ex.: Kaingang do Paraná",
+  "storyteller_nameHint": "Ex.: Dona Iraci",
+  "storyteller_ageHint": "Ex.: 72",
+  "storyteller_locationHint": "Ex.: Rio das Cobras",
+  "storyteller_saved": "Narrador salvo",
   "storyteller_ageYearsShort": "{age, plural, =1{1 ano} other{{age} anos}}",
   "@storyteller_ageYearsShort": {
     "placeholders": {

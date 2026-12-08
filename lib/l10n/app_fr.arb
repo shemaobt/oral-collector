@@ -886,6 +886,10 @@
   "storyteller_howToRecordConsent": "Comment consigner l’accord",
   "storyteller_gotIt": "Compris",
   "storyteller_dialectHint": "Ex. : kaingang du Paraná",
+  "storyteller_nameHint": "Ex. : Dona Iraci",
+  "storyteller_ageHint": "Ex. : 72",
+  "storyteller_locationHint": "Ex. : Rio das Cobras",
+  "storyteller_saved": "Narrateur enregistré",
   "storyteller_ageYearsShort": "{age} a",
   "@storyteller_ageYearsShort": {
     "placeholders": {

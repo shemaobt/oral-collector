@@ -5312,6 +5312,30 @@ abstract class AppLocalizations {
   /// **'E.g. Kaingang from Paraná'**
   String get storyteller_dialectHint;
 
+  /// No description provided for @storyteller_nameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Dona Iraci'**
+  String get storyteller_nameHint;
+
+  /// No description provided for @storyteller_ageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. 72'**
+  String get storyteller_ageHint;
+
+  /// No description provided for @storyteller_locationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Rio das Cobras'**
+  String get storyteller_locationHint;
+
+  /// No description provided for @storyteller_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Storyteller saved'**
+  String get storyteller_saved;
+
   /// No description provided for @storyteller_ageYearsShort.
   ///
   /// In en, this message translates to:

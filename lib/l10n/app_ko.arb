@@ -886,6 +886,10 @@
   "storyteller_howToRecordConsent": "동의를 기록하는 방법",
   "storyteller_gotIt": "확인",
   "storyteller_dialectHint": "예: 파라나의 카잉강어",
+  "storyteller_nameHint": "예: Dona Iraci",
+  "storyteller_ageHint": "예: 72",
+  "storyteller_locationHint": "예: Rio das Cobras",
+  "storyteller_saved": "화자를 저장했습니다",
   "storyteller_ageYearsShort": "{age}살",
   "@storyteller_ageYearsShort": {
     "placeholders": {

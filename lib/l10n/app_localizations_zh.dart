@@ -3107,6 +3107,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_dialectHint => '例如：巴拉那州的 Kaingang 语';
 
   @override
+  String get storyteller_nameHint => '例如：Dona Iraci';
+
+  @override
+  String get storyteller_ageHint => '例如：72';
+
+  @override
+  String get storyteller_locationHint => '例如：Rio das Cobras';
+
+  @override
+  String get storyteller_saved => '讲述者已保存';
+
+  @override
   String storyteller_ageYearsShort(int age) {
     return '$age岁';
   }
