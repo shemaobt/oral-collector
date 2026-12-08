@@ -295,7 +295,10 @@ void main() {
         ),
         GoRoute(
           path: '/recording/:id',
-          builder: (_, state) => Text('ficha ${state.pathParameters['id']}'),
+          builder: (_, state) => Text(
+            'ficha ${state.pathParameters['id']} '
+            '${state.uri.queryParameters['open']}',
+          ),
         ),
       ],
     );
@@ -390,7 +393,7 @@ void main() {
 
     await tester.tap(find.text(l10nEn.recording_completeFicha));
     await tester.pumpAndSettle();
-    expect(find.text('ficha ${written.first.id}'), findsOneWidget);
+    expect(find.text('ficha ${written.first.id} ficha'), findsOneWidget);
   });
 
   testWidgets('the picker opens only from the button and cancelling stays', (

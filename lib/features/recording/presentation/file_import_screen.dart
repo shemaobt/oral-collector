@@ -574,7 +574,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         l10n.import_importedCount(entries.length),
         action: QuickNoticeAction(
           l10n.recording_completeFicha,
-          () => router.push('/recording/$firstId'),
+          () => router.push('/recording/$firstId?open=ficha'),
         ),
       );
       if (mounted) popOrGo(context, '/recordings');
