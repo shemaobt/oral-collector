@@ -309,8 +309,12 @@ void main() {
     String openedAs = recordingId,
     List<Override> overrides = const [],
     GoRouter? router,
+    bool openFicha = false,
   }) async {
-    final screen = RecordingDetailScreen(recordingId: openedAs);
+    final screen = RecordingDetailScreen(
+      recordingId: openedAs,
+      openFicha: openFicha,
+    );
     await pumpAtTextScale(
       tester,
       size: size,
@@ -755,6 +759,7 @@ void main() {
       String? first,
       List<ReviewFlag>? left,
       String? held,
+      bool fromNotice = false,
     }) async {
       api = _SavingApi(unreachableAfter: unreachableAfter, flags: left);
       await seedRecording();
@@ -781,7 +786,15 @@ void main() {
         ],
         storytellerNames: {'st-1': 'Dona Iraci'},
         openedAs: openedAs,
+        openFicha: fromNotice,
       );
+      if (fromNotice) {
+        return pumpUntil(
+          tester,
+          () =>
+              find.text(first ?? l10n.saveForm_whatGenre).evaluate().isNotEmpty,
+        );
+      }
       await pumpUntil(
         tester,
         () => find.text(l10n.recording_completeFicha).evaluate().isNotEmpty,
@@ -811,6 +824,15 @@ void main() {
       );
 
       expect((await stored()).genreId, 'narrative');
+      await unmount(tester);
+    });
+
+    testWidgets('opened from the import notice, the ficha itself shows', (
+      tester,
+    ) async {
+      await openFicha(tester, fromNotice: true);
+
+      expect(find.text(l10n.saveForm_whatGenre), findsOneWidget);
       await unmount(tester);
     });
 

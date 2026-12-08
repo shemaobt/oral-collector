@@ -159,8 +159,7 @@ List<RouteBase> _routesFor(
     ),
     GoRoute(
       path: '/recording/:id',
-      builder: (context, state) =>
-          RecordingDetailScreen(recordingId: state.pathParameters['id'] ?? ''),
+      builder: (context, state) => _recordingDetail(state),
     ),
     GoRoute(
       path: '/recording/:id/trim',
@@ -286,6 +285,11 @@ Widget _storytellerForm(GoRouterState state) => StorytellerFormScreen(
   fromProjectPage: openedFromProjectPage(state.uri),
 );
 
+Widget _recordingDetail(GoRouterState state) => RecordingDetailScreen(
+  recordingId: state.pathParameters['id'] ?? '',
+  openFicha: state.uri.queryParameters['open'] == 'ficha',
+);
+
 Widget _recordingScreen(GoRouterState state) {
   final extra = state.extra;
   return RecordingFlowScreen(stopped: extra is RecordingResult ? extra : null);
@@ -341,8 +345,7 @@ List<RouteBase> _recordingsRoutes(Ref ref, {required bool isWeb}) => [
     ),
     GoRoute(
       path: '/recording/:id',
-      builder: (context, state) =>
-          RecordingDetailScreen(recordingId: state.pathParameters['id'] ?? ''),
+      builder: (context, state) => _recordingDetail(state),
     ),
     GoRoute(
       path: '/recording/:id/trim',
