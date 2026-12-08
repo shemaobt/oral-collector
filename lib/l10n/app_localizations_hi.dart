@@ -788,6 +788,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_fichaComplete => 'विवरण पूरा हुआ';
 
   @override
+  String recording_fichaOnlyThisLeft(String recording) {
+    return '$recording। विवरण में बस यही बाकी है।';
+  }
+
+  @override
+  String recording_fichaOf(String recording) {
+    return '$recording।';
+  }
+
+  @override
   String get saveForm_whatGenre => 'कौन सी विधा है?';
 
   @override

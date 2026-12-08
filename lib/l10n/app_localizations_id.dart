@@ -782,6 +782,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_fichaComplete => 'Data lengkap';
 
   @override
+  String recording_fichaOnlyThisLeft(String recording) {
+    return '$recording. Hanya ini yang kurang di datanya.';
+  }
+
+  @override
+  String recording_fichaOf(String recording) {
+    return '$recording.';
+  }
+
+  @override
   String get saveForm_whatGenre => 'Genre apa?';
 
   @override
