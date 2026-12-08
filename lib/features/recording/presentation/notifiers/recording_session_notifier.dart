@@ -22,6 +22,7 @@ import '../../../../core/platform/apple_browser.dart';
 import '../../../../core/platform/disk_space.dart' as disk_space;
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/platform/recording_active_flag.dart';
+import '../../../../core/web/leave_warning.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart' as fmt;
 import '../../../project/presentation/notifiers/project_notifier.dart';
@@ -96,6 +97,10 @@ final recordingForegroundServiceProvider = Provider<RecordingForegroundService>(
 /// Injectable so the browser capture path can be driven in VM tests, where
 /// `kIsWeb` is always false.
 final isWebPlatformProvider = Provider<bool>((_) => kIsWeb);
+
+final leaveWarningProvider = Provider<void Function(bool)>(
+  (_) => setLeaveWarning,
+);
 
 final isAppleBrowserProvider = Provider<bool>((_) => isAppleBrowser());
 
@@ -172,6 +177,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   @override
   RecordingState build() {
     ref.onDispose(_cleanup);
+    final warnOnLeave = ref.read(leaveWarningProvider);
+    listenSelf(
+      (_, next) => warnOnLeave(next.isInProgress || next.isFinalizing),
+    );
     return const RecordingState();
   }
 
