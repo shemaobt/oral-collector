@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,7 +31,7 @@ import 'recordings_list_state.dart';
 
 /// Outcome of [RecordingsListNotifier.deleteRecording], so the screen can pick
 /// the right snackbar without re-deriving it from an exception.
-enum DeleteRecordingResult { ok, forbidden, failed }
+enum DeleteRecordingResult { ok, alreadyGone, forbidden, failed }
 
 const _pageSize = 50;
 
@@ -55,8 +56,6 @@ typedef _Question = ({
 
 typedef _Undoable = ({
   LocalRecording row,
-  LocalRecordingEntity listed,
-  int at,
   ({String trashed, String path})? file,
 });
 
@@ -83,6 +82,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   _Question? _answered;
   final Map<String, int> _deletedAtGeneration = {};
   final Map<String, _Undoable> _undoable = {};
+  final Set<String> _trashing = {};
   int _previewAsk = 0;
   Timer? _searchWait;
   String _asked = '';
@@ -585,17 +585,13 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     state = state.copyWith(recordings: updated);
   }
 
-  /// A recording with a [serverId] is deleted on the server first, then on
-  /// the device; on a refusal nothing local is touched. One only on the phone
-  /// has its send stopped, its row deleted and its audio put in the trash, so
-  /// [undoDelete] can give it back.
   Future<DeleteRecordingResult> deleteRecording(
     LocalRecordingEntity recording,
   ) async {
     final serverId = recording.serverId;
     final keys = {recording.id, ?serverId};
-    final at = state.recordings.indexWhere((r) => r.id == recording.id);
     state = state.copyWith(leaving: {...state.leaving, ...keys});
+    var result = DeleteRecordingResult.ok;
     try {
       if (serverId != null) {
         try {
@@ -607,21 +603,15 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
           return DeleteRecordingResult.failed;
         }
         await _deleteFromDevice(recording);
-      } else if (!await _putInTrash(recording, at)) {
-        return DeleteRecordingResult.failed;
+      } else {
+        result = await _putInTrash(recording);
+        if (result == DeleteRecordingResult.failed) return result;
       }
       for (final key in keys) {
         _deletedAtGeneration[key] = _fetchGeneration;
       }
-      final projectId = ref.read(projectNotifierProvider).activeProject?.id;
-      if (projectId != null) {
-        _askNumbers(
-          projectId,
-          _fetchGeneration,
-          online: ref.read(syncNotifierProvider).isOnline,
-        );
-      }
-      return DeleteRecordingResult.ok;
+      _askNumbersAgain();
+      return result;
     } finally {
       final held = state.unnarrowed;
       state = state.copyWith(
@@ -634,26 +624,50 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     }
   }
 
-  Future<bool> _putInTrash(LocalRecordingEntity recording, int at) async {
-    ref.read(syncEngineProvider).stopUpload(recording.id);
-    final row = await _localRepo.getRecordingById(recording.id);
-    if (row == null) return true;
-    if ((row.serverId ?? '').isNotEmpty) return false;
-    await _localRepo.deleteRecording(row.id);
-    final path = await resolveRecordingPath(row.localFilePath);
-    final trashed = path == null
-        ? null
-        : await RecordingTrash.putInTrash(
-            sourcePath: path,
-            metadata: row.toJson(),
-          );
-    _undoable[row.id] = (
-      row: row,
-      listed: recording,
-      at: at,
-      file: trashed == null ? null : (trashed: trashed, path: path!),
+  void _askNumbersAgain() {
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    if (projectId == null) return;
+    _askNumbers(
+      projectId,
+      _fetchGeneration,
+      online: ref.read(syncNotifierProvider).isOnline,
     );
-    return true;
+  }
+
+  Future<DeleteRecordingResult> _putInTrash(
+    LocalRecordingEntity recording,
+  ) async {
+    if (!_trashing.add(recording.id)) return DeleteRecordingResult.alreadyGone;
+    try {
+      ref.read(syncEngineProvider).stopUpload(recording.id);
+      final row = await _localRepo.getRecordingById(recording.id);
+      if (row == null) return DeleteRecordingResult.alreadyGone;
+      if ((row.serverId ?? '').isNotEmpty) return DeleteRecordingResult.failed;
+      final path = await resolveRecordingPath(row.localFilePath);
+      final String? trashed;
+      try {
+        trashed = path == null
+            ? null
+            : await RecordingTrash.putInTrash(
+                sourcePath: path,
+                metadata: row.toJson(),
+              );
+      } on FileSystemException catch (e, st) {
+        _reportUnexpected(e, st);
+        return DeleteRecordingResult.failed;
+      }
+      final file = trashed == null ? null : (trashed: trashed, path: path!);
+      if (!await _localRepo.deleteRecording(row.id)) {
+        if (file != null) {
+          await RecordingTrash.giveBackFile(file.trashed, to: file.path);
+        }
+        return DeleteRecordingResult.alreadyGone;
+      }
+      _undoable[row.id] = (row: row, file: file);
+      return DeleteRecordingResult.ok;
+    } finally {
+      _trashing.remove(recording.id);
+    }
   }
 
   Future<bool> undoDelete(String id) async {
@@ -672,11 +686,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
           .toCompanion(false),
     );
     _deletedAtGeneration.remove(id);
-    if (held.at >= 0) {
-      final shown = [...state.recordings]
-        ..insert(held.at.clamp(0, state.recordings.length), held.listed);
-      state = state.copyWith(recordings: shown);
-    }
+    await fetchRecordings();
     return true;
   }
 

@@ -504,6 +504,14 @@ Path: @/lib/features/recording/presentation/notifiers
   returns `DeleteRecordingResult { ok, forbidden, failed }` so the screen
   picks the snackbar without re-deriving it from an exception. See Things
   to Know for the web-orphan fix and the remote-failure semantics.
+  A row with no `serverId` takes another path (ENG-3160): its send is
+  stopped (`SyncEngine.stopUpload`), its audio moved to `RecordingTrash`
+  (never erased), then the row is deleted; a trash that cannot be written
+  leaves both and reports `failed`. `undoDelete(id)` puts the file back,
+  then the row as it was (`uploading` as `local`), then reloads the list as
+  a fetch does. A row that got a `serverId` in between is left whole and
+  reports `failed`; a row another delete already removed reports
+  `alreadyGone`, with nothing to undo.
 - `retryFailedUploads()` (ENG-404) is the bulk counterpart the recordings
   list offers over the signed-in person's `failed`/`failed_exhausted` rows;
   another person's failures stay as they are (ENG-3308). It replaced a hard

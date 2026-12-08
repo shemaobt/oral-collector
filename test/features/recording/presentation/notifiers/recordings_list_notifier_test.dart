@@ -1571,6 +1571,137 @@ void main() {
       );
     });
 
+    test('two deletes of one recording at once: one puts it in the trash, '
+        'the other finds it gone', () async {
+      await insertRow(id: 'loc-t', localFilePath: seedFile('t.m4a').path);
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, const []);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .single;
+
+      final results = await Future.wait([
+        notifier.deleteRecording(listed),
+        notifier.deleteRecording(listed),
+      ]);
+
+      expect(results, [
+        DeleteRecordingResult.ok,
+        DeleteRecordingResult.alreadyGone,
+      ]);
+      expect(trashedAudio(), ['audio-bytes']);
+      expect(
+        await notifier.deleteRecording(listed),
+        DeleteRecordingResult.alreadyGone,
+      );
+    });
+
+    List<String> shownIn(ProviderContainer container) => [
+      for (final r
+          in container.read(recordingsListNotifierProvider).shownRecordings)
+        r.id,
+    ];
+
+    Future<void> recordedOn(String id, DateTime at) => realLocal
+        .updateRecording(id, LocalRecordingsCompanion(recordedAt: Value(at)));
+
+    test('«Desfazer» after a switch from «Esperando» to «Todas» shows the '
+        'recording in «Todas»', () async {
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, const []);
+      await notifier.setView(RecordingsView.waiting);
+      await insertRow(id: 'loc-n', localFilePath: seedFile('n.m4a').path);
+      await notifier.fetchRecordings();
+      await pumpEventQueue();
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .shownRecordings
+          .single;
+
+      await notifier.deleteRecording(listed);
+      await pumpEventQueue();
+      await notifier.setView(RecordingsView.all);
+      await notifier.undoDelete(listed.id);
+      await pumpEventQueue();
+
+      expect(shownIn(container), ['loc-n']);
+    });
+
+    test('«Desfazer» after a reload puts the recording back in date '
+        'order', () async {
+      await insertRow(id: 'newer', localFilePath: '');
+      await recordedOn('newer', DateTime(2026, 3, 1));
+      await insertRow(id: 'loc-2', localFilePath: seedFile('2.m4a').path);
+      await recordedOn('loc-2', DateTime(2026, 2, 1));
+      await insertRow(id: 'older', localFilePath: '');
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, const []);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .firstWhere((r) => r.id == 'loc-2');
+
+      await notifier.deleteRecording(listed);
+      await insertRow(id: 'newest', localFilePath: '');
+      await recordedOn('newest', DateTime(2026, 4, 1));
+      await notifier.fetchRecordings();
+      await notifier.undoDelete(listed.id);
+      await pumpEventQueue();
+
+      expect(shownIn(container), ['newest', 'newer', 'loc-2', 'older']);
+    });
+
+    test('a trash that cannot be written leaves the recording as it was, '
+        'and the delete fails', () async {
+      final file = seedFile('kept.m4a');
+      await insertRow(id: 'loc-f', localFilePath: file.path);
+      File('${tmpDir.path}/.trash').writeAsStringSync('not a folder');
+      final before = await realLocal.getRecordingById('loc-f');
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, const []);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .single;
+
+      final result = await notifier.deleteRecording(listed);
+
+      expect(result, DeleteRecordingResult.failed);
+      expect(await realLocal.getRecordingById('loc-f'), before);
+      expect(file.readAsStringSync(), 'audio-bytes');
+      expect(shownIn(container), ['loc-f']);
+    });
+
+    test('«Desfazer» in «Esperando» shows the recording again', () async {
+      await insertRow(id: 'loc-w', localFilePath: seedFile('w.m4a').path);
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, const []);
+      await notifier.setView(RecordingsView.waiting);
+      List<String> shown() => [
+        for (final r
+            in container.read(recordingsListNotifierProvider).shownRecordings)
+          r.id,
+      ];
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .shownRecordings
+          .single;
+
+      await notifier.deleteRecording(listed);
+      await pumpEventQueue();
+      expect(shown(), isEmpty);
+      await notifier.undoDelete(listed.id);
+      await pumpEventQueue();
+
+      expect(shown(), ['loc-w']);
+    });
+
     test('«Desfazer» gives back the row as it was, its audio byte for byte, '
         'in its old place in the list', () async {
       final file = seedFile('kept.m4a');
