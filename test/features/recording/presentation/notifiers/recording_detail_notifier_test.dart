@@ -56,7 +56,6 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/replace_audio_outcome.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/secondary_classification_fields.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart'
     as storyteller_providers;
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';

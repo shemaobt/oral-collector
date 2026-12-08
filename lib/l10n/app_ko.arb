@@ -1211,6 +1211,7 @@
   "recording_splitOrigin": "분할 원본",
   "recording_alsoClassifiedAsLine": "추가 분류: {classification}",
   "recording_secondClassification": "다른 분류",
+  "recording_secondChange": "바꾸기",
   "recording_secondBesides": "{title}. {classification} 외에.",
   "recording_secondSubcategory": "하위 분류",
   "recording_spaceKeyHint": "스페이스 키: 재생 또는 일시정지",

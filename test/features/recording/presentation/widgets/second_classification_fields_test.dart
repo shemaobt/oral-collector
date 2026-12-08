@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/second_classification_fields.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/secondary_classification_fields.dart'
-    show SecondaryValues;
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_option.dart';
 import 'package:oral_collector/shared/widgets/app_pick_field.dart';

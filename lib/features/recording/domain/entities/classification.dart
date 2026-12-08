@@ -74,3 +74,21 @@ bool recordingHasSecondary({
 }) =>
     recordingHasSecondaryGenre(secondaryGenreId) ||
     recordingHasSecondaryRegister(secondaryRegisterId);
+
+class SecondaryValues {
+  final String? genreId;
+  final String? subcategoryId;
+  final String? registerId;
+
+  const SecondaryValues({this.genreId, this.subcategoryId, this.registerId});
+
+  bool get isEmpty =>
+      (genreId == null || genreId!.isEmpty) &&
+      (registerId == null || registerId!.isEmpty);
+
+  bool get isValid {
+    final hasGenre = genreId != null && genreId!.isNotEmpty;
+    final hasRegister = registerId != null && registerId!.isNotEmpty;
+    return hasGenre && hasRegister;
+  }
+}

@@ -1211,6 +1211,7 @@
   "recording_splitOrigin": "Issu de la division de",
   "recording_alsoClassifiedAsLine": "Aussi classé comme {classification}",
   "recording_secondClassification": "Autre classement",
+  "recording_secondChange": "Modifier",
   "recording_secondBesides": "{title}. En plus de {classification}.",
   "recording_secondSubcategory": "Sous-catégorie",
   "recording_spaceKeyHint": "Barre d’espace : écouter ou mettre en pause",

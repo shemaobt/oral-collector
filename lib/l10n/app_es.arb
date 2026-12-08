@@ -1211,6 +1211,7 @@
   "recording_splitOrigin": "Dividida de",
   "recording_alsoClassifiedAsLine": "También clasificada como {classification}",
   "recording_secondClassification": "Otra clasificación",
+  "recording_secondChange": "Cambiar",
   "recording_secondBesides": "{title}. Además de {classification}.",
   "recording_secondSubcategory": "Subcategoría",
   "recording_spaceKeyHint": "Barra espaciadora: escuchar o pausar",

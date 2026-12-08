@@ -314,7 +314,8 @@ Path: @/lib/features/recording/presentation
   the page and the list's «Precisa de você» block call the same functions.
   The list applies the same edit rule per recording.
 - On the web, a classified recording the person may edit has ⋮ «Outra
-  classificação»; what its window returns is saved as the need action's removal is.
+  classificação», and from `AppShell.wideBreakpoint` its second-classification row
+  ends with «Mudar»; what the window returns is saved as the need action's removal is.
   Second-classification writes go to the server one at a time, in the order asked.
 - The `_canEditRecording` getter on the detail screen is the
   client-side authorization rule for the recording. The "⋮" menu

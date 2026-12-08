@@ -3806,6 +3806,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_secondClassification => '다른 분류';
 
   @override
+  String get recording_secondChange => '바꾸기';
+
+  @override
   String recording_secondBesides(String title, String classification) {
     return '$title. $classification 외에.';
   }

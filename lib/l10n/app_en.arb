@@ -2197,6 +2197,7 @@
     }
   },
   "recording_secondClassification": "Another classification",
+  "recording_secondChange": "Change",
   "recording_secondBesides": "{title}. Besides {classification}.",
   "@recording_secondBesides": {
     "placeholders": {

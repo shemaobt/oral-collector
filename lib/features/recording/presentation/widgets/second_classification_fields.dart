@@ -11,7 +11,6 @@ import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/register.dart';
-import 'secondary_classification_fields.dart' show SecondaryValues;
 
 const double _gap = 10;
 const double _optionsWidth = 480;
