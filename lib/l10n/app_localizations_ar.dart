@@ -60,9 +60,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_continue => 'متابعة';
 
   @override
-  String get common_next => 'التالي';
-
-  @override
   String get common_retry => 'إعادة المحاولة';
 
   @override
@@ -843,9 +840,6 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_uploading => 'جاري رفع التسجيل…';
 
   @override
   String recording_uploadFailed(String error) {
@@ -1670,16 +1664,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_readingLabel => 'جارٍ قراءة الملفات الصوتية';
 
   @override
-  String get import_selectGenre => 'اختيار النوع';
-
-  @override
   String get import_selectSubcategory => 'اختيار الفئة الفرعية';
-
-  @override
-  String get import_selectRegister => 'اختيار السجل';
-
-  @override
-  String get import_confirmImport => 'تأكيد الاستيراد';
 
   @override
   String get import_analyzing => 'جارٍ تحليل ملف الصوت...';
@@ -1689,29 +1674,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get import_chooseFile => 'اختيار ملف';
-
-  @override
-  String get import_accessFailed => 'تعذر الوصول إلى الملف المحدد';
-
-  @override
-  String get import_unknownFile => 'ملف غير معروف';
-
-  @override
-  String get import_importAndSave => 'استيراد وحفظ';
-
-  @override
-  String import_countFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ملفات',
-      one: 'ملف واحد',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_emptyFile => 'ملف فارغ';
 
   @override
   String import_importedCount(int count) {
@@ -1726,9 +1688,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get import_dropHint => 'أسقط ملفات الصوت للاستيراد';
-
-  @override
-  String get import_dropActive => 'حرر للاستيراد';
 
   @override
   String get import_pickFailed => 'تعذّر فتح الملفات.';
@@ -1812,11 +1771,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_pickFileAgain => 'اختيار الملف';
-
-  @override
-  String import_largeFileWarning(String size) {
-    return 'ملف كبير ($size). أبقِ هذه التبويبة مفتوحة حتى ينتهي الرفع.';
-  }
 
   @override
   String get import_dropTitle => 'اسحب الملفات الصوتية إلى هنا';
@@ -1975,9 +1929,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cleaning_cleanFailed => 'فشل التنظيف';
-
-  @override
-  String get sync_uploading => 'جارٍ الرفع...';
 
   @override
   String sync_pending(int count) {
@@ -3140,9 +3091,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_title => 'الرواة';
 
   @override
-  String get storyteller_singular => 'راوٍ';
-
-  @override
   String get storyteller_addNew => 'إضافة راوٍ';
 
   @override
@@ -3693,15 +3641,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get upload_inProgressNotificationTitle => 'جاري رفع التسجيل';
-
-  @override
-  String get upload_inProgressNotificationBody => 'جاري إرسال الصوت في الخلفية';
-
-  @override
-  String get upload_completeNotificationTitle => 'اكتمل الرفع';
-
-  @override
-  String get upload_failedNotificationTitle => 'فشل الرفع';
 
   @override
   String get liveActivity_recordingStatus => 'تسجيل';

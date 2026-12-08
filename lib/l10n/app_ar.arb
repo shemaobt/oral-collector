@@ -11,7 +11,6 @@
   "common_delete": "حذف",
   "common_remove": "إزالة",
   "common_continue": "متابعة",
-  "common_next": "التالي",
   "common_retry": "إعادة المحاولة",
   "projectHours_noInternetDescription": "تظهر الساعات عند عودة الإنترنت.",
   "projectHours_loadFailed": "تعذّر تحميل الساعات.",
@@ -237,7 +236,6 @@
   "saveForm_laterSavedSpoken": "لاحقًا. التسجيل محفوظ بالفعل وينتظر في «ينقصه شيء»",
   "saveForm_atLeastLetters": "{count} حرفًا على الأقل.",
   "saveForm_lettersMissing": "{count, plural, =1{بقي حرف واحد} other{بقي {count} حرفًا}}",
-  "recording_uploading": "جاري رفع التسجيل…",
   "recording_uploadFailed": "فشل الرفع: {error}",
   "@recording_uploadFailed": {
     "placeholders": {
@@ -443,25 +441,10 @@
     }
   },
   "import_readingLabel": "جارٍ قراءة الملفات الصوتية",
-  "import_selectGenre": "اختيار النوع",
   "import_selectSubcategory": "اختيار الفئة الفرعية",
-  "import_selectRegister": "اختيار السجل",
-  "import_confirmImport": "تأكيد الاستيراد",
   "import_analyzing": "جارٍ تحليل ملف الصوت...",
   "import_selectFile": "اختر ملفاً صوتياً للاستيراد",
   "import_chooseFile": "اختيار ملف",
-  "import_accessFailed": "تعذر الوصول إلى الملف المحدد",
-  "import_unknownFile": "ملف غير معروف",
-  "import_importAndSave": "استيراد وحفظ",
-  "import_countFiles": "{count, plural, =1{ملف واحد} other{{count} ملفات}}",
-  "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_emptyFile": "ملف فارغ",
   "import_importedCount": "{count, plural, =1{تم استيراد مقطع صوتي واحد} other{تم استيراد {count} مقاطع صوتية}}",
   "@import_importedCount": {
     "placeholders": {
@@ -477,7 +460,6 @@
   "cleaning_cleaning": "جارٍ التنظيف...",
   "cleaning_cleaned": "تم التنظيف",
   "cleaning_cleanFailed": "فشل التنظيف",
-  "sync_uploading": "جارٍ الرفع...",
   "sync_pending": "{count} قيد الانتظار",
   "sync_waitingForWifi": "عمليات الرفع تنتظر Wi-Fi. أوقف \"الرفع عبر Wi-Fi فقط\" للإرسال عبر بيانات الهاتف.",
   "profile_photoUpdated": "تم تحديث صورة الملف الشخصي",
@@ -819,7 +801,6 @@
   "error_noPermission": "ليس لديك صلاحية للقيام بهذا الإجراء.",
   "error_generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى لاحقاً.",
   "storyteller_title": "الرواة",
-  "storyteller_singular": "راوٍ",
   "storyteller_addNew": "إضافة راوٍ",
   "storyteller_createTitle": "راوٍ جديد",
   "storyteller_editTitle": "تعديل الراوي",
@@ -1071,14 +1052,12 @@
   "common_undoFailed": "تعذّر التراجع.",
   "common_undoKept": "عاد التسجيل. تجده في «للحفظ».",
   "common_back": "رجوع",
-  "import_dropActive": "حرر للاستيراد",
   "import_pickFailed": "تعذّر فتح الملفات.",
   "import_writeFailed": "لم يُضَف {name}.",
   "import_didNotOpen": "{count, plural, =1{لم يُفتح ملف واحد: {names}. استخدم MP3 أو WAV أو M4A أو OGG.} =2{لم يُفتح ملفان: {names}. استخدم MP3 أو WAV أو M4A أو OGG.} few{لم تُفتح {count} ملفات: {names}. استخدم MP3 أو WAV أو M4A أو OGG.} many{لم يُفتح {count} ملفًا: {names}. استخدم MP3 أو WAV أو M4A أو OGG.} other{لم يُفتح {count} ملفًا: {names}. استخدم MP3 أو WAV أو M4A أو OGG.}}",
   "import_cannotPlay": "{count, plural, =1{لم يُفتح {names}. احفظه مرة أخرى بصيغة WAV عادية أو M4A.} =2{لم يُفتح ملفان: {names}. احفظهما مرة أخرى بصيغة WAV عادية أو M4A.} few{لم تُفتح {count} ملفات: {names}. احفظها مرة أخرى بصيغة WAV عادية أو M4A.} many{لم يُفتح {count} ملفًا: {names}. احفظها مرة أخرى بصيغة WAV عادية أو M4A.} other{لم يُفتح {count} ملفًا: {names}. احفظها مرة أخرى بصيغة WAV عادية أو M4A.}}",
   "import_tooLarge": "{count, plural, =1{تجاوز ملف واحد 2 GB: {names}.} =2{تجاوز ملفان 2 GB: {names}.} few{تجاوزت {count} ملفات 2 GB: {names}.} many{تجاوز {count} ملفًا 2 GB: {names}.} other{تجاوز {count} ملفًا 2 GB: {names}.}}",
   "import_dropHint": "أسقط ملفات الصوت للاستيراد",
-  "import_largeFileWarning": "ملف كبير ({size}). أبقِ هذه التبويبة مفتوحة حتى ينتهي الرفع.",
   "import_dropTitle": "اسحب الملفات الصوتية إلى هنا",
   "import_needsDescription": "يحتاج كل ملف صوتي إلى وصف قبل الإرسال.",
   "import_toSend": "{count, plural, =1{ملف صوتي واحد للإرسال} =2{ملفان صوتيان للإرسال} few{{count} ملفات صوتية للإرسال} many{{count} ملفًا صوتيًا للإرسال} other{{count} ملف صوتي للإرسال}}",
@@ -1114,9 +1093,6 @@
   "recordings_offlineFilterDescription": "الخادم هو الذي يحدد التسجيلات التي ما زالت تنقصها تفاصيل. أعد الاتصال لعرضها، أو أزل عامل التصفية لتصفح كل ما على هذا الجهاز.",
   "recordings_filterErrorTitle": "تعذّر التحقق الآن",
   "recordings_filterErrorDescription": "لم يستجب الخادم، لذا لا يمكن تحديد التسجيلات التي ما زالت تنقصها تفاصيل. أعد المحاولة، أو أزل عامل التصفية لتصفح كل ما على هذا الجهاز.",
-  "upload_completeNotificationTitle": "اكتمل الرفع",
-  "upload_failedNotificationTitle": "فشل الرفع",
-  "upload_inProgressNotificationBody": "جاري إرسال الصوت في الخلفية",
   "upload_inProgressNotificationTitle": "جاري رفع التسجيل",
   "liveActivity_recordingStatus": "تسجيل",
   "liveActivity_uploadingStatus": "جاري الرفع",

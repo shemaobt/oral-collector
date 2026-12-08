@@ -218,12 +218,6 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get common_continue;
 
-  /// No description provided for @common_next.
-  ///
-  /// In en, this message translates to:
-  /// **'Next'**
-  String get common_next;
-
   /// No description provided for @common_retry.
   ///
   /// In en, this message translates to:
@@ -1532,12 +1526,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 letter to go} other{{count} letters to go}}'**
   String saveForm_lettersMissing(int count);
 
-  /// No description provided for @recording_uploading.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploading recording…'**
-  String get recording_uploading;
-
   /// No description provided for @recording_uploadFailed.
   ///
   /// In en, this message translates to:
@@ -2666,29 +2654,11 @@ abstract class AppLocalizations {
   /// **'Reading the audios'**
   String get import_readingLabel;
 
-  /// No description provided for @import_selectGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Genre'**
-  String get import_selectGenre;
-
   /// No description provided for @import_selectSubcategory.
   ///
   /// In en, this message translates to:
   /// **'Select Subcategory'**
   String get import_selectSubcategory;
-
-  /// No description provided for @import_selectRegister.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Register'**
-  String get import_selectRegister;
-
-  /// No description provided for @import_confirmImport.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm Import'**
-  String get import_confirmImport;
 
   /// No description provided for @import_analyzing.
   ///
@@ -2708,36 +2678,6 @@ abstract class AppLocalizations {
   /// **'Choose File'**
   String get import_chooseFile;
 
-  /// No description provided for @import_accessFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not access selected file'**
-  String get import_accessFailed;
-
-  /// No description provided for @import_unknownFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown file'**
-  String get import_unknownFile;
-
-  /// No description provided for @import_importAndSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Import & Save'**
-  String get import_importAndSave;
-
-  /// No description provided for @import_countFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 file} other{{count} files}}'**
-  String import_countFiles(int count);
-
-  /// No description provided for @import_emptyFile.
-  ///
-  /// In en, this message translates to:
-  /// **'empty file'**
-  String get import_emptyFile;
-
   /// No description provided for @import_importedCount.
   ///
   /// In en, this message translates to:
@@ -2749,12 +2689,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drop audio files to import'**
   String get import_dropHint;
-
-  /// No description provided for @import_dropActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Release to import'**
-  String get import_dropActive;
 
   /// No description provided for @import_pickFailed.
   ///
@@ -2827,12 +2761,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose the file'**
   String get recording_pickFileAgain;
-
-  /// No description provided for @import_largeFileWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'Large file ({size}). Keep this tab open until the upload completes.'**
-  String import_largeFileWarning(String size);
 
   /// No description provided for @import_dropTitle.
   ///
@@ -3019,12 +2947,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clean Failed'**
   String get cleaning_cleanFailed;
-
-  /// No description provided for @sync_uploading.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploading...'**
-  String get sync_uploading;
 
   /// No description provided for @sync_pending.
   ///
@@ -4910,12 +4832,6 @@ abstract class AppLocalizations {
   /// **'Storytellers'**
   String get storyteller_title;
 
-  /// No description provided for @storyteller_singular.
-  ///
-  /// In en, this message translates to:
-  /// **'Storyteller'**
-  String get storyteller_singular;
-
   /// No description provided for @storyteller_addNew.
   ///
   /// In en, this message translates to:
@@ -5773,24 +5689,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Uploading recording'**
   String get upload_inProgressNotificationTitle;
-
-  /// No description provided for @upload_inProgressNotificationBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Sending audio in the background'**
-  String get upload_inProgressNotificationBody;
-
-  /// No description provided for @upload_completeNotificationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload complete'**
-  String get upload_completeNotificationTitle;
-
-  /// No description provided for @upload_failedNotificationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload failed'**
-  String get upload_failedNotificationTitle;
 
   /// Live Activity (iOS) lock-screen status while a recording session is active.
   ///
