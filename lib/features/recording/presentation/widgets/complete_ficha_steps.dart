@@ -148,9 +148,10 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
   bool _onLast(List<_Ask> asks) =>
       widget.others != null && _trail.last == asks.last;
 
-  void _leaving(bool didPop, Object? _) {
-    final asks = _asks(_genre(ref.read(genreNotifierProvider).genres));
-    if (didPop && _forOthers && _onLast(asks)) widget.others?.use();
+  _Ask? _rowOn;
+
+  void _useForOthers(_Ask asked) {
+    if (_forOthers && _rowOn == asked) widget.others?.use();
   }
 
   Genre? _genre(List<Genre> genres) =>
@@ -244,7 +245,10 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
     }
     final asks = _asks(_genre(ref.read(genreNotifierProvider).genres));
     final next = asks.indexOf(asked) + 1;
-    if (next == asks.length) return Navigator.of(context).pop();
+    if (next == asks.length) {
+      _useForOthers(asked);
+      return Navigator.of(context).pop();
+    }
     setState(() => _trail.add(asks[next]));
   }
 
@@ -257,121 +261,115 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    onPopInvokedWithResult: _leaving,
-    child: ValueListenableBuilder(
-      valueListenable: _now,
-      builder: (_, now, _) => Consumer(
-        builder: (context, ref, _) {
-          final ask = _trail.last;
-          final l10n = AppLocalizations.of(context);
-          final genres = ref.watch(
-            genreNotifierProvider.select((s) => s.genres),
-          );
-          final chosen = _genre(genres);
-          final asks = _asks(chosen);
-          return FichaStepFrame(
-            busy: _saving,
-            alone: _alone,
-            step: asks.indexOf(ask) + 1,
-            total: asks.length,
-            onBack: _trail.length > 1
-                ? () => setState(_trail.removeLast)
-                : null,
-            onClose: () => Navigator.of(context).pop(),
-            recording: widget.recording,
-            storyteller: _storyteller,
-            question: switch (ask) {
-              _Ask.genre => l10n.saveForm_whatGenre,
-              _Ask.subcategory => l10n.saveForm_whatKind(
-                chosen == null
-                    ? ''
-                    : localizedGenreShortName(l10n, chosen.name, id: chosen.id),
-              ),
-              _Ask.register => l10n.saveForm_howWasSpeech,
-              _Ask.storyteller => l10n.saveForm_whoTold,
-              _Ask.description => l10n.saveForm_whatAboutRecording,
-            },
-            answers: _withOthersRow(l10n, last: _onLast(asks), switch (ask) {
-              _Ask.genre => BigChoiceRow(
-                choices: [
-                  for (final genre in genres)
-                    if (recordingHasGenre(genre.id) &&
-                        _offered(
-                          _with(now, genreId: genre.id),
-                          next: _after(ask, genre),
-                        ))
-                      genreChoice(
-                        l10n,
-                        genre,
-                        chosen: genre.id == now.genreId,
-                        onTap: () => _answer(
-                          ask,
-                          genreId: genre.id,
-                          next: _after(ask, genre),
-                        ),
-                      ),
-                ],
-              ),
-              _Ask.subcategory => _choices(context, [
-                for (final subcategory
-                    in chosen?.subcategories ?? <Subcategory>[])
-                  if (_offered(
-                    _with(now, subcategoryId: subcategory.id),
-                    next: _after(ask, chosen),
-                  ))
-                    (
-                      name: localizedSubcategoryName(
-                        l10n,
-                        subcategory.name,
-                        id: subcategory.id,
-                      ),
-                      explanation: localizedSubcategoryDescription(
-                        l10n,
-                        subcategory.name,
-                      ),
-                      chosen: subcategory.id == now.subcategoryId,
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _now,
+    builder: (_, now, _) => Consumer(
+      builder: (context, ref, _) {
+        final ask = _trail.last;
+        final l10n = AppLocalizations.of(context);
+        final genres = ref.watch(genreNotifierProvider.select((s) => s.genres));
+        final chosen = _genre(genres);
+        final asks = _asks(chosen);
+        _rowOn = _onLast(asks) ? ask : null;
+        return FichaStepFrame(
+          busy: _saving,
+          alone: _alone,
+          step: asks.indexOf(ask) + 1,
+          total: asks.length,
+          onBack: _trail.length > 1 ? () => setState(_trail.removeLast) : null,
+          onClose: () => Navigator.of(context).pop(),
+          recording: widget.recording,
+          storyteller: _storyteller,
+          question: switch (ask) {
+            _Ask.genre => l10n.saveForm_whatGenre,
+            _Ask.subcategory => l10n.saveForm_whatKind(
+              chosen == null
+                  ? ''
+                  : localizedGenreShortName(l10n, chosen.name, id: chosen.id),
+            ),
+            _Ask.register => l10n.saveForm_howWasSpeech,
+            _Ask.storyteller => l10n.saveForm_whoTold,
+            _Ask.description => l10n.saveForm_whatAboutRecording,
+          },
+          answers: _withOthersRow(l10n, last: _rowOn != null, switch (ask) {
+            _Ask.genre => BigChoiceRow(
+              choices: [
+                for (final genre in genres)
+                  if (recordingHasGenre(genre.id) &&
+                      _offered(
+                        _with(now, genreId: genre.id),
+                        next: _after(ask, genre),
+                      ))
+                    genreChoice(
+                      l10n,
+                      genre,
+                      chosen: genre.id == now.genreId,
                       onTap: () => _answer(
                         ask,
-                        subcategoryId: subcategory.id,
-                        next: _after(ask, chosen),
+                        genreId: genre.id,
+                        next: _after(ask, genre),
                       ),
                     ),
-              ]),
-              _Ask.register => _choices(context, [
-                for (final register in kRegisters)
-                  if (_offered(
-                    _with(now, registerId: register.id),
-                    next: _after(ask, chosen),
-                  ))
-                    (
-                      name: localizedRegisterName(l10n, register.name),
-                      explanation: null,
-                      chosen: register.id == now.registerId,
-                      onTap: () => _answer(
-                        ask,
-                        registerId: register.id,
-                        next: _after(ask, chosen),
-                      ),
+              ],
+            ),
+            _Ask.subcategory => _choices(context, [
+              for (final subcategory
+                  in chosen?.subcategories ?? <Subcategory>[])
+                if (_offered(
+                  _with(now, subcategoryId: subcategory.id),
+                  next: _after(ask, chosen),
+                ))
+                  (
+                    name: localizedSubcategoryName(
+                      l10n,
+                      subcategory.name,
+                      id: subcategory.id,
                     ),
-              ]),
-              _Ask.storyteller => StorytellerChoices(
-                projectId: widget.recording.projectId,
-                chosenId: _storytellerId,
-                onChosen: (storyteller) => _save(
-                  ask,
-                  () => widget.onStoryteller!(storyteller),
-                  () => setState(() {
-                    _storytellerId = storyteller.id;
-                    _storyteller = storyteller.name;
-                  }),
-                ),
+                    explanation: localizedSubcategoryDescription(
+                      l10n,
+                      subcategory.name,
+                    ),
+                    chosen: subcategory.id == now.subcategoryId,
+                    onTap: () => _answer(
+                      ask,
+                      subcategoryId: subcategory.id,
+                      next: _after(ask, chosen),
+                    ),
+                  ),
+            ]),
+            _Ask.register => _choices(context, [
+              for (final register in kRegisters)
+                if (_offered(
+                  _with(now, registerId: register.id),
+                  next: _after(ask, chosen),
+                ))
+                  (
+                    name: localizedRegisterName(l10n, register.name),
+                    explanation: null,
+                    chosen: register.id == now.registerId,
+                    onTap: () => _answer(
+                      ask,
+                      registerId: register.id,
+                      next: _after(ask, chosen),
+                    ),
+                  ),
+            ]),
+            _Ask.storyteller => StorytellerChoices(
+              projectId: widget.recording.projectId,
+              chosenId: _storytellerId,
+              onChosen: (storyteller) => _save(
+                ask,
+                () => widget.onStoryteller!(storyteller),
+                () => setState(() {
+                  _storytellerId = storyteller.id;
+                  _storyteller = storyteller.name;
+                }),
               ),
-              _Ask.description => _aboutAnswer(l10n),
-            }),
-          );
-        },
-      ),
+            ),
+            _Ask.description => _aboutAnswer(l10n),
+          }),
+        );
+      },
     ),
   );
 
@@ -443,7 +441,10 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
           AppButton(
             label: l10n.saveForm_later,
             tone: HandCutButtonTone.quietOnCard,
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () {
+              _useForOthers(_Ask.description);
+              Navigator.of(context).pop();
+            },
           ),
           Expanded(
             child: AppButton(label: l10n.common_save, onPressed: _describe),
