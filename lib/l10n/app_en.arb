@@ -577,7 +577,6 @@
     }
   },
   "recordings_retryFailed": "Could not queue the uploads again",
-  "trim_title": "Edit Recording",
   "trim_notFound": "Recording not found",
   "trim_opening": "Opening the audio",
   "trim_openFailed": "Could not open this recording's audio.",
@@ -587,7 +586,6 @@
   "trim_saving": "Saving",
   "trim_savingCut": "Saving the cut",
   "trim_audioUrlNotAvailable": "This recording's audio is not available yet.",
-  "trim_localNotAvailable": "Local audio file not available. Download the recording first.",
   "trim_atLeastOneSegment": "A part of the recording has to remain.",
   "trim_segments": "Segments",
   "trim_restoreAll": "Restore all",
@@ -603,29 +601,8 @@
   },
   "trim_addSplitsFirst": "Add splits first",
   "trim_applyBoost": "Apply boost",
-  "trim_boostApplied": "Volume applied",
-  "trim_savedSegments": "Saved {kept} segment{kept, plural, =1{} other{s}}, removed {removed}",
-  "@trim_savedSegments": {
-    "placeholders": {
-      "kept": {
-        "type": "int"
-      },
-      "removed": {
-        "type": "int"
-      }
-    }
-  },
-  "trim_splitInto": "Split into {count} recordings",
-  "@trim_splitInto": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trim_saveChoiceBody": "Only \"Save as a new recording\" keeps the original.",
   "trim_keepSegmentsSeparate": "Keep segments separate",
-  "trim_saveAsNewRecording": "Save as a new recording",
   "trim_removeStretch": "Remove stretch",
   "trim_savedAsNewRecording": "Saved as a new recording",
   "trim_cutSaved": "Cut saved",
@@ -1540,7 +1517,6 @@
   "quickRecord_classifyLater": "Classify later",
   "classify_action": "Classify",
   "classify_success": "Recording classified",
-  "classify_register": "Register",
   "classify_selectRegister": "Select register",
   "classify_secondaryNote": "Only the predominant classification counts toward genre time totals.",
   "classify_secondaryGenre": "Secondary genre",

@@ -1087,9 +1087,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recordings_retryFailed => '无法将上传重新加入队列';
 
   @override
-  String get trim_title => '编辑录音';
-
-  @override
   String get trim_notFound => '未找到录音';
 
   @override
@@ -1115,9 +1112,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable => '此录音的音频暂时不可用。';
-
-  @override
-  String get trim_localNotAvailable => '本地音频文件不可用。请先下载录音。';
 
   @override
   String get trim_atLeastOneSegment => '录音至少要保留一段。';
@@ -1152,26 +1146,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_applyBoost => '应用音量';
 
   @override
-  String get trim_boostApplied => '音量已应用';
-
-  @override
-  String trim_savedSegments(int kept, int removed) {
-    return '已保存 $kept 个片段，移除了 $removed 个';
-  }
-
-  @override
-  String trim_splitInto(int count) {
-    return '拆分为 $count 条录音';
-  }
-
-  @override
   String get trim_saveChoiceBody => '只有“另存为新录音”会保留原始录音。';
 
   @override
   String get trim_keepSegmentsSeparate => '保持片段分开';
-
-  @override
-  String get trim_saveAsNewRecording => '另存为新录音';
 
   @override
   String get trim_removeStretch => '删除片段';
@@ -2664,9 +2642,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get classify_success => '录音已分类';
-
-  @override
-  String get classify_register => '语域';
 
   @override
   String get classify_selectRegister => '选择语域';

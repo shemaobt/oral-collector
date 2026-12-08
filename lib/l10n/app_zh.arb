@@ -343,7 +343,6 @@
   "recordings_retryFailedUploads": "重试上传",
   "recordings_retryQueuedCount": "{count, plural, =0{没有可重试的上传} =1{1 条录音已重新加入上传队列} other{{count} 条录音已重新加入上传队列}}",
   "recordings_retryFailed": "无法将上传重新加入队列",
-  "trim_title": "编辑录音",
   "trim_notFound": "未找到录音",
   "trim_opening": "正在打开音频",
   "trim_openFailed": "无法打开这条录音的音频。",
@@ -353,7 +352,6 @@
   "trim_saving": "正在保存",
   "trim_savingCut": "正在保存剪切",
   "trim_audioUrlNotAvailable": "此录音的音频暂时不可用。",
-  "trim_localNotAvailable": "本地音频文件不可用。请先下载录音。",
   "trim_atLeastOneSegment": "录音至少要保留一段。",
   "trim_segments": "片段",
   "trim_restoreAll": "全部恢复",
@@ -369,29 +367,8 @@
   },
   "trim_addSplitsFirst": "请先添加分割点",
   "trim_applyBoost": "应用音量",
-  "trim_boostApplied": "音量已应用",
-  "trim_savedSegments": "已保存 {kept} 个片段，移除了 {removed} 个",
-  "@trim_savedSegments": {
-    "placeholders": {
-      "kept": {
-        "type": "int"
-      },
-      "removed": {
-        "type": "int"
-      }
-    }
-  },
-  "trim_splitInto": "拆分为 {count} 条录音",
-  "@trim_splitInto": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trim_saveChoiceBody": "只有“另存为新录音”会保留原始录音。",
   "trim_keepSegmentsSeparate": "保持片段分开",
-  "trim_saveAsNewRecording": "另存为新录音",
   "trim_removeStretch": "删除片段",
   "trim_savedAsNewRecording": "已另存为新录音",
   "trim_cutSaved": "剪辑已保存",
@@ -808,7 +785,6 @@
   "quickRecord_classifyLater": "稍后分类",
   "classify_action": "分类",
   "classify_success": "录音已分类",
-  "classify_register": "语域",
   "classify_selectRegister": "选择语域",
   "classify_secondaryNote": "仅主要分类计入类型时间总计。",
   "classify_secondaryGenre": "次要类型",

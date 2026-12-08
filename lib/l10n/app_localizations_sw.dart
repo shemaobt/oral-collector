@@ -1153,9 +1153,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Haikuwezekana kurudisha upakiaji kwenye foleni';
 
   @override
-  String get trim_title => 'Hariri Rekodi';
-
-  @override
   String get trim_notFound => 'Rekodi haikupatikana';
 
   @override
@@ -1182,10 +1179,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get trim_audioUrlNotAvailable =>
       'Sauti ya rekodi hii bado haipatikani.';
-
-  @override
-  String get trim_localNotAvailable =>
-      'Faili ya sauti ya ndani haipatikani. Pakua rekodi kwanza.';
 
   @override
   String get trim_atLeastOneSegment => 'Sehemu moja ya rekodi lazima ibaki.';
@@ -1221,27 +1214,11 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_applyBoost => 'Weka sauti';
 
   @override
-  String get trim_boostApplied => 'Sauti imewekwa';
-
-  @override
-  String trim_savedSegments(int kept, int removed) {
-    return 'Imehifadhi sehemu $kept, imeondoa $removed';
-  }
-
-  @override
-  String trim_splitInto(int count) {
-    return 'Gawa kuwa rekodi $count';
-  }
-
-  @override
   String get trim_saveChoiceBody =>
       'Ni \"Hifadhi kama rekodi mpya\" pekee inayobakiza rekodi ya awali.';
 
   @override
   String get trim_keepSegmentsSeparate => 'Weka sehemu tofauti';
-
-  @override
-  String get trim_saveAsNewRecording => 'Hifadhi kama rekodi mpya';
 
   @override
   String get trim_removeStretch => 'Ondoa kipande';
@@ -2798,9 +2775,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get classify_success => 'Rekodi imeainishwa';
-
-  @override
-  String get classify_register => 'Rejista';
 
   @override
   String get classify_selectRegister => 'Chagua rejista';
