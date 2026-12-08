@@ -757,10 +757,7 @@ Path: @/lib/features/recording/presentation
   [./widgets/web_part_panel.dart](widgets/web_part_panel.dart)
   for per-part overrides in the trim editor (a choice whose resulting
   triple equals the secondary is not offered). There is no inline "same
-  as primary" error. Call sites must thread the **full** primary triple into the
-  pickers — with only the genre id the hide-logic under-restricts and a
-  colliding triple gets through, which is why those parameters are
-  `required` even where they are nullable. The two surfaces that still
+  as primary" error. The two surfaces that still
   warn both target **legacy rows** — the app can no longer create a
   colliding row, but the database can already hold one: the detail
   screen's «Falta», resolved by removing the secondary, and `TrimEditorScreen`, which refuses to open for
