@@ -1186,6 +1186,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_savedAsNewRecording => '새 녹음으로 저장됨';
 
   @override
+  String get trim_cutSaved => '자른 내용 저장됨';
+
+  @override
+  String get trim_volumeAdjusted => '볼륨 조정됨';
+
+  @override
   String get trim_saveCutTitle => '자른 내용 저장';
 
   @override

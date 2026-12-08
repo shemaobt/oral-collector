@@ -356,6 +356,8 @@
   "trim_saveAsNewRecording": "Simpan sebagai rekaman baru",
   "trim_removeStretch": "Hapus bagian",
   "trim_savedAsNewRecording": "Disimpan sebagai rekaman baru",
+  "trim_cutSaved": "Potongan disimpan",
+  "trim_volumeAdjusted": "Volume disesuaikan",
   "trim_saveCutTitle": "Simpan potongan",
   "trim_saveOver": "Simpan menimpa",
   "trim_saveOverMeta": "Hanya sisanya yang tetap ada.",

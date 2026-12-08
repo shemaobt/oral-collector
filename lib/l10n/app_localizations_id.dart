@@ -1227,6 +1227,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_savedAsNewRecording => 'Disimpan sebagai rekaman baru';
 
   @override
+  String get trim_cutSaved => 'Potongan disimpan';
+
+  @override
+  String get trim_volumeAdjusted => 'Volume disesuaikan';
+
+  @override
   String get trim_saveCutTitle => 'Simpan potongan';
 
   @override

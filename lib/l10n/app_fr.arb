@@ -356,6 +356,8 @@
   "trim_saveAsNewRecording": "Enregistrer comme nouvel enregistrement",
   "trim_removeStretch": "Supprimer le passage",
   "trim_savedAsNewRecording": "Enregistré comme nouvel enregistrement",
+  "trim_cutSaved": "Coupe enregistrée",
+  "trim_volumeAdjusted": "Volume ajusté",
   "trim_saveCutTitle": "Enregistrer la coupe",
   "trim_saveOver": "Enregistrer par-dessus",
   "trim_saveOverMeta": "Seul ce qui reste est gardé.",

@@ -356,6 +356,8 @@
   "trim_saveAsNewRecording": "Hifadhi kama rekodi mpya",
   "trim_removeStretch": "Ondoa kipande",
   "trim_savedAsNewRecording": "Imehifadhiwa kama rekodi mpya",
+  "trim_cutSaved": "Ukataji umehifadhiwa",
+  "trim_volumeAdjusted": "Sauti imerekebishwa",
   "trim_saveCutTitle": "Hifadhi ukataji",
   "trim_saveOver": "Hifadhi juu yake",
   "trim_saveOverMeta": "Kilichobaki pekee ndicho kinakaa.",

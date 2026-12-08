@@ -1235,6 +1235,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_savedAsNewRecording => 'Seivim pinis olsem nupela rekoding';
 
   @override
+  String get trim_cutSaved => 'Kat i seiv pinis';
+
+  @override
+  String get trim_volumeAdjusted => 'Volium i stret pinis';
+
+  @override
   String get trim_saveCutTitle => 'Seivim kat';
 
   @override

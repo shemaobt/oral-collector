@@ -356,6 +356,8 @@
   "trim_saveAsNewRecording": "Guardar como nueva grabación",
   "trim_removeStretch": "Eliminar fragmento",
   "trim_savedAsNewRecording": "Guardada como nueva grabación",
+  "trim_cutSaved": "Corte guardado",
+  "trim_volumeAdjusted": "Volumen ajustado",
   "trim_saveCutTitle": "Guardar el corte",
   "trim_saveOver": "Guardar encima",
   "trim_saveOverMeta": "Queda solo lo que sobró.",

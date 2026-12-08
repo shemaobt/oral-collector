@@ -356,6 +356,8 @@
   "trim_saveAsNewRecording": "حفظ كتسجيل جديد",
   "trim_removeStretch": "إزالة المقطع",
   "trim_savedAsNewRecording": "تم الحفظ كتسجيل جديد",
+  "trim_cutSaved": "تم حفظ القص",
+  "trim_volumeAdjusted": "تم ضبط الصوت",
   "trim_saveCutTitle": "حفظ القص",
   "trim_saveOver": "الحفظ فوق الأصل",
   "trim_saveOverMeta": "يبقى ما تبقّى فقط.",

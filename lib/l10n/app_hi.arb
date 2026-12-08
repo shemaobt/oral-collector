@@ -356,6 +356,8 @@
   "trim_saveAsNewRecording": "नई रिकॉर्डिंग के रूप में सहेजें",
   "trim_removeStretch": "अंश हटाएँ",
   "trim_savedAsNewRecording": "नई रिकॉर्डिंग के रूप में सहेजा गया",
+  "trim_cutSaved": "कट सहेजा गया",
+  "trim_volumeAdjusted": "आवाज़ ठीक की गई",
   "trim_saveCutTitle": "कट सहेजें",
   "trim_saveOver": "ऊपर ही सहेजें",
   "trim_saveOverMeta": "सिर्फ़ बचा हुआ हिस्सा रहेगा।",
