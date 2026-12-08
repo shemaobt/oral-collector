@@ -2264,6 +2264,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_cleaningFailed => '클리닝 시작에 실패했습니다';
 
   @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '나머지는 시작되지 않았습니다.',
+    );
+    return '$started. $_temp0';
+  }
+
+  @override
   String admin_cleaningPartial(int success, int total) {
     return '$total개 녹음 중 $success개 클리닝이 시작되었습니다';
   }

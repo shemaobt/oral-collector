@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
+import 'package:oral_collector/features/admin/data/providers.dart';
+import 'package:oral_collector/features/admin/presentation/notifiers/admin_notifier.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/cleaning_section.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -12,6 +16,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_table.dart';
 
+import '../../../../support/admin_data.dart';
 import '../../../../support/router_app.dart';
 import '../../../../support/text_scale.dart';
 
@@ -37,6 +42,71 @@ Recording _recording(String id, {String? title}) => Recording(
   cleaningStatus: 'needs_cleaning',
   recordedAt: DateTime(2026),
 );
+
+class _Server extends FakeAdminData {
+  _Server(this.queue);
+
+  final List<Recording> queue;
+  final refused = <String>{};
+  Completer<void>? starting;
+
+  @override
+  Future<List<Recording>> fetchCleaningQueue() async => List.of(queue);
+
+  @override
+  Future<void> triggerClean(String recordingId) async {
+    await starting?.future;
+    if (refused.contains(recordingId)) throw Exception('refused');
+    queue.removeWhere((r) => r.id == recordingId);
+  }
+}
+
+Future<_Server> _serve(WidgetTester tester, List<Recording> queue) async {
+  final server = _Server(queue);
+  tester.view.physicalSize = const Size(1280, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final app = ProviderContainer(
+    overrides: [
+      syncNotifierProvider.overrideWith(OnlineSync.new),
+      isWebPlatformProvider.overrideWithValue(true),
+      adminRepositoryProvider.overrideWithValue(server),
+    ],
+  );
+  addTearDown(app.dispose);
+  await app.read(adminNotifierProvider.notifier).refreshCleaningQueue();
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: app,
+      child: MaterialApp(
+        theme: AppTheme.lightTheme,
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Consumer(
+              builder: (context, ref, _) => CleaningSection(
+                recordings: ref.watch(adminNotifierProvider).cleaningQueue,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  return server;
+}
+
+Future<void> _tap(WidgetTester tester, String words) async {
+  await tester.tap(find.bySemanticsLabel(words).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _letNoticesGo(WidgetTester tester) async {
+  await tester.pump(const Duration(minutes: 1));
+  await tester.pumpAndSettle();
+}
 
 Future<void> _show(
   WidgetTester tester,
@@ -229,5 +299,120 @@ void main() {
     await tester.pump();
 
     expect(find.text('1 na fila'), findsOneWidget);
+  });
+
+  testWidgets('when the server refuses both marked, «Tentar de novo» starts '
+      'the same two once it accepts', (tester) async {
+    final server = await _serve(tester, [
+      _recording('a', title: 'A criação'),
+      _recording('b', title: 'O dilúvio'),
+    ]);
+    server.refused.addAll({'a', 'b'});
+    await _tap(tester, 'Marcar todas');
+
+    await _tap(tester, 'Limpar 2 marcadas');
+
+    expect(find.text('A limpeza não começou.'), findsOneWidget);
+    expect(find.text('2 na fila'), findsOneWidget);
+
+    server.refused.clear();
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('A criação'), findsNothing);
+    expect(find.text('O dilúvio'), findsNothing);
+    expect(find.text(_none), findsOneWidget);
+    await _letNoticesGo(tester);
+  });
+
+  testWidgets('the notice counts what started', (tester) async {
+    final server = await _serve(tester, [
+      _recording('a', title: 'A criação'),
+      _recording('b', title: 'O dilúvio'),
+      _recording('c', title: 'A torre'),
+      _recording('d', title: 'O êxodo'),
+      _recording('e', title: 'A arca'),
+    ]);
+    server.refused.add('b');
+
+    await _tap(tester, 'Marcar A criação');
+    await _tap(tester, 'Marcar O dilúvio');
+    await _tap(tester, 'Limpar 2 marcadas');
+
+    expect(
+      find.text('Limpeza começou em 1 de 2 gravações. A outra não.'),
+      findsOneWidget,
+    );
+    expect(find.text('Tentar de novo'), findsNothing);
+    await _letNoticesGo(tester);
+
+    await _tap(tester, 'Marcar A torre');
+    await _tap(tester, 'Marcar O êxodo');
+    await _tap(tester, 'Limpar 2 marcadas');
+
+    expect(find.text('Limpeza começou em 2 de 2 gravações'), findsOneWidget);
+    await _letNoticesGo(tester);
+
+    await _tap(tester, 'Limpar A arca');
+
+    expect(find.text('Limpeza começou'), findsOneWidget);
+    expect(find.text('O dilúvio'), findsOneWidget);
+    expect(find.text('A arca'), findsNothing);
+    await _letNoticesGo(tester);
+  });
+
+  testWidgets('a row\'s «Limpar» refused offers «Tentar de novo», which starts '
+      'that one recording', (tester) async {
+    final server = await _serve(tester, [
+      _recording('a', title: 'A criação'),
+      _recording('b', title: 'O dilúvio'),
+    ]);
+    server.refused.add('a');
+
+    await _tap(tester, 'Limpar A criação');
+
+    expect(find.text('A limpeza não começou.'), findsOneWidget);
+
+    server.refused.clear();
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('A criação'), findsNothing);
+    expect(find.text('O dilúvio'), findsOneWidget);
+    await _letNoticesGo(tester);
+  });
+
+  testWidgets('while a cleaning starts every «Limpar» is off, with no turning '
+      'circle', (tester) async {
+    final server = await _serve(tester, [_recording('a', title: 'A criação')]);
+    server.starting = Completer<void>();
+    await _tap(tester, 'Marcar A criação');
+
+    await tester.tap(find.bySemanticsLabel('Limpar 1 marcada').last);
+    await tester.pump();
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Limpar 1 marcada').last),
+      isSemantics(isEnabled: false),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Limpar A criação').last),
+      isSemantics(isEnabled: false),
+    );
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    server.starting!.complete();
+    await tester.pumpAndSettle();
+    await _letNoticesGo(tester);
+  });
+
+  testWidgets('«Atualizar» asks the queue again', (tester) async {
+    final server = await _serve(tester, [_recording('a', title: 'A criação')]);
+    server.queue.add(_recording('b', title: 'O dilúvio'));
+
+    await _tap(tester, 'Atualizar');
+
+    expect(find.text('O dilúvio'), findsOneWidget);
+    expect(find.text('2 na fila'), findsOneWidget);
   });
 }

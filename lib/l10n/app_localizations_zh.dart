@@ -2250,6 +2250,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_cleaningFailed => '触发清理失败';
 
   @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '其余的没有开始。',
+    );
+    return '$started。$_temp0';
+  }
+
+  @override
   String admin_cleaningPartial(int success, int total) {
     return '已触发 $total 条录音中 $success 条的清理';
   }

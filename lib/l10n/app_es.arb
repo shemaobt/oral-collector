@@ -595,6 +595,7 @@
   "admin_selectAll": "Seleccionar Todos",
   "admin_cleaningTriggered": "Limpieza iniciada",
   "admin_cleaningFailed": "Error al iniciar limpieza",
+  "admin_cleaningOthersNot": "{started}. {missed, plural, =1{La otra no.} other{Las otras no.}}",
   "admin_cleaningPartial": "Limpieza iniciada para {success} de {total} grabaciones",
   "format_memberSince": "Miembro desde {date}",
   "format_member": "Miembro",

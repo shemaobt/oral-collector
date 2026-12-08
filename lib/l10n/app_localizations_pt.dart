@@ -2380,14 +2380,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_selectAll => 'Selecionar Todos';
 
   @override
-  String get admin_cleaningTriggered => 'Limpeza iniciada';
+  String get admin_cleaningTriggered => 'Limpeza começou';
 
   @override
-  String get admin_cleaningFailed => 'Falha ao iniciar limpeza';
+  String get admin_cleaningFailed => 'A limpeza não começou.';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'As outras não.',
+      one: 'A outra não.',
+    );
+    return '$started. $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {
-    return 'Limpeza iniciada para $success de $total gravações';
+    return 'Limpeza começou em $success de $total gravações';
   }
 
   @override

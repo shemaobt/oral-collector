@@ -2364,6 +2364,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_cleaningFailed => 'सफ़ाई शुरू करने में विफल';
 
   @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'बाकी नहीं।',
+      one: 'दूसरी नहीं।',
+    );
+    return '$started। $_temp0';
+  }
+
+  @override
   String admin_cleaningPartial(int success, int total) {
     return '$total में से $success रिकॉर्डिंग्स के लिए सफ़ाई शुरू की गई';
   }

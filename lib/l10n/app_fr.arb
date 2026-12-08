@@ -595,6 +595,7 @@
   "admin_selectAll": "Tout Sélectionner",
   "admin_cleaningTriggered": "Nettoyage déclenché",
   "admin_cleaningFailed": "Échec du déclenchement du nettoyage",
+  "admin_cleaningOthersNot": "{started}. {missed, plural, =1{L’autre non.} other{Les autres non.}}",
   "admin_cleaningPartial": "Nettoyage déclenché pour {success} sur {total} enregistrements",
   "format_memberSince": "Membre depuis {date}",
   "format_member": "Membre",

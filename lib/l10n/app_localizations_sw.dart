@@ -2365,6 +2365,17 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_cleaningFailed => 'Imeshindwa kuanzisha usafishaji';
 
   @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'Nyingine hazikuanza.',
+      one: 'Nyingine haikuanza.',
+    );
+    return '$started. $_temp0';
+  }
+
+  @override
   String admin_cleaningPartial(int success, int total) {
     return 'Usafishaji umeanzishwa kwa $success kati ya $total rekodi';
   }

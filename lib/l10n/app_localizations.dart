@@ -3710,6 +3710,12 @@ abstract class AppLocalizations {
   /// **'Failed to trigger cleaning'**
   String get admin_cleaningFailed;
 
+  /// No description provided for @admin_cleaningOthersNot.
+  ///
+  /// In en, this message translates to:
+  /// **'{started}. {missed, plural, =1{The other did not.} other{The others did not.}}'**
+  String admin_cleaningOthersNot(String started, int missed);
+
   /// No description provided for @admin_cleaningPartial.
   ///
   /// In en, this message translates to:

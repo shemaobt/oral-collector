@@ -595,6 +595,7 @@
   "admin_selectAll": "전체 선택",
   "admin_cleaningTriggered": "클리닝이 시작되었습니다",
   "admin_cleaningFailed": "클리닝 시작에 실패했습니다",
+  "admin_cleaningOthersNot": "{started}. {missed, plural, other{나머지는 시작되지 않았습니다.}}",
   "admin_cleaningPartial": "{total}개 녹음 중 {success}개 클리닝이 시작되었습니다",
   "format_memberSince": "{date}부터 구성원",
   "format_member": "구성원",

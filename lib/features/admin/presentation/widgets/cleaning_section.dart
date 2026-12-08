@@ -68,38 +68,50 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
     });
   }
 
-  Future<void> _cleanSingle(String recordingId) async {
-    final success = await ref
-        .read(adminNotifierProvider.notifier)
-        .triggerClean(recordingId);
-    if (mounted) {
-      final l10n = AppLocalizations.of(context);
-      showQuickNotice(
-        context,
-        success ? l10n.admin_cleaningTriggered : l10n.admin_cleaningFailed,
-        tone: success ? QuickNoticeTone.calm : QuickNoticeTone.failed,
-      );
-    }
-    _selectedIds.remove(recordingId);
-  }
+  void _clean(List<String> ids) => _start(
+    ids,
+    ref.read(adminNotifierProvider.notifier),
+    quickNoticeOf(context),
+    AppLocalizations.of(context),
+  );
 
-  Future<void> _cleanSelected(List<String> ids) async {
-    setState(() => _isCleaning = true);
-    final count = await ref
-        .read(adminNotifierProvider.notifier)
-        .triggerBatchClean(ids);
-
+  Future<void> _start(
+    List<String> ids,
+    AdminNotifier admin,
+    QuickNotice notices,
+    AppLocalizations l10n,
+  ) async {
+    if (mounted) setState(() => _isCleaning = true);
+    final started = await admin.triggerBatchClean(ids);
     if (mounted) {
-      showQuickNotice(
-        context,
-        AppLocalizations.of(context).admin_cleaningPartial(count, ids.length),
-        tone: count > 0 ? QuickNoticeTone.calm : QuickNoticeTone.failed,
-      );
       setState(() {
         _isCleaning = false;
-        _selectedIds.clear();
+        _selectedIds.removeAll(ids);
       });
     }
+    notices.show(
+      switch (started) {
+        0 => l10n.admin_cleaningFailed,
+        1 when ids.length == 1 => l10n.admin_cleaningTriggered,
+        _ when started == ids.length => l10n.admin_cleaningPartial(
+          started,
+          ids.length,
+        ),
+        _ => l10n.admin_cleaningOthersNot(
+          l10n.admin_cleaningPartial(started, ids.length),
+          ids.length - started,
+        ),
+      },
+      tone: started == ids.length
+          ? QuickNoticeTone.calm
+          : QuickNoticeTone.failed,
+      action: started == 0
+          ? QuickNoticeAction(
+              l10n.common_retry,
+              () => _start(ids, admin, notices, l10n),
+            )
+          : null,
+    );
   }
 
   @override
@@ -153,9 +165,7 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
                       label: l10n.admin_cleanSelected(marked.length),
                       sign: Sign.eraser,
                       size: HandCutButtonSize.small,
-                      onPressed: _isCleaning
-                          ? null
-                          : () => _cleanSelected(marked),
+                      onPressed: _isCleaning ? null : () => _clean(marked),
                     ),
                 ],
               ),
@@ -171,7 +181,7 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
             marked: _selectedIds,
             onMark: _toggleSelection,
             onMarkAll: _toggleSelectAll,
-            onClean: _cleanSingle,
+            onClean: _isCleaning ? null : (id) => _clean([id]),
           ),
       ],
     );
@@ -191,7 +201,7 @@ class _QueueTable extends StatelessWidget {
   final Set<String> marked;
   final ValueChanged<String> onMark;
   final VoidCallback onMarkAll;
-  final ValueChanged<String> onClean;
+  final ValueChanged<String>? onClean;
 
   @override
   Widget build(BuildContext context) {
@@ -221,7 +231,10 @@ class _QueueTable extends StatelessWidget {
             semanticLabel: l10n.admin_cleanRecording(title),
             tone: HandCutButtonTone.quietOnCard,
             size: HandCutButtonSize.small,
-            onPressed: () => onClean(r.id),
+            onPressed: switch (onClean) {
+              final clean? => () => clean(r.id),
+              null => null,
+            },
           ),
         ],
       );

@@ -595,6 +595,7 @@
   "admin_selectAll": "Pilih Semua",
   "admin_cleaningTriggered": "Pembersihan dimulai",
   "admin_cleaningFailed": "Gagal memulai pembersihan",
+  "admin_cleaningOthersNot": "{started}. {missed, plural, other{Sisanya tidak.}}",
   "admin_cleaningPartial": "Pembersihan dimulai untuk {success} dari {total} rekaman",
   "format_memberSince": "Anggota sejak {date}",
   "format_member": "Anggota",
