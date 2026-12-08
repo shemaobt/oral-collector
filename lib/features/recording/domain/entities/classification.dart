@@ -92,3 +92,21 @@ class SecondaryValues {
     return hasGenre && hasRegister;
   }
 }
+
+class ClassifyResult {
+  final String genreId;
+  final String? subcategoryId;
+  final String? registerId;
+  final String? secondaryGenreId;
+  final String? secondarySubcategoryId;
+  final String? secondaryRegisterId;
+
+  const ClassifyResult({
+    required this.genreId,
+    this.subcategoryId,
+    this.registerId,
+    this.secondaryGenreId,
+    this.secondarySubcategoryId,
+    this.secondaryRegisterId,
+  });
+}

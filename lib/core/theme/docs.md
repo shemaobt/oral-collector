@@ -58,9 +58,7 @@ Path: @/lib/core/theme
   «sent and fine»; `accent` reads «happening now» and «waits for the person»;
   `error` reads «did not work».
 - `onPrimary` (ENG-374) is the content color for text/icons drawn on a
-  `primary`-filled surface, e.g. the recording detail screen's
-  `CompleteFichaPill`
-  ([/lib/features/recording/presentation/widgets/complete_ficha_pill.dart](/lib/features/recording/presentation/widgets/complete_ficha_pill.dart)).
+  `primary`-filled surface.
   The Material `ColorScheme.onPrimary` reads the same pair in both themes (the
   page tone in light, `darkBackground` in dark), never pure white on cream.
 - The kit's own roles (ENG-3004): `pale` (rest on a card), `tint` (switched-off
