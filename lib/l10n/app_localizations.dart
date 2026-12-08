@@ -6332,6 +6332,18 @@ abstract class AppLocalizations {
   /// **'Also classified as {classification}'**
   String recording_alsoClassifiedAsLine(String classification);
 
+  /// No description provided for @recording_secondClassification.
+  ///
+  /// In en, this message translates to:
+  /// **'Another classification'**
+  String get recording_secondClassification;
+
+  /// No description provided for @recording_secondBesides.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}. Besides {classification}.'**
+  String recording_secondBesides(String title, String classification);
+
   /// No description provided for @recording_secondSubcategory.
   ///
   /// In en, this message translates to:

@@ -25,21 +25,25 @@ class TwoGenres extends GenreNotifier {
   );
 }
 
-LocalRecordingEntity narrativeRecording() => LocalRecordingEntity(
-  id: 'rec-1',
-  projectId: 'p1',
-  genreId: 'narrative',
-  subcategoryId: 'origin',
-  registerId: 'casual',
-  title: 'The river',
-  durationSeconds: 1,
-  fileSizeBytes: 1,
-  format: 'm4a',
-  localFilePath: '',
-  uploadStatus: 'uploaded',
-  cleaningStatus: 'none',
-  recordedAt: DateTime(2026),
-  createdAt: DateTime(2026),
-  retryCount: 0,
-  uploadedBytes: 0,
-);
+LocalRecordingEntity narrativeRecording({(String, String, String)? second}) =>
+    LocalRecordingEntity(
+      id: 'rec-1',
+      projectId: 'p1',
+      genreId: 'narrative',
+      subcategoryId: 'origin',
+      registerId: 'casual',
+      secondaryGenreId: second?.$1,
+      secondarySubcategoryId: second?.$2,
+      secondaryRegisterId: second?.$3,
+      title: 'The river',
+      durationSeconds: 1,
+      fileSizeBytes: 1,
+      format: 'm4a',
+      localFilePath: '',
+      uploadStatus: 'uploaded',
+      cleaningStatus: 'none',
+      recordedAt: DateTime(2026),
+      createdAt: DateTime(2026),
+      retryCount: 0,
+      uploadedBytes: 0,
+    );

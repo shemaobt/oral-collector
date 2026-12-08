@@ -3981,6 +3981,14 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get recording_secondClassification => 'Uainishaji mwingine';
+
+  @override
+  String recording_secondBesides(String title, String classification) {
+    return '$title. Zaidi ya $classification.';
+  }
+
+  @override
   String get recording_secondSubcategory => 'Kategoria ndogo';
 
   @override

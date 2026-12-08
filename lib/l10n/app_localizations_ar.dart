@@ -4072,6 +4072,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get recording_secondClassification => 'تصنيف آخر';
+
+  @override
+  String recording_secondBesides(String title, String classification) {
+    return '$title. إضافة إلى $classification.';
+  }
+
+  @override
   String get recording_secondSubcategory => 'الفئة الفرعية';
 
   @override

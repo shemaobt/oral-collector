@@ -3947,6 +3947,14 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get recording_secondClassification => 'Narapela grup';
+
+  @override
+  String recording_secondBesides(String title, String classification) {
+    return '$title. Antap long $classification.';
+  }
+
+  @override
   String get recording_secondSubcategory => 'Liklik grup';
 
   @override
