@@ -78,6 +78,8 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   ExcludeRangeDraft? _excludeDraft;
 
   bool _saving = false;
+  final Object _failedSave = Object();
+  QuickNotice? _failedSaveOn;
 
   int? _openPart;
 
@@ -102,6 +104,15 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _transportPositionSub?.cancel();
     _transportStateSub?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) ?? true) return;
+    final on = _failedSaveOn;
+    _failedSaveOn = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) => on?.drop(_failedSave));
   }
 
   /// The notifier resolves the recording row; the widget owns the player, the
@@ -537,14 +548,16 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         );
         _leave();
       case TrimSaveFailed():
-        showQuickNotice(
-          context,
+        final notices = quickNoticeOf(context);
+        _failedSaveOn = withDivisions ? null : notices;
+        notices.show(
           l10n.trim_notSaved,
           tone: QuickNoticeTone.failed,
           action: QuickNoticeAction(
             l10n.common_retry,
             () => unawaited(retry()),
           ),
+          key: _failedSave,
         );
       case TrimSaveStillRunning():
         showQuickNotice(context, l10n.trim_stillRunning);

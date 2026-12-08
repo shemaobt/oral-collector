@@ -550,6 +550,10 @@ void main() {
           path: '/recording/:id',
           builder: (_, s) => Text('page of ${s.pathParameters['id']}'),
         ),
+        GoRoute(
+          path: '/recording/:id/trim/divide',
+          builder: (_, _) => const Text('divide'),
+        ),
         GoRoute(path: '/recordings', builder: (_, _) => const Text('list')),
       ],
     );
@@ -869,41 +873,6 @@ void main() {
     expect(find.text(l10n.trim_saveParts(2)), findsOneWidget);
   });
 
-  testWidgets('on the phone, «Salvar» with only the volume changed saves '
-      'at once; a failed save keeps the editor as it was, and «Tentar de '
-      'novo» saves the volume again', (tester) async {
-    final fake = _FakeTrimEditorNotifier(
-      recording: recording,
-      outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
-      splitPoints: const [],
-      gainDb: VolumeStep.louder.gainDb,
-    );
-    final router = await pumpRouted(tester, fake, isWeb: false);
-
-    await tester.tap(find.widgetWithText(AppButton, l10n.common_save));
-    await settle(tester);
-
-    expect(find.text(l10n.trim_saveCutTitle), findsNothing);
-    expect(location(router), '/recording/$_recordingId/trim');
-    expect(find.text(l10n.trim_notSaved), findsOneWidget);
-    expect(
-      tester
-          .widget<AppSelector>(
-            find.descendant(
-              of: find.byType(VolumeSection),
-              matching: find.byType(AppSelector),
-            ),
-          )
-          .selectedIndex,
-      VolumeStep.louder.index,
-    );
-
-    await tester.tap(find.text(l10n.common_retry));
-    await settle(tester);
-
-    expect(fake._modes, [TrimSaveMode.boostOnly, TrimSaveMode.boostOnly]);
-  });
-
   testWidgets('on the phone, «Tentar de novo» after a stretch was taken out '
       'since the failed volume save asks «Salvar o corte» first', (
     tester,
@@ -925,6 +894,138 @@ void main() {
 
     expect(find.text(l10n.trim_saveCutTitle), findsOneWidget);
     expect(fake._modes, [TrimSaveMode.boostOnly]);
+  });
+
+  _FakeTrimEditorNotifier failingCut({bool cut = true}) =>
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
+        splitPoints: const [],
+        gainDb: VolumeStep.louder.gainDb,
+        excludedRanges: [
+          if (cut) const ExcludedRange(startFraction: 0.4, endFraction: 0.5),
+        ],
+      );
+
+  Future<void> tapSave(WidgetTester tester) async {
+    tester
+        .widget<AppButton>(find.widgetWithText(AppButton, l10n.common_save))
+        .onPressed!();
+    await settle(tester);
+  }
+
+  for (final (what, mode, kept) in [
+    ('only the volume', TrimSaveMode.boostOnly, '0:10'),
+    ('a cut saved over', TrimSaveMode.removeStretch, '0:09'),
+    ('a cut saved as new', TrimSaveMode.saveAsNew, '0:09'),
+  ]) {
+    testWidgets('on the phone, $what that fails keeps the editor as it was, '
+        'and «Tentar de novo» saves it the same way without asking', (
+      tester,
+    ) async {
+      final fake = failingCut(cut: mode != TrimSaveMode.boostOnly);
+      final router = await pumpRouted(tester, fake, isWeb: false);
+      await tapSave(tester);
+      final pick = switch (mode) {
+        TrimSaveMode.saveAsNew => l10n.trim_saveAsNew,
+        TrimSaveMode.removeStretch => l10n.trim_saveOver,
+        _ => null,
+      };
+      if (pick != null) await tester.tap(find.text(pick));
+      await settle(tester);
+
+      expect(location(router), '/recording/$_recordingId/trim');
+      expect(find.text(l10n.trim_notSaved), findsOneWidget);
+      expect(find.text(l10n.trim_cutKeeps(kept)), findsOneWidget);
+      expect(
+        tester
+            .widget<AppSelector>(
+              find.descendant(
+                of: find.byType(VolumeSection),
+                matching: find.byType(AppSelector),
+              ),
+            )
+            .selectedIndex,
+        VolumeStep.louder.index,
+      );
+
+      await tester.tap(find.text(l10n.common_retry));
+      await settle(tester);
+
+      expect(find.text(l10n.trim_saveCutTitle), findsNothing);
+      expect(fake._modes, [mode, mode]);
+    });
+  }
+
+  testWidgets('on the phone, leaving the editor after a failed save takes '
+      '«Tentar de novo» away with it', (tester) async {
+    final fake = failingCut();
+    final router = await pumpRouted(tester, fake, isWeb: false);
+    await tapSave(tester);
+    await tester.tap(find.text(l10n.trim_saveOver));
+    await settle(tester);
+
+    router.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(find.text(l10n.common_retry), findsNothing);
+
+    await settle(tester);
+
+    expect(location(router), '/recording/$_recordingId');
+    expect(find.text(l10n.common_retry), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('on the phone, a screen opened over the editor after a failed '
+      'save takes «Tentar de novo» away', (tester) async {
+    final fake = failingCut();
+    final router = await pumpRouted(tester, fake, isWeb: false);
+    await tapSave(tester);
+    await tester.tap(find.text(l10n.trim_saveOver));
+    await settle(tester);
+
+    unawaited(router.push('/recording/$_recordingId/trim/divide'));
+    await settle(tester);
+
+    expect(find.text('divide'), findsOneWidget);
+    expect(find.text(l10n.common_retry), findsNothing);
+  });
+
+  testWidgets('on the phone, going elsewhere after a failed save takes '
+      '«Tentar de novo» away', (tester) async {
+    final fake = failingCut();
+    final router = await pumpRouted(tester, fake, isWeb: false);
+    await tapSave(tester);
+    await tester.tap(find.text(l10n.trim_saveOver));
+    await settle(tester);
+
+    router.go('/recordings');
+    await settle(tester);
+
+    expect(find.text('list'), findsOneWidget);
+    expect(find.text(l10n.common_retry), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('on the phone, «Salvar» after a failed save takes the failed '
+      'notice down, so the way picked next is the one saved', (tester) async {
+    final fake = failingCut();
+    await pumpRouted(tester, fake, isWeb: false);
+    await tapSave(tester);
+    await tester.tap(find.text(l10n.trim_saveOver));
+    await settle(tester);
+
+    await tapSave(tester);
+
+    expect(find.text(l10n.trim_saveCutTitle), findsOneWidget);
+    expect(find.text(l10n.common_retry), findsNothing);
+
+    await tester.tap(find.text(l10n.trim_saveAsNew));
+    await settle(tester);
+
+    expect(fake._modes, [TrimSaveMode.removeStretch, TrimSaveMode.saveAsNew]);
   });
 
   Future<GoRouter> saveOnPhone(
