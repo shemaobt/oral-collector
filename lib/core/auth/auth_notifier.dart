@@ -53,8 +53,7 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> restoreSession() async {
     try {
       final prefs = await _readablePreferences();
-      _leftovers = prefs == null || (prefs.getBool(_leftoversKey) ?? false);
-      if (prefs == null) return;
+      _leftovers = prefs?.getBool(_leftoversKey) ?? false;
       if (_leftovers) return await _clearLeftovers();
 
       final accessToken = await _storage.read(key: _accessTokenKey);
@@ -278,6 +277,10 @@ class AuthNotifier extends Notifier<AuthState> {
     await _storage.delete(key: _cachedUserKey);
   }
 
+  Future<void> _saved(Future<bool> write) async {
+    if (!await write) throw PlatformException(code: 'preferences_not_saved');
+  }
+
   Future<SharedPreferences?> _readablePreferences() =>
       SharedPreferences.getInstance()
           .then<SharedPreferences?>((prefs) => prefs)
@@ -286,7 +289,7 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> _keepLeftovers() async {
     _leftovers = true;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_leftoversKey, true);
+    await _saved(prefs.setBool(_leftoversKey, true));
   }
 
   Future<void> _clearLeftovers() async {
@@ -297,7 +300,7 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> _forgetLeftovers() async {
     if (!_leftovers) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_leftoversKey);
+    await _saved(prefs.remove(_leftoversKey));
     _leftovers = false;
   }
 

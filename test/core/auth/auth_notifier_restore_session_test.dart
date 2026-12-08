@@ -13,6 +13,8 @@ import 'package:oral_collector/core/providers/secure_storage_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/failing_preferences.dart';
+
 class _MockStorage extends Mock implements FlutterSecureStorage {}
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
@@ -67,6 +69,22 @@ void main() {
       expect(container.read(authNotifierProvider).isAuthenticated, isTrue);
     },
   );
+
+  test('restoreSession restores as today when the preferences cannot be '
+      'read', () async {
+    when(
+      () => storage.read(key: 'access_token'),
+    ).thenAnswer((_) async => 'tok');
+    when(
+      () => storage.read(key: 'cached_user'),
+    ).thenAnswer((_) async => jsonEncode({'id': 'u1', 'email': 'a@b.com'}));
+    FailingPreferences.install(unreadable: true);
+
+    final container = makeContainer();
+    await container.read(authNotifierProvider.notifier).restoreSession();
+
+    expect(container.read(authNotifierProvider).currentUser?.id, 'u1');
+  });
 
   test(
     'restoreSession stays unauthenticated when no token is stored',
@@ -128,6 +146,25 @@ void main() {
       },
       'by creating an account': (app) => auth(app).signup('bia@b.com', 'pw'),
     };
+    test('while the mark cannot be dropped is not signed in, and is once '
+        'it can', () async {
+      final app = open();
+      await auth(app).login('ana@b.com', 'pw');
+      await auth(app).logout();
+      final heal = FailingPreferences.install();
+
+      await auth(app).login('bia@b.com', 'pw');
+      expect(app.read(authNotifierProvider).isAuthenticated, isFalse);
+
+      heal();
+      await auth(app).login('bia@b.com', 'pw');
+      SharedPreferences.resetStatic();
+      final reopened = open();
+      await auth(reopened).restoreSession();
+
+      expect(reopened.read(authNotifierProvider).currentUser?.id, 'u2');
+    });
+
     for (final MapEntry(key: name, value: signInBia) in signsIn.entries) {
       test('$name is the one the next opening restores', () async {
         final app = open();

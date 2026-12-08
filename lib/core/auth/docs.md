@@ -156,8 +156,9 @@ Path: @/lib/core/auth
   `AuthenticatedClient` sends no token. The next opening clears the leftovers
   before anything reads them and drops the mark only once they are gone; the
   next sign-in or sign-up drops it too. Preferences that cannot be read at the
-  opening count as a mark, without clearing anything; a mark that cannot be
-  written is reported and «Sair» still signs out.
+  opening restore as before the mark existed; a mark that cannot be written is
+  reported and «Sair» still signs out; a sign-in that cannot drop the mark
+  fails, and the next one tries again.
 - **Only the project roles follow the signed-in user, not a sign-out call
   (ENG-3088).** `RoleNotifier` watches `currentUser?.id` and rebuilds empty
   when it changes, and a fetch that returns after the user changed is dropped.

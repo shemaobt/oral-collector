@@ -20,7 +20,8 @@ import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
+
+import '../../support/failing_preferences.dart';
 
 final photo = XFile('f');
 
@@ -109,29 +110,6 @@ class _HeldStorage extends FlutterSecureStorage {
 }
 
 class _MockReporter extends Mock implements ErrorReporter {}
-
-class _BrokenPreferences extends SharedPreferencesStorePlatform {
-  static void install() {
-    final working = SharedPreferencesStorePlatform.instance;
-    SharedPreferencesStorePlatform.instance = _BrokenPreferences();
-    addTearDown(() => SharedPreferencesStorePlatform.instance = working);
-  }
-
-  @override
-  Future<Map<String, Object>> getAll() async =>
-      throw PlatformException(code: 'prefs');
-
-  @override
-  Future<bool> clear() async => throw PlatformException(code: 'prefs');
-
-  @override
-  Future<bool> remove(String key) async =>
-      throw PlatformException(code: 'prefs');
-
-  @override
-  Future<bool> setValue(String valueType, String key, Object value) async =>
-      throw PlatformException(code: 'prefs');
-}
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -462,18 +440,24 @@ void main() {
       expect(await notifier().handleUnauthorized(), isTrue);
     });
 
-    test('a «Sair» that can neither clear the vault nor keep that it '
-        'failed still signs out, asks the server and does not throw', () async {
-      final storage = _HeldStorage();
-      await signIn(storage);
-      storage.failOnce('delete access_token');
-      _BrokenPreferences.install();
+    test(
+      'a «Sair» that can neither clear the vault nor keep that it '
+      'failed reports both, signs out, asks the server and does not throw',
+      () async {
+        final storage = _HeldStorage();
+        await signIn(storage);
+        storage.failOnce('delete access_token');
+        FailingPreferences.install();
 
-      await notifier().logout();
+        await notifier().logout();
 
-      expect(container.read(authNotifierProvider).isAuthenticated, isFalse);
-      verify(() => repo.logout('r1')).called(1);
-    });
+        expect(container.read(authNotifierProvider).isAuthenticated, isFalse);
+        verify(() => repo.logout('r1')).called(1);
+        verify(
+          () => reporter.reportError(isA<PlatformException>(), any()),
+        ).called(2);
+      },
+    );
 
     group('a «Sair» the vault refused, at the next opening:', () {
       setUp(() async {
@@ -516,27 +500,6 @@ void main() {
         verifyNever(() => repo.refreshToken(any()));
         expect(container.read(authNotifierProvider).isAuthenticated, isFalse);
       });
-
-      test(
-        'that cannot read the preferences asks the server nothing',
-        () async {
-          when(() => repo.getMe('a1')).thenAnswer((_) async => user);
-          SharedPreferences.setMockInitialValues({});
-          _BrokenPreferences.install();
-          await openAgain(vaultRefuses: true);
-
-          await notifier().refreshSessionIfOnline();
-          await container
-              .read(authenticatedClientProvider)
-              .get('/api/projects');
-
-          verifyNever(() => repo.getMe(any()));
-          expect(sent.map((request) => request.headers['Authorization']), [
-            null,
-          ]);
-          expect(container.read(authNotifierProvider).isAuthenticated, isFalse);
-        },
-      );
 
       test('clears what stayed once the vault works again', () async {
         await openAgain(vaultRefuses: false);
