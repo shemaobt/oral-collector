@@ -82,7 +82,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   _Question? _answered;
   final Map<String, int> _deletedAtGeneration = {};
   final Map<String, _Undoable> _undoable = {};
-  final Set<String> _trashing = {};
+  final Map<String, Future<DeleteRecordingResult>> _trashing = {};
   int _previewAsk = 0;
   Timer? _searchWait;
   String _asked = '';
@@ -637,37 +637,45 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   Future<DeleteRecordingResult> _putInTrash(
     LocalRecordingEntity recording,
   ) async {
-    if (!_trashing.add(recording.id)) return DeleteRecordingResult.alreadyGone;
-    try {
-      ref.read(syncEngineProvider).stopUpload(recording.id);
-      final row = await _localRepo.getRecordingById(recording.id);
-      if (row == null) return DeleteRecordingResult.alreadyGone;
-      if ((row.serverId ?? '').isNotEmpty) return DeleteRecordingResult.failed;
-      final path = await resolveRecordingPath(row.localFilePath);
-      final String? trashed;
-      try {
-        trashed = path == null
-            ? null
-            : await RecordingTrash.putInTrash(
-                sourcePath: path,
-                metadata: row.toJson(),
-              );
-      } on FileSystemException catch (e, st) {
-        _reportUnexpected(e, st);
-        return DeleteRecordingResult.failed;
-      }
-      final file = trashed == null ? null : (trashed: trashed, path: path!);
-      if (!await _localRepo.deleteRecording(row.id)) {
-        if (file != null) {
-          await RecordingTrash.giveBackFile(file.trashed, to: file.path);
-        }
-        return DeleteRecordingResult.alreadyGone;
-      }
-      _undoable[row.id] = (row: row, file: file);
-      return DeleteRecordingResult.ok;
-    } finally {
-      _trashing.remove(recording.id);
+    final running = _trashing[recording.id];
+    if (running != null) {
+      final first = await running;
+      return first == DeleteRecordingResult.ok
+          ? DeleteRecordingResult.alreadyGone
+          : first;
     }
+    return _trashing[recording.id] = _trash(recording).whenComplete(() {
+      _trashing.remove(recording.id);
+    });
+  }
+
+  Future<DeleteRecordingResult> _trash(LocalRecordingEntity recording) async {
+    ref.read(syncEngineProvider).stopUpload(recording.id);
+    final row = await _localRepo.getRecordingById(recording.id);
+    if (row == null) return DeleteRecordingResult.alreadyGone;
+    if ((row.serverId ?? '').isNotEmpty) return DeleteRecordingResult.failed;
+    final path = await resolveRecordingPath(row.localFilePath);
+    final String? trashed;
+    try {
+      trashed = path == null
+          ? null
+          : await RecordingTrash.putInTrash(
+              sourcePath: path,
+              metadata: row.toJson(),
+            );
+    } on FileSystemException catch (e, st) {
+      _reportUnexpected(e, st);
+      return DeleteRecordingResult.failed;
+    }
+    final file = trashed == null ? null : (trashed: trashed, path: path!);
+    if (!await _localRepo.deleteRecording(row.id)) {
+      if (file != null) {
+        await RecordingTrash.giveBackFile(file.trashed, to: file.path);
+      }
+      return DeleteRecordingResult.alreadyGone;
+    }
+    _undoable[row.id] = (row: row, file: file);
+    return DeleteRecordingResult.ok;
   }
 
   Future<bool> undoDelete(String id) async {
@@ -678,15 +686,23 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         !await RecordingTrash.giveBackFile(file.trashed, to: file.path)) {
       return false;
     }
-    final row = held.row;
-    await _localRepo.insertRecording(
-      (row.uploadStatus == 'uploading'
-              ? row.copyWith(uploadStatus: 'local')
-              : row)
-          .toCompanion(false),
-    );
+    final row = held.row.uploadStatus == 'uploading'
+        ? held.row.copyWith(uploadStatus: 'local')
+        : held.row;
+    await _localRepo.insertRecording(row.toCompanion(false));
     _deletedAtGeneration.remove(id);
-    await fetchRecordings();
+    final back = entityShownTo(row, _viewer);
+    if (back != null) {
+      state = state.copyWith(
+        recordings: [
+          for (final r in state.recordings)
+            if (r.id != id) r,
+          ..._withDevice([back]),
+        ]..sort((a, b) => b.recordedAt.compareTo(a.recordedAt)),
+      );
+    }
+    _askNumbersAgain();
+    unawaited(fetchRecordings());
     return true;
   }
 
