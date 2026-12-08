@@ -2327,6 +2327,29 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_clean => 'Klinim';
 
   @override
+  String get admin_markAll => 'Makim olgeta';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'Makim $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'Klinim $title';
+  }
+
+  @override
+  String admin_inQueueCount(int count) {
+    return '$count i wet long lain';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count i gat mak';
+  }
+
+  @override
   String get admin_deselectAll => 'Rausim makim olgeta';
 
   @override
@@ -2337,6 +2360,17 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => 'Klining i no inap stat';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'Ol narapela i no stat.',
+      one: 'Narapela i no stat.',
+    );
+    return '$started. $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {
