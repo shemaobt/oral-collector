@@ -203,9 +203,11 @@ Path: @/lib/features/recording/data
   `RecordingApiRepositoryImpl`, and `RecordingSessionRepository`. See
   [./repositories/docs.md](repositories/docs.md).
 - `services/stopped_web_send.dart` discards a stopped web send: for each of
-  its shadow rows still there when the discard runs, it deletes the server's
-  recording, then the row. Any refusal or failure of the delete (unreachable,
-  403, 409, 5xx) stops it, so nothing more leaves the browser; a 404 counts as
+  its shadow rows still there when the discard runs, it asks the server for
+  the recording and deletes it unless the server holds it complete (the save
+  path's `isFinishedRecording`: a finished recording is never deleted), then
+  the row. Any refusal or failure (unreachable, 403, 409, 5xx, or no answer
+  within 30 s) stops it, so nothing more leaves the browser; a 404 counts as
   deleted.
 - `services/direct_recording_uploader.dart` (`DirectRecordingUploader`) is
   the web file-import upload path: it creates the server metadata, then
