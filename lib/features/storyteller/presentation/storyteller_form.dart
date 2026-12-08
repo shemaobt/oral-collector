@@ -444,6 +444,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
                 AppWordButton(
                   label: l10n.common_delete,
                   sign: Sign.trash,
+                  signSize: _deleteSign,
                   padding: const EdgeInsets.symmetric(
                     horizontal: SpacingScale.s4,
                   ),
