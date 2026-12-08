@@ -2434,6 +2434,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_clean => 'تنظيف';
 
   @override
+  String get admin_markAll => 'تحديد الكل';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'تحديد $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'تنظيف $title';
+  }
+
+  @override
+  String admin_inQueueCount(int count) {
+    return '$count في القائمة';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محددة',
+      many: '$count محددة',
+      few: '$count محددة',
+      two: 'اثنتان محددتان',
+      one: 'واحدة محددة',
+      zero: 'لا شيء محدد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get admin_deselectAll => 'إلغاء تحديد الكل';
 
   @override
@@ -2444,6 +2477,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => 'فشل في بدء التنظيف';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'البقية لم تبدأ.',
+      many: 'البقية لم تبدأ.',
+      few: 'البقية لم تبدأ.',
+      two: 'الأخريان لم تبدآ.',
+      one: 'الأخرى لم تبدأ.',
+      zero: '',
+    );
+    return '$started. $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {

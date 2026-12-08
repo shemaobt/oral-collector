@@ -2348,6 +2348,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_clean => 'साफ़ करें';
 
   @override
+  String get admin_markAll => 'सभी चुनें';
+
+  @override
+  String admin_markRecording(String title) {
+    return '$title चुनें';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return '$title साफ़ करें';
+  }
+
+  @override
+  String admin_inQueueCount(int count) {
+    return 'कतार में $count';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count चुनी गईं';
+  }
+
+  @override
   String get admin_deselectAll => 'सभी अचयनित करें';
 
   @override
@@ -2358,6 +2381,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => 'सफ़ाई शुरू करने में विफल';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'बाकी नहीं।',
+      one: 'दूसरी नहीं।',
+    );
+    return '$started। $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {

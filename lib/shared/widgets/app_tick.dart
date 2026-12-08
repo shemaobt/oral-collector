@@ -20,6 +20,7 @@ class AppTick extends StatelessWidget {
     required this.marked,
     required this.onChanged,
     this.label,
+    this.semanticLabel,
     this.sentence = false,
     this.compact = false,
     this.onCard = false,
@@ -30,6 +31,7 @@ class AppTick extends StatelessWidget {
   final bool marked;
   final ValueChanged<bool>? onChanged;
   final String? label;
+  final String? semanticLabel;
   final bool sentence;
   final bool compact;
   final bool onCard;
@@ -103,7 +105,7 @@ class AppTick extends StatelessWidget {
       child: Semantics(
         checked: marked,
         enabled: enabled,
-        label: text,
+        label: semanticLabel ?? text,
         onTap: enabled ? () => onChanged!(!marked) : null,
         excludeSemantics: true,
         child: Opacity(
