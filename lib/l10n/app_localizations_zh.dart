@@ -1183,6 +1183,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_savedAsNewRecording => '已另存为新录音';
 
   @override
+  String get trim_saveCutTitle => '保存剪辑';
+
+  @override
+  String get trim_saveOver => '覆盖保存';
+
+  @override
+  String get trim_saveOverMeta => '只留下剩下的部分。';
+
+  @override
+  String get trim_saveAsNew => '另存为新的';
+
+  @override
+  String get trim_saveAsNewMeta => '原录音保持不变。';
+
+  @override
   String get trim_stretchRemoved => '片段已删除';
 
   @override

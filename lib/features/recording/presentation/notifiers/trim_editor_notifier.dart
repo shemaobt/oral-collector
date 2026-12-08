@@ -403,11 +403,17 @@ class TrimEditorNotifier
         await _saveServerSide(recording);
         return await awaitSplit();
       }
-      await _saveLocally(recording, localeTag, saveMode, parts);
+      final recordingIds = await _saveLocally(
+        recording,
+        localeTag,
+        saveMode,
+        parts,
+      );
       return TrimSaveSucceeded(
         mode: saveMode,
         keptCount: keptCount,
         excludedCount: excludedCount,
+        recordingIds: recordingIds,
       );
     } on Object catch (e) {
       if (!_disposed) state = state.copyWith(isSaving: false);
@@ -561,7 +567,7 @@ class TrimEditorNotifier
     await apiRepo.splitRecording(serverId: serverId, segments: segments);
   }
 
-  Future<void> _saveLocally(
+  Future<List<String>> _saveLocally(
     LocalRecordingEntity recording,
     String localeTag,
     TrimSaveMode mode,
@@ -578,7 +584,7 @@ class TrimEditorNotifier
         await save.replaceAudio(joined);
       case TrimSaveMode.saveAsNew:
         final joined = await _joiner(_joinRequest(recording, parts));
-        await save.addAsNewRecording(joined);
+        return [await save.addAsNewRecording(joined)];
       case TrimSaveMode.boostOnly:
         final boosted = await _exporter(
           _exportRequest(save, specs, boostOnly: true),
@@ -596,6 +602,7 @@ class TrimEditorNotifier
         );
         await save.splitInto(exported);
     }
+    return const [];
   }
 
   _LocalSave _localSave(
@@ -698,7 +705,7 @@ class _LocalSave {
         ),
       ).persist(parent: recording, segments: segments, maker: editedBy);
 
-  Future<void> addAsNewRecording(EditedAudio audio) =>
+  Future<String> addAsNewRecording(EditedAudio audio) =>
       saveAsNewPersisterFactory(
         localRepo: localRepo,
         triggerUpload: triggerUpload,

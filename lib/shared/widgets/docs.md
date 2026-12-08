@@ -340,7 +340,8 @@ Path: @/lib/shared/widgets
 - **`AppOption`** ([app_option.dart](app_option.dart)) is one choice among
   several, with a title and an optional explanation: hand-cut, `card` at rest
   (`pale` with `onCard`), `primary` with the `check` sign at the end when
-  chosen, and it takes the press of `Pressable`. It paints its own
+  chosen, and it takes the press of `Pressable`. `sign` puts a brush sign at
+  18 before the words, in the title's colour. It paints its own
   printed shadow and puts a `PrintedShadowScope` around its content. The caller
   owns the selection and the gap between options; a screen reader hears each as
   one choice of a group, with title and explanation.

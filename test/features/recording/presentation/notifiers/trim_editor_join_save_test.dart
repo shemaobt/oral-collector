@@ -330,10 +330,12 @@ void main() {
         excluded: {1},
       );
 
-      await save(n, TrimSaveMode.saveAsNew);
+      final outcome = await save(n, TrimSaveMode.saveAsNew);
 
       final all = await repo.getAllLocalRecordings();
       expect(all, hasLength(2));
+      final copyId = all.singleWhere((r) => r.id != _recordingId).id;
+      expect((outcome as TrimSaveSucceeded).recordingIds, [copyId]);
       final original = all.singleWhere((r) => r.id == _recordingId);
       expect(original.title, 'Story');
       expect(original.durationSeconds, 60.0);

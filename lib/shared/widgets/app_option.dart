@@ -14,6 +14,7 @@ const double _radius = 14;
 const double _gap = 12;
 const double _lineGap = 2;
 const double _checkSize = 18;
+const double _signSize = 18;
 
 class AppOption extends StatelessWidget {
   const AppOption({
@@ -22,11 +23,13 @@ class AppOption extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.explanation,
+    this.sign,
     this.onCard = false,
   });
 
   final String title;
   final String? explanation;
+  final Sign? sign;
   final bool selected;
   final VoidCallback onTap;
   final bool onCard;
@@ -76,6 +79,8 @@ class AppOption extends StatelessWidget {
                 child: Row(
                   spacing: _gap,
                   children: [
+                    if (sign case final sign?)
+                      BrushSign(sign, size: _signSize, color: titleColor),
                     Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
