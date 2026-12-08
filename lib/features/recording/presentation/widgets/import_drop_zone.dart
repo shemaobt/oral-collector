@@ -2,10 +2,10 @@ import 'package:cross_file/cross_file.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../shared/widgets/brush_sign.dart';
 
 class ImportDropZone extends StatefulWidget {
   const ImportDropZone({
@@ -94,7 +94,7 @@ class _DragOverlay extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.upload, size: 48, color: colors.accent),
+              BrushSign(Sign.up, size: 48, color: colors.accent),
               if (label != null) ...[
                 const SizedBox(height: SpacingScale.s12),
                 Text(

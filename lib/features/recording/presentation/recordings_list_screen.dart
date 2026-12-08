@@ -5,7 +5,6 @@ import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/auth_notifier.dart';
@@ -857,7 +856,7 @@ class _SwipeToDelete extends StatelessWidget {
         color: colors.error.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(RadiusScale.r16),
       ),
-      child: Icon(LucideIcons.trash2, color: colors.error),
+      child: BrushSign(Sign.trash, color: colors.error),
     );
   }
 }
