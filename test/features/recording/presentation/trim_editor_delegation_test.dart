@@ -1208,7 +1208,7 @@ void main() {
           locale: Locale(language),
         );
 
-        await tester.dragFrom(Offset(640, 400), Offset(pull, 0));
+        await tester.dragFrom(const Offset(640, 400), Offset(pull, 0));
         await settle(tester);
         expect(find.text(title), findsNothing);
 
