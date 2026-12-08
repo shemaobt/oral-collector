@@ -25,7 +25,6 @@ import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../notifiers/admin_notifier.dart';
 
 const double _headingGap = 6;
-const double _tickInset = 4;
 const double _buttonGap = 10;
 const double _tableLeast = 920;
 
@@ -45,7 +44,7 @@ class CleaningSection extends ConsumerStatefulWidget {
 
 class _CleaningSectionState extends ConsumerState<CleaningSection> {
   final Set<String> _selectedIds = {};
-  bool _isCleaning = false;
+  int _starts = 0;
 
   void _toggleSelection(String id) {
     setState(() {
@@ -81,11 +80,11 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
     QuickNotice notices,
     AppLocalizations l10n,
   ) async {
-    if (mounted) setState(() => _isCleaning = true);
+    if (mounted) setState(() => _starts++);
     final started = await admin.triggerBatchClean(ids);
     if (mounted) {
       setState(() {
-        _isCleaning = false;
+        _starts--;
         _selectedIds.removeAll(ids);
       });
     }
@@ -165,7 +164,7 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
                       label: l10n.admin_cleanSelected(marked.length),
                       sign: Sign.eraser,
                       size: HandCutButtonSize.small,
-                      onPressed: _isCleaning ? null : () => _clean(marked),
+                      onPressed: _starts > 0 ? null : () => _clean(marked),
                     ),
                 ],
               ),
@@ -181,7 +180,7 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
             marked: _selectedIds,
             onMark: _toggleSelection,
             onMarkAll: _toggleSelectAll,
-            onClean: _isCleaning ? null : (id) => _clean([id]),
+            onClean: _starts > 0 ? null : (id) => _clean([id]),
           ),
       ],
     );
@@ -288,7 +287,7 @@ class _Tick extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(start: _tickInset),
+    padding: const EdgeInsetsDirectional.only(start: SpacingScale.s4),
     child: AppTick(
       marked: marked,
       onChanged: (_) => onTap(),

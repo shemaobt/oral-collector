@@ -2465,7 +2465,11 @@ class AppLocalizationsAr extends AppLocalizations {
       missed,
       locale: localeName,
       other: 'البقية لم تبدأ.',
+      many: 'البقية لم تبدأ.',
+      few: 'البقية لم تبدأ.',
+      two: 'الأخريان لم تبدآ.',
       one: 'الأخرى لم تبدأ.',
+      zero: '',
     );
     return '$started. $_temp0';
   }

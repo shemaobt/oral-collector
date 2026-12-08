@@ -48,14 +48,14 @@ class _Server extends FakeAdminData {
 
   final List<Recording> queue;
   final refused = <String>{};
-  Completer<void>? starting;
+  final held = <String, Completer<void>>{};
 
   @override
   Future<List<Recording>> fetchCleaningQueue() async => List.of(queue);
 
   @override
   Future<void> triggerClean(String recordingId) async {
-    await starting?.future;
+    await held[recordingId]?.future;
     if (refused.contains(recordingId)) throw Exception('refused');
     queue.removeWhere((r) => r.id == recordingId);
   }
@@ -382,26 +382,35 @@ void main() {
     await _letNoticesGo(tester);
   });
 
-  testWidgets('while a cleaning starts every «Limpar» is off, with no turning '
-      'circle', (tester) async {
-    final server = await _serve(tester, [_recording('a', title: 'A criação')]);
-    server.starting = Completer<void>();
-    await _tap(tester, 'Marcar A criação');
-
+  testWidgets('while any cleaning starts, a retry\'s too, every «Limpar» is '
+      'off, with no turning circle', (tester) async {
+    final server = await _serve(tester, [
+      _recording('a', title: 'A criação'),
+      _recording('b', title: 'O dilúvio'),
+    ]);
+    server.refused.add('a');
+    await _tap(tester, 'Limpar A criação');
+    server.refused.clear();
+    server.held['b'] = Completer<void>();
+    await _tap(tester, 'Marcar O dilúvio');
     await tester.tap(find.bySemanticsLabel('Limpar 1 marcada').last);
     await tester.pump();
 
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('A criação'), findsNothing);
     expect(
       tester.getSemantics(find.bySemanticsLabel('Limpar 1 marcada').last),
       isSemantics(isEnabled: false),
     );
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Limpar A criação').last),
+      tester.getSemantics(find.bySemanticsLabel('Limpar O dilúvio').last),
       isSemantics(isEnabled: false),
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
-    server.starting!.complete();
+    server.held['b']!.complete();
     await tester.pumpAndSettle();
     await _letNoticesGo(tester);
   });
