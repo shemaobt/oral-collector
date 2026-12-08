@@ -245,7 +245,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "बंद करें",
-  "recording_notFound": "रिकॉर्डिंग नहीं मिली",
+  "recording_loadFailed": "रिकॉर्डिंग लोड नहीं हो सकी।",
   "recording_gone": "यह रिकॉर्डिंग अब यहाँ नहीं है।",
   "recording_seeRecordings": "रिकॉर्डिंग देखें",
   "recording_splitRecording": "रिकॉर्डिंग संपादित करें",

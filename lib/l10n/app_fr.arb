@@ -245,7 +245,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "Arrêter",
-  "recording_notFound": "Enregistrement introuvable",
+  "recording_loadFailed": "Impossible de charger l'enregistrement.",
   "recording_gone": "Cet enregistrement n'est plus là.",
   "recording_seeRecordings": "Voir les enregistrements",
   "recording_splitRecording": "Modifier l'Enregistrement",
