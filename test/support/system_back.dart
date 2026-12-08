@@ -1,5 +1,5 @@
-/// Test-side stand-ins for the two things only the platform can do: press the
-/// device's back button, and leave the app.
+/// Test-side stand-ins for what only the platform can do: press the device's or
+/// the browser's back button, and leave the app.
 library;
 
 import 'package:flutter/services.dart';

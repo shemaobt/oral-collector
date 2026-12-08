@@ -379,6 +379,12 @@ void main() {
       when(
         () => recorder.stop(),
       ).thenAnswer((_) async => 'https://b.invalid/a');
+      addTearDown(() async {
+        for (final row in await db.select(db.recordingSessions).get()) {
+          final leftover = File(row.finalizedAudioPath ?? '');
+          if (leftover.existsSync()) leftover.deleteSync();
+        }
+      });
       final held = Completer<http.Response>();
       final ending = http.runWithClient(
         end,
@@ -391,9 +397,6 @@ void main() {
       await ending;
 
       expect(leaveAsks, isFalse);
-      final key = (await db.select(db.recordingSessions).getSingle())
-          .finalizedAudioPath!;
-      File(key).deleteSync();
     }
 
     test('from the start of a take, through a pause, until the stopped audio '
