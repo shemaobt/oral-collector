@@ -2186,6 +2186,36 @@ abstract class AppLocalizations {
   /// **'Saved as a new recording'**
   String get trim_savedAsNewRecording;
 
+  /// No description provided for @trim_saveCutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the cut'**
+  String get trim_saveCutTitle;
+
+  /// No description provided for @trim_saveOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Save over it'**
+  String get trim_saveOver;
+
+  /// No description provided for @trim_saveOverMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Only what is left stays.'**
+  String get trim_saveOverMeta;
+
+  /// No description provided for @trim_saveAsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as new'**
+  String get trim_saveAsNew;
+
+  /// No description provided for @trim_saveAsNewMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'The original stays as it was.'**
+  String get trim_saveAsNewMeta;
+
   /// No description provided for @trim_stretchRemoved.
   ///
   /// In en, this message translates to:

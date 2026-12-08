@@ -1257,6 +1257,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_savedAsNewRecording => 'Guardada como nueva grabación';
 
   @override
+  String get trim_saveCutTitle => 'Guardar el corte';
+
+  @override
+  String get trim_saveOver => 'Guardar encima';
+
+  @override
+  String get trim_saveOverMeta => 'Queda solo lo que sobró.';
+
+  @override
+  String get trim_saveAsNew => 'Guardar como nueva';
+
+  @override
+  String get trim_saveAsNewMeta => 'La original sigue igual.';
+
+  @override
   String get trim_stretchRemoved => 'Fragmento eliminado';
 
   @override

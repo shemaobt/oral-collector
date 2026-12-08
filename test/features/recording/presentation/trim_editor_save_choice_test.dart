@@ -24,9 +24,8 @@ import 'package:oral_collector/shared/widgets/app_button.dart';
 import '../../../support/text_scale.dart';
 
 const _recordingId = 'rec-1';
-const _keepSeparate = 'Manter segmentos separados';
-const _saveAsNew = 'Salvar como nova gravação';
-const _removeStretch = 'Remover trecho';
+const _saveOver = 'Salvar por cima';
+const _saveAsNew = 'Salvar como nova';
 const _stretch = [ExcludedRange(startFraction: 0.4, endFraction: 0.5)];
 
 class _MockPlayer extends Mock implements AudioPlayer {}
@@ -148,41 +147,11 @@ void main() {
     }
   }
 
-  Finder inSaveStep(String text) =>
-      find.descendant(of: find.byType(AlertDialog), matching: find.text(text));
-
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
   }
-
-  testWidgets('on the phone, the save step offers the three options in '
-      'Portuguese when a stretch is taken out', (tester) async {
-    final fake = _FakeTrimEditorNotifier(
-      recording: recording,
-      ranges: _stretch,
-    );
-    await pumpEditor(tester, fake, isWeb: false);
-
-    await tester.tap(find.widgetWithText(AppButton, 'Salvar'));
-    await settle(tester);
-
-    final tops = [
-      for (final label in [_keepSeparate, _saveAsNew, _removeStretch])
-        tester.getTopLeft(inSaveStep(label)).dy,
-    ];
-    expect(tops[0], lessThan(tops[1]));
-    expect(tops[1], lessThan(tops[2]));
-    expect(inSaveStep('Cancelar'), findsOneWidget);
-    expect(inSaveStep('Salvar alterações?'), findsOneWidget);
-    expect(
-      inSaveStep(
-        'A gravação original só é mantida em "Salvar como nova gravação".',
-      ),
-      findsOneWidget,
-    );
-  });
 
   testWidgets('under the wave, what stays leaves out the part taken out', (
     tester,
@@ -194,11 +163,10 @@ void main() {
   });
 
   testWidgets('on the phone, each option saves with its own mode and '
-      'Cancelar saves nothing', (tester) async {
+      '«Voltar» saves nothing and keeps the cut', (tester) async {
     final picks = {
-      _keepSeparate: TrimSaveMode.split,
+      _saveOver: TrimSaveMode.removeStretch,
       _saveAsNew: TrimSaveMode.saveAsNew,
-      _removeStretch: TrimSaveMode.removeStretch,
     };
     final fake = _FakeTrimEditorNotifier(
       recording: recording,
@@ -206,14 +174,17 @@ void main() {
     );
     await pumpEditor(tester, fake, isWeb: false);
 
-    for (final label in [...picks.keys, 'Cancelar']) {
+    for (final label in [...picks.keys, 'Voltar']) {
       await tester.tap(find.widgetWithText(AppButton, 'Salvar'));
       await settle(tester);
-      await tester.tap(inSaveStep(label));
+      expect(find.text('Salvar o corte'), findsOneWidget);
+      await tester.tap(find.text(label));
       await settle(tester);
     }
 
     expect(fake._savedWith, picks.values.toList());
+    expect(find.text('Salvar o corte'), findsNothing);
+    expect(find.text('Fica com 0:54'), findsOneWidget);
   });
 
   testWidgets('a save with split marks and nothing excluded asks «Dividir em '
@@ -226,7 +197,7 @@ void main() {
     await settle(tester);
 
     expect(find.text(l10n.trim_webDivideBody(3)), findsOneWidget);
-    expect(find.text(_removeStretch), findsNothing);
+    expect(find.text(_saveOver), findsNothing);
 
     await tester.tap(find.widgetWithText(AppButton, l10n.trim_divide));
     await settle(tester);

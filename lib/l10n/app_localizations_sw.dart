@@ -1251,6 +1251,21 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_savedAsNewRecording => 'Imehifadhiwa kama rekodi mpya';
 
   @override
+  String get trim_saveCutTitle => 'Hifadhi ukataji';
+
+  @override
+  String get trim_saveOver => 'Hifadhi juu yake';
+
+  @override
+  String get trim_saveOverMeta => 'Kilichobaki pekee ndicho kinakaa.';
+
+  @override
+  String get trim_saveAsNew => 'Hifadhi kama mpya';
+
+  @override
+  String get trim_saveAsNewMeta => 'Asili inabaki vilevile.';
+
+  @override
   String get trim_stretchRemoved => 'Kipande kimeondolewa';
 
   @override

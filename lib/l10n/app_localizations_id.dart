@@ -1227,6 +1227,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_savedAsNewRecording => 'Disimpan sebagai rekaman baru';
 
   @override
+  String get trim_saveCutTitle => 'Simpan potongan';
+
+  @override
+  String get trim_saveOver => 'Simpan menimpa';
+
+  @override
+  String get trim_saveOverMeta => 'Hanya sisanya yang tetap ada.';
+
+  @override
+  String get trim_saveAsNew => 'Simpan sebagai baru';
+
+  @override
+  String get trim_saveAsNewMeta => 'Aslinya tetap sama.';
+
+  @override
   String get trim_stretchRemoved => 'Bagian dihapus';
 
   @override
