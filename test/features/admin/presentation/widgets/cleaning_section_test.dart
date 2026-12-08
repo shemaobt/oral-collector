@@ -332,15 +332,17 @@ void main() {
       _recording('c', title: 'A torre'),
       _recording('d', title: 'O êxodo'),
       _recording('e', title: 'A arca'),
+      _recording('f', title: 'O jardim'),
     ]);
-    server.refused.add('b');
+    server.refused.addAll({'b', 'f'});
 
     await _tap(tester, 'Marcar A criação');
     await _tap(tester, 'Marcar O dilúvio');
-    await _tap(tester, 'Limpar 2 marcadas');
+    await _tap(tester, 'Marcar O jardim');
+    await _tap(tester, 'Limpar 3 marcadas');
 
     expect(
-      find.text('Limpeza começou em 1 de 2 gravações. A outra não.'),
+      find.text('Limpeza começou em 1 de 3 gravações. As outras não.'),
       findsOneWidget,
     );
     expect(find.text('Tentar de novo'), findsNothing);
@@ -382,8 +384,34 @@ void main() {
     await _letNoticesGo(tester);
   });
 
-  testWidgets('while any cleaning starts, a retry\'s too, every «Limpar» is '
-      'off, with no turning circle', (tester) async {
+  testWidgets('a new start takes down an earlier «Tentar de novo», and a '
+      'retry never sends again what has since started', (tester) async {
+    final server = await _serve(tester, [
+      _recording('a', title: 'A criação'),
+      _recording('b', title: 'O dilúvio'),
+    ]);
+    server.refused.addAll({'a', 'b'});
+    await _tap(tester, 'Limpar A criação');
+    server.refused.remove('a');
+
+    await _tap(tester, 'Limpar A criação');
+
+    expect(find.text('Limpeza começou'), findsOneWidget);
+    expect(find.text('Tentar de novo'), findsNothing);
+    await _letNoticesGo(tester);
+
+    await _tap(tester, 'Limpar O dilúvio');
+    server.queue.removeWhere((r) => r.id == 'b');
+    await _tap(tester, 'Atualizar');
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('A limpeza não começou.'), findsNothing);
+    await _letNoticesGo(tester);
+  });
+
+  testWidgets('while a cleaning starts, a retry\'s too, every «Limpar» is off, '
+      'with no turning circle', (tester) async {
     final server = await _serve(tester, [
       _recording('a', title: 'A criação'),
       _recording('b', title: 'O dilúvio'),
@@ -391,15 +419,12 @@ void main() {
     server.refused.add('a');
     await _tap(tester, 'Limpar A criação');
     server.refused.clear();
-    server.held['b'] = Completer<void>();
-    await _tap(tester, 'Marcar O dilúvio');
-    await tester.tap(find.bySemanticsLabel('Limpar 1 marcada').last);
+    server.held['a'] = Completer<void>();
+    await tester.tap(find.text('Tentar de novo'));
     await tester.pump();
 
-    await tester.tap(find.text('Tentar de novo'));
-    await tester.pumpAndSettle();
+    await _tap(tester, 'Marcar O dilúvio');
 
-    expect(find.text('A criação'), findsNothing);
     expect(
       tester.getSemantics(find.bySemanticsLabel('Limpar 1 marcada').last),
       isSemantics(isEnabled: false),
@@ -410,7 +435,7 @@ void main() {
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
-    server.held['b']!.complete();
+    server.held['a']!.complete();
     await tester.pumpAndSettle();
     await _letNoticesGo(tester);
   });

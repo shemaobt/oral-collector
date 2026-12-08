@@ -26,6 +26,7 @@ import '../notifiers/admin_notifier.dart';
 
 const double _headingGap = 6;
 const double _buttonGap = 10;
+const _notStarted = #cleaningNotStarted;
 const double _tableLeast = 920;
 
 class CleaningSection extends ConsumerStatefulWidget {
@@ -75,11 +76,14 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
   );
 
   Future<void> _start(
-    List<String> ids,
+    List<String> asked,
     AdminNotifier admin,
     QuickNotice notices,
     AppLocalizations l10n,
   ) async {
+    notices.drop(_notStarted);
+    final ids = admin.queued(asked);
+    if (ids.isEmpty) return;
     if (mounted) setState(() => _starts++);
     final started = await admin.triggerBatchClean(ids);
     if (mounted) {
@@ -110,6 +114,7 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
               () => _start(ids, admin, notices, l10n),
             )
           : null,
+      key: started == 0 ? _notStarted : null,
     );
   }
 
@@ -225,15 +230,18 @@ class _QueueTable extends StatelessWidget {
           cell(formatFileSize(r.fileSizeBytes, locale: l10n.localeName), body),
           cell(r.format.toUpperCase(), body),
           cell(formatDayMonthYear(r.recordedAt.toLocal(), locale), body),
-          AppButton(
-            label: l10n.admin_clean,
-            semanticLabel: l10n.admin_cleanRecording(title),
-            tone: HandCutButtonTone.quietOnCard,
-            size: HandCutButtonSize.small,
-            onPressed: switch (onClean) {
-              final clean? => () => clean(r.id),
-              null => null,
-            },
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
+            child: AppButton(
+              label: l10n.admin_clean,
+              semanticLabel: l10n.admin_cleanRecording(title),
+              tone: HandCutButtonTone.quietOnCard,
+              size: HandCutButtonSize.small,
+              onPressed: switch (onClean) {
+                final clean? => () => clean(r.id),
+                null => null,
+              },
+            ),
           ),
         ],
       );
@@ -248,7 +256,6 @@ class _QueueTable extends StatelessWidget {
             marked: recordings.every((r) => marked.contains(r.id)),
             onTap: onMarkAll,
             name: l10n.admin_markAll,
-            heading: true,
           ),
         ),
         AppTableColumn.share(l10n.admin_cleaningTitle, 22),
@@ -273,17 +280,11 @@ class _QueueTable extends StatelessWidget {
 }
 
 class _Tick extends StatelessWidget {
-  const _Tick({
-    required this.marked,
-    required this.onTap,
-    required this.name,
-    this.heading = false,
-  });
+  const _Tick({required this.marked, required this.onTap, required this.name});
 
   final bool marked;
   final VoidCallback onTap;
   final String name;
-  final bool heading;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -292,7 +293,7 @@ class _Tick extends StatelessWidget {
       marked: marked,
       onChanged: (_) => onTap(),
       semanticLabel: name,
-      onCard: heading,
+      onCard: true,
     ),
   );
 }

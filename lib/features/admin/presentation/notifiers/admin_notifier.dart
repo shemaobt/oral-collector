@@ -49,6 +49,14 @@ class AdminNotifier extends Notifier<AdminState> {
     }
   }
 
+  List<String> queued(List<String> ids) {
+    final waiting = {for (final r in state.cleaningQueue) r.id};
+    return [
+      for (final id in ids)
+        if (waiting.contains(id)) id,
+    ];
+  }
+
   static const _batchCleanConcurrency = 6;
 
   Future<int> triggerBatchClean(List<String> recordingIds) async {
@@ -59,7 +67,8 @@ class AdminNotifier extends Notifier<AdminState> {
         try {
           await _repo.triggerClean(id);
           return true;
-        } on Exception {
+        } on Exception catch (e, st) {
+          _reportUnexpected(e, st);
           return false;
         }
       },
