@@ -144,14 +144,18 @@ class _EditRecordingDetailsSheetState
     final route = ModalRoute.of(context)!;
     final navigator = Navigator.of(context);
     setState(() => _saving = true);
-    final outcome = await widget.onSave(
-      EditRecordingDetailsResult(
-        title: title,
-        description: description,
-        storyteller: _chosen,
-      ),
-    );
-    if (mounted) setState(() => _saving = false);
+    final RecordingMutationResult outcome;
+    try {
+      outcome = await widget.onSave(
+        EditRecordingDetailsResult(
+          title: title,
+          description: description,
+          storyteller: _chosen,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
     void close() {
       if (route.isCurrent) navigator.pop();
     }
@@ -189,128 +193,133 @@ class _EditRecordingDetailsSheetState
       onPressed: _saving ? null : _onSave,
     );
 
-    return SingleChildScrollView(
-      padding: inWindow
-          ? EdgeInsets.zero
-          : EdgeInsets.fromLTRB(
-              SpacingScale.s20,
-              SpacingScale.s24,
-              SpacingScale.s20,
-              SpacingScale.s16 +
-                  (keyboard > 0
-                      ? keyboard
-                      : MediaQuery.paddingOf(context).bottom),
-            ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: inWindow ? _windowPartGap : _partGap,
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.recording_editDetails,
-                    style: titleStyle?.copyWith(
-                      fontSize: inWindow ? 30 : 32,
-                      height: 1.1,
+    return PopScope(
+      canPop: !_saving,
+      child: SingleChildScrollView(
+        padding: inWindow
+            ? EdgeInsets.zero
+            : EdgeInsets.fromLTRB(
+                SpacingScale.s20,
+                SpacingScale.s24,
+                SpacingScale.s20,
+                SpacingScale.s16 +
+                    (keyboard > 0
+                        ? keyboard
+                        : MediaQuery.paddingOf(context).bottom),
+              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: inWindow ? _windowPartGap : _partGap,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.recording_editDetails,
+                      style: titleStyle?.copyWith(
+                        fontSize: inWindow ? 30 : 32,
+                        height: 1.1,
+                      ),
                     ),
                   ),
-                ),
-                RoundButton.sign(
-                  sign: Sign.plus,
-                  size: RoundButtonSize.small,
-                  turns: 0.125,
-                  tone: RoundButtonTone.onCard,
-                  semanticLabel: l10n.common_close,
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-          ),
-          AppLabelled(
-            label: l10n.recording_name,
-            gap: _fieldGap,
-            child: AppField(
-              controller: _titleController,
-              onCard: true,
-              hint: l10n.recording_titleHint,
-              textInputAction: TextInputAction.next,
-              textCapitalization: TextCapitalization.sentences,
-              errorText: _titleError,
-              errorGap: _errorGap,
-              errorMaxLines: 3,
-              onChanged: (_) {
-                if (_titleError != null) {
-                  setState(() => _titleError = null);
-                }
-              },
-            ),
-          ),
-          AppLabelled(
-            label: l10n.detail_storyteller,
-            gap: _fieldGap,
-            spoken: false,
-            child: AppPickField(
-              placeholder: l10n.recordings_noStoryteller,
-              value: narrator,
-              sign: Sign.person,
-              semanticLabel: l10n.recording_narratorChange(
-                narrator ?? l10n.recordings_noStoryteller,
+                  RoundButton.sign(
+                    sign: Sign.plus,
+                    size: RoundButtonSize.small,
+                    turns: 0.125,
+                    tone: RoundButtonTone.onCard,
+                    semanticLabel: l10n.common_close,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ],
               ),
-              onCard: true,
-              onTap: _saving ? null : _pickStoryteller,
             ),
-          ),
-          AppLabelled(
-            label: l10n.recording_description,
-            gap: _fieldGap,
-            child: AppField(
-              controller: _descriptionController,
-              onCard: true,
-              hint: l10n.recording_descriptionPlaceholder,
-              minLines: inWindow ? 3 : 4,
-              maxLines: 6,
-              lineHeight: inWindow ? _windowAboutLine : _aboutLine,
-              keyboardType: TextInputType.multiline,
-              textCapitalization: TextCapitalization.sentences,
-              errorText: !_tooShort
-                  ? null
-                  : widget.forDescription
-                  ? l10n.recording_descriptionTooShortToSend
-                  : l10n.recording_descriptionTooShort(minDescriptionGraphemes),
-              errorGap: _errorGap,
-              errorMaxLines: 3,
-              onChanged: (_) {
-                if (_tooShort) setState(() => _tooShort = false);
-              },
+            AppLabelled(
+              label: l10n.recording_name,
+              gap: _fieldGap,
+              child: AppField(
+                controller: _titleController,
+                onCard: true,
+                hint: l10n.recording_titleHint,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.sentences,
+                errorText: _titleError,
+                errorGap: _errorGap,
+                errorMaxLines: 3,
+                onChanged: (_) {
+                  if (_titleError != null) {
+                    setState(() => _titleError = null);
+                  }
+                },
+              ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(
-              top: inWindow ? _windowFootTop : _fieldGap,
+            AppLabelled(
+              label: l10n.detail_storyteller,
+              gap: _fieldGap,
+              spoken: false,
+              child: AppPickField(
+                placeholder: l10n.recordings_noStoryteller,
+                value: narrator,
+                sign: Sign.person,
+                semanticLabel: l10n.recording_narratorChange(
+                  narrator ?? l10n.recordings_noStoryteller,
+                ),
+                onCard: true,
+                onTap: _saving ? null : _pickStoryteller,
+              ),
             ),
-            child: inWindow
-                ? Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: _fieldGap,
-                    runSpacing: _fieldGap,
-                    children: [
-                      AppButton(
-                        label: l10n.common_cancel,
-                        tone: HandCutButtonTone.quietOnCard,
-                        size: HandCutButtonSize.small,
-                        onPressed: _saving
-                            ? null
-                            : () => Navigator.of(context).pop(),
+            AppLabelled(
+              label: l10n.recording_description,
+              gap: _fieldGap,
+              child: AppField(
+                controller: _descriptionController,
+                onCard: true,
+                hint: l10n.recording_descriptionPlaceholder,
+                minLines: inWindow ? 3 : 4,
+                maxLines: 6,
+                lineHeight: inWindow ? _windowAboutLine : _aboutLine,
+                keyboardType: TextInputType.multiline,
+                textCapitalization: TextCapitalization.sentences,
+                errorText: !_tooShort
+                    ? null
+                    : widget.forDescription
+                    ? l10n.recording_descriptionTooShortToSend
+                    : l10n.recording_descriptionTooShort(
+                        minDescriptionGraphemes,
                       ),
-                      save,
-                    ],
-                  )
-                : save,
-          ),
-        ],
+                errorGap: _errorGap,
+                errorMaxLines: 3,
+                onChanged: (_) {
+                  if (_tooShort) setState(() => _tooShort = false);
+                },
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.only(
+                top: inWindow ? _windowFootTop : _fieldGap,
+              ),
+              child: inWindow
+                  ? Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: _fieldGap,
+                      runSpacing: _fieldGap,
+                      children: [
+                        AppButton(
+                          label: l10n.common_cancel,
+                          tone: HandCutButtonTone.quietOnCard,
+                          size: HandCutButtonSize.small,
+                          onPressed: _saving
+                              ? null
+                              : () => Navigator.of(context).pop(),
+                        ),
+                        save,
+                      ],
+                    )
+                  : save,
+            ),
+          ],
+        ),
       ),
     );
   }
