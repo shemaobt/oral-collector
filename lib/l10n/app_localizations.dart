@@ -3674,6 +3674,18 @@ abstract class AppLocalizations {
   /// **'Clean {title}'**
   String admin_cleanRecording(String title);
 
+  /// No description provided for @admin_inQueueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in the queue'**
+  String admin_inQueueCount(int count);
+
+  /// No description provided for @admin_markedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} marked'**
+  String admin_markedCount(int count);
+
   /// No description provided for @admin_deselectAll.
   ///
   /// In en, this message translates to:

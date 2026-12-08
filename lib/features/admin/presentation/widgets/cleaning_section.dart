@@ -1,9 +1,7 @@
-// ignore_for_file: only_kit_pieces
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -28,6 +26,7 @@ import '../notifiers/admin_notifier.dart';
 
 const double _headingGap = 6;
 const double _tickInset = 4;
+const double _buttonGap = 10;
 const double _tableLeast = 920;
 
 class CleaningSection extends ConsumerStatefulWidget {
@@ -59,13 +58,12 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
   }
 
   void _toggleSelectAll() {
+    final ids = widget.recordings.map((r) => r.id);
     setState(() {
-      if (_selectedIds.length == widget.recordings.length) {
-        _selectedIds.clear();
+      if (ids.every(_selectedIds.contains)) {
+        _selectedIds.removeAll(ids);
       } else {
-        _selectedIds
-          ..clear()
-          ..addAll(widget.recordings.map((r) => r.id));
+        _selectedIds.addAll(ids);
       }
     });
   }
@@ -85,11 +83,8 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
     _selectedIds.remove(recordingId);
   }
 
-  Future<void> _cleanSelected() async {
-    if (_selectedIds.isEmpty) return;
-
+  Future<void> _cleanSelected(List<String> ids) async {
     setState(() => _isCleaning = true);
-    final ids = _selectedIds.toList();
     final count = await ref
         .read(adminNotifierProvider.notifier)
         .triggerBatchClean(ids);
@@ -112,53 +107,60 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
     if (!ref.watch(isWebPlatformProvider)) {
       return _PhoneQueue(widget.recordings, waiting: widget.waiting);
     }
-    final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
+    final marked = [
+      for (final r in widget.recordings)
+        if (_selectedIds.contains(r.id)) r.id,
+    ];
+    final waiting = l10n.admin_inQueueCount(widget.recordings.length);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _OfflineBand(),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.admin_cleaningQueue,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-              ),
-            ),
-            if (_selectedIds.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(right: SpacingScale.s8),
-                child: FilledButton.icon(
-                  onPressed: _isCleaning ? null : _cleanSelected,
-                  icon: _isCleaning
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.white,
-                          ),
-                        )
-                      : const Icon(LucideIcons.sparkles, size: 18),
-                  label: Text(l10n.admin_cleanSelected(_selectedIds.length)),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colors.primary,
-                    minimumSize: const Size(0, 48),
-                  ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s4),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: _buttonGap,
+            runSpacing: SpacingScale.s8,
+            children: [
+              Text(
+                marked.isEmpty
+                    ? waiting
+                    : '$waiting · ${l10n.admin_markedCount(marked.length)}',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontSize: 15,
+                  color: AppColors.of(context).secondary,
                 ),
               ),
-            IconButton(
-              icon: const Icon(LucideIcons.refreshCw, size: 20),
-              onPressed: () => ref
-                  .read(adminNotifierProvider.notifier)
-                  .refreshCleaningQueue(),
-              tooltip: l10n.admin_refreshCleaning,
-            ),
-          ],
+              Wrap(
+                spacing: _buttonGap,
+                runSpacing: SpacingScale.s8,
+                children: [
+                  AppButton(
+                    label: l10n.admin_refreshCleaning,
+                    sign: Sign.again,
+                    tone: HandCutButtonTone.quiet,
+                    size: HandCutButtonSize.small,
+                    onPressed: ref
+                        .read(adminNotifierProvider.notifier)
+                        .refreshCleaningQueue,
+                  ),
+                  if (marked.isNotEmpty)
+                    AppButton(
+                      label: l10n.admin_cleanSelected(marked.length),
+                      sign: Sign.eraser,
+                      size: HandCutButtonSize.small,
+                      onPressed: _isCleaning
+                          ? null
+                          : () => _cleanSelected(marked),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: SpacingScale.s8),
         if (widget.recordings.isEmpty)

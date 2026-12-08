@@ -2311,6 +2311,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '$count dalam antrean';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count ditandai';
+  }
+
+  @override
   String get admin_deselectAll => 'Batal Pilih Semua';
 
   @override

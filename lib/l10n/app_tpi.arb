@@ -589,6 +589,8 @@
   "admin_markAll": "Makim olgeta",
   "admin_markRecording": "Makim {title}",
   "admin_cleanRecording": "Klinim {title}",
+  "admin_inQueueCount": "{count} i wet long lain",
+  "admin_markedCount": "{count} i gat mak",
   "admin_deselectAll": "Rausim makim olgeta",
   "admin_selectAll": "Makim Olgeta",
   "admin_cleaningTriggered": "Klining i stat",

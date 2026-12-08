@@ -1320,6 +1320,22 @@
       }
     }
   },
+  "admin_inQueueCount": "{count} in the queue",
+  "@admin_inQueueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admin_markedCount": "{count} marked",
+  "@admin_markedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "admin_deselectAll": "Deselect All",
   "admin_selectAll": "Select All",
   "admin_cleaningTriggered": "Cleaning triggered",

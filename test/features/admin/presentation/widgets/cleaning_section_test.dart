@@ -188,4 +188,46 @@ void main() {
     expect(tick('A criação'), marked(false));
     expect(tick('O dilúvio'), marked(false));
   });
+
+  testWidgets('the line says how many wait and how many are marked, and offers '
+      '«Limpar» only once one is marked', (tester) async {
+    final queue = [
+      _recording('a', title: 'A criação'),
+      _recording('b', title: 'O dilúvio'),
+    ];
+    await _show(tester, queue, web: true, size: const Size(1280, 800));
+
+    expect(find.text('2 na fila'), findsOneWidget);
+    expect(find.text('Atualizar'), findsOneWidget);
+    expect(find.textContaining('marcada'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Marcar A criação'));
+    await tester.pump();
+
+    expect(find.text('2 na fila · 1 marcada'), findsOneWidget);
+    expect(find.text('Limpar 1 marcada'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('a marked recording that left the queue is no longer counted', (
+    tester,
+  ) async {
+    final queue = [
+      _recording('a', title: 'A criação'),
+      _recording('b', title: 'O dilúvio'),
+    ];
+    await _show(tester, queue, web: true, size: const Size(1280, 800));
+    await tester.tap(find.bySemanticsLabel('Marcar todas'));
+    await tester.pump();
+
+    await _show(tester, [queue.last], web: true, size: const Size(1280, 800));
+
+    expect(find.text('1 na fila · 1 marcada'), findsOneWidget);
+    expect(find.text('Limpar 1 marcada'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Marcar todas'));
+    await tester.pump();
+
+    expect(find.text('1 na fila'), findsOneWidget);
+  });
 }

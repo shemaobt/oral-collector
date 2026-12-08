@@ -2321,6 +2321,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '$count i wet long lain';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count i gat mak';
+  }
+
+  @override
   String get admin_deselectAll => 'Rausim makim olgeta';
 
   @override

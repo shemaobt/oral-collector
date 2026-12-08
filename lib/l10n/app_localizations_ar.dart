@@ -2428,6 +2428,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '$count في القائمة';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count محددة';
+  }
+
+  @override
   String get admin_deselectAll => 'إلغاء تحديد الكل';
 
   @override

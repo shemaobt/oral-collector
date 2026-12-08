@@ -2342,6 +2342,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return 'कतार में $count';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count चुनी गईं';
+  }
+
+  @override
   String get admin_deselectAll => 'सभी अचयनित करें';
 
   @override

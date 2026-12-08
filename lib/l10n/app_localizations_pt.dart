@@ -2296,11 +2296,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String admin_cleanSelected(int count) {
-    return 'Limpar Selecionados ($count)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Limpar $count marcadas',
+      one: 'Limpar 1 marcada',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get admin_refreshCleaning => 'Atualizar fila de limpeza';
+  String get admin_refreshCleaning => 'Atualizar';
 
   @override
   String get admin_cleaningWebOnly =>
@@ -2349,6 +2355,22 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String admin_cleanRecording(String title) {
     return 'Limpar $title';
+  }
+
+  @override
+  String admin_inQueueCount(int count) {
+    return '$count na fila';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marcadas',
+      one: '1 marcada',
+    );
+    return '$_temp0';
   }
 
   @override

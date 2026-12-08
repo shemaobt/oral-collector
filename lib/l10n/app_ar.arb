@@ -589,6 +589,8 @@
   "admin_markAll": "تحديد الكل",
   "admin_markRecording": "تحديد {title}",
   "admin_cleanRecording": "تنظيف {title}",
+  "admin_inQueueCount": "{count} في القائمة",
+  "admin_markedCount": "{count} محددة",
   "admin_deselectAll": "إلغاء تحديد الكل",
   "admin_selectAll": "تحديد الكل",
   "admin_cleaningTriggered": "تم بدء التنظيف",

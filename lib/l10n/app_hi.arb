@@ -589,6 +589,8 @@
   "admin_markAll": "सभी चुनें",
   "admin_markRecording": "{title} चुनें",
   "admin_cleanRecording": "{title} साफ़ करें",
+  "admin_inQueueCount": "कतार में {count}",
+  "admin_markedCount": "{count} चुनी गईं",
   "admin_deselectAll": "सभी अचयनित करें",
   "admin_selectAll": "सभी चयनित करें",
   "admin_cleaningTriggered": "सफ़ाई शुरू की गई",
