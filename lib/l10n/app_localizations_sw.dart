@@ -3147,21 +3147,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get filter_clearAll => 'Futa zote';
 
   @override
-  String filter_countActive(num count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Vichujio $countString',
-      one: 'Kichujio 1',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get filter_userAll => 'Mtumiaji yeyote';
 
   @override
@@ -3227,9 +3212,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_unknownUser => 'Mtumiaji asiyejulikana';
-
-  @override
-  String get common_ok => 'Sawa';
 
   @override
   String get invite_title => 'Alika mwanachama';
@@ -3384,14 +3366,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_audioFileNotFound => 'Faili ya sauti haijapatikana';
 
   @override
-  String get recovery_interruptedTitle => 'Rekodi zilizokatizwa';
-
-  @override
-  String recovery_startedAt(String time) {
-    return 'Ilianza saa $time';
-  }
-
-  @override
   String get recovery_resume => 'Endelea';
 
   @override
@@ -3406,17 +3380,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String recovery_confirmDiscardBody(String duration) {
     return 'Sauti ya $duration itafutwa kabisa.';
-  }
-
-  @override
-  String recovery_homeBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Rekodi $count zimekatizwa — gusa ili kuendelea',
-      one: 'Rekodi $count imekatizwa — gusa ili kuendelea',
-    );
-    return '$_temp0';
   }
 
   @override

@@ -3174,21 +3174,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get filter_clearAll => 'Limpar tudo';
 
   @override
-  String filter_countActive(num count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString filtros',
-      one: '1 filtro',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get filter_userAll => 'Qualquer pessoa';
 
   @override
@@ -3254,9 +3239,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_unknownUser => 'Usuário desconhecido';
-
-  @override
-  String get common_ok => 'OK';
 
   @override
   String get invite_title => 'Convidar';
@@ -3410,14 +3392,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_audioFileNotFound => 'Arquivo de áudio não encontrado';
 
   @override
-  String get recovery_interruptedTitle => 'Gravações interrompidas';
-
-  @override
-  String recovery_startedAt(String time) {
-    return 'Iniciada às $time';
-  }
-
-  @override
   String get recovery_resume => 'Continuar';
 
   @override
@@ -3432,17 +3406,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String recovery_confirmDiscardBody(String duration) {
     return '$duration de áudio serão apagados permanentemente.';
-  }
-
-  @override
-  String recovery_homeBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count gravações interrompidas — toque para continuar',
-      one: '1 gravação interrompida — toque para continuar',
-    );
-    return '$_temp0';
   }
 
   @override

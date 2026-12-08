@@ -850,15 +850,6 @@
   "filter_apply": "Wokim",
   "filter_reset": "Stretim gen",
   "filter_clearAll": "Klinim olgeta",
-  "filter_countActive": "{count, plural, one{1 filta} other{{count} filta}}",
-  "@filter_countActive": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "filter_userAll": "Wanem yusa",
   "filter_userSearchHint": "Painim long nem o imel",
   "filter_userYou": "Yu · {email}",
@@ -885,7 +876,6 @@
   "detail_storyteller": "Stori man",
   "recording_unknownUser": "Yusa yumi no save",
   "common_close": "Pasim",
-  "common_ok": "Orait",
   "invite_title": "Singautim wanwok",
   "invite_roleMember": "Wanwok",
   "invite_roleManager": "Bosmanmeri",
@@ -946,15 +936,6 @@
   "a11y_recordingInProgress": "Rekoding i wok, klikim bai yu holim",
   "a11y_recordingPaused": "Rekoding i stap holim, klikim bai yu stat gen",
   "recording_audioFileNotFound": "I no lukim sat fail",
-  "recovery_interruptedTitle": "Ol rekoding i bruk",
-  "recovery_startedAt": "I stat long {time}",
-  "@recovery_startedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_resume": "Statim gen",
   "recovery_save": "Sevim",
   "recovery_discard": "Rausim",
@@ -964,14 +945,6 @@
     "placeholders": {
       "duration": {
         "type": "String"
-      }
-    }
-  },
-  "recovery_homeBanner": "{count, plural, other{{count} rekoding i bruk — tasim bilong statim gen}}",
-  "@recovery_homeBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

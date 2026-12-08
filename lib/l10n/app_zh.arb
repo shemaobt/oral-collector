@@ -902,15 +902,6 @@
   "filter_apply": "应用",
   "filter_reset": "重置",
   "filter_clearAll": "清除全部",
-  "filter_countActive": "{count, plural, one{1 个筛选条件} other{{count} 个筛选条件}}",
-  "@filter_countActive": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "filter_userAll": "任意用户",
   "filter_userSearchHint": "按姓名或邮箱搜索",
   "filter_userYou": "你 · {email}",
@@ -937,7 +928,6 @@
   "detail_storyteller": "讲述者",
   "recording_unknownUser": "未知用户",
   "common_close": "关闭",
-  "common_ok": "确定",
   "invite_title": "邀请成员",
   "invite_roleMember": "成员",
   "invite_roleManager": "管理员",
@@ -998,15 +988,6 @@
   "a11y_recordingInProgress": "正在录音，点击暂停",
   "a11y_recordingPaused": "录音已暂停，点击继续",
   "recording_audioFileNotFound": "未找到音频文件",
-  "recovery_interruptedTitle": "已中断的录音",
-  "recovery_startedAt": "开始于 {time}",
-  "@recovery_startedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_resume": "继续",
   "recovery_save": "保存",
   "recovery_discard": "丢弃",
@@ -1016,14 +997,6 @@
     "placeholders": {
       "duration": {
         "type": "String"
-      }
-    }
-  },
-  "recovery_homeBanner": "{count, plural, other{{count} 条录音已中断 — 点按继续}}",
-  "@recovery_homeBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

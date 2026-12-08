@@ -850,15 +850,6 @@
   "filter_apply": "Tumia",
   "filter_reset": "Weka upya",
   "filter_clearAll": "Futa zote",
-  "filter_countActive": "{count, plural, one{Kichujio 1} other{Vichujio {count}}}",
-  "@filter_countActive": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "filter_userAll": "Mtumiaji yeyote",
   "filter_userSearchHint": "Tafuta kwa jina au barua pepe",
   "filter_userYou": "Wewe · {email}",
@@ -885,7 +876,6 @@
   "detail_storyteller": "Msimulizi",
   "recording_unknownUser": "Mtumiaji asiyejulikana",
   "common_close": "Funga",
-  "common_ok": "Sawa",
   "invite_title": "Alika mwanachama",
   "invite_roleMember": "Mwanachama",
   "invite_roleManager": "Meneja",
@@ -946,15 +936,6 @@
   "a11y_recordingInProgress": "Rekodi inaendelea, gusa kusitisha",
   "a11y_recordingPaused": "Rekodi imesitishwa, gusa kuendelea",
   "recording_audioFileNotFound": "Faili ya sauti haijapatikana",
-  "recovery_interruptedTitle": "Rekodi zilizokatizwa",
-  "recovery_startedAt": "Ilianza saa {time}",
-  "@recovery_startedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_resume": "Endelea",
   "recovery_save": "Hifadhi",
   "recovery_discard": "Tupa",
@@ -964,14 +945,6 @@
     "placeholders": {
       "duration": {
         "type": "String"
-      }
-    }
-  },
-  "recovery_homeBanner": "{count, plural, one{Rekodi {count} imekatizwa — gusa ili kuendelea} other{Rekodi {count} zimekatizwa — gusa ili kuendelea}}",
-  "@recovery_homeBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

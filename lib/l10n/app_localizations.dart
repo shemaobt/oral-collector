@@ -5084,12 +5084,6 @@ abstract class AppLocalizations {
   /// **'Clear all'**
   String get filter_clearAll;
 
-  /// No description provided for @filter_countActive.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{1 filter} other{{count} filters}}'**
-  String filter_countActive(num count);
-
   /// No description provided for @filter_userAll.
   ///
   /// In en, this message translates to:
@@ -5197,12 +5191,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown user'**
   String get recording_unknownUser;
-
-  /// No description provided for @common_ok.
-  ///
-  /// In en, this message translates to:
-  /// **'OK'**
-  String get common_ok;
 
   /// No description provided for @invite_title.
   ///
@@ -5480,18 +5468,6 @@ abstract class AppLocalizations {
   /// **'Audio file not found'**
   String get recording_audioFileNotFound;
 
-  /// No description provided for @recovery_interruptedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Interrupted recordings'**
-  String get recovery_interruptedTitle;
-
-  /// No description provided for @recovery_startedAt.
-  ///
-  /// In en, this message translates to:
-  /// **'Started at {time}'**
-  String recovery_startedAt(String time);
-
   /// No description provided for @recovery_resume.
   ///
   /// In en, this message translates to:
@@ -5521,12 +5497,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{duration} of audio will be permanently deleted.'**
   String recovery_confirmDiscardBody(String duration);
-
-  /// No description provided for @recovery_homeBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 interrupted recording — tap to resume} other{{count} interrupted recordings — tap to resume}}'**
-  String recovery_homeBanner(int count);
 
   /// No description provided for @recovery_unsavedCount.
   ///

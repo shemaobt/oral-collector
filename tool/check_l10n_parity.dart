@@ -164,12 +164,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['es'],
     reason: '"Ceremonial" é a grafia espanhola.',
   ),
-  'common_ok': (
-    locales: ['fr', 'id', 'pt'],
-    reason:
-        '"OK" é interjeição internacional; es/sw/tpi traduziram, o que '
-        'não torna "OK" errado nestas três.',
-  ),
   'trim_volume': (
     locales: ['fr', 'id', 'pt'],
     reason: '"Volume" é palavra destas três línguas.',

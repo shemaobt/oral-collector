@@ -2982,21 +2982,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filter_clearAll => '清除全部';
 
   @override
-  String filter_countActive(num count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString 个筛选条件',
-      one: '1 个筛选条件',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get filter_userAll => '任意用户';
 
   @override
@@ -3062,9 +3047,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_unknownUser => '未知用户';
-
-  @override
-  String get common_ok => '确定';
 
   @override
   String get invite_title => '邀请成员';
@@ -3209,14 +3191,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_audioFileNotFound => '未找到音频文件';
 
   @override
-  String get recovery_interruptedTitle => '已中断的录音';
-
-  @override
-  String recovery_startedAt(String time) {
-    return '开始于 $time';
-  }
-
-  @override
   String get recovery_resume => '继续';
 
   @override
@@ -3231,16 +3205,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String recovery_confirmDiscardBody(String duration) {
     return '$duration 的音频将被永久删除。';
-  }
-
-  @override
-  String recovery_homeBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 条录音已中断 — 点按继续',
-    );
-    return '$_temp0';
   }
 
   @override

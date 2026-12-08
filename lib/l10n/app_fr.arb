@@ -850,15 +850,6 @@
   "filter_apply": "Appliquer",
   "filter_reset": "Réinitialiser",
   "filter_clearAll": "Tout effacer",
-  "filter_countActive": "{count, plural, one{1 filtre} other{{count} filtres}}",
-  "@filter_countActive": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "filter_userAll": "N'importe quel utilisateur",
   "filter_userSearchHint": "Rechercher par nom ou e-mail",
   "filter_userYou": "Vous · {email}",
@@ -885,7 +876,6 @@
   "detail_storyteller": "Narrateur",
   "recording_unknownUser": "Utilisateur inconnu",
   "common_close": "Fermer",
-  "common_ok": "OK",
   "invite_title": "Inviter un membre",
   "invite_roleMember": "Membre",
   "invite_roleManager": "Gestionnaire",
@@ -946,15 +936,6 @@
   "a11y_recordingInProgress": "Enregistrement en cours, appuyez pour mettre en pause",
   "a11y_recordingPaused": "Enregistrement en pause, appuyez pour reprendre",
   "recording_audioFileNotFound": "Fichier audio introuvable",
-  "recovery_interruptedTitle": "Enregistrements interrompus",
-  "recovery_startedAt": "Démarré à {time}",
-  "@recovery_startedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_resume": "Reprendre",
   "recovery_save": "Enregistrer",
   "recovery_discard": "Supprimer",
@@ -964,14 +945,6 @@
     "placeholders": {
       "duration": {
         "type": "String"
-      }
-    }
-  },
-  "recovery_homeBanner": "{count, plural, one{{count} enregistrement interrompu — appuyez pour reprendre} other{{count} enregistrements interrompus — appuyez pour reprendre}}",
-  "@recovery_homeBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

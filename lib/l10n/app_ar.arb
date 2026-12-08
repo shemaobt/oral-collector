@@ -850,15 +850,6 @@
   "filter_apply": "تطبيق",
   "filter_reset": "إعادة تعيين",
   "filter_clearAll": "مسح الكل",
-  "filter_countActive": "{count, plural, one{مرشح واحد} other{{count} مرشحات}}",
-  "@filter_countActive": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "filter_userAll": "أي مستخدم",
   "filter_userSearchHint": "ابحث بالاسم أو البريد الإلكتروني",
   "filter_userYou": "أنت · {email}",
@@ -885,7 +876,6 @@
   "detail_storyteller": "الراوي",
   "recording_unknownUser": "مستخدم غير معروف",
   "common_close": "إغلاق",
-  "common_ok": "موافق",
   "invite_title": "دعوة عضو",
   "invite_roleMember": "عضو",
   "invite_roleManager": "مدير",
@@ -946,15 +936,6 @@
   "a11y_recordingInProgress": "التسجيل قيد التقدم، انقر للإيقاف المؤقت",
   "a11y_recordingPaused": "التسجيل متوقف مؤقتًا، انقر للاستئناف",
   "recording_audioFileNotFound": "لم يتم العثور على الملف الصوتي",
-  "recovery_interruptedTitle": "التسجيلات المتوقفة",
-  "recovery_startedAt": "بدأ في {time}",
-  "@recovery_startedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_resume": "استئناف",
   "recovery_save": "حفظ",
   "recovery_discard": "تجاهل",
@@ -964,14 +945,6 @@
     "placeholders": {
       "duration": {
         "type": "String"
-      }
-    }
-  },
-  "recovery_homeBanner": "{count, plural, zero{لا توجد تسجيلات متوقفة} one{تسجيل متوقف واحد — اضغط للمتابعة} two{تسجيلان متوقفان — اضغط للمتابعة} few{{count} تسجيلات متوقفة — اضغط للمتابعة} many{{count} تسجيلاً متوقفًا — اضغط للمتابعة} other{{count} تسجيل متوقف — اضغط للمتابعة}}",
-  "@recovery_homeBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

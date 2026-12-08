@@ -1679,15 +1679,6 @@
   "filter_apply": "Apply",
   "filter_reset": "Reset",
   "filter_clearAll": "Clear all",
-  "filter_countActive": "{count, plural, one{1 filter} other{{count} filters}}",
-  "@filter_countActive": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "filter_userAll": "Any user",
   "filter_userSearchHint": "Search by name or email",
   "filter_userYou": "You · {email}",
@@ -1727,7 +1718,6 @@
   "detail_recordedBy": "Recorded by",
   "detail_storyteller": "Storyteller",
   "recording_unknownUser": "Unknown user",
-  "common_ok": "OK",
   "invite_title": "Invite Member",
   "invite_roleMember": "Member",
   "invite_roleManager": "Manager",
@@ -1788,15 +1778,6 @@
   "a11y_recordingInProgress": "Recording in progress, tap to pause",
   "a11y_recordingPaused": "Recording paused, tap to resume",
   "recording_audioFileNotFound": "Audio file not found",
-  "recovery_interruptedTitle": "Interrupted recordings",
-  "recovery_startedAt": "Started at {time}",
-  "@recovery_startedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_resume": "Resume",
   "recovery_save": "Save",
   "recovery_discard": "Discard",
@@ -1806,14 +1787,6 @@
     "placeholders": {
       "duration": {
         "type": "String"
-      }
-    }
-  },
-  "recovery_homeBanner": "{count, plural, =1{1 interrupted recording — tap to resume} other{{count} interrupted recordings — tap to resume}}",
-  "@recovery_homeBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

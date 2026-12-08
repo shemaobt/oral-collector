@@ -3134,21 +3134,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get filter_clearAll => 'सभी साफ़ करें';
 
   @override
-  String filter_countActive(num count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString फ़िल्टर',
-      one: '1 फ़िल्टर',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get filter_userAll => 'कोई भी उपयोगकर्ता';
 
   @override
@@ -3214,9 +3199,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_unknownUser => 'अज्ञात उपयोगकर्ता';
-
-  @override
-  String get common_ok => 'ठीक है';
 
   @override
   String get invite_title => 'सदस्य आमंत्रित करें';
@@ -3371,14 +3353,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_audioFileNotFound => 'ऑडियो फ़ाइल नहीं मिली';
 
   @override
-  String get recovery_interruptedTitle => 'बाधित रिकॉर्डिंग्स';
-
-  @override
-  String recovery_startedAt(String time) {
-    return '$time पर शुरू हुई';
-  }
-
-  @override
   String get recovery_resume => 'जारी रखें';
 
   @override
@@ -3393,17 +3367,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String recovery_confirmDiscardBody(String duration) {
     return '$duration का ऑडियो स्थायी रूप से हटा दिया जाएगा।';
-  }
-
-  @override
-  String recovery_homeBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count रिकॉर्डिंग्स बाधित हुईं — जारी रखने के लिए टैप करें',
-      one: '$count रिकॉर्डिंग बाधित हुई — जारी रखने के लिए टैप करें',
-    );
-    return '$_temp0';
   }
 
   @override

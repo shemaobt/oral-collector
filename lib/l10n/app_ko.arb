@@ -850,15 +850,6 @@
   "filter_apply": "적용",
   "filter_reset": "재설정",
   "filter_clearAll": "모두 지우기",
-  "filter_countActive": "{count, plural, one{필터 1개} other{필터 {count}개}}",
-  "@filter_countActive": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "filter_userAll": "모든 사용자",
   "filter_userSearchHint": "이름 또는 이메일로 검색",
   "filter_userYou": "나 · {email}",
@@ -885,7 +876,6 @@
   "detail_storyteller": "화자",
   "recording_unknownUser": "알 수 없는 사용자",
   "common_close": "닫기",
-  "common_ok": "확인",
   "invite_title": "멤버 초대",
   "invite_roleMember": "멤버",
   "invite_roleManager": "관리자",
@@ -946,15 +936,6 @@
   "a11y_recordingInProgress": "녹음 중, 일시정지하려면 탭하세요",
   "a11y_recordingPaused": "녹음 일시정지됨, 다시 시작하려면 탭하세요",
   "recording_audioFileNotFound": "오디오 파일을 찾을 수 없음",
-  "recovery_interruptedTitle": "중단된 녹음",
-  "recovery_startedAt": "{time}에 시작",
-  "@recovery_startedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_resume": "계속",
   "recovery_save": "저장",
   "recovery_discard": "삭제",
@@ -964,14 +945,6 @@
     "placeholders": {
       "duration": {
         "type": "String"
-      }
-    }
-  },
-  "recovery_homeBanner": "{count, plural, other{중단된 녹음 {count}개 — 눌러서 계속하기}}",
-  "@recovery_homeBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

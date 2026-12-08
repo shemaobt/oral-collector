@@ -850,15 +850,6 @@
   "filter_apply": "लागू करें",
   "filter_reset": "रीसेट करें",
   "filter_clearAll": "सभी साफ़ करें",
-  "filter_countActive": "{count, plural, one{1 फ़िल्टर} other{{count} फ़िल्टर}}",
-  "@filter_countActive": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "filter_userAll": "कोई भी उपयोगकर्ता",
   "filter_userSearchHint": "नाम या ईमेल से खोजें",
   "filter_userYou": "आप · {email}",
@@ -885,7 +876,6 @@
   "detail_storyteller": "कथाकार",
   "recording_unknownUser": "अज्ञात उपयोगकर्ता",
   "common_close": "बंद करें",
-  "common_ok": "ठीक है",
   "invite_title": "सदस्य आमंत्रित करें",
   "invite_roleMember": "सदस्य",
   "invite_roleManager": "प्रबंधक",
@@ -946,15 +936,6 @@
   "a11y_recordingInProgress": "रिकॉर्डिंग जारी है, रोकने के लिए टैप करें",
   "a11y_recordingPaused": "रिकॉर्डिंग रोकी गई है, जारी रखने के लिए टैप करें",
   "recording_audioFileNotFound": "ऑडियो फ़ाइल नहीं मिली",
-  "recovery_interruptedTitle": "बाधित रिकॉर्डिंग्स",
-  "recovery_startedAt": "{time} पर शुरू हुई",
-  "@recovery_startedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_resume": "जारी रखें",
   "recovery_save": "सहेजें",
   "recovery_discard": "हटाएँ",
@@ -964,14 +945,6 @@
     "placeholders": {
       "duration": {
         "type": "String"
-      }
-    }
-  },
-  "recovery_homeBanner": "{count, plural, one{{count} रिकॉर्डिंग बाधित हुई — जारी रखने के लिए टैप करें} other{{count} रिकॉर्डिंग्स बाधित हुईं — जारी रखने के लिए टैप करें}}",
-  "@recovery_homeBanner": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },
