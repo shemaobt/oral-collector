@@ -60,9 +60,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_continue => '继续';
 
   @override
-  String get common_next => '下一步';
-
-  @override
   String get common_retry => '重试';
 
   @override
@@ -811,9 +808,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_uploading => '正在上传录音…';
-
-  @override
   String recording_uploadFailed(String error) {
     return '上传失败:$error';
   }
@@ -1551,16 +1545,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_readingLabel => '正在读取音频';
 
   @override
-  String get import_selectGenre => '选择体裁';
-
-  @override
   String get import_selectSubcategory => '选择子类别';
-
-  @override
-  String get import_selectRegister => '选择语域';
-
-  @override
-  String get import_confirmImport => '确认导入';
 
   @override
   String get import_analyzing => '正在分析音频文件...';
@@ -1570,29 +1555,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_chooseFile => '选择文件';
-
-  @override
-  String get import_accessFailed => '无法访问所选文件';
-
-  @override
-  String get import_unknownFile => '未知文件';
-
-  @override
-  String get import_importAndSave => '导入并保存';
-
-  @override
-  String import_countFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个文件',
-      one: '1 个文件',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_emptyFile => '空文件';
 
   @override
   String import_importedCount(int count) {
@@ -1607,9 +1569,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_dropHint => '拖放音频文件以导入';
-
-  @override
-  String get import_dropActive => '释放以导入';
 
   @override
   String get import_pickFailed => '无法打开文件。';
@@ -1680,11 +1639,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_pickFileAgain => '选择文件';
-
-  @override
-  String import_largeFileWarning(String size) {
-    return '大文件（$size）。请保持此标签页打开,直至上传完成。';
-  }
 
   @override
   String get import_dropTitle => '把音频拖到这里';
@@ -1823,9 +1777,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cleaning_cleanFailed => '清理失败';
-
-  @override
-  String get sync_uploading => '上传中...';
 
   @override
   String sync_pending(int count) {
@@ -2890,9 +2841,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_title => '讲述者';
 
   @override
-  String get storyteller_singular => '讲述者';
-
-  @override
   String get storyteller_addNew => '添加讲述者';
 
   @override
@@ -3404,15 +3352,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get upload_inProgressNotificationTitle => '正在上传录音';
-
-  @override
-  String get upload_inProgressNotificationBody => '正在后台发送音频';
-
-  @override
-  String get upload_completeNotificationTitle => '上传完成';
-
-  @override
-  String get upload_failedNotificationTitle => '上传失败';
 
   @override
   String get liveActivity_recordingStatus => '录音中';

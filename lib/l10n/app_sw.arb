@@ -11,7 +11,6 @@
   "common_delete": "Futa",
   "common_remove": "Ondoa",
   "common_continue": "Endelea",
-  "common_next": "Ifuatayo",
   "common_retry": "Jaribu tena",
   "projectHours_noInternetDescription": "Saa zitaonekana mtandao utakaporudi.",
   "projectHours_loadFailed": "Imeshindwa kupakia saa.",
@@ -237,7 +236,6 @@
   "saveForm_laterSavedSpoken": "Baadaye. Rekodi imeshahifadhiwa na inasubiri kwenye «Kinakosekana»",
   "saveForm_atLeastLetters": "Angalau herufi {count}.",
   "saveForm_lettersMissing": "{count, plural, =1{imebaki herufi 1} other{zimebaki herufi {count}}}",
-  "recording_uploading": "Inapakia rekodi…",
   "recording_uploadFailed": "Kupakia kumeshindikana: {error}",
   "@recording_uploadFailed": {
     "placeholders": {
@@ -443,25 +441,10 @@
     }
   },
   "import_readingLabel": "Inasoma sauti",
-  "import_selectGenre": "Chagua Aina",
   "import_selectSubcategory": "Chagua Aina Ndogo",
-  "import_selectRegister": "Chagua Rejista",
-  "import_confirmImport": "Thibitisha Uingizaji",
   "import_analyzing": "Inachambua faili ya sauti...",
   "import_selectFile": "Chagua faili ya sauti ya kuingiza",
   "import_chooseFile": "Chagua Faili",
-  "import_accessFailed": "Haiwezi kufikia faili iliyochaguliwa",
-  "import_unknownFile": "Faili isiyojulikana",
-  "import_importAndSave": "Ingiza na Uhifadhi",
-  "import_countFiles": "{count, plural, =1{Faili 1} other{Faili {count}}}",
-  "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_emptyFile": "faili tupu",
   "import_importedCount": "{count, plural, =1{Sauti 1 imeingizwa} other{Sauti {count} zimeingizwa}}",
   "@import_importedCount": {
     "placeholders": {
@@ -477,7 +460,6 @@
   "cleaning_cleaning": "Inasafisha...",
   "cleaning_cleaned": "Imesafishwa",
   "cleaning_cleanFailed": "Usafishaji Umeshindwa",
-  "sync_uploading": "Inapakia...",
   "sync_pending": "{count} zinasubiri",
   "sync_waitingForWifi": "Upakiaji unasubiri Wi-Fi. Zima \"Pakia kupitia Wi-Fi pekee\" ili kutuma kwa data ya simu.",
   "profile_photoUpdated": "Picha ya wasifu imesasishwa",
@@ -819,7 +801,6 @@
   "error_noPermission": "Huna ruhusa ya kufanya kitendo hiki.",
   "error_generic": "Kuna tatizo limetokea. Tafadhali jaribu tena baadaye.",
   "storyteller_title": "Wasimulizi",
-  "storyteller_singular": "Msimulizi",
   "storyteller_addNew": "Ongeza msimulizi",
   "storyteller_createTitle": "Msimulizi mpya",
   "storyteller_editTitle": "Hariri msimulizi",
@@ -1071,14 +1052,12 @@
   "common_undoFailed": "Imeshindwa kutendua.",
   "common_undoKept": "Rekodi imerudi. Iko katika «Za kuhifadhi».",
   "common_back": "Rudi",
-  "import_dropActive": "Achia ili kuingiza",
   "import_pickFailed": "Imeshindikana kufungua faili.",
   "import_writeFailed": "{name} haikuingia.",
   "import_didNotOpen": "{count, plural, =1{Faili 1 haikufunguka: {names}. Tumia MP3, WAV, M4A au OGG.} other{Faili {count} hazikufunguka: {names}. Tumia MP3, WAV, M4A au OGG.}}",
   "import_cannotPlay": "{count, plural, =1{{names} haikufunguka. Ihifadhi tena kama WAV ya kawaida au M4A.} other{Faili {count} hazikufunguka: {names}. Zihifadhi tena kama WAV ya kawaida au M4A.}}",
   "import_tooLarge": "{count, plural, =1{Faili 1 ilizidi GB 2: {names}.} other{Faili {count} zilizidi GB 2: {names}.}}",
   "import_dropHint": "Dondosha faili za sauti ili kuingiza",
-  "import_largeFileWarning": "Faili kubwa ({size}). Acha kichupo hiki kifunguliwe hadi upakiaji ukamilike.",
   "import_dropTitle": "Buruta sauti hapa",
   "import_needsDescription": "Kila sauti inahitaji maelezo kabla ya kutuma.",
   "import_toSend": "{count, plural, =1{Sauti 1 ya kutuma} other{Sauti {count} za kutuma}}",
@@ -1114,9 +1093,6 @@
   "recordings_offlineFilterDescription": "Seva ndiyo inayobaini rekodi zipi bado zinahitaji maelezo. Unganisha tena ili kuziona, au ondoa kichujio ili kuvinjari kila kitu kilichopo kwenye kifaa hiki.",
   "recordings_filterErrorTitle": "Imeshindikana kuangalia sasa",
   "recordings_filterErrorDescription": "Seva haikujibu, kwa hivyo hatuwezi kusema ni rekodi zipi bado zinahitaji maelezo. Jaribu tena, au ondoa kichujio ili kuvinjari kila kitu kilichopo kwenye kifaa hiki.",
-  "upload_completeNotificationTitle": "Upakiaji umekamilika",
-  "upload_failedNotificationTitle": "Upakiaji umeshindwa",
-  "upload_inProgressNotificationBody": "Inatuma sauti chinichini",
   "upload_inProgressNotificationTitle": "Inapakia rekodi",
   "liveActivity_recordingStatus": "Inarekodi",
   "liveActivity_uploadingStatus": "Inapakia",
