@@ -158,12 +158,6 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get common_cancel;
 
-  /// No description provided for @common_resume.
-  ///
-  /// In en, this message translates to:
-  /// **'Resume'**
-  String get common_resume;
-
   /// No description provided for @common_undo.
   ///
   /// In en, this message translates to:
@@ -824,24 +818,6 @@ abstract class AppLocalizations {
   /// **'This project has no genres yet.'**
   String get home_noGenres;
 
-  /// No description provided for @stats_recordings.
-  ///
-  /// In en, this message translates to:
-  /// **'recordings'**
-  String get stats_recordings;
-
-  /// No description provided for @stats_recorded.
-  ///
-  /// In en, this message translates to:
-  /// **'recorded'**
-  String get stats_recorded;
-
-  /// No description provided for @stats_members.
-  ///
-  /// In en, this message translates to:
-  /// **'members'**
-  String get stats_members;
-
   /// No description provided for @project_switchTitle.
   ///
   /// In en, this message translates to:
@@ -860,29 +836,11 @@ abstract class AppLocalizations {
   /// **'Storytellers, team and numbers'**
   String get project_viewProjectHint;
 
-  /// No description provided for @project_projects.
-  ///
-  /// In en, this message translates to:
-  /// **'Projects'**
-  String get project_projects;
-
   /// No description provided for @project_subtitle.
   ///
   /// In en, this message translates to:
   /// **'Manage your collections'**
   String get project_subtitle;
-
-  /// No description provided for @project_noProjectsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No projects yet'**
-  String get project_noProjectsTitle;
-
-  /// No description provided for @project_noProjectsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create your first project to start collecting oral stories.'**
-  String get project_noProjectsSubtitle;
 
   /// No description provided for @project_newProject.
   ///
@@ -1244,12 +1202,6 @@ abstract class AppLocalizations {
   /// **'Details saved'**
   String get recording_detailsSaved;
 
-  /// No description provided for @recording_saveRecording.
-  ///
-  /// In en, this message translates to:
-  /// **'Save Recording'**
-  String get recording_saveRecording;
-
   /// No description provided for @recording_discard.
   ///
   /// In en, this message translates to:
@@ -1556,18 +1508,6 @@ abstract class AppLocalizations {
   /// **'See recordings'**
   String get recording_seeRecordings;
 
-  /// No description provided for @recording_splitRecording.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Recording'**
-  String get recording_splitRecording;
-
-  /// No description provided for @recording_moveCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Move Category'**
-  String get recording_moveCategory;
-
   /// No description provided for @recording_downloadBeforeCutTitle.
   ///
   /// In en, this message translates to:
@@ -1664,23 +1604,11 @@ abstract class AppLocalizations {
   /// **'Failed to update on server'**
   String get recording_updateFailed;
 
-  /// No description provided for @recording_exportAudio.
-  ///
-  /// In en, this message translates to:
-  /// **'Export audio'**
-  String get recording_exportAudio;
-
   /// No description provided for @recording_exportShareFailed.
   ///
   /// In en, this message translates to:
   /// **'Failed to share audio file'**
   String get recording_exportShareFailed;
-
-  /// No description provided for @recording_replaceAudio.
-  ///
-  /// In en, this message translates to:
-  /// **'Replace audio'**
-  String get recording_replaceAudio;
 
   /// No description provided for @recording_menuDownloadAudio.
   ///
@@ -1771,12 +1699,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to replace audio'**
   String get recording_replaceFailed;
-
-  /// No description provided for @recording_replaceNotAvailableWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Replacing audio is not available on the web app'**
-  String get recording_replaceNotAvailableWeb;
 
   /// No description provided for @recordings_title.
   ///
@@ -1987,12 +1909,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The project did not let it be sent.'**
   String get recording_uploadStoppedProjectRefused;
-
-  /// No description provided for @recording_duplicateTitleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Name already used'**
-  String get recording_duplicateTitleTitle;
 
   /// No description provided for @recording_duplicateTitleMessage.
   ///
@@ -2719,18 +2635,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resume interrupted upload'**
   String get recording_resumePromptTitle;
-
-  /// No description provided for @recording_resumePromptBodyStored.
-  ///
-  /// In en, this message translates to:
-  /// **'\"{name}\" ({size}) didn\'t finish uploading. Continue from where it stopped.'**
-  String recording_resumePromptBodyStored(String name, String size);
-
-  /// No description provided for @recording_resumePromptBodyPickFile.
-  ///
-  /// In en, this message translates to:
-  /// **'\"{name}\" ({size}) didn\'t finish uploading. Pick the same file again to continue.'**
-  String recording_resumePromptBodyPickFile(String name, String size);
 
   /// No description provided for @recording_resumeSizeMismatch.
   ///
@@ -4148,18 +4052,6 @@ abstract class AppLocalizations {
   /// **'Not flagged'**
   String get detail_notFlagged;
 
-  /// No description provided for @action_flagClean.
-  ///
-  /// In en, this message translates to:
-  /// **'Flag Clean'**
-  String get action_flagClean;
-
-  /// No description provided for @action_clearFlag.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear Flag'**
-  String get action_clearFlag;
-
   /// No description provided for @projectPage_recordings.
   ///
   /// In en, this message translates to:
@@ -4183,12 +4075,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 recording without a complete record. See which} other{{count} recordings without a complete record. See which}}'**
   String projectPage_incompleteSpoken(int count);
-
-  /// No description provided for @project_active.
-  ///
-  /// In en, this message translates to:
-  /// **'Active'**
-  String get project_active;
 
   /// No description provided for @recording_paused.
   ///
@@ -4285,12 +4171,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Classify later'**
   String get quickRecord_subtitle;
-
-  /// No description provided for @quickRecord_classifyLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Classify later'**
-  String get quickRecord_classifyLater;
 
   /// No description provided for @classify_action.
   ///
@@ -4903,12 +4783,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick a storyteller'**
   String get storyteller_selectHint;
-
-  /// No description provided for @storyteller_required.
-  ///
-  /// In en, this message translates to:
-  /// **'A storyteller is required'**
-  String get storyteller_required;
 
   /// No description provided for @storyteller_searchPlaceholder.
   ///
