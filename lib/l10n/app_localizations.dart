@@ -6332,6 +6332,12 @@ abstract class AppLocalizations {
   /// **'Also classified as {classification}'**
   String recording_alsoClassifiedAsLine(String classification);
 
+  /// No description provided for @recording_secondSubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategory'**
+  String get recording_secondSubcategory;
+
   /// No description provided for @recording_spaceKeyHint.
   ///
   /// In en, this message translates to:

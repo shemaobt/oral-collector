@@ -1208,6 +1208,7 @@
   "recording_partOfCount": "{count}개 중 {index}번째",
   "recording_splitOrigin": "분할 원본",
   "recording_alsoClassifiedAsLine": "추가 분류: {classification}",
+  "recording_secondSubcategory": "하위 분류",
   "recording_spaceKeyHint": "스페이스 키: 재생 또는 일시정지",
   "recording_needsTitle": "남은 일",
   "recording_needNameTaken": "이 이름의 녹음이 이미 있어요.",

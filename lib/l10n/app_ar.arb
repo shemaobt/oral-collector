@@ -1208,6 +1208,7 @@
   "recording_partOfCount": "{index} من {count}",
   "recording_splitOrigin": "مقسّم من",
   "recording_alsoClassifiedAsLine": "مصنّف أيضًا كـ {classification}",
+  "recording_secondSubcategory": "الفئة الفرعية",
   "recording_spaceKeyHint": "مفتاح المسافة: تشغيل أو إيقاف مؤقت",
   "recording_needsTitle": "ينقص",
   "recording_needNameTaken": "يوجد تسجيل بهذا الاسم بالفعل.",

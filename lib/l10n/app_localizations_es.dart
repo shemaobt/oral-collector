@@ -4016,6 +4016,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get recording_secondSubcategory => 'Subcategoría';
+
+  @override
   String get recording_spaceKeyHint => 'Barra espaciadora: escuchar o pausar';
 
   @override

@@ -4052,6 +4052,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get recording_secondSubcategory => 'Sous-catégorie';
+
+  @override
   String get recording_spaceKeyHint =>
       'Barre d’espace : écouter ou mettre en pause';
 

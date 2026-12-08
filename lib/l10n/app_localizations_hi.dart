@@ -3982,6 +3982,9 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get recording_secondSubcategory => 'उपश्रेणी';
+
+  @override
   String get recording_spaceKeyHint => 'स्पेस कुंजी: चलाएँ या रोकें';
 
   @override
