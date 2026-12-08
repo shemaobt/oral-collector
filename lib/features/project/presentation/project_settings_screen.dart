@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/router/navigation.dart';
+import '../../../core/router/screen_title.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_shell.dart';
@@ -283,20 +284,29 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       if (next && prev == false) _fetchAll();
     });
 
-    return UpdatingLine(
-      checking: _asking || loadingTeam || loadingColumns,
-      child: Scaffold(
-        body: SafeArea(
-          child: noInternet
-              ? _noInternet(context, wide)
-              : wide && !failed
-              ? ProjectWideColumns(projectId: widget.projectId, parts: parts)
-              : ListView(
-                  padding: wide
-                      ? projectWidePadding
-                      : const EdgeInsets.fromLTRB(16, 6, 16, SpacingScale.s48),
-                  children: parts,
-                ),
+    return PageName(
+      location: '/project/${widget.projectId}/settings',
+      name: shown?.name,
+      child: UpdatingLine(
+        checking: _asking || loadingTeam || loadingColumns,
+        child: Scaffold(
+          body: SafeArea(
+            child: noInternet
+                ? _noInternet(context, wide)
+                : wide && !failed
+                ? ProjectWideColumns(projectId: widget.projectId, parts: parts)
+                : ListView(
+                    padding: wide
+                        ? projectWidePadding
+                        : const EdgeInsets.fromLTRB(
+                            16,
+                            6,
+                            16,
+                            SpacingScale.s48,
+                          ),
+                    children: parts,
+                  ),
+          ),
         ),
       ),
     );

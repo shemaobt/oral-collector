@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/router/app_router.dart';
@@ -10,12 +12,64 @@ import 'package:oral_collector/features/admin/data/providers.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
+import 'package:oral_collector/features/project/data/providers.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/domain/entities/project_stats.dart';
+import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
+import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/admin_data.dart';
 import '../../support/refused_microphone.dart';
 import '../../support/router_app.dart';
+
+class _OneRecording extends FakeApi {
+  @override
+  Future<ServerRecording> getRecording(String id) async => ServerRecording(
+    id: recordingId,
+    projectId: serverRecording.projectId,
+    genreId: serverRecording.genreId,
+    title: serverRecording.title,
+    durationSeconds: serverRecording.durationSeconds,
+    fileSizeBytes: serverRecording.fileSizeBytes,
+    format: serverRecording.format,
+    uploadStatus: serverRecording.uploadStatus,
+    cleaningStatus: serverRecording.cleaningStatus,
+    recordedAt: serverRecording.recordedAt,
+    gcsUrl: 'https://x.org/r1.m4a',
+  );
+}
+
+class _MockPlayer extends Mock implements AudioPlayer {}
+
+AudioPlayer _silentPlayer() {
+  final player = _MockPlayer();
+  when(player.dispose).thenAnswer((_) async {});
+  when(() => player.setUrl(any())).thenAnswer((_) async => null);
+  when(() => player.durationStream).thenAnswer((_) => const Stream.empty());
+  when(() => player.positionStream).thenAnswer((_) => const Stream.empty());
+  when(() => player.playerStateStream).thenAnswer((_) => const Stream.empty());
+  return player;
+}
+
+class _UnheldProject implements ProjectRepository {
+  @override
+  Future<Project> getProject(String id) async =>
+      const Project(id: 'p2', name: 'Elsewhere', languageId: 'l1');
+
+  @override
+  Future<ProjectStats> getProjectStats(String projectId) async =>
+      throw Exception('no numbers');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected in test');
+}
 
 class _QuietHome extends HomeNotifier {
   @override
@@ -23,6 +77,14 @@ class _QuietHome extends HomeNotifier {
 
   @override
   Future<void> refreshAll() async {}
+}
+
+class _NoStorytellers extends ProjectStorytellersNotifier {
+  @override
+  ProjectStorytellersState build() => const ProjectStorytellersState();
+
+  @override
+  Future<void> fetch(String projectId) async {}
 }
 
 class SignedOut extends AuthNotifier {
@@ -77,8 +139,12 @@ void main() {
       overrides: [
         isWebPlatformProvider.overrideWithValue(web),
         homeNotifierProvider.overrideWith(_QuietHome.new),
+        projectStorytellersNotifierProvider.overrideWith(_NoStorytellers.new),
         latestRecordingsProvider.overrideWithValue(const AsyncData([])),
         adminRepositoryProvider.overrideWithValue(FakeAdminData()),
+        recordingApiRepositoryProvider.overrideWithValue(_OneRecording()),
+        projectRepositoryProvider.overrideWithValue(_UnheldProject()),
+        audioPlayerFactoryProvider.overrideWithValue(_silentPlayer),
       ],
     );
     return (titles, _opener(tester, app.read(routerProvider).go));
@@ -93,7 +159,7 @@ void main() {
       ('/record', 'Gravar · Oral Collector'),
       ('/profile', 'Perfil · Oral Collector'),
       ('/admin', 'Administração · Oral Collector'),
-      ('/kit', 'Oral Collector'),
+      ('/project/p2/storytellers', 'Oral Collector'),
     ]) {
       await open(address);
       expect(titles.last, title, reason: address);
@@ -113,13 +179,44 @@ void main() {
     expect(titles.last, 'Oral Collector');
   });
 
+  testWidgets('a recording and a project name the tab, also on return', (
+    tester,
+  ) async {
+    final (titles, open) = await boot(tester, at: '/recording/$recordingId');
+    const recording = 'The hunter and the river · Oral Collector';
+    expect(titles.last, recording);
+
+    await open('/project/p2/settings');
+    expect(titles.last, 'Elsewhere · Oral Collector');
+
+    await tester.tap(find.text('Gravações').first);
+    await settle(tester);
+    expect(titles.last, recording);
+
+    await tester.tap(find.text('Início').first);
+    await settle(tester);
+    expect(titles.last, 'Elsewhere · Oral Collector');
+  });
+
+  testWidgets('a recording that cannot be shown names nothing', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final titles = _titles(tester);
+    await pumpApp(
+      tester,
+      at: '/recording/$recordingId',
+      overrides: [isWebPlatformProvider.overrideWithValue(true)],
+    );
+
+    expect(titles.last, 'Oral Collector');
+  });
+
   testWidgets('closing a pushed page gives the title back', (tester) async {
     final (titles, _) = await boot(tester, at: '/home');
     final context = tester.element(find.text('Início').first);
 
-    GoRouter.of(context).push('/kit').ignore();
+    GoRouter.of(context).push('/project/p2/settings').ignore();
     await settle(tester);
-    expect(titles.last, 'Oral Collector');
+    expect(titles.last, 'Elsewhere · Oral Collector');
 
     GoRouter.of(context).pop();
     await settle(tester);

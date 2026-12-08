@@ -7,6 +7,30 @@ import '../../l10n/app_localizations.dart';
 
 const _appName = 'Oral Collector';
 
+final _pageNameProvider = StateProvider.family<String?, String>((_, _) => null);
+
+class PageName extends ConsumerWidget {
+  const PageName({
+    super.key,
+    required this.location,
+    required this.name,
+    required this.child,
+  });
+
+  final String location;
+  final String? name;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final held = ref.read(_pageNameProvider(location).notifier);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) held.state = name;
+    });
+    return child;
+  }
+}
+
 class ScreenTitle extends ConsumerStatefulWidget {
   const ScreenTitle({super.key, required this.router, required this.child});
 
@@ -61,7 +85,7 @@ class _ScreenTitleState extends ConsumerState<ScreenTitle> {
       '/record' => l10n.nav_record,
       '/profile' => l10n.nav_profile,
       '/admin' => l10n.profile_administration,
-      _ => null,
+      _ => ref.watch(_pageNameProvider(location)),
     };
   }
 }
