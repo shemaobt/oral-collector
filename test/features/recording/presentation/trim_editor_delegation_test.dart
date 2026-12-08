@@ -1128,11 +1128,12 @@ void main() {
     WidgetTester tester, {
     bool isSaving = false,
     double gainDb = 0,
+    TrimSaveOutcome outcome = const TrimSaveAborted(),
   }) async {
     when(() => player.setVolume(any())).thenAnswer((_) async {});
     final fake = _FakeTrimEditorNotifier(
       recording: recording,
-      outcome: const TrimSaveAborted(),
+      outcome: outcome,
       splitPoints: const [],
       isSaving: isSaving,
       gainDb: gainDb,
@@ -1217,17 +1218,42 @@ void main() {
     expect(location(router), '/recording/$_recordingId/trim');
   });
 
-  testWidgets('between «Save» and the save, back asks nothing', (tester) async {
-    final stopped = Completer<void>();
-    when(() => player.stop()).thenAnswer((_) => stopped.future);
-    await openOnPhone(tester, gainDb: VolumeStep.louder.gainDb);
-    await tapSave(tester);
+  for (final fails in [false, true]) {
+    testWidgets('back right after «Save» asks nothing; once the player '
+        '${fails ? 'fails to stop, back asks' : 'stops, the save leaves'}', (
+      tester,
+    ) async {
+      final stopped = Completer<void>();
+      when(() => player.stop()).thenAnswer((_) async {
+        await stopped.future;
+        if (fails) throw PlatformException(code: 'stop');
+      });
+      final errors = <Object>[];
+      final (router, _) = await openOnPhone(
+        tester,
+        gainDb: VolumeStep.louder.gainDb,
+        outcome: const TrimSaveSucceeded(
+          mode: TrimSaveMode.boostOnly,
+          keptCount: 1,
+          excludedCount: 0,
+        ),
+      );
+      await runZonedGuarded(() => tapSave(tester), (e, _) => errors.add(e));
 
-    await systemBack(tester);
+      await systemBack(tester);
+      expect(find.text('Leave without saving?'), findsNothing);
 
-    expect(find.text('Leave without saving?'), findsNothing);
-    stopped.complete();
-  });
+      stopped.complete();
+      await settle(tester);
+      expect(errors, hasLength(fails ? 1 : 0));
+      if (fails) {
+        await systemBack(tester);
+        expect(find.text('Leave without saving?'), findsOneWidget);
+      } else {
+        expect(location(router), '/recording/$_recordingId');
+      }
+    });
+  }
 
   testWidgets('on the web, «Cancel» after a change leaves with no question', (
     tester,

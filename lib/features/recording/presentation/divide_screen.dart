@@ -28,7 +28,6 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
   late Duration _position;
   late bool _playing;
   bool _onTop = true;
-  bool _asking = false;
   final _subscriptions = <StreamSubscription<Object?>>[];
 
   @override
@@ -58,7 +57,7 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
   }
 
   void _keepToWhatStays(Duration position) {
-    if (!_onTop && !_asking) return;
+    if (!_onTop) return;
     final state = ref.read(trimEditorProvider(widget.recordingId));
     keepToWhatStays(_player, state, position);
   }
@@ -83,12 +82,7 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
 
   Future<void> _close() async {
     final state = ref.read(trimEditorProvider(widget.recordingId));
-    if (state.decision.hasEdits) {
-      _asking = true;
-      final leave = await askToLeaveCut(context);
-      _asking = false;
-      if (!leave) return;
-    }
+    if (state.decision.hasEdits && !await askToLeaveCut(context)) return;
     if (mounted) {
       popOrGo(context, '/recording/${widget.recordingId}', true);
     }
