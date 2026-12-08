@@ -192,6 +192,7 @@ Path: @/lib/features/recording/data
 - `pick_audio_files.dart` is the one way to open the device's picker for audio.
   On Android it asks for any file, because the extension filter greys out every
   `.m4a`; the caller names what it does not take.
+- `recording_file_path.dart` finds a recording's file where the app keeps them, for the sync pass and the requeue of a missing file (ENG-1483).
 - `supported_audio_formats.dart` is a static list of mime types and file
   extensions used by the file-import flow, plus `kImportFileByteLimit` (the
   2,000,000,000-byte ceiling, on the phone and the web, enforced in
