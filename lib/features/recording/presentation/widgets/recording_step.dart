@@ -68,12 +68,24 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
           .read(recordingSessionNotifierProvider.notifier)
           .forgetMicrophoneRefusal();
       ref.read(inputDeviceNotifierProvider.notifier).refresh();
-      if (widget.startsAtOnce &&
-          !ref.read(recordingSessionNotifierProvider).hasFinalizationError &&
-          ModalRoute.isCurrentOf(context) != false) {
-        _startOnce();
-      }
+      if (widget.startsAtOnce) _startUnlessBlocked();
     });
+  }
+
+  @override
+  void didUpdateWidget(RecordingStep oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.startsAtOnce || oldWidget.startsAtOnce) return;
+    Future.microtask(() {
+      if (mounted) _startUnlessBlocked();
+    });
+  }
+
+  void _startUnlessBlocked() {
+    if (!ref.read(recordingSessionNotifierProvider).hasFinalizationError &&
+        ModalRoute.isCurrentOf(context) != false) {
+      _startOnce();
+    }
   }
 
   void _startOnce() {

@@ -148,6 +148,10 @@ void main() {
         path,
       );
       expect(app.read(projectNotifierProvider).activeProject?.id, projectId);
+      expect(
+        find.text('Tap to Record'),
+        path == '/record' ? findsOneWidget : findsNothing,
+      );
     });
   }
 }
