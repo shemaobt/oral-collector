@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/auth/auth_notifier.dart';
 import '../../../core/router/navigation.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -11,7 +10,6 @@ import '../../../shared/widgets/arrive.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/pinned_foot.dart';
-import '../../../shared/widgets/row_group.dart';
 import '../../../shared/widgets/screen_foot.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../../shared/widgets/still_rows.dart';
@@ -20,7 +18,7 @@ import '../../auth/data/providers/role_provider.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/storyteller.dart';
 import 'notifiers/project_storytellers_notifier.dart';
-import 'widgets/storyteller_row.dart';
+import 'widgets/storyteller_card.dart';
 
 class StorytellersListScreen extends ConsumerStatefulWidget {
   const StorytellersListScreen({super.key, required this.projectId});
@@ -34,14 +32,6 @@ class StorytellersListScreen extends ConsumerStatefulWidget {
 
 class _StorytellersListScreenState
     extends ConsumerState<StorytellersListScreen> {
-  String? get _currentUserId => ref.read(authNotifierProvider).currentUser?.id;
-
-  bool _canEdit(Storyteller st) {
-    if (ref.watch(canManageProjectProvider(widget.projectId))) return true;
-    final userId = _currentUserId;
-    return userId != null && st.createdByUserId == userId;
-  }
-
   bool _arriving = false;
   bool _asking = true;
 
@@ -125,9 +115,7 @@ class _StorytellersListScreenState
           ),
           body: Column(
             children: [
-              Expanded(
-                child: _body(context, held, state.isLoading || !own, l10n),
-              ),
+              Expanded(child: _body(held, state.isLoading || !own, l10n)),
               ScreenFoot(
                 children: [
                   AppButton(
@@ -148,12 +136,7 @@ class _StorytellersListScreenState
     );
   }
 
-  Widget _body(
-    BuildContext context,
-    List<Storyteller> held,
-    bool loading,
-    AppLocalizations l10n,
-  ) {
+  Widget _body(List<Storyteller> held, bool loading, AppLocalizations l10n) {
     final waiting = held.isEmpty && (loading || _asking);
     if (held.isEmpty && !waiting) {
       return EmptyState.sign(
@@ -172,24 +155,10 @@ class _StorytellersListScreenState
         children: [
           ArriveSwap(waiting: waiting, shapes: const StillRows()),
           if (held.isNotEmpty)
-            RowGroup(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              children: [
-                for (final (i, st) in held.indexed)
-                  Arrive(
-                    turn: _arriving ? i : null,
-                    child: StorytellerRow(
-                      storyteller: st,
-                      onTap: _canEdit(st)
-                          ? () => openScreen<void>(
-                              context,
-                              ref,
-                              '/project/${widget.projectId}/storytellers/${st.id}/edit',
-                            )
-                          : null,
-                    ),
-                  ),
-              ],
+            StorytellerCard(
+              projectId: widget.projectId,
+              storytellers: held,
+              arriving: _arriving,
             ),
         ],
       ),
