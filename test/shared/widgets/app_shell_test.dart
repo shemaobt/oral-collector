@@ -71,6 +71,7 @@ import '../../support/pump_until.dart';
 import '../../support/refused_microphone.dart';
 import '../../support/reported_sessions.dart';
 import '../../support/router_app.dart';
+import '../../support/system_back.dart';
 
 class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
   _FakeRecordingSessionNotifier(this._initial);
@@ -1324,6 +1325,40 @@ void main() {
         recording.sessionId,
       );
       expect(await sessions(), hasLength(1));
+      await leave(tester, app);
+    });
+
+    testWidgets('the browser back button leaves the recording screen, and the '
+        'take goes on with the page still asking', (tester) async {
+      var leaveAsks = false;
+      final app = await tapDisc(
+        tester,
+        alsoOverride: [
+          leaveWarningProvider.overrideWithValue((on) => leaveAsks = on),
+        ],
+      );
+      tester.view.physicalSize = const Size(1280, 800) * 3.0;
+      await tester.pump();
+      final recording = app.read(recordingSessionNotifierProvider);
+
+      await simulateBrowserBack('/home');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+
+      final later = app.read(recordingSessionNotifierProvider);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(RecordingStep), findsNothing);
+      expect(later.isRecording, isTrue);
+      expect(later.sessionId, recording.sessionId);
+      expect(later.elapsed, greaterThan(recording.elapsed));
+      expect(
+        find.descendant(
+          of: find.byType(WebSidebar),
+          matching: find.textContaining('Recording · '),
+        ),
+        findsOneWidget,
+      );
+      expect(leaveAsks, isTrue);
       await leave(tester, app);
     });
 

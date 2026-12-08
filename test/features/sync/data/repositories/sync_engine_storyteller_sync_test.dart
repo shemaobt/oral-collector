@@ -251,6 +251,36 @@ void main() {
       httpClient.close();
     });
 
+    test('a storyteller whose last retry was stamped by a clock running '
+        'ahead is sent on the next pass', () async {
+      await storytellerRepo.insertLocal(
+        makeStoryteller(id: 'stl_ahead', name: 'Ahead'),
+        syncStatus: 'failed',
+      );
+      await (db.update(
+        db.localStorytellers,
+      )..where((t) => t.id.equals('stl_ahead'))).write(
+        LocalStorytellersCompanion(
+          retryCount: const Value(1),
+          lastRetryAt: Value(DateTime.now().add(const Duration(days: 1))),
+        ),
+      );
+      final posted = <String>[];
+      final httpClient = MockClient((request) async {
+        if (request.method == 'POST' &&
+            request.url.path == '/api/oc/projects/proj-1/storytellers') {
+          posted.add((jsonDecode(request.body) as Map)['name'] as String);
+          return http.Response(jsonEncode({'id': 'srv-ahead'}), 201);
+        }
+        return http.Response('Not Found', 404);
+      });
+
+      await buildEngine(httpClient).processQueue();
+
+      expect(posted, ['Ahead']);
+      httpClient.close();
+    });
+
     test('failed POST increments retryCount and keeps row pending', () async {
       await storytellerRepo.insertLocal(
         makeStoryteller(id: 'stl_fail', name: 'WillFail'),

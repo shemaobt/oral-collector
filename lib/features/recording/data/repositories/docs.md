@@ -114,14 +114,15 @@ Path: @/lib/features/recording/data/repositories
   the user renames the recording, a description the create rule rejects is
   terminal until the user lengthens it, an upload that spent its retry budget
   is terminal until the user asks for it again, and audio that is no longer on
-  the device is terminal outright. The first three exits route through
+  the device is parked until its file resolves again (ENG-1483). The first three exits route through
   `resetRetryCount`, which flips the row back to `local` and so back into this
   query. `requeueFailedUploads` (ENG-404) is the bulk counterpart: it matches
   `failed` and `failed_exhausted` and, like `resetRetryCount`, writes the row
   back to `local` — but as one project-wide `UPDATE` instead of a per-row call.
   `failed_conflict` and `failed_description` stay outside its scope because a
   bare retry would repeat the same rejected request; `failed_missing_file`
-  because there is no file left to resend. See Things to Know for the
+  joins only when its file resolves again (`requeueFilesBackOf`, which the
+  sync engine also calls at the start of each audio pass). See Things to Know for the
   batch-write and three-column rationale.
   The generic `failed` therefore means one thing only: a retry is still coming.
   Before ENG-377 it also covered rows whose budget was spent, which this query
@@ -914,7 +915,7 @@ Path: @/lib/features/recording/data/repositories
   (ENG-377).** The sync engine used to read the row, add one, and pick
   between `markAsFailed` and a terminal write itself. That only worked when
   the engine had got far enough to read the row: a failure raised earlier —
-  the platform-channel call inside `_resolveFilePath`, the `updateRecording`
+  the platform-channel call inside `resolveRecordingFile`, the `updateRecording`
   that rewrites a relocated path, the `getRecordingById` itself — reached the
   decision with no row in hand, counted from zero, and chose `markAsFailed`,
   which then incremented from the **database** value. A row at `retryCount: 4`
@@ -947,7 +948,7 @@ Path: @/lib/features/recording/data/repositories
   Each already has its own banner routing to its own fix (rename, edit the
   description; there is no fix for a missing file but delete). Requeueing
   them would only spend the user's tap on a request the server is going to
-  reject the same way. This is exactly what `isRetryableFailure` in
+  reject the same way, unless a missing file resolves again (ENG-1483). This is exactly what `isRetryableFailure` in
   [../../domain/upload_status_actions.dart](../../domain/upload_status_actions.dart)
   (see [../../domain/docs.md](../../domain/docs.md)) encodes.
 - **One `UPDATE`, not a loop over `resetAndRetry` (ENG-404).** The per-row

@@ -11,8 +11,8 @@
 /// requeueing it only skips the backoff wait and hands back the budget;
 /// `failed_exhausted` is the case that needs this most, because
 /// `getPendingUploadsOf` does not select it and without an explicit requeue it is
-/// never attempted again. The three failures a retry cannot fix on its own
-/// (`failed_conflict`, `failed_description`, `failed_missing_file`) stay out.
+/// never attempted again. The two failures a retry cannot fix on its own
+/// (`failed_conflict`, `failed_description`) stay out.
 library;
 
 import 'package:drift/drift.dart' show Value;
@@ -127,11 +127,7 @@ void main() {
   });
 
   test('the failures a retry cannot fix are left alone', () async {
-    const untouched = [
-      'failed_conflict',
-      'failed_description',
-      'failed_missing_file',
-    ];
+    const untouched = ['failed_conflict', 'failed_description'];
     for (final status in untouched) {
       await insert(status, status, retryCount: 2);
     }

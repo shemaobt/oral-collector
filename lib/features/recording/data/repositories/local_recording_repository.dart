@@ -11,6 +11,7 @@ import '../../domain/upload_refusal.dart';
 import '../../domain/upload_stop_cause.dart';
 import '../local_recording_entity_to_companion.dart';
 import '../local_recording_to_entity.dart';
+import '../recording_file_path.dart';
 import '../shown_to.dart';
 
 /// The columns that put a row back in the upload queue.
@@ -27,6 +28,8 @@ const _requeueCompanion = LocalRecordingsCompanion(
   lastRetryAt: Value(null),
   uploadStopCause: Value(null),
 );
+
+const _missingFile = 'failed_missing_file';
 
 bool owesAudio(LocalRecording row) => decodePendingMetadataFields(
   row.pendingMetadataJson,
@@ -500,20 +503,48 @@ class LocalRecordingRepository {
   /// passes against a guard that admits one.
   ///
   /// Scoped to the statuses a bare retry can still move: the two budget
-  /// failures and the server's refusals of the audio. `failed_conflict`
-  /// and `failed_description` would be refused identically until the user
-  /// fixes the title or the description; `failed_missing_file` has no audio
-  /// left to send. Each has its own banner leading to its own way out.
+  /// failures, the server's refusals of the audio, and a missing file that is
+  /// back ([requeueFilesBackOf]). `failed_conflict` and `failed_description`
+  /// would be refused identically until the user fixes the title or the
+  /// description. Each has its own banner leading to its own way out.
   Future<int> requeueFailedUploads(String projectId, String userId) async {
-    return (_db.update(_db.localRecordings)..where(
-          (t) =>
-              t.projectId.equals(projectId) &
-              t.userId.equals(userId) &
-              (t.uploadStatus.equals('failed') |
-                  t.uploadStatus.equals('failed_exhausted') |
-                  t.uploadStatus.isIn(refusalStatuses)),
-        ))
-        .write(_requeueCompanion);
+    final filesBack = await requeueFilesBackOf(userId, projectId: projectId);
+    final failures =
+        await (_db.update(_db.localRecordings)..where(
+              (t) =>
+                  t.projectId.equals(projectId) &
+                  t.userId.equals(userId) &
+                  (t.uploadStatus.equals('failed') |
+                      t.uploadStatus.equals('failed_exhausted') |
+                      t.uploadStatus.isIn(refusalStatuses)),
+            ))
+            .write(_requeueCompanion);
+    return filesBack + failures;
+  }
+
+  Future<int> requeueFilesBackOf(String? userId, {String? projectId}) async {
+    if (userId == null) return 0;
+    final parked =
+        await (_db.select(_db.localRecordings)..where(
+              (t) =>
+                  t.uploadStatus.equals(_missingFile) &
+                  t.userId.equals(userId) &
+                  (projectId == null
+                      ? const Constant(true)
+                      : t.projectId.equals(projectId)),
+            ))
+            .get();
+    var requeued = 0;
+    for (final row in parked.where((r) => uploadSenderOf(r) == userId)) {
+      if (await resolveRecordingFile(row.localFilePath) == null) continue;
+      requeued +=
+          await (_db.update(_db.localRecordings)..where(
+                (t) =>
+                    t.id.equals(row.id) & t.uploadStatus.equals(_missingFile),
+              ))
+              .write(_requeueCompanion);
+    }
+    return requeued;
   }
 
   Future<int> requeueExhaustedOf(String userId) {
