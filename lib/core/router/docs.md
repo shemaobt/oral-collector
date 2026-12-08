@@ -33,6 +33,10 @@ Path: @/lib/core/router
   (`appStartupProvider`, [../startup/docs.md](../startup/docs.md)), so it
   never sees a transient logged-out flash while `restoreSession` is still
   running.
+- An address opened while signed out travels to the sign-in as
+  `/login?from=…` and opens after it (ENG-2812). Only a path inside the app is
+  honoured. Once a session has ended in this run (sign-out, expiry, deleted
+  account), no address is kept or honoured, so the next person lands on Home.
 - While a recording is in course or paused, the import and trim addresses
   wait (ENG-3124): the redirect keeps the person where they were and shows
   «Você está gravando. Termine antes.» with «Voltar» to the recording. A

@@ -43,11 +43,15 @@ class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(this._ref) {
     _ref.listen<bool>(
       authNotifierProvider.select((auth) => auth.isAuthenticated),
-      (_, _) => notifyListeners(),
+      (_, isSignedIn) {
+        if (!isSignedIn) sessionEnded = true;
+        notifyListeners();
+      },
     );
   }
 
   final Ref _ref;
+  bool sessionEnded = false;
 
   bool get isAuthenticated => _ref.read(authNotifierProvider).isAuthenticated;
 }
@@ -79,8 +83,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           location == '/forgot-password' ||
           location == '/reset-password';
 
-      if (!isLoggedIn && !isAuthRoute) return '/login';
-      if (isLoggedIn && isAuthRoute) return '/home';
+      if (!isLoggedIn && !isAuthRoute) {
+        return notifier.sessionEnded ? '/login' : _signInKeeping(state.uri);
+      }
+      if (isLoggedIn && isAuthRoute) {
+        return notifier.sessionEnded ? '/home' : _returnAddress(state.uri);
+      }
       return _waitForRecording(ref, router, state);
     },
     routes: _routesFor(
@@ -92,6 +100,17 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return router;
 });
+
+String _signInKeeping(Uri opened) => Uri(
+  path: '/login',
+  queryParameters: opened.path == '/home' ? null : {'from': '$opened'},
+).toString();
+
+String _returnAddress(Uri signIn) {
+  final from = '${Uri.tryParse(signIn.queryParameters['from'] ?? '')}';
+  final isInApp = from.startsWith('/') && !from.startsWith('//');
+  return isInApp ? from : '/home';
+}
 
 const _waitsForRecording = {
   '/import-file',
