@@ -47,6 +47,14 @@ class FakeResumableUploadService extends Fake
   }
 }
 
+class _NoHold implements WebSendsHolder {
+  @override
+  void hold(String id) {}
+
+  @override
+  void release(String id) {}
+}
+
 void main() {
   late MockSecureStorage storage;
   late MockResumableUploadService resumable;
@@ -133,6 +141,7 @@ void main() {
 
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
@@ -164,6 +173,7 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
@@ -246,6 +256,7 @@ void main() {
   }) {
     final auth = AuthenticatedClient(client: client, storage: storage);
     return DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
@@ -342,6 +353,7 @@ void main() {
         storage: storage,
       );
       final uploader = DirectRecordingUploader(
+        busy: _NoHold(),
         client: auth,
         recordingApi: apiRepoFor(auth),
         resumableUploadService: resumable,
@@ -390,6 +402,7 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
@@ -417,6 +430,7 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
@@ -445,6 +459,7 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
@@ -471,6 +486,7 @@ void main() {
       });
       final auth = AuthenticatedClient(client: httpClient, storage: storage);
       final uploader = DirectRecordingUploader(
+        busy: _NoHold(),
         client: auth,
         recordingApi: apiRepoFor(auth),
         resumableUploadService: resumable,
@@ -506,6 +522,7 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
@@ -539,6 +556,7 @@ void main() {
 
     final fakeResumable = FakeResumableUploadService();
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: fakeResumable,
@@ -601,6 +619,7 @@ void main() {
       storage: storage,
     );
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
@@ -720,6 +739,7 @@ void main() {
       storage: storage,
     );
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: ResumableUploadService(
@@ -779,6 +799,7 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
       recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
