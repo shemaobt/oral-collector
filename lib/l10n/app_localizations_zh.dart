@@ -1133,6 +1133,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_openFailed => '无法打开这条录音的音频。';
 
   @override
+  String get trim_leaveQuestion => '不保存就退出？';
+
+  @override
+  String get trim_leaveBody => '您所做的剪切将会丢失。';
+
+  @override
+  String get trim_leaveAction => '不保存就退出';
+
+  @override
   String get trim_saving => '正在保存';
 
   @override

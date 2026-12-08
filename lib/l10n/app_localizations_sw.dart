@@ -1204,6 +1204,15 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_openFailed => 'Imeshindwa kufungua sauti ya rekodi hii.';
 
   @override
+  String get trim_leaveQuestion => 'Uondoke bila kuhifadhi?';
+
+  @override
+  String get trim_leaveBody => 'Ukataji uliofanya utapotea.';
+
+  @override
+  String get trim_leaveAction => 'Ondoka bila kuhifadhi';
+
+  @override
   String get trim_saving => 'Inahifadhi';
 
   @override

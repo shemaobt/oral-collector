@@ -2114,6 +2114,24 @@ abstract class AppLocalizations {
   /// **'Could not open this recording\'s audio.'**
   String get trim_openFailed;
 
+  /// No description provided for @trim_leaveQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get trim_leaveQuestion;
+
+  /// No description provided for @trim_leaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The cut you made will be lost.'**
+  String get trim_leaveBody;
+
+  /// No description provided for @trim_leaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving'**
+  String get trim_leaveAction;
+
   /// No description provided for @trim_saving.
   ///
   /// In en, this message translates to:

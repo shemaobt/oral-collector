@@ -12,6 +12,7 @@ import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_player_provider.dart';
 import 'notifiers/what_stays_playback.dart';
 import 'widgets/divide_phone_body.dart';
+import 'widgets/leave_cut_question.dart';
 
 class DivideScreen extends ConsumerStatefulWidget {
   const DivideScreen({super.key, required this.recordingId});
@@ -27,6 +28,7 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
   late Duration _position;
   late bool _playing;
   bool _onTop = true;
+  bool _asking = false;
   final _subscriptions = <StreamSubscription<Object?>>[];
 
   @override
@@ -56,7 +58,7 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
   }
 
   void _keepToWhatStays(Duration position) {
-    if (!_onTop) return;
+    if (!_onTop && !_asking) return;
     final state = ref.read(trimEditorProvider(widget.recordingId));
     keepToWhatStays(_player, state, position);
   }
@@ -77,6 +79,19 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
     }
     setState(() => _position = at);
     unawaited(_player.seek(at));
+  }
+
+  Future<void> _close() async {
+    final state = ref.read(trimEditorProvider(widget.recordingId));
+    if (state.decision.hasEdits) {
+      _asking = true;
+      final leave = await askToLeaveCut(context);
+      _asking = false;
+      if (!leave) return;
+    }
+    if (mounted) {
+      popOrGo(context, '/recording/${widget.recordingId}', true);
+    }
   }
 
   @override
@@ -101,8 +116,7 @@ class _DivideScreenState extends ConsumerState<DivideScreen> {
           position: _position,
           playing: _playing,
           bars: state.bars,
-          onLeave: () =>
-              popOrGo(context, '/recording/${widget.recordingId}', true),
+          onLeave: () => unawaited(_close()),
           onToggle: () => unawaited(_toggle()),
           onSeek: (f) => _putPlayhead(state.totalDuration * f),
           start: state.startFraction,

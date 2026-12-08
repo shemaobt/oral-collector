@@ -1218,6 +1218,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'ouvrir l\'audio de cet enregistrement.';
 
   @override
+  String get trim_leaveQuestion => 'Quitter sans enregistrer ?';
+
+  @override
+  String get trim_leaveBody => 'La coupe que vous avez faite sera perdue.';
+
+  @override
+  String get trim_leaveAction => 'Quitter sans enregistrer';
+
+  @override
   String get trim_saving => 'Enregistrement';
 
   @override
