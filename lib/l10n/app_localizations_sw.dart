@@ -1783,6 +1783,19 @@ class AppLocalizationsSw extends AppLocalizations {
       'Hiyo ni faili tofauti. Chagua faili ileile kabisa uliyokuwa ukipakia.';
 
   @override
+  String recording_sendStoppedAt(int percent) {
+    return 'kutuma kulisimama kwenye $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. Chagua tena faili ileile ili kuendelea.';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'Chagua faili';
+
+  @override
   String import_largeFileWarning(String size) {
     return 'Faili kubwa ($size). Acha kichupo hiki kifunguliwe hadi upakiaji ukamilike.';
   }

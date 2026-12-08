@@ -1767,6 +1767,19 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Em narapela fail. Makim stret wankain fail yu bin aplotim.';
 
   @override
+  String recording_sendStoppedAt(int percent) {
+    return 'salim i bin pas long $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. Makim wankain fail gen bilong go het.';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'Makim fail';
+
+  @override
   String import_largeFileWarning(String size) {
     return 'Bikpela fail ($size). Larim dispela tab i op inap long aplotim i pinis.';
   }

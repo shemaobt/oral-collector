@@ -1792,6 +1792,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ese es otro archivo. Selecciona exactamente el mismo archivo que estabas subiendo.';
 
   @override
+  String recording_sendStoppedAt(int percent) {
+    return 'el envío se detuvo en $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. Elige de nuevo el mismo archivo para continuar.';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'Elegir el archivo';
+
+  @override
   String import_largeFileWarning(String size) {
     return 'Archivo grande ($size). Mantén esta pestaña abierta hasta que termine la subida.';
   }

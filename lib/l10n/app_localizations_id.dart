@@ -1756,6 +1756,19 @@ class AppLocalizationsId extends AppLocalizations {
       'Itu berkas yang berbeda. Pilih berkas yang sama persis dengan yang sedang Anda unggah.';
 
   @override
+  String recording_sendStoppedAt(int percent) {
+    return 'pengiriman berhenti di $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. Pilih lagi berkas yang sama untuk melanjutkan.';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'Pilih berkas';
+
+  @override
   String import_largeFileWarning(String size) {
     return 'Berkas besar ($size). Biarkan tab ini terbuka hingga unggahan selesai.';
   }

@@ -1788,7 +1788,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_resumeSizeMismatch =>
-      'Esse é outro arquivo. Selecione exatamente o mesmo arquivo que estava sendo enviado.';
+      'Esse não é o mesmo arquivo. Escolha o que você estava enviando.';
+
+  @override
+  String recording_sendStoppedAt(int percent) {
+    return 'o envio parou em $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. Escolha de novo o mesmo arquivo para continuar.';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'Escolher o arquivo';
 
   @override
   String import_largeFileWarning(String size) {

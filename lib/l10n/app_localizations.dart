@@ -2852,6 +2852,24 @@ abstract class AppLocalizations {
   /// **'That\'s a different file. Select the exact same file you were uploading.'**
   String get recording_resumeSizeMismatch;
 
+  /// No description provided for @recording_sendStoppedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'the upload stopped at {percent}%'**
+  String recording_sendStoppedAt(int percent);
+
+  /// No description provided for @recording_stoppedPickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {duration}. Choose the same file again to continue.'**
+  String recording_stoppedPickFile(String name, String duration);
+
+  /// No description provided for @recording_pickFileAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the file'**
+  String get recording_pickFileAgain;
+
   /// No description provided for @import_largeFileWarning.
   ///
   /// In en, this message translates to:

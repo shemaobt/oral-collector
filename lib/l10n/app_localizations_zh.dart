@@ -1689,6 +1689,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_resumeSizeMismatch => '这是另一个文件。请选择您正在上传的那个完全相同的文件。';
 
   @override
+  String recording_sendStoppedAt(int percent) {
+    return '发送停在了 $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration。请重新选择同一个文件以继续。';
+  }
+
+  @override
+  String get recording_pickFileAgain => '选择文件';
+
+  @override
   String import_largeFileWarning(String size) {
     return '大文件（$size）。请保持此标签页打开,直至上传完成。';
   }

@@ -1017,6 +1017,26 @@
     }
   },
   "recording_resumeSizeMismatch": "That's a different file. Select the exact same file you were uploading.",
+  "recording_sendStoppedAt": "the upload stopped at {percent}%",
+  "@recording_sendStoppedAt": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "recording_stoppedPickFile": "{name} · {duration}. Choose the same file again to continue.",
+  "@recording_stoppedPickFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "recording_pickFileAgain": "Choose the file",
   "import_largeFileWarning": "Large file ({size}). Keep this tab open until the upload completes.",
   "@import_largeFileWarning": {
     "placeholders": {
