@@ -198,7 +198,7 @@ class _Handle extends StatelessWidget {
                   maxLines: 1,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: colors.error,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     fontSize: 10,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),

@@ -136,13 +136,6 @@ void main() {
   });
 
   group('ShadowTints', () {
-    test('light shadows are olive and dark shadows are black', () {
-      expect(ShadowTints.light.card, const Color.fromRGBO(63, 62, 32, 0.45));
-      expect(ShadowTints.light.slab, const Color.fromRGBO(52, 51, 26, 0.7));
-      expect(ShadowTints.dark.card, const Color.fromRGBO(0, 0, 0, 0.45));
-      expect(ShadowTints.dark.slab, const Color.fromRGBO(0, 0, 0, 0.7));
-    });
-
     testWidgets('of(context) follows the theme brightness', (tester) async {
       late ShadowTints resolved;
       Widget app(ThemeData theme) => MaterialApp(

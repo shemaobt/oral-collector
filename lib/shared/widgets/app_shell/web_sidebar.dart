@@ -173,7 +173,7 @@ class _SidebarNavItem extends StatelessWidget {
                         color: color,
                         fontWeight: isSelected
                             ? FontWeight.w600
-                            : FontWeight.w400,
+                            : FontWeight.w500,
                       ),
                     ),
                   ),

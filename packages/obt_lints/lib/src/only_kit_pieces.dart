@@ -1,4 +1,5 @@
 import 'package:analyzer/dart/ast/ast.dart' show ConstructorName;
+import 'package:analyzer/dart/element/element.dart' show InterfaceElement;
 import 'package:analyzer/error/error.dart' show ErrorSeverity;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
@@ -47,8 +48,10 @@ class OnlyKitPieces extends DartLintRule {
     'SegmentedButton',
   };
 
-  static bool _isFlutterBanned(ConstructorName name) {
-    final piece = name.staticElement?.enclosingElement3;
+  static bool _isFlutterBanned(ConstructorName name) =>
+      _isBannedPiece(name.staticElement?.enclosingElement3);
+
+  static bool _isBannedPiece(InterfaceElement? piece) {
     if (piece == null || !_banned.contains(piece.name)) return false;
     final library = piece.library.source.uri;
     return library.isScheme('package') &&
@@ -67,6 +70,12 @@ class OnlyKitPieces extends DartLintRule {
     });
     context.registry.addConstructorReference((node) {
       if (_isFlutterBanned(node.constructorName)) reporter.atNode(node, _code);
+    });
+    context.registry.addExtendsClause((node) {
+      final piece = node.superclass.type?.element;
+      if (piece is InterfaceElement && _isBannedPiece(piece)) {
+        reporter.atNode(node, _code);
+      }
     });
   }
 }

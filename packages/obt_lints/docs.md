@@ -30,7 +30,8 @@ Path: @/packages/obt_lints
   `presentation/`. It resolves the constructed class through import aliases,
   typedefs and tear-offs and requires it to come from `package:flutter`, so
   `Btn = ElevatedButton` still reports while a kit `AppCard`, a domain class
-  named `Card` and `dart:ui`'s `TextStyle` do not. A screen not yet rebuilt carries
+  named `Card` and `dart:ui`'s `TextStyle` do not. A class that `extends` a
+  banned piece reports too. A screen not yet rebuilt carries
   `// ignore_for_file: only_kit_pieces` on its first line; the line goes when
   the screen is rebuilt.
 - Lives in its **own package** because `custom_lint` requires every lint plugin
