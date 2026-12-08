@@ -1223,6 +1223,19 @@ void main() {
     );
   }
 
+  testWidgets(
+    'after a change, a short fast flick from the edge asks',
+    (tester) async {
+      await openOnPhone(tester, gainDb: VolumeStep.louder.gainDb);
+
+      await tester.flingFrom(const Offset(5, 400), const Offset(55, 0), 2000);
+      await settle(tester);
+
+      expect(find.text('Leave without saving?'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets('with nothing changed, the close disc leaves at once', (
     tester,
   ) async {

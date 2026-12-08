@@ -42,7 +42,9 @@ class LeaveCutGuard extends StatelessWidget {
                 excludeFromSemantics: true,
                 onHorizontalDragEnd: (drag) {
                   final x = drag.localPosition.dx;
-                  if ((rtl ? width - x : x) > _pull) onLeave();
+                  final speed = (drag.primaryVelocity ?? 0) * (rtl ? -1 : 1);
+                  final flung = speed >= MediaQuery.sizeOf(context).width;
+                  if (flung || (rtl ? width - x : x) > _pull) onLeave();
                 },
               ),
             ),
