@@ -1677,6 +1677,81 @@ void main() {
       expect(shownIn(container), ['loc-f']);
     });
 
+    test('a second tap on «Excluir» waits for the first and answers after '
+        'it', () async {
+      await insertRow(id: 'loc-d', localFilePath: seedFile('d.m4a').path);
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, const []);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .single;
+      final answers = <DeleteRecordingResult>[];
+
+      await Future.wait([
+        notifier.deleteRecording(listed).then(answers.add),
+        notifier.deleteRecording(listed).then(answers.add),
+      ]);
+
+      expect(answers, [
+        DeleteRecordingResult.ok,
+        DeleteRecordingResult.alreadyGone,
+      ]);
+    });
+
+    test('two deletes at once that cannot reach the trash both fail and the '
+        'recording stays', () async {
+      await insertRow(id: 'loc-k', localFilePath: seedFile('k.m4a').path);
+      File('${tmpDir.path}/.trash').writeAsStringSync('not a folder');
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, const []);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .single;
+
+      final results = await Future.wait([
+        notifier.deleteRecording(listed),
+        notifier.deleteRecording(listed),
+      ]);
+
+      expect(results, [
+        DeleteRecordingResult.failed,
+        DeleteRecordingResult.failed,
+      ]);
+      expect(await realLocal.getRecordingById('loc-k'), isNotNull);
+      expect(shownIn(container), ['loc-k']);
+    });
+
+    test(
+      'online, «Desfazer» shows the recording before the server answers',
+      () async {
+        await insertRow(id: 'keep', localFilePath: '');
+        await insertRow(id: 'loc-s', localFilePath: seedFile('s.m4a').path);
+        final container = realContainer();
+        addTearDown(container.dispose);
+        final notifier = await seeded(container, const []);
+        final listed = container
+            .read(recordingsListNotifierProvider)
+            .recordings
+            .firstWhere((r) => r.id == 'loc-s');
+        await notifier.deleteRecording(listed);
+        final slow = Completer<List<ServerRecording>>();
+        serveAgain(() => slow.future);
+
+        final undone = notifier.undoDelete('loc-s');
+        await pumpEventQueue();
+        final before = shownIn(container);
+        slow.complete(const []);
+        await undone;
+        await pumpEventQueue();
+
+        expect(before.toSet(), {'keep', 'loc-s'});
+      },
+    );
+
     test('«Desfazer» in «Esperando» shows the recording again', () async {
       await insertRow(id: 'loc-w', localFilePath: seedFile('w.m4a').path);
       final container = realContainer();
@@ -1747,6 +1822,7 @@ void main() {
 
       await notifier.deleteRecording(listed);
       final given = await notifier.undoDelete(listed.id);
+      await pumpEventQueue();
 
       expect(given, isTrue);
       expect(await realLocal.getRecordingById('loc-2'), before);
