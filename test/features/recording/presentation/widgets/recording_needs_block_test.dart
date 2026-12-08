@@ -5,6 +5,7 @@ import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/recording_row_state.dart';
+import 'package:oral_collector/features/recording/domain/upload_stop_cause.dart';
 import 'package:oral_collector/features/recording/presentation/recording_need_words.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_needs_block.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -17,6 +18,7 @@ LocalRecordingEntity _recording({
   String? secondaryGenreId,
   String? description = 'Uma história contada à beira do rio.',
   String metadataSyncStatus = MetadataSyncStatus.synced,
+  UploadStopCause? uploadStopCause,
 }) => LocalRecordingEntity(
   id: 'r-1',
   projectId: 'p',
@@ -38,6 +40,7 @@ LocalRecordingEntity _recording({
   createdAt: DateTime(2026, 11, 23, 14, 32),
   retryCount: 0,
   uploadedBytes: 0,
+  uploadStopCause: uploadStopCause,
 );
 
 void main() {
@@ -185,6 +188,66 @@ void main() {
     expect(buttonOf(tester, l10n.common_retry), on);
     expect(buttonOf(tester, l10n.recording_needRemoveSecondary), off);
     expect(buttonOf(tester, l10n.recording_completeFicha), off);
+  });
+
+  group('a send that stopped for good says why under its sentence', () {
+    final cases = {
+      UploadStopCause.noNetwork: l10n.recording_uploadStoppedNoNetwork,
+      UploadStopCause.projectRefused:
+          l10n.recording_uploadStoppedProjectRefused,
+    };
+    for (final MapEntry(key: cause, value: why) in cases.entries) {
+      for (final canEdit in [true, false]) {
+        testWidgets('${cause.name}, canEdit: $canEdit', (tester) async {
+          await pump(
+            tester,
+            _recording(
+              status: 'failed_exhausted',
+              secondaryGenreId: 'g',
+              uploadStopCause: cause,
+            ),
+            canEdit: canEdit,
+          );
+
+          final sentence = find.text(l10n.recording_needSendStopped);
+          final line = find.text(why);
+          expect(
+            tester.getTopLeft(line).dy,
+            greaterThanOrEqualTo(tester.getBottomLeft(sentence).dy),
+          );
+          expect(
+            tester.getBottomLeft(line).dy,
+            lessThanOrEqualTo(
+              tester
+                  .getTopLeft(find.text(l10n.recording_needSecondaryEqual))
+                  .dy,
+            ),
+          );
+          expect(
+            tester.widget<Text>(line).style,
+            tester.widget<Text>(sentence).style,
+          );
+        });
+      }
+    }
+
+    for (final cause in [UploadStopCause.other, null]) {
+      testWidgets('${cause?.name ?? 'none stored'}: the sentence alone', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          _recording(status: 'failed_exhausted', uploadStopCause: cause),
+        );
+
+        expect(find.text(l10n.recording_needSendStopped), findsOneWidget);
+        expect(find.text(l10n.recording_uploadStoppedNoNetwork), findsNothing);
+        expect(
+          find.text(l10n.recording_uploadStoppedProjectRefused),
+          findsNothing,
+        );
+      });
+    }
   });
 
   test('with nothing missing there is no «Falta»', () {
