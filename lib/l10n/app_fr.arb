@@ -276,6 +276,7 @@
   "recording_menuMarkCleaning": "Marquer pour nettoyage",
   "recording_menuUnmarkCleaning": "Retirer la marque de nettoyage",
   "recording_downloadingAudio": "Téléchargement de l'audio",
+  "recording_downloadAudioFailed": "Impossible de télécharger l'audio. Réessayez.",
   "recording_downloadNeedsInternet": "Il faut internet pour télécharger l'audio.",
   "recording_markedForCleaning": "Marquée pour nettoyage",
   "recording_replaceTitle": "Remplacer l'audio ?",

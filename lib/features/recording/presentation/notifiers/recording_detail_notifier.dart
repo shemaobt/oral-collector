@@ -12,6 +12,7 @@ import '../../../../core/errors/app_exception.dart'
     show AppException, ConflictException, UnauthorizedException;
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
+import '../../../../core/providers/http_client_provider.dart';
 import '../../../auth/data/providers/role_provider.dart';
 import '../../../project/presentation/notifiers/member_notifier.dart';
 import '../../../project/presentation/notifiers/stats_notifier.dart';
@@ -125,8 +126,6 @@ class RecordingDetailNotifier
       ref.read(recordingApiRepositoryProvider);
   AudioCacheDownloader get _cacheDownloader =>
       ref.read(audioCacheDownloaderProvider);
-  AudioExportDownloader get _exportDownloader =>
-      ref.read(audioExportDownloaderProvider);
   RecordingFileImporter get _fileImporter =>
       ref.read(recordingFileImporterProvider);
 
@@ -1042,14 +1041,11 @@ class RecordingDetailNotifier
     await load();
   }
 
-  /// Downloads the audio to a temp file for sharing (web export). Throws on
-  /// download failure.
-  Future<String> downloadForExport(LocalRecordingEntity recording) {
-    return _exportDownloader(
-      url: recording.gcsUrl!,
-      recordingId: recording.id,
-      format: recording.format,
-    );
+  Future<void> downloadInBrowser(LocalRecordingEntity recording) async {
+    final save = ref.read(browserSaveProvider);
+    final storage = ref.read(httpClientProvider);
+    final signed = await _apiRepo.downloadUrl(recording.serverId!);
+    save(await fetchSignedAudio(storage, signed.url), signed.filename);
   }
 
   Future<bool> replaceCannotBeUndone(String recordingId) async {

@@ -276,6 +276,7 @@
   "recording_menuMarkCleaning": "सफ़ाई के लिए चिह्नित करें",
   "recording_menuUnmarkCleaning": "सफ़ाई का चिह्न हटाएँ",
   "recording_downloadingAudio": "ऑडियो डाउनलोड हो रहा है",
+  "recording_downloadAudioFailed": "ऑडियो डाउनलोड नहीं हो सका। फिर से कोशिश करें।",
   "recording_downloadNeedsInternet": "ऑडियो डाउनलोड करने के लिए इंटरनेट चाहिए।",
   "recording_markedForCleaning": "सफ़ाई के लिए चिह्नित",
   "recording_replaceTitle": "ऑडियो बदलें?",

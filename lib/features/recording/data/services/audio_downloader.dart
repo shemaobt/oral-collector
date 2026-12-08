@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/network/error_boundary.dart';
+import '../../../../core/platform/browser_download.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
 
 /// Injectable audio downloaders (ENG-194). The detail screen used to call the
@@ -35,30 +39,11 @@ final audioCacheDownloaderProvider = Provider<AudioCacheDownloader>(
   (_) => downloadAudioToCache,
 );
 
-/// Downloads [url] to a temporary file for sharing, returning the temp path.
-/// Throws when the response status is not 200.
-typedef AudioExportDownloader =
-    Future<String> Function({
-      required String url,
-      required String recordingId,
-      required String format,
+Future<Uint8List> fetchSignedAudio(http.Client storage, String url) =>
+    guard(() async {
+      final response = await storage.get(Uri.parse(url));
+      if (response.statusCode != 200) throwForResponse(response);
+      return response.bodyBytes;
     });
 
-Future<String> downloadAudioForExport({
-  required String url,
-  required String recordingId,
-  required String format,
-}) async {
-  final response = await http.get(Uri.parse(url));
-  if (response.statusCode != 200) {
-    throw Exception('Download failed (${response.statusCode})');
-  }
-  final tempPath =
-      'export_${recordingId}_${DateTime.now().millisecondsSinceEpoch}.$format';
-  await file_ops.writeFileBytes(tempPath, response.bodyBytes);
-  return tempPath;
-}
-
-final audioExportDownloaderProvider = Provider<AudioExportDownloader>(
-  (_) => downloadAudioForExport,
-);
+final browserSaveProvider = Provider((_) => saveInBrowser);

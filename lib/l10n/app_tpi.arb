@@ -276,6 +276,7 @@
   "recording_menuMarkCleaning": "Makim long klinim",
   "recording_menuUnmarkCleaning": "Rausim mak bilong klinim",
   "recording_downloadingAudio": "Daunlodim sat nau",
+  "recording_downloadAudioFailed": "I no inap daunim audio. Traim gen.",
   "recording_downloadNeedsInternet": "Yu mas gat intanet long daunlodim sat.",
   "recording_markedForCleaning": "Makim pinis long klinim",
   "recording_replaceTitle": "Senisim sat?",

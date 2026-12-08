@@ -1724,6 +1724,12 @@ abstract class AppLocalizations {
   /// **'Downloading audio'**
   String get recording_downloadingAudio;
 
+  /// No description provided for @recording_downloadAudioFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download the audio. Try again.'**
+  String get recording_downloadAudioFailed;
+
   /// No description provided for @recording_downloadNeedsInternet.
   ///
   /// In en, this message translates to:

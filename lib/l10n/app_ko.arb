@@ -276,6 +276,7 @@
   "recording_menuMarkCleaning": "정리 표시",
   "recording_menuUnmarkCleaning": "정리 표시 해제",
   "recording_downloadingAudio": "오디오 다운로드 중",
+  "recording_downloadAudioFailed": "오디오를 내려받지 못했습니다. 다시 시도하세요.",
   "recording_downloadNeedsInternet": "오디오를 다운로드하려면 인터넷이 필요합니다.",
   "recording_markedForCleaning": "정리 표시됨",
   "recording_replaceTitle": "오디오를 교체하시겠습니까?",

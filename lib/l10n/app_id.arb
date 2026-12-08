@@ -276,6 +276,7 @@
   "recording_menuMarkCleaning": "Tandai untuk dibersihkan",
   "recording_menuUnmarkCleaning": "Hapus tanda pembersihan",
   "recording_downloadingAudio": "Mengunduh audio",
+  "recording_downloadAudioFailed": "Audio tidak bisa diunduh. Coba lagi.",
   "recording_downloadNeedsInternet": "Perlu internet untuk mengunduh audio.",
   "recording_markedForCleaning": "Ditandai untuk dibersihkan",
   "recording_replaceTitle": "Ganti audio?",

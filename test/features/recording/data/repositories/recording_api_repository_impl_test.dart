@@ -47,6 +47,41 @@ void main() {
     });
   });
 
+  group('downloadUrl', () {
+    void answer(int status, [Object body = '']) => when(
+      () => client.get('/api/oc/recordings/s-1/download-url'),
+    ).thenAnswer((_) async => http.Response(jsonEncode(body), status));
+
+    test('is the signed address and file name the server gives', () async {
+      answer(200, {'download_url': 'https://s/signed', 'filename': 'a.m4a'});
+
+      expect(await repo.downloadUrl('s-1'), (
+        url: 'https://s/signed',
+        filename: 'a.m4a',
+      ));
+    });
+
+    test('with no audio published it is a ConflictException', () async {
+      answer(409);
+
+      await expectLater(
+        repo.downloadUrl('s-1'),
+        throwsA(isA<ConflictException>()),
+      );
+    });
+
+    test('with no connection it is a NetworkException', () async {
+      when(
+        () => client.get(any()),
+      ).thenAnswer((_) async => throw http.ClientException('down'));
+
+      await expectLater(
+        repo.downloadUrl('s-1'),
+        throwsA(isA<NetworkException>()),
+      );
+    });
+  });
+
   group('splitStatus', () {
     test('reads the division state and its parts from the status', () async {
       when(() => client.get('/api/oc/recordings/s-1/split-status')).thenAnswer(

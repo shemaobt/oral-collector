@@ -937,6 +937,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_downloadingAudio => 'Daunlodim sat nau';
 
   @override
+  String get recording_downloadAudioFailed =>
+      'I no inap daunim audio. Traim gen.';
+
+  @override
   String get recording_downloadNeedsInternet =>
       'Yu mas gat intanet long daunlodim sat.';
 

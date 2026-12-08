@@ -12,6 +12,7 @@ import 'package:just_audio/just_audio.dart';
 import '../../../../core/l10n/content_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/auth_notifier.dart';
+import '../../../core/errors/app_exception.dart' show AppException;
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
@@ -270,6 +271,21 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     return true;
   }
 
+  Future<void> _downloadInBrowser(LocalRecordingEntity recording) async {
+    final notice = quickNoticeOf(context);
+    final failed = AppLocalizations.of(context).recording_downloadAudioFailed;
+    final downloading = _recordingKeeper()();
+    try {
+      await downloading.read().downloadInBrowser(recording);
+    } on AppException {
+      notice.show(failed, tone: QuickNoticeTone.failed);
+    } on FormatException {
+      notice.show(failed, tone: QuickNoticeTone.failed);
+    } finally {
+      downloading.close();
+    }
+  }
+
   Rect? _shareAnchorRect() {
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return null;
@@ -347,32 +363,8 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         '${(recording.title ?? 'recording').trim().isEmpty ? 'recording' : recording.title!.trim()}'
         '.${recording.format}';
 
-    if (kIsWeb) {
-      if (!_announceDownload(recording)) return;
-      try {
-        final tempPath = await _notifier.downloadForExport(recording);
-        final result = await AudioExporter.shareAudio(
-          localFilePath: tempPath,
-          suggestedName: suggestedName,
-          sharePositionOrigin: _shareAnchorRect(),
-        );
-        // The download key carries a timestamp, so on web every export used to
-        // leave a whole extra copy behind. That died with the tab before the
-        // bytes became durable (ENG-421); now it would never be collected.
-        await file_ops.deleteFile(tempPath);
-        if (!result.success && mounted) {
-          // O motivo de AudioExporter é técnico/inglês (já registrado em log);
-          // mapeá-lo dispararia ramos de import (ex.: "file not found"), então
-          // ao usuário mostramos só a mensagem localizada de share.
-          showErrorNotice(
-            context,
-            '',
-            template: (_) => l10n.recording_exportShareFailed,
-          );
-        }
-      } catch (e) {
-        if (mounted) showErrorNotice(context, e);
-      }
+    if (ref.read(isWebPlatformProvider)) {
+      if (_announceDownload(recording)) await _downloadInBrowser(recording);
       return;
     }
 

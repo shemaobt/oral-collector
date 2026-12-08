@@ -943,6 +943,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_downloadingAudio => 'ऑडियो डाउनलोड हो रहा है';
 
   @override
+  String get recording_downloadAudioFailed =>
+      'ऑडियो डाउनलोड नहीं हो सका। फिर से कोशिश करें।';
+
+  @override
   String get recording_downloadNeedsInternet =>
       'ऑडियो डाउनलोड करने के लिए इंटरनेट चाहिए।';
 

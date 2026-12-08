@@ -900,6 +900,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_downloadingAudio => '正在下载音频';
 
   @override
+  String get recording_downloadAudioFailed => '无法下载音频。请重试。';
+
+  @override
   String get recording_downloadNeedsInternet => '下载音频需要联网。';
 
   @override

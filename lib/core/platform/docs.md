@@ -6,7 +6,7 @@ Path: @/lib/core/platform
 
 - Platform abstraction layer: each capability that differs between native
   and web ships as a `*_native.dart` / `*_web.dart` pair behind a thin
-  conditional-import facade (`apple_browser.dart`, `disk_space.dart`,
+  conditional-import facade (`apple_browser.dart`, `browser_download.dart`, `disk_space.dart`,
   `file_ops.dart`, `ffmpeg_ops.dart`, `file_source.dart`,
   `web_file_picker.dart`), so feature
   code imports one symbol and the right implementation is linked per target.

@@ -19,8 +19,11 @@ typedef UpdateRecordingOutcome = ({
   List<ReviewFlag>? reviewFlags,
 });
 
+typedef SignedDownload = ({String url, String filename});
+
 abstract class RecordingApiRepository {
   Future<ServerRecording> getRecording(String serverId);
+  Future<SignedDownload> downloadUrl(String serverId);
   Future<List<ServerRecording>> listRecordings(
     String projectId, {
     int offset = 0,
