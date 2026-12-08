@@ -60,9 +60,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_continue => 'Endelea';
 
   @override
-  String get common_next => 'Ifuatayo';
-
-  @override
   String get common_retry => 'Jaribu tena';
 
   @override
@@ -847,9 +844,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_uploading => 'Inapakia rekodi…';
-
-  @override
   String recording_uploadFailed(String error) {
     return 'Kupakia kumeshindikana: $error';
   }
@@ -858,7 +852,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'Simama';
 
   @override
-  String get recording_notFound => 'Rekodi haikupatikana';
+  String get recording_loadFailed => 'Imeshindwa kupakia rekodi.';
 
   @override
   String get recording_gone => 'Rekodi hii haipo hapa tena.';
@@ -1636,16 +1630,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_readingLabel => 'Inasoma sauti';
 
   @override
-  String get import_selectGenre => 'Chagua Aina';
-
-  @override
   String get import_selectSubcategory => 'Chagua Aina Ndogo';
-
-  @override
-  String get import_selectRegister => 'Chagua Rejista';
-
-  @override
-  String get import_confirmImport => 'Thibitisha Uingizaji';
 
   @override
   String get import_analyzing => 'Inachambua faili ya sauti...';
@@ -1655,29 +1640,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get import_chooseFile => 'Chagua Faili';
-
-  @override
-  String get import_accessFailed => 'Haiwezi kufikia faili iliyochaguliwa';
-
-  @override
-  String get import_unknownFile => 'Faili isiyojulikana';
-
-  @override
-  String get import_importAndSave => 'Ingiza na Uhifadhi';
-
-  @override
-  String import_countFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Faili $count',
-      one: 'Faili 1',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_emptyFile => 'faili tupu';
 
   @override
   String import_importedCount(int count) {
@@ -1692,9 +1654,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get import_dropHint => 'Dondosha faili za sauti ili kuingiza';
-
-  @override
-  String get import_dropActive => 'Achia ili kuingiza';
 
   @override
   String get import_pickFailed => 'Imeshindikana kufungua faili.';
@@ -1767,11 +1726,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_pickFileAgain => 'Chagua faili';
-
-  @override
-  String import_largeFileWarning(String size) {
-    return 'Faili kubwa ($size). Acha kichupo hiki kifunguliwe hadi upakiaji ukamilike.';
-  }
 
   @override
   String get import_dropTitle => 'Buruta sauti hapa';
@@ -1914,9 +1868,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get cleaning_cleanFailed => 'Usafishaji Umeshindwa';
-
-  @override
-  String get sync_uploading => 'Inapakia...';
 
   @override
   String sync_pending(int count) {
@@ -3053,9 +3004,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_title => 'Wasimulizi';
 
   @override
-  String get storyteller_singular => 'Msimulizi';
-
-  @override
   String get storyteller_addNew => 'Ongeza msimulizi';
 
   @override
@@ -3586,15 +3534,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get upload_inProgressNotificationTitle => 'Inapakia rekodi';
-
-  @override
-  String get upload_inProgressNotificationBody => 'Inatuma sauti chinichini';
-
-  @override
-  String get upload_completeNotificationTitle => 'Upakiaji umekamilika';
-
-  @override
-  String get upload_failedNotificationTitle => 'Upakiaji umeshindwa';
 
   @override
   String get liveActivity_recordingStatus => 'Inarekodi';

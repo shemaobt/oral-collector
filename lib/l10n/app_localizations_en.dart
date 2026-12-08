@@ -60,9 +60,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_continue => 'Continue';
 
   @override
-  String get common_next => 'Next';
-
-  @override
   String get common_retry => 'Retry';
 
   @override
@@ -851,9 +848,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recording_uploading => 'Uploading recording…';
-
-  @override
   String recording_uploadFailed(String error) {
     return 'Upload failed: $error';
   }
@@ -862,7 +856,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'Stop';
 
   @override
-  String get recording_notFound => 'Recording not found';
+  String get recording_loadFailed => 'The recording could not be loaded.';
 
   @override
   String get recording_gone => 'This recording is not here any more.';
@@ -1629,16 +1623,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_readingLabel => 'Reading the audios';
 
   @override
-  String get import_selectGenre => 'Select Genre';
-
-  @override
   String get import_selectSubcategory => 'Select Subcategory';
-
-  @override
-  String get import_selectRegister => 'Select Register';
-
-  @override
-  String get import_confirmImport => 'Confirm Import';
 
   @override
   String get import_analyzing => 'Analyzing audio file...';
@@ -1648,29 +1633,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_chooseFile => 'Choose File';
-
-  @override
-  String get import_accessFailed => 'Could not access selected file';
-
-  @override
-  String get import_unknownFile => 'Unknown file';
-
-  @override
-  String get import_importAndSave => 'Import & Save';
-
-  @override
-  String import_countFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count files',
-      one: '1 file',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_emptyFile => 'empty file';
 
   @override
   String import_importedCount(int count) {
@@ -1685,9 +1647,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_dropHint => 'Drop audio files to import';
-
-  @override
-  String get import_dropActive => 'Release to import';
 
   @override
   String get import_pickFailed => 'Couldn\'t open the files.';
@@ -1760,11 +1719,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_pickFileAgain => 'Choose the file';
-
-  @override
-  String import_largeFileWarning(String size) {
-    return 'Large file ($size). Keep this tab open until the upload completes.';
-  }
 
   @override
   String get import_dropTitle => 'Drag the audios here';
@@ -1907,9 +1861,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cleaning_cleanFailed => 'Clean Failed';
-
-  @override
-  String get sync_uploading => 'Uploading...';
 
   @override
   String sync_pending(int count) {
@@ -3049,9 +3000,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyteller_title => 'Storytellers';
 
   @override
-  String get storyteller_singular => 'Storyteller';
-
-  @override
   String get storyteller_addNew => 'Add storyteller';
 
   @override
@@ -3581,16 +3529,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get upload_inProgressNotificationTitle => 'Uploading recording';
-
-  @override
-  String get upload_inProgressNotificationBody =>
-      'Sending audio in the background';
-
-  @override
-  String get upload_completeNotificationTitle => 'Upload complete';
-
-  @override
-  String get upload_failedNotificationTitle => 'Upload failed';
 
   @override
   String get liveActivity_recordingStatus => 'Recording';

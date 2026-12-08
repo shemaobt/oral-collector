@@ -61,9 +61,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_continue => 'जारी रखें';
 
   @override
-  String get common_next => 'अगला';
-
-  @override
   String get common_retry => 'पुनः प्रयास';
 
   @override
@@ -845,9 +842,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get recording_uploading => 'रिकॉर्डिंग अपलोड की जा रही है…';
-
-  @override
   String recording_uploadFailed(String error) {
     return 'अपलोड विफल: $error';
   }
@@ -856,7 +850,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'बंद करें';
 
   @override
-  String get recording_notFound => 'रिकॉर्डिंग नहीं मिली';
+  String get recording_loadFailed => 'रिकॉर्डिंग लोड नहीं हो सकी।';
 
   @override
   String get recording_gone => 'यह रिकॉर्डिंग अब यहाँ नहीं है।';
@@ -1622,16 +1616,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_readingLabel => 'ऑडियो पढ़े जा रहे हैं';
 
   @override
-  String get import_selectGenre => 'विधा चुनें';
-
-  @override
   String get import_selectSubcategory => 'उपश्रेणी चुनें';
-
-  @override
-  String get import_selectRegister => 'भाषा शैली चुनें';
-
-  @override
-  String get import_confirmImport => 'आयात की पुष्टि करें';
 
   @override
   String get import_analyzing => 'ऑडियो फ़ाइल का विश्लेषण हो रहा है...';
@@ -1641,29 +1626,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get import_chooseFile => 'फ़ाइल चुनें';
-
-  @override
-  String get import_accessFailed => 'चयनित फ़ाइल तक पहुँच नहीं हो सकी';
-
-  @override
-  String get import_unknownFile => 'अज्ञात फ़ाइल';
-
-  @override
-  String get import_importAndSave => 'आयात करें और सहेजें';
-
-  @override
-  String import_countFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count फ़ाइलें',
-      one: '1 फ़ाइल',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_emptyFile => 'खाली फ़ाइल';
 
   @override
   String import_importedCount(int count) {
@@ -1678,9 +1640,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get import_dropHint => 'आयात करने के लिए ऑडियो फ़ाइलें छोड़ें';
-
-  @override
-  String get import_dropActive => 'आयात के लिए छोड़ें';
 
   @override
   String get import_pickFailed => 'फ़ाइलें नहीं खुल सकीं।';
@@ -1754,11 +1713,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_pickFileAgain => 'फ़ाइल चुनें';
-
-  @override
-  String import_largeFileWarning(String size) {
-    return 'बड़ी फ़ाइल ($size)। अपलोड पूरा होने तक यह टैब खुला रखें।';
-  }
 
   @override
   String get import_dropTitle => 'ऑडियो यहाँ खींचकर लाएँ';
@@ -1901,9 +1855,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cleaning_cleanFailed => 'सफ़ाई विफल';
-
-  @override
-  String get sync_uploading => 'अपलोड हो रहा है...';
 
   @override
   String sync_pending(int count) {
@@ -3039,9 +2990,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_title => 'कथाकार';
 
   @override
-  String get storyteller_singular => 'कथाकार';
-
-  @override
   String get storyteller_addNew => 'कथाकार जोड़ें';
 
   @override
@@ -3574,16 +3522,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get upload_inProgressNotificationTitle => 'रिकॉर्डिंग अपलोड हो रही है';
-
-  @override
-  String get upload_inProgressNotificationBody =>
-      'पृष्ठभूमि में ऑडियो भेजा जा रहा है';
-
-  @override
-  String get upload_completeNotificationTitle => 'अपलोड पूर्ण';
-
-  @override
-  String get upload_failedNotificationTitle => 'अपलोड विफल';
 
   @override
   String get liveActivity_recordingStatus => 'रिकॉर्डिंग';

@@ -11,7 +11,6 @@
   "common_delete": "Rausim",
   "common_remove": "Rausim",
   "common_continue": "Go het",
-  "common_next": "Neks",
   "common_retry": "Traim gen",
   "projectHours_noInternetDescription": "Ol aua bai kamap taim intanet i kam bek.",
   "projectHours_loadFailed": "I no inap lodim ol aua.",
@@ -237,7 +236,6 @@
   "saveForm_laterSavedSpoken": "Bihain. Rekoding i sevim pinis na i wet long «I no pinis»",
   "saveForm_atLeastLetters": "Liklik {count} leta.",
   "saveForm_lettersMissing": "{count, plural, =1{1 leta i stap yet} other{{count} leta i stap yet}}",
-  "recording_uploading": "Wok long aplotim rekoding…",
   "recording_uploadFailed": "Aplot i bagarap: {error}",
   "@recording_uploadFailed": {
     "placeholders": {
@@ -247,7 +245,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "Stopim",
-  "recording_notFound": "Rekoding i no stap",
+  "recording_loadFailed": "I no inap lodim rekoding.",
   "recording_gone": "Dispela rekoding i no stap hia moa.",
   "recording_seeRecordings": "Lukim ol rekoding",
   "recording_splitRecording": "Stretim Rekoding",
@@ -443,25 +441,10 @@
     }
   },
   "import_readingLabel": "Mi ritim ol audio",
-  "import_selectGenre": "Makim Kain",
   "import_selectSubcategory": "Makim Sabkategori",
-  "import_selectRegister": "Makim Rejista",
-  "import_confirmImport": "Konfemim Import",
   "import_analyzing": "Lukluk gut long audio fail...",
   "import_selectFile": "Makim wanpela audio fail bilong importim",
   "import_chooseFile": "Makim Fail",
-  "import_accessFailed": "No inap opim fail yu makim",
-  "import_unknownFile": "Fail i no save",
-  "import_importAndSave": "Importim na Sevim",
-  "import_countFiles": "{count, plural, =1{1 fail} other{{count} fail}}",
-  "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_emptyFile": "fail i emti",
   "import_importedCount": "{count, plural, =1{1 odio i kam insait} other{{count} odio i kam insait}}",
   "@import_importedCount": {
     "placeholders": {
@@ -477,7 +460,6 @@
   "cleaning_cleaning": "Klinim...",
   "cleaning_cleaned": "Klin pinis",
   "cleaning_cleanFailed": "Klining i pundaun",
-  "sync_uploading": "I go antap...",
   "sync_pending": "{count} i wet",
   "sync_waitingForWifi": "Ol samting i wet long Wi-Fi. Rausim \"Salim long Wi-Fi tasol\" bilong salim wantaim mobail data.",
   "profile_photoUpdated": "Profail foto i apdet pinis",
@@ -819,7 +801,6 @@
   "error_noPermission": "Yu no gat pemisin bilong mekim dispela aksen.",
   "error_generic": "Samting i go rong. Plis traim gen bihain.",
   "storyteller_title": "Ol stori man",
-  "storyteller_singular": "Stori man",
   "storyteller_addNew": "Putim stori man",
   "storyteller_createTitle": "Nupela stori man",
   "storyteller_editTitle": "Senisim stori man",
@@ -1071,14 +1052,12 @@
   "common_undoFailed": "I no inap bekim.",
   "common_undoKept": "Rekoding i kam bek. Em i stap long «Long seivim».",
   "common_back": "Go bek",
-  "import_dropActive": "Lusim na imotim",
   "import_pickFailed": "Mipela i no inap opim ol fail.",
   "import_writeFailed": "{name} i no go insait.",
   "import_didNotOpen": "{count, plural, =1{1 fail i no op: {names}. Yusim MP3, WAV, M4A o OGG.} other{{count} fail i no op: {names}. Yusim MP3, WAV, M4A o OGG.}}",
   "import_cannotPlay": "{count, plural, =1{{names} i no op. Sevim gen olsem WAV nating o M4A.} other{{count} fail i no op: {names}. Sevim ol gen olsem WAV nating o M4A.}}",
   "import_tooLarge": "{count, plural, =1{1 fail i winim 2 GB: {names}.} other{{count} fail i winim 2 GB: {names}.}}",
   "import_dropHint": "Drop ol audio fail bilong imotim",
-  "import_largeFileWarning": "Bikpela fail ({size}). Larim dispela tab i op inap long aplotim i pinis.",
   "import_dropTitle": "Pulim ol audio i kam hia",
   "import_needsDescription": "Olgeta audio i mas i gat stori bilong en pastaim long salim.",
   "import_toSend": "{count, plural, =1{1 audio long salim} other{{count} audio long salim}}",
@@ -1114,9 +1093,6 @@
   "recordings_offlineFilterDescription": "Sever i save makim wanem ol rekoding i sot yet long ol tok. Konektim gen bilong lukim ol, o rausim filta bilong lukim olgeta samting i stap long dispela masin.",
   "recordings_filterErrorTitle": "I no inap sekim nau",
   "recordings_filterErrorDescription": "Sever i no bekim, olsem na mipela i no inap tokim yu wanem ol rekoding i sot yet long ol tok. Traim gen, o rausim filta bilong lukim olgeta samting i stap long dispela masin.",
-  "upload_completeNotificationTitle": "Aplotim i pinis",
-  "upload_failedNotificationTitle": "Aplotim i fel",
-  "upload_inProgressNotificationBody": "Salim odio long baksait",
   "upload_inProgressNotificationTitle": "Aplotim rekod",
   "liveActivity_recordingStatus": "Rekodim",
   "liveActivity_uploadingStatus": "Aplotim",

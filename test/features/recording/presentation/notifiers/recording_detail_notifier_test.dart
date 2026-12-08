@@ -25,6 +25,7 @@ import 'package:oral_collector/core/errors/app_exception.dart'
     show
         ConflictException,
         NetworkException,
+        ServerException,
         UnauthorizedException,
         ValidationException;
 import 'package:oral_collector/core/network/authenticated_client.dart';
@@ -559,6 +560,60 @@ void main() {
       expect(stateOf(c).recording, isNull);
       expect(stateOf(c).isLoading, isFalse);
       expect(stateOf(c).isGone, isFalse);
+      expect(stateOf(c).couldNotLoad, isTrue);
+    });
+
+    test('nothing held and a server error is a failed load, until a later one '
+        'answers', () async {
+      final api = _FakeApiRepo(
+        getRecordingError: const ServerException(statusCode: 500),
+      );
+      final c = makeContainer(isOnline: true, api: api);
+      addTearDown(
+        c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+      );
+
+      await notifierOf(c).load();
+
+      expect(stateOf(c).isLoading, isFalse);
+      expect(stateOf(c).recording, isNull);
+      expect(stateOf(c).isGone, isFalse);
+      expect(stateOf(c).couldNotLoad, isTrue);
+
+      api
+        ..getRecordingError = null
+        ..getRecordingResult = ServerRecording(
+          id: 'srv-1',
+          projectId: 'proj',
+          genreId: 'genre-1',
+          title: 'Story',
+          durationSeconds: 30,
+          fileSizeBytes: 1000,
+          format: 'm4a',
+          uploadStatus: 'uploaded',
+          cleaningStatus: 'none',
+          userId: 'u1',
+          recordedAt: DateTime.utc(2026, 5, 1),
+        );
+      await notifierOf(c).load();
+
+      expect(stateOf(c).recording?.title, 'Story');
+      expect(stateOf(c).couldNotLoad, isFalse);
+    });
+
+    test('nothing held and a 404 is gone, not a failed load', () async {
+      final api = _FakeApiRepo(
+        getRecordingError: const ValidationException(
+          code: 'client_404',
+          statusCode: 404,
+        ),
+      );
+      final c = makeContainer(isOnline: true, api: api);
+
+      await notifierOf(c).load();
+
+      expect(stateOf(c).isGone, isTrue);
+      expect(stateOf(c).couldNotLoad, isFalse);
     });
 
     test('a reload keeps the recording on screen while it checks', () async {
@@ -879,6 +934,7 @@ void main() {
 
       expect(await repo.getRecordingById(recordingId), isNotNull);
       expect(stateOf(c).recording?.id, recordingId);
+      expect(stateOf(c).couldNotLoad, isFalse);
     });
   });
 

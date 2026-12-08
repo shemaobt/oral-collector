@@ -11,7 +11,6 @@
   "common_delete": "Hapus",
   "common_remove": "Hapus",
   "common_continue": "Lanjutkan",
-  "common_next": "Berikutnya",
   "common_retry": "Coba Lagi",
   "projectHours_noInternetDescription": "Jam akan muncul saat internet kembali.",
   "projectHours_loadFailed": "Jam tidak dapat dimuat.",
@@ -237,7 +236,6 @@
   "saveForm_laterSavedSpoken": "Nanti. Rekaman sudah tersimpan dan menunggu di «Belum lengkap»",
   "saveForm_atLeastLetters": "Minimal {count} huruf.",
   "saveForm_lettersMissing": "{count, plural, other{kurang {count} huruf}}",
-  "recording_uploading": "Mengunggah rekaman…",
   "recording_uploadFailed": "Pengunggahan gagal: {error}",
   "@recording_uploadFailed": {
     "placeholders": {
@@ -247,7 +245,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "Berhenti",
-  "recording_notFound": "Rekaman tidak ditemukan",
+  "recording_loadFailed": "Rekaman tidak dapat dimuat.",
   "recording_gone": "Rekaman ini sudah tidak ada di sini.",
   "recording_seeRecordings": "Lihat rekaman",
   "recording_splitRecording": "Edit Rekaman",
@@ -443,25 +441,10 @@
     }
   },
   "import_readingLabel": "Membaca audio",
-  "import_selectGenre": "Pilih Genre",
   "import_selectSubcategory": "Pilih Subkategori",
-  "import_selectRegister": "Pilih Register",
-  "import_confirmImport": "Konfirmasi Impor",
   "import_analyzing": "Menganalisis file audio...",
   "import_selectFile": "Pilih file audio untuk diimpor",
   "import_chooseFile": "Pilih File",
-  "import_accessFailed": "Tidak dapat mengakses file yang dipilih",
-  "import_unknownFile": "File tidak dikenal",
-  "import_importAndSave": "Impor dan Simpan",
-  "import_countFiles": "{count, plural, =1{1 file} other{{count} file}}",
-  "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_emptyFile": "file kosong",
   "import_importedCount": "{count, plural, =1{1 audio diimpor} other{{count} audio diimpor}}",
   "@import_importedCount": {
     "placeholders": {
@@ -477,7 +460,6 @@
   "cleaning_cleaning": "Membersihkan...",
   "cleaning_cleaned": "Bersih",
   "cleaning_cleanFailed": "Pembersihan Gagal",
-  "sync_uploading": "Mengunggah...",
   "sync_pending": "{count} tertunda",
   "sync_waitingForWifi": "Unggahan menunggu Wi-Fi. Matikan \"Unggah hanya melalui Wi-Fi\" untuk mengirim lewat data seluler.",
   "profile_photoUpdated": "Foto profil diperbarui",
@@ -819,7 +801,6 @@
   "error_noPermission": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
   "error_generic": "Terjadi kesalahan. Silakan coba lagi nanti.",
   "storyteller_title": "Pencerita",
-  "storyteller_singular": "Pencerita",
   "storyteller_addNew": "Tambah pencerita",
   "storyteller_createTitle": "Pencerita baru",
   "storyteller_editTitle": "Ubah pencerita",
@@ -1071,14 +1052,12 @@
   "common_undoFailed": "Tidak bisa mengurungkan.",
   "common_undoKept": "Rekaman sudah kembali. Ada di «Untuk disimpan».",
   "common_back": "Kembali",
-  "import_dropActive": "Lepaskan untuk mengimpor",
   "import_pickFailed": "Berkas tidak bisa dibuka.",
   "import_writeFailed": "{name} tidak masuk.",
   "import_didNotOpen": "{count, plural, =1{1 berkas tidak terbuka: {names}. Gunakan MP3, WAV, M4A, atau OGG.} other{{count} berkas tidak terbuka: {names}. Gunakan MP3, WAV, M4A, atau OGG.}}",
   "import_cannotPlay": "{count, plural, =1{{names} tidak terbuka. Simpan lagi sebagai WAV biasa atau M4A.} other{{count} berkas tidak terbuka: {names}. Simpan lagi sebagai WAV biasa atau M4A.}}",
   "import_tooLarge": "{count, plural, =1{1 berkas melebihi 2 GB: {names}.} other{{count} berkas melebihi 2 GB: {names}.}}",
   "import_dropHint": "Jatuhkan berkas audio untuk diimpor",
-  "import_largeFileWarning": "Berkas besar ({size}). Biarkan tab ini terbuka hingga unggahan selesai.",
   "import_dropTitle": "Seret audio ke sini",
   "import_needsDescription": "Setiap audio perlu deskripsi sebelum dikirim.",
   "import_toSend": "{count, plural, =1{1 audio untuk dikirim} other{{count} audio untuk dikirim}}",
@@ -1114,9 +1093,6 @@
   "recordings_offlineFilterDescription": "Server yang menentukan rekaman mana yang masih memerlukan detail. Sambungkan kembali untuk melihatnya, atau hapus filter untuk menelusuri semua yang ada di perangkat ini.",
   "recordings_filterErrorTitle": "Tidak bisa memeriksa sekarang",
   "recordings_filterErrorDescription": "Server tidak menjawab, jadi kami tidak bisa menyebutkan rekaman mana yang masih memerlukan detail. Coba lagi, atau hapus filter untuk menelusuri semua yang ada di perangkat ini.",
-  "upload_completeNotificationTitle": "Unggahan selesai",
-  "upload_failedNotificationTitle": "Unggahan gagal",
-  "upload_inProgressNotificationBody": "Mengirim audio di latar belakang",
   "upload_inProgressNotificationTitle": "Mengunggah rekaman",
   "liveActivity_recordingStatus": "Merekam",
   "liveActivity_uploadingStatus": "Mengunggah",

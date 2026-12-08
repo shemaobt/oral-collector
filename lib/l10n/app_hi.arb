@@ -11,7 +11,6 @@
   "common_delete": "हटाएँ",
   "common_remove": "निकालें",
   "common_continue": "जारी रखें",
-  "common_next": "अगला",
   "common_retry": "पुनः प्रयास",
   "projectHours_noInternetDescription": "इंटरनेट लौटने पर घंटे दिखाई देंगे।",
   "projectHours_loadFailed": "घंटे लोड नहीं हो सके।",
@@ -237,7 +236,6 @@
   "saveForm_laterSavedSpoken": "बाद में। रिकॉर्डिंग पहले ही सहेजी जा चुकी है और «कुछ बाकी» में प्रतीक्षा कर रही है",
   "saveForm_atLeastLetters": "कम से कम {count} अक्षर।",
   "saveForm_lettersMissing": "{count, plural, =1{1 अक्षर बाकी} other{{count} अक्षर बाकी}}",
-  "recording_uploading": "रिकॉर्डिंग अपलोड की जा रही है…",
   "recording_uploadFailed": "अपलोड विफल: {error}",
   "@recording_uploadFailed": {
     "placeholders": {
@@ -247,7 +245,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "बंद करें",
-  "recording_notFound": "रिकॉर्डिंग नहीं मिली",
+  "recording_loadFailed": "रिकॉर्डिंग लोड नहीं हो सकी।",
   "recording_gone": "यह रिकॉर्डिंग अब यहाँ नहीं है।",
   "recording_seeRecordings": "रिकॉर्डिंग देखें",
   "recording_splitRecording": "रिकॉर्डिंग संपादित करें",
@@ -443,25 +441,10 @@
     }
   },
   "import_readingLabel": "ऑडियो पढ़े जा रहे हैं",
-  "import_selectGenre": "विधा चुनें",
   "import_selectSubcategory": "उपश्रेणी चुनें",
-  "import_selectRegister": "भाषा शैली चुनें",
-  "import_confirmImport": "आयात की पुष्टि करें",
   "import_analyzing": "ऑडियो फ़ाइल का विश्लेषण हो रहा है...",
   "import_selectFile": "आयात करने के लिए एक ऑडियो फ़ाइल चुनें",
   "import_chooseFile": "फ़ाइल चुनें",
-  "import_accessFailed": "चयनित फ़ाइल तक पहुँच नहीं हो सकी",
-  "import_unknownFile": "अज्ञात फ़ाइल",
-  "import_importAndSave": "आयात करें और सहेजें",
-  "import_countFiles": "{count, plural, =1{1 फ़ाइल} other{{count} फ़ाइलें}}",
-  "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_emptyFile": "खाली फ़ाइल",
   "import_importedCount": "{count, plural, =1{1 ऑडियो इम्पोर्ट हुआ} other{{count} ऑडियो इम्पोर्ट हुए}}",
   "@import_importedCount": {
     "placeholders": {
@@ -477,7 +460,6 @@
   "cleaning_cleaning": "सफ़ाई हो रही है...",
   "cleaning_cleaned": "सफ़ाई हो गई",
   "cleaning_cleanFailed": "सफ़ाई विफल",
-  "sync_uploading": "अपलोड हो रहा है...",
   "sync_pending": "{count} लंबित",
   "sync_waitingForWifi": "अपलोड Wi-Fi का इंतज़ार कर रहे हैं। मोबाइल डेटा से भेजने के लिए \"केवल Wi-Fi पर अपलोड करें\" बंद करें।",
   "profile_photoUpdated": "प्रोफ़ाइल फ़ोटो अपडेट हुई",
@@ -819,7 +801,6 @@
   "error_noPermission": "आपको यह कार्य करने की अनुमति नहीं है।",
   "error_generic": "कुछ गड़बड़ हो गई। कृपया बाद में पुनः प्रयास करें।",
   "storyteller_title": "कथाकार",
-  "storyteller_singular": "कथाकार",
   "storyteller_addNew": "कथाकार जोड़ें",
   "storyteller_createTitle": "नया कथाकार",
   "storyteller_editTitle": "कथाकार संपादित करें",
@@ -1071,14 +1052,12 @@
   "common_undoFailed": "पूर्ववत नहीं हो सका।",
   "common_undoKept": "रिकॉर्डिंग वापस आ गई। वह «सहेजने के लिए» में है।",
   "common_back": "वापस",
-  "import_dropActive": "आयात के लिए छोड़ें",
   "import_pickFailed": "फ़ाइलें नहीं खुल सकीं।",
   "import_writeFailed": "{name} शामिल नहीं हुई।",
   "import_didNotOpen": "{count, plural, =1{1 फ़ाइल नहीं खुली: {names}. MP3, WAV, M4A या OGG इस्तेमाल करें।} other{{count} फ़ाइलें नहीं खुलीं: {names}. MP3, WAV, M4A या OGG इस्तेमाल करें।}}",
   "import_cannotPlay": "{count, plural, =1{{names} नहीं खुली। इसे सामान्य WAV या M4A के रूप में फिर से सहेजें।} other{{count} फ़ाइलें नहीं खुलीं: {names}. इन्हें सामान्य WAV या M4A के रूप में फिर से सहेजें।}}",
   "import_tooLarge": "{count, plural, =1{1 फ़ाइल 2 GB से बड़ी थी: {names}.} other{{count} फ़ाइलें 2 GB से बड़ी थीं: {names}.}}",
   "import_dropHint": "आयात करने के लिए ऑडियो फ़ाइलें छोड़ें",
-  "import_largeFileWarning": "बड़ी फ़ाइल ({size})। अपलोड पूरा होने तक यह टैब खुला रखें।",
   "import_dropTitle": "ऑडियो यहाँ खींचकर लाएँ",
   "import_needsDescription": "भेजने से पहले हर ऑडियो का विवरण ज़रूरी है।",
   "import_toSend": "{count, plural, =1{भेजने के लिए 1 ऑडियो} other{भेजने के लिए {count} ऑडियो}}",
@@ -1114,9 +1093,6 @@
   "recordings_offlineFilterDescription": "कौन-सी रिकॉर्डिंग में अब भी विवरण बाकी हैं, यह सर्वर तय करता है। उन्हें देखने के लिए फिर से कनेक्ट करें, या इस डिवाइस की सारी रिकॉर्डिंग देखने के लिए फ़िल्टर हटाएँ।",
   "recordings_filterErrorTitle": "अभी जाँच नहीं हो सकी",
   "recordings_filterErrorDescription": "सर्वर से जवाब नहीं मिला, इसलिए यह नहीं बताया जा सकता कि किन रिकॉर्डिंग में अब भी विवरण बाकी हैं। फिर से कोशिश करें, या इस डिवाइस की सारी रिकॉर्डिंग देखने के लिए फ़िल्टर हटाएँ।",
-  "upload_completeNotificationTitle": "अपलोड पूर्ण",
-  "upload_failedNotificationTitle": "अपलोड विफल",
-  "upload_inProgressNotificationBody": "पृष्ठभूमि में ऑडियो भेजा जा रहा है",
   "upload_inProgressNotificationTitle": "रिकॉर्डिंग अपलोड हो रही है",
   "liveActivity_recordingStatus": "रिकॉर्डिंग",
   "liveActivity_uploadingStatus": "अपलोड हो रहा है",

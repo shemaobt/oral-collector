@@ -11,7 +11,6 @@
   "common_delete": "Supprimer",
   "common_remove": "Retirer",
   "common_continue": "Continuer",
-  "common_next": "Suivant",
   "common_retry": "Réessayer",
   "projectHours_noInternetDescription": "Les heures apparaîtront au retour d'internet.",
   "projectHours_loadFailed": "Impossible de charger les heures.",
@@ -237,7 +236,6 @@
   "saveForm_laterSavedSpoken": "Plus tard. L'enregistrement est déjà sauvegardé et attend dans «À compléter»",
   "saveForm_atLeastLetters": "Au moins {count} lettres.",
   "saveForm_lettersMissing": "{count, plural, =1{encore 1 lettre} other{encore {count} lettres}}",
-  "recording_uploading": "Envoi de l'enregistrement…",
   "recording_uploadFailed": "Échec de l'envoi : {error}",
   "@recording_uploadFailed": {
     "placeholders": {
@@ -247,7 +245,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "Arrêter",
-  "recording_notFound": "Enregistrement introuvable",
+  "recording_loadFailed": "Impossible de charger l'enregistrement.",
   "recording_gone": "Cet enregistrement n'est plus là.",
   "recording_seeRecordings": "Voir les enregistrements",
   "recording_splitRecording": "Modifier l'Enregistrement",
@@ -443,25 +441,10 @@
     }
   },
   "import_readingLabel": "Lecture des audios",
-  "import_selectGenre": "Sélectionner le Genre",
   "import_selectSubcategory": "Sélectionner la Sous-catégorie",
-  "import_selectRegister": "Sélectionner le Registre",
-  "import_confirmImport": "Confirmer l'Importation",
   "import_analyzing": "Analyse du fichier audio...",
   "import_selectFile": "Sélectionnez un fichier audio à importer",
   "import_chooseFile": "Choisir un Fichier",
-  "import_accessFailed": "Impossible d'accéder au fichier sélectionné",
-  "import_unknownFile": "Fichier inconnu",
-  "import_importAndSave": "Importer et Sauvegarder",
-  "import_countFiles": "{count, plural, =1{1 fichier} other{{count} fichiers}}",
-  "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_emptyFile": "fichier vide",
   "import_importedCount": "{count, plural, =1{1 audio importé} other{{count} audios importés}}",
   "@import_importedCount": {
     "placeholders": {
@@ -477,7 +460,6 @@
   "cleaning_cleaning": "Nettoyage...",
   "cleaning_cleaned": "Nettoyé",
   "cleaning_cleanFailed": "Échec du Nettoyage",
-  "sync_uploading": "Téléversement...",
   "sync_pending": "{count} en attente",
   "sync_waitingForWifi": "Les téléversements attendent le Wi-Fi. Désactivez \"Téléverser uniquement en Wi-Fi\" pour envoyer via les données mobiles.",
   "profile_photoUpdated": "Photo de profil mise à jour",
@@ -819,7 +801,6 @@
   "error_noPermission": "Vous n'avez pas la permission d'effectuer cette action.",
   "error_generic": "Une erreur est survenue. Veuillez réessayer plus tard.",
   "storyteller_title": "Narrateurs",
-  "storyteller_singular": "Narrateur",
   "storyteller_addNew": "Ajouter un narrateur",
   "storyteller_createTitle": "Nouveau narrateur",
   "storyteller_editTitle": "Modifier le narrateur",
@@ -1071,14 +1052,12 @@
   "common_undoFailed": "Impossible d’annuler.",
   "common_undoKept": "L’enregistrement est revenu. Il est dans « À enregistrer ».",
   "common_back": "Retour",
-  "import_dropActive": "Relâcher pour importer",
   "import_pickFailed": "Impossible d'ouvrir les fichiers.",
   "import_writeFailed": "{name} n'a pas été ajouté.",
   "import_didNotOpen": "{count, plural, =1{1 fichier ne s'est pas ouvert : {names}. Utilisez MP3, WAV, M4A ou OGG.} other{{count} fichiers ne se sont pas ouverts : {names}. Utilisez MP3, WAV, M4A ou OGG.}}",
   "import_cannotPlay": "{count, plural, =1{{names} ne s'est pas ouvert. Enregistrez-le de nouveau en WAV simple ou M4A.} other{{count} fichiers ne se sont pas ouverts : {names}. Enregistrez-les de nouveau en WAV simple ou M4A.}}",
   "import_tooLarge": "{count, plural, =1{1 fichier dépassait 2 Go : {names}.} other{{count} fichiers dépassaient 2 Go : {names}.}}",
   "import_dropHint": "Déposez des fichiers audio à importer",
-  "import_largeFileWarning": "Fichier volumineux ({size}). Gardez cet onglet ouvert jusqu'à la fin du téléversement.",
   "import_dropTitle": "Glissez les audios ici",
   "import_needsDescription": "Chaque audio a besoin d'une description avant l'envoi.",
   "import_toSend": "{count, plural, =1{1 audio à envoyer} other{{count} audios à envoyer}}",
@@ -1114,9 +1093,6 @@
   "recordings_offlineFilterDescription": "C'est le serveur qui détermine quels enregistrements manquent encore de détails. Reconnectez-vous pour les voir, ou retirez le filtre pour parcourir tout ce qui se trouve sur cet appareil.",
   "recordings_filterErrorTitle": "Vérification impossible pour l'instant",
   "recordings_filterErrorDescription": "Le serveur n'a pas répondu : impossible de dire quels enregistrements manquent encore de détails. Réessayez, ou retirez le filtre pour parcourir tout ce qui se trouve sur cet appareil.",
-  "upload_completeNotificationTitle": "Téléversement terminé",
-  "upload_failedNotificationTitle": "Échec du téléversement",
-  "upload_inProgressNotificationBody": "Envoi de l'audio en arrière-plan",
   "upload_inProgressNotificationTitle": "Téléversement de l'enregistrement",
   "liveActivity_recordingStatus": "Enregistrement",
   "liveActivity_uploadingStatus": "Téléversement",

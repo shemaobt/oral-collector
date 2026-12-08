@@ -61,9 +61,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get common_continue => 'Go het';
 
   @override
-  String get common_next => 'Neks';
-
-  @override
   String get common_retry => 'Traim gen';
 
   @override
@@ -841,9 +838,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_uploading => 'Wok long aplotim rekoding…';
-
-  @override
   String recording_uploadFailed(String error) {
     return 'Aplot i bagarap: $error';
   }
@@ -852,7 +846,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'Stopim';
 
   @override
-  String get recording_notFound => 'Rekoding i no stap';
+  String get recording_loadFailed => 'I no inap lodim rekoding.';
 
   @override
   String get recording_gone => 'Dispela rekoding i no stap hia moa.';
@@ -1621,16 +1615,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_readingLabel => 'Mi ritim ol audio';
 
   @override
-  String get import_selectGenre => 'Makim Kain';
-
-  @override
   String get import_selectSubcategory => 'Makim Sabkategori';
-
-  @override
-  String get import_selectRegister => 'Makim Rejista';
-
-  @override
-  String get import_confirmImport => 'Konfemim Import';
 
   @override
   String get import_analyzing => 'Lukluk gut long audio fail...';
@@ -1640,29 +1625,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get import_chooseFile => 'Makim Fail';
-
-  @override
-  String get import_accessFailed => 'No inap opim fail yu makim';
-
-  @override
-  String get import_unknownFile => 'Fail i no save';
-
-  @override
-  String get import_importAndSave => 'Importim na Sevim';
-
-  @override
-  String import_countFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fail',
-      one: '1 fail',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_emptyFile => 'fail i emti';
 
   @override
   String import_importedCount(int count) {
@@ -1677,9 +1639,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get import_dropHint => 'Drop ol audio fail bilong imotim';
-
-  @override
-  String get import_dropActive => 'Lusim na imotim';
 
   @override
   String get import_pickFailed => 'Mipela i no inap opim ol fail.';
@@ -1752,11 +1711,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_pickFileAgain => 'Makim fail';
-
-  @override
-  String import_largeFileWarning(String size) {
-    return 'Bikpela fail ($size). Larim dispela tab i op inap long aplotim i pinis.';
-  }
 
   @override
   String get import_dropTitle => 'Pulim ol audio i kam hia';
@@ -1899,9 +1853,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get cleaning_cleanFailed => 'Klining i pundaun';
-
-  @override
-  String get sync_uploading => 'I go antap...';
 
   @override
   String sync_pending(int count) {
@@ -3030,9 +2981,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_title => 'Ol stori man';
 
   @override
-  String get storyteller_singular => 'Stori man';
-
-  @override
   String get storyteller_addNew => 'Putim stori man';
 
   @override
@@ -3560,15 +3508,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get upload_inProgressNotificationTitle => 'Aplotim rekod';
-
-  @override
-  String get upload_inProgressNotificationBody => 'Salim odio long baksait';
-
-  @override
-  String get upload_completeNotificationTitle => 'Aplotim i pinis';
-
-  @override
-  String get upload_failedNotificationTitle => 'Aplotim i fel';
 
   @override
   String get liveActivity_recordingStatus => 'Rekodim';

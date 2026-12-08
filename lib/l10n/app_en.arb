@@ -17,7 +17,6 @@
   "common_delete": "Delete",
   "common_remove": "Remove",
   "common_continue": "Continue",
-  "common_next": "Next",
   "common_retry": "Retry",
   "projectHours_noInternetDescription": "The hours appear when the internet is back.",
   "projectHours_loadFailed": "Could not load the hours.",
@@ -413,7 +412,6 @@
       }
     }
   },
-  "recording_uploading": "Uploading recording…",
   "recording_uploadFailed": "Upload failed: {error}",
   "@recording_uploadFailed": {
     "placeholders": {
@@ -423,7 +421,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "Stop",
-  "recording_notFound": "Recording not found",
+  "recording_loadFailed": "The recording could not be loaded.",
   "recording_gone": "This recording is not here any more.",
   "@recording_gone": {
     "description": "The recording's page when the recording was deleted, for example on another phone"
@@ -907,25 +905,10 @@
     }
   },
   "import_readingLabel": "Reading the audios",
-  "import_selectGenre": "Select Genre",
   "import_selectSubcategory": "Select Subcategory",
-  "import_selectRegister": "Select Register",
-  "import_confirmImport": "Confirm Import",
   "import_analyzing": "Analyzing audio file...",
   "import_selectFile": "Select an audio file to import",
   "import_chooseFile": "Choose File",
-  "import_accessFailed": "Could not access selected file",
-  "import_unknownFile": "Unknown file",
-  "import_importAndSave": "Import & Save",
-  "import_countFiles": "{count, plural, =1{1 file} other{{count} files}}",
-  "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_emptyFile": "empty file",
   "import_importedCount": "{count, plural, =1{1 audio imported} other{{count} audios imported}}",
   "@import_importedCount": {
     "placeholders": {
@@ -935,7 +918,6 @@
     }
   },
   "import_dropHint": "Drop audio files to import",
-  "import_dropActive": "Release to import",
   "import_pickFailed": "Couldn't open the files.",
   "import_writeFailed": "{name} didn't go in.",
   "@import_writeFailed": {
@@ -1022,14 +1004,6 @@
     }
   },
   "recording_pickFileAgain": "Choose the file",
-  "import_largeFileWarning": "Large file ({size}). Keep this tab open until the upload completes.",
-  "@import_largeFileWarning": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "import_dropTitle": "Drag the audios here",
   "import_needsDescription": "Each audio needs a description before sending.",
   "import_toSend": "{count, plural, =1{1 audio to send} other{{count} audios to send}}",
@@ -1110,7 +1084,6 @@
   "cleaning_cleaning": "Cleaning...",
   "cleaning_cleaned": "Cleaned",
   "cleaning_cleanFailed": "Clean Failed",
-  "sync_uploading": "Uploading...",
   "sync_pending": "{count} pending",
   "@sync_pending": {
     "placeholders": {
@@ -1646,7 +1619,6 @@
   "error_generic": "Something went wrong. Please try again later.",
   "common_close": "Close",
   "storyteller_title": "Storytellers",
-  "storyteller_singular": "Storyteller",
   "storyteller_addNew": "Add storyteller",
   "storyteller_createTitle": "New storyteller",
   "storyteller_editTitle": "Edit storyteller",
@@ -1927,9 +1899,6 @@
   "format_yesterday": "Yesterday",
   "recovery_backToList": "Not now",
   "upload_inProgressNotificationTitle": "Uploading recording",
-  "upload_inProgressNotificationBody": "Sending audio in the background",
-  "upload_completeNotificationTitle": "Upload complete",
-  "upload_failedNotificationTitle": "Upload failed",
   "liveActivity_recordingStatus": "Recording",
   "liveActivity_uploadingStatus": "Uploading",
   "@liveActivity_recordingStatus": {

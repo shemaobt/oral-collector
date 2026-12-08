@@ -11,7 +11,6 @@
   "common_delete": "Excluir",
   "common_remove": "Remover",
   "common_continue": "Continuar",
-  "common_next": "Próximo",
   "common_retry": "Tentar de novo",
   "projectHours_noInternetDescription": "As horas aparecem quando a internet voltar.",
   "projectHours_loadFailed": "Não deu para carregar as horas.",
@@ -237,7 +236,6 @@
   "saveForm_laterSavedSpoken": "Depois. A gravação já está salva e espera em «Falta algo»",
   "saveForm_atLeastLetters": "Pelo menos {count} letras.",
   "saveForm_lettersMissing": "{count, plural, =1{falta 1 letra} other{faltam {count} letras}}",
-  "recording_uploading": "Enviando gravação…",
   "recording_uploadFailed": "Falha no envio: {error}",
   "@recording_uploadFailed": {
     "placeholders": {
@@ -247,7 +245,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "Parar",
-  "recording_notFound": "Gravação não encontrada",
+  "recording_loadFailed": "Não deu para carregar a gravação.",
   "recording_gone": "Esta gravação não está mais aqui.",
   "recording_seeRecordings": "Ver as gravações",
   "recording_splitRecording": "Editar Gravação",
@@ -454,25 +452,10 @@
     }
   },
   "import_readingLabel": "Lendo os áudios",
-  "import_selectGenre": "Selecionar Gênero",
   "import_selectSubcategory": "Selecionar Subcategoria",
-  "import_selectRegister": "Selecionar Registro",
-  "import_confirmImport": "Confirmar Importação",
   "import_analyzing": "Analisando arquivo de áudio...",
   "import_selectFile": "Selecione um arquivo de áudio para importar",
   "import_chooseFile": "Escolher Arquivo",
-  "import_accessFailed": "Não foi possível acessar o arquivo selecionado",
-  "import_unknownFile": "Arquivo desconhecido",
-  "import_importAndSave": "Importar e Salvar",
-  "import_countFiles": "{count, plural, =1{1 arquivo} other{{count} arquivos}}",
-  "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_emptyFile": "arquivo vazio",
   "import_importedCount": "{count, plural, =1{1 áudio importado} other{{count} áudios importados}}",
   "@import_importedCount": {
     "placeholders": {
@@ -482,7 +465,6 @@
     }
   },
   "import_dropHint": "Solte arquivos de áudio para importar",
-  "import_dropActive": "Solte para importar",
   "import_pickFailed": "Não deu para abrir os arquivos.",
   "import_writeFailed": "{name} não entrou.",
   "import_didNotOpen": "{count, plural, =1{1 arquivo não abriu: {names}. Use MP3, WAV, M4A ou OGG.} other{{count} arquivos não abriram: {names}. Use MP3, WAV, M4A ou OGG.}}",
@@ -495,7 +477,6 @@
   "recording_sendStoppedAt": "o envio parou em {percent}%",
   "recording_stoppedPickFile": "{name} · {duration}. Escolha de novo o mesmo arquivo para continuar.",
   "recording_pickFileAgain": "Escolher o arquivo",
-  "import_largeFileWarning": "Arquivo grande ({size}). Mantenha esta aba aberta até o envio terminar.",
   "import_dropTitle": "Arraste os áudios para cá",
   "import_needsDescription": "Cada áudio precisa de uma descrição antes de enviar.",
   "import_toSend": "{count, plural, =1{1 áudio para enviar} other{{count} áudios para enviar}}",
@@ -533,7 +514,6 @@
   "cleaning_cleaning": "Limpando",
   "cleaning_cleaned": "Limpa",
   "cleaning_cleanFailed": "A limpeza falhou",
-  "sync_uploading": "Enviando...",
   "sync_pending": "{count} pendente(s)",
   "sync_waitingForWifi": "Os envios estão esperando Wi-Fi. Desative \"Enviar apenas por Wi-Fi\" para enviar por dados móveis.",
   "profile_photoUpdated": "Foto atualizada",
@@ -875,7 +855,6 @@
   "error_noPermission": "Você não tem permissão para realizar esta ação.",
   "error_generic": "Algo deu errado. Tente novamente mais tarde.",
   "storyteller_title": "Narradores",
-  "storyteller_singular": "Narrador",
   "storyteller_addNew": "Adicionar narrador",
   "storyteller_createTitle": "Novo narrador",
   "storyteller_editTitle": "Editar narrador",
@@ -1063,9 +1042,6 @@
   "format_yesterday": "Ontem",
   "recovery_backToList": "Agora não",
   "upload_inProgressNotificationTitle": "Enviando gravação",
-  "upload_inProgressNotificationBody": "Enviando áudio em segundo plano",
-  "upload_completeNotificationTitle": "Envio concluído",
-  "upload_failedNotificationTitle": "Falha no envio",
   "liveActivity_recordingStatus": "Gravando",
   "liveActivity_uploadingStatus": "Enviando",
   "recording_completeFicha": "Completar ficha",

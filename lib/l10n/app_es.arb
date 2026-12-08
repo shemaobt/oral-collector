@@ -11,7 +11,6 @@
   "common_delete": "Eliminar",
   "common_remove": "Quitar",
   "common_continue": "Continuar",
-  "common_next": "Siguiente",
   "common_retry": "Reintentar",
   "projectHours_noInternetDescription": "Las horas aparecen cuando vuelva internet.",
   "projectHours_loadFailed": "No se pudieron cargar las horas.",
@@ -237,7 +236,6 @@
   "saveForm_laterSavedSpoken": "Después. La grabación ya está guardada y espera en «Falta algo»",
   "saveForm_atLeastLetters": "Al menos {count} letras.",
   "saveForm_lettersMissing": "{count, plural, =1{falta 1 letra} other{faltan {count} letras}}",
-  "recording_uploading": "Subiendo grabación…",
   "recording_uploadFailed": "Error al subir: {error}",
   "@recording_uploadFailed": {
     "placeholders": {
@@ -247,7 +245,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "Detener",
-  "recording_notFound": "Grabación no encontrada",
+  "recording_loadFailed": "No se pudo cargar la grabación.",
   "recording_gone": "Esta grabación ya no está aquí.",
   "recording_seeRecordings": "Ver las grabaciones",
   "recording_splitRecording": "Editar Grabación",
@@ -443,25 +441,10 @@
     }
   },
   "import_readingLabel": "Leyendo los audios",
-  "import_selectGenre": "Seleccionar Género",
   "import_selectSubcategory": "Seleccionar Subcategoría",
-  "import_selectRegister": "Seleccionar Registro",
-  "import_confirmImport": "Confirmar Importación",
   "import_analyzing": "Analizando archivo de audio...",
   "import_selectFile": "Selecciona un archivo de audio para importar",
   "import_chooseFile": "Elegir Archivo",
-  "import_accessFailed": "No se pudo acceder al archivo seleccionado",
-  "import_unknownFile": "Archivo desconocido",
-  "import_importAndSave": "Importar y Guardar",
-  "import_countFiles": "{count, plural, =1{1 archivo} other{{count} archivos}}",
-  "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_emptyFile": "archivo vacío",
   "import_importedCount": "{count, plural, =1{1 audio importado} other{{count} audios importados}}",
   "@import_importedCount": {
     "placeholders": {
@@ -477,7 +460,6 @@
   "cleaning_cleaning": "Limpiando...",
   "cleaning_cleaned": "Limpio",
   "cleaning_cleanFailed": "Falló la Limpieza",
-  "sync_uploading": "Subiendo...",
   "sync_pending": "{count} pendiente(s)",
   "sync_waitingForWifi": "Las subidas están esperando Wi-Fi. Desactiva \"Subir solo por Wi-Fi\" para enviarlas por datos móviles.",
   "profile_photoUpdated": "Foto de perfil actualizada",
@@ -819,7 +801,6 @@
   "error_noPermission": "No tienes permiso para realizar esta acción.",
   "error_generic": "Algo salió mal. Inténtalo más tarde.",
   "storyteller_title": "Narradores",
-  "storyteller_singular": "Narrador",
   "storyteller_addNew": "Añadir narrador",
   "storyteller_createTitle": "Nuevo narrador",
   "storyteller_editTitle": "Editar narrador",
@@ -1071,14 +1052,12 @@
   "common_undoFailed": "No se pudo deshacer.",
   "common_undoKept": "La grabación volvió. Está en «Por guardar».",
   "common_back": "Volver",
-  "import_dropActive": "Suelta para importar",
   "import_pickFailed": "No se pudieron abrir los archivos.",
   "import_writeFailed": "{name} no entró.",
   "import_didNotOpen": "{count, plural, =1{1 archivo no se abrió: {names}. Usa MP3, WAV, M4A u OGG.} other{{count} archivos no se abrieron: {names}. Usa MP3, WAV, M4A u OGG.}}",
   "import_cannotPlay": "{count, plural, =1{{names} no se abrió. Guárdalo de nuevo como WAV común o M4A.} other{{count} archivos no se abrieron: {names}. Guárdalos de nuevo como WAV común o M4A.}}",
   "import_tooLarge": "{count, plural, =1{1 archivo pasó de 2 GB: {names}.} other{{count} archivos pasaron de 2 GB: {names}.}}",
   "import_dropHint": "Suelta archivos de audio para importar",
-  "import_largeFileWarning": "Archivo grande ({size}). Mantén esta pestaña abierta hasta que termine la subida.",
   "import_dropTitle": "Arrastra los audios aquí",
   "import_needsDescription": "Cada audio necesita una descripción antes de enviarlo.",
   "import_toSend": "{count, plural, =1{1 audio para enviar} other{{count} audios para enviar}}",
@@ -1114,9 +1093,6 @@
   "recordings_offlineFilterDescription": "El servidor es quien determina qué grabaciones todavía necesitan detalles. Vuelve a conectarte para verlas o quita el filtro para ver todo lo que hay en este dispositivo.",
   "recordings_filterErrorTitle": "No se pudo comprobar ahora",
   "recordings_filterErrorDescription": "El servidor no respondió, así que no podemos decir qué grabaciones todavía necesitan detalles. Inténtalo de nuevo o quita el filtro para ver todo lo que hay en este dispositivo.",
-  "upload_completeNotificationTitle": "Subida completada",
-  "upload_failedNotificationTitle": "Subida fallida",
-  "upload_inProgressNotificationBody": "Enviando audio en segundo plano",
   "upload_inProgressNotificationTitle": "Subiendo grabación",
   "liveActivity_recordingStatus": "Grabando",
   "liveActivity_uploadingStatus": "Subiendo",

@@ -60,9 +60,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_continue => '계속';
 
   @override
-  String get common_next => '다음';
-
-  @override
   String get common_retry => '재시도';
 
   @override
@@ -812,9 +809,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_uploading => '녹음 업로드 중…';
-
-  @override
   String recording_uploadFailed(String error) {
     return '업로드 실패: $error';
   }
@@ -823,7 +817,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_serviceNotificationStopAction => '중지';
 
   @override
-  String get recording_notFound => '녹음을 찾을 수 없습니다';
+  String get recording_loadFailed => '녹음을 불러오지 못했습니다.';
 
   @override
   String get recording_gone => '이 녹음은 더 이상 여기에 없습니다.';
@@ -1556,16 +1550,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_readingLabel => '오디오를 읽는 중';
 
   @override
-  String get import_selectGenre => '장르 선택';
-
-  @override
   String get import_selectSubcategory => '하위 분류 선택';
-
-  @override
-  String get import_selectRegister => '사용역 선택';
-
-  @override
-  String get import_confirmImport => '가져오기 확인';
 
   @override
   String get import_analyzing => '오디오 파일 분석 중...';
@@ -1575,29 +1560,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get import_chooseFile => '파일 선택';
-
-  @override
-  String get import_accessFailed => '선택한 파일에 접근할 수 없습니다';
-
-  @override
-  String get import_unknownFile => '알 수 없는 파일';
-
-  @override
-  String get import_importAndSave => '가져오기 및 저장';
-
-  @override
-  String import_countFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 파일',
-      one: '1개 파일',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_emptyFile => '빈 파일';
 
   @override
   String import_importedCount(int count) {
@@ -1612,9 +1574,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get import_dropHint => '가져올 오디오 파일을 놓으세요';
-
-  @override
-  String get import_dropActive => '가져오려면 놓으세요';
 
   @override
   String get import_pickFailed => '파일을 열 수 없습니다.';
@@ -1686,11 +1645,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_pickFileAgain => '파일 선택';
-
-  @override
-  String import_largeFileWarning(String size) {
-    return '큰 파일($size). 업로드가 완료될 때까지 이 탭을 열어 두세요.';
-  }
 
   @override
   String get import_dropTitle => '오디오를 여기로 끌어다 놓으세요';
@@ -1829,9 +1783,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cleaning_cleanFailed => '클리닝 실패';
-
-  @override
-  String get sync_uploading => '업로드 중...';
 
   @override
   String sync_pending(int count) {
@@ -2903,9 +2854,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_title => '화자';
 
   @override
-  String get storyteller_singular => '화자';
-
-  @override
   String get storyteller_addNew => '화자 추가';
 
   @override
@@ -3420,15 +3368,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get upload_inProgressNotificationTitle => '녹음 업로드 중';
-
-  @override
-  String get upload_inProgressNotificationBody => '백그라운드에서 오디오 전송 중';
-
-  @override
-  String get upload_completeNotificationTitle => '업로드 완료';
-
-  @override
-  String get upload_failedNotificationTitle => '업로드 실패';
 
   @override
   String get liveActivity_recordingStatus => '녹음 중';

@@ -61,9 +61,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_continue => 'Lanjutkan';
 
   @override
-  String get common_next => 'Berikutnya';
-
-  @override
   String get common_retry => 'Coba Lagi';
 
   @override
@@ -838,9 +835,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get recording_uploading => 'Mengunggah rekaman…';
-
-  @override
   String recording_uploadFailed(String error) {
     return 'Pengunggahan gagal: $error';
   }
@@ -849,7 +843,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'Berhenti';
 
   @override
-  String get recording_notFound => 'Rekaman tidak ditemukan';
+  String get recording_loadFailed => 'Rekaman tidak dapat dimuat.';
 
   @override
   String get recording_gone => 'Rekaman ini sudah tidak ada di sini.';
@@ -1609,16 +1603,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_readingLabel => 'Membaca audio';
 
   @override
-  String get import_selectGenre => 'Pilih Genre';
-
-  @override
   String get import_selectSubcategory => 'Pilih Subkategori';
-
-  @override
-  String get import_selectRegister => 'Pilih Register';
-
-  @override
-  String get import_confirmImport => 'Konfirmasi Impor';
 
   @override
   String get import_analyzing => 'Menganalisis file audio...';
@@ -1628,29 +1613,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get import_chooseFile => 'Pilih File';
-
-  @override
-  String get import_accessFailed => 'Tidak dapat mengakses file yang dipilih';
-
-  @override
-  String get import_unknownFile => 'File tidak dikenal';
-
-  @override
-  String get import_importAndSave => 'Impor dan Simpan';
-
-  @override
-  String import_countFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count file',
-      one: '1 file',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get import_emptyFile => 'file kosong';
 
   @override
   String import_importedCount(int count) {
@@ -1665,9 +1627,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get import_dropHint => 'Jatuhkan berkas audio untuk diimpor';
-
-  @override
-  String get import_dropActive => 'Lepaskan untuk mengimpor';
 
   @override
   String get import_pickFailed => 'Berkas tidak bisa dibuka.';
@@ -1741,11 +1700,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_pickFileAgain => 'Pilih berkas';
-
-  @override
-  String import_largeFileWarning(String size) {
-    return 'Berkas besar ($size). Biarkan tab ini terbuka hingga unggahan selesai.';
-  }
 
   @override
   String get import_dropTitle => 'Seret audio ke sini';
@@ -1888,9 +1842,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get cleaning_cleanFailed => 'Pembersihan Gagal';
-
-  @override
-  String get sync_uploading => 'Mengunggah...';
 
   @override
   String sync_pending(int count) {
@@ -3028,9 +2979,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_title => 'Pencerita';
 
   @override
-  String get storyteller_singular => 'Pencerita';
-
-  @override
   String get storyteller_addNew => 'Tambah pencerita';
 
   @override
@@ -3559,16 +3507,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get upload_inProgressNotificationTitle => 'Mengunggah rekaman';
-
-  @override
-  String get upload_inProgressNotificationBody =>
-      'Mengirim audio di latar belakang';
-
-  @override
-  String get upload_completeNotificationTitle => 'Unggahan selesai';
-
-  @override
-  String get upload_failedNotificationTitle => 'Unggahan gagal';
 
   @override
   String get liveActivity_recordingStatus => 'Merekam';
