@@ -43,11 +43,17 @@ class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(this._ref) {
     _ref.listen<bool>(
       authNotifierProvider.select((auth) => auth.isAuthenticated),
-      (_, _) => notifyListeners(),
+      (_, isSignedIn) {
+        if (!isSignedIn) _sessionEnded = true;
+        notifyListeners();
+      },
     );
   }
 
   final Ref _ref;
+  bool _sessionEnded = false;
+
+  bool get sessionEnded => _sessionEnded;
 
   bool get isAuthenticated => _ref.read(authNotifierProvider).isAuthenticated;
 }
@@ -73,14 +79,14 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final isLoggedIn = notifier.isAuthenticated;
       final location = state.matchedLocation;
-      final isAuthRoute =
-          location == '/login' ||
-          location == '/signup' ||
-          location == '/forgot-password' ||
-          location == '/reset-password';
+      final isAuthRoute = _authRoutes.contains(location.toLowerCase());
 
-      if (!isLoggedIn && !isAuthRoute) return '/login';
-      if (isLoggedIn && isAuthRoute) return '/home';
+      if (!isLoggedIn && !isAuthRoute) {
+        return notifier.sessionEnded ? '/login' : _signInFrom(state.uri);
+      }
+      if (isLoggedIn && isAuthRoute) {
+        return notifier.sessionEnded ? '/home' : _returnAddress(state.uri);
+      }
       return _waitForRecording(ref, router, state);
     },
     routes: _routesFor(
@@ -92,6 +98,36 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return router;
 });
+
+const _authRoutes = {
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/reset-password',
+};
+
+bool _isPlaceToReturnTo(Uri address) {
+  final screen = address.path
+      .split('/')
+      .firstWhere((segment) => segment.isNotEmpty, orElse: () => '');
+  return screen.isNotEmpty && !_authRoutes.contains('/${screen.toLowerCase()}');
+}
+
+String _signInFrom(Uri opened) => Uri(
+  path: '/login',
+  queryParameters: opened.path != '/home' && _isPlaceToReturnTo(opened)
+      ? {'from': '$opened'}
+      : null,
+).toString();
+
+String _returnAddress(Uri signIn) {
+  final from = Uri.tryParse(signIn.queryParameters['from'] ?? '');
+  final address = '$from';
+  final isInApp = address.startsWith('/') && !address.startsWith('//');
+  return from != null && isInApp && _isPlaceToReturnTo(from)
+      ? address
+      : '/home';
+}
 
 const _waitsForRecording = {
   '/import-file',
