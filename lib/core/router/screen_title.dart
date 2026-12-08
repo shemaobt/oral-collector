@@ -1,23 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../l10n/app_localizations.dart';
 
 const _appName = 'Oral Collector';
 
-class ScreenTitle extends ConsumerStatefulWidget {
-  const ScreenTitle({super.key, required this.router, required this.child});
+class ScreenTitle extends StatefulWidget {
+  const ScreenTitle({
+    super.key,
+    required this.router,
+    required this.isWeb,
+    required this.child,
+  });
 
   final GoRouter router;
+  final bool isWeb;
   final Widget child;
 
   @override
-  ConsumerState<ScreenTitle> createState() => _ScreenTitleState();
+  State<ScreenTitle> createState() => _ScreenTitleState();
 }
 
-class _ScreenTitleState extends ConsumerState<ScreenTitle> {
+class _ScreenTitleState extends State<ScreenTitle> {
   @override
   void initState() {
     super.initState();
@@ -41,7 +45,7 @@ class _ScreenTitleState extends ConsumerState<ScreenTitle> {
 
   @override
   Widget build(BuildContext context) {
-    if (!ref.watch(isWebPlatformProvider)) return widget.child;
+    if (!widget.isWeb) return widget.child;
     final matches = widget.router.routerDelegate.currentConfiguration;
     final name = matches.isEmpty
         ? null

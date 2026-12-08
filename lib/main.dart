@@ -245,6 +245,7 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
       routerConfig: router,
       builder: (context, child) => ScreenTitle(
         router: router,
+        isWeb: isWeb,
         child: AppFrame(child: child!),
       ),
     );
