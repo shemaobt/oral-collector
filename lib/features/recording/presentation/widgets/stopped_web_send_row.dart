@@ -46,7 +46,14 @@ class StoppedWebSendRow extends ConsumerWidget {
       small: true,
       onPressed: onDiscard,
     );
+    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
     if (!hasStoredAudio && onContinue != null) {
+      final pick = AppButton(
+        label: l10n.recording_pickFileAgain,
+        sign: Sign.file,
+        size: HandCutButtonSize.small,
+        onPressed: onContinue,
+      );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: SpacingScale.s12,
@@ -58,15 +65,16 @@ class StoppedWebSendRow extends ConsumerWidget {
               color: AppColors.of(context).foreground,
             ),
           ),
-          _Actions([
-            discard,
-            AppButton(
-              label: l10n.recording_pickFileAgain,
-              sign: Sign.file,
-              size: HandCutButtonSize.small,
-              onPressed: onContinue,
-            ),
-          ]),
+          if (wide)
+            Row(
+              spacing: SpacingScale.s8,
+              children: [
+                discard,
+                Expanded(child: pick),
+              ],
+            )
+          else
+            _Actions([discard, pick]),
         ],
       );
     }
@@ -85,7 +93,6 @@ class StoppedWebSendRow extends ConsumerWidget {
         onPressed: onContinue,
       ),
     ]);
-    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
     final row = AppRow(
       kind: AppRowKind.needsYou,
       lead: AppDisc(
