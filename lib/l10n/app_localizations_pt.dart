@@ -2315,11 +2315,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String admin_cleanSelected(int count) {
-    return 'Limpar Selecionados ($count)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Limpar $count marcadas',
+      one: 'Limpar 1 marcada',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get admin_refreshCleaning => 'Atualizar fila de limpeza';
+  String get admin_refreshCleaning => 'Atualizar';
 
   @override
   String get admin_cleaningWebOnly =>
@@ -2337,7 +2343,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_inQueue => 'Na fila';
 
   @override
-  String get admin_cleaningTitle => 'Título';
+  String get admin_cleaningTitle => 'Gravação';
 
   @override
   String get admin_cleaningDuration => 'Duração';
@@ -2349,7 +2355,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_cleaningFormat => 'Formato';
 
   @override
-  String get admin_cleaningRecorded => 'Gravado em';
+  String get admin_cleaningRecorded => 'Gravada em';
 
   @override
   String get admin_cleaningActions => 'Ações';
@@ -2358,20 +2364,60 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_clean => 'Limpar';
 
   @override
+  String get admin_markAll => 'Marcar todas';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'Marcar $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'Limpar $title';
+  }
+
+  @override
+  String admin_inQueueCount(int count) {
+    return '$count na fila';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marcadas',
+      one: '1 marcada',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get admin_deselectAll => 'Desmarcar Todos';
 
   @override
   String get admin_selectAll => 'Selecionar Todos';
 
   @override
-  String get admin_cleaningTriggered => 'Limpeza iniciada';
+  String get admin_cleaningTriggered => 'Limpeza começou';
 
   @override
-  String get admin_cleaningFailed => 'Falha ao iniciar limpeza';
+  String get admin_cleaningFailed => 'A limpeza não começou.';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'As outras não.',
+      one: 'A outra não.',
+    );
+    return '$started. $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {
-    return 'Limpeza iniciada para $success de $total gravações';
+    return 'Limpeza começou em $success de $total gravações';
   }
 
   @override

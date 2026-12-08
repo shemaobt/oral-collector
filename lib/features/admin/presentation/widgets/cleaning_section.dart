@@ -1,14 +1,17 @@
-// ignore_for_file: only_kit_pieces
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_row.dart';
+import '../../../../shared/widgets/app_table.dart';
+import '../../../../shared/widgets/app_tick.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
@@ -22,6 +25,9 @@ import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../notifiers/admin_notifier.dart';
 
 const double _headingGap = 6;
+const double _buttonGap = 10;
+const _notStarted = #cleaningNotStarted;
+const double _tableLeast = 920;
 
 class CleaningSection extends ConsumerStatefulWidget {
   const CleaningSection({
@@ -39,7 +45,7 @@ class CleaningSection extends ConsumerStatefulWidget {
 
 class _CleaningSectionState extends ConsumerState<CleaningSection> {
   final Set<String> _selectedIds = {};
-  bool _isCleaning = false;
+  int _starts = 0;
 
   void _toggleSelection(String id) {
     setState(() {
@@ -52,52 +58,64 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
   }
 
   void _toggleSelectAll() {
+    final ids = widget.recordings.map((r) => r.id);
     setState(() {
-      if (_selectedIds.length == widget.recordings.length) {
-        _selectedIds.clear();
+      if (ids.every(_selectedIds.contains)) {
+        _selectedIds.removeAll(ids);
       } else {
-        _selectedIds
-          ..clear()
-          ..addAll(widget.recordings.map((r) => r.id));
+        _selectedIds.addAll(ids);
       }
     });
   }
 
-  Future<void> _cleanSingle(String recordingId) async {
-    final success = await ref
-        .read(adminNotifierProvider.notifier)
-        .triggerClean(recordingId);
+  void _clean(List<String> ids) => _start(
+    ids,
+    ref.read(adminNotifierProvider.notifier),
+    quickNoticeOf(context),
+    AppLocalizations.of(context),
+  );
+
+  Future<void> _start(
+    List<String> asked,
+    AdminNotifier admin,
+    QuickNotice notices,
+    AppLocalizations l10n,
+  ) async {
+    notices.drop(_notStarted);
+    final ids = admin.stillQueued(asked);
+    if (ids.isEmpty) return;
+    if (mounted) setState(() => _starts++);
+    final started = await admin.triggerBatchClean(ids);
     if (mounted) {
-      final l10n = AppLocalizations.of(context);
-      showQuickNotice(
-        context,
-        success ? l10n.admin_cleaningTriggered : l10n.admin_cleaningFailed,
-        tone: success ? QuickNoticeTone.calm : QuickNoticeTone.failed,
-      );
-    }
-    _selectedIds.remove(recordingId);
-  }
-
-  Future<void> _cleanSelected() async {
-    if (_selectedIds.isEmpty) return;
-
-    setState(() => _isCleaning = true);
-    final ids = _selectedIds.toList();
-    final count = await ref
-        .read(adminNotifierProvider.notifier)
-        .triggerBatchClean(ids);
-
-    if (mounted) {
-      showQuickNotice(
-        context,
-        AppLocalizations.of(context).admin_cleaningPartial(count, ids.length),
-        tone: count > 0 ? QuickNoticeTone.calm : QuickNoticeTone.failed,
-      );
       setState(() {
-        _isCleaning = false;
-        _selectedIds.clear();
+        _starts--;
+        _selectedIds.removeAll(ids);
       });
     }
+    notices.show(
+      switch (started) {
+        0 => l10n.admin_cleaningFailed,
+        1 when ids.length == 1 => l10n.admin_cleaningTriggered,
+        _ when started == ids.length => l10n.admin_cleaningPartial(
+          started,
+          ids.length,
+        ),
+        _ => l10n.admin_cleaningOthersNot(
+          l10n.admin_cleaningPartial(started, ids.length),
+          ids.length - started,
+        ),
+      },
+      tone: started == ids.length
+          ? QuickNoticeTone.calm
+          : QuickNoticeTone.failed,
+      action: started == 0
+          ? QuickNoticeAction(
+              l10n.common_retry,
+              () => _start(ids, admin, notices, l10n),
+            )
+          : null,
+      key: started == 0 ? _notStarted : null,
+    );
   }
 
   @override
@@ -105,145 +123,179 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
     if (!ref.watch(isWebPlatformProvider)) {
       return _PhoneQueue(widget.recordings, waiting: widget.waiting);
     }
-    final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
+    final marked = [
+      for (final r in widget.recordings)
+        if (_selectedIds.contains(r.id)) r.id,
+    ];
+    final waiting = l10n.admin_inQueueCount(widget.recordings.length);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _OfflineBand(),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.admin_cleaningQueue,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-              ),
-            ),
-            if (_selectedIds.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(right: SpacingScale.s8),
-                child: FilledButton.icon(
-                  onPressed: _isCleaning ? null : _cleanSelected,
-                  icon: _isCleaning
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.white,
-                          ),
-                        )
-                      : const Icon(LucideIcons.sparkles, size: 18),
-                  label: Text(l10n.admin_cleanSelected(_selectedIds.length)),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colors.primary,
-                    minimumSize: const Size(0, 48),
-                  ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s4),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: _buttonGap,
+            runSpacing: SpacingScale.s8,
+            children: [
+              Text(
+                marked.isEmpty
+                    ? waiting
+                    : '$waiting · ${l10n.admin_markedCount(marked.length)}',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontSize: 15,
+                  color: AppColors.of(context).secondary,
                 ),
               ),
-            IconButton(
-              icon: const Icon(LucideIcons.refreshCw, size: 20),
-              onPressed: () => ref
-                  .read(adminNotifierProvider.notifier)
-                  .refreshCleaningQueue(),
-              tooltip: l10n.admin_refreshCleaning,
-            ),
-          ],
+              Wrap(
+                spacing: _buttonGap,
+                runSpacing: SpacingScale.s8,
+                children: [
+                  AppButton(
+                    label: l10n.admin_refreshCleaning,
+                    sign: Sign.again,
+                    tone: HandCutButtonTone.quiet,
+                    size: HandCutButtonSize.small,
+                    onPressed: ref
+                        .read(adminNotifierProvider.notifier)
+                        .refreshCleaningQueue,
+                  ),
+                  if (marked.isNotEmpty)
+                    AppButton(
+                      label: l10n.admin_cleanSelected(marked.length),
+                      sign: Sign.eraser,
+                      size: HandCutButtonSize.small,
+                      onPressed: _starts > 0 ? null : () => _clean(marked),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: SpacingScale.s8),
         if (widget.recordings.isEmpty)
           _EmptyQueue(waiting: widget.waiting)
         else
-          _buildDesktopTable(),
+          _QueueTable(
+            recordings: widget.recordings,
+            marked: _selectedIds,
+            onMark: _toggleSelection,
+            onMarkAll: _toggleSelectAll,
+            onClean: _starts > 0 ? null : (id) => _clean([id]),
+          ),
       ],
     );
   }
+}
 
-  Widget _buildDesktopTable() {
-    final colors = AppColors.of(context);
+class _QueueTable extends StatelessWidget {
+  const _QueueTable({
+    required this.recordings,
+    required this.marked,
+    required this.onMark,
+    required this.onMarkAll,
+    required this.onClean,
+  });
+
+  final List<Recording> recordings;
+  final Set<String> marked;
+  final ValueChanged<String> onMark;
+  final VoidCallback onMarkAll;
+  final ValueChanged<String>? onClean;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final allSelected =
-        _selectedIds.length == widget.recordings.length &&
-        widget.recordings.isNotEmpty;
-
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(RadiusScale.r16),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          columns: [
-            DataColumn(
-              label: Checkbox(
-                value: allSelected,
-                onChanged: (_) => _toggleSelectAll(),
-                activeColor: colors.primary,
-              ),
+    final locale = Localizations.localeOf(context).languageCode;
+    final body = Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 15);
+    final muted = body?.copyWith(color: AppColors.of(context).secondary);
+    Text cell(String value, [TextStyle? style]) =>
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    AppTableRow row(Recording r) {
+      final given = r.title?.trim() ?? '';
+      final title = given.isEmpty ? l10n.common_untitled : given;
+      return AppTableRow(
+        cells: [
+          _Tick(
+            marked: marked.contains(r.id),
+            onTap: () => onMark(r.id),
+            name: l10n.admin_markRecording(title),
+          ),
+          cell(title, given.isEmpty ? muted : body),
+          cell(formatLength(r.durationSeconds), body),
+          cell(formatFileSize(r.fileSizeBytes, locale: l10n.localeName), body),
+          cell(r.format.toUpperCase(), body),
+          cell(formatDayMonthYear(r.recordedAt.toLocal(), locale), body),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
+            child: AppButton(
+              label: l10n.admin_clean,
+              semanticLabel: l10n.admin_cleanRecording(title),
+              tone: HandCutButtonTone.quietOnCard,
+              size: HandCutButtonSize.small,
+              onPressed: switch (onClean) {
+                final clean? => () => clean(r.id),
+                null => null,
+              },
             ),
-            DataColumn(label: Text(l10n.admin_cleaningTitle)),
-            DataColumn(label: Text(l10n.admin_cleaningDuration)),
-            DataColumn(label: Text(l10n.admin_cleaningSize)),
-            DataColumn(label: Text(l10n.admin_cleaningFormat)),
-            DataColumn(label: Text(l10n.admin_cleaningRecorded)),
-            DataColumn(label: Text(l10n.admin_cleaningActions)),
-          ],
-          rows: widget.recordings.map((recording) {
-            final isSelected = _selectedIds.contains(recording.id);
-            return DataRow(
-              selected: isSelected,
-              cells: [
-                DataCell(
-                  Checkbox(
-                    value: isSelected,
-                    onChanged: (_) => _toggleSelection(recording.id),
-                    activeColor: colors.primary,
-                  ),
-                ),
-                DataCell(
-                  Text(
-                    recording.title ?? l10n.common_untitled,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                DataCell(
-                  Text(formatDurationCompact(recording.durationSeconds)),
-                ),
-                DataCell(
-                  Text(
-                    formatFileSize(
-                      recording.fileSizeBytes,
-                      locale: l10n.localeName,
-                    ),
-                  ),
-                ),
-                DataCell(Text(recording.format.toUpperCase())),
-                DataCell(Text(formatDateISO(recording.createdAt))),
-                DataCell(
-                  FilledButton.tonal(
-                    onPressed: () => _cleanSingle(recording.id),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 36),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: SpacingScale.s12,
-                      ),
-                    ),
-                    child: Text(AppLocalizations.of(context).admin_clean),
-                  ),
-                ),
-              ],
-            );
-          }).toList(),
+          ),
+        ],
+      );
+    }
+
+    final table = AppTable.plain(
+      columns: [
+        AppTableColumn.fixed(
+          l10n.admin_markAll,
+          64,
+          heading: _Tick(
+            marked: recordings.every((r) => marked.contains(r.id)),
+            onTap: onMarkAll,
+            name: l10n.admin_markAll,
+          ),
+        ),
+        AppTableColumn.share(l10n.admin_cleaningTitle, 22),
+        AppTableColumn.share(l10n.admin_cleaningDuration, 8, end: true),
+        AppTableColumn.share(l10n.admin_cleaningSize, 9, end: true),
+        AppTableColumn.share(l10n.admin_cleaningFormat, 8),
+        AppTableColumn.share(l10n.admin_cleaningRecorded, 12),
+        const AppTableColumn.fixed('', 116, end: true),
+      ],
+      rows: [for (final r in recordings) row(r)],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+          width: math.max(constraints.maxWidth, _tableLeast),
+          child: table,
         ),
       ),
     );
   }
+}
+
+class _Tick extends StatelessWidget {
+  const _Tick({required this.marked, required this.onTap, required this.name});
+
+  final bool marked;
+  final VoidCallback onTap;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: SpacingScale.s4),
+    child: AppTick(
+      marked: marked,
+      onChanged: (_) => onTap(),
+      semanticLabel: name,
+      onCard: true,
+    ),
+  );
 }
 
 class _PhoneQueue extends ConsumerWidget {

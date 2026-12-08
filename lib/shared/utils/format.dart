@@ -4,14 +4,6 @@ import 'package:intl/intl.dart' as intl;
 import '../../l10n/app_localizations.dart';
 import 'recording_title.dart';
 
-String formatDurationCompact(double totalSeconds) {
-  final sec = totalSeconds.round();
-  final h = sec ~/ 3600;
-  final m = (sec % 3600) ~/ 60;
-  if (h > 0) return '${h}h ${m}m';
-  return '${m}m';
-}
-
 (int, int) _hoursMinutes(double totalSeconds) {
   final minutes = totalSeconds ~/ 60;
   return (minutes ~/ 60, minutes % 60);
@@ -107,11 +99,6 @@ String formatFileSize(int bytes, {String locale = 'en'}) {
     return '${one.format(bytes / (1024 * 1024))} MB';
   }
   return '${one.format(bytes / (1024 * 1024 * 1024))} GB';
-}
-
-String formatDateISO(DateTime? date) {
-  if (date == null) return '\u2014';
-  return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 }
 
 String formatDurationMinSec(double totalSeconds) {

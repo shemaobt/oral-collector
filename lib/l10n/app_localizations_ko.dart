@@ -2248,6 +2248,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_clean => '클리닝';
 
   @override
+  String get admin_markAll => '모두 선택';
+
+  @override
+  String admin_markRecording(String title) {
+    return '$title 선택';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return '$title 클리닝';
+  }
+
+  @override
+  String admin_inQueueCount(int count) {
+    return '대기열 $count개';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count개 선택됨';
+  }
+
+  @override
   String get admin_deselectAll => '전체 선택 해제';
 
   @override
@@ -2258,6 +2281,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => '클리닝 시작에 실패했습니다';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '나머지는 시작되지 않았습니다.',
+    );
+    return '$started. $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {

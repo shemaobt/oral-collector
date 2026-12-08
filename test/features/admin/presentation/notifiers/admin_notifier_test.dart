@@ -74,7 +74,8 @@ void main() {
   group('triggerBatchClean', () {
     test('counts successes, skips failures, and refreshes once', () async {
       when(() => repo.triggerClean('ok-1')).thenAnswer((_) async {});
-      when(() => repo.triggerClean('bad')).thenThrow(Exception('nope'));
+      final refused = Exception('nope');
+      when(() => repo.triggerClean('bad')).thenThrow(refused);
       when(() => repo.triggerClean('ok-2')).thenAnswer((_) async {});
 
       final notifier = container.read(adminNotifierProvider.notifier);
@@ -84,6 +85,7 @@ void main() {
       // a failure mid-batch must not abort the remaining items
       verify(() => repo.triggerClean('ok-2')).called(1);
       verify(() => repo.fetchCleaningQueue()).called(1);
+      expect(reporter.reported, [refused]);
     });
 
     test('fans out the triggers concurrently (not one-at-a-time)', () async {
