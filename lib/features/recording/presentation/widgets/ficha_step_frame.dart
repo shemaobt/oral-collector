@@ -110,10 +110,14 @@ class _FichaStepFrameState extends State<FichaStepFrame>
             ),
       ?_teller(l10n, widget.recording, widget.storyteller),
     ].join(' · ');
+    final sentence = widget.alone
+        ? l10n.recording_fichaOnlyThisLeft(recording)
+        : l10n.recording_fichaOf(recording);
+    final stop = l10n.recording_fichaOf('');
     return Text(
-      widget.alone
-          ? l10n.recording_fichaOnlyThisLeft(recording)
-          : l10n.recording_fichaOf(recording),
+      RegExp(r'[.!?…。！？।؟]$').hasMatch(recording)
+          ? sentence.replaceFirst('$recording$stop', recording)
+          : sentence,
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
         fontSize: 15,
         color: AppColors.of(context).secondary,

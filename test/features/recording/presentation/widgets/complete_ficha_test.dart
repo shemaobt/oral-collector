@@ -309,6 +309,13 @@ void _steps({required bool wide}) {
     expect(find.bySemanticsLabel(pt.common_close), findsNothing);
   });
 
+  for (final title in [if (wide) 'Festa.', if (wide) 'Quem contou?']) {
+    testWidgets('«$title» takes no second stop', (tester) async {
+      await open(tester, title: title);
+      expect(find.text(title), findsOneWidget);
+    });
+  }
+
   testWidgets('a genre and no register: only the way of speaking', (
     tester,
   ) async {
