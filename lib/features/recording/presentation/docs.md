@@ -157,11 +157,10 @@ Path: @/lib/features/recording/presentation
   editor state. «Dividir em partes» pushes «Onde divide?»
   (`divide_screen.dart`, `/recording/:id/trim/divide`), which shares the
   editor state and the player; its close disc pops back and «Cortar» then
-  leaves, keeping the history below. After a change (volume, ends, a stretch
-  or a division) the phone's close discs and system back ask «Sair sem
-  salvar?»; a save leaves without asking, and the web never asks. Flutter turns
-  the iPhone's swipe off while a pop is refused, so `LeaveCutGuard` listens for
-  it on the leading edge. With a division
+  leaves, keeping the history below. After a change the phone's close discs and
+  system back ask «Sair sem salvar?»; a save and the web never ask. Flutter
+  turns the iPhone's swipe off while a pop is refused, so the phone listens for
+  it on the leading edge itself. With a division
   made, «Dividir em partes» stays on «Cortar» even while a stretch is out.
   With a division that counts, «Continuar» pushes «As partes»
   (`parts_screen.dart`, `/recording/:id/trim/divide/parts`): one row per

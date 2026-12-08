@@ -488,28 +488,31 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   }) async {
     if (_saving || !mounted) return;
     _saving = true;
-    await _stopPreview();
-    await _player?.stop();
-    if (!mounted) return;
+    try {
+      await _stopPreview();
+      await _player?.stop();
+      if (!mounted) return;
 
-    final l10n = AppLocalizations.of(context);
-    final localeTag = Localizations.localeOf(context).toString();
-    final outcome = await _notifier.saveSplit(
-      isWeb: kIsWeb,
-      localeTag: localeTag,
-      mode: chosenMode,
-      withDivisions: withDivisions,
-    );
-    if (!mounted) return;
-    _endSave(
-      l10n,
-      outcome,
-      withDivisions: withDivisions,
-      retry: withDivisions
-          ? _retryServerSave
-          : () => _retryLocalSave(chosenMode),
-    );
-    _saving = false;
+      final l10n = AppLocalizations.of(context);
+      final localeTag = Localizations.localeOf(context).toString();
+      final outcome = await _notifier.saveSplit(
+        isWeb: kIsWeb,
+        localeTag: localeTag,
+        mode: chosenMode,
+        withDivisions: withDivisions,
+      );
+      if (!mounted) return;
+      _endSave(
+        l10n,
+        outcome,
+        withDivisions: withDivisions,
+        retry: withDivisions
+            ? _retryServerSave
+            : () => _retryLocalSave(chosenMode),
+      );
+    } finally {
+      _saving = false;
+    }
   }
 
   void _endSave(
