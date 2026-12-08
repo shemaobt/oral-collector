@@ -904,6 +904,29 @@ void main() {
     expect(fake._modes, [TrimSaveMode.boostOnly, TrimSaveMode.boostOnly]);
   });
 
+  testWidgets('on the phone, «Tentar de novo» after a stretch was taken out '
+      'since the failed volume save asks «Salvar o corte» first', (
+    tester,
+  ) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
+      splitPoints: const [],
+      gainDb: VolumeStep.louder.gainDb,
+    );
+    await pumpRouted(tester, fake, isWeb: false);
+    await tester.tap(find.widgetWithText(AppButton, l10n.common_save));
+    await settle(tester);
+
+    fake.confirmExcludedRange(startFraction: 0.4, endFraction: 0.5);
+    await settle(tester);
+    await tester.tap(find.text(l10n.common_retry));
+    await settle(tester);
+
+    expect(find.text(l10n.trim_saveCutTitle), findsOneWidget);
+    expect(fake._modes, [TrimSaveMode.boostOnly]);
+  });
+
   Future<GoRouter> saveOnPhone(
     WidgetTester tester,
     TrimSaveMode mode, {

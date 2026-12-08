@@ -471,6 +471,13 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     );
   }
 
+  Future<void> _retryLocalSave(TrimSaveMode chosenMode) {
+    final cuts = _state.cutDecision.mode != TrimSaveMode.boostOnly;
+    return cuts == (chosenMode != TrimSaveMode.boostOnly)
+        ? _runSave(chosenMode, withDivisions: false)
+        : _saveSplit();
+  }
+
   Future<void> _runSave(
     TrimSaveMode chosenMode, {
     required bool withDivisions,
@@ -496,7 +503,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       withDivisions: withDivisions,
       retry: withDivisions
           ? _retryServerSave
-          : () => _runSave(chosenMode, withDivisions: false),
+          : () => _retryLocalSave(chosenMode),
     );
     _saving = false;
   }
