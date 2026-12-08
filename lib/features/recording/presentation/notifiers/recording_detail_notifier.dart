@@ -42,7 +42,6 @@ import '../../domain/repositories/recording_api_repository.dart';
 import '../../domain/server_deletion_policy.dart';
 import '../trim_load_error.dart';
 import '../widgets/classify_recording_dialog.dart' show ClassifyResult;
-import '../widgets/secondary_classification_fields.dart' show SecondaryValues;
 import 'recording_detail_state.dart';
 import 'recordings_list_notifier.dart';
 import 'replace_audio_outcome.dart';

@@ -10,24 +10,6 @@ import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/register.dart';
 
-class SecondaryValues {
-  final String? genreId;
-  final String? subcategoryId;
-  final String? registerId;
-
-  const SecondaryValues({this.genreId, this.subcategoryId, this.registerId});
-
-  bool get isEmpty =>
-      (genreId == null || genreId!.isEmpty) &&
-      (registerId == null || registerId!.isEmpty);
-
-  bool get isValid {
-    final hasGenre = genreId != null && genreId!.isNotEmpty;
-    final hasRegister = registerId != null && registerId!.isNotEmpty;
-    return hasGenre && hasRegister;
-  }
-}
-
 class SecondaryClassificationFields extends ConsumerStatefulWidget {
   final String? primaryGenreId;
   final String? primarySubcategoryId;

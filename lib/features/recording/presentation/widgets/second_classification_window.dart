@@ -15,7 +15,6 @@ import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/local_recording_entity_classification.dart';
 import 'second_classification_fields.dart';
-import 'secondary_classification_fields.dart' show SecondaryValues;
 
 const double _gap = 10;
 

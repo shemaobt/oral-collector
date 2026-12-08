@@ -11,6 +11,7 @@ import '../../../shared/widgets/quick_notice.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
 import '../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
+import '../domain/entities/classification.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/pending_metadata_field.dart';
 import '../domain/entities/review_pendency.dart';
@@ -21,7 +22,6 @@ import 'notifiers/storyteller_names_provider.dart';
 import 'widgets/complete_ficha_steps.dart';
 import 'widgets/edit_recording_details_sheet.dart';
 import 'widgets/second_classification_window.dart';
-import 'widgets/secondary_classification_fields.dart' show SecondaryValues;
 
 /// The edit is on this device and the metadata outbox will resend it on
 /// reconnect (ENG-403), so the message says to expect that. Under ENG-399 it
