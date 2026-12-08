@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,7 @@ import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_repository.dart';
 import 'package:oral_collector/core/auth/providers.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
@@ -87,6 +89,15 @@ Future<ProviderContainer> _afterAnaUsedTheApp(WidgetTester tester) async {
   return app;
 }
 
+Future<ProviderContainer> _reloadAtRecord(
+  WidgetTester tester,
+  ProviderContainer app,
+) async {
+  await tester.pumpWidget(const SizedBox());
+  app.dispose();
+  return _load(tester, '/record');
+}
+
 void main() {
   final ends = <String, Future<void> Function(AuthNotifier)>{
     'signs out': (auth) => auth.logout(),
@@ -119,4 +130,24 @@ void main() {
 
     expect(app.read(projectNotifierProvider).activeProject?.id, project.id);
   });
+
+  for (final (email, path, projectId) in [
+    ('bia@x.y', '/home', null),
+    ('ana@x.y', '/record', project.id),
+  ]) {
+    testWidgets('after Ana signed out, $email signing in from /record lands '
+        'on $path', (tester) async {
+      var app = await _afterAnaUsedTheApp(tester);
+      await app.read(authNotifierProvider.notifier).logout();
+      app = await _reloadAtRecord(tester, app);
+
+      await _signIn(tester, app, email);
+
+      expect(
+        app.read(routerProvider).routerDelegate.currentConfiguration.uri.path,
+        path,
+      );
+      expect(app.read(projectNotifierProvider).activeProject?.id, projectId);
+    });
+  }
 }

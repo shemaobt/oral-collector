@@ -150,10 +150,19 @@ String? _waitForRecording(Ref ref, GoRouter router, GoRouterState state) {
       : '/recording/${state.pathParameters['id']}';
 }
 
-GoRouterRedirect _requireActiveProject(Ref ref) =>
-    (context, state) => ref.read(projectNotifierProvider).activeProject != null
-    ? null
-    : '/home';
+String? _homeWithoutProject(Ref ref) =>
+    ref.read(projectNotifierProvider).activeProject != null ? null : '/home';
+
+GoRouterRedirect _requireActiveProject(Ref ref) => (context, state) {
+  final projects = ref.read(projectNotifierProvider);
+  if (projects.activeProject != null || projects.cacheRead) {
+    return _homeWithoutProject(ref);
+  }
+  return ref
+      .read(projectNotifierProvider.notifier)
+      .waitForCache()
+      .then((_) => _homeWithoutProject(ref));
+};
 
 List<RouteBase> _routesFor(
   Ref ref, {
@@ -345,7 +354,7 @@ List<RouteBase> _recordRoutes(Ref ref, {required bool isWeb}) => [
   GoRoute(
     path: '/recovery-confirm',
     redirect: (context, state) =>
-        _requireActiveProject(ref)(context, state) ??
+        _homeWithoutProject(ref) ??
         (ref.read(pendingRecoveryProvider) == null ? '/home' : null),
     builder: (context, state) =>
         _freshOnEveryEntry(state, const RecoveryConfirmScreen()),
