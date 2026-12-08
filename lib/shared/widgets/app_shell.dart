@@ -184,6 +184,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     final branch = tab.tab.index;
     if (branch >= shell.route.branches.length) return context.go(tab.path);
     _tapping = branch != shell.currentIndex;
+    if (tab.tab == ShellTab.record) {
+      ref.read(takeAskedProvider.notifier).state = true;
+    }
     shell.goBranch(
       branch,
       initialLocation:

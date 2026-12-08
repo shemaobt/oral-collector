@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../domain/entities/classification.dart';
+import 'notifiers/recording_session_notifier.dart';
 import 'notifiers/recording_session_state.dart';
 import 'save_recording/save_recording_form.dart';
 import 'widgets/recording_step.dart';
@@ -27,6 +28,12 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
   @override
   Widget build(BuildContext context) {
     final result = _recordingResult;
+    final asked = ref.watch(takeAskedProvider);
+    if (asked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(takeAskedProvider.notifier).state = false;
+      });
+    }
 
     if (result != null) {
       final router = GoRouter.of(context);
@@ -46,7 +53,7 @@ class _RecordingFlowScreenState extends ConsumerState<RecordingFlowScreen> {
         genreId: kUnclassifiedGenreId,
         subcategoryId: kUnclassifiedSubcategoryId,
         onRecordingComplete: _onRecordingComplete,
-        startsAtOnce: true,
+        startsAtOnce: asked || !ref.watch(isWebPlatformProvider),
       ),
     );
   }

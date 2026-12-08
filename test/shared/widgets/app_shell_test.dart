@@ -1359,6 +1359,17 @@ void main() {
         findsOneWidget,
       );
       expect(leaveAsks, isTrue);
+
+      await simulateBrowserBack('/record');
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expect(find.text('Tap to Record'), findsNothing);
+      expect(
+        app.read(recordingSessionNotifierProvider).sessionId,
+        recording.sessionId,
+      );
+      expect(await sessions(), hasLength(1));
       await leave(tester, app);
     });
 
@@ -1451,6 +1462,121 @@ void main() {
       expect(rows.single.genreId, kUnclassifiedGenreId);
       expect(rows.single.subcategoryId, kUnclassifiedSubcategoryId);
       expect(rows.single.registerId, isNull);
+      await leave(tester, app);
+    });
+
+    Future<void> expectReady(WidgetTester tester, ProviderContainer app) async {
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('Tap to Record'), findsOneWidget);
+      expect(app.read(recordingSessionNotifierProvider).isInProgress, isFalse);
+      expect(await sessions(), isEmpty);
+      verifyNever(() => recorder.start(any(), path: any(named: 'path')));
+    }
+
+    Future<ProviderContainer> loadedAtRecord(
+      WidgetTester tester, {
+      Size size = const Size(390, 844),
+    }) async {
+      final app = await pumpApp(
+        tester,
+        at: '/record',
+        size: size,
+        overrides: [
+          projectNotifierProvider.overrideWith(() => _Projects(_project)),
+          homeNotifierProvider.overrideWith(_QuietHome.new),
+          latestRecordingsProvider.overrideWith((_) => const AsyncData([])),
+          appDatabaseProvider.overrideWithValue(db),
+          isWebPlatformProvider.overrideWithValue(true),
+          webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
+          storageGuardProvider.overrideWithValue(_Storage()),
+          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+          noiseSensitivityProvider.overrideWith(_Medium.new),
+        ],
+      );
+      addTearDown(db.close);
+      return app;
+    }
+
+    testWidgets('on the web a reload or a link on /record starts nothing', (
+      tester,
+    ) async {
+      final app = await loadedAtRecord(tester);
+
+      await expectReady(tester, app);
+      await leave(tester, app);
+    });
+
+    testWidgets('on the web the browser back and forward start nothing', (
+      tester,
+    ) async {
+      final app = await loadedAtRecord(tester);
+
+      await simulateBrowserBack('/home');
+      await tester.pump(const Duration(seconds: 1));
+      await simulateBrowserBack('/record');
+      await tester.pump();
+
+      await expectReady(tester, app);
+      await leave(tester, app);
+    });
+
+    testWidgets('on the web «Gravar» on the ready screen starts at once', (
+      tester,
+    ) async {
+      final app = await loadedAtRecord(tester, size: const Size(1280, 800));
+      await expectReady(tester, app);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(WebSidebar),
+          matching: find.byType(AppButton),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
+      expect(await sessions(), hasLength(1));
+      await leave(tester, app);
+    });
+
+    testWidgets('on the web a tap does not carry over to a later address', (
+      tester,
+    ) async {
+      await withBlob(() async {
+        final app = await tapDisc(tester);
+        await discardOnTheScreen(tester);
+
+        app.read(routerProvider).go('/record');
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text('Tap to Record'), findsOneWidget);
+        expect(
+          app.read(recordingSessionNotifierProvider).isInProgress,
+          isFalse,
+        );
+        await leave(tester, app);
+      });
+    });
+
+    testWidgets('on a phone /record still starts at once', (tester) async {
+      final microphone = refuseMicrophone(addTearDown);
+      final app = await pumpApp(
+        tester,
+        at: '/record',
+        settled: false,
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          storageGuardProvider.overrideWithValue(_Storage()),
+          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+          noiseSensitivityProvider.overrideWith(_Medium.new),
+        ],
+      );
+      addTearDown(db.close);
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(microphone.asked, isNotEmpty);
       await leave(tester, app);
     });
 

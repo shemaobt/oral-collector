@@ -55,7 +55,10 @@ Path: @/lib/core/router
   returns to the branch's last screen, or to its first when the tab is already
   in use. On a device the Record tab is the exception: it pushes `/record`
   outside the shell; on the web it is `goBranch`, and the shell hides the bar
-  on `/record`, and while a `PinnedFoot` screen is shown.
+  on `/record`, and while a `PinnedFoot` screen is shown. On the web a take
+  starts only from the person's tap: the shell's record action asks for it, and
+  `/record` reached any other way (reload, address, sign-in, browser Back or
+  Forward) waits ready (ENG-2813). On a phone the screen starts at once.
 - **A tab's screen outlives its visit, so it refreshes on return.** The shell
   counts the entries into each tab (`TabVisits`), whether by a tap or by a `go`
   that lands in another tab (a save goes to `/home`). Home, Recordings

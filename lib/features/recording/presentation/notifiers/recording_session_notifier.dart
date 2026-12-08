@@ -128,6 +128,8 @@ final pendingRecordingDecisionProvider = StateProvider<RecordingResult?>(
   (_) => null,
 );
 
+final takeAskedProvider = StateProvider<bool>((_) => false);
+
 typedef Discarded = ({String sessionId, bool newPart});
 
 typedef GivenBack = ({RecordingResult? form, bool keptForLater});
