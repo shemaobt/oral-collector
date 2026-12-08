@@ -282,12 +282,13 @@ Future<List<LocalRecordingEntity>> _importedWith(
       .read(importedTogetherProvider)
       .where((ids) => ids.contains(recording.id))
       .expand((ids) => ids);
-  return [
+  final kept = [
     for (final id in batch)
-      if (id != recording.id)
-        if (await repo.getRecordingEntityById(id) case final other?
-            when whatIsMissing(other).any(_given.contains))
-          other,
+      if (id != recording.id) ?await repo.getRecordingEntityById(id),
+  ];
+  return [
+    for (final other in kept)
+      if (whatIsMissing(other).any(_given.contains)) other,
   ];
 }
 
@@ -296,8 +297,7 @@ Future<List<RecordingMutationResult>> _giveFicha(
   LocalRecordingEntity ficha,
   List<LocalRecordingEntity> others,
 ) async => [
-  for (final other in others)
-    if (await _takeFicha(ref, other.id, ficha) case final outcome?) outcome,
+  for (final other in others) ?await _takeFicha(ref, other.id, ficha),
 ];
 
 Future<RecordingMutationResult?> _takeFicha(
