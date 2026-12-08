@@ -1574,18 +1574,6 @@ abstract class AppLocalizations {
   /// **'Move Category'**
   String get recording_moveCategory;
 
-  /// No description provided for @recording_downloadAudio.
-  ///
-  /// In en, this message translates to:
-  /// **'Download Audio'**
-  String get recording_downloadAudio;
-
-  /// No description provided for @recording_downloadAudioMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The audio file is not stored on this device. Would you like to download it to trim?'**
-  String get recording_downloadAudioMessage;
-
   /// No description provided for @recording_downloadBeforeCutTitle.
   ///
   /// In en, this message translates to:

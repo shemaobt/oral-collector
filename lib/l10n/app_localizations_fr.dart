@@ -879,13 +879,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_moveCategory => 'Déplacer la Catégorie';
 
   @override
-  String get recording_downloadAudio => 'Télécharger l\'Audio';
-
-  @override
-  String get recording_downloadAudioMessage =>
-      'Le fichier audio n\'est pas stocké sur cet appareil. Voulez-vous le télécharger pour le découper ?';
-
-  @override
   String get recording_downloadBeforeCutTitle => 'Téléchargez avant de couper';
 
   @override

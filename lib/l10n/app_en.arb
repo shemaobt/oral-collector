@@ -428,8 +428,6 @@
   "recording_seeRecordings": "See recordings",
   "recording_splitRecording": "Edit Recording",
   "recording_moveCategory": "Move Category",
-  "recording_downloadAudio": "Download Audio",
-  "recording_downloadAudioMessage": "The audio file is not stored on this device. Would you like to download it to trim?",
   "recording_downloadBeforeCutTitle": "Download before cutting",
   "recording_notOnThisDevice": "This recording is not on this device.",
   "common_notNow": "Not now",

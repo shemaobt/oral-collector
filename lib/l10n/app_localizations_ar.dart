@@ -855,13 +855,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_moveCategory => 'نقل الفئة';
 
   @override
-  String get recording_downloadAudio => 'تحميل الصوت';
-
-  @override
-  String get recording_downloadAudioMessage =>
-      'ملف الصوت غير مخزن على هذا الجهاز. هل تريد تحميله للقص؟';
-
-  @override
   String get recording_downloadBeforeCutTitle => 'نزّل قبل القص';
 
   @override

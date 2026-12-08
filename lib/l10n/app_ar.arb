@@ -251,8 +251,6 @@
   "recording_seeRecordings": "عرض التسجيلات",
   "recording_splitRecording": "تحرير التسجيل",
   "recording_moveCategory": "نقل الفئة",
-  "recording_downloadAudio": "تحميل الصوت",
-  "recording_downloadAudioMessage": "ملف الصوت غير مخزن على هذا الجهاز. هل تريد تحميله للقص؟",
   "recording_downloadBeforeCutTitle": "نزّل قبل القص",
   "recording_notOnThisDevice": "هذا التسجيل ليس على هذا الجهاز.",
   "common_notNow": "ليس الآن",

@@ -825,13 +825,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_moveCategory => '분류 이동';
 
   @override
-  String get recording_downloadAudio => '오디오 다운로드';
-
-  @override
-  String get recording_downloadAudioMessage =>
-      '오디오 파일이 이 기기에 저장되어 있지 않습니다. 자르기 위해 다운로드하시겠습니까?';
-
-  @override
   String get recording_downloadBeforeCutTitle => '자르기 전에 다운로드하세요';
 
   @override

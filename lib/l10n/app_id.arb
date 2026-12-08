@@ -251,8 +251,6 @@
   "recording_seeRecordings": "Lihat rekaman",
   "recording_splitRecording": "Edit Rekaman",
   "recording_moveCategory": "Pindah Kategori",
-  "recording_downloadAudio": "Unduh Audio",
-  "recording_downloadAudioMessage": "File audio tidak tersimpan di perangkat ini. Apakah Anda ingin mengunduhnya untuk memotong?",
   "recording_downloadBeforeCutTitle": "Unduh sebelum memotong",
   "recording_notOnThisDevice": "Rekaman ini tidak ada di perangkat ini.",
   "common_notNow": "Nanti saja",
