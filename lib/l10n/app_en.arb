@@ -1328,6 +1328,23 @@
   "admin_cleaningRecorded": "Recorded",
   "admin_cleaningActions": "Actions",
   "admin_clean": "Clean",
+  "admin_markAll": "Mark all",
+  "admin_markRecording": "Mark {title}",
+  "@admin_markRecording": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_cleanRecording": "Clean {title}",
+  "@admin_cleanRecording": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "admin_deselectAll": "Deselect All",
   "admin_selectAll": "Select All",
   "admin_cleaningTriggered": "Cleaning triggered",
@@ -2147,6 +2164,7 @@
       "classification": { "type": "String" }
     }
   },
+  "recording_spaceKeyHint": "Space bar: play or pause",
   "recording_needsTitle": "Missing",
   "recording_needNameTaken": "A recording with this name already exists.",
   "recording_needDescriptionShort": "Write a little more in the description to send it.",

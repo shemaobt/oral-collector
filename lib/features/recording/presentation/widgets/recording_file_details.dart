@@ -6,7 +6,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/cleaning_status_style.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_data_row.dart';
-import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/row_group.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../project/presentation/notifiers/member_notifier.dart';
@@ -21,39 +20,15 @@ class RecordingFileDetails extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-    final description = recording.description?.trim() ?? '';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 18,
-      children: [
-        if (description.isNotEmpty)
-          _section(
-            l10n.recording_aboutTitle,
-            AppTile(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-              child: Text(
-                description,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontSize: 15,
-                  height: 1.5,
-                  color: colors.foreground,
-                ),
-              ),
-            ),
-          ),
-        _section(
-          l10n.recording_fileDetails,
-          RowGroup(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
-            children: [
-              for (final (label, value) in _lines(context, ref))
-                AppDataRow(label: label, value: value),
-            ],
-          ),
-        ),
-      ],
+    return _section(
+      AppLocalizations.of(context).recording_fileDetails,
+      RowGroup(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+        children: [
+          for (final (label, value) in _lines(context, ref))
+            AppDataRow(label: label, value: value),
+        ],
+      ),
     );
   }
 

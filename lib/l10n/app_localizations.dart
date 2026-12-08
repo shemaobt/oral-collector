@@ -3686,6 +3686,24 @@ abstract class AppLocalizations {
   /// **'Clean'**
   String get admin_clean;
 
+  /// No description provided for @admin_markAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all'**
+  String get admin_markAll;
+
+  /// No description provided for @admin_markRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {title}'**
+  String admin_markRecording(String title);
+
+  /// No description provided for @admin_cleanRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean {title}'**
+  String admin_cleanRecording(String title);
+
   /// No description provided for @admin_deselectAll.
   ///
   /// In en, this message translates to:
@@ -6301,6 +6319,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Also classified as {classification}'**
   String recording_alsoClassifiedAsLine(String classification);
+
+  /// No description provided for @recording_spaceKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Space bar: play or pause'**
+  String get recording_spaceKeyHint;
 
   /// No description provided for @recording_needsTitle.
   ///

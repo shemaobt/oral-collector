@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/clay_bar.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/recording_player_notifier.dart';
 import '../notifiers/recording_player_state.dart';
+import '../notifiers/recording_session_notifier.dart';
 import 'recording_player_controls.dart';
 
 class RecordingPlayerBar extends ConsumerWidget {
@@ -59,7 +61,28 @@ class RecordingPlayerBar extends ConsumerWidget {
       );
     }
 
-    return RecordingPlayerControls(recordingId: recording.id);
+    final controls = RecordingPlayerControls(recordingId: recording.id);
+    final spaceKeyWorks =
+        ref.watch(isWebPlatformProvider) &&
+        MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+    if (!spaceKeyWorks) return controls;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        controls,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            l10n.recording_spaceKeyHint,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 13,
+              color: colors.secondary,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
