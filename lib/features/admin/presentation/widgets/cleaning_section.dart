@@ -20,7 +20,6 @@ import '../../../recording/domain/entities/recording.dart';
 import '../../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../notifiers/admin_notifier.dart';
-import 'admin_mini_stat.dart';
 
 const double _headingGap = 6;
 
@@ -108,11 +107,11 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
     }
     final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final isWide = MediaQuery.of(context).size.width >= 800;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const _OfflineBand(),
         Row(
           children: [
             Expanded(
@@ -155,50 +154,10 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
           ],
         ),
         const SizedBox(height: SpacingScale.s8),
-
-        Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(RadiusScale.r12),
-          ),
-          color: colors.info.withValues(alpha: 0.1),
-          elevation: 0,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: SpacingScale.s12,
-              vertical: SpacingScale.s8,
-            ),
-            child: Row(
-              children: [
-                Icon(LucideIcons.monitor, size: 16, color: colors.info),
-                const SizedBox(width: SpacingScale.s8),
-                Expanded(
-                  child: Text(
-                    l10n.admin_cleaningWebOnly,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: colors.info),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: SpacingScale.s12),
-
         if (widget.recordings.isEmpty)
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(RadiusScale.r16),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(SpacingScale.s24),
-              child: Center(child: Text(l10n.admin_noCleaningRecordings)),
-            ),
-          )
-        else if (isWide)
-          _buildDesktopTable()
+          _EmptyQueue(waiting: widget.waiting)
         else
-          _buildMobileList(),
+          _buildDesktopTable(),
       ],
     );
   }
@@ -285,97 +244,6 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
       ),
     );
   }
-
-  Widget _buildMobileList() {
-    final colors = AppColors.of(context);
-    final l10n = AppLocalizations.of(context);
-    final allSelected =
-        _selectedIds.length == widget.recordings.length &&
-        widget.recordings.isNotEmpty;
-
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: SpacingScale.s8),
-          child: Row(
-            children: [
-              Checkbox(
-                value: allSelected,
-                onChanged: (_) => _toggleSelectAll(),
-                activeColor: colors.primary,
-              ),
-              Text(
-                allSelected ? l10n.admin_deselectAll : l10n.admin_selectAll,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
-          ),
-        ),
-        ...widget.recordings.map((recording) {
-          final isSelected = _selectedIds.contains(recording.id);
-          return Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(RadiusScale.r16),
-            ),
-            margin: const EdgeInsets.only(bottom: SpacingScale.s8),
-            child: Padding(
-              padding: const EdgeInsets.all(SpacingScale.s12),
-              child: Row(
-                children: [
-                  Checkbox(
-                    value: isSelected,
-                    onChanged: (_) => _toggleSelection(recording.id),
-                    activeColor: colors.primary,
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          recording.title ?? l10n.common_untitled,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: SpacingScale.s4),
-                        Row(
-                          children: [
-                            AdminMiniStat(
-                              icon: LucideIcons.clock,
-                              value: formatDurationCompact(
-                                recording.durationSeconds,
-                              ),
-                            ),
-                            const SizedBox(width: SpacingScale.s12),
-                            AdminMiniStat(
-                              icon: LucideIcons.hardDrive,
-                              value: formatFileSize(
-                                recording.fileSizeBytes,
-                                locale: l10n.localeName,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  FilledButton.tonal(
-                    onPressed: () => _cleanSingle(recording.id),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: SpacingScale.s12,
-                      ),
-                    ),
-                    child: Text(AppLocalizations.of(context).admin_clean),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ],
-    );
-  }
 }
 
 class _PhoneQueue extends ConsumerWidget {
@@ -390,35 +258,17 @@ class _PhoneQueue extends ConsumerWidget {
     final muted = Theme.of(
       context,
     ).textTheme.bodySmall?.copyWith(color: AppColors.of(context).secondary);
-    final isOffline = ref.watch(
-      syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (isOffline)
-          StatusBanner(
-            sign: Sign.offline,
-            text: l10n.admin_offline,
-            margin: const EdgeInsets.only(bottom: SpacingScale.s12),
-          ),
+        const _OfflineBand(),
         StatusBanner(
           sign: Sign.info,
           text: l10n.admin_cleanOnComputer,
           margin: const EdgeInsets.only(bottom: SpacingScale.s12),
         ),
         if (recordings.isEmpty)
-          AppTile(
-            padding: const EdgeInsets.all(18),
-            child: waiting
-                ? const StillRows()
-                : Text(
-                    l10n.admin_noCleaningRecordings,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.of(context).secondary,
-                    ),
-                  ),
-          )
+          _EmptyQueue(waiting: waiting)
         else ...[
           SectionHeader(
             title: l10n.admin_inQueue,
@@ -436,6 +286,42 @@ class _PhoneQueue extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _OfflineBand extends ConsumerWidget {
+  const _OfflineBand();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isOffline = ref.watch(
+      syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
+    );
+    if (!isOffline) return const SizedBox.shrink();
+    return StatusBanner(
+      sign: Sign.offline,
+      text: AppLocalizations.of(context).admin_offline,
+      margin: const EdgeInsets.only(bottom: SpacingScale.s12),
+    );
+  }
+}
+
+class _EmptyQueue extends StatelessWidget {
+  const _EmptyQueue({required this.waiting});
+
+  final bool waiting;
+
+  @override
+  Widget build(BuildContext context) => AppTile(
+    padding: const EdgeInsets.all(18),
+    child: waiting
+        ? const StillRows()
+        : Text(
+            AppLocalizations.of(context).admin_noCleaningRecordings,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.of(context).secondary,
+            ),
+          ),
+  );
 }
 
 class _QueueRow extends StatelessWidget {
