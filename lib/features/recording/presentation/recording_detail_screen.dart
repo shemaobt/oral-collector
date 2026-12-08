@@ -15,6 +15,7 @@ import '../../../core/auth/auth_notifier.dart';
 import '../../../core/errors/app_exception.dart' show AppException;
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/router/navigation.dart';
+import '../../../core/router/screen_title.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_shell.dart';
@@ -525,7 +526,21 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(recordingDetailProvider(widget.recordingId));
+    final recording = state.isLoading ? null : state.recording;
 
+    return PageName(
+      location: '/recording/${widget.recordingId}',
+      name: recording == null
+          ? null
+          : recordingPageName(
+              recording,
+              Localizations.localeOf(context).languageCode,
+            ),
+      child: _page(context, state),
+    );
+  }
+
+  Widget _page(BuildContext context, RecordingDetailState state) {
     final l10n = AppLocalizations.of(context);
 
     if (state.isLoading) {

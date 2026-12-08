@@ -25,7 +25,7 @@ Path: @/lib/core/router
   directly.
 - On the web the browser tab is titled by `ScreenTitle` from the top page's
   location, never by a screen's own build, because the shell keeps hidden tabs
-  mounted.
+  mounted. A screen named after its content hands that name to `PageName`.
 - The auth gate reads `authNotifierProvider.isAuthenticated`
   ([../auth/docs.md](../auth/docs.md)) through `_RouterNotifier`, a
   `ChangeNotifier` that forwards `ref.listen` into `refreshListenable`. This is

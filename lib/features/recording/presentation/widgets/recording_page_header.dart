@@ -18,6 +18,11 @@ import '../notifiers/storyteller_names_provider.dart';
 const double _rowHeight = 48;
 const double _word = 15;
 
+String recordingPageName(LocalRecordingEntity recording, String locale) {
+  final title = recording.title?.trim() ?? '';
+  return title.isEmpty ? formatDayAndTime(recording.recordedAt, locale) : title;
+}
+
 class RecordingPageHeader extends ConsumerWidget {
   const RecordingPageHeader({
     super.key,
@@ -66,7 +71,6 @@ class RecordingPageHeader extends ConsumerWidget {
       resolved: resolvedStoryteller,
       names: ref.watch(storytellerNamesProvider).valueOrNull,
     );
-    final title = r.title?.trim() ?? '';
     final hasGenre = recordingHasGenre(r.genreId);
     final genreLine = [
       if (hasGenre) ?genreName,
@@ -90,7 +94,7 @@ class RecordingPageHeader extends ConsumerWidget {
             spacing: 6,
             children: [
               Text(
-                title.isEmpty ? formatDayAndTime(r.recordedAt, locale) : title,
+                recordingPageName(r, locale),
                 style: text.bodyLarge!.copyWith(
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
