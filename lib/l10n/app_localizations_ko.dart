@@ -832,6 +832,15 @@ class AppLocalizationsKo extends AppLocalizations {
       '오디오 파일이 이 기기에 저장되어 있지 않습니다. 자르기 위해 다운로드하시겠습니까?';
 
   @override
+  String get recording_downloadBeforeCutTitle => '자르기 전에 다운로드하세요';
+
+  @override
+  String get recording_notOnThisDevice => '이 녹음은 이 기기에 없습니다.';
+
+  @override
+  String get common_notNow => '나중에';
+
+  @override
   String get recording_audioNotAvailable => '오디오 파일을 사용할 수 없습니다';
 
   @override

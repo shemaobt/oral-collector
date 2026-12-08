@@ -861,6 +861,16 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Audio fail i no stap long dispela divais. Yu laik kisim i kam daun bilong katim?';
 
   @override
+  String get recording_downloadBeforeCutTitle => 'Daunim pastaim long katim';
+
+  @override
+  String get recording_notOnThisDevice =>
+      'Dispela rekoding i no stap long dispela divais.';
+
+  @override
+  String get common_notNow => 'Nogat nau';
+
+  @override
   String get recording_audioNotAvailable => 'Audio fail i no stap';
 
   @override

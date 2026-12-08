@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:just_audio/just_audio.dart';
@@ -48,6 +49,8 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/recen
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -305,11 +308,13 @@ void main() {
     Map<String, String>? storytellerNames,
     String openedAs = recordingId,
     List<Override> overrides = const [],
+    GoRouter? router,
   }) async {
     final screen = RecordingDetailScreen(recordingId: openedAs);
     await pumpAtTextScale(
       tester,
       size: size,
+      routerConfig: router,
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(repo),
@@ -1429,9 +1434,77 @@ void main() {
     await tapAndSettle(tester, l10n.recording_menuDownloadAudio);
 
     expect(find.text(l10n.recording_downloadNeedsInternet), findsOneWidget);
-    expect(find.text(l10n.recording_downloadAudioMessage), findsNothing);
+    expect(find.text(l10n.recording_notOnThisDevice), findsNothing);
     await unmount(tester);
   });
+
+  for (final download in [false, true]) {
+    testWidgets('cutting a recording only on the internet asks «Download '
+        'before cutting»; «${download ? 'Download' : 'Not now'}» '
+        '${download ? 'downloads and opens the cut' : 'stays'}', (
+      tester,
+    ) async {
+      final folder = Directory.systemTemp.createTempSync();
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final audio = File('${folder.path}/rec.m4a')..writeAsBytesSync([0]);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) =>
+                const RecordingDetailScreen(recordingId: recordingId),
+          ),
+          GoRoute(
+            path: '/recording/:id/trim',
+            builder: (_, _) => const Text('the cut'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      Future<void> settleWithDisk() async {
+        for (var i = 0; i < 12; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      await seedRecording();
+      await pumpScreen(
+        tester,
+        router: router,
+        downloader: ({required url, required format}) async => audio.path,
+      );
+      await settleWithDisk();
+
+      await tester.tap(find.text(l10n.recording_editAudio));
+      await settleWithDisk();
+
+      expect(find.text('Download before cutting'), findsOneWidget);
+      expect(
+        find.text('This recording is not on this device.'),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<AppButton>(find.widgetWithText(AppButton, 'Download'))
+            .sign,
+        Sign.import,
+      );
+
+      await tester.tap(find.text(download ? 'Download' : 'Not now'));
+      await settleWithDisk();
+
+      expect(find.text('Download before cutting'), findsNothing);
+      expect(find.text('the cut'), download ? findsOneWidget : findsNothing);
+      expect(
+        (await repo.getRecordingById(recordingId))!.localFilePath,
+        download ? audio.path : '',
+      );
+      await unmount(tester);
+    });
+  }
 
   for (final leave in [false, true]) {
     testWidgets(

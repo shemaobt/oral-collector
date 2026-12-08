@@ -867,6 +867,15 @@ class AppLocalizationsSw extends AppLocalizations {
       'Faili ya sauti haipo kwenye kifaa hiki. Ungependa kuipakua ili kuikata?';
 
   @override
+  String get recording_downloadBeforeCutTitle => 'Pakua kabla ya kukata';
+
+  @override
+  String get recording_notOnThisDevice => 'Rekodi hii haipo kwenye kifaa hiki.';
+
+  @override
+  String get common_notNow => 'Si sasa';
+
+  @override
   String get recording_audioNotAvailable => 'Faili ya sauti haipatikani';
 
   @override

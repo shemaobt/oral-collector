@@ -1586,6 +1586,24 @@ abstract class AppLocalizations {
   /// **'The audio file is not stored on this device. Would you like to download it to trim?'**
   String get recording_downloadAudioMessage;
 
+  /// No description provided for @recording_downloadBeforeCutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download before cutting'**
+  String get recording_downloadBeforeCutTitle;
+
+  /// No description provided for @recording_notOnThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This recording is not on this device.'**
+  String get recording_notOnThisDevice;
+
+  /// No description provided for @common_notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get common_notNow;
+
   /// No description provided for @recording_audioNotAvailable.
   ///
   /// In en, this message translates to:

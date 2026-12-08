@@ -177,24 +177,24 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     if (!mounted) return false;
 
     final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-    final shouldDownload = await showAppDialog<bool>(
+    final shouldDownload = await showAppQuestion<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.recording_downloadAudio),
-        content: Text(l10n.recording_downloadAudioMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: colors.accent),
-            child: Text(l10n.common_download),
-          ),
-        ],
-      ),
+      title: l10n.recording_downloadBeforeCutTitle,
+      message: l10n.recording_notOnThisDevice,
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_notNow,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: l10n.common_download,
+          sign: Sign.import,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
     );
 
     if (shouldDownload != true || !mounted) return false;

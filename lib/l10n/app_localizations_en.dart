@@ -871,6 +871,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The audio file is not stored on this device. Would you like to download it to trim?';
 
   @override
+  String get recording_downloadBeforeCutTitle => 'Download before cutting';
+
+  @override
+  String get recording_notOnThisDevice =>
+      'This recording is not on this device.';
+
+  @override
+  String get common_notNow => 'Not now';
+
+  @override
   String get recording_audioNotAvailable => 'Audio file not available';
 
   @override

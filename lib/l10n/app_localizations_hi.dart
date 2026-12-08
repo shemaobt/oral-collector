@@ -865,6 +865,15 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऑडियो फ़ाइल इस डिवाइस पर संग्रहीत नहीं है। क्या आप इसे ट्रिम करने के लिए डाउनलोड करना चाहते हैं?';
 
   @override
+  String get recording_downloadBeforeCutTitle => 'काटने से पहले डाउनलोड करें';
+
+  @override
+  String get recording_notOnThisDevice => 'यह रिकॉर्डिंग इस डिवाइस पर नहीं है।';
+
+  @override
+  String get common_notNow => 'अभी नहीं';
+
+  @override
   String get recording_audioNotAvailable => 'ऑडियो फ़ाइल उपलब्ध नहीं है';
 
   @override

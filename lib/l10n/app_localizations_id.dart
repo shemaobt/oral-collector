@@ -858,6 +858,16 @@ class AppLocalizationsId extends AppLocalizations {
       'File audio tidak tersimpan di perangkat ini. Apakah Anda ingin mengunduhnya untuk memotong?';
 
   @override
+  String get recording_downloadBeforeCutTitle => 'Unduh sebelum memotong';
+
+  @override
+  String get recording_notOnThisDevice =>
+      'Rekaman ini tidak ada di perangkat ini.';
+
+  @override
+  String get common_notNow => 'Nanti saja';
+
+  @override
   String get recording_audioNotAvailable => 'File audio tidak tersedia';
 
   @override
