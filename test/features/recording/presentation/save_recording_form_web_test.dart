@@ -198,6 +198,15 @@ class _Server implements DirectRecordingUploader, RecordingApiRepository {
   }
 
   @override
+  Future<ServerRecording> getRecording(String serverId) async {
+    if (deletesFail) throw const NetworkException();
+    return held.firstWhere(
+      (r) => r.id == serverId,
+      orElse: () => throw const ValidationException(statusCode: 404),
+    );
+  }
+
+  @override
   Future<void> deleteRecording(String serverId) async {
     if (deletesFail) throw const NetworkException();
     rowsAtDelete.add((await local.getPendingWebUploads()).length);

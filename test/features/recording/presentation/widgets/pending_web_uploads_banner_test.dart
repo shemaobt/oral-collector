@@ -27,6 +27,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
@@ -50,6 +51,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
@@ -208,6 +210,22 @@ void main() {
     final auth = AuthenticatedClient(
       client: MockClient((request) async {
         requests.add('${request.method} ${request.url.path}');
+        if (request.method == 'GET') {
+          return http.Response(
+            jsonEncode({
+              'id': request.url.pathSegments.last,
+              'project_id': 'proj-1',
+              'genre_id': 'genre-1',
+              'duration_seconds': 305,
+              'file_size_bytes': 4096,
+              'format': 'webm',
+              'upload_status': 'uploading',
+              'cleaning_status': 'none',
+              'recorded_at': '2026-08-19T10:00:00Z',
+            }),
+            deletesFail ? 503 : 200,
+          );
+        }
         return http.Response('{}', deletesFail ? 503 : 200);
       }),
       storage: storage,
@@ -217,6 +235,9 @@ void main() {
         overrides: [
           isWebPlatformProvider.overrideWithValue(true),
           localRecordingRepositoryProvider.overrideWithValue(repo),
+          recordingSessionRepositoryProvider.overrideWithValue(
+            RecordingSessionRepository(db),
+          ),
           resumableUploadServiceProvider.overrideWithValue(upload),
           directRecordingUploaderProvider.overrideWith(
             (_) => DirectRecordingUploader(
@@ -504,7 +525,12 @@ void main() {
 
     Future<void> discardOne(WidgetTester tester, {int rows = 1}) async {
       await browserStorage.write(key, recordedBytes(4096));
-      await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
+      await pendingRow(
+        id: 'rec-1',
+        localFilePath: key,
+        fileSizeBytes: 4096,
+        uploadedBytes: 1721,
+      );
       await pumpBanner(tester);
       await pumpUntil(tester, () => rowCount(tester) == rows);
       await tester.tap(find.text('Descartar').first);
@@ -539,6 +565,7 @@ void main() {
 
       expect(rowCount(tester), 1);
       expect(find.text('Uma gravação longa'), findsOneWidget);
+      expect(find.textContaining('o envio parou em 42%'), findsOneWidget);
       expect(find.text('Continuar'), findsOneWidget);
       expect(await repo.getPendingWebUploads(), hasLength(1));
       expect(await browserStorage.exists(key), isTrue);
@@ -550,13 +577,16 @@ void main() {
       await discardOne(tester);
 
       await closeNotice(tester);
-      await pumpUntil(tester, () => requests.isNotEmpty);
+      await pumpUntil(tester, () => requests.length > 1);
       await pumpUntil(
         tester,
         () => find.text('Precisa de você').evaluate().isEmpty,
       );
 
-      expect(requests, ['DELETE /api/oc/recordings/srv-1']);
+      expect(requests, [
+        'GET /api/oc/recordings/srv-1',
+        'DELETE /api/oc/recordings/srv-1',
+      ]);
       expect(await repo.getPendingWebUploads(), isEmpty);
       expect(await browserStorage.exists(key), isFalse);
     });
@@ -575,12 +605,48 @@ void main() {
       await discardOne(tester, rows: 2);
 
       await tester.tap(find.text('Descartar').hitTestable());
-      await pumpUntil(tester, () => requests.isNotEmpty);
+      await pumpUntil(tester, () => requests.length > 1);
       await pumpUntil(tester, () => rowCount(tester) == 0);
 
-      expect(requests, ['DELETE /api/oc/recordings/srv-1']);
+      expect(requests, [
+        'GET /api/oc/recordings/srv-1',
+        'DELETE /api/oc/recordings/srv-1',
+      ]);
       expect(await browserStorage.exists(key), isFalse);
       expect(await browserStorage.exists(other), isTrue);
+    });
+
+    testWidgets('the audio of a recording still to be saved stays in the '
+        'browser', (tester) async {
+      await db
+          .into(db.recordingSessions)
+          .insert(
+            RecordingSessionsCompanion.insert(
+              id: 'sess-1',
+              projectId: 'proj-1',
+              genreId: 'genre-1',
+              startedAt: DateTime.utc(2026, 8, 19, 10),
+              userId: const Value('A'),
+              status: const Value('completed'),
+              finalizedAudioPath: Value(key),
+            ),
+          );
+      await discardOne(tester);
+
+      await closeNotice(tester);
+      await pumpUntil(tester, () => requests.length > 1);
+      await pumpUntil(
+        tester,
+        () => find.text('Precisa de você').evaluate().isEmpty,
+      );
+
+      expect(requests, [
+        'GET /api/oc/recordings/srv-1',
+        'DELETE /api/oc/recordings/srv-1',
+      ]);
+      expect(await repo.getPendingWebUploads(), isEmpty);
+      expect(await browserStorage.exists(key), isTrue);
+      expect(await RecordingSessionRepository(db).getById('sess-1'), isNotNull);
     });
 
     testWidgets('when the server cannot be reached nothing leaves and the row '
