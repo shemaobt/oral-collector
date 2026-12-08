@@ -165,7 +165,8 @@ Path: @/lib/shared/widgets
   - **Scroll-when-overflow** for centered content: `EmptyState` wraps its
     icon/title/description/action column in
     `LayoutBuilder → SingleChildScrollView → ConstrainedBox(minHeight: viewport)
-    → IntrinsicHeight`, so it stays centered when it fits and scrolls instead of
+    → IntrinsicHeight` (the parent's minimum height stands in for the viewport
+    when the height is unbounded), so it stays centered when it fits and scrolls instead of
     overflowing when large fonts make it taller than the viewport.
   - **`Flexible` + `maxLines: 1` + `TextOverflow.ellipsis`** for labels under
     width pressure: the status-badge label and the web sidebar's brand name

@@ -13,15 +13,64 @@ import '../../../genre/domain/entities/genre.dart';
 import '../../domain/entities/stats.dart';
 
 class SubcategoryHours extends StatelessWidget {
-  const SubcategoryHours({super.key, required this.genre, this.stat});
+  const SubcategoryHours({
+    super.key,
+    required this.genre,
+    this.stat,
+    this.genreInCard = false,
+  });
 
   final Genre genre;
   final GenreStat? stat;
+  final bool genreInCard;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final name = localizedGenreName(l10n, genre.name, id: genre.id);
+    final hours = Text(
+      formatHoursMinutes(stat?.totalDurationSeconds ?? 0),
+      style: _hoursStyle(context),
+    );
+    final rows = [
+      for (final sub in genre.subcategories)
+        _SubcategoryRow(
+          name: localizedSubcategoryName(l10n, sub.name, id: sub.id),
+          stat: stat?.subcategories[sub.id],
+          minHeight: genreInCard ? 58 : 60,
+          air: genreInCard ? 8 : 9,
+        ),
+    ];
+    if (genreInCard) {
+      return RowGroup(
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 50),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                spacing: 10,
+                children: [
+                  BrushSign(genreSign(genre.icon), size: 18),
+                  Expanded(
+                    child: Text(
+                      name,
+                      style: text.bodyLarge?.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  hours,
+                ],
+              ),
+            ),
+          ),
+          ...rows,
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
@@ -36,30 +85,21 @@ class SubcategoryHours extends StatelessWidget {
                 BrushSign(genreSign(genre.icon), size: 18),
                 Expanded(
                   child: Text(
-                    localizedGenreName(l10n, genre.name, id: genre.id),
+                    name,
                     style: text.headlineLarge?.copyWith(
                       fontSize: 26,
                       height: 1,
                     ),
                   ),
                 ),
-                Text(
-                  formatHoursMinutes(stat?.totalDurationSeconds ?? 0),
-                  style: _hoursStyle(context),
-                ),
+                hours,
               ],
             ),
           ),
         ),
         RowGroup(
           padding: const EdgeInsets.symmetric(horizontal: 18),
-          children: [
-            for (final sub in genre.subcategories)
-              _SubcategoryRow(
-                name: localizedSubcategoryName(l10n, sub.name, id: sub.id),
-                stat: stat?.subcategories[sub.id],
-              ),
-          ],
+          children: rows,
         ),
       ],
     );
@@ -71,10 +111,17 @@ TextStyle? _hoursStyle(BuildContext context) => Theme.of(
 ).textTheme.bodyLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w600);
 
 class _SubcategoryRow extends StatelessWidget {
-  const _SubcategoryRow({required this.name, required this.stat});
+  const _SubcategoryRow({
+    required this.name,
+    required this.stat,
+    required this.minHeight,
+    required this.air,
+  });
 
   final String name;
   final SubcategoryStat? stat;
+  final double minHeight;
+  final double air;
 
   @override
   Widget build(BuildContext context) {
@@ -95,9 +142,9 @@ class _SubcategoryRow extends StatelessWidget {
       ].join(', '),
       excludeSemantics: true,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 60),
+        constraints: BoxConstraints(minHeight: minHeight),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
+          padding: EdgeInsets.symmetric(vertical: air),
           child: NameAndState(
             name: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -29,6 +29,7 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/stopped_web_sends_provider.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 
@@ -544,6 +545,26 @@ void main() {
       expect(state.notFinishedCount, 1);
       expect(state.incompleteCount, 9);
       expect(state.notSentCount, 0);
+    });
+
+    test('counts the rows of «Precisa de você», and follows them without '
+        'a refresh', () async {
+      await seed(id: 'begun', uploadStatus: 'web_uploading');
+      await seed(id: 'theirs', uploadStatus: 'web_uploading', userId: 'b');
+      final container = makeContainer(web: true);
+      container.read(homeNotifierProvider);
+      await pumpEventQueue();
+
+      expect(container.read(homeNotifierProvider).notFinishedCount, 1);
+
+      await seed(id: 'stopped-now', uploadStatus: 'web_uploading');
+      await pumpEventQueue();
+
+      expect(
+        container.read(homeNotifierProvider).notFinishedCount,
+        container.read(stoppedWebSendsProvider).length,
+      );
+      expect(container.read(homeNotifierProvider).notFinishedCount, 2);
     });
   });
 }
