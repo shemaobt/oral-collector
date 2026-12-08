@@ -269,8 +269,8 @@ Path: @/lib/features/recording/data
   the same call site, and for the same reason
   ([/lib/features/sync/docs.md](../../sync/docs.md)); routing all three calls
   through `throwForResponse` briefly erased it, because it made every 409 a
-  `ConflictException` and `ConfirmationStep._saveWebDirect` caught that type
-  around the whole upload. Callers must use the predicate, never
+  `ConflictException`, and the web save (`SaveRecordingNotifier`) catches that
+  type around the whole upload. Callers must use the predicate, never
   `on ConflictException`.
   The scheme policy and
   the app-wide no-cleartext-PUT invariant are documented in
@@ -407,7 +407,7 @@ Path: @/lib/features/recording/data
   [/lib/main.dart](../../../main.dart), opposite side of its `kIsWeb` branch
   (ENG-426). It exists because on web the audio is written to browser storage
   when capture stops while the `LocalRecordings` row is only written after a
-  successful upload, so a reload on the confirmation step, a closed tab, or a
+  successful upload, so a reload on the save form, a closed tab, or a
   failed upload leaves bytes nothing will ever ask for again. It takes the
   store's enumerate and delete as parameters (`file_ops.listStoredKeys` and
   `file_ops.deleteFile` in production) rather than importing the web facade, so
@@ -421,12 +421,12 @@ Path: @/lib/features/recording/data
   consequences and for why keys it cannot parse are left alone.
 - `services/confirmation_draft_store.dart` exposes `ConfirmationDraft` (title,
   description, storyteller id, classification, and the titles sent to the
-  server) and `ConfirmationDraftStore`, which keeps what was typed on the
-  confirmation screen alive across the death of the process
+  server) and `ConfirmationDraftStore`, which keeps what was typed in the save
+  form alive across the death of the process
   (ENG-518, slice 1). **The key is the signed-in person and the recording's audio
   path**, not a session and not a single global slot; a draft stored before
-  drafts had a person is adopted by whoever reads it first. The path is the only identity the confirmation
-  form and
+  drafts had a person is adopted by whoever reads it first. The path is the only
+  identity the save form and
   [../presentation/recovery_confirm_screen.dart](../presentation/recovery_confirm_screen.dart)
   already share, on both platforms, and it carries the instant of creation so it
   is never reused. A global key would survive process death just as well and be
@@ -440,10 +440,10 @@ Path: @/lib/features/recording/data
   native store outlives the process. Unreadable stored text reads back as
   `null` rather than throwing — a disposable draft must never take the screen
   down with it. **Drafts can be orphaned by design.** A recording that leaves
-  by any route other than the confirmation form's own save or discard (the
-  ENG-426 web sweeper, a cache clear, a file removed from outside, and the
-  tab-switch discard in `AppShell`, which deletes the file without going
-  through `_closeDraft`) leaves its draft behind; there is no
+  by any route other than the save form's own save (a discard, which can be
+  undone, the ENG-426 web sweeper, a cache clear, a file removed from outside,
+  and the tab-switch discard in `AppShell` of a recording with no session)
+  leaves its draft behind; there is no
   reaper, because the cost is a few bytes of text and the key can never collide
   with a new recording. **Keeping a recording for later (ENG-518, slice 2) is
   the opposite case and deliberately does not clear the draft**: the person is
@@ -767,12 +767,12 @@ Path: @/lib/features/recording/data
   what every browser upload stored — including microphone captures that were
   no import at all. Nothing could read those bytes back from it. It is now
   `source.filePath ?? source.storageKey ?? ''`, which on web resolves to the
-  `WebFileStore` key the capture wrote and the confirmation step read from.
+  `WebFileStore` key the capture wrote and the save form read from.
   The empty string is load-bearing: a resume has to tell "I still have the
   audio" from "I have to ask for the file again", and a browser `File` from a
   picker genuinely falls in the second case because its bytes die with the
-  page — the same empty string the successful `_saveWebDirect` path already
-  writes for a row whose audio lives only on the server. Rows written by
+  page — the same empty string a successful web save already writes for a row
+  whose audio lives only on the server. Rows written by
   earlier builds still carry the old invented name; they are left alone rather
   than treated as corrupt, and reading them back simply finds nothing. Native
   is untouched: `filePath` still wins there. The resume banner is what reads it

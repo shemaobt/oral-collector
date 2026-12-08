@@ -59,8 +59,8 @@ Path: @/lib/core/platform
   everywhere else) it carries `storageKey` (ENG-427): the durable address the
   bytes can be read back from after a reload, which on web means a
   `WebFileStore` key. Only the in-memory variant can answer it, and only when
-  the caller that built it knew the key — `ConfirmationStep._saveWebDirect`
-  passes the key it just read the bytes from. Every other variant answers
+  the caller that built it knew the key — `SaveRecordingNotifier` passes the key
+  it just read the bytes from. Every other variant answers
   null, including the browser `File` a picker hands over, whose bytes die with
   the page. `storageKey` is deliberately not `name`: `name` is a label to show,
   so hanging a storage contract on it would let a cosmetic rename break a
@@ -139,12 +139,13 @@ Path: @/lib/core/platform
 - **Abandoned web bytes are collected at startup, not by a handle (ENG-426).**
   On web the `LocalRecordings` row is written only *after* the upload succeeds,
   so two paths leave bytes in `oral_collector_files` with no handle: someone
-  records, reaches the confirmation step and reloads before saving; or the
+  records, reaches the save form and reloads before saving; or the
   upload fails and they close the tab. These orphans are not purely a defect —
   they are the side effect of the very thing this storage exists to guarantee,
   that the audio outlives a reload. The two paths that *do* have a handle are
-  cleaned directly: `ConfirmationStep` deletes after a successful upload and on
-  discard, and the export temp key is deleted after the share. Everything else
+  cleaned directly: `SaveRecordingNotifier` deletes after a successful upload,
+  `forgetDiscarded` deletes after a discard once its undo is gone, and the
+  export temp key is deleted after the share. Everything else
   is collected by `sweepOrphanWebAudio`
   ([/lib/features/recording/data/services/web_audio_sweeper.dart](../../features/recording/data/services/web_audio_sweeper.dart)),
   which runs unawaited in the web branch of startup in
@@ -160,7 +161,7 @@ Path: @/lib/core/platform
   for anything (see
   [/lib/features/recording/presentation/widgets/docs.md](../../features/recording/presentation/widgets/docs.md)).
   It offers only what an interrupted *upload* left behind, though: audio
-  abandoned on the confirmation form has no row pointing at it, so the sweep is
+  abandoned on the save form has no row pointing at it, so the sweep is
   still the only thing that ever touches those bytes.
 - **"Never collect what a pending upload needs" used to be true for free; now
   it is enforced (ENG-427).** Until the resumable path recorded where its bytes
@@ -200,11 +201,11 @@ Path: @/lib/core/platform
   nor switch the sweep off; the browser writes to storage only at stop, so
   that session has no bytes in the store either.
 - **The 24-hour cutoff is also what makes the sweep safe with two tabs open.**
-  A recording in progress, or one sitting on the confirmation form, is minutes
+  A recording in progress, or one sitting on the save form, is minutes
   old and never in range, so the sweeper needs no Web Locks and no
   `BroadcastChannel` to avoid collecting audio another tab is still writing.
   The cost of that choice is the far edge: someone who leaves a tab parked on
-  the confirmation form for more than a day loses those bytes from under them.
+  the save form for more than a day loses those bytes from under them.
   That is a deliberate trade (before ENG-421 the bytes died with the tab
   anyway), not an oversight. A key that carries the prefix but whose timestamp
   cannot be parsed is left alone rather than collected on suspicion, and a

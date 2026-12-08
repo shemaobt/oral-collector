@@ -4,6 +4,9 @@
 - Date: 2026-06-04
 - Epic: E1 (Architecture & Standards)
 - Related: ENG-89, ENG-90, ENG-156, ENG-157, ENG-158, ENG-159, ENG-183, ENG-116, ENG-190, ADR-0000, ADR-0002, ADR-0004, ADR-0010
+- Update (2026-12-08, ENG-3244): `AppPalettes` and `color_hex.dart`, named
+  below, have left; the genre colours are `GenreColors`
+  (`lib/core/theme/genre_colors.dart`).
 - Update (2026-06-15, ENG-159): the deferred custom rule from item 5 shipped as
   the `obt_lints` plugin — `avoid_hardcoded_color` + `avoid_material_colors`,
   staged at `info` and non-blocking, exempting `lib/core/theme/**`.

@@ -27,8 +27,7 @@ Path: @/lib/features/recording/data/repositories
   `LocalRecordings` table declared in
   [/lib/core/database/app_database.dart](../../../../core/database/app_database.dart).
   All UI code paths that mutate a recording row go through this class
-  (detail screen, trim editor, classify dialog, confirmation step, file
-  import).
+  (detail screen, trim editor, classify dialog, save form, file import).
 - It is consumed by:
   - The recording presentation layer — increasingly through the feature's
     notifiers rather than from screens directly: `RecordingDetailNotifier` (the

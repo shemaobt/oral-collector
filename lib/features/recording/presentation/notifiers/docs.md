@@ -577,10 +577,8 @@ Path: @/lib/features/recording/presentation/notifiers
     [`sessionHoldsReachableAudio`](../../data/services/session_audio.dart) still
     answers yes. The session stays in the unsaved list and the person can ask
     again — where before the failure was silent and the row was declared
-    finished over a file still on disk. It is also what the confirmation
-    screen's discard action calls: the finalized file is already gone by then,
-    deleted by the confirmation step itself, so the predicate says no and the
-    discard completes.
+    finished over a file still on disk. «Para salvar»'s discard-all calls it for
+    each session (`discardAll`).
   - Since ENG-518 (slice 1) the confirmation screen the recovery flow hosts
     **opens with whatever had been typed before the crash**, not empty: the
     draft is keyed by the audio path, which `pending.result` already carries,
@@ -935,8 +933,9 @@ Path: @/lib/features/recording/presentation/notifiers
   finalizes and parks the result, «Para salvar» routes to
   [../recovery_confirm_screen.dart](../recovery_confirm_screen.dart),
   and only the user's Save there (`confirmRecovery` →
-  `recoverWithFinalizedAudio`, ENG-420 slice 2) or Discard (`discard`
-  → `markDiscarded`) resolves the session. The two preconditions that make this safe live in `save`:
+  `recoverWithFinalizedAudio`, ENG-420 slice 2) or Discard (the trash on the
+  phone, `markDiscarded` on web) resolves the session. The two preconditions
+  that make this safe live in `save`:
   it must **not** resolve the session itself (or the abandoned-confirmation
   session would vanish from «Para salvar»), and it must finalize with
   `deleteSources: false` (or the segments would be gone before the user

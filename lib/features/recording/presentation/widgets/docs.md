@@ -71,7 +71,7 @@ Path: @/lib/features/recording/presentation/widgets
   áudio» asks with the kit's question only when it cannot be undone
   (ENG-3161).
 - Recording-flow widgets (the recording step, scrolling
-  waveform, finalizing overlay, confirmation step) consume
+  waveform, finalizing overlay) consume
   `recordingSessionNotifierProvider` and visualize the segmented
   recorder's progress; they call back into the notifier for transport
   actions. Reached from the bar's record disc, `RecordingStep` starts at once
@@ -346,47 +346,18 @@ Path: @/lib/features/recording/presentation/widgets
   waveform's `LayoutBuilder` cannot report intrinsics; the header `Row` of
   `input_device_picker_sheet.dart` wraps its title `Text` in `Expanded` to
   kill a horizontal overflow at scale.
-  The audit intentionally left several targets unchanged after the harness
-  proved them safe: the confirmation **waveform `Stack`** is pure graphics (no
-  text → `TextScaler` cannot overflow it, so its fixed `height: 100` stays),
-  which keeps a text-scale regression test but no production change.
-- **What the confirmation form holds survives the death of the process
-  (ENG-518, slice 1) — but leaving the screen still does not.** Title,
-  description and storyteller used to live only in `_titleController`,
-  `_descriptionController` and `_selectedStoryteller`, so a kill while the
-  form was open cost the metadata even though the audio itself had been durable
-  on both platforms since ENG-420 and ENG-421. The form was the last fragile
-  link in that chain; the field report behind ENG-401 was *"when we tried to do
-  the description outside, we lost 2 recordings because of it"*. Now every
-  user-driven change schedules a 400 ms-debounced write through
+- **What the save form holds survives the death of the process (ENG-518,
+  slice 1).** The field report behind ENG-401 was *"when we tried to do the
+  description outside, we lost 2 recordings because of it"*.
+  `SaveRecordingNotifier` writes every user change through
   `ConfirmationDraftStore`
   ([../../data/services/confirmation_draft_store.dart](../../data/services/confirmation_draft_store.dart)),
-  keyed by the signed-in person (captured on mount) and `widget.result.filePath`, and `_restoreDraft` reads it back on
-  mount. Details that are load-bearing:
-  - **The debounce never decides whether the text survives.** `dispose` and
-    `didChangeAppLifecycleState(paused | detached)` both flush whatever is
-    still queued, so the window is closed at the two moments the process can
-    actually end.
-  - **A late read never fights the person typing.** `_titleTouched` /
-    `_descriptionTouched` are set from the fields' `onChanged` (user input
-    only, never a programmatic assignment), and restoration skips any field
-    they mark. Restored text lands via `TextEditingValue` with the caret
-    collapsed *after* it, not at offset 0.
-  - **The storyteller is stored as an id and adopted when the list arrives.**
-    `_pendingStorytellerId` is resolved against
-    `projectStorytellersNotifierProvider` — once at restore time and again
-    from a `ref.listen` in `build`, because the fetch may still be in flight.
-    A storyteller deleted between two openings simply never matches and the
-    picker opens unselected; the save button stays disabled, which is the
-    pre-existing behaviour for "no storyteller chosen".
-  - **Cleanup runs on both outcomes.** `_closeDraft` clears the entry and
-    latches `_draftClosed`, so the flush in `dispose` cannot resurrect a draft
-    whose recording was just saved or discarded. It is called from the native
-    save, from `_saveWebDirect`, and from the confirmed branch of `_discard`.
-  - **Leaving the screen was slice 2, and it is now done** — see the entry
-    below. `_closeDraft` is called from the *discard* branch of `_leave`, never
-    from the keep-for-later branch: a parked recording keeps its draft, which
-    is the whole point of the two slices being one feature.
+  keyed by the signed-in person and the audio path, and reads it back when it is
+  built.
+  - **A late read never fights the person typing.** Once anything has been
+    changed, the stored draft is not restored over it.
+  - **Only a save clears the draft.** A discard can be undone and a recording
+    kept for later is coming back, so both keep it.
   [../recovery_confirm_screen.dart](../recovery_confirm_screen.dart) needed
   **no change at all**: it already passes the same `RecordingResult`, so the
   same person and audio path key the same draft and a crash-recovered recording now opens

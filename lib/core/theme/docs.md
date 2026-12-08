@@ -164,13 +164,8 @@ SpacingScale/RadiusScale/MotionScale/OpacityScale ─► AppSpacing/AppRadii/App
   ([/lib/features/profile/presentation/widgets](/lib/features/profile/presentation/widgets),
   [/lib/features/project/presentation/widgets](/lib/features/project/presentation/widgets)),
   under one guiding principle: **let text grow/wrap where space allows; ellipsize
-  only where width is locked** (a name beside a fixed chip or icon). A technique
-  recurs in the home expandable-record FAB (ENG-185,
-  a follow-up to ENG-181): a fixed-size corner box with hardcoded `Transform`
-  offsets was replaced by an intrinsic, bottom-anchored layout whose action
-  labels are width-capped by a `ConstrainedBox` and **wrap (never ellipsize)**,
-  so long locales stay fully legible. Its failure mode is the one to watch for —
-  clipping inside a `Stack` throws *no* overflow exception, so the regression is
+  only where width is locked** (a name beside a fixed chip or icon). Clipping
+  inside a `Stack` throws *no* overflow exception, so such a regression is
   silent and must be caught by geometry assertions, not `expectNoOverflow`. Tests
   pump screens against this ceiling via
   [/test/support/text_scale.dart](/test/support/text_scale.dart).
