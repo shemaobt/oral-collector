@@ -227,6 +227,8 @@
   "saveForm_whatAboutRecording": "Rekaman ini tentang apa?",
   "saveForm_aboutExample": "Mis.: Seu Joaquim mengenang kepindahan desa.",
   "recording_fichaComplete": "Data lengkap",
+  "recording_fichaOnlyThisLeft": "{recording}. Hanya ini yang kurang di datanya.",
+  "recording_fichaOf": "{recording}.",
   "saveForm_whatGenre": "Genre apa?",
   "saveForm_whatKind": "Jenis {genre} apa?",
   "saveForm_howWasSpeech": "Bagaimana tuturannya?",

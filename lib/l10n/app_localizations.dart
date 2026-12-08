@@ -1472,6 +1472,18 @@ abstract class AppLocalizations {
   /// **'Details complete'**
   String get recording_fichaComplete;
 
+  /// No description provided for @recording_fichaOnlyThisLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{recording}. Only this is missing from the details.'**
+  String recording_fichaOnlyThisLeft(String recording);
+
+  /// No description provided for @recording_fichaOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{recording}.'**
+  String recording_fichaOf(String recording);
+
   /// No description provided for @saveForm_whatGenre.
   ///
   /// In en, this message translates to:

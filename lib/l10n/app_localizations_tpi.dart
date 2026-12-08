@@ -784,6 +784,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_fichaComplete => 'Ol samting i pulap pinis';
 
   @override
+  String recording_fichaOnlyThisLeft(String recording) {
+    return '$recording. Dispela tasol i stap yet long pinisim.';
+  }
+
+  @override
+  String recording_fichaOf(String recording) {
+    return '$recording.';
+  }
+
+  @override
   String get saveForm_whatGenre => 'Em i wanem kain?';
 
   @override

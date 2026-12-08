@@ -756,6 +756,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_fichaComplete => '信息已完整';
 
   @override
+  String recording_fichaOnlyThisLeft(String recording) {
+    return '$recording。信息里只差这一项。';
+  }
+
+  @override
+  String recording_fichaOf(String recording) {
+    return '$recording。';
+  }
+
+  @override
   String get saveForm_whatGenre => '是什么体裁？';
 
   @override

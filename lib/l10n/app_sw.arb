@@ -227,6 +227,8 @@
   "saveForm_whatAboutRecording": "Rekodi inahusu nini?",
   "saveForm_aboutExample": "Mf.: Seu Joaquim anakumbuka kijiji kilivyohama.",
   "recording_fichaComplete": "Maelezo yamekamilika",
+  "recording_fichaOnlyThisLeft": "{recording}. Ni hili tu linalokosekana kwenye maelezo.",
+  "recording_fichaOf": "{recording}.",
   "saveForm_whatGenre": "Ni aina gani ya utanzu?",
   "saveForm_whatKind": "Ni aina gani ya {genre}?",
   "saveForm_howWasSpeech": "Usemi ulikuwaje?",

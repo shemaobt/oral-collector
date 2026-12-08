@@ -790,6 +790,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_fichaComplete => 'Maelezo yamekamilika';
 
   @override
+  String recording_fichaOnlyThisLeft(String recording) {
+    return '$recording. Ni hili tu linalokosekana kwenye maelezo.';
+  }
+
+  @override
+  String recording_fichaOf(String recording) {
+    return '$recording.';
+  }
+
+  @override
   String get saveForm_whatGenre => 'Ni aina gani ya utanzu?';
 
   @override

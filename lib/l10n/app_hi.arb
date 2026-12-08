@@ -227,6 +227,8 @@
   "saveForm_whatAboutRecording": "रिकॉर्डिंग किस बारे में है?",
   "saveForm_aboutExample": "जैसे: सेउ जोआकिम को गाँव का स्थानांतरण याद है।",
   "recording_fichaComplete": "विवरण पूरा हुआ",
+  "recording_fichaOnlyThisLeft": "{recording}। विवरण में बस यही बाकी है।",
+  "recording_fichaOf": "{recording}।",
   "saveForm_whatGenre": "कौन सी विधा है?",
   "saveForm_whatKind": "{genre} का प्रकार कौन सा है?",
   "saveForm_howWasSpeech": "बोलने का ढंग कैसा था?",
