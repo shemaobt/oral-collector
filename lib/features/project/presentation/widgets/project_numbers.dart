@@ -16,6 +16,7 @@ class ProjectNumbers extends StatelessWidget {
     required this.onIncomplete,
     this.waiting = false,
     this.unknown = false,
+    this.wide = false,
   });
 
   final Project project;
@@ -26,27 +27,33 @@ class ProjectNumbers extends StatelessWidget {
   final VoidCallback onIncomplete;
   final bool waiting;
   final bool unknown;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final incomplete = unknown ? null : withoutRecord;
+    final padding = wide
+        ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
+        : null;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
+        spacing: wide ? 12 : 10,
         children: [
           Expanded(
             flex: 100,
             child: StatTile(
+              padding: padding,
               value: unknown ? _dash : '${project.recordingCount}',
               label: l10n.projectPage_recordings,
               semanticLabel: unknown ? null : '${project.recordingCount}',
             ),
           ),
           Expanded(
-            flex: 145,
+            flex: wide ? 130 : 145,
             child: StatTile(
+              padding: padding,
               value: unknown
                   ? _dash
                   : formatHoursMinutes(project.totalDurationSeconds),
@@ -60,7 +67,11 @@ class ProjectNumbers extends StatelessWidget {
             Expanded(
               flex: 100,
               child: StatTile(
+                padding: wide
+                    ? const EdgeInsetsDirectional.fromSTEB(16, 14, 10, 14)
+                    : null,
                 value: '$incomplete',
+                oneLine: wide,
                 label: l10n.projectPage_incomplete,
                 hot: incomplete > 0,
                 opens: true,
@@ -73,7 +84,11 @@ class ProjectNumbers extends StatelessWidget {
           else if (unknown)
             Expanded(
               flex: 100,
-              child: StatTile(value: _dash, label: l10n.projectPage_incomplete),
+              child: StatTile(
+                padding: padding,
+                value: _dash,
+                label: l10n.projectPage_incomplete,
+              ),
             ),
         ],
       ),

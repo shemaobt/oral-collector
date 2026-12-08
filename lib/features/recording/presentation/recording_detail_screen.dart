@@ -20,6 +20,7 @@ import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/updating_line.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
@@ -41,6 +42,7 @@ import 'widgets/recording_edit_buttons.dart';
 import 'widgets/recording_file_details.dart';
 import 'widgets/recording_needs_block.dart';
 import 'widgets/recording_page_header.dart';
+import 'widgets/recording_page_stand_ins.dart';
 import 'widgets/recording_player_bar.dart';
 
 class RecordingDetailScreen extends ConsumerStatefulWidget {
@@ -545,21 +547,22 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
     final l10n = AppLocalizations.of(context);
 
     if (state.isLoading) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: BackButton(onPressed: () => popOrGo(context, '/recordings')),
-        ),
-        body: const Center(child: CircularProgressIndicator()),
-      );
+      return RecordingStillPage(onBack: () => popOrGo(context, '/recordings'));
     }
 
     final recording = state.recording;
-    if (recording == null) {
+    if (recording == null && !state.isGone) {
       return Scaffold(
         appBar: AppBar(
           leading: BackButton(onPressed: () => popOrGo(context, '/recordings')),
         ),
         body: Center(child: Text(l10n.recording_notFound)),
+      );
+    }
+    if (recording == null) {
+      return RecordingGone(
+        onBack: () => popOrGo(context, '/recordings'),
+        onSeeRecordings: () => context.go('/recordings'),
       );
     }
 
@@ -618,53 +621,56 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       onDelete: _deleteRecording,
     );
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            6,
-            16,
-            24 + MediaQuery.paddingOf(context).bottom,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 18,
-            children: [
-              RecordingPageHeader(
-                recording: recording,
-                resolvedStoryteller: state.resolvedStoryteller,
-                genreName: genreName,
-                subcategoryName: subcategoryName,
-                registerName: registerName,
-                secondaryLine: isUnclassified || secondaryLine.isEmpty
-                    ? null
-                    : secondaryLine,
-                onBack: () => popOrGo(context, '/recordings'),
-                menu: menuButton,
-              ),
-              RecordingPlayerBar(recording: recording),
-              RecordingEditButtons(
-                onEditAudio: _canEditRecording ? _handleTrim : null,
-                onEditDetails: _canEditRecording
-                    ? () => openEditDetails(
-                        context,
-                        ref,
-                        widget.recordingId,
-                        recording,
-                      )
-                    : null,
-              ),
-              if (RecordingNeedsBlock.showsFor(recording))
-                RecordingNeedsBlock(
+    return UpdatingLine(
+      checking: state.isRefreshing,
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              6,
+              16,
+              24 + MediaQuery.paddingOf(context).bottom,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 18,
+              children: [
+                RecordingPageHeader(
                   recording: recording,
-                  canEdit: _canEditRecording,
-                  onAction: _onNeed,
-                  onCompleteFicha: _openCompleteFichaSheet,
+                  resolvedStoryteller: state.resolvedStoryteller,
+                  genreName: genreName,
+                  subcategoryName: subcategoryName,
+                  registerName: registerName,
+                  secondaryLine: isUnclassified || secondaryLine.isEmpty
+                      ? null
+                      : secondaryLine,
+                  onBack: () => popOrGo(context, '/recordings'),
+                  menu: menuButton,
                 ),
-              RecordingFileDetails(recording: recording),
-            ],
+                RecordingPlayerBar(recording: recording),
+                RecordingEditButtons(
+                  onEditAudio: _canEditRecording ? _handleTrim : null,
+                  onEditDetails: _canEditRecording
+                      ? () => openEditDetails(
+                          context,
+                          ref,
+                          widget.recordingId,
+                          recording,
+                        )
+                      : null,
+                ),
+                if (RecordingNeedsBlock.showsFor(recording))
+                  RecordingNeedsBlock(
+                    recording: recording,
+                    canEdit: _canEditRecording,
+                    onAction: _onNeed,
+                    onCompleteFicha: _openCompleteFichaSheet,
+                  ),
+                RecordingFileDetails(recording: recording),
+              ],
+            ),
           ),
         ),
       ),

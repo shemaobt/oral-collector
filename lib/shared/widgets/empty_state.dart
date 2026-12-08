@@ -56,7 +56,9 @@ class EmptyState extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: constraints.maxWidth,
-            minHeight: constraints.maxHeight,
+            minHeight: constraints.hasBoundedHeight
+                ? constraints.maxHeight
+                : constraints.minHeight,
           ),
           child: IntrinsicHeight(
             child: Padding(

@@ -44,6 +44,7 @@ class RecordingPlayerNotifier
 
   late final AudioPlayer _player;
   String? _lastKey;
+  String? _playingFile;
   Future<void>? _inFlight;
   bool _disposed = false;
 
@@ -65,6 +66,7 @@ class RecordingPlayerNotifier
   AudioPlayer audioPlayer() => _player;
 
   Future<void> load({String? filePath, String? url}) async {
+    if (filePath != null && filePath == _playingFile && state.hasAudio) return;
     final key = '${filePath ?? ''}|${url ?? ''}';
 
     if (_lastKey == key) {
@@ -87,6 +89,7 @@ class RecordingPlayerNotifier
     final hasUrl = url != null && url.isNotEmpty;
 
     state = const RecordingPlayerState(isLoading: true);
+    _playingFile = null;
 
     if (!hasFilePath && !hasUrl) {
       state = const RecordingPlayerState(isLoading: false, hasAudio: false);
@@ -101,6 +104,7 @@ class RecordingPlayerNotifier
         if (resolved != null) {
           await _player.setFilePath(resolved);
           if (_disposed) return;
+          _playingFile = filePath;
           state = const RecordingPlayerState(isLoading: false, hasAudio: true);
           return;
         }
@@ -133,6 +137,7 @@ class RecordingPlayerNotifier
 
   Future<void> loadFiles(List<String> paths) async {
     state = const RecordingPlayerState(isLoading: true);
+    _playingFile = null;
     try {
       await _player.setAudioSource(
         ConcatenatingAudioSource(

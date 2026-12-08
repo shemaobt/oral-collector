@@ -839,6 +839,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_notFound => 'रिकॉर्डिंग नहीं मिली';
 
   @override
+  String get recording_gone => 'यह रिकॉर्डिंग अब यहाँ नहीं है।';
+
+  @override
+  String get recording_seeRecordings => 'रिकॉर्डिंग देखें';
+
+  @override
   String get recording_splitRecording => 'रिकॉर्डिंग संपादित करें';
 
   @override
@@ -1780,6 +1786,19 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_resumeSizeMismatch =>
       'यह एक अलग फ़ाइल है। ठीक वही फ़ाइल चुनें जिसे आप अपलोड कर रहे थे।';
+
+  @override
+  String recording_sendStoppedAt(int percent) {
+    return 'भेजना $percent% पर रुक गया';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. जारी रखने के लिए वही फ़ाइल फिर से चुनें।';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'फ़ाइल चुनें';
 
   @override
   String import_largeFileWarning(String size) {
