@@ -1047,14 +1047,6 @@
   "cleaning_cleaning": "Cleaning...",
   "cleaning_cleaned": "Cleaned",
   "cleaning_cleanFailed": "Clean Failed",
-  "sync_pending": "{count} pending",
-  "@sync_pending": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sync_waitingForWifi": "Uploads are waiting for Wi-Fi. Turn off \"Upload on Wi-Fi only\" to send over cellular data.",
   "profile_photoUpdated": "Profile photo updated",
   "profile_editName": "Edit display name",
@@ -1582,7 +1574,6 @@
   "storyteller_delete": "Delete storyteller",
   "storyteller_deleted": "Storyteller deleted",
   "storyteller_deleteFailed": "Could not delete. Try again.",
-  "storyteller_selectHint": "Pick a storyteller",
   "storyteller_searchPlaceholder": "Search storytellers",
   "storyteller_empty": "No storytellers yet",
   "storyteller_emptyDescription": "Create a storyteller for the project to assign to recordings.",
@@ -1726,10 +1717,6 @@
   "projectSettings_noInternet": "No internet",
   "projectSettings_noInternetDescription": "The project opens when the internet is back.",
   "recording_noAudioAvailable": "No audio available",
-  "recording_noPendingUploads": "No pending uploads",
-  "recording_uploadQueue": "Upload Queue",
-  "recording_previewSelection": "Preview Selection",
-  "recording_stopPreview": "Stop Preview",
   "recording_audioLoadFailed": "Failed to load audio",
   "status_offlineNotice": "No internet. Sending continues when it is back.",
   "status_noProject": "No project assigned.",

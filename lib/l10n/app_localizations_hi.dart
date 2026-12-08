@@ -1799,11 +1799,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cleaning_cleanFailed => 'सफ़ाई विफल';
 
   @override
-  String sync_pending(int count) {
-    return '$count लंबित';
-  }
-
-  @override
   String get sync_waitingForWifi =>
       'अपलोड Wi-Fi का इंतज़ार कर रहे हैं। मोबाइल डेटा से भेजने के लिए \"केवल Wi-Fi पर अपलोड करें\" बंद करें।';
 
@@ -2967,9 +2962,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'हटाया नहीं जा सका। फिर से कोशिश करें।';
 
   @override
-  String get storyteller_selectHint => 'कथाकार चुनें';
-
-  @override
   String get storyteller_searchPlaceholder => 'कथाकार खोजें';
 
   @override
@@ -3245,18 +3237,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_noAudioAvailable => 'कोई ऑडियो उपलब्ध नहीं है';
-
-  @override
-  String get recording_noPendingUploads => 'कोई लंबित अपलोड नहीं';
-
-  @override
-  String get recording_uploadQueue => 'अपलोड कतार';
-
-  @override
-  String get recording_previewSelection => 'चयन का पूर्वावलोकन';
-
-  @override
-  String get recording_stopPreview => 'पूर्वावलोकन रोकें';
 
   @override
   String get recording_audioLoadFailed => 'ऑडियो लोड करने में विफल';

@@ -1812,11 +1812,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get cleaning_cleanFailed => 'Usafishaji Umeshindwa';
 
   @override
-  String sync_pending(int count) {
-    return '$count zinasubiri';
-  }
-
-  @override
   String get sync_waitingForWifi =>
       'Upakiaji unasubiri Wi-Fi. Zima \"Pakia kupitia Wi-Fi pekee\" ili kutuma kwa data ya simu.';
 
@@ -2980,9 +2975,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_deleteFailed => 'Imeshindwa kufuta. Jaribu tena.';
 
   @override
-  String get storyteller_selectHint => 'Chagua msimulizi';
-
-  @override
   String get storyteller_searchPlaceholder => 'Tafuta wasimulizi';
 
   @override
@@ -3260,18 +3252,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_noAudioAvailable => 'Hakuna sauti inayopatikana';
-
-  @override
-  String get recording_noPendingUploads => 'Hakuna kupakia kunakosubiri';
-
-  @override
-  String get recording_uploadQueue => 'Foleni ya kupakia';
-
-  @override
-  String get recording_previewSelection => 'Hakiki uteuzi';
-
-  @override
-  String get recording_stopPreview => 'Simamisha hakiki';
 
   @override
   String get recording_audioLoadFailed => 'Imeshindwa kupakia sauti';

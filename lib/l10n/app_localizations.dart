@@ -2846,12 +2846,6 @@ abstract class AppLocalizations {
   /// **'Clean Failed'**
   String get cleaning_cleanFailed;
 
-  /// No description provided for @sync_pending.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} pending'**
-  String sync_pending(int count);
-
   /// No description provided for @sync_waitingForWifi.
   ///
   /// In en, this message translates to:
@@ -4778,12 +4772,6 @@ abstract class AppLocalizations {
   /// **'Could not delete. Try again.'**
   String get storyteller_deleteFailed;
 
-  /// No description provided for @storyteller_selectHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a storyteller'**
-  String get storyteller_selectHint;
-
   /// No description provided for @storyteller_searchPlaceholder.
   ///
   /// In en, this message translates to:
@@ -5275,30 +5263,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No audio available'**
   String get recording_noAudioAvailable;
-
-  /// No description provided for @recording_noPendingUploads.
-  ///
-  /// In en, this message translates to:
-  /// **'No pending uploads'**
-  String get recording_noPendingUploads;
-
-  /// No description provided for @recording_uploadQueue.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload Queue'**
-  String get recording_uploadQueue;
-
-  /// No description provided for @recording_previewSelection.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview Selection'**
-  String get recording_previewSelection;
-
-  /// No description provided for @recording_stopPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop Preview'**
-  String get recording_stopPreview;
 
   /// No description provided for @recording_audioLoadFailed.
   ///

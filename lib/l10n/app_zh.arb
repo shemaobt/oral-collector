@@ -460,14 +460,6 @@
   "cleaning_cleaning": "清理中...",
   "cleaning_cleaned": "已清理",
   "cleaning_cleanFailed": "清理失败",
-  "sync_pending": "{count} 待处理",
-  "@sync_pending": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sync_waitingForWifi": "上传正在等待 Wi-Fi。关闭\"仅在 Wi-Fi 下上传\"即可通过移动数据发送。",
   "profile_photoUpdated": "头像已更新",
   "profile_editName": "编辑显示名称",
@@ -840,7 +832,6 @@
   "storyteller_delete": "删除讲述者",
   "storyteller_deleted": "讲述者已删除",
   "storyteller_deleteFailed": "删除失败。请重试。",
-  "storyteller_selectHint": "选择讲述者",
   "storyteller_searchPlaceholder": "搜索讲述者",
   "storyteller_empty": "暂无讲述者",
   "storyteller_emptyDescription": "为项目创建讲述者以分配到录音。",
@@ -959,10 +950,6 @@
   "projectSettings_noInternet": "没有网络",
   "projectSettings_noInternetDescription": "网络恢复后项目就会打开。",
   "recording_noAudioAvailable": "没有可用的音频",
-  "recording_noPendingUploads": "没有等待上传的文件",
-  "recording_uploadQueue": "上传队列",
-  "recording_previewSelection": "预览选区",
-  "recording_stopPreview": "停止预览",
   "recording_audioLoadFailed": "加载音频失败",
   "status_offlineNotice": "没有网络。网络恢复后会继续发送。",
   "status_noProject": "未分配项目。",

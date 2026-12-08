@@ -1730,11 +1730,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cleaning_cleanFailed => '클리닝 실패';
 
   @override
-  String sync_pending(int count) {
-    return '$count개 대기 중';
-  }
-
-  @override
   String get sync_waitingForWifi =>
       '업로드가 Wi-Fi를 기다리고 있습니다. 모바일 데이터로 보내려면 \"Wi-Fi에서만 업로드\"를 끄세요.';
 
@@ -2832,9 +2827,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_deleteFailed => '삭제하지 못했습니다. 다시 시도해 주세요.';
 
   @override
-  String get storyteller_selectHint => '화자를 선택하세요';
-
-  @override
   String get storyteller_searchPlaceholder => '화자 검색';
 
   @override
@@ -3102,18 +3094,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_noAudioAvailable => '사용 가능한 오디오가 없습니다';
-
-  @override
-  String get recording_noPendingUploads => '대기 중인 업로드가 없습니다';
-
-  @override
-  String get recording_uploadQueue => '업로드 대기열';
-
-  @override
-  String get recording_previewSelection => '선택 미리 듣기';
-
-  @override
-  String get recording_stopPreview => '미리 듣기 중지';
 
   @override
   String get recording_audioLoadFailed => '오디오 로드 실패';

@@ -1786,11 +1786,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get cleaning_cleanFailed => 'Pembersihan Gagal';
 
   @override
-  String sync_pending(int count) {
-    return '$count tertunda';
-  }
-
-  @override
   String get sync_waitingForWifi =>
       'Unggahan menunggu Wi-Fi. Matikan \"Unggah hanya melalui Wi-Fi\" untuk mengirim lewat data seluler.';
 
@@ -2955,9 +2950,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_deleteFailed => 'Tidak bisa menghapus. Coba lagi.';
 
   @override
-  String get storyteller_selectHint => 'Pilih pencerita';
-
-  @override
   String get storyteller_searchPlaceholder => 'Cari pencerita';
 
   @override
@@ -3235,18 +3227,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_noAudioAvailable => 'Tidak ada audio tersedia';
-
-  @override
-  String get recording_noPendingUploads => 'Tidak ada unggahan tertunda';
-
-  @override
-  String get recording_uploadQueue => 'Antrean unggah';
-
-  @override
-  String get recording_previewSelection => 'Pratinjau pilihan';
-
-  @override
-  String get recording_stopPreview => 'Hentikan pratinjau';
 
   @override
   String get recording_audioLoadFailed => 'Gagal memuat audio';
