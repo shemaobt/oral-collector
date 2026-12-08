@@ -1217,6 +1217,18 @@ void main() {
     expect(location(router), '/recording/$_recordingId/trim');
   });
 
+  testWidgets('between «Save» and the save, back asks nothing', (tester) async {
+    final stopped = Completer<void>();
+    when(() => player.stop()).thenAnswer((_) => stopped.future);
+    await openOnPhone(tester, gainDb: VolumeStep.louder.gainDb);
+    await tapSave(tester);
+
+    await systemBack(tester);
+
+    expect(find.text('Leave without saving?'), findsNothing);
+    stopped.complete();
+  });
+
   testWidgets('on the web, «Cancel» after a change leaves with no question', (
     tester,
   ) async {
