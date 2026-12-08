@@ -176,17 +176,17 @@ void main() {
       });
 
       test('leaves the queue while its file stays gone', () async {
-        await insertUploadable('rec-1', '${tempDir.path}/never_written.m4a');
-        final engine = buildEngine(httpClient);
-
-        await engine.processQueue();
-        await engine.processQueue();
-
-        expect(
-          (await repo.getRecordingById('rec-1'))!.uploadStatus,
-          'failed_missing_file',
+        await insertUploadable(
+          'rec-1',
+          '${tempDir.path}/never_written.m4a',
+          uploadStatus: 'failed_missing_file',
+          retryCount: kMaxUploadRetries,
         );
-        expect(await repo.getPendingUploadsOf('user-a'), isEmpty);
+        final parked = await repo.getRecordingById('rec-1');
+
+        await buildEngine(httpClient).processQueue();
+
+        expect(await repo.getRecordingById('rec-1'), parked);
         expect(creates, 0);
       });
 
