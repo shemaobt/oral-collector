@@ -317,7 +317,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
             child: AppField(
               controller: _nameCtrl,
               hint: window ? l10n.storyteller_nameHint : null,
-              autofocus: window,
+              autofocus: window && !widget.isEdit,
               onCard: window,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
@@ -444,7 +444,6 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
                 AppWordButton(
                   label: l10n.common_delete,
                   sign: Sign.trash,
-                  small: true,
                   padding: const EdgeInsets.symmetric(
                     horizontal: SpacingScale.s4,
                   ),

@@ -82,7 +82,7 @@ Future<T?> showAppChoiceSheet<T>({
   );
 }
 
-class _AppSheetRoute<T> extends PopupRoute<T> {
+class _AppSheetRoute<T> extends PopupRoute<T> with LeavesWithItsPage<T> {
   _AppSheetRoute({
     required this.builder,
     required this.motion,
@@ -102,30 +102,11 @@ class _AppSheetRoute<T> extends PopupRoute<T> {
   final bool isScrollControlled;
   final bool useSafeArea;
   final BoxConstraints? constraints;
+  @override
   final GoRouterDelegate? routerDelegate;
-  late final String? _openedOn;
 
   @override
   final String barrierLabel;
-
-  String? get _page => routerDelegate?.currentConfiguration.uri.path;
-
-  @override
-  void install() {
-    super.install();
-    _openedOn = _page;
-    routerDelegate?.addListener(_leaveWithThePage);
-  }
-
-  @override
-  void dispose() {
-    routerDelegate?.removeListener(_leaveWithThePage);
-    super.dispose();
-  }
-
-  void _leaveWithThePage() {
-    if (isActive && _page != _openedOn) navigator!.removeRoute(this);
-  }
 
   AnimationController get drag => controller!;
 

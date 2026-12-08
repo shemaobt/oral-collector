@@ -72,14 +72,11 @@ class StorytellerRecordingsDoor extends ConsumerWidget {
                 ),
               ],
             ],
-            beforeOpen: () {
-              if (window) Navigator.of(context).pop();
-              unawaited(
-                ref
-                    .read(recordingsListNotifierProvider.notifier)
-                    .showOnlyStoryteller(storytellerId),
-              );
-            },
+            beforeOpen: () => unawaited(
+              ref
+                  .read(recordingsListNotifierProvider.notifier)
+                  .showOnlyStoryteller(storytellerId),
+            ),
           ),
         ),
         child: RowGroup(

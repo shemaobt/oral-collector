@@ -393,6 +393,7 @@ String _address(ProviderContainer app) =>
 
 Future<void> _fillNew(WidgetTester tester) async {
   await _press(tester, find.text('New storyteller'));
+  expect(tester.testTextInput.hasAnyClients, isTrue);
   await tester.enterText(_inWindow(find.byType(AppField)).first, 'Beto Nzinga');
   await _press(tester, find.text('Female'));
   await _press(tester, find.text(_consent));
@@ -880,6 +881,7 @@ void main() {
       final (phone, app) = await _openPage(tester, server: server);
 
       await _press(tester, find.text('Dona Iraci'));
+      expect(tester.testTextInput.hasAnyClients, isFalse);
       await _press(tester, _inWindow(find.text('Delete')));
       expect(find.text('Delete storyteller?'), findsOneWidget);
       await _press(tester, find.text('Delete').last);
