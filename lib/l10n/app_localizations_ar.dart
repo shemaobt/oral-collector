@@ -2449,6 +2449,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_clean => 'تنظيف';
 
   @override
+  String get admin_markAll => 'تحديد الكل';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'تحديد $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'تنظيف $title';
+  }
+
+  @override
   String get admin_deselectAll => 'إلغاء تحديد الكل';
 
   @override

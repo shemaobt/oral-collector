@@ -1,4 +1,6 @@
 // ignore_for_file: only_kit_pieces
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -7,8 +9,11 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_row.dart';
+import '../../../../shared/widgets/app_table.dart';
+import '../../../../shared/widgets/app_tick.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
@@ -22,6 +27,8 @@ import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../notifiers/admin_notifier.dart';
 
 const double _headingGap = 6;
+const double _tickInset = 4;
+const double _tableLeast = 920;
 
 class CleaningSection extends ConsumerStatefulWidget {
   const CleaningSection({
@@ -157,93 +164,123 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
         if (widget.recordings.isEmpty)
           _EmptyQueue(waiting: widget.waiting)
         else
-          _buildDesktopTable(),
+          _QueueTable(
+            recordings: widget.recordings,
+            marked: _selectedIds,
+            onMark: _toggleSelection,
+            onMarkAll: _toggleSelectAll,
+            onClean: _cleanSingle,
+          ),
       ],
     );
   }
+}
 
-  Widget _buildDesktopTable() {
-    final colors = AppColors.of(context);
+class _QueueTable extends StatelessWidget {
+  const _QueueTable({
+    required this.recordings,
+    required this.marked,
+    required this.onMark,
+    required this.onMarkAll,
+    required this.onClean,
+  });
+
+  final List<Recording> recordings;
+  final Set<String> marked;
+  final ValueChanged<String> onMark;
+  final VoidCallback onMarkAll;
+  final ValueChanged<String> onClean;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final allSelected =
-        _selectedIds.length == widget.recordings.length &&
-        widget.recordings.isNotEmpty;
+    final locale = Localizations.localeOf(context).languageCode;
+    final body = Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 15);
+    final muted = body?.copyWith(color: AppColors.of(context).secondary);
+    Text cell(String value, [TextStyle? style]) =>
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    AppTableRow row(Recording r) {
+      final given = r.title?.trim() ?? '';
+      final title = given.isEmpty ? l10n.common_untitled : given;
+      return AppTableRow(
+        cells: [
+          _Tick(
+            marked: marked.contains(r.id),
+            onTap: () => onMark(r.id),
+            name: l10n.admin_markRecording(title),
+          ),
+          cell(title, given.isEmpty ? muted : body),
+          cell(formatLength(r.durationSeconds), body),
+          cell(formatFileSize(r.fileSizeBytes, locale: l10n.localeName), body),
+          cell(r.format.toUpperCase(), body),
+          cell(formatDayMonthYear(r.recordedAt.toLocal(), locale), body),
+          AppButton(
+            label: l10n.admin_clean,
+            semanticLabel: l10n.admin_cleanRecording(title),
+            tone: HandCutButtonTone.quietOnCard,
+            size: HandCutButtonSize.small,
+            onPressed: () => onClean(r.id),
+          ),
+        ],
+      );
+    }
 
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(RadiusScale.r16),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: SingleChildScrollView(
+    final table = AppTable.plain(
+      columns: [
+        AppTableColumn.fixed(
+          l10n.admin_markAll,
+          64,
+          heading: _Tick(
+            marked: recordings.every((r) => marked.contains(r.id)),
+            onTap: onMarkAll,
+            name: l10n.admin_markAll,
+            heading: true,
+          ),
+        ),
+        AppTableColumn.share(l10n.admin_cleaningTitle, 22),
+        AppTableColumn.share(l10n.admin_cleaningDuration, 8, end: true),
+        AppTableColumn.share(l10n.admin_cleaningSize, 9, end: true),
+        AppTableColumn.share(l10n.admin_cleaningFormat, 8),
+        AppTableColumn.share(l10n.admin_cleaningRecorded, 12),
+        const AppTableColumn.fixed('', 116, end: true),
+      ],
+      rows: [for (final r in recordings) row(r)],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: DataTable(
-          columns: [
-            DataColumn(
-              label: Checkbox(
-                value: allSelected,
-                onChanged: (_) => _toggleSelectAll(),
-                activeColor: colors.primary,
-              ),
-            ),
-            DataColumn(label: Text(l10n.admin_cleaningTitle)),
-            DataColumn(label: Text(l10n.admin_cleaningDuration)),
-            DataColumn(label: Text(l10n.admin_cleaningSize)),
-            DataColumn(label: Text(l10n.admin_cleaningFormat)),
-            DataColumn(label: Text(l10n.admin_cleaningRecorded)),
-            DataColumn(label: Text(l10n.admin_cleaningActions)),
-          ],
-          rows: widget.recordings.map((recording) {
-            final isSelected = _selectedIds.contains(recording.id);
-            return DataRow(
-              selected: isSelected,
-              cells: [
-                DataCell(
-                  Checkbox(
-                    value: isSelected,
-                    onChanged: (_) => _toggleSelection(recording.id),
-                    activeColor: colors.primary,
-                  ),
-                ),
-                DataCell(
-                  Text(
-                    recording.title ?? l10n.common_untitled,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                DataCell(
-                  Text(formatDurationCompact(recording.durationSeconds)),
-                ),
-                DataCell(
-                  Text(
-                    formatFileSize(
-                      recording.fileSizeBytes,
-                      locale: l10n.localeName,
-                    ),
-                  ),
-                ),
-                DataCell(Text(recording.format.toUpperCase())),
-                DataCell(Text(formatDateISO(recording.createdAt))),
-                DataCell(
-                  FilledButton.tonal(
-                    onPressed: () => _cleanSingle(recording.id),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 36),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: SpacingScale.s12,
-                      ),
-                    ),
-                    child: Text(AppLocalizations.of(context).admin_clean),
-                  ),
-                ),
-              ],
-            );
-          }).toList(),
+        child: SizedBox(
+          width: math.max(constraints.maxWidth, _tableLeast),
+          child: table,
         ),
       ),
     );
   }
+}
+
+class _Tick extends StatelessWidget {
+  const _Tick({
+    required this.marked,
+    required this.onTap,
+    required this.name,
+    this.heading = false,
+  });
+
+  final bool marked;
+  final VoidCallback onTap;
+  final String name;
+  final bool heading;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: _tickInset),
+    child: AppTick(
+      marked: marked,
+      onChanged: (_) => onTap(),
+      semanticLabel: name,
+      onCard: heading,
+    ),
+  );
 }
 
 class _PhoneQueue extends ConsumerWidget {

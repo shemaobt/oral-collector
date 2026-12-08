@@ -2342,6 +2342,19 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_clean => 'Klinim';
 
   @override
+  String get admin_markAll => 'Makim olgeta';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'Makim $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'Klinim $title';
+  }
+
+  @override
   String get admin_deselectAll => 'Rausim makim olgeta';
 
   @override

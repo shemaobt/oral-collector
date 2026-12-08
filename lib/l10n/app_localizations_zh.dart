@@ -2249,6 +2249,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_clean => '清理';
 
   @override
+  String get admin_markAll => '全选';
+
+  @override
+  String admin_markRecording(String title) {
+    return '选择$title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return '清理$title';
+  }
+
+  @override
   String get admin_deselectAll => '取消全选';
 
   @override
