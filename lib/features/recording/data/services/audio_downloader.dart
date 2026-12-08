@@ -46,7 +46,4 @@ Future<Uint8List> fetchSignedAudio(http.Client storage, String url) =>
       return response.bodyBytes;
     });
 
-final browserSaveProvider =
-    Provider<void Function(Uint8List bytes, String filename)>(
-      (_) => saveInBrowser,
-    );
+final browserSaveProvider = Provider((_) => saveInBrowser);
