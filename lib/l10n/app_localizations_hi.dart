@@ -1152,6 +1152,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_openFailed => 'इस रिकॉर्डिंग का ऑडियो नहीं खुल सका।';
 
   @override
+  String get trim_leaveQuestion => 'बिना सहेजे बाहर निकलें?';
+
+  @override
+  String get trim_leaveBody => 'आपका किया गया कट खो जाएगा।';
+
+  @override
+  String get trim_leaveAction => 'बिना सहेजे बाहर निकलें';
+
+  @override
   String get trim_saving => 'सहेजा जा रहा है';
 
   @override

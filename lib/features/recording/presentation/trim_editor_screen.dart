@@ -10,7 +10,6 @@ import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/utils/format.dart';
@@ -41,6 +40,7 @@ import 'widgets/cut_saving_row.dart';
 import 'widgets/cut_top.dart';
 import 'widgets/cut_waiting.dart';
 import 'widgets/divide_where_listening.dart';
+import 'widgets/leave_cut_question.dart';
 import 'widgets/playback_key_handler.dart';
 import 'widgets/trim_save_choice_dialog.dart';
 import 'widgets/trim_waveform_panel.dart';
@@ -334,7 +334,15 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     }
   }
 
-  void _leave() => popOrGo(context, '/recording/${widget.recordingId}');
+  void _leave() => context.canPop()
+      ? context.pop()
+      : context.go('/recording/${widget.recordingId}');
+
+  Future<void> _close() async {
+    if (_saving || _state.isSaving) return;
+    if (_state.decision.hasEdits && !await askToLeaveCut(context)) return;
+    if (mounted) _leave();
+  }
 
   Future<void> _openDivide() async {
     _dividing = true;
@@ -479,28 +487,31 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   }) async {
     if (_saving || !mounted) return;
     _saving = true;
-    await _stopPreview();
-    await _player?.stop();
-    if (!mounted) return;
+    try {
+      await _stopPreview();
+      await _player?.stop();
+      if (!mounted) return;
 
-    final l10n = AppLocalizations.of(context);
-    final localeTag = Localizations.localeOf(context).toString();
-    final outcome = await _notifier.saveSplit(
-      isWeb: kIsWeb,
-      localeTag: localeTag,
-      mode: chosenMode,
-      withDivisions: withDivisions,
-    );
-    if (!mounted) return;
-    _endSave(
-      l10n,
-      outcome,
-      withDivisions: withDivisions,
-      retry: withDivisions
-          ? _retryServerSave
-          : () => _retryLocalSave(chosenMode),
-    );
-    _saving = false;
+      final l10n = AppLocalizations.of(context);
+      final localeTag = Localizations.localeOf(context).toString();
+      final outcome = await _notifier.saveSplit(
+        isWeb: kIsWeb,
+        localeTag: localeTag,
+        mode: chosenMode,
+        withDivisions: withDivisions,
+      );
+      if (!mounted) return;
+      _endSave(
+        l10n,
+        outcome,
+        withDivisions: withDivisions,
+        retry: withDivisions
+            ? _retryServerSave
+            : () => _retryLocalSave(chosenMode),
+      );
+    } finally {
+      _saving = false;
+    }
   }
 
   void _endSave(
@@ -832,47 +843,53 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   }
 
   Widget _phoneScaffold(TrimEditorState state, double playheadFraction) =>
-      Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: PlaybackKeyHandler(
-            onSpace: _toggleTransport,
-            child: CutPhoneBody(
-              recording: state.recording!,
-              total: state.totalDuration,
-              position: _transportPosition,
-              playing: _isTransportPlaying,
-              bars: state.bars,
-              playheadFraction: playheadFraction,
-              volume: _volumeSection(state),
-              saving: state.isSaving,
-              onLeave: state.isSaving ? null : _leave,
-              onToggle: _toggleTransport,
-              onSeek: _seekPlayheadTo,
-              onSave: state.cutDecision.canSave ? _saveSplit : null,
-              start: state.startFraction,
-              end: state.endFraction,
-              kept: state.keptShown,
-              onStartChanged: _notifier.setStart,
-              onEndChanged: _notifier.setEnd,
-              marking: _excludeDraft,
-              markedLength: _excludeDraft == null
-                  ? Duration.zero
-                  : state.shownLength(_excludeDraft!),
-              onMarkingChanged: (d) => setState(() => _excludeDraft = d),
-              takenOut: state.takenOut,
-              onTakeOut: state.isSaving
-                  ? null
-                  : () => setState(
-                      () => _excludeDraft = state.offeredStretch(
-                        _transportPosition,
+      PopScope(
+        canPop: !state.decision.hasEdits,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) unawaited(_close());
+        },
+        child: Scaffold(
+          body: SafeArea(
+            bottom: false,
+            child: PlaybackKeyHandler(
+              onSpace: _toggleTransport,
+              child: CutPhoneBody(
+                recording: state.recording!,
+                total: state.totalDuration,
+                position: _transportPosition,
+                playing: _isTransportPlaying,
+                bars: state.bars,
+                playheadFraction: playheadFraction,
+                volume: _volumeSection(state),
+                saving: state.isSaving,
+                onLeave: state.isSaving ? null : () => unawaited(_close()),
+                onToggle: _toggleTransport,
+                onSeek: _seekPlayheadTo,
+                onSave: state.cutDecision.canSave ? _saveSplit : null,
+                start: state.startFraction,
+                end: state.endFraction,
+                kept: state.keptShown,
+                onStartChanged: _notifier.setStart,
+                onEndChanged: _notifier.setEnd,
+                marking: _excludeDraft,
+                markedLength: _excludeDraft == null
+                    ? Duration.zero
+                    : state.shownLength(_excludeDraft!),
+                onMarkingChanged: (d) => setState(() => _excludeDraft = d),
+                takenOut: state.takenOut,
+                onTakeOut: state.isSaving
+                    ? null
+                    : () => setState(
+                        () => _excludeDraft = state.offeredStretch(
+                          _transportPosition,
+                        ),
                       ),
-                    ),
-              divided: state.countedSplits.isNotEmpty,
-              onDivide: state.isSaving ? null : _openDivide,
-              onCancelMarking: () => setState(() => _excludeDraft = null),
-              onConfirmMarking: state.isSaving ? null : _confirmExcludeRange,
-              onBringBack: state.isSaving ? null : _notifier.bringBack,
+                divided: state.countedSplits.isNotEmpty,
+                onDivide: state.isSaving ? null : _openDivide,
+                onCancelMarking: () => setState(() => _excludeDraft = null),
+                onConfirmMarking: state.isSaving ? null : _confirmExcludeRange,
+                onBringBack: state.isSaving ? null : _notifier.bringBack,
+              ),
             ),
           ),
         ),

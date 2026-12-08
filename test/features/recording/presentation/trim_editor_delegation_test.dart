@@ -1123,4 +1123,153 @@ void main() {
     );
     expect(fake._saveCalls, 0);
   });
+
+  Future<(GoRouter, _FakeTrimEditorNotifier)> openOnPhone(
+    WidgetTester tester, {
+    bool isSaving = false,
+    double gainDb = 0,
+    TrimSaveOutcome outcome = const TrimSaveAborted(),
+  }) async {
+    when(() => player.setVolume(any())).thenAnswer((_) async {});
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: outcome,
+      splitPoints: const [],
+      isSaving: isSaving,
+      gainDb: gainDb,
+    );
+    final router = await pumpRouted(tester, fake, isWeb: false);
+    return (router, fake);
+  }
+
+  Future<void> tapClose(WidgetTester tester) async {
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is RoundButton && w.semanticLabel == l10n.common_close,
+      ),
+    );
+    await settle(tester);
+  }
+
+  Future<void> systemBack(WidgetTester tester) async {
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+  }
+
+  for (final (way, leave) in [
+    ('the close disc', tapClose),
+    ('the system back', systemBack),
+  ]) {
+    testWidgets('after a change, $way asks «Leave without saving?»: '
+        '«Continue» keeps the change, «Leave without saving» leaves and saves '
+        'nothing', (tester) async {
+      final (router, fake) = await openOnPhone(tester);
+      await tester.tap(find.text(l10n.trim_volumeLouder));
+      await settle(tester);
+
+      await leave(tester);
+
+      expect(find.text('Leave without saving?'), findsOneWidget);
+      expect(find.text('The cut you made will be lost.'), findsOneWidget);
+
+      await tester.tap(find.text('Continue'));
+      await settle(tester);
+
+      expect(find.text('Leave without saving?'), findsNothing);
+      expect(location(router), '/recording/$_recordingId/trim');
+      expect(
+        tester.widget<VolumeSection>(find.byType(VolumeSection)).step,
+        VolumeStep.louder,
+      );
+
+      await leave(tester);
+      await tester.tap(
+        find.widgetWithText(AppWordButton, 'Leave without saving'),
+      );
+      await settle(tester);
+
+      expect(location(router), '/recording/$_recordingId');
+      expect(fake._saveCalls, 0);
+    });
+  }
+
+  testWidgets('with nothing changed, the close disc leaves at once', (
+    tester,
+  ) async {
+    final (router, _) = await openOnPhone(tester);
+
+    await tapClose(tester);
+
+    expect(find.text('Leave without saving?'), findsNothing);
+    expect(location(router), '/recording/$_recordingId');
+  });
+
+  testWidgets('while a change saves, the system back leaves nothing and asks '
+      'nothing', (tester) async {
+    final (router, _) = await openOnPhone(
+      tester,
+      isSaving: true,
+      gainDb: VolumeStep.louder.gainDb,
+    );
+
+    await systemBack(tester);
+
+    expect(find.text('Leave without saving?'), findsNothing);
+    expect(location(router), '/recording/$_recordingId/trim');
+  });
+
+  for (final fails in [false, true]) {
+    testWidgets('back right after «Save» asks nothing; once the player '
+        '${fails ? 'fails to stop, back asks' : 'stops, the save leaves'}', (
+      tester,
+    ) async {
+      final stopped = Completer<void>();
+      when(() => player.stop()).thenAnswer((_) async {
+        await stopped.future;
+        if (fails) throw PlatformException(code: 'stop');
+      });
+      final errors = <Object>[];
+      final (router, _) = await openOnPhone(
+        tester,
+        gainDb: VolumeStep.louder.gainDb,
+        outcome: const TrimSaveSucceeded(
+          mode: TrimSaveMode.boostOnly,
+          keptCount: 1,
+          excludedCount: 0,
+        ),
+      );
+      await runZonedGuarded(() => tapSave(tester), (e, _) => errors.add(e));
+
+      await systemBack(tester);
+      expect(find.text('Leave without saving?'), findsNothing);
+
+      stopped.complete();
+      await settle(tester);
+      expect(errors, hasLength(fails ? 1 : 0));
+      if (fails) {
+        await systemBack(tester);
+        expect(find.text('Leave without saving?'), findsOneWidget);
+      } else {
+        expect(location(router), '/recording/$_recordingId');
+      }
+    });
+  }
+
+  testWidgets('on the web, «Cancel» after a change leaves with no question', (
+    tester,
+  ) async {
+    final router = await pumpRouted(
+      tester,
+      _FakeTrimEditorNotifier(
+        recording: recording,
+        outcome: const TrimSaveAborted(),
+      ),
+    );
+
+    await tester.tap(find.widgetWithText(AppButton, l10n.common_cancel));
+    await settle(tester);
+
+    expect(find.text('Leave without saving?'), findsNothing);
+    expect(location(router), '/recording/$_recordingId');
+  });
 }

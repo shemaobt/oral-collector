@@ -1150,6 +1150,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_openFailed => 'تعذّر فتح صوت هذا التسجيل.';
 
   @override
+  String get trim_leaveQuestion => 'الخروج بدون حفظ؟';
+
+  @override
+  String get trim_leaveBody => 'سيضيع القص الذي أجريته.';
+
+  @override
+  String get trim_leaveAction => 'الخروج بدون حفظ';
+
+  @override
   String get trim_saving => 'جارٍ الحفظ';
 
   @override

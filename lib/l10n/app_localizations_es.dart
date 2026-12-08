@@ -1166,6 +1166,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_openFailed => 'No se pudo abrir el audio de esta grabación.';
 
   @override
+  String get trim_leaveQuestion => '¿Salir sin guardar?';
+
+  @override
+  String get trim_leaveBody => 'El corte que hiciste se pierde.';
+
+  @override
+  String get trim_leaveAction => 'Salir sin guardar';
+
+  @override
   String get trim_saving => 'Guardando';
 
   @override

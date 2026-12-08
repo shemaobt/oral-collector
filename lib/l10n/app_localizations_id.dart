@@ -1143,6 +1143,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_openFailed => 'Audio rekaman ini tidak bisa dibuka.';
 
   @override
+  String get trim_leaveQuestion => 'Keluar tanpa menyimpan?';
+
+  @override
+  String get trim_leaveBody => 'Potongan yang Anda buat akan hilang.';
+
+  @override
+  String get trim_leaveAction => 'Keluar tanpa menyimpan';
+
+  @override
   String get trim_saving => 'Menyimpan';
 
   @override

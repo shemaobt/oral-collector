@@ -291,11 +291,62 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Fechar').last);
     await tester.pumpAndSettle();
+    await tapText(tester, 'Sair sem salvar');
     expect(find.text('the recording'), findsOneWidget);
     verify(() => player.dispose()).called(1);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('the list'), findsOneWidget);
+  });
+
+  testWidgets('with a division, the close disc of «Onde divide?» asks; '
+      '«Continuar» stays there, «Sair sem salvar» leaves the editor', (
+    tester,
+  ) async {
+    await openCut(tester);
+    await tapWaveAt(tester, const Duration(minutes: 1));
+    await tapText(tester, 'Dividir em partes');
+    await tapText(tester, 'Dividir aqui · 1:00');
+
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Sair sem salvar?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'Continuar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Sair sem salvar?'), findsNothing);
+    expect(find.text('1 divisão · 2 partes'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Sair sem salvar');
+    expect(find.text('Sair sem salvar?'), findsNothing);
+    expect(find.text('the recording'), findsOneWidget);
+  });
+
+  testWidgets('a division counts as a change on «Cortar» too', (tester) async {
+    await openCut(tester);
+    await tapWaveAt(tester, const Duration(minutes: 1));
+    await tapText(tester, 'Dividir em partes');
+    await tapText(tester, 'Dividir aqui · 1:00');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Fechar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sair sem salvar?'), findsOneWidget);
+  });
+
+  testWidgets('with no change, the close disc of «Onde divide?» leaves the '
+      'editor at once', (tester) async {
+    await openCut(tester);
+    await tapText(tester, 'Dividir em partes');
+
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sair sem salvar?'), findsNothing);
+    expect(find.text('the recording'), findsOneWidget);
   });
 
   testWidgets('a division leaves «Salvar» off on «Cortar», and with a stretch '
