@@ -321,6 +321,11 @@ void _steps({required bool wide}) {
   ) async {
     final saved = await open(tester, genreId: 'narrative');
     expect(find.text(pt.saveForm_howWasSpeech), findsOneWidget);
+    if (wide) {
+      double middle(Finder f) => tester.getCenter(f).dy;
+      final close = middle(find.bySemanticsLabel(pt.common_close));
+      expect(middle(find.text(pt.saveForm_howWasSpeech)), close);
+    }
     expect(dots(1, 1), wide ? findsNothing : findsOneWidget);
     expect(
       find.text(pt.recording_fichaOnlyThisLeft('O rio')),

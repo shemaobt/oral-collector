@@ -157,7 +157,6 @@ class _FichaStepFrameState extends State<FichaStepFrame>
       children: [
         if (alone)
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: title),
               close,
