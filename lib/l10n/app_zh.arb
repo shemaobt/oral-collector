@@ -1296,6 +1296,7 @@
   "recording_partOfCount": "第 {index} 部分，共 {count} 部分",
   "recording_splitOrigin": "拆分自",
   "recording_alsoClassifiedAsLine": "同时归类为{classification}",
+  "recording_spaceKeyHint": "空格键：播放或暂停",
   "recording_needsTitle": "还缺",
   "recording_needNameTaken": "已有同名的录音。",
   "recording_needDescriptionShort": "请在描述中再多写一些才能发送。",
