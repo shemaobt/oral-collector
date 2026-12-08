@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_row.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/row_group.dart';
@@ -46,6 +47,7 @@ class StorytellerRecordingsDoor extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);
+    final window = AppWindow.contains(context);
     final count = storyteller.recordingCount;
     return Padding(
       padding: const EdgeInsets.only(top: 18),
@@ -61,18 +63,23 @@ class StorytellerRecordingsDoor extends ConsumerWidget {
             ).toString(),
             backTo: [
               '/project/$projectId/settings',
-              if (!fromProjectPage) '/project/$projectId/storytellers',
-              storytellerFormLocation(
-                projectId,
-                storytellerId: storytellerId,
-                fromProjectPage: fromProjectPage,
-              ),
+              if (!window) ...[
+                if (!fromProjectPage) '/project/$projectId/storytellers',
+                storytellerFormLocation(
+                  projectId,
+                  storytellerId: storytellerId,
+                  fromProjectPage: fromProjectPage,
+                ),
+              ],
             ],
-            beforeOpen: () => unawaited(
-              ref
-                  .read(recordingsListNotifierProvider.notifier)
-                  .showOnlyStoryteller(storytellerId),
-            ),
+            beforeOpen: () {
+              if (window) Navigator.of(context).pop();
+              unawaited(
+                ref
+                    .read(recordingsListNotifierProvider.notifier)
+                    .showOnlyStoryteller(storytellerId),
+              );
+            },
           ),
         ),
         child: RowGroup(

@@ -7,6 +7,7 @@ import '../../../../shared/widgets/arrive.dart';
 import '../../../../shared/widgets/row_group.dart';
 import '../../../auth/data/providers/role_provider.dart';
 import '../../domain/entities/storyteller.dart';
+import '../storyteller_form.dart';
 import '../storyteller_form_location.dart';
 import 'storyteller_row.dart';
 
@@ -41,17 +42,19 @@ class StorytellerCard extends ConsumerWidget {
             turn: arriving ? i : null,
             child: StorytellerRow(
               storyteller: st,
-              onTap: canEdit(st)
-                  ? () => openScreen<void>(
+              onTap: !canEdit(st)
+                  ? null
+                  : onProjectPage
+                  ? () => showStorytellerWindow(
+                      context,
+                      projectId: projectId,
+                      storytellerId: st.id,
+                    )
+                  : () => openScreen<void>(
                       context,
                       ref,
-                      storytellerFormLocation(
-                        projectId,
-                        storytellerId: st.id,
-                        fromProjectPage: onProjectPage,
-                      ),
-                    )
-                  : null,
+                      storytellerFormLocation(projectId, storytellerId: st.id),
+                    ),
             ),
           ),
       ],

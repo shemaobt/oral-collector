@@ -346,6 +346,7 @@ Future<(LocalStorytellerRepository, ProviderContainer)> _openPage(
   WidgetTester tester, {
   StorytellerRepository? server,
   bool web = false,
+  List<Override> overrides = const [],
 }) async {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   addTearDown(db.close);
@@ -365,6 +366,7 @@ Future<(LocalStorytellerRepository, ProviderContainer)> _openPage(
       isWebPlatformProvider.overrideWithValue(web),
       canManageProjectProvider('p1').overrideWithValue(true),
       projectRepositoryProvider.overrideWithValue(_SilentProjects()),
+      ...overrides,
     ],
   );
   await _frames(tester);
@@ -856,6 +858,24 @@ void main() {
       expect(_address(app), '/project/p1/settings');
     });
 
+    testWidgets('a row\'s «Delete» deletes her once, closes the window and her '
+        'row leaves the page', (tester) async {
+      final server = _Server([_iraci]);
+      final (phone, app) = await _openPage(tester, server: server);
+
+      await _press(tester, find.text('Dona Iraci'));
+      await _press(tester, _inWindow(find.text('Delete')));
+      expect(find.text('Delete storyteller?'), findsOneWidget);
+      await _press(tester, find.text('Delete').last);
+
+      expect(server.asked, ['s1']);
+      expect(await phone.getById('s1'), isNull);
+      expect(find.byType(StorytellerForm), findsNothing);
+      expect(find.text('Dona Iraci'), findsNothing);
+      expect(find.text('Storyteller deleted'), findsOneWidget);
+      expect(_address(app), '/project/p1/settings');
+    });
+
     testWidgets('a save the server refuses keeps the window and says it could '
         'not save', (tester) async {
       final (phone, _) = await _openPage(
@@ -873,5 +893,38 @@ void main() {
       expect(_inWindow(find.text('Beto Nzinga')), findsOneWidget);
       expect(await phone.getByProject('p1', 'u1'), isEmpty);
     });
+
+    for (final web in [true, false]) {
+      testWidgets('the door closes the window for her recordings, and back '
+          'reaches the page (web: $web)', (tester) async {
+        _asked.clear();
+        await _openPage(
+          tester,
+          web: web,
+          server: _Server([_iraci.copyWith(recordingCount: 14)]),
+          overrides: [
+            recordingApiRepositoryProvider.overrideWithValue(_AskedApi()),
+            projectNotifierProvider.overrideWith(
+              () => _Projects(project, null),
+            ),
+            homeNotifierProvider.overrideWith(_QuietHome.new),
+          ],
+        );
+
+        await _press(tester, find.text('Dona Iraci'));
+        expect(_inWindow(find.text(_door)), findsOneWidget);
+        await _press(tester, find.text(_door));
+
+        expect(find.byType(RecordingsListScreen), findsOneWidget);
+        expect(find.byType(StorytellerForm), findsNothing);
+        expect(_asked.last.$2.storytellerId, 's1');
+        if (web) return;
+
+        await tester.binding.handlePopRoute();
+        await _frames(tester);
+        expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+        expect(find.byType(StorytellerForm), findsNothing);
+      });
+    }
   });
 }
