@@ -31,6 +31,7 @@ import 'package:oral_collector/features/recording/domain/entities/review_flag.da
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/imported_together_provider.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
@@ -1015,6 +1016,173 @@ void main() {
 
       expect((await stored()).genreId, 'narrative');
       await unmount(tester);
+    });
+
+    group('imported with two others', () {
+      const others = {
+        'rec-2': ('relato-aldeia', 'A aldeia mudou depois da cheia.'),
+        'rec-3': ('canto-roca', 'O canto de quem planta a roça.'),
+      };
+      const ficha = ('narrative', 'origin', 'casual', 'st-iraci');
+
+      Future<void> openTogether(WidgetTester tester, {String? deleted}) async {
+        await seedRecording(serverId: null, uploadStatus: 'local');
+        await repo.updateRecording(
+          recordingId,
+          const LocalRecordingsCompanion(genreId: Value(kUnclassifiedGenreId)),
+        );
+        for (final MapEntry(key: id, value: (title, about)) in others.entries) {
+          await repo.insertRecording(
+            LocalRecordingsCompanion.insert(
+              id: id,
+              projectId: 'p1',
+              genreId: kUnclassifiedGenreId,
+              userId: const Value('owner'),
+              title: Value(title),
+              description: Value(about),
+              durationSeconds: const Value(60),
+              fileSizeBytes: const Value(10),
+              format: const Value('m4a'),
+              localFilePath: '/audio/$id.m4a',
+              recordedAt: DateTime(2026, 1, 1),
+            ),
+          );
+        }
+        if (deleted != null) await repo.deleteRecording(deleted);
+        await pumpScreen(
+          tester,
+          overrides: [
+            projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
+            recentStorytellersProvider.overrideWith((_) async => [_iraci]),
+            importedTogetherProvider.overrideWith(
+              (_) => [
+                [recordingId, ...others.keys],
+              ],
+            ),
+          ],
+        );
+        await pumpUntil(
+          tester,
+          () => find.text(l10n.recording_completeFicha).evaluate().isNotEmpty,
+        );
+        await answer(
+          tester,
+          l10n.recording_completeFicha,
+          l10n.saveForm_whatGenre,
+        );
+      }
+
+      Future<void> answerAllButTheDescription(WidgetTester tester) async {
+        await answer(
+          tester,
+          l10n.genre_narrative,
+          l10n.saveForm_whatKind('narrative'),
+        );
+        await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
+        await answer(tester, l10n.register_casual, l10n.saveForm_whoTold);
+        await answer(tester, 'Dona Iraci', l10n.saveForm_whatAboutRecording);
+      }
+
+      Future<void> leave(WidgetTester tester, Finder by) async {
+        await tester.tap(by);
+        for (var i = 0; i < 20; i++) {
+          await tester.runAsync(() => Future<void>.delayed(Durations.short1));
+          await tester.pump(Durations.short1);
+        }
+      }
+
+      Future<Map<String, Object?>> stored() async => {
+        for (final id in others.keys)
+          id: switch (await repo.getRecordingById(id)) {
+            null => null,
+            final r => (
+              (r.genreId, r.subcategoryId, r.registerId, r.storytellerId),
+              (r.title, r.description, r.localFilePath),
+            ),
+          },
+      };
+
+      Object? own(String id, [Object? got]) => (
+        got ?? (kUnclassifiedGenreId, null, null, null),
+        (others[id]!.$1, others[id]!.$2, '/audio/$id.m4a'),
+      );
+
+      testWidgets('with the switch on, «Salvar» gives the others the genre, '
+          'kind, way of speaking and storyteller, and nothing of their own '
+          'changes', (tester) async {
+        await openTogether(tester);
+        await answerAllButTheDescription(tester);
+        expect(find.text(l10n.recording_useFichaForOthers(2)), findsOneWidget);
+        expect(find.text('relato-aldeia and canto-roca'), findsOneWidget);
+
+        await tester.enterText(
+          find.byType(TextField),
+          'The river rose and took the bridge.',
+        );
+        await leave(tester, find.text(l10n.common_save));
+
+        expect(await stored(), {
+          'rec-2': own('rec-2', ficha),
+          'rec-3': own('rec-3', ficha),
+        });
+        await unmount(tester);
+      });
+
+      testWidgets('with the switch off, only this recording changes', (
+        tester,
+      ) async {
+        await openTogether(tester);
+        await answerAllButTheDescription(tester);
+
+        await tester.tap(find.text(l10n.recording_useFichaForOthers(2)));
+        await tester.pump();
+        await leave(tester, find.text(l10n.saveForm_later));
+
+        expect(await stored(), {'rec-2': own('rec-2'), 'rec-3': own('rec-3')});
+        await unmount(tester);
+      });
+
+      testWidgets('one deleted before: the other gets the ficha and the '
+          'deleted one stays gone', (tester) async {
+        await openTogether(tester, deleted: 'rec-3');
+        await answerAllButTheDescription(tester);
+        expect(find.text(l10n.recording_useFichaForOthers(1)), findsOneWidget);
+
+        await leave(tester, find.text(l10n.saveForm_later));
+
+        expect(await stored(), {'rec-2': own('rec-2', ficha), 'rec-3': null});
+        await unmount(tester);
+      });
+
+      testWidgets('closed before the last step, the others get nothing', (
+        tester,
+      ) async {
+        await openTogether(tester);
+        await answer(
+          tester,
+          l10n.genre_narrative,
+          l10n.saveForm_whatKind('narrative'),
+        );
+
+        await leave(tester, find.bySemanticsLabel(l10n.common_close).last);
+
+        expect(await stored(), {'rec-2': own('rec-2'), 'rec-3': own('rec-3')});
+        await unmount(tester);
+      });
+
+      testWidgets('«Depois» on the description with the switch on gives the '
+          'others the four and no description', (tester) async {
+        await openTogether(tester);
+        await answerAllButTheDescription(tester);
+
+        await leave(tester, find.text(l10n.saveForm_later));
+
+        expect(await stored(), {
+          'rec-2': own('rec-2', ficha),
+          'rec-3': own('rec-3', ficha),
+        });
+        await unmount(tester);
+      });
     });
 
     testWidgets('closing after the first answer keeps it and leaves the rest '

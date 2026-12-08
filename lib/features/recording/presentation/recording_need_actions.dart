@@ -11,11 +11,13 @@ import '../../../shared/widgets/quick_notice.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
 import '../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
+import '../data/providers.dart';
 import '../domain/entities/classification.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/pending_metadata_field.dart';
 import '../domain/entities/review_pendency.dart';
 import '../domain/recording_row_state.dart';
+import 'notifiers/imported_together_provider.dart';
 import 'notifiers/recording_detail_notifier.dart';
 import 'notifiers/recordings_list_notifier.dart';
 import 'notifiers/storyteller_names_provider.dart';
@@ -260,7 +262,56 @@ Future<void> completeFicha(
     );
   }
   if (missing.isEmpty) return;
-  return _fichaSteps(context, ref, detailId, recording);
+  final others = await _importedWith(ref, recording);
+  if (!context.mounted) return;
+  return _fichaSteps(context, ref, detailId, recording, others: others);
+}
+
+const _given = {
+  MissingDetail.genre,
+  MissingDetail.register,
+  MissingDetail.storyteller,
+};
+
+Future<List<LocalRecordingEntity>> _importedWith(
+  WidgetRef ref,
+  LocalRecordingEntity recording,
+) async {
+  final repo = ref.read(localRecordingRepositoryProvider);
+  final batch = ref
+      .read(importedTogetherProvider)
+      .where((ids) => ids.contains(recording.id))
+      .expand((ids) => ids);
+  return [
+    for (final id in batch)
+      if (id != recording.id)
+        if (await repo.getRecordingEntityById(id) case final other?
+            when whatIsMissing(other).any(_given.contains))
+          other,
+  ];
+}
+
+Future<List<RecordingMutationResult>> _giveFicha(
+  WidgetRef ref,
+  LocalRecordingEntity ficha,
+  List<LocalRecordingEntity> others,
+) async => [
+  for (final other in others)
+    if (await _takeFicha(ref, other.id, ficha) case final outcome?) outcome,
+];
+
+Future<RecordingMutationResult?> _takeFicha(
+  WidgetRef ref,
+  String id,
+  LocalRecordingEntity ficha,
+) async {
+  final provider = recordingDetailProvider(id);
+  final hold = ref.listenManual(provider, (_, _) {});
+  try {
+    return await ref.read(provider.notifier).takeFichaOf(ficha);
+  } finally {
+    hold.close();
+  }
 }
 
 Future<void> classifyRecording(
@@ -276,8 +327,10 @@ Future<void> _fichaSteps(
   String detailId,
   LocalRecordingEntity recording, {
   bool askAll = false,
+  List<LocalRecordingEntity> others = const [],
 }) async {
   final provider = recordingDetailProvider(detailId);
+  var forOthers = false;
   final saves = <Future<RecordingMutationResult>>[];
   Future<RecordingMutationResult> track(Future<RecordingMutationResult> save) {
     saves.add(save);
@@ -293,6 +346,12 @@ Future<void> _fichaSteps(
       names: ref.read(storytellerNamesProvider).valueOrNull,
     ),
     asks: askAll ? FichaAsks.all : FichaAsks.missing,
+    others: others.isEmpty
+        ? null
+        : (
+            names: [for (final other in others) other.title ?? ''],
+            use: () => forOthers = true,
+          ),
     onAnswer: (answer) => track(
       ref
           .read(provider.notifier)
@@ -321,9 +380,26 @@ Future<void> _fichaSteps(
     },
   );
   final outcomes = await Future.wait(saves);
+  final given = forOthers
+      ? await _giveFicha(ref, ref.read(provider).recording ?? recording, others)
+      : const <RecordingMutationResult>[];
   if (!context.mounted) return;
   final now = ref.read(provider).recording;
-  if (outcomes.contains(RecordingMutationResult.savedLocallyOnly)) {
+  if (given.any(
+    (outcome) => !const {
+      RecordingMutationResult.success,
+      RecordingMutationResult.savedLocallyOnly,
+    }.contains(outcome),
+  )) {
+    showQuickNotice(
+      context,
+      AppLocalizations.of(context).recording_updateFailed,
+      tone: QuickNoticeTone.failed,
+    );
+  } else if ([
+    ...outcomes,
+    ...given,
+  ].contains(RecordingMutationResult.savedLocallyOnly)) {
     showSavedOnDeviceOnly(context);
   } else if (!askAll && now != null && whatIsMissing(now).isEmpty) {
     showQuickNotice(

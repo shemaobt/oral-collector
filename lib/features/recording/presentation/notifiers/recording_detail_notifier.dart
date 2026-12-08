@@ -80,6 +80,11 @@ enum RecordingMutationResult {
 /// apart from not having reached the server at all (ENG-399).
 enum _ServerWrite { accepted, rejected, forbidden, unreachable }
 
+const _kept = {
+  RecordingMutationResult.success,
+  RecordingMutationResult.savedLocallyOnly,
+};
+
 typedef _ServerWriteOutcome = ({
   _ServerWrite status,
   List<ReviewFlag>? reviewFlags,
@@ -353,6 +358,37 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> setStoryteller(
     LocalRecordingEntity recording,
     Storyteller? storyteller,
+  ) => _tellStoryteller(recording, storyteller?.id);
+
+  Future<RecordingMutationResult?> takeFichaOf(
+    LocalRecordingEntity ficha,
+  ) async {
+    final own = await _localRepo.getRecordingEntityById(arg);
+    if (own == null || _disposed) return null;
+    final classified = recordingHasGenre(ficha.genreId)
+        ? await classify(
+            own,
+            ClassifyResult(
+              genreId: ficha.genreId,
+              subcategoryId: ficha.subcategoryId,
+              registerId: ficha.registerId,
+              secondaryGenreId: own.secondaryGenreId,
+              secondarySubcategoryId: own.secondarySubcategoryId,
+              secondaryRegisterId: own.secondaryRegisterId,
+            ),
+          )
+        : RecordingMutationResult.success;
+    final storytellerId = ficha.storytellerId;
+    if (storytellerId == null || _disposed || !_kept.contains(classified)) {
+      return classified;
+    }
+    final told = await _tellStoryteller(state.recording ?? own, storytellerId);
+    return told == RecordingMutationResult.success ? classified : told;
+  }
+
+  Future<RecordingMutationResult> _tellStoryteller(
+    LocalRecordingEntity recording,
+    String? storytellerId,
   ) async {
     // The same gate as the other mutations: a recording the server has never
     // seen owes it nothing — the storyteller rides along on the upload's create
@@ -367,7 +403,7 @@ class RecordingDetailNotifier
         recording.serverId ?? recording.id,
         // An empty id asks for "no storyteller"; a null would be omitted and
         // leave the server's copy standing.
-        UpdateRecordingRequest(storytellerId: storyteller?.id ?? ''),
+        UpdateRecordingRequest(storytellerId: storytellerId ?? ''),
       );
       final refusal = _refusal(write.status);
       if (refusal != null) return refusal;
@@ -385,7 +421,7 @@ class RecordingDetailNotifier
     if (!kIsWeb) {
       await _localRepo.setStoryteller(
         recording.id,
-        storytellerId: storyteller?.id,
+        storytellerId: storytellerId,
       );
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
