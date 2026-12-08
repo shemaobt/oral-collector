@@ -508,8 +508,10 @@ Path: @/lib/features/recording/presentation/notifiers
   stopped (`SyncEngine.stopUpload`), the row is deleted and its audio moved
   to `RecordingTrash`, never erased; `undoDelete(id)` puts the file back,
   then the row as it was (`uploading` as `local`), then the list entry in
-  its old place. A row that got a `serverId` in between is left whole and
-  the delete reports `failed`.
+  its old place, and re-reads the device list and the counts as the delete
+  did. A row that got a `serverId` in between is left whole and the delete
+  reports `failed`; a row another delete already removed reports
+  `alreadyGone`, with nothing to undo.
 - `retryFailedUploads()` (ENG-404) is the bulk counterpart the recordings
   list offers over the signed-in person's `failed`/`failed_exhausted` rows;
   another person's failures stay as they are (ENG-3308). It replaced a hard
