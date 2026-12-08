@@ -301,7 +301,9 @@ class _EditRecordingDetailsSheetState
                         label: l10n.common_cancel,
                         tone: HandCutButtonTone.quietOnCard,
                         size: HandCutButtonSize.small,
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: _saving
+                            ? null
+                            : () => Navigator.of(context).pop(),
                       ),
                       save,
                     ],
