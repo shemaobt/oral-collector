@@ -2361,6 +2361,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '$count i wet long lain';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count i gat mak';
+  }
+
+  @override
   String get admin_deselectAll => 'Rausim makim olgeta';
 
   @override
@@ -2371,6 +2381,17 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => 'Klining i no inap stat';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'Ol narapela i no stat.',
+      one: 'Narapela i no stat.',
+    );
+    return '$started. $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {
@@ -3257,6 +3278,18 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get storyteller_dialectHint => 'Olsem: Kaingang bilong Paraná';
+
+  @override
+  String get storyteller_nameHint => 'Olsem: Dona Iraci';
+
+  @override
+  String get storyteller_ageHint => 'Olsem: 72';
+
+  @override
+  String get storyteller_locationHint => 'Olsem: Rio das Cobras';
+
+  @override
+  String get storyteller_saved => 'Stori man i stap seif pinis';
 
   @override
   String storyteller_ageYearsShort(int age) {

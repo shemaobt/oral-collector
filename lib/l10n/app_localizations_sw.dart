@@ -2383,6 +2383,16 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '$count kwenye foleni';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count zimewekwa alama';
+  }
+
+  @override
   String get admin_deselectAll => 'Ondoa Uteuzi Wote';
 
   @override
@@ -2393,6 +2403,17 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => 'Imeshindwa kuanzisha usafishaji';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'Nyingine hazikuanza.',
+      one: 'Nyingine haikuanza.',
+    );
+    return '$started. $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {
@@ -3279,6 +3300,18 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get storyteller_dialectHint => 'Mf.: Kaingang wa Paraná';
+
+  @override
+  String get storyteller_nameHint => 'Mf.: Dona Iraci';
+
+  @override
+  String get storyteller_ageHint => 'Mf.: 72';
+
+  @override
+  String get storyteller_locationHint => 'Mf.: Rio das Cobras';
+
+  @override
+  String get storyteller_saved => 'Msimulizi amehifadhiwa';
 
   @override
   String storyteller_ageYearsShort(int age) {
