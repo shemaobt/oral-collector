@@ -29,6 +29,7 @@ import '../../features/recording/presentation/recordings_list_screen.dart';
 import '../../features/recording/presentation/recovery_confirm_screen.dart';
 import '../../features/recording/presentation/trim_editor_screen.dart';
 import '../../features/recording/presentation/widgets/finish_recording_first.dart';
+import '../../features/storyteller/presentation/storyteller_form_location.dart';
 import '../../features/storyteller/presentation/storyteller_form_screen.dart';
 import '../../features/storyteller/presentation/storytellers_list_screen.dart';
 import '../../shared/widgets/app_shell.dart';
@@ -143,9 +144,7 @@ List<RouteBase> _routesFor(
 
   GoRoute(
     path: '/new-storyteller/:projectId',
-    builder: (context, state) => StorytellerFormScreen(
-      projectId: state.pathParameters['projectId'] ?? '',
-    ),
+    builder: (context, state) => _storytellerForm(state),
   ),
 
   if (!isWeb) ...[
@@ -210,16 +209,11 @@ List<RouteBase> _routesFor(
     ),
     GoRoute(
       path: '/project/:projectId/storytellers/new',
-      builder: (context, state) => StorytellerFormScreen(
-        projectId: state.pathParameters['projectId'] ?? '',
-      ),
+      builder: (context, state) => _storytellerForm(state),
     ),
     GoRoute(
       path: '/project/:projectId/storytellers/:storytellerId/edit',
-      builder: (context, state) => StorytellerFormScreen(
-        projectId: state.pathParameters['projectId'] ?? '',
-        storytellerId: state.pathParameters['storytellerId'],
-      ),
+      builder: (context, state) => _storytellerForm(state),
     ),
     GoRoute(
       path: '/admin',
@@ -277,19 +271,20 @@ List<RouteBase> _homeRoutes({required bool isWeb}) => [
     ),
     GoRoute(
       path: '/project/:projectId/storytellers/new',
-      builder: (context, state) => StorytellerFormScreen(
-        projectId: state.pathParameters['projectId'] ?? '',
-      ),
+      builder: (context, state) => _storytellerForm(state),
     ),
     GoRoute(
       path: '/project/:projectId/storytellers/:storytellerId/edit',
-      builder: (context, state) => StorytellerFormScreen(
-        projectId: state.pathParameters['projectId'] ?? '',
-        storytellerId: state.pathParameters['storytellerId'],
-      ),
+      builder: (context, state) => _storytellerForm(state),
     ),
   ],
 ];
+
+Widget _storytellerForm(GoRouterState state) => StorytellerFormScreen(
+  projectId: state.pathParameters['projectId'] ?? '',
+  storytellerId: state.pathParameters['storytellerId'],
+  fromProjectPage: openedFromProjectPage(state.uri),
+);
 
 Widget _recordingScreen(GoRouterState state) {
   final extra = state.extra;

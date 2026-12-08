@@ -183,6 +183,16 @@ class _Server extends ProjectStorytellersNotifier {
     _stored.add(_storyteller('new', name));
     return null;
   }
+
+  @override
+  Future<Storyteller?> update(
+    String id, {
+    String? name,
+    StorytellerSex? sex,
+    int? age,
+    String? location,
+    String? dialect,
+  }) async => null;
 }
 
 class _Admin extends FakeAuthNotifier {
@@ -542,6 +552,30 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Close'));
     await settle(tester);
     await tester.tap(find.bySemanticsLabel('Back'));
+    await settle(tester);
+    expect(addressOf(app), '/project/p1/settings');
+  });
+
+  testWidgets('a form opened from the project page closes and saves back to '
+      'it', (tester) async {
+    final app = await _pumpWeb(
+      tester,
+      at: '/project/p1/storytellers/new?from=project',
+      overrides: [
+        projectStorytellersNotifierProvider.overrideWith(_Server.new),
+        projectRepositoryProvider.overrideWithValue(_LoadedProject()),
+      ],
+    );
+
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await settle(tester);
+    expect(addressOf(app), '/project/p1/settings');
+
+    app
+        .read(routerProvider)
+        .go('/project/p1/storytellers/s1/edit?from=project');
+    await settle(tester);
+    await tester.tap(find.text('Save'));
     await settle(tester);
     expect(addressOf(app), '/project/p1/settings');
   });
