@@ -32,7 +32,8 @@ Path: @/lib/core/network
   is provided via `authenticatedClientProvider` and consumed by **every** feature
   repository under `lib/features/*/data/repositories/` — with one deliberate,
   permanent exception, the auth repository (below). It injects the bearer
-  token, JSON-encodes bodies, and retries once after a 401 **only when** the
+  token, except while a refused «Sair» left it behind (ENG-3294, see
+  [../auth/docs.md](../auth/docs.md)), JSON-encodes bodies, and retries once after a 401 **only when** the
   `TokenRefresher` callback (wired to `handleUnauthorized` in
   [../auth/auth_notifier.dart](../auth/auth_notifier.dart)) reports a successful
   refresh. Every 401 invokes the refresher — there is no per-client guard
