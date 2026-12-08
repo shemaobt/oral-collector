@@ -871,6 +871,15 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_deleteFailed => 'No inap rausim rekoding';
 
   @override
+  String get recording_deleteEverywhereTitle => 'Rausim long olgeta hap?';
+
+  @override
+  String get recording_deleteEverywhereMessage => 'Yu no inap senisim bek.';
+
+  @override
+  String get recording_deleted => 'Rekoding i raus pinis';
+
+  @override
   String get recording_deleteFailedLocal =>
       'No inap rausim long seva. Rausim long lokal.';
 

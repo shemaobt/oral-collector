@@ -113,6 +113,11 @@ in their own stages.
 Deleting a recording from the recordings list is the first change to follow
 this rule; saving details and marking for cleaning take it with their screens.
 
+A recording only on the phone has no server to wait for (ENG-3160): it is
+deleted at once, with no question, and its audio waits in the trash for a day
+so «Desfazer» can give it back whole. A send that had started is stopped
+first, so nothing goes on with a row that is gone.
+
 ## Consequences
 
 - The app gains its first background-isolate usage; `compute` is the sanctioned

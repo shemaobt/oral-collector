@@ -432,6 +432,18 @@
   "recording_deleteMessage": "This will permanently delete this recording from your device. If it has been uploaded, it will also be removed from the server. This action cannot be undone.",
   "recording_deleteNoPermission": "You do not have permission to delete this recording",
   "recording_deleteFailed": "Failed to delete recording",
+  "recording_deleteEverywhereTitle": "Delete from everywhere?",
+  "@recording_deleteEverywhereTitle": {
+    "description": "Question before deleting a recording that is already in the project: it leaves the project and this phone."
+  },
+  "recording_deleteEverywhereMessage": "This can't be undone.",
+  "@recording_deleteEverywhereMessage": {
+    "description": "Under the question that deletes a recording from the project: the delete is final."
+  },
+  "recording_deleted": "Recording deleted",
+  "@recording_deleted": {
+    "description": "Quick notice after a recording that was only on this phone is deleted; it comes with Undo."
+  },
   "recording_deleteFailedLocal": "Failed to delete from server. Removing locally.",
   "recording_cleaningStatusFailed": "Failed to update cleaning status on server",
   "recording_savedOnDeviceOnly": "Saved on this device — the server has not got this change yet. It will be sent on its own when the connection comes back.",

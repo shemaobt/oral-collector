@@ -841,6 +841,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_deleteFailed => '녹음 삭제에 실패했습니다';
 
   @override
+  String get recording_deleteEverywhereTitle => '모든 곳에서 삭제할까요?';
+
+  @override
+  String get recording_deleteEverywhereMessage => '되돌릴 수 없어요.';
+
+  @override
+  String get recording_deleted => '녹음을 삭제했어요';
+
+  @override
   String get recording_deleteFailedLocal => '서버에서 삭제하지 못했습니다. 로컬에서 제거합니다.';
 
   @override

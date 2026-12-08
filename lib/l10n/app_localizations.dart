@@ -1610,6 +1610,24 @@ abstract class AppLocalizations {
   /// **'Failed to delete recording'**
   String get recording_deleteFailed;
 
+  /// Question before deleting a recording that is already in the project: it leaves the project and this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from everywhere?'**
+  String get recording_deleteEverywhereTitle;
+
+  /// Under the question that deletes a recording from the project: the delete is final.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone.'**
+  String get recording_deleteEverywhereMessage;
+
+  /// Quick notice after a recording that was only on this phone is deleted; it comes with Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording deleted'**
+  String get recording_deleted;
+
   /// No description provided for @recording_deleteFailedLocal.
   ///
   /// In en, this message translates to:

@@ -881,6 +881,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_deleteFailed => 'Failed to delete recording';
 
   @override
+  String get recording_deleteEverywhereTitle => 'Delete from everywhere?';
+
+  @override
+  String get recording_deleteEverywhereMessage => 'This can\'t be undone.';
+
+  @override
+  String get recording_deleted => 'Recording deleted';
+
+  @override
   String get recording_deleteFailedLocal =>
       'Failed to delete from server. Removing locally.';
 

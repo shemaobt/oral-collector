@@ -868,6 +868,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_deleteFailed => 'Gagal menghapus rekaman';
 
   @override
+  String get recording_deleteEverywhereTitle => 'Hapus dari semua tempat?';
+
+  @override
+  String get recording_deleteEverywhereMessage => 'Ini tidak bisa dibatalkan.';
+
+  @override
+  String get recording_deleted => 'Rekaman dihapus';
+
+  @override
   String get recording_deleteFailedLocal =>
       'Gagal menghapus dari server. Menghapus secara lokal.';
 

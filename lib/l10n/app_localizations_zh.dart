@@ -839,6 +839,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_deleteFailed => '删除录音失败';
 
   @override
+  String get recording_deleteEverywhereTitle => '从所有地方删除？';
+
+  @override
+  String get recording_deleteEverywhereMessage => '此操作无法撤销。';
+
+  @override
+  String get recording_deleted => '录音已删除';
+
+  @override
   String get recording_deleteFailedLocal => '从服务器删除失败。已从本地移除。';
 
   @override

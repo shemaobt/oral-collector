@@ -871,6 +871,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_deleteFailed => 'فشل في حذف التسجيل';
 
   @override
+  String get recording_deleteEverywhereTitle => 'حذف من كل مكان؟';
+
+  @override
+  String get recording_deleteEverywhereMessage => 'لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get recording_deleted => 'حُذف التسجيل';
+
+  @override
   String get recording_deleteFailedLocal =>
       'فشل الحذف من الخادم. جارٍ الحذف محلياً.';
 

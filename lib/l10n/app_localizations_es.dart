@@ -887,6 +887,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_deleteFailed => 'Error al eliminar grabación';
 
   @override
+  String get recording_deleteEverywhereTitle =>
+      '¿Eliminar de todos los lugares?';
+
+  @override
+  String get recording_deleteEverywhereMessage => 'No se puede deshacer.';
+
+  @override
+  String get recording_deleted => 'Grabación eliminada';
+
+  @override
   String get recording_deleteFailedLocal =>
       'Error al eliminar del servidor. Eliminando localmente.';
 

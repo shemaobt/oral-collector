@@ -117,30 +117,14 @@ Future<bool> deleteRecording(
   LocalRecordingEntity recording,
 ) async {
   final l10n = AppLocalizations.of(context);
-  final confirmed = await showAppQuestion<bool>(
-    context: context,
-    title: l10n.recording_deleteTitle,
-    message: l10n.recording_deleteMessage,
-    actionsBuilder: (dialog) => [
-      AppButton(
-        label: l10n.common_cancel,
-        tone: HandCutButtonTone.quiet,
-        size: HandCutButtonSize.small,
-        onPressed: () => Navigator.of(dialog).pop(false),
-      ),
-      AppButton(
-        label: l10n.common_delete,
-        tone: HandCutButtonTone.danger,
-        size: HandCutButtonSize.small,
-        onPressed: () => Navigator.of(dialog).pop(true),
-      ),
-    ],
-  );
-  if (confirmed != true) return false;
+  final notice = quickNoticeOf(context);
+  final inProject = recording.serverId != null;
+  if (inProject && await _askDeleteEverywhere(context, l10n) != true) {
+    return false;
+  }
 
-  final result = await ref
-      .read(recordingsListNotifierProvider.notifier)
-      .deleteRecording(recording);
+  final list = ref.read(recordingsListNotifierProvider.notifier);
+  final result = await list.deleteRecording(recording);
   if (!context.mounted) return false;
   switch (result) {
     case DeleteRecordingResult.forbidden:
@@ -160,6 +144,17 @@ Future<bool> deleteRecording(
     case DeleteRecordingResult.ok:
       break;
   }
+  if (!inProject) {
+    Future<void> undo() async {
+      if (await list.undoDelete(recording.id)) return;
+      notice.show(l10n.common_undoFailed, tone: QuickNoticeTone.failed);
+    }
+
+    notice.show(
+      l10n.recording_deleted,
+      action: QuickNoticeAction.undo(() => unawaited(undo())),
+    );
+  }
   if (ref.read(syncNotifierProvider).isOnline) {
     unawaited(
       ref
@@ -169,6 +164,29 @@ Future<bool> deleteRecording(
   }
   return true;
 }
+
+Future<bool?> _askDeleteEverywhere(
+  BuildContext context,
+  AppLocalizations l10n,
+) => showAppQuestion<bool>(
+  context: context,
+  title: l10n.recording_deleteEverywhereTitle,
+  message: l10n.recording_deleteEverywhereMessage,
+  actionsBuilder: (dialog) => [
+    AppButton(
+      label: l10n.common_cancel,
+      tone: HandCutButtonTone.quiet,
+      size: HandCutButtonSize.small,
+      onPressed: () => Navigator.of(dialog).pop(false),
+    ),
+    AppButton(
+      label: l10n.common_delete,
+      tone: HandCutButtonTone.danger,
+      size: HandCutButtonSize.small,
+      onPressed: () => Navigator.of(dialog).pop(true),
+    ),
+  ],
+);
 
 Future<void> runNeedAction(
   BuildContext context,
