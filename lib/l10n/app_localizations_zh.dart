@@ -3779,6 +3779,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get recording_secondSubcategory => '子类别';
+
+  @override
   String get recording_spaceKeyHint => '空格键：播放或暂停';
 
   @override

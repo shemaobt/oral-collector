@@ -3991,6 +3991,9 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get recording_secondSubcategory => 'Kategoria ndogo';
+
+  @override
   String get recording_spaceKeyHint => 'Kitufe cha nafasi: cheza au sitisha';
 
   @override

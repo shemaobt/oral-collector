@@ -3957,6 +3957,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get recording_secondSubcategory => 'Liklik grup';
+
+  @override
   String get recording_spaceKeyHint => 'Spes ki: pilai o pasim liklik';
 
   @override

@@ -1158,6 +1158,7 @@
   "recording_partOfCount": "{index} de {count}",
   "recording_splitOrigin": "Dividida de",
   "recording_alsoClassifiedAsLine": "Também classificada como {classification}",
+  "recording_secondSubcategory": "Subcategoria",
   "recording_spaceKeyHint": "Tecla espaço: ouvir ou pausar",
   "recording_needsTitle": "Falta",
   "recording_needNameTaken": "Já existe uma gravação com esse nome.",

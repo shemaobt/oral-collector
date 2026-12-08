@@ -3994,6 +3994,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get recording_secondSubcategory => 'Subcategory';
+
+  @override
   String get recording_spaceKeyHint => 'Space bar: play or pause';
 
   @override

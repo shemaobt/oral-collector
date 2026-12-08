@@ -3957,6 +3957,9 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get recording_secondSubcategory => 'Subkategori';
+
+  @override
   String get recording_spaceKeyHint => 'Tombol spasi: putar atau jeda';
 
   @override
