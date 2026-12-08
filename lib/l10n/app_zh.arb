@@ -971,6 +971,10 @@
   "storyteller_howToRecordConsent": "如何记录同意",
   "storyteller_gotIt": "知道了",
   "storyteller_dialectHint": "例如：巴拉那州的 Kaingang 语",
+  "storyteller_nameHint": "例如：Dona Iraci",
+  "storyteller_ageHint": "例如：72",
+  "storyteller_locationHint": "例如：Rio das Cobras",
+  "storyteller_saved": "讲述者已保存",
   "storyteller_ageYearsShort": "{age}岁",
   "@storyteller_ageYearsShort": {
     "placeholders": {

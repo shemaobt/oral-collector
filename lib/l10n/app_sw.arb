@@ -878,6 +878,10 @@
   "storyteller_howToRecordConsent": "Jinsi ya kurekodi kibali",
   "storyteller_gotIt": "Nimeelewa",
   "storyteller_dialectHint": "Mf.: Kaingang wa Paraná",
+  "storyteller_nameHint": "Mf.: Dona Iraci",
+  "storyteller_ageHint": "Mf.: 72",
+  "storyteller_locationHint": "Mf.: Rio das Cobras",
+  "storyteller_saved": "Msimulizi amehifadhiwa",
   "storyteller_ageYearsShort": "miaka {age}",
   "@storyteller_ageYearsShort": {
     "placeholders": {

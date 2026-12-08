@@ -3285,6 +3285,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyteller_dialectHint => 'Ex. : kaingang du Paraná';
 
   @override
+  String get storyteller_nameHint => 'Ex. : Dona Iraci';
+
+  @override
+  String get storyteller_ageHint => 'Ex. : 72';
+
+  @override
+  String get storyteller_locationHint => 'Ex. : Rio das Cobras';
+
+  @override
+  String get storyteller_saved => 'Narrateur enregistré';
+
+  @override
   String storyteller_ageYearsShort(int age) {
     return '$age a';
   }

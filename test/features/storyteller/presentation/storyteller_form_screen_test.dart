@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,10 +13,14 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
+import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
+import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
+import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
@@ -35,12 +40,14 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
+import 'package:oral_collector/features/storyteller/presentation/storyteller_form.dart';
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 import 'package:oral_collector/features/storyteller/presentation/storytellers_list_screen.dart';
 import 'package:oral_collector/features/sync/data/pending_metadata_request.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
 import 'package:oral_collector/shared/widgets/app_field.dart';
+import 'package:oral_collector/shared/widgets/app_window.dart';
 
 import '../../../support/notice_fill.dart';
 import '../../../support/router_app.dart';
@@ -324,6 +331,69 @@ Future<LocalStorytellerRepository> _openForm(
     ],
   );
   return phone;
+}
+
+class _SilentProjects implements ProjectRepository {
+  @override
+  Future<Never> getProject(String id) => Completer<Never>().future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected in test');
+}
+
+Future<(LocalStorytellerRepository, ProviderContainer)> _openPage(
+  WidgetTester tester, {
+  StorytellerRepository? server,
+  bool web = false,
+}) async {
+  final db = AppDatabase.forTesting(NativeDatabase.memory());
+  addTearDown(db.close);
+  final phone = LocalStorytellerRepository(db);
+  _recordings = LocalRecordingRepository(db);
+  final app = await pumpApp(
+    tester,
+    at: '/project/p1/settings',
+    size: const Size(1280, 998),
+    settled: false,
+    overrides: [
+      localStorytellerRepositoryProvider.overrideWithValue(phone),
+      storytellerApiRepositoryProvider.overrideWithValue(
+        server ?? _EmptyServer(),
+      ),
+      localRecordingRepositoryProvider.overrideWithValue(_recordings),
+      isWebPlatformProvider.overrideWithValue(web),
+      canManageProjectProvider('p1').overrideWithValue(true),
+      projectRepositoryProvider.overrideWithValue(_SilentProjects()),
+    ],
+  );
+  await _frames(tester);
+  return (phone, app);
+}
+
+Future<void> _frames(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> _press(WidgetTester tester, Finder target) async {
+  await tester.tap(target);
+  await _frames(tester);
+}
+
+Finder _inWindow(Finder target) =>
+    find.descendant(of: find.byType(AppWindow), matching: target);
+
+String _address(ProviderContainer app) =>
+    app.read(routerProvider).routerDelegate.currentConfiguration.uri.toString();
+
+Future<void> _fillNew(WidgetTester tester) async {
+  await _press(tester, find.text('New storyteller'));
+  await tester.enterText(_inWindow(find.byType(AppField)).first, 'Beto Nzinga');
+  await _press(tester, find.text('Female'));
+  await _press(tester, find.text(_consent));
+  await _press(tester, find.text('Save'));
 }
 
 Finder get _name => find.byType(AppField).at(0);
@@ -767,5 +837,41 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('Save')),
       isSemantics(isEnabled: true),
     );
+  });
+
+  group('web window', () {
+    testWidgets('«New storyteller» creates her once, closes the window and the '
+        'page lists her', (tester) async {
+      final (phone, app) = await _openPage(tester);
+
+      await _fillNew(tester);
+
+      final [saved] = await phone.getPendingSyncs();
+      expect(saved.name, 'Beto Nzinga');
+      expect(saved.externalAcceptanceConfirmed, isTrue);
+      expect(find.byType(StorytellerForm), findsNothing);
+      expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+      expect(find.text('Beto Nzinga'), findsOneWidget);
+      expect(find.text('Storyteller saved'), findsOneWidget);
+      expect(_address(app), '/project/p1/settings');
+    });
+
+    testWidgets('a save the server refuses keeps the window and says it could '
+        'not save', (tester) async {
+      final (phone, _) = await _openPage(
+        tester,
+        web: true,
+        server: _serverOver(
+          (_) async => http.Response('{"detail": "Not a member"}', 403),
+        ),
+      );
+
+      await _fillNew(tester);
+
+      const failed = 'Could not save. Try again.';
+      expect(noticeFill(tester, failed), AppColors.light.error);
+      expect(_inWindow(find.text('Beto Nzinga')), findsOneWidget);
+      expect(await phone.getByProject('p1', 'u1'), isEmpty);
+    });
   });
 }

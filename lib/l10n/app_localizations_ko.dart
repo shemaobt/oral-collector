@@ -3074,6 +3074,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_dialectHint => '예: 파라나의 카잉강어';
 
   @override
+  String get storyteller_nameHint => '예: Dona Iraci';
+
+  @override
+  String get storyteller_ageHint => '예: 72';
+
+  @override
+  String get storyteller_locationHint => '예: Rio das Cobras';
+
+  @override
+  String get storyteller_saved => '화자를 저장했습니다';
+
+  @override
   String storyteller_ageYearsShort(int age) {
     return '$age살';
   }

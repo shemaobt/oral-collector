@@ -3228,6 +3228,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_dialectHint => 'जैसे: पाराना की काइंगांग';
 
   @override
+  String get storyteller_nameHint => 'जैसे: Dona Iraci';
+
+  @override
+  String get storyteller_ageHint => 'जैसे: 72';
+
+  @override
+  String get storyteller_locationHint => 'जैसे: Rio das Cobras';
+
+  @override
+  String get storyteller_saved => 'कथाकार सहेजा गया';
+
+  @override
   String storyteller_ageYearsShort(int age) {
     return '$age वर्ष';
   }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/router/navigation.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_tile.dart';
@@ -10,7 +9,7 @@ import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/section_header.dart';
 import '../../../../shared/widgets/still_rows.dart';
 import '../../../auth/data/providers/role_provider.dart';
-import '../storyteller_form_location.dart';
+import '../storyteller_form.dart';
 import 'project_storytellers.dart';
 import 'storyteller_card.dart';
 
@@ -37,11 +36,8 @@ class StorytellersSection extends ConsumerWidget {
                     sign: Sign.plus,
                     tone: HandCutButtonTone.quiet,
                     size: HandCutButtonSize.small,
-                    onPressed: () => openScreen<void>(
-                      context,
-                      ref,
-                      storytellerFormLocation(projectId, fromProjectPage: true),
-                    ),
+                    onPressed: () =>
+                        showStorytellerWindow(context, projectId: projectId),
                   )
                 : null,
           ),

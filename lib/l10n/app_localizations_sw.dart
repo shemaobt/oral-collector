@@ -3228,6 +3228,18 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_dialectHint => 'Mf.: Kaingang wa Paraná';
 
   @override
+  String get storyteller_nameHint => 'Mf.: Dona Iraci';
+
+  @override
+  String get storyteller_ageHint => 'Mf.: 72';
+
+  @override
+  String get storyteller_locationHint => 'Mf.: Rio das Cobras';
+
+  @override
+  String get storyteller_saved => 'Msimulizi amehifadhiwa';
+
+  @override
   String storyteller_ageYearsShort(int age) {
     return 'miaka $age';
   }

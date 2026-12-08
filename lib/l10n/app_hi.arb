@@ -878,6 +878,10 @@
   "storyteller_howToRecordConsent": "सहमति कैसे दर्ज करें",
   "storyteller_gotIt": "समझ गया",
   "storyteller_dialectHint": "जैसे: पाराना की काइंगांग",
+  "storyteller_nameHint": "जैसे: Dona Iraci",
+  "storyteller_ageHint": "जैसे: 72",
+  "storyteller_locationHint": "जैसे: Rio das Cobras",
+  "storyteller_saved": "कथाकार सहेजा गया",
   "storyteller_ageYearsShort": "{age} वर्ष",
   "@storyteller_ageYearsShort": {
     "placeholders": {

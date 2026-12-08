@@ -3206,6 +3206,18 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_dialectHint => 'Olsem: Kaingang bilong Paraná';
 
   @override
+  String get storyteller_nameHint => 'Olsem: Dona Iraci';
+
+  @override
+  String get storyteller_ageHint => 'Olsem: 72';
+
+  @override
+  String get storyteller_locationHint => 'Olsem: Rio das Cobras';
+
+  @override
+  String get storyteller_saved => 'Stori man i stap seif pinis';
+
+  @override
   String storyteller_ageYearsShort(int age) {
     return '$age krismas';
   }

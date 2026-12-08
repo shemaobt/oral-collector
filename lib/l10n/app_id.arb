@@ -878,6 +878,10 @@
   "storyteller_howToRecordConsent": "Cara mencatat persetujuan",
   "storyteller_gotIt": "Mengerti",
   "storyteller_dialectHint": "Mis.: Kaingang dari Paraná",
+  "storyteller_nameHint": "Mis.: Dona Iraci",
+  "storyteller_ageHint": "Mis.: 72",
+  "storyteller_locationHint": "Mis.: Rio das Cobras",
+  "storyteller_saved": "Pencerita disimpan",
   "storyteller_ageYearsShort": "{age} thn",
   "@storyteller_ageYearsShort": {
     "placeholders": {
