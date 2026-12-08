@@ -338,31 +338,19 @@ Path: @/lib/features/recording/presentation
   rule and its rationale.
 - **Duplicate titles are handled at both ends of the save (ENG-71).** The
   backend deduplicates `POST /api/oc/recordings` by `(project_id, title)`, so
-  before saving, `ConfirmationStep._save` asks the server whether the resolved
-  title is already taken (`listRecordings(..., title:, limit: 1)` plus
-  `isTitleTaken` from
-  [../../../shared/utils/recording_title.dart](../../../shared/utils/recording_title.dart))
-  and stops with a snackbar so the user can rename. **Only a typed name stops
-  the save (ENG-3290).** A taken automatic name gets seconds as in the send
-  queue (ENG-3289): two lookups, and on web three create calls. On web a
-  finished copy of this same recording is a save that worked, not a clash, and
-  the name the last press sent is looked up first. The web save page keeps that
-  name with the draft, so a reopened page looks it up too, changes the recording
-  found (finished or cut short) to what the form shows, and a draft the
-  browser refuses to store never holds back the send. The web lookup of names
-  already sent is the exception to what follows: if it fails, the send stops,
-  because going ahead blind could make a second recording. **The title lookup is
-  best-effort by contract**: offline, with no active project, or on any API
-  failure it answers `false` and the save proceeds exactly as before — losing a
-  recording to a flaky lookup would be far worse than a late 409. That includes
-  a **30 s timeout** on the call, matching the upload paths' `_apiTimeout`: the
-  save blocks on this answer and the shared HTTP client bounds only the connect
-  phase, so a connected-but-silent server would otherwise hold the saving
-  spinner up forever. The form keeps one recording instant across every
-  press of the same recording (ENG-3288), so after a lost create answer the
-  web uploader can recognise the server's copy as its own and continue in it. The web
-  direct-upload path additionally catches the create call's name clash and,
-  for a typed name, shows the same message. On native the create happens later in the
+  on web `SaveRecordingNotifier` stops on the create call's name clash and says the
+  title is taken, so the user can rename. **Only a typed name stops the save
+  (ENG-3290).** A taken automatic name gets seconds as in the send queue
+  (ENG-3289), within three create calls. A finished copy of this same recording
+  is a save that worked, not a clash, and the name the last press sent is looked
+  up first. The web save page keeps that name with the draft, so a reopened page
+  looks it up too, changes the recording found (finished or cut short) to what
+  the form shows, and a draft the browser refuses to store never holds back the
+  send. If that lookup of names already sent fails, the send stops, because
+  going ahead blind could make a second recording. The form keeps one recording
+  instant across every press of the same recording (ENG-3288), so after a lost
+  create answer the web uploader can recognise the server's copy as its own and
+  continue in it. On native the create happens later in the
   sync engine, which parks the row in `uploadStatus='failed_conflict'`; the
   page's «Falta» then offers the rename, which opens the
   edit-details sheet, and `RecordingDetailNotifier.saveDetails` requeues the
@@ -371,9 +359,7 @@ Path: @/lib/features/recording/presentation
   `RecordingMutationResult.titleConflict` and the sheet, still open, says
   `recording_nameTaken` under the name field; nothing is written,
   so the row stays `failed_conflict` and the page keeps offering another
-  rename. The inline "already used" warning compares
-  `resolveRecordingTitle(text)` — the string the save actually persists — so a
-  trailing space cannot slip a duplicate past it. `RecordingsListState`'s *pending* filter includes it so a conflicted
+  rename. `RecordingsListState`'s *pending* filter includes it so a conflicted
   recording stays visible and actionable.
 - **A recording the create rule refuses for its description gets the same
   treatment (ENG-354).** The sync engine pre-flights `isDescriptionSufficient`

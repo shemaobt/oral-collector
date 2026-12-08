@@ -59,8 +59,8 @@ Path: @/packages/obt_lints
 - It enforces the design-token invariant owned by [/lib/core/theme/](/lib/core/theme)
   (see [/lib/core/theme/docs.md](/lib/core/theme/docs.md)): raw `Color(...)` /
   `Colors.*` are allowed **only** inside that directory — the
-  `AppColors`/`AppColorSet` palette, the `ThemeData` builders, the `AppPalettes`
-  decorative accents — plus `test/`. Everywhere
+  `AppColors`/`AppColorSet` palette, the `ThemeData` builders, the `GenreColors`
+  genre tones — plus `test/`. Everywhere
   else, app code is expected to read semantic tokens (`AppColors.of(context)`).
   ENG-183 burned the rest of the app down to zero such literals.
 - It likewise enforces the logging-facade invariant owned by
@@ -140,8 +140,9 @@ analysis_options (plugins + custom_lint.rules)             AvoidMaterialColors,
   [ADR-0007](/docs/adr/ADR-0007-lint-baseline.md) the color rules began at `info`
   with a pre-existing violation baseline in `lib/`. ENG-183/ENG-116 burned that
   baseline down to **zero** outside `lib/core/theme/**` (neutral anchors and a
-  few long-tail tokens added to `AppColors`, the categorical accents moved to
-  `AppPalettes`, and the one dynamic parser moved under the theme) and promoted
+  few long-tail tokens added to `AppColors`, the categorical accents moved under
+  the theme (today `GenreColors`), and the one dynamic parser moved under the
+  theme) and promoted
   both rules `info`→`warning`. Because these are `custom_lint` rules, `flutter
   analyze` never runs them and promoting their `LintCode` does not touch
   `analyzer: errors:`. CI-gating moved separately: ENG-158 removed
