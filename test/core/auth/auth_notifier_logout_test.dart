@@ -15,6 +15,7 @@ import 'package:oral_collector/core/providers/secure_storage_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final photo = XFile('f');
 
@@ -105,6 +106,8 @@ class _HeldStorage extends FlutterSecureStorage {
 class _MockReporter extends Mock implements ErrorReporter {}
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   late Map<String, String> stored;
   late _MockAuthRepository repo;
   late _MockReporter reporter;

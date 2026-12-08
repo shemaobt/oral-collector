@@ -16,6 +16,7 @@ import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/data/services/unowned_pending_claim.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -27,6 +28,8 @@ User _user(String id) =>
 typedef _Owners = Map<String, String?>;
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   late AppDatabase db;
   late _MockAuthRepository authRepo;
   late _MockConnectivity connectivity;

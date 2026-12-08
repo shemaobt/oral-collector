@@ -21,11 +21,11 @@ final projectNotifierProvider = NotifierProvider<ProjectNotifier, ProjectState>(
 );
 
 class ProjectNotifier extends Notifier<ProjectState> {
-  static const _activeProjectIdKey = 'active_project_id';
   static const _lookTimeout = Duration(seconds: 30);
 
   ({String name, String languageId, Set<String> listedBefore})? _unanswered;
   Future<void> _cacheLoaded = Future.value();
+  int _owner = 0;
 
   ProjectRepository get _repo => ref.read(projectRepositoryProvider);
   ProjectCache get _cache => ref.read(projectCacheProvider);
@@ -34,6 +34,8 @@ class ProjectNotifier extends Notifier<ProjectState> {
 
   @override
   ProjectState build() {
+    ref.onDispose(() => _owner++);
+    _unanswered = null;
     _cacheLoaded = _hydrateFromCache().onError<Exception>(
       (e, st) => ref.read(errorReporterProvider).reportError(e, st),
     );
@@ -41,7 +43,9 @@ class ProjectNotifier extends Notifier<ProjectState> {
   }
 
   Future<void> _hydrateFromCache() async {
+    final owner = _owner;
     final cached = await _cache.read();
+    if (owner != _owner) return;
     if (cached == null) {
       state = state.copyWith(cacheRead: true);
       return;
@@ -52,7 +56,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
     final active = await _restoreActiveProject(cached.projects);
     // _restoreActiveProject awaits prefs; a fetch can complete during that gap.
     // Re-check so the late hydration still can't clobber fresh server data.
-    if (state.lastFetched != null) return;
+    if (owner != _owner || state.lastFetched != null) return;
 
     state = state.copyWith(
       projects: cached.projects,
@@ -64,6 +68,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
   }
 
   Future<void> fetchProjects() async {
+    final owner = _owner;
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
@@ -73,6 +78,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
       ]);
       final projects = results[0] as List<Project>;
       final languages = results[1] as List<Language>;
+      if (owner != _owner) return;
 
       final enriched = _enrichWithLanguageNames(projects, languages);
       final active = await _restoreActiveProject(enriched);
@@ -99,13 +105,14 @@ class ProjectNotifier extends Notifier<ProjectState> {
       );
     } on Exception catch (e, st) {
       ref.read(errorReporterProvider).reportError(e, st);
+      if (owner != _owner) return;
       state = state.copyWith(isLoading: false, error: e);
     }
   }
 
   Future<void> setActiveProject(Project project) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_activeProjectIdKey, project.id);
+    await prefs.setString(activeProjectIdKey, project.id);
     state = state.copyWith(activeProject: project);
   }
 
@@ -286,14 +293,14 @@ class ProjectNotifier extends Notifier<ProjectState> {
 
   Future<Project?> _restoreActiveProject(List<Project> projects) async {
     final prefs = await SharedPreferences.getInstance();
-    final savedId = prefs.getString(_activeProjectIdKey);
+    final savedId = prefs.getString(activeProjectIdKey);
     Project? active;
     if (savedId != null) {
       active = projects.where((p) => p.id == savedId).firstOrNull;
     }
     if (active == null && projects.isNotEmpty) {
       active = projects.first;
-      await prefs.setString(_activeProjectIdKey, active.id);
+      await prefs.setString(activeProjectIdKey, active.id);
     }
     return active;
   }

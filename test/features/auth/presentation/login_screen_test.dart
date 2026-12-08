@@ -24,6 +24,7 @@ import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_password_field.dart';
 import 'package:oral_collector/shared/widgets/status_banner.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/router_app.dart';
 import '../../../support/system_back.dart';
@@ -122,6 +123,8 @@ Future<void> _loadFont(String family, List<String> files) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   setUpAll(() async {
     await _loadFont('Geist', ['Geist-Medium.ttf', 'Geist-SemiBold.ttf']);
     await _loadFont('CaveatBrush', ['CaveatBrush-Regular.ttf']);
