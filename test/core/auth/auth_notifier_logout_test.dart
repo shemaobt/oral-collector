@@ -5,12 +5,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_repository.dart';
 import 'package:oral_collector/core/auth/providers.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
+import 'package:oral_collector/core/providers/http_client_provider.dart';
 import 'package:oral_collector/core/providers/secure_storage_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
@@ -113,10 +117,11 @@ void main() {
   late _MockReporter reporter;
   late ProviderContainer container;
   late _MockConnectivity connectivity;
+  late List<http.BaseRequest> sent;
 
   const user = User(id: 'u1', email: 'a@b.com', isPlatformAdmin: false);
 
-  Future<void> signIn(FlutterSecureStorage storage) async {
+  void open(FlutterSecureStorage storage) {
     connectivity = _MockConnectivity();
     when(() => connectivity.isOnline).thenAnswer((_) async => true);
     container = ProviderContainer(
@@ -125,15 +130,26 @@ void main() {
         authRepositoryProvider.overrideWithValue(repo),
         errorReporterProvider.overrideWithValue(reporter),
         connectivityServiceProvider.overrideWithValue(connectivity),
+        httpClientProvider.overrideWithValue(
+          MockClient((request) async {
+            sent.add(request);
+            return http.Response('', 401);
+          }),
+        ),
       ],
     );
     addTearDown(container.dispose);
+  }
+
+  Future<void> signIn(FlutterSecureStorage storage) async {
+    open(storage);
     await container.read(authNotifierProvider.notifier).login('a@b.com', 'pw');
     expect(container.read(authNotifierProvider).isAuthenticated, isTrue);
   }
 
   setUp(() async {
     stored = {};
+    sent = [];
     FlutterSecureStorage.setMockInitialValues(stored);
     repo = _MockAuthRepository();
     reporter = _MockReporter();
@@ -420,6 +436,55 @@ void main() {
       await notifier().login('a@b.com', 'pw');
 
       expect(await notifier().handleUnauthorized(), isTrue);
+    });
+
+    group('a «Sair» the vault refused, at the next opening:', () {
+      setUp(() async {
+        final storage = _HeldStorage();
+        await signIn(storage);
+        storage.failOnce('delete access_token');
+        await notifier().logout();
+      });
+
+      Future<void> openAgain({required bool vaultRefuses}) async {
+        final storage = _HeldStorage();
+        if (vaultRefuses) storage.failOnce('delete access_token');
+        open(storage);
+        await notifier().restoreSession();
+      }
+
+      test('restores no one while the vault still refuses', () async {
+        await openAgain(vaultRefuses: true);
+
+        expect(container.read(authNotifierProvider).isAuthenticated, isFalse);
+      });
+
+      test('the online refresh asks the server nothing', () async {
+        when(() => repo.getMe('a1')).thenAnswer((_) async => user);
+        await openAgain(vaultRefuses: true);
+
+        await notifier().refreshSessionIfOnline();
+
+        verifyNever(() => repo.getMe(any()));
+        verifyNever(() => repo.refreshToken(any()));
+        expect(container.read(authNotifierProvider).isAuthenticated, isFalse);
+      });
+
+      test('a request sends no token and its 401 signs no one in', () async {
+        await openAgain(vaultRefuses: true);
+
+        await container.read(authenticatedClientProvider).get('/api/projects');
+
+        expect(sent.map((request) => request.headers['Authorization']), [null]);
+        verifyNever(() => repo.refreshToken(any()));
+        expect(container.read(authNotifierProvider).isAuthenticated, isFalse);
+      });
+
+      test('clears what stayed once the vault works again', () async {
+        await openAgain(vaultRefuses: false);
+
+        expectSignedOutOnDevice();
+      });
     });
   });
 

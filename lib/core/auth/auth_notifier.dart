@@ -4,6 +4,7 @@ import 'package:cross_file/cross_file.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/domain/entities/user.dart';
 import '../../features/project/data/project_cache.dart';
@@ -24,6 +25,7 @@ class AuthNotifier extends Notifier<AuthState> {
   static const _accessTokenKey = 'access_token';
   static const _refreshTokenKey = 'refresh_token';
   static const _cachedUserKey = 'cached_user';
+  static const _leftoversKey = 'sign_out_left_secrets';
   static const _errSecDuplicateItem = -25299;
 
   FlutterSecureStorage get _storage => ref.read(secureStorageProvider);
@@ -32,6 +34,9 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<bool>? _inFlightRefresh;
   int _session = 0;
   int _signingOut = 0;
+  bool _leftovers = false;
+
+  bool holdsLeftoversOfSignOut() => _leftovers;
 
   Future<void> _storageQueue = Future.value();
 
@@ -47,6 +52,10 @@ class AuthNotifier extends Notifier<AuthState> {
   /// without a logged-out flash and without blocking on the network.
   Future<void> restoreSession() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      _leftovers = prefs.getBool(_leftoversKey) ?? false;
+      if (_leftovers) return await _clearLeftovers();
+
       final accessToken = await _storage.read(key: _accessTokenKey);
       if (accessToken == null) return;
 
@@ -64,6 +73,7 @@ class AuthNotifier extends Notifier<AuthState> {
   /// Runs after [restoreSession] (and after the startup gate), so a slow or
   /// offline getMe never delays first frame.
   Future<void> refreshSessionIfOnline() async {
+    if (_leftovers) return;
     final session = _session;
     final accessToken = await _storage.read(key: _accessTokenKey);
     if (accessToken == null) return;
@@ -108,6 +118,7 @@ class AuthNotifier extends Notifier<AuthState> {
       await _handOverProjects(result.user);
       await _storeTokens(result.accessToken, result.refreshToken);
       await _storeUser(result.user);
+      await _forgetLeftovers();
       state = state.copyWith(currentUser: result.user, isLoading: false);
     } on Exception catch (e, st) {
       ref.read(errorReporterProvider).reportError(e, st);
@@ -127,6 +138,7 @@ class AuthNotifier extends Notifier<AuthState> {
       await _handOverProjects(result.user);
       await _storeTokens(result.accessToken, result.refreshToken);
       await _storeUser(result.user);
+      await _forgetLeftovers();
       state = state.copyWith(currentUser: result.user, isLoading: false);
     } on Exception catch (e, st) {
       ref.read(errorReporterProvider).reportError(e, st);
@@ -176,6 +188,7 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<bool> handleUnauthorized() async {
+    if (_leftovers) return false;
     final session = _session;
     final refreshed = await _tryRefresh();
     if (!refreshed && _isCurrent(session)) {
@@ -210,9 +223,10 @@ class AuthNotifier extends Notifier<AuthState> {
       refreshToken = await _storage
           .read(key: _refreshTokenKey)
           .onError<PlatformException>((_, _) => null);
-      await _serialized(_clearTokens).onError<PlatformException>(
-        (e, st) => ref.read(errorReporterProvider).reportError(e, st),
-      );
+      await _serialized(_clearTokens).onError<PlatformException>((e, st) {
+        ref.read(errorReporterProvider).reportError(e, st);
+        return _keepLeftovers();
+      });
     } finally {
       _signingOut--;
       _session++;
@@ -259,6 +273,23 @@ class AuthNotifier extends Notifier<AuthState> {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
     await _storage.delete(key: _cachedUserKey);
+  }
+
+  Future<void> _keepLeftovers() async {
+    _leftovers = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_leftoversKey, true);
+  }
+
+  Future<void> _clearLeftovers() async {
+    await _clearTokens();
+    await _forgetLeftovers();
+  }
+
+  Future<void> _forgetLeftovers() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_leftoversKey);
+    _leftovers = false;
   }
 
   Future<void> _storeUser(User user) =>
