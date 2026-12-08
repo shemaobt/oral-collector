@@ -354,8 +354,9 @@ A screen is judged on a running app beside its approved board: [ADR-0015](docs/a
 
 - Run against a local tripod-api with a local Postgres; its `DATABASE_URL` is never staging's or production's.
 - Give the API `GCS_OC_BUCKET=tripod-image-uploads-staging`. Unset, it uploads to production's bucket.
-- Always give the app `--dart-define=BACKEND_URL=…`. A debug build with no value talks to production.
-- The Android emulator reaches the host at `10.0.2.2`, and the web build's port must be in the API's `CORS_ORIGINS`.
+- Run the app as a debug or profile build (`flutter run`, `flutter run -d chrome`), never a release build: release ignores `BACKEND_URL` and talks to production, and `flutter build web` is release by default.
+- Always give that run `--dart-define=BACKEND_URL=…`. A debug or profile build with no value talks to production too.
+- The Android emulator reaches the host at `10.0.2.2`, and the browser run's port (`--web-port`) must be in the API's `CORS_ORIGINS`.
 
 ---
 

@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-08
+- Epic: —
 - Related: ENG-3249, ENG-3023, ENG-3040, ENG-3045 to ENG-3066, ADR-0002, ADR-0012
 
 ## Context
@@ -13,7 +14,7 @@ The redesign decided how the app moves one ticket at a time. Those decisions liv
 The app moves one way, and the kit carries it.
 
 1. There is one set of times and curves, `MotionScale` and `AppMotion`.
-2. The app stands still when the phone or the browser asks for less motion. The iPhone's own screen slide is the one movement that stays.
+2. The app stands still when the phone or the browser asks for less motion.
 3. A pressed piece shrinks and springs back, and no ink spreads. With less motion it only darkens.
 4. Sheets rise from the bottom and questions appear, each through its one helper. On a wide window a sheet opens as a centred window.
 5. On Android a screen opens from the side over 40 px. The iPhone keeps its own slide and edge swipe. The web only fades.
@@ -29,3 +30,4 @@ The app moves one way, and the kit carries it.
 - A screen gets its motion by using kit pieces (ADR-0012), and a change of pace is made once.
 - Motion is judged in review, on a running app (ADR-0015).
 - A spinner left on a screen not yet rebuilt is a defect against this decision, not an exception to it.
+- Known gap: with less motion asked for, the iPhone's screen slide still moves.

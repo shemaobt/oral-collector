@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-08
+- Epic: —
 - Related: ENG-3249, ADR-0012, ADR-0014
 
 ## Context
@@ -12,7 +13,7 @@ A widget test can pass while a screen looks nothing like its approved board, and
 
 A screen is judged by looking at it, and tests are kept for what must not break unseen.
 
-1. A screen change is reviewed by running the app on the phone simulator and the web build in a browser, beside the approved board, light and dark.
+1. A screen change is reviewed by running the app on the phone simulator and in a browser, beside the approved board, light and dark. Neither run is a release build, which only talks to production.
 2. Sizes, gaps, colours, order, words, signs, motion, screen-reader labels, text scale and right-to-left are review lines, not tests. A broken flow fails the review.
 3. Tests are written only for:
    - data: a recording, its file, its upload, a delete, the local database;

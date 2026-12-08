@@ -28,8 +28,9 @@ Path: @/lib/shared/widgets
   tap leaves a recording going (ENG-3123); only saving holds it. Sign-out,
   from the web menu or Profile, waits for the recording to end (ENG-3124). A stop from
   outside the app while the recording screen is not in view opens the save
-  form over the current screen. Sign-in screens stay outside it, and the phone
-  opens most inner screens over it.
+  form over the current screen. The sign-in screens, the kit catalogue and
+  `/new-storyteller` stay outside it, and the phone opens most inner screens
+  over it.
 - While a recording goes on (recording or paused), on the phone layout the
   shell puts `RecordingBand` above every screen that has the bar: a brick
   hand-cut button (tone `record`, size `band`) «Gravando · 3:12» with
