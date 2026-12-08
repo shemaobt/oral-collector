@@ -60,8 +60,22 @@ final directRecordingUploaderProvider = Provider<DirectRecordingUploader>((
     recordingApi: ref.watch(recordingApiRepositoryProvider),
     resumableUploadService: ref.watch(resumableUploadServiceProvider),
     recordingRepo: ref.watch(localRecordingRepositoryProvider),
+    busy: ref.read(webSendsBusyProvider.notifier),
   );
 });
+
+final webSendsBusyProvider = NotifierProvider<WebSendsBusy, Set<String>>(
+  WebSendsBusy.new,
+);
+
+class WebSendsBusy extends Notifier<Set<String>> implements WebSendsHolder {
+  @override
+  Set<String> build() => const {};
+
+  void hold(String id) => state = {...state, id};
+
+  void release(String id) => state = {...state}..remove(id);
+}
 
 /// Every recording that still owes the server a metadata write, keyed by local
 /// id and by server id (ENG-405).

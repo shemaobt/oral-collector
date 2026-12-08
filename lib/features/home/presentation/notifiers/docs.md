@@ -27,8 +27,8 @@ Path: @/lib/features/home/presentation/notifiers
   `failed_*` statuses and the refusals; `failed`, still queued, does not
   count). Device-only, so it reads at once offline and stays empty on web.
 - `HomeState.notFinishedCount` feeds the web's row «não terminou de enviar»:
-  the browser's `web_uploading` rows of the active project
-  (`getPendingWebUploads`). It stays 0 off the web.
+  the length of `stoppedWebSendsProvider`, the same list as «Precisa de
+  você» on Gravações, followed live. It stays 0 off the web.
 - Every device-side number above counts only the signed-in person's rows
   (`userId`); what the server holds counts for everyone. The notifier
   reloads when the signed-in person changes, and reads 0 with nobody signed in.

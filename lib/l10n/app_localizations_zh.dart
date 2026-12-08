@@ -805,6 +805,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_notFound => '未找到录音';
 
   @override
+  String get recording_gone => '这段录音已不在这里。';
+
+  @override
+  String get recording_seeRecordings => '查看录音';
+
+  @override
   String get recording_splitRecording => '编辑录音';
 
   @override
@@ -1687,6 +1693,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_resumeSizeMismatch => '这是另一个文件。请选择您正在上传的那个完全相同的文件。';
+
+  @override
+  String recording_sendStoppedAt(int percent) {
+    return '发送停在了 $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration。请重新选择同一个文件以继续。';
+  }
+
+  @override
+  String get recording_pickFileAgain => '选择文件';
 
   @override
   String import_largeFileWarning(String size) {
