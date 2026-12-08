@@ -689,16 +689,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Esta gravação será excluída permanentemente.';
 
   @override
-  String get recording_leaveTitle => 'Sair sem salvar?';
-
-  @override
-  String get recording_leaveMessage =>
-      'O áudio fica guardado — você pode terminar depois em gravações não salvas. Apagar agora não tem volta.';
-
-  @override
-  String get recording_keepForLater => 'Guardar para depois';
-
-  @override
   String get recording_saved => 'Gravação salva';
 
   @override
@@ -2212,6 +2202,16 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get admin_cleaningNotLoaded =>
       'Não deu para carregar a fila de limpeza. Puxe para tentar de novo.';
+
+  @override
+  String get admin_statsNotLoadedWeb => 'Não deu para carregar os números.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Não deu para carregar os projetos.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Não deu para carregar a fila de limpeza.';
 
   @override
   String get admin_totalProjects => 'projetos';

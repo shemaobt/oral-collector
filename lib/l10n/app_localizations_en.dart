@@ -683,16 +683,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This recording will be permanently deleted.';
 
   @override
-  String get recording_leaveTitle => 'Leave without saving?';
-
-  @override
-  String get recording_leaveMessage =>
-      'The audio is kept — you can finish it later from unsaved recordings. Deleting it now cannot be undone.';
-
-  @override
-  String get recording_keepForLater => 'Keep for later';
-
-  @override
   String get recording_saved => 'Recording saved';
 
   @override
@@ -2201,6 +2191,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get admin_cleaningNotLoaded =>
       'Couldn\'t load the cleaning queue. Pull to try again.';
+
+  @override
+  String get admin_statsNotLoadedWeb => 'Couldn\'t load the numbers.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Couldn\'t load the projects.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => 'Couldn\'t load the cleaning queue.';
 
   @override
   String get admin_totalProjects => 'projects';

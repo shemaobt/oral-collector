@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/router/navigation.dart';
+import '../../../core/router/tab_visits.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_shell.dart';
@@ -41,8 +44,15 @@ class AdminDashboardScreen extends ConsumerStatefulWidget {
       _AdminDashboardScreenState();
 }
 
-class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
+class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen>
+    with RefreshOnReturn {
   _Section _selected = _Section.overview;
+
+  @override
+  ShellTab get tab => ShellTab.admin;
+
+  @override
+  void refreshOnReturn() => unawaited(_refresh());
 
   @override
   void initState() {
@@ -64,7 +74,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   }
 
   Future<void> _refresh() async {
-    if (!ref.read(syncNotifierProvider).isOnline) return;
+    if (!ref.read(isPlatformAdminProvider) ||
+        !ref.read(syncNotifierProvider).isOnline) {
+      return;
+    }
+    AdminPart.values.forEach(quickNoticeOf(context).drop);
     await ref.read(adminNotifierProvider.notifier).fetchAll();
   }
 
@@ -75,15 +89,23 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       return;
     }
     final l10n = AppLocalizations.of(context);
+    final onWeb = ref.read(isWebPlatformProvider);
+    final retry = QuickNoticeAction(l10n.common_retry, () {
+      if (mounted) unawaited(_refresh());
+    });
     for (final part in parts) {
       showQuickNotice(
         context,
         switch (part) {
+          AdminPart.stats when onWeb => l10n.admin_statsNotLoadedWeb,
           AdminPart.stats => l10n.admin_statsNotLoaded,
+          AdminPart.projects when onWeb => l10n.admin_projectsNotLoadedWeb,
           AdminPart.projects => l10n.admin_projectsNotLoaded,
+          AdminPart.cleaningQueue when onWeb => l10n.admin_cleaningNotLoadedWeb,
           AdminPart.cleaningQueue => l10n.admin_cleaningNotLoaded,
         },
         tone: QuickNoticeTone.failed,
+        action: onWeb ? retry : null,
         key: part,
         uncut: true,
       );
@@ -107,9 +129,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     );
 
     ref.listen(syncNotifierProvider.select((s) => s.isOnline), (prev, next) {
-      if (next && prev == false) {
-        ref.read(adminNotifierProvider.notifier).fetchAll();
-      }
+      if (next && prev == false) _refresh();
     });
 
     ref.listen<Object?>(adminNotifierProvider.select((s) => s.error), (
@@ -131,10 +151,21 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         : _selected;
 
     final firstLoad = adminState.isLoading && adminState.stats == null;
-    final projectsUnknown = _notKnown(
-      adminState,
-      AdminPart.projects,
-      isOffline,
+    final projectsFailed = adminState.failedParts.contains(AdminPart.projects);
+    final offlineBand = StatusBanner(
+      sign: Sign.offline,
+      text: l10n.admin_offline,
+      margin: wide
+          ? EdgeInsets.zero
+          : const EdgeInsets.only(bottom: SpacingScale.s12),
+    );
+    final projects = ProjectsSection(
+      wide: wide,
+      projects: adminState.projects,
+      unknown: _notKnown(adminState, AdminPart.projects, isOffline),
+      failed: !adminState.isLoading && !isOffline && projectsFailed,
+      waiting: adminState.isLoading && adminState.projects.isEmpty,
+      onRetry: isWeb ? _refresh : null,
     );
     final body = switch (shown) {
       _Section.cleaning when firstLoad && isWeb => const AppTile(
@@ -145,32 +176,18 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: wide ? adminWidePartGap : 0,
         children: [
-          if (isOffline)
-            StatusBanner(
-              sign: Sign.offline,
-              text: l10n.admin_offline,
-              margin: wide
-                  ? EdgeInsets.zero
-                  : const EdgeInsets.only(bottom: SpacingScale.s12),
-            ),
+          if (isOffline) offlineBand,
           OverviewSection(
             wide: wide,
             stats: adminState.stats,
             unknown: _notKnown(adminState, AdminPart.stats, isOffline),
           ),
-          if (wide)
-            ProjectsSection(
-              wide: true,
-              unknown: projectsUnknown,
-              projects: adminState.projects,
-              waiting: adminState.isLoading && adminState.projects.isEmpty,
-            ),
+          if (wide) projects,
         ],
       ),
-      _Section.projects => ProjectsSection(
-        projects: adminState.projects,
-        unknown: projectsUnknown,
-        waiting: adminState.isLoading && adminState.projects.isEmpty,
+      _Section.projects => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [if (isOffline) offlineBand, projects],
       ),
       _Section.cleaning => CleaningSection(
         recordings: adminState.cleaningQueue,

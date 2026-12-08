@@ -60,11 +60,7 @@ Future<bool> _leavesWhatIsKept(BuildContext context, WidgetRef ref) async {
 Future<bool> _lostFormLetGo(BuildContext context, WidgetRef ref) async {
   final waiting = ref.read(pendingRecordingDecisionProvider);
   if (waiting == null || waiting.sessionId != null) return true;
-  final choice = await showLeaveRecordingDialog(
-    context,
-    canKeepForLater: false,
-  );
-  if (choice == null) return false;
+  if (!await showLeaveRecordingDialog(context)) return false;
   await file_ops.deleteFile(waiting.filePath);
   ref.read(pendingRecordingDecisionProvider.notifier).state = null;
   return true;

@@ -672,16 +672,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_discardMessage => 'Dispela rekoding bai lus olgeta.';
 
   @override
-  String get recording_leaveTitle => 'Lusim na i no seivim?';
-
-  @override
-  String get recording_leaveMessage =>
-      'Rekoding i stap yet — yu inap pinisim bihain long ol rekoding i no seiv yet. Sapos yu tromoi nau, em bai lus olgeta.';
-
-  @override
-  String get recording_keepForLater => 'Holim bilong bihain';
-
-  @override
   String get recording_saved => 'Rekoding i sev pinis';
 
   @override
@@ -2184,6 +2174,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get admin_cleaningNotLoaded =>
       'I no inap lodim lain bilong klining. Pulim i go daun na traim gen.';
+
+  @override
+  String get admin_statsNotLoadedWeb => 'I no inap lodim ol namba.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'I no inap lodim ol projek.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'I no inap lodim lain bilong klining.';
 
   @override
   String get admin_totalProjects => 'ol projek';

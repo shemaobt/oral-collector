@@ -697,16 +697,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cet enregistrement sera définitivement supprimé.';
 
   @override
-  String get recording_leaveTitle => 'Quitter sans enregistrer ?';
-
-  @override
-  String get recording_leaveMessage =>
-      'L\'audio est conservé — vous pourrez le terminer plus tard depuis les enregistrements non sauvegardés. Le supprimer maintenant est irréversible.';
-
-  @override
-  String get recording_keepForLater => 'Garder pour plus tard';
-
-  @override
   String get recording_saved => 'Enregistrement sauvegardé';
 
   @override
@@ -2243,6 +2233,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get admin_cleaningNotLoaded =>
       'Impossible de charger la file de nettoyage. Tirez vers le bas pour réessayer.';
+
+  @override
+  String get admin_statsNotLoadedWeb => 'Impossible de charger les chiffres.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Impossible de charger les projets.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Impossible de charger la file de nettoyage.';
 
   @override
   String get admin_totalProjects => 'projets';

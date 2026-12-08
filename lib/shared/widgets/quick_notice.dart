@@ -82,6 +82,14 @@ class QuickNotice {
       uncut: uncut || action != null,
     ),
   );
+
+  void drop(Object key) {
+    final stage = _stages[_overlay];
+    if (stage == null) return;
+    final at = stage.waiting.indexWhere((r) => r.key == key);
+    if (at >= 0) stage.waiting.removeAt(at).onGone?.call();
+    if (stage.request?.key == key) _takeDown(_overlay, stage);
+  }
 }
 
 class _Request {
@@ -137,6 +145,20 @@ void _ask(OverlayState overlay, _Request ask) {
   }
 }
 
+void _takeDown(OverlayState overlay, _Stage stage) {
+  final request = stage.request;
+  stage.entry!
+    ..remove()
+    ..dispose();
+  stage
+    ..entry = null
+    ..request = null;
+  request?.onGone?.call();
+  if (stage.waiting.isNotEmpty) {
+    _present(overlay, stage, stage.waiting.removeAt(0));
+  }
+}
+
 void _present(OverlayState overlay, _Stage stage, _Request ask) {
   final context = overlay.context;
   final colors = AppColors.of(context);
@@ -168,15 +190,7 @@ void _present(OverlayState overlay, _Stage stage, _Request ask) {
         if (stage.entry == entry) stage.leaving = true;
       },
       onGone: () {
-        if (stage.entry != entry) return;
-        stage.entry = null;
-        stage.request = null;
-        entry.remove();
-        entry.dispose();
-        ask.onGone?.call();
-        if (stage.waiting.isNotEmpty) {
-          _present(overlay, stage, stage.waiting.removeAt(0));
-        }
+        if (stage.entry == entry) _takeDown(overlay, stage);
       },
     ),
   );

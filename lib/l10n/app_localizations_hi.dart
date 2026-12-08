@@ -676,16 +676,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह रिकॉर्डिंग स्थायी रूप से हटा दी जाएगी।';
 
   @override
-  String get recording_leaveTitle => 'बिना सहेजे बाहर जाएं?';
-
-  @override
-  String get recording_leaveMessage =>
-      'ऑडियो सुरक्षित रहता है — आप इसे बाद में बिना सहेजी गई रिकॉर्डिंग से पूरा कर सकते हैं। अभी हटाने पर वापस नहीं आएगा।';
-
-  @override
-  String get recording_keepForLater => 'बाद के लिए रखें';
-
-  @override
   String get recording_saved => 'रिकॉर्डिंग सहेजी गई';
 
   @override
@@ -2203,6 +2193,15 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get admin_cleaningNotLoaded =>
       'सफ़ाई की कतार लोड नहीं हो सकी। दोबारा कोशिश करने के लिए नीचे खींचें।';
+
+  @override
+  String get admin_statsNotLoadedWeb => 'आँकड़े लोड नहीं हो सके।';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'प्रोजेक्ट लोड नहीं हो सके।';
+
+  @override
+  String get admin_cleaningNotLoadedWeb => 'सफ़ाई की कतार लोड नहीं हो सकी।';
 
   @override
   String get admin_totalProjects => 'प्रोजेक्ट';

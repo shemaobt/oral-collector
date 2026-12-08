@@ -1286,24 +1286,6 @@ abstract class AppLocalizations {
   /// **'This recording will be permanently deleted.'**
   String get recording_discardMessage;
 
-  /// No description provided for @recording_leaveTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave without saving?'**
-  String get recording_leaveTitle;
-
-  /// No description provided for @recording_leaveMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The audio is kept — you can finish it later from unsaved recordings. Deleting it now cannot be undone.'**
-  String get recording_leaveMessage;
-
-  /// No description provided for @recording_keepForLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep for later'**
-  String get recording_keepForLater;
-
   /// No description provided for @recording_saved.
   ///
   /// In en, this message translates to:
@@ -3463,6 +3445,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load the cleaning queue. Pull to try again.'**
   String get admin_cleaningNotLoaded;
+
+  /// No description provided for @admin_statsNotLoadedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the numbers.'**
+  String get admin_statsNotLoadedWeb;
+
+  /// No description provided for @admin_projectsNotLoadedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the projects.'**
+  String get admin_projectsNotLoadedWeb;
+
+  /// No description provided for @admin_cleaningNotLoadedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the cleaning queue.'**
+  String get admin_cleaningNotLoadedWeb;
 
   /// No description provided for @admin_totalProjects.
   ///
