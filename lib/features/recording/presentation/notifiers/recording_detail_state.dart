@@ -27,6 +27,8 @@ class RecordingDetailState {
   final bool isGone;
   final Storyteller? resolvedStoryteller;
 
+  bool get couldNotLoad => !isLoading && recording == null && !isGone;
+
   RecordingDetailState copyWith({
     LocalRecordingEntity? recording,
     bool clearRecording = false,

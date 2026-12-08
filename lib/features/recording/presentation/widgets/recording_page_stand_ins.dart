@@ -60,40 +60,82 @@ class RecordingGone extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return _Page(
       onBack: onBack,
-      child: AppTile(
-        padding: const EdgeInsets.symmetric(
-          vertical: 30,
-          horizontal: SpacingScale.s20,
+      child: _Message(
+        sentence: l10n.recording_gone,
+        action: AppButton(
+          label: l10n.recording_seeRecordings,
+          tone: HandCutButtonTone.quietOnCard,
+          size: HandCutButtonSize.small,
+          onPressed: onSeeRecordings,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
-          children: [
-            const Center(
-              child: AppDisc(
-                size: DiscSize.sign,
-                tone: DiscTone.onCard,
-                child: BrushSign(Sign.layers),
-              ),
-            ),
-            Text(
-              l10n.recording_gone,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontSize: 17,
-                color: AppColors.of(context).foreground,
-              ),
-            ),
-            Center(
-              child: AppButton(
-                label: l10n.recording_seeRecordings,
-                tone: HandCutButtonTone.quietOnCard,
-                size: HandCutButtonSize.small,
-                onPressed: onSeeRecordings,
-              ),
-            ),
-          ],
+      ),
+    );
+  }
+}
+
+class RecordingNotLoaded extends StatelessWidget {
+  const RecordingNotLoaded({
+    super.key,
+    required this.onBack,
+    required this.onRetry,
+  });
+
+  final VoidCallback onBack;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _Page(
+      onBack: onBack,
+      child: _Message(
+        sentence: l10n.recording_loadFailed,
+        action: AppButton(
+          label: l10n.common_retry,
+          sign: Sign.again,
+          tone: HandCutButtonTone.quietOnCard,
+          size: HandCutButtonSize.small,
+          onPressed: onRetry,
         ),
+      ),
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message({required this.sentence, required this.action});
+
+  final String sentence;
+  final Widget action;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppTile(
+      padding: const EdgeInsets.symmetric(
+        vertical: 30,
+        horizontal: SpacingScale.s20,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          const Center(
+            child: AppDisc(
+              size: DiscSize.sign,
+              tone: DiscTone.onCard,
+              child: BrushSign(Sign.layers),
+            ),
+          ),
+          Text(
+            sentence,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontSize: 17,
+              color: AppColors.of(context).foreground,
+            ),
+          ),
+          Center(child: action),
+        ],
       ),
     );
   }

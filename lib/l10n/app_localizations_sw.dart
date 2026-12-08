@@ -858,7 +858,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'Simama';
 
   @override
-  String get recording_notFound => 'Rekodi haikupatikana';
+  String get recording_loadFailed => 'Imeshindwa kupakia rekodi.';
 
   @override
   String get recording_gone => 'Rekodi hii haipo hapa tena.';

@@ -120,7 +120,9 @@ Path: @/lib/features/recording/presentation/notifiers
   child section widgets type their `recording` as the entity too), an
   `isLoading` flag (a first load with nothing held), an `isRefreshing` flag (a
   reload of a recording on screen, ADR-0004), an `isGone` flag (only a 404:
-  the server deleted it), and the `resolvedStoryteller`. The notifier owns:
+  the server deleted it), and the `resolvedStoryteller`. `couldNotLoad` is a
+  finished load with no recording and no 404, offline included: the screen
+  offers a retry. The notifier owns:
   - **Load orchestration** (`load`), reproducing the screen's old
     `_loadRecording`. The resolution stays **row-typed internally** because the
     heal path and the server fallback still operate on rows: native resolves a

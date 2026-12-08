@@ -67,6 +67,30 @@ class _FakeApiRepo implements RecordingApiRepository {
       throw UnimplementedError('${invocation.memberName} not expected');
 }
 
+class _AnsweringApi extends _FakeApiRepo {
+  _AnsweringApi(this.error);
+
+  Exception? error;
+
+  @override
+  Future<ServerRecording> getRecording(String id) async {
+    if (error case final no?) throw no;
+    return ServerRecording(
+      id: 'srv-1',
+      projectId: 'p1',
+      genreId: 'g1',
+      title: 'Told on the server',
+      durationSeconds: 30,
+      fileSizeBytes: 1000,
+      format: 'm4a',
+      uploadStatus: 'uploaded',
+      cleaningStatus: 'none',
+      userId: 'owner',
+      recordedAt: DateTime.utc(2026, 5, 1),
+    );
+  }
+}
+
 class _DownloadApi extends _FakeApiRepo {
   _DownloadApi({this.refusal});
 
@@ -375,18 +399,41 @@ void main() {
     }
   }
 
-  testWidgets('an absent recording renders the not-found state', (
-    tester,
-  ) async {
-    // Empty db + offline -> load resolves to null without hitting the API, and
-    // the null branch renders before any player widget is built.
-    await pumpScreen(tester);
-    for (var i = 0; i < 6; i++) {
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
+  }
 
-    expect(find.text(l10n.recording_notFound), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+  testWidgets('a page that could not load says so, and «Tentar de novo» brings '
+      'the recording', (tester) async {
+    final api = _AnsweringApi(const ServerException(statusCode: 500));
+    await pumpScreen(tester, api: api, sync: _OnlineSyncNotifier.new);
+    await settle(tester);
+
+    expect(find.text(l10n.recording_loadFailed), findsOneWidget);
+    expect(find.text(l10n.recording_gone), findsNothing);
+
+    api.error = null;
+    await tester.tap(find.text(l10n.common_retry));
+    await settle(tester);
+
+    expect(find.text('Told on the server'), findsOneWidget);
+    expect(find.text(l10n.recording_loadFailed), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('a recording the server deleted is gone, with nothing to retry', (
+    tester,
+  ) async {
+    final api = _AnsweringApi(
+      const ValidationException(code: 'client_404', statusCode: 404),
+    );
+    await pumpScreen(tester, api: api, sync: _OnlineSyncNotifier.new);
+    await settle(tester);
+
+    expect(find.text(l10n.recording_gone), findsOneWidget);
+    expect(find.text(l10n.common_retry), findsNothing);
   });
 
   testWidgets('the recording plays from one bar, with edit audio and edit '

@@ -247,7 +247,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "Detener",
-  "recording_notFound": "Grabación no encontrada",
+  "recording_loadFailed": "No se pudo cargar la grabación.",
   "recording_gone": "Esta grabación ya no está aquí.",
   "recording_seeRecordings": "Ver las grabaciones",
   "recording_splitRecording": "Editar Grabación",
