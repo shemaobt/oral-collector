@@ -26,4 +26,26 @@ void main() {
 
     expect(tester.getTopLeft(box).dy - top, 2);
   });
+
+  testWidgets('a tick with a semantic label is read by it and shows no text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppTick(
+            marked: true,
+            onChanged: (_) {},
+            semanticLabel: 'Mark Atos',
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Mark Atos')),
+      isSemantics(isChecked: true),
+    );
+    expect(find.text('Mark Atos'), findsNothing);
+  });
 }

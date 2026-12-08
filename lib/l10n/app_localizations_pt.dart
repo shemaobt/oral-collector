@@ -2358,7 +2358,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_inQueue => 'Na fila';
 
   @override
-  String get admin_cleaningTitle => 'Título';
+  String get admin_cleaningTitle => 'Gravação';
 
   @override
   String get admin_cleaningDuration => 'Duração';
@@ -2370,13 +2370,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_cleaningFormat => 'Formato';
 
   @override
-  String get admin_cleaningRecorded => 'Gravado em';
+  String get admin_cleaningRecorded => 'Gravada em';
 
   @override
   String get admin_cleaningActions => 'Ações';
 
   @override
   String get admin_clean => 'Limpar';
+
+  @override
+  String get admin_markAll => 'Marcar todas';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'Marcar $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'Limpar $title';
+  }
 
   @override
   String get admin_deselectAll => 'Desmarcar Todos';
