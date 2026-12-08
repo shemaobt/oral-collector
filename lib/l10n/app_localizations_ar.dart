@@ -1138,9 +1138,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّرت إعادة عمليات الرفع إلى قائمة الانتظار';
 
   @override
-  String get trim_title => 'تحرير التسجيل';
-
-  @override
   String get trim_notFound => 'التسجيل غير موجود';
 
   @override
@@ -1168,67 +1165,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_audioUrlNotAvailable => 'صوت هذا التسجيل غير متاح بعد.';
 
   @override
-  String get trim_localNotAvailable =>
-      'ملف الصوت المحلي غير متاح. قم بتحميل التسجيل أولاً.';
-
-  @override
   String get trim_atLeastOneSegment => 'يجب أن يبقى جزء من التسجيل.';
 
   @override
-  String get trim_segments => 'المقاطع';
-
-  @override
-  String get trim_restoreAll => 'استعادة الكل';
-
-  @override
-  String get trim_instructions =>
-      'انقر على شكل الموجة أعلاه لوضع\nعلامات التقسيم وتقسيم هذا التسجيل';
-
-  @override
   String get trim_splitting => 'جارٍ التقسيم';
-
-  @override
-  String trim_saveSegments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'حفظ $count مقاطع',
-      one: 'حفظ مقطع واحد',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trim_addSplitsFirst => 'أضف تقسيمات أولاً';
-
-  @override
-  String get trim_applyBoost => 'تطبيق مستوى الصوت';
-
-  @override
-  String get trim_boostApplied => 'تم تطبيق مستوى الصوت';
-
-  @override
-  String trim_savedSegments(int kept, int removed) {
-    return 'تم حفظ $kept مقطع، وإزالة $removed';
-  }
-
-  @override
-  String trim_splitInto(int count) {
-    return 'تقسيم إلى $count تسجيلات';
-  }
-
-  @override
-  String get trim_saveChoiceBody =>
-      'وحده خيار \"حفظ كتسجيل جديد\" يحتفظ بالتسجيل الأصلي.';
-
-  @override
-  String get trim_keepSegmentsSeparate => 'إبقاء المقاطع منفصلة';
-
-  @override
-  String get trim_saveAsNewRecording => 'حفظ كتسجيل جديد';
-
-  @override
-  String get trim_removeStretch => 'إزالة المقطع';
 
   @override
   String get trim_savedAsNewRecording => 'تم الحفظ كتسجيل جديد';
@@ -1253,15 +1193,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_saveAsNewMeta => 'يبقى الأصل كما هو.';
-
-  @override
-  String get trim_stretchRemoved => 'تمت إزالة المقطع';
-
-  @override
-  String get trim_saveConfirmTitle => 'حفظ التغييرات؟';
-
-  @override
-  String get trim_copyFromPrevious => 'نسخ من السابق';
 
   @override
   String get trim_volume => 'مستوى الصوت';
@@ -2891,9 +2822,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classify_success => 'تم تصنيف التسجيل';
 
   @override
-  String get classify_register => 'السجل';
-
-  @override
   String get classify_selectRegister => 'اختر السجل';
 
   @override
@@ -3626,16 +3554,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_audioFileNotFound => 'لم يتم العثور على الملف الصوتي';
 
   @override
-  String trim_segmentRemoved(int index) {
-    return 'المقطع $index — تمت إزالته';
-  }
-
-  @override
-  String trim_segmentOfTotal(int index, int total) {
-    return 'المقطع $index من $total';
-  }
-
-  @override
   String get recovery_interruptedTitle => 'التسجيلات المتوقفة';
 
   @override
@@ -3814,9 +3732,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_pendencyStorytellerContext => 'من يروي هذه القصة.';
-
-  @override
-  String get trim_excludeRange => 'استبعاد مقطع';
 
   @override
   String get recordings_viewAll => 'الكل';

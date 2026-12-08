@@ -577,7 +577,6 @@
     }
   },
   "recordings_retryFailed": "Could not queue the uploads again",
-  "trim_title": "Edit Recording",
   "trim_notFound": "Recording not found",
   "trim_opening": "Opening the audio",
   "trim_openFailed": "Could not open this recording's audio.",
@@ -587,46 +586,8 @@
   "trim_saving": "Saving",
   "trim_savingCut": "Saving the cut",
   "trim_audioUrlNotAvailable": "This recording's audio is not available yet.",
-  "trim_localNotAvailable": "Local audio file not available. Download the recording first.",
   "trim_atLeastOneSegment": "A part of the recording has to remain.",
-  "trim_segments": "Segments",
-  "trim_restoreAll": "Restore all",
-  "trim_instructions": "Tap on the waveform above to place\nsplit markers and divide this recording",
   "trim_splitting": "Dividing",
-  "trim_saveSegments": "{count, plural, =1{Save 1 segment} other{Save {count} segments}}",
-  "@trim_saveSegments": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "trim_addSplitsFirst": "Add splits first",
-  "trim_applyBoost": "Apply boost",
-  "trim_boostApplied": "Volume applied",
-  "trim_savedSegments": "Saved {kept} segment{kept, plural, =1{} other{s}}, removed {removed}",
-  "@trim_savedSegments": {
-    "placeholders": {
-      "kept": {
-        "type": "int"
-      },
-      "removed": {
-        "type": "int"
-      }
-    }
-  },
-  "trim_splitInto": "Split into {count} recordings",
-  "@trim_splitInto": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "trim_saveChoiceBody": "Only \"Save as a new recording\" keeps the original.",
-  "trim_keepSegmentsSeparate": "Keep segments separate",
-  "trim_saveAsNewRecording": "Save as a new recording",
-  "trim_removeStretch": "Remove stretch",
   "trim_savedAsNewRecording": "Saved as a new recording",
   "trim_cutSaved": "Cut saved",
   "trim_volumeAdjusted": "Volume adjusted",
@@ -635,9 +596,6 @@
   "trim_saveOverMeta": "Only what is left stays.",
   "trim_saveAsNew": "Save as new",
   "trim_saveAsNewMeta": "The original stays as it was.",
-  "trim_stretchRemoved": "Stretch removed",
-  "trim_saveConfirmTitle": "Save changes?",
-  "trim_copyFromPrevious": "Copy from previous",
   "trim_volume": "Volume",
   "trim_volumeQuieter": "Quieter",
   "trim_volumeNormal": "Normal",
@@ -1540,7 +1498,6 @@
   "quickRecord_classifyLater": "Classify later",
   "classify_action": "Classify",
   "classify_success": "Recording classified",
-  "classify_register": "Register",
   "classify_selectRegister": "Select register",
   "classify_secondaryNote": "Only the predominant classification counts toward genre time totals.",
   "classify_secondaryGenre": "Secondary genre",
@@ -1885,25 +1842,6 @@
   "a11y_recordingInProgress": "Recording in progress, tap to pause",
   "a11y_recordingPaused": "Recording paused, tap to resume",
   "recording_audioFileNotFound": "Audio file not found",
-  "trim_segmentRemoved": "Segment {index} — removed",
-  "@trim_segmentRemoved": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
-  "trim_segmentOfTotal": "Segment {index} of {total}",
-  "@trim_segmentOfTotal": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "recovery_interruptedTitle": "Interrupted recordings",
   "recovery_startedAt": "Started at {time}",
   "@recovery_startedAt": {
@@ -2045,7 +1983,6 @@
   "@recording_pendencyStorytellerContext": {
     "description": "Step context line explaining what the storyteller field is for."
   },
-  "trim_excludeRange": "Exclude stretch",
   "recordings_viewAll": "All",
   "recordings_viewMissing": "Missing something",
   "recordings_viewMissingCount": "Missing something · {count}",
