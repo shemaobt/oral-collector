@@ -105,7 +105,10 @@ Path: @/lib/features/project/data
   both — one strict field would lose the payload regardless of the other.
 - The notifier hydrates from `ProjectCache.read()` on build (fire-and-forget, so
   cached data appears before the network returns) and persists the enriched
-  project list via `ProjectCache.write()` after a successful fetch.
+  project list via `ProjectCache.write()` after a successful fetch. The
+  router's guard on `/record` and `/import-file` awaits that hydration; a read
+  that fails, with any error (browser storage throws ones that are not an
+  `Exception`), is reported and answers as nothing saved.
 - The saved projects and the active-project id belong to the person who last
   signed in. A sign-in or sign-up by someone else removes them and resets the
   notifier, and a fetch asked before that is dropped. Sign-out and an expired

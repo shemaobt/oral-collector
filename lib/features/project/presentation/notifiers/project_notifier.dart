@@ -36,7 +36,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
   ProjectState build() {
     ref.onDispose(() => _owner++);
     _unanswered = null;
-    _cacheLoaded = _hydrateFromCache().onError<Exception>(
+    _cacheLoaded = _hydrateFromCache().onError<Object>(
       (e, st) => ref.read(errorReporterProvider).reportError(e, st),
     );
     return const ProjectState();

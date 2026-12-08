@@ -17,7 +17,7 @@ class _LateCache implements ProjectCache {
   _LateCache(this.saved, {this.failure});
 
   final ProjectCacheSnapshot? saved;
-  final Exception? failure;
+  final Object? failure;
   final answer = Completer<void>();
 
   @override
@@ -42,7 +42,7 @@ Future<String> _refreshedAt(
   WidgetTester tester,
   String address, {
   ProjectCacheSnapshot? saved,
-  Exception? failure,
+  Object? failure,
 }) async {
   SharedPreferences.setMockInitialValues({});
   refuseMicrophone(addTearDown);
@@ -77,11 +77,11 @@ void main() {
     expect(await _refreshedAt(tester, '/record', saved: null), '/home');
   });
 
-  testWidgets('a refresh on /record with an unreadable store goes Home', (
-    tester,
-  ) async {
-    final failure = Exception('store unavailable');
-
-    expect(await _refreshedAt(tester, '/record', failure: failure), '/home');
-  });
+  for (final failure in [Exception('unavailable'), StateError('blocked')]) {
+    testWidgets('a store that fails with $failure still lands on Home', (
+      tester,
+    ) async {
+      expect(await _refreshedAt(tester, '/record', failure: failure), '/home');
+    });
+  }
 }
