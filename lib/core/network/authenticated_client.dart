@@ -16,19 +16,24 @@ class AuthenticatedClient {
   final http.Client _client;
   final FlutterSecureStorage _storage;
   final TokenRefresher? _refreshToken;
+  final bool Function() _holdsLeftoversOfSignOut;
 
   AuthenticatedClient({
     required http.Client client,
     required FlutterSecureStorage storage,
     TokenRefresher? refreshToken,
+    bool Function()? holdsLeftoversOfSignOut,
   }) : _client = client,
        _storage = storage,
-       _refreshToken = refreshToken;
+       _refreshToken = refreshToken,
+       _holdsLeftoversOfSignOut = holdsLeftoversOfSignOut ?? (() => false);
 
   String get baseUrl => Env.backendUrl;
 
   Future<Map<String, String>> _headers([Map<String, String>? extra]) async {
-    final token = await _storage.read(key: 'access_token');
+    final token = _holdsLeftoversOfSignOut()
+        ? null
+        : await _storage.read(key: 'access_token');
     return {
       'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',
@@ -111,5 +116,7 @@ final authenticatedClientProvider = Provider<AuthenticatedClient>((ref) {
     storage: ref.watch(secureStorageProvider),
     refreshToken: () =>
         ref.read(authNotifierProvider.notifier).handleUnauthorized(),
+    holdsLeftoversOfSignOut: () =>
+        ref.read(authNotifierProvider.notifier).holdsLeftoversOfSignOut(),
   );
 });
