@@ -110,6 +110,24 @@ void main() {
     return container;
   }
 
+  test('a fetch asked before the person changed is dropped', () async {
+    final cache = FakeProjectCache();
+    final answer = Completer<List<Project>>();
+    when(() => repo.listProjects()).thenAnswer((_) => answer.future);
+    when(() => repo.listLanguages()).thenAnswer((_) async => []);
+    final container = makeContainer(cache);
+    final fetch = container
+        .read(projectNotifierProvider.notifier)
+        .fetchProjects();
+
+    container.invalidate(projectNotifierProvider);
+    answer.complete([_project('theirs')]);
+    await fetch;
+
+    expect(container.read(projectNotifierProvider).projects, isEmpty);
+    expect(cache.written, isNull);
+  });
+
   test(
     'a completed fetch is not overwritten by a late stale-cache hydration',
     () async {

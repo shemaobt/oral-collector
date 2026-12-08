@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../features/auth/domain/entities/user.dart';
+import '../../features/project/data/project_cache.dart';
+import '../../features/project/presentation/notifiers/project_notifier.dart';
 import '../../features/sync/data/providers.dart';
 import '../errors/app_exception.dart';
 import '../observability/error_reporter.dart';
@@ -103,6 +105,7 @@ class AuthNotifier extends Notifier<AuthState> {
 
     try {
       final result = await _repo.login(email, password);
+      await _handOverProjects(result.user);
       await _storeTokens(result.accessToken, result.refreshToken);
       await _storeUser(result.user);
       state = state.copyWith(currentUser: result.user, isLoading: false);
@@ -121,6 +124,7 @@ class AuthNotifier extends Notifier<AuthState> {
 
     try {
       final result = await _repo.signup(email, password, displayName);
+      await _handOverProjects(result.user);
       await _storeTokens(result.accessToken, result.refreshToken);
       await _storeUser(result.user);
       state = state.copyWith(currentUser: result.user, isLoading: false);
@@ -224,6 +228,12 @@ class AuthNotifier extends Notifier<AuthState> {
       return;
     } on Exception catch (e, st) {
       ref.read(errorReporterProvider).reportError(e, st);
+    }
+  }
+
+  Future<void> _handOverProjects(User user) async {
+    if (await claimSavedProjects(user.id)) {
+      ref.invalidate(projectNotifierProvider);
     }
   }
 
