@@ -1797,11 +1797,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get cleaning_cleanFailed => 'Klining i pundaun';
 
   @override
-  String sync_pending(int count) {
-    return '$count i wet';
-  }
-
-  @override
   String get sync_waitingForWifi =>
       'Ol samting i wet long Wi-Fi. Rausim \"Salim long Wi-Fi tasol\" bilong salim wantaim mobail data.';
 
@@ -2957,9 +2952,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_deleteFailed => 'I no inap rausim. Traim gen.';
 
   @override
-  String get storyteller_selectHint => 'Makim wanpela stori man';
-
-  @override
   String get storyteller_searchPlaceholder => 'Painim ol stori man';
 
   @override
@@ -3237,18 +3229,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_noAudioAvailable => 'I no gat sat i stap';
-
-  @override
-  String get recording_noPendingUploads => 'I no gat aplot i wet';
-
-  @override
-  String get recording_uploadQueue => 'Lain bilong aplot';
-
-  @override
-  String get recording_previewSelection => 'Lukim ol makim pastaim';
-
-  @override
-  String get recording_stopPreview => 'Pinisim lukim pastaim';
 
   @override
   String get recording_audioLoadFailed => 'I no inap lodim sat';

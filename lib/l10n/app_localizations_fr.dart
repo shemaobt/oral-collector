@@ -1839,11 +1839,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cleaning_cleanFailed => 'Échec du Nettoyage';
 
   @override
-  String sync_pending(int count) {
-    return '$count en attente';
-  }
-
-  @override
   String get sync_waitingForWifi =>
       'Les téléversements attendent le Wi-Fi. Désactivez \"Téléverser uniquement en Wi-Fi\" pour envoyer via les données mobiles.';
 
@@ -3033,9 +3028,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyteller_deleteFailed => 'Suppression impossible. Réessayez.';
 
   @override
-  String get storyteller_selectHint => 'Choisissez un narrateur';
-
-  @override
   String get storyteller_searchPlaceholder => 'Rechercher des narrateurs';
 
   @override
@@ -3314,18 +3306,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_noAudioAvailable => 'Aucun audio disponible';
-
-  @override
-  String get recording_noPendingUploads => 'Aucun envoi en attente';
-
-  @override
-  String get recording_uploadQueue => 'File d\'attente d\'envoi';
-
-  @override
-  String get recording_previewSelection => 'Aperçu de la sélection';
-
-  @override
-  String get recording_stopPreview => 'Arrêter l\'aperçu';
 
   @override
   String get recording_audioLoadFailed => 'Échec du chargement de l\'audio';

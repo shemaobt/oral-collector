@@ -1805,11 +1805,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cleaning_cleanFailed => 'Clean Failed';
 
   @override
-  String sync_pending(int count) {
-    return '$count pending';
-  }
-
-  @override
   String get sync_waitingForWifi =>
       'Uploads are waiting for Wi-Fi. Turn off \"Upload on Wi-Fi only\" to send over cellular data.';
 
@@ -2976,9 +2971,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyteller_deleteFailed => 'Could not delete. Try again.';
 
   @override
-  String get storyteller_selectHint => 'Pick a storyteller';
-
-  @override
   String get storyteller_searchPlaceholder => 'Search storytellers';
 
   @override
@@ -3255,18 +3247,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_noAudioAvailable => 'No audio available';
-
-  @override
-  String get recording_noPendingUploads => 'No pending uploads';
-
-  @override
-  String get recording_uploadQueue => 'Upload Queue';
-
-  @override
-  String get recording_previewSelection => 'Preview Selection';
-
-  @override
-  String get recording_stopPreview => 'Stop Preview';
 
   @override
   String get recording_audioLoadFailed => 'Failed to load audio';

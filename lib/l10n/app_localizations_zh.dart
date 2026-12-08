@@ -1724,11 +1724,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cleaning_cleanFailed => '清理失败';
 
   @override
-  String sync_pending(int count) {
-    return '$count 待处理';
-  }
-
-  @override
   String get sync_waitingForWifi =>
       '上传正在等待 Wi-Fi。关闭\"仅在 Wi-Fi 下上传\"即可通过移动数据发送。';
 
@@ -2821,9 +2816,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_deleteFailed => '删除失败。请重试。';
 
   @override
-  String get storyteller_selectHint => '选择讲述者';
-
-  @override
   String get storyteller_searchPlaceholder => '搜索讲述者';
 
   @override
@@ -3089,18 +3081,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_noAudioAvailable => '没有可用的音频';
-
-  @override
-  String get recording_noPendingUploads => '没有等待上传的文件';
-
-  @override
-  String get recording_uploadQueue => '上传队列';
-
-  @override
-  String get recording_previewSelection => '预览选区';
-
-  @override
-  String get recording_stopPreview => '停止预览';
 
   @override
   String get recording_audioLoadFailed => '加载音频失败';

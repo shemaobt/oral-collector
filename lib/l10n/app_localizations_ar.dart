@@ -1873,11 +1873,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cleaning_cleanFailed => 'فشل التنظيف';
 
   @override
-  String sync_pending(int count) {
-    return '$count قيد الانتظار';
-  }
-
-  @override
   String get sync_waitingForWifi =>
       'عمليات الرفع تنتظر Wi-Fi. أوقف \"الرفع عبر Wi-Fi فقط\" للإرسال عبر بيانات الهاتف.';
 
@@ -3070,9 +3065,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_deleteFailed => 'تعذّر الحذف. حاول مرة أخرى.';
 
   @override
-  String get storyteller_selectHint => 'اختر راويًا';
-
-  @override
   String get storyteller_searchPlaceholder => 'ابحث عن الرواة';
 
   @override
@@ -3350,18 +3342,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_noAudioAvailable => 'لا يوجد صوت متاح';
-
-  @override
-  String get recording_noPendingUploads => 'لا توجد عمليات رفع معلقة';
-
-  @override
-  String get recording_uploadQueue => 'قائمة انتظار الرفع';
-
-  @override
-  String get recording_previewSelection => 'معاينة التحديد';
-
-  @override
-  String get recording_stopPreview => 'إيقاف المعاينة';
 
   @override
   String get recording_audioLoadFailed => 'فشل تحميل الصوت';
