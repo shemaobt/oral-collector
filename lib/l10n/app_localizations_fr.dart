@@ -860,6 +860,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_notFound => 'Enregistrement introuvable';
 
   @override
+  String get recording_gone => 'Cet enregistrement n\'est plus là.';
+
+  @override
+  String get recording_seeRecordings => 'Voir les enregistrements';
+
+  @override
   String get recording_splitRecording => 'Modifier l\'Enregistrement';
 
   @override
@@ -1815,6 +1821,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recording_resumeSizeMismatch =>
       'C\'est un autre fichier. Sélectionnez exactement le même fichier que celui en cours de téléversement.';
+
+  @override
+  String recording_sendStoppedAt(int percent) {
+    return 'l\'envoi s\'est arrêté à $percent %';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. Choisissez à nouveau le même fichier pour continuer.';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'Choisir le fichier';
 
   @override
   String import_largeFileWarning(String size) {

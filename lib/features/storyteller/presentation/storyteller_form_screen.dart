@@ -36,10 +36,12 @@ class StorytellerFormScreen extends ConsumerStatefulWidget {
     super.key,
     required this.projectId,
     this.storytellerId,
+    this.fromProjectPage = false,
   });
 
   final String projectId;
   final String? storytellerId;
+  final bool fromProjectPage;
 
   bool get isEdit => storytellerId != null;
 
@@ -60,6 +62,10 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
   bool _isBusy = false;
   Storyteller? _existing;
   bool _refused = false;
+
+  String get _opener =>
+      '/project/${widget.projectId}/'
+      '${widget.fromProjectPage ? 'settings' : 'storytellers'}';
 
   @override
   void initState() {
@@ -168,7 +174,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
         );
       } else {
         leaving = true;
-        popOrGo(context, '/project/${widget.projectId}/storytellers', created);
+        popOrGo(context, _opener, created);
       }
     } finally {
       if (mounted && !leaving) setState(() => _isBusy = false);
@@ -219,7 +225,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
     );
     if (!mounted) return;
     if (deleted) {
-      popOrGo(context, '/project/${widget.projectId}/storytellers');
+      popOrGo(context, _opener);
     } else {
       setState(() => _isBusy = false);
     }
@@ -235,8 +241,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
           title: widget.isEdit
               ? l10n.storyteller_editTitle
               : l10n.storyteller_createTitle,
-          onClose: () =>
-              popOrGo(context, '/project/${widget.projectId}/storytellers'),
+          onClose: () => popOrGo(context, _opener),
         ),
         body: Column(
           children: [
@@ -328,6 +333,7 @@ class _StorytellerFormScreenState extends ConsumerState<StorytellerFormScreen> {
                       if (widget.storytellerId case final id?)
                         StorytellerRecordingsDoor(
                           projectId: widget.projectId,
+                          fromProjectPage: widget.fromProjectPage,
                           storytellerId: id,
                         ),
                       if (_existing case final existing?) ...[

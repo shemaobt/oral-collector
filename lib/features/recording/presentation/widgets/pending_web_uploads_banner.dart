@@ -3,21 +3,26 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/platform/file_source.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/error_notice.dart';
+import '../../../../shared/widgets/leaving_row.dart';
+import '../../../../shared/widgets/needs_you_block.dart';
 import '../../../../shared/widgets/quick_notice.dart';
-import '../../data/local_recording_to_entity.dart';
 import '../../data/providers.dart';
+import '../../data/services/stopped_web_send.dart';
 import '../../data/supported_audio_formats.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recordings_list_notifier.dart';
-import 'pending_web_upload_card.dart';
+import '../notifiers/stopped_web_sends_provider.dart';
+import 'stopped_web_send_row.dart';
 
 class PendingWebUploadsBanner extends ConsumerStatefulWidget {
-  const PendingWebUploadsBanner({super.key});
+  const PendingWebUploadsBanner({super.key, this.padding = EdgeInsets.zero});
+
+  final EdgeInsetsGeometry padding;
 
   @override
   ConsumerState<PendingWebUploadsBanner> createState() =>
@@ -26,41 +31,28 @@ class PendingWebUploadsBanner extends ConsumerStatefulWidget {
 
 class _PendingWebUploadsBannerState
     extends ConsumerState<PendingWebUploadsBanner> {
-  List<LocalRecordingEntity> _pending = const [];
-
-  /// Ids whose audio is still in browser storage. Kept as an answer taken at
-  /// load time rather than as a property of the row: the row only carries an
-  /// address, and an address is not a promise that the bytes are there.
-  Set<String> _withStoredAudio = const {};
-  final Set<String> _resuming = {};
+  final Map<String, bool> _stored = {};
+  final Map<String, LocalRecordingEntity> _continuing = {};
+  final Map<String, int?> _percent = {};
+  final Map<String, LocalRecordingEntity> _leaving = {};
 
   @override
   void initState() {
     super.initState();
-    if (ref.read(isWebPlatformProvider)) {
-      Future.microtask(_load);
-    }
+    ref.listenManual(
+      stoppedWebSendsProvider,
+      (_, sends) => unawaited(_checkStored(sends)),
+      fireImmediately: true,
+    );
   }
 
-  Future<void> _load() async {
-    if (!mounted) return;
-    final userId = ref.read(authNotifierProvider).currentUser?.id;
-    final repo = ref.read(localRecordingRepositoryProvider);
-    final pending = await repo.getPendingWebUploads();
-    if (!mounted) return;
-    final rows = [
-      for (final row in pending)
-        if (userId != null && row.userId == userId) localRecordingToEntity(row),
-    ];
-    final stored = <String>{};
-    for (final row in rows) {
-      if (await _hasStoredAudio(row)) stored.add(row.id);
+  Future<void> _checkStored(List<LocalRecordingEntity> sends) async {
+    for (final send in sends) {
+      if (_stored.containsKey(send.id)) continue;
+      final stored = await _hasStoredAudio(send);
+      if (!mounted) return;
+      setState(() => _stored[send.id] = stored);
     }
-    if (!mounted) return;
-    setState(() {
-      _pending = rows;
-      _withStoredAudio = stored;
-    });
   }
 
   Future<bool> _hasStoredAudio(LocalRecordingEntity row) async {
@@ -77,9 +69,10 @@ class _PendingWebUploadsBannerState
   /// than a day may have been collected by the startup sweep. All of them mean
   /// the same thing here — ask the person for the file.
   Future<FileSource?> _storedAudio(LocalRecordingEntity row) async {
+    final read = ref.read(readFileBytesProvider);
     if (!await _hasStoredAudio(row)) return null;
     final key = row.localFilePath;
-    final bytes = await ref.read(readFileBytesProvider)(key);
+    final bytes = await read(key);
     if (bytes.isEmpty) return null;
     return FileSource.fromBytes(
       bytes,
@@ -91,23 +84,25 @@ class _PendingWebUploadsBannerState
     );
   }
 
-  Future<void> _resume(LocalRecordingEntity row) async {
+  Future<void> _continue(LocalRecordingEntity row) async {
     final l10n = AppLocalizations.of(context);
-    setState(() {
-      _resuming.add(row.id);
-    });
+    final busy = ref.read(webSendsBusyProvider.notifier)..hold(row.id);
+    final rows = ref.read(localRecordingRepositoryProvider);
+    final pick = ref.read(audioFilePickerProvider);
+    final service = ref.read(resumableUploadServiceProvider);
+    final uploader = ref.read(directRecordingUploaderProvider);
+    final deleteFile = ref.read(deleteFileProvider);
+    final list = ref.read(recordingsListNotifierProvider.notifier);
+    setState(() => _continuing[row.id] = row);
+    var gone = false;
     try {
       final ext = row.format;
       var source = await _storedAudio(row);
       if (source == null) {
-        source = await ref.read(audioFilePickerProvider)(
-          allowedExtensions: [ext],
-        );
+        source = await pick(allowedExtensions: [ext]);
         if (source == null) {
           return;
         }
-        // Only the picker can hand over the wrong audio; stored bytes are the
-        // original ones and there is nothing to check them against.
         if (source.length != row.fileSizeBytes) {
           if (mounted) {
             showQuickNotice(
@@ -123,21 +118,21 @@ class _PendingWebUploadsBannerState
 
       final serverId = row.serverId;
       if (serverId == null) {
-        // Shadow row with no serverId — nothing we can resume; clean it up.
-        await ref
-            .read(localRecordingRepositoryProvider)
-            .deleteRecording(row.id);
-        await _load();
+        await rows.deleteRecording(row.id);
+        gone = true;
         source.dispose();
         return;
       }
 
-      final service = ref.read(resumableUploadServiceProvider);
       final result = await service.uploadFromSource(
         recordingId: row.id,
         serverId: serverId,
         source: source,
         format: ext,
+        onProgress: (sent, total) {
+          if (!mounted || total <= 0) return;
+          setState(() => _percent[row.id] = sent * 100 ~/ total);
+        },
       );
 
       if (!result.success) {
@@ -151,57 +146,107 @@ class _PendingWebUploadsBannerState
         return;
       }
 
-      await ref
-          .read(directRecordingUploaderProvider)
-          .confirm(serverId, crc32c: result.clientCrc32c);
+      await uploader.confirm(serverId, crc32c: result.clientCrc32c);
       final storageKey = source.storageKey;
       if (storageKey != null) {
-        // The upload is through, so nothing needs these bytes any more. Left
-        // behind they would wait on the 24-hour sweep (ENG-426) — new litter
-        // from the very change that closes the subject.
-        await ref.read(deleteFileProvider)(storageKey);
+        await deleteFile(storageKey);
       }
-      await ref.read(localRecordingRepositoryProvider).deleteRecording(row.id);
-      await _load();
-      unawaited(
-        ref.read(recordingsListNotifierProvider.notifier).fetchRecordings(),
-      );
-    } catch (e) {
+      await rows.deleteRecording(row.id);
+      gone = true;
+      unawaited(list.fetchRecordings());
+    } on Exception catch (e) {
       if (mounted) {
         showErrorNotice(context, e);
       }
     } finally {
+      if (!gone) busy.release(row.id);
       if (mounted) {
         setState(() {
-          _resuming.remove(row.id);
+          _continuing.remove(row.id);
+          _percent.remove(row.id);
         });
       }
     }
   }
 
-  Future<void> _discard(LocalRecordingEntity row) async {
-    final repo = ref.read(localRecordingRepositoryProvider);
-    await repo.deleteRecording(row.id);
-    await _load();
+  void _discard(LocalRecordingEntity row) {
+    final l10n = AppLocalizations.of(context);
+    final notice = quickNoticeOf(context);
+    final busy = ref.read(webSendsBusyProvider.notifier)..hold(row.id);
+    final api = ref.read(recordingApiRepositoryProvider);
+    final rows = ref.read(localRecordingRepositoryProvider);
+    final deleteFile = ref.read(deleteFileProvider);
+    setState(() => _leaving[row.id] = row);
+    var givenBack = false;
+
+    Future<void> forget() async {
+      var gone = false;
+      try {
+        final still = [
+          for (final r in await rows.getPendingWebUploads())
+            if (r.id == row.id) r,
+        ];
+        gone = await discardStoppedWebSends(api, rows, still);
+        if (!gone) {
+          notice.show(
+            l10n.recording_deleteFailed,
+            tone: QuickNoticeTone.failed,
+          );
+        } else if (row.localFilePath.isNotEmpty) {
+          await deleteFile(row.localFilePath);
+        }
+      } finally {
+        if (!gone) busy.release(row.id);
+        if (mounted) setState(() => _leaving.remove(row.id));
+      }
+    }
+
+    notice.show(
+      l10n.saveForm_sendDiscarded,
+      sign: Sign.trash,
+      action: QuickNoticeAction.undo(() {
+        givenBack = true;
+        busy.release(row.id);
+        if (mounted) setState(() => _leaving.remove(row.id));
+      }),
+      onGone: () {
+        if (!givenBack) unawaited(forget());
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!ref.watch(isWebPlatformProvider) || _pending.isEmpty) {
+    final sends = ref.watch(stoppedWebSendsProvider);
+    final shown = {
+      for (final send in sends)
+        if (_stored.containsKey(send.id)) send.id: send,
+      ..._continuing,
+      ..._leaving,
+    }.values.toList()..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    if (!ref.watch(isWebPlatformProvider) ||
+        shown.every((s) => _leaving.containsKey(s.id))) {
       return const SizedBox.shrink();
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    final block = NeedsYouBlock(
+      title: AppLocalizations.of(context).sendState_needsYou,
       children: [
-        for (final rec in _pending)
-          PendingWebUploadCard(
-            recording: rec,
-            hasStoredAudio: _withStoredAudio.contains(rec.id),
-            isResuming: _resuming.contains(rec.id),
-            onResume: () => _resume(rec),
-            onDiscard: () => _discard(rec),
+        for (final send in shown)
+          LeavingRow(
+            key: ValueKey(send.id),
+            gone: _leaving.containsKey(send.id),
+            child: StoppedWebSendRow(
+              send: send,
+              hasStoredAudio: _stored[send.id] ?? false,
+              sendingPercent: _percent[send.id],
+              onContinue: _continuing.containsKey(send.id)
+                  ? null
+                  : () => _continue(send),
+              onDiscard: () => _discard(send),
+            ),
           ),
       ],
     );
+    return Padding(padding: widget.padding, child: block);
   }
 }

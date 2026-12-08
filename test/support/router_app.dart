@@ -98,6 +98,10 @@ class FakeLocal implements LocalRecordingRepository {
   Future<List<LocalRecording>> getPendingWebUploads() async => const [];
 
   @override
+  Stream<List<LocalRecording>> watchPendingWebUploads() =>
+      Stream.value(const []);
+
+  @override
   Future<LocalRecording?> getRecordingByServerId(String serverId) async => null;
 
   @override
@@ -185,9 +189,10 @@ Future<ProviderContainer> pumpApp(
   required String at,
   List<Override> overrides = const [],
   bool settled = true,
+  Size size = kPhoneSize,
   AuthNotifier Function() auth = FakeAuthNotifier.new,
 }) async {
-  tester.view.physicalSize = kPhoneSize * 3.0;
+  tester.view.physicalSize = size * 3.0;
   tester.view.devicePixelRatio = 3.0;
   addTearDown(() {
     tester.view.resetPhysicalSize();

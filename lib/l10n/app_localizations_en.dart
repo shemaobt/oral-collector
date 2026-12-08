@@ -845,6 +845,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_notFound => 'Recording not found';
 
   @override
+  String get recording_gone => 'This recording is not here any more.';
+
+  @override
+  String get recording_seeRecordings => 'See recordings';
+
+  @override
   String get recording_splitRecording => 'Edit Recording';
 
   @override
@@ -1779,6 +1785,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recording_resumeSizeMismatch =>
       'That\'s a different file. Select the exact same file you were uploading.';
+
+  @override
+  String recording_sendStoppedAt(int percent) {
+    return 'the upload stopped at $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. Choose the same file again to continue.';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'Choose the file';
 
   @override
   String import_largeFileWarning(String size) {

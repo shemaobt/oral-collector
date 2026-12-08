@@ -835,6 +835,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_notFound => 'Rekoding i no stap';
 
   @override
+  String get recording_gone => 'Dispela rekoding i no stap hia moa.';
+
+  @override
+  String get recording_seeRecordings => 'Lukim ol rekoding';
+
+  @override
   String get recording_splitRecording => 'Stretim Rekoding';
 
   @override
@@ -1765,6 +1771,19 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_resumeSizeMismatch =>
       'Em narapela fail. Makim stret wankain fail yu bin aplotim.';
+
+  @override
+  String recording_sendStoppedAt(int percent) {
+    return 'salim i bin pas long $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. Makim wankain fail gen bilong go het.';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'Makim fail';
 
   @override
   String import_largeFileWarning(String size) {
