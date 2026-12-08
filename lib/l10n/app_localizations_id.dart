@@ -1147,9 +1147,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recordings_retryFailed => 'Tidak dapat mengantrekan unggahan lagi';
 
   @override
-  String get trim_title => 'Edit Rekaman';
-
-  @override
   String get trim_notFound => 'Rekaman tidak ditemukan';
 
   @override
@@ -1177,67 +1174,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_audioUrlNotAvailable => 'Audio rekaman ini belum tersedia.';
 
   @override
-  String get trim_localNotAvailable =>
-      'File audio lokal tidak tersedia. Unduh rekaman terlebih dahulu.';
-
-  @override
   String get trim_atLeastOneSegment => 'Harus tersisa satu bagian rekaman.';
 
   @override
-  String get trim_segments => 'Segmen';
-
-  @override
-  String get trim_restoreAll => 'Pulihkan semua';
-
-  @override
-  String get trim_instructions =>
-      'Ketuk pada gelombang suara di atas untuk menempatkan\npenanda pembagian dan membagi rekaman ini';
-
-  @override
   String get trim_splitting => 'Sedang membagi';
-
-  @override
-  String trim_saveSegments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Simpan $count segmen',
-      one: 'Simpan 1 segmen',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trim_addSplitsFirst => 'Tambahkan pembagian terlebih dahulu';
-
-  @override
-  String get trim_applyBoost => 'Terapkan volume';
-
-  @override
-  String get trim_boostApplied => 'Volume diterapkan';
-
-  @override
-  String trim_savedSegments(int kept, int removed) {
-    return 'Tersimpan $kept segmen, dihapus $removed';
-  }
-
-  @override
-  String trim_splitInto(int count) {
-    return 'Bagi menjadi $count rekaman';
-  }
-
-  @override
-  String get trim_saveChoiceBody =>
-      'Hanya \"Simpan sebagai rekaman baru\" yang mempertahankan rekaman asli.';
-
-  @override
-  String get trim_keepSegmentsSeparate => 'Biarkan segmen terpisah';
-
-  @override
-  String get trim_saveAsNewRecording => 'Simpan sebagai rekaman baru';
-
-  @override
-  String get trim_removeStretch => 'Hapus bagian';
 
   @override
   String get trim_savedAsNewRecording => 'Disimpan sebagai rekaman baru';
@@ -1262,15 +1202,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trim_saveAsNewMeta => 'Aslinya tetap sama.';
-
-  @override
-  String get trim_stretchRemoved => 'Bagian dihapus';
-
-  @override
-  String get trim_saveConfirmTitle => 'Simpan perubahan?';
-
-  @override
-  String get trim_copyFromPrevious => 'Salin dari sebelumnya';
 
   @override
   String get trim_volume => 'Volume';
@@ -2791,9 +2722,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get classify_success => 'Rekaman diklasifikasi';
 
   @override
-  String get classify_register => 'Register';
-
-  @override
   String get classify_selectRegister => 'Pilih register';
 
   @override
@@ -3531,16 +3459,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_audioFileNotFound => 'File audio tidak ditemukan';
 
   @override
-  String trim_segmentRemoved(int index) {
-    return 'Segmen $index — dihapus';
-  }
-
-  @override
-  String trim_segmentOfTotal(int index, int total) {
-    return 'Segmen $index dari $total';
-  }
-
-  @override
   String get recovery_interruptedTitle => 'Rekaman terhenti';
 
   @override
@@ -3701,9 +3619,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Siapa yang menceritakan kisah ini.';
-
-  @override
-  String get trim_excludeRange => 'Kecualikan bagian';
 
   @override
   String get recordings_viewAll => 'Semua';
