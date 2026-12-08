@@ -103,8 +103,16 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _keptSub?.cancel();
     _transportPositionSub?.cancel();
     _transportStateSub?.cancel();
-    _takeFailedSaveDown();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) ?? true) return;
+    final on = _failedSaveOn;
+    _failedSaveOn = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) => on?.drop(_failedSave));
   }
 
   /// The notifier resolves the recording row; the widget owns the player, the
@@ -442,11 +450,8 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (mounted) setState(() => _playingSegment = null);
   }
 
-  void _takeFailedSaveDown() => _failedSaveOn?.drop(_failedSave);
-
   Future<void> _saveSplit() async {
     if (_saving || !mounted) return;
-    _takeFailedSaveDown();
     final recording = _state.recording;
     if (recording == null) return;
     final withDivisions = ref.read(isWebPlatformProvider);
