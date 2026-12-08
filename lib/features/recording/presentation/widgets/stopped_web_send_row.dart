@@ -34,7 +34,10 @@ class StoppedWebSendRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final name = send.title?.trim() ?? '';
+    final title = send.title?.trim() ?? '';
+    final name = title.isEmpty
+        ? formatDayAndTime(send.recordedAt, l10n.localeName)
+        : title;
     final length = formatLength(send.durationSeconds);
     final discard = AppWordButton(
       label: l10n.common_discard,
