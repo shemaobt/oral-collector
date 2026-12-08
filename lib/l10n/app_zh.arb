@@ -180,7 +180,6 @@
   "projectSettings_inviteSent": "邀请已成功发送",
   "recording_selectGenre": "选择体裁",
   "recording_selectRegisterSubtitle": "选择语言语域",
-  "recording_recordingStep": "录音",
   "recording_recordingStepSubtitle": "记录您的故事",
   "recording_reviewStep": "审听录音",
   "recording_reviewStepSubtitle": "试听并保存",
@@ -541,9 +540,6 @@
   "profile_nameUpdated": "名称已更新",
   "profile_uploadingPhoto": "正在上传照片",
   "profile_photoFailed": "无法更换照片。请重试。",
-  "profile_about": "关于",
-  "profile_appVersion": "应用版本",
-  "profile_byShema": "Oral Collector 由 Shema 提供",
   "profile_version": "版本 {version}",
   "profile_administration": "管理",
   "profile_adminDashboard": "管理面板",
@@ -594,11 +590,6 @@
   "profile_freeSpaceUnknown": "可用空间",
   "profile_cannotMeasure": "暂时无法测量",
   "profile_freeUp": "释放",
-  "profile_invitations": "邀请",
-  "profile_refreshInvitations": "刷新邀请",
-  "profile_noInvitations": "暂无待处理的邀请",
-  "profile_roleManager": "角色：管理员",
-  "profile_roleMember": "角色：成员",
   "profile_decline": "拒绝",
   "profile_accept": "接受",
   "admin_title": "管理",
@@ -633,7 +624,6 @@
   "admin_recordingCount": "{count, plural, other{{count} 条录音}}",
   "admin_noRecordings": "暂无录音",
   "admin_descriptionOptional": "描述（选填）",
-  "admin_cleaningQueue": "音频清理队列",
   "admin_cleanSelected": "清理所选 ({count})",
   "@admin_cleanSelected": {
     "placeholders": {
@@ -643,7 +633,6 @@
     }
   },
   "admin_refreshCleaning": "刷新清理队列",
-  "admin_cleaningWebOnly": "音频清理仅限网页端使用。清理过程在服务器上运行。",
   "admin_noCleaningRecordings": "没有标记为需要清理的录音",
   "admin_cleanOnComputer": "请在电脑上打开以清理音频。这里可以查看队列。",
   "admin_inQueue": "队列中",
@@ -652,15 +641,12 @@
   "admin_cleaningSize": "大小",
   "admin_cleaningFormat": "格式",
   "admin_cleaningRecorded": "录制时间",
-  "admin_cleaningActions": "操作",
   "admin_clean": "清理",
   "admin_markAll": "全选",
   "admin_markRecording": "选择{title}",
   "admin_cleanRecording": "清理{title}",
   "admin_inQueueCount": "队列中 {count} 条",
   "admin_markedCount": "已选 {count} 条",
-  "admin_deselectAll": "取消全选",
-  "admin_selectAll": "全选",
   "admin_cleaningTriggered": "清理已触发",
   "admin_cleaningFailed": "触发清理失败",
   "admin_cleaningOthersNot": "{started}。{missed, plural, other{其余的没有开始。}}",
@@ -675,15 +661,6 @@
       }
     }
   },
-  "format_memberSince": "加入于 {date}",
-  "@format_memberSince": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "format_member": "成员",
   "format_dateAt": "{date} {time}",
   "@format_dateAt": {
     "placeholders": {

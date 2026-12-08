@@ -595,9 +595,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_selectRegisterSubtitle => 'Pilih register bicara';
 
   @override
-  String get recording_recordingStep => 'Perekaman';
-
-  @override
   String get recording_recordingStepSubtitle => 'Rekam cerita Anda';
 
   @override
@@ -1955,15 +1952,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_photoFailed => 'Foto tidak bisa diganti. Coba lagi.';
 
   @override
-  String get profile_about => 'Tentang';
-
-  @override
-  String get profile_appVersion => 'Versi aplikasi';
-
-  @override
-  String get profile_byShema => 'Oral Collector oleh Shema';
-
-  @override
   String profile_version(String version) {
     return 'Versi $version';
   }
@@ -2127,21 +2115,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_freeUp => 'Kosongkan';
 
   @override
-  String get profile_invitations => 'Undangan';
-
-  @override
-  String get profile_refreshInvitations => 'Perbarui undangan';
-
-  @override
-  String get profile_noInvitations => 'Tidak ada undangan tertunda';
-
-  @override
-  String get profile_roleManager => 'Peran: Manajer';
-
-  @override
-  String get profile_roleMember => 'Peran: Anggota';
-
-  @override
   String get profile_decline => 'Tolak';
 
   @override
@@ -2270,19 +2243,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_descriptionOptional => 'Deskripsi (opsional)';
 
   @override
-  String get admin_cleaningQueue => 'Antrean Pembersihan Audio';
-
-  @override
   String admin_cleanSelected(int count) {
     return 'Bersihkan Terpilih ($count)';
   }
 
   @override
   String get admin_refreshCleaning => 'Perbarui antrean pembersihan';
-
-  @override
-  String get admin_cleaningWebOnly =>
-      'Pembersihan audio adalah fitur khusus web. Proses pembersihan berjalan di server.';
 
   @override
   String get admin_noCleaningRecordings =>
@@ -2311,9 +2277,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_cleaningRecorded => 'Direkam';
 
   @override
-  String get admin_cleaningActions => 'Tindakan';
-
-  @override
   String get admin_clean => 'Bersihkan';
 
   @override
@@ -2340,12 +2303,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get admin_deselectAll => 'Batal Pilih Semua';
-
-  @override
-  String get admin_selectAll => 'Pilih Semua';
-
-  @override
   String get admin_cleaningTriggered => 'Pembersihan dimulai';
 
   @override
@@ -2365,14 +2322,6 @@ class AppLocalizationsId extends AppLocalizations {
   String admin_cleaningPartial(int success, int total) {
     return 'Pembersihan dimulai untuk $success dari $total rekaman';
   }
-
-  @override
-  String format_memberSince(String date) {
-    return 'Anggota sejak $date';
-  }
-
-  @override
-  String get format_member => 'Anggota';
 
   @override
   String format_dateAt(String date, String time) {

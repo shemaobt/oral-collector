@@ -578,9 +578,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_selectRegisterSubtitle => '选择语言语域';
 
   @override
-  String get recording_recordingStep => '录音';
-
-  @override
   String get recording_recordingStepSubtitle => '记录您的故事';
 
   @override
@@ -1884,15 +1881,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_photoFailed => '无法更换照片。请重试。';
 
   @override
-  String get profile_about => '关于';
-
-  @override
-  String get profile_appVersion => '应用版本';
-
-  @override
-  String get profile_byShema => 'Oral Collector 由 Shema 提供';
-
-  @override
   String profile_version(String version) {
     return '版本 $version';
   }
@@ -2052,21 +2040,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_freeUp => '释放';
 
   @override
-  String get profile_invitations => '邀请';
-
-  @override
-  String get profile_refreshInvitations => '刷新邀请';
-
-  @override
-  String get profile_noInvitations => '暂无待处理的邀请';
-
-  @override
-  String get profile_roleManager => '角色：管理员';
-
-  @override
-  String get profile_roleMember => '角色：成员';
-
-  @override
   String get profile_decline => '拒绝';
 
   @override
@@ -2190,18 +2163,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_descriptionOptional => '描述（选填）';
 
   @override
-  String get admin_cleaningQueue => '音频清理队列';
-
-  @override
   String admin_cleanSelected(int count) {
     return '清理所选 ($count)';
   }
 
   @override
   String get admin_refreshCleaning => '刷新清理队列';
-
-  @override
-  String get admin_cleaningWebOnly => '音频清理仅限网页端使用。清理过程在服务器上运行。';
 
   @override
   String get admin_noCleaningRecordings => '没有标记为需要清理的录音';
@@ -2226,9 +2193,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get admin_cleaningRecorded => '录制时间';
-
-  @override
-  String get admin_cleaningActions => '操作';
 
   @override
   String get admin_clean => '清理';
@@ -2257,12 +2221,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get admin_deselectAll => '取消全选';
-
-  @override
-  String get admin_selectAll => '全选';
-
-  @override
   String get admin_cleaningTriggered => '清理已触发';
 
   @override
@@ -2282,14 +2240,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String admin_cleaningPartial(int success, int total) {
     return '已触发 $total 条录音中 $success 条的清理';
   }
-
-  @override
-  String format_memberSince(String date) {
-    return '加入于 $date';
-  }
-
-  @override
-  String get format_member => '成员';
 
   @override
   String format_dateAt(String date, String time) {
