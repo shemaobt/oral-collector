@@ -26,4 +26,6 @@ abstract class SyncEngine {
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
   });
+
+  void stopUpload(String recordingId);
 }

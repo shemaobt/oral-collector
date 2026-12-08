@@ -77,6 +77,10 @@ class _StorytellerListUnread implements Exception {
   String toString() => '_StorytellerListUnread(${cause.runtimeType})';
 }
 
+class _UploadStopped {
+  const _UploadStopped();
+}
+
 class SyncEngineImpl implements SyncEngine {
   static final _log = Logger('SyncEngine');
 
@@ -100,6 +104,7 @@ class SyncEngineImpl implements SyncEngine {
   final Random _random = Random();
   bool _isProcessing = false;
   bool _createLeftEditsOwed = false;
+  final _attempts = <String, Object>{};
   DateTime? _lastSentAt;
 
   SyncEngineImpl({
@@ -320,6 +325,13 @@ class SyncEngineImpl implements SyncEngine {
     );
   }
 
+  @override
+  void stopUpload(String recordingId) => _attempts.remove(recordingId);
+
+  void _throwIfStopped(String id, Object attempt) {
+    if (!identical(_attempts[id], attempt)) throw const _UploadStopped();
+  }
+
   Future<String?> _resolveFilePath(String storedPath) async {
     if (kIsWeb) return storedPath;
 
@@ -352,6 +364,31 @@ class SyncEngineImpl implements SyncEngine {
     LocalRecording queued, {
     required String? Function(LocalRecording row) senderOf,
     bool deleteAfterUpload = false,
+    void Function(String recordingId, int bytesSent, int totalBytes)?
+    onProgress,
+  }) async {
+    final id = queued.id;
+    final attempt = _attempts[id] = Object();
+    try {
+      return await _sendRecording(
+        queued,
+        attempt,
+        senderOf: senderOf,
+        deleteAfterUpload: deleteAfterUpload,
+        onProgress: onProgress,
+      );
+    } on _UploadStopped {
+      return _UploadOutcome.skipped;
+    } finally {
+      if (identical(_attempts[id], attempt)) _attempts.remove(id);
+    }
+  }
+
+  Future<_UploadOutcome> _sendRecording(
+    LocalRecording queued,
+    Object attempt, {
+    required String? Function(LocalRecording row) senderOf,
+    required bool deleteAfterUpload,
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
   }) async {
@@ -444,8 +481,14 @@ class SyncEngineImpl implements SyncEngine {
         // 409 raised anywhere else below (confirm-upload) has no rename that
         // could clear it, and parking those rows in failed_conflict would offer
         // the user an exit that leads straight back here.
-        final created = await _createOnServer(recording, createBody, sender);
+        final created = await _createOnServer(
+          recording,
+          createBody,
+          sender,
+          attempt,
+        );
         if (created == null) return _UploadOutcome.failed;
+        _throwIfStopped(id, attempt);
         serverId = created.id;
         final createdFlags = created.flags;
 
@@ -594,6 +637,7 @@ class SyncEngineImpl implements SyncEngine {
     LocalRecording recording,
     Map<String, dynamic> body,
     String sender,
+    Object attempt,
   ) async {
     final namedStoryteller = body.containsKey('storyteller_id');
     LocalRecording sentAs(String? title) => recording.copyWith(
@@ -605,7 +649,7 @@ class SyncEngineImpl implements SyncEngine {
     var title = recording.title;
     for (var refusals = 1; ; refusals++) {
       body['title'] = title;
-      final response = await _postCreate(recording, body);
+      final response = await _postCreate(recording, body, attempt);
       if (response.statusCode != 409) {
         final data = decodeObject(response);
         if (response.statusCode == 200) {
@@ -633,6 +677,7 @@ class SyncEngineImpl implements SyncEngine {
           fileSizeBytes: recording.fileSizeBytes,
         ),
       );
+      _throwIfStopped(recording.id, attempt);
       if (own != null &&
           await _recordingRepo.getRecordingByServerId(own.id) == null) {
         await _oweDetails(recording.id, detailsToChange(body, own), sender);
@@ -675,9 +720,18 @@ class SyncEngineImpl implements SyncEngine {
   Future<http.Response> _postCreate(
     LocalRecording recording,
     Map<String, dynamic> body,
+    Object attempt,
   ) async {
-    Future<http.Response> post() =>
-        _client.post('/api/oc/recordings', body: body).timeout(_apiTimeout);
+    Future<http.Response> post() async {
+      _throwIfStopped(recording.id, attempt);
+      try {
+        return await _client
+            .post('/api/oc/recordings', body: body)
+            .timeout(_apiTimeout);
+      } finally {
+        _throwIfStopped(recording.id, attempt);
+      }
+    }
 
     final response = await post();
     final storytellerId = body['storyteller_id'];

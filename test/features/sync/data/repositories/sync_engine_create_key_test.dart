@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -25,9 +26,11 @@ class MockConnectivity extends Mock implements ConnectivityService {}
 class MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
 class _KeepingServer {
-  _KeepingServer({this.loseAnswerOfCreate});
+  _KeepingServer({this.loseAnswerOfCreate, this.answerFirstCreate});
 
   final int? loseAnswerOfCreate;
+  final Future<void>? answerFirstCreate;
+  final firstCreateArrived = Completer<void>();
   final recordings = <Map<String, dynamic>>[];
   final uploads = <(String, int)>[];
   var _creates = 0;
@@ -49,6 +52,10 @@ class _KeepingServer {
         : jsonDecode(request.body) as Map<String, dynamic>;
     if (request.method == 'POST' && path == '/api/oc/recordings') {
       _creates++;
+      if (_creates == 1 && answerFirstCreate != null) {
+        firstCreateArrived.complete();
+        await answerFirstCreate;
+      }
       final key = body['client_key'];
       final sent = recordings
           .where(
@@ -307,6 +314,64 @@ void main() {
       'https://example/srv-1',
       'https://example/srv-2',
     ]);
+    server.client.close();
+  });
+
+  test('an upload stopped while its create is on the wire sends nothing '
+      'more, and goes on as the same recording once put back', () async {
+    await recordingRepo.insertRecording(recording('rec-1', 'Ruth at the well'));
+    final answer = Completer<void>();
+    final server = _KeepingServer(answerFirstCreate: answer.future);
+    final engine = engineOver(server);
+
+    final draining = engine.processQueue();
+    await server.firstCreateArrived.future;
+    final held = await recordingRepo.getRecordingById('rec-1');
+    engine.stopUpload('rec-1');
+    await recordingRepo.deleteRecording('rec-1');
+    answer.complete();
+    await draining;
+
+    expect(server.recordings, hasLength(1));
+    expect(server.uploads, isEmpty, reason: 'audio sent for a deleted row');
+
+    await recordingRepo.insertRecording(
+      held!.copyWith(uploadStatus: 'local').toCompanion(false),
+    );
+    await engine.processQueue();
+
+    expect(
+      server.recordings.map((r) => (r['id'], r['client_key'], r['gcs_url'])),
+      [('srv-1', 'rec-1', 'https://example/srv-1')],
+    );
+    final row = await recordingRepo.getRecordingById('rec-1');
+    expect((row!.serverId, row.uploadStatus), ('srv-1', 'uploaded'));
+    server.client.close();
+  });
+
+  test('a stopped create that fails on the wire leaves the row put back '
+      'untouched', () async {
+    await recordingRepo.insertRecording(recording('rec-1', 'Ruth at the well'));
+    final answer = Completer<void>();
+    final server = _KeepingServer(
+      answerFirstCreate: answer.future,
+      loseAnswerOfCreate: 1,
+    );
+    final engine = engineOver(server);
+
+    final draining = engine.processQueue();
+    await server.firstCreateArrived.future;
+    final held = await recordingRepo.getRecordingById('rec-1');
+    engine.stopUpload('rec-1');
+    await recordingRepo.deleteRecording('rec-1');
+    await recordingRepo.insertRecording(
+      held!.copyWith(uploadStatus: 'local').toCompanion(false),
+    );
+    answer.complete();
+    await draining;
+
+    final row = await recordingRepo.getRecordingById('rec-1');
+    expect((row!.uploadStatus, row.retryCount), ('local', 0));
     server.client.close();
   });
 }
