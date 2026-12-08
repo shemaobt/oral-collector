@@ -176,13 +176,14 @@ void _steps({required bool wide}) {
     bool saveAtTheEnd = false,
     String description = 'Seu Joaquim lembra a mudança da aldeia.',
     List<String>? written,
+    String title = 'O rio',
   }) async {
     final saved = <ClassifyResult>[];
     final recording = LocalRecordingEntity(
       id: 'rec-1',
       projectId: 'p1',
       genreId: genreId,
-      title: 'O rio',
+      title: title,
       durationSeconds: 760,
       fileSizeBytes: 1000,
       format: 'm4a',
@@ -730,12 +731,13 @@ void _steps({required bool wide}) {
         complete: true,
         storytellerId: null,
         told: told,
+        title: '',
       );
       expect(dots(1, 1), wide ? findsNothing : findsOneWidget);
       expect(
         find.text(
           pt.recording_fichaOnlyThisLeft(
-            'O rio · ${pt.recordings_noStoryteller}',
+            '3 nov, 00:00 · ${pt.recordings_noStoryteller}',
           ),
         ),
         wide ? findsOneWidget : findsNothing,

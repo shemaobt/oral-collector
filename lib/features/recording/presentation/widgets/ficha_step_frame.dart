@@ -100,8 +100,14 @@ class _FichaStepFrameState extends State<FichaStepFrame>
 
   Widget _subtitle(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final title = widget.recording.title ?? '';
     final recording = [
-      ?widget.recording.title,
+      title.isNotEmpty
+          ? title
+          : formatDayAndTime(
+              widget.recording.recordedAt,
+              Localizations.localeOf(context).languageCode,
+            ),
       ?_teller(l10n, widget.recording, widget.storyteller),
     ].join(' · ');
     return Text(
