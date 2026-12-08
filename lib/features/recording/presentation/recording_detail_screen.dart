@@ -49,9 +49,14 @@ import 'widgets/recording_player_bar.dart';
 import 'widgets/recording_secondary_row.dart';
 
 class RecordingDetailScreen extends ConsumerStatefulWidget {
-  const RecordingDetailScreen({super.key, required this.recordingId});
+  const RecordingDetailScreen({
+    super.key,
+    required this.recordingId,
+    this.openFicha = false,
+  });
 
   final String recordingId;
+  final bool openFicha;
 
   @override
   ConsumerState<RecordingDetailScreen> createState() =>
@@ -82,7 +87,10 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(_notifier.load);
+    Future.microtask(() async {
+      await _notifier.load();
+      if (widget.openFicha && mounted) await _openCompleteFichaSheet();
+    });
   }
 
   Future<void> _toggleCleaningStatus() async {
