@@ -597,6 +597,7 @@
   "admin_selectAll": "Makim Olgeta",
   "admin_cleaningTriggered": "Klining i stat",
   "admin_cleaningFailed": "Klining i no inap stat",
+  "admin_cleaningOthersNot": "{started}. {missed, plural, =1{Narapela i no stat.} other{Ol narapela i no stat.}}",
   "admin_cleaningPartial": "Klining i stat long {success} bilong {total} rekoding",
   "format_memberSince": "Memba stat long {date}",
   "format_member": "Memba",

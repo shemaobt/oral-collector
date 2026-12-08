@@ -2430,6 +2430,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get admin_cleaningFailed => 'Échec du déclenchement du nettoyage';
 
   @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'Les autres non.',
+      one: 'L’autre non.',
+    );
+    return '$started. $_temp0';
+  }
+
+  @override
   String admin_cleaningPartial(int success, int total) {
     return 'Nettoyage déclenché pour $success sur $total enregistrements';
   }

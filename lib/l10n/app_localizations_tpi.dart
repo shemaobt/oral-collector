@@ -2362,6 +2362,17 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_cleaningFailed => 'Klining i no inap stat';
 
   @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'Ol narapela i no stat.',
+      one: 'Narapela i no stat.',
+    );
+    return '$started. $_temp0';
+  }
+
+  @override
   String admin_cleaningPartial(int success, int total) {
     return 'Klining i stat long $success bilong $total rekoding';
   }

@@ -2352,6 +2352,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_cleaningFailed => 'Gagal memulai pembersihan';
 
   @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'Sisanya tidak.',
+    );
+    return '$started. $_temp0';
+  }
+
+  @override
   String admin_cleaningPartial(int success, int total) {
     return 'Pembersihan dimulai untuk $success dari $total rekaman';
   }

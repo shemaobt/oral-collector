@@ -2479,6 +2479,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_cleaningFailed => 'فشل في بدء التنظيف';
 
   @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'البقية لم تبدأ.',
+      many: 'البقية لم تبدأ.',
+      few: 'البقية لم تبدأ.',
+      two: 'الأخريان لم تبدآ.',
+      one: 'الأخرى لم تبدأ.',
+      zero: '',
+    );
+    return '$started. $_temp0';
+  }
+
+  @override
   String admin_cleaningPartial(int success, int total) {
     return 'تم بدء التنظيف لـ $success من $total تسجيلات';
   }

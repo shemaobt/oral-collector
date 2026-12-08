@@ -25,8 +25,8 @@ import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../notifiers/admin_notifier.dart';
 
 const double _headingGap = 6;
-const double _tickInset = 4;
 const double _buttonGap = 10;
+const _notStarted = #cleaningNotStarted;
 const double _tableLeast = 920;
 
 class CleaningSection extends ConsumerStatefulWidget {
@@ -45,7 +45,7 @@ class CleaningSection extends ConsumerStatefulWidget {
 
 class _CleaningSectionState extends ConsumerState<CleaningSection> {
   final Set<String> _selectedIds = {};
-  bool _isCleaning = false;
+  int _starts = 0;
 
   void _toggleSelection(String id) {
     setState(() {
@@ -68,38 +68,54 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
     });
   }
 
-  Future<void> _cleanSingle(String recordingId) async {
-    final success = await ref
-        .read(adminNotifierProvider.notifier)
-        .triggerClean(recordingId);
-    if (mounted) {
-      final l10n = AppLocalizations.of(context);
-      showQuickNotice(
-        context,
-        success ? l10n.admin_cleaningTriggered : l10n.admin_cleaningFailed,
-        tone: success ? QuickNoticeTone.calm : QuickNoticeTone.failed,
-      );
-    }
-    _selectedIds.remove(recordingId);
-  }
+  void _clean(List<String> ids) => _start(
+    ids,
+    ref.read(adminNotifierProvider.notifier),
+    quickNoticeOf(context),
+    AppLocalizations.of(context),
+  );
 
-  Future<void> _cleanSelected(List<String> ids) async {
-    setState(() => _isCleaning = true);
-    final count = await ref
-        .read(adminNotifierProvider.notifier)
-        .triggerBatchClean(ids);
-
+  Future<void> _start(
+    List<String> asked,
+    AdminNotifier admin,
+    QuickNotice notices,
+    AppLocalizations l10n,
+  ) async {
+    notices.drop(_notStarted);
+    final ids = admin.stillQueued(asked);
+    if (ids.isEmpty) return;
+    if (mounted) setState(() => _starts++);
+    final started = await admin.triggerBatchClean(ids);
     if (mounted) {
-      showQuickNotice(
-        context,
-        AppLocalizations.of(context).admin_cleaningPartial(count, ids.length),
-        tone: count > 0 ? QuickNoticeTone.calm : QuickNoticeTone.failed,
-      );
       setState(() {
-        _isCleaning = false;
-        _selectedIds.clear();
+        _starts--;
+        _selectedIds.removeAll(ids);
       });
     }
+    notices.show(
+      switch (started) {
+        0 => l10n.admin_cleaningFailed,
+        1 when ids.length == 1 => l10n.admin_cleaningTriggered,
+        _ when started == ids.length => l10n.admin_cleaningPartial(
+          started,
+          ids.length,
+        ),
+        _ => l10n.admin_cleaningOthersNot(
+          l10n.admin_cleaningPartial(started, ids.length),
+          ids.length - started,
+        ),
+      },
+      tone: started == ids.length
+          ? QuickNoticeTone.calm
+          : QuickNoticeTone.failed,
+      action: started == 0
+          ? QuickNoticeAction(
+              l10n.common_retry,
+              () => _start(ids, admin, notices, l10n),
+            )
+          : null,
+      key: started == 0 ? _notStarted : null,
+    );
   }
 
   @override
@@ -153,9 +169,7 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
                       label: l10n.admin_cleanSelected(marked.length),
                       sign: Sign.eraser,
                       size: HandCutButtonSize.small,
-                      onPressed: _isCleaning
-                          ? null
-                          : () => _cleanSelected(marked),
+                      onPressed: _starts > 0 ? null : () => _clean(marked),
                     ),
                 ],
               ),
@@ -171,7 +185,7 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
             marked: _selectedIds,
             onMark: _toggleSelection,
             onMarkAll: _toggleSelectAll,
-            onClean: _cleanSingle,
+            onClean: _starts > 0 ? null : (id) => _clean([id]),
           ),
       ],
     );
@@ -191,7 +205,7 @@ class _QueueTable extends StatelessWidget {
   final Set<String> marked;
   final ValueChanged<String> onMark;
   final VoidCallback onMarkAll;
-  final ValueChanged<String> onClean;
+  final ValueChanged<String>? onClean;
 
   @override
   Widget build(BuildContext context) {
@@ -216,12 +230,18 @@ class _QueueTable extends StatelessWidget {
           cell(formatFileSize(r.fileSizeBytes, locale: l10n.localeName), body),
           cell(r.format.toUpperCase(), body),
           cell(formatDayMonthYear(r.recordedAt.toLocal(), locale), body),
-          AppButton(
-            label: l10n.admin_clean,
-            semanticLabel: l10n.admin_cleanRecording(title),
-            tone: HandCutButtonTone.quietOnCard,
-            size: HandCutButtonSize.small,
-            onPressed: () => onClean(r.id),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
+            child: AppButton(
+              label: l10n.admin_clean,
+              semanticLabel: l10n.admin_cleanRecording(title),
+              tone: HandCutButtonTone.quietOnCard,
+              size: HandCutButtonSize.small,
+              onPressed: switch (onClean) {
+                final clean? => () => clean(r.id),
+                null => null,
+              },
+            ),
           ),
         ],
       );
@@ -236,7 +256,6 @@ class _QueueTable extends StatelessWidget {
             marked: recordings.every((r) => marked.contains(r.id)),
             onTap: onMarkAll,
             name: l10n.admin_markAll,
-            heading: true,
           ),
         ),
         AppTableColumn.share(l10n.admin_cleaningTitle, 22),
@@ -261,26 +280,20 @@ class _QueueTable extends StatelessWidget {
 }
 
 class _Tick extends StatelessWidget {
-  const _Tick({
-    required this.marked,
-    required this.onTap,
-    required this.name,
-    this.heading = false,
-  });
+  const _Tick({required this.marked, required this.onTap, required this.name});
 
   final bool marked;
   final VoidCallback onTap;
   final String name;
-  final bool heading;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(start: _tickInset),
+    padding: const EdgeInsetsDirectional.only(start: SpacingScale.s4),
     child: AppTick(
       marked: marked,
       onChanged: (_) => onTap(),
       semanticLabel: name,
-      onCard: heading,
+      onCard: true,
     ),
   );
 }

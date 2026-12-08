@@ -597,6 +597,7 @@
   "admin_selectAll": "تحديد الكل",
   "admin_cleaningTriggered": "تم بدء التنظيف",
   "admin_cleaningFailed": "فشل في بدء التنظيف",
+  "admin_cleaningOthersNot": "{started}. {missed, plural, zero{} one{الأخرى لم تبدأ.} two{الأخريان لم تبدآ.} few{البقية لم تبدأ.} many{البقية لم تبدأ.} other{البقية لم تبدأ.}}",
   "admin_cleaningPartial": "تم بدء التنظيف لـ {success} من {total} تسجيلات",
   "format_memberSince": "عضو منذ {date}",
   "format_member": "عضو",

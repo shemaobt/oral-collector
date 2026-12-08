@@ -597,6 +597,7 @@
   "admin_selectAll": "Chagua Zote",
   "admin_cleaningTriggered": "Usafishaji umeanzishwa",
   "admin_cleaningFailed": "Imeshindwa kuanzisha usafishaji",
+  "admin_cleaningOthersNot": "{started}. {missed, plural, =1{Nyingine haikuanza.} other{Nyingine hazikuanza.}}",
   "admin_cleaningPartial": "Usafishaji umeanzishwa kwa {success} kati ya {total} rekodi",
   "format_memberSince": "Mwanachama tangu {date}",
   "format_member": "Mwanachama",

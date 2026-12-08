@@ -1365,6 +1365,17 @@
   "admin_selectAll": "Select All",
   "admin_cleaningTriggered": "Cleaning triggered",
   "admin_cleaningFailed": "Failed to trigger cleaning",
+  "admin_cleaningOthersNot": "{started}. {missed, plural, =1{The other did not.} other{The others did not.}}",
+  "@admin_cleaningOthersNot": {
+    "placeholders": {
+      "started": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "int"
+      }
+    }
+  },
   "admin_cleaningPartial": "Cleaning triggered for {success} of {total} recordings",
   "@admin_cleaningPartial": {
     "placeholders": {

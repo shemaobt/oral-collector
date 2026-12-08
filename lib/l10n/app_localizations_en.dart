@@ -2380,6 +2380,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_cleaningFailed => 'Failed to trigger cleaning';
 
   @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'The others did not.',
+      one: 'The other did not.',
+    );
+    return '$started. $_temp0';
+  }
+
+  @override
   String admin_cleaningPartial(int success, int total) {
     return 'Cleaning triggered for $success of $total recordings';
   }

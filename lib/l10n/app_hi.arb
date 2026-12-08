@@ -597,6 +597,7 @@
   "admin_selectAll": "सभी चयनित करें",
   "admin_cleaningTriggered": "सफ़ाई शुरू की गई",
   "admin_cleaningFailed": "सफ़ाई शुरू करने में विफल",
+  "admin_cleaningOthersNot": "{started}। {missed, plural, =1{दूसरी नहीं।} other{बाकी नहीं।}}",
   "admin_cleaningPartial": "{total} में से {success} रिकॉर्डिंग्स के लिए सफ़ाई शुरू की गई",
   "format_memberSince": "{date} से सदस्य",
   "format_member": "सदस्य",

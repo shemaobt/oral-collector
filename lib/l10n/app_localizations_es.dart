@@ -2403,6 +2403,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admin_cleaningFailed => 'Error al iniciar limpieza';
 
   @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'Las otras no.',
+      one: 'La otra no.',
+    );
+    return '$started. $_temp0';
+  }
+
+  @override
   String admin_cleaningPartial(int success, int total) {
     return 'Limpieza iniciada para $success de $total grabaciones';
   }
