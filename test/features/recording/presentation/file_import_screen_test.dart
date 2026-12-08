@@ -28,6 +28,7 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/services/audio_probe.dart';
 import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/recording/presentation/file_import_screen.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/imported_together_provider.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/import_drop_zone.dart';
@@ -389,6 +390,14 @@ void main() {
     expect(
       {for (final r in written) r.title: r.format},
       {'relato-aldeia': 'm4a', 'canto-roca': 'm4a'},
+    );
+    expect(
+      ProviderScope.containerOf(
+        tester.element(find.text('list')),
+      ).read(importedTogetherProvider).map((ids) => ids.toSet()),
+      [
+        {for (final r in written) r.id},
+      ],
     );
 
     await tester.tap(find.text(l10nEn.recording_completeFicha));

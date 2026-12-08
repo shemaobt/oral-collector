@@ -764,6 +764,22 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String recording_useFichaForOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이 정보를 오디오 $count개에도 사용',
+      one: '이 정보를 다른 오디오에도 사용',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String common_andList(String first, String last) {
+    return '$first 및 $last';
+  }
+
+  @override
   String get saveForm_whatGenre => '어떤 장르인가요?';
 
   @override

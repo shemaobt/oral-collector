@@ -228,6 +228,8 @@
   "recording_fichaComplete": "Ol samting i pulap pinis",
   "recording_fichaOnlyThisLeft": "{recording}. Dispela tasol i stap yet long pinisim.",
   "recording_fichaOf": "{recording}.",
+  "recording_useFichaForOthers": "{count, plural, =1{Usim ol dispela samting long narapela odio} other{Usim ol dispela samting long {count} odio}}",
+  "common_andList": "{first} wantaim {last}",
   "saveForm_whatGenre": "Em i wanem kain?",
   "saveForm_whatKind": "Em i wanem kain {genre}?",
   "saveForm_howWasSpeech": "Toktok i bin olsem wanem?",
