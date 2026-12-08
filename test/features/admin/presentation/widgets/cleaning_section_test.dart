@@ -410,8 +410,8 @@ void main() {
     await _letNoticesGo(tester);
   });
 
-  testWidgets('while a cleaning starts, a retry\'s too, every «Limpar» is off, '
-      'with no turning circle', (tester) async {
+  testWidgets('while a retry starts, every «Limpar» is off, with no turning '
+      'circle', (tester) async {
     final server = await _serve(tester, [
       _recording('a', title: 'A criação'),
       _recording('b', title: 'O dilúvio'),

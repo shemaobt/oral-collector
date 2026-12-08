@@ -82,7 +82,7 @@ class _CleaningSectionState extends ConsumerState<CleaningSection> {
     AppLocalizations l10n,
   ) async {
     notices.drop(_notStarted);
-    final ids = admin.queued(asked);
+    final ids = admin.stillQueued(asked);
     if (ids.isEmpty) return;
     if (mounted) setState(() => _starts++);
     final started = await admin.triggerBatchClean(ids);

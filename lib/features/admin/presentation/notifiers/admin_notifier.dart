@@ -49,7 +49,7 @@ class AdminNotifier extends Notifier<AdminState> {
     }
   }
 
-  List<String> queued(List<String> ids) {
+  List<String> stillQueued(List<String> ids) {
     final waiting = {for (final r in state.cleaningQueue) r.id};
     return [
       for (final id in ids)
