@@ -34,7 +34,9 @@ class ProjectNotifier extends Notifier<ProjectState> {
 
   @override
   ProjectState build() {
-    _cacheLoaded = _hydrateFromCache();
+    _cacheLoaded = _hydrateFromCache().onError<Exception>(
+      (e, st) => ref.read(errorReporterProvider).reportError(e, st),
+    );
     return const ProjectState();
   }
 

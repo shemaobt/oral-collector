@@ -14,14 +14,16 @@ import '../../support/refused_microphone.dart';
 import '../../support/router_app.dart';
 
 class _LateCache implements ProjectCache {
-  _LateCache(this.saved);
+  _LateCache(this.saved, {this.failure});
 
   final ProjectCacheSnapshot? saved;
+  final Exception? failure;
   final answer = Completer<void>();
 
   @override
   Future<ProjectCacheSnapshot?> read() async {
     await answer.future;
+    if (failure case final failure?) throw failure;
     return saved;
   }
 
@@ -39,11 +41,12 @@ const _saved = ProjectCacheSnapshot(projects: [project], languages: []);
 Future<String> _refreshedAt(
   WidgetTester tester,
   String address, {
-  required ProjectCacheSnapshot? saved,
+  ProjectCacheSnapshot? saved,
+  Exception? failure,
 }) async {
   SharedPreferences.setMockInitialValues({});
   refuseMicrophone(addTearDown);
-  final cache = _LateCache(saved);
+  final cache = _LateCache(saved, failure: failure);
   final app = await pumpApp(
     tester,
     at: address,
@@ -72,5 +75,13 @@ void main() {
     tester,
   ) async {
     expect(await _refreshedAt(tester, '/record', saved: null), '/home');
+  });
+
+  testWidgets('a refresh on /record with an unreadable store goes Home', (
+    tester,
+  ) async {
+    final failure = Exception('store unavailable');
+
+    expect(await _refreshedAt(tester, '/record', failure: failure), '/home');
   });
 }
