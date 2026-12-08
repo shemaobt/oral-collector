@@ -763,6 +763,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String recording_useFichaForOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '将此信息用于这 $count 个音频',
+      one: '将此信息用于另一个音频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String common_andList(String first, String last) {
+    return '$first和$last';
+  }
+
+  @override
   String get saveForm_whatGenre => '是什么体裁？';
 
   @override

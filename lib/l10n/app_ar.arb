@@ -228,6 +228,8 @@
   "recording_fichaComplete": "اكتملت البيانات",
   "recording_fichaOnlyThisLeft": "{recording}. لا ينقص البيانات إلا هذا.",
   "recording_fichaOf": "{recording}.",
+  "recording_useFichaForOthers": "{count, plural, =1{استخدم هذه البيانات للتسجيل الآخر} other{استخدم هذه البيانات للتسجيلات الـ {count}}}",
+  "common_andList": "{first} و{last}",
   "saveForm_whatGenre": "ما النوع الأدبي؟",
   "saveForm_whatKind": "ما نوع {genre}؟",
   "saveForm_howWasSpeech": "كيف كان الكلام؟",

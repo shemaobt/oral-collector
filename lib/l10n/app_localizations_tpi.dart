@@ -791,6 +791,22 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String recording_useFichaForOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Usim ol dispela samting long $count odio',
+      one: 'Usim ol dispela samting long narapela odio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String common_andList(String first, String last) {
+    return '$first wantaim $last';
+  }
+
+  @override
   String get saveForm_whatGenre => 'Em i wanem kain?';
 
   @override

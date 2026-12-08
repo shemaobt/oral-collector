@@ -228,6 +228,8 @@
   "recording_fichaComplete": "정보를 모두 채웠습니다",
   "recording_fichaOnlyThisLeft": "{recording}. 이것만 채우면 됩니다.",
   "recording_fichaOf": "{recording}.",
+  "recording_useFichaForOthers": "{count, plural, =1{이 정보를 다른 오디오에도 사용} other{이 정보를 오디오 {count}개에도 사용}}",
+  "common_andList": "{first} 및 {last}",
   "saveForm_whatGenre": "어떤 장르인가요?",
   "saveForm_whatKind": "어떤 종류의 {genre}인가요?",
   "saveForm_howWasSpeech": "말투는 어땠나요?",
