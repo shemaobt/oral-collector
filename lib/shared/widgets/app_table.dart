@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'app_rule.dart';
@@ -47,19 +49,19 @@ const _plain = _Measure(
 class AppTableColumn {
   const AppTableColumn.fixed(this.label, double this.width, {this.end = false})
     : parts = 0,
-      min = 0;
+      fits = false;
   const AppTableColumn.share(
     this.label,
     this.parts, {
     this.end = false,
-    this.min = 0,
+    this.fits = false,
   }) : width = null;
 
   final String label;
   final double? width;
   final int parts;
   final bool end;
-  final double min;
+  final bool fits;
 }
 
 class AppTableRow {
@@ -79,10 +81,45 @@ class AppTable extends StatelessWidget {
   final List<AppTableRow> rows;
   final _Measure _measure;
 
-  Widget _line(List<Widget> cells) => LayoutBuilder(
+  List<double> _minimums(BuildContext context, TextStyle? heading) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+      maxLines: 1,
+    );
+    double wide(String text, TextStyle? style) {
+      var shown = DefaultTextStyle.of(context).style.merge(style);
+      if (MediaQuery.boldTextOf(context)) {
+        shown = shown.copyWith(fontWeight: FontWeight.bold);
+      }
+      painter
+        ..text = TextSpan(text: text, style: shown)
+        ..layout();
+      return painter.width.ceilToDouble() + 2 * _measure.cell;
+    }
+
+    final minimums = [
+      for (final (i, column) in columns.indexed)
+        if (column.fits)
+          [
+            wide(column.label, heading),
+            for (final row in rows)
+              if (row.cells[i] case Text(:final data?, :final style))
+                wide(data, style),
+          ].reduce(math.max)
+        else
+          0.0,
+    ];
+    painter.dispose();
+    return minimums;
+  }
+
+  Widget _line(List<Widget> cells, List<double> minimums) => LayoutBuilder(
     builder: (context, constraints) {
       final widths = _widths(
         constraints.maxWidth - _measure.gap * (columns.length - 1),
+        minimums,
       );
       return Row(
         spacing: _measure.gap,
@@ -94,7 +131,7 @@ class AppTable extends StatelessWidget {
     },
   );
 
-  List<double> _widths(double room) {
+  List<double> _widths(double room, List<double> minimums) {
     final held = {for (final (i, column) in columns.indexed) i: ?column.width};
     while (true) {
       var free = room;
@@ -108,12 +145,12 @@ class AppTable extends StatelessWidget {
           held[i] ?? free * column.parts / parts,
       ];
       final short = [
-        for (final (i, column) in columns.indexed)
-          if (widths[i] < column.min) i,
+        for (final (i, width) in widths.indexed)
+          if (width < minimums[i]) i,
       ];
       if (short.isEmpty) return widths;
       for (final i in short) {
-        held[i] = columns[i].min;
+        held[i] = minimums[i];
       }
     }
   }
@@ -129,8 +166,14 @@ class AppTable extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _table(context),
+  );
+
+  Widget _table(BuildContext context) {
     final heading = DataTableTheme.of(context).headingTextStyle;
+    final minimums = _minimums(context, heading);
     return AppTile(
       padding: _measure.card,
       child: Column(
@@ -148,7 +191,7 @@ class AppTable extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: heading,
                   ),
-              ]),
+              ], minimums),
             ),
           ),
           for (final row in rows) ...[
@@ -159,7 +202,7 @@ class AppTable extends StatelessWidget {
                 constraints: BoxConstraints(minHeight: _measure.row),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: _measure.line),
-                  child: _line(row.cells),
+                  child: _line(row.cells, minimums),
                 ),
               ),
             ),

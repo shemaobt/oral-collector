@@ -51,6 +51,7 @@ class SaveRecordingState {
     this.title = '',
     this.classifying = false,
     this.sending = false,
+    this.discarding = false,
     this.sentPercent = 0,
     this.stoppedAt,
   });
@@ -63,6 +64,7 @@ class SaveRecordingState {
   final String title;
   final bool classifying;
   final bool sending;
+  final bool discarding;
   final int sentPercent;
   final int? stoppedAt;
 
@@ -78,6 +80,7 @@ class SaveRecordingState {
     String? title,
     bool? classifying,
     bool? sending,
+    bool? discarding,
     int? sentPercent,
     int? stoppedAt,
     bool clearStoppedAt = false,
@@ -92,6 +95,7 @@ class SaveRecordingState {
     title: title ?? this.title,
     classifying: classifying ?? this.classifying,
     sending: sending ?? this.sending,
+    discarding: discarding ?? this.discarding,
     sentPercent: sentPercent ?? this.sentPercent,
     stoppedAt: clearStoppedAt ? null : (stoppedAt ?? this.stoppedAt),
   );
@@ -121,6 +125,9 @@ class SaveRecordingNotifier
     unawaited(_restore());
     return const SaveRecordingState();
   }
+
+  void markDiscarding({required bool on}) =>
+      state = state.copyWith(discarding: on);
 
   Future<void> _restore() async {
     final owner = _owner;

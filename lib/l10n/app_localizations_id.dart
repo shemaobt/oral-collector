@@ -671,16 +671,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Rekaman ini akan dihapus secara permanen.';
 
   @override
-  String get recording_leaveTitle => 'Keluar tanpa menyimpan?';
-
-  @override
-  String get recording_leaveMessage =>
-      'Audio tetap tersimpan — Anda bisa menyelesaikannya nanti dari rekaman yang belum disimpan. Menghapusnya sekarang tidak bisa dibatalkan.';
-
-  @override
-  String get recording_keepForLater => 'Simpan untuk nanti';
-
-  @override
   String get recording_saved => 'Rekaman disimpan';
 
   @override
@@ -2171,6 +2161,16 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get admin_cleaningNotLoaded =>
       'Antrean pembersihan tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.';
+
+  @override
+  String get admin_statsNotLoadedWeb => 'Angka tidak dapat dimuat.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Proyek tidak dapat dimuat.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Antrean pembersihan tidak dapat dimuat.';
 
   @override
   String get admin_totalProjects => 'proyek';

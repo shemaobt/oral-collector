@@ -678,16 +678,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_discardMessage => 'Rekodi hii itafutwa kabisa.';
 
   @override
-  String get recording_leaveTitle => 'Ondoka bila kuhifadhi?';
-
-  @override
-  String get recording_leaveMessage =>
-      'Sauti inabaki — unaweza kuikamilisha baadaye kutoka kwa rekodi ambazo hazijahifadhiwa. Ukiifuta sasa hairudi.';
-
-  @override
-  String get recording_keepForLater => 'Weka kwa baadaye';
-
-  @override
   String get recording_saved => 'Rekodi imehifadhiwa';
 
   @override
@@ -2200,6 +2190,16 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get admin_cleaningNotLoaded =>
       'Imeshindwa kupakia foleni ya usafishaji. Vuta chini ujaribu tena.';
+
+  @override
+  String get admin_statsNotLoadedWeb => 'Imeshindwa kupakia nambari.';
+
+  @override
+  String get admin_projectsNotLoadedWeb => 'Imeshindwa kupakia miradi.';
+
+  @override
+  String get admin_cleaningNotLoadedWeb =>
+      'Imeshindwa kupakia foleni ya usafishaji.';
 
   @override
   String get admin_totalProjects => 'miradi';

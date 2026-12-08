@@ -147,10 +147,10 @@ Path: @/lib/shared/widgets
   project the disc is switched off and says why (ENG-3095).
 - **Switching tabs away from the save form is a second way out of it
   (ENG-518).** `_AppShellState._navigateToTab` sees the form through
-  `pendingRecordingDecisionProvider`. On the web it shows the shared
-  `showLeaveRecordingDialog`, the same one the back button uses; on the phone
-  it keeps the recording for later without asking, as «Depois» does, and the
-  phone bar is hidden while the form is up (ENG-3127).
+  `pendingRecordingDecisionProvider`. On the phone and on the web it keeps a
+  recording with a session for later without asking, as «Depois» does
+  (ENG-3132); only one with no session asks «Discard Recording?». The phone
+  bar is hidden while the form is up (ENG-3127).
 - **A screen with a pinned foot hides the bar too.** Under 1024 on the web
   the shell drops `FloatingNavBar` while a `PinnedFoot` screen is shown, so
   the screen's own foot sits at the bottom alone; the wide layout keeps its
@@ -241,8 +241,8 @@ Path: @/lib/shared/widgets
   quiet heading, 46-high rows and 1 px `border` lines.
   **`AppTable`** ([app_table.dart](app_table.dart)) is the wide window's table
   on a tile: a screen passes columns (fixed width or a share) and rows of
-  cells; a share may name a `min` it never goes under, and the other shares
-  split what is left; the heading takes that quiet style, rows are 58 high, columns 16
+  cells; a share that `fits` is never narrower than its heading and its widest
+  plain `Text` cell, measured, and the other shares split what is left; the heading takes that quiet style, rows are 58 high, columns 16
   apart, each row presses, and a 1 px line parts them.
   `AppTable.plain` is the second measure, for a table of figures: the card
   padded 4, 16 at each side of a cell, rows 46 and the heading row 43 high.
@@ -318,7 +318,9 @@ Path: @/lib/shared/widgets
   notice replaces a plain one on screen at once; one with an `action`, or asked
   `uncut`, is never cut short: newcomers wait (all of those, in order; of the
   plain ones only the latest) and show when it has left. A `key` makes a notice replace
-  the showing or waiting one with the same key at once. Plain over plain is
+  the showing or waiting one with the same key at once, and
+  `quickNoticeOf(context).drop(key)` takes away the waiting one and the one on
+  screen, at once. Plain over plain is
   immediate only when nothing waits: the line holds. Tones:
   calm and failed (`error`). It jumps in (`base`, `noticeJump`), leaves in
   `fast`; a live region. It stays long enough to be read, even under less
