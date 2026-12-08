@@ -1030,6 +1030,7 @@ void main() {
         String? deleted,
         ValueListenable<bool>? shown,
         LocalRecordingsCompanion? second,
+        LocalRecordingsCompanion? third,
       }) async {
         await seedRecording(serverId: null, uploadStatus: 'local');
         await repo.updateRecording(
@@ -1066,6 +1067,7 @@ void main() {
           ),
         );
         if (second != null) await repo.updateRecording('rec-2', second);
+        if (third != null) await repo.updateRecording('rec-3', third);
         if (deleted != null) await repo.deleteRecording(deleted);
         await pumpScreen(
           tester,
@@ -1167,6 +1169,33 @@ void main() {
         expect(await stored(), {
           'rec-2': own('rec-2', ('discourse', null, 'casual', 'st-iraci')),
           'rec-3': own('rec-3', ficha),
+        });
+        await unmount(tester);
+      });
+
+      testWidgets('what a file already has is kept: its own kind, way of '
+          'speaking and storyteller', (tester) async {
+        await openTogether(
+          tester,
+          second: const LocalRecordingsCompanion(
+            genreId: Value('narrative'),
+            subcategoryId: Value('personal'),
+            registerId: Value('formal'),
+          ),
+          third: const LocalRecordingsCompanion(storytellerId: Value('st-1')),
+        );
+        await answerAllButTheDescription(tester);
+
+        await leave(tester, find.text(l10n.saveForm_later));
+
+        expect(await stored(), {
+          'rec-2': own('rec-2', (
+            'narrative',
+            'personal',
+            'formal',
+            'st-iraci',
+          )),
+          'rec-3': own('rec-3', ('narrative', 'origin', 'casual', 'st-1')),
         });
         await unmount(tester);
       });
