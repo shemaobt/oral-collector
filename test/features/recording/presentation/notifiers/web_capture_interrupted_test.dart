@@ -47,9 +47,11 @@ void main() {
   // estes casos passam pelo banco. Em memória, como os do aparelho.
   late AppDatabase db;
   late bool appleBrowser;
+  late bool leaveAsks;
 
   setUp(() {
     appleBrowser = false;
+    leaveAsks = false;
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     recorder = _MockAudioRecorder();
@@ -82,6 +84,7 @@ void main() {
         isAppleBrowserProvider.overrideWith((_) => appleBrowser),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
+        leaveWarningProvider.overrideWithValue((on) => leaveAsks = on),
       ],
     );
   });
@@ -366,5 +369,70 @@ void main() {
         expect(key == null || !await file_ops.fileExists(key), isTrue);
       },
     );
+  });
+
+  group('leaving the page asks first (ENG-2816)', () {
+    RecordingSessionNotifier notifier() =>
+        container.read(recordingSessionNotifierProvider.notifier);
+
+    Future<void> askedUntilStored(Future<Object?> Function() end) async {
+      when(
+        () => recorder.stop(),
+      ).thenAnswer((_) async => 'https://b.invalid/a');
+      final held = Completer<http.Response>();
+      final ending = http.runWithClient(
+        end,
+        () => MockClient((_) => held.future),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(leaveAsks, isTrue, reason: 'the audio is not stored yet');
+
+      held.complete(http.Response.bytes(const [1], 200));
+      await ending;
+
+      expect(leaveAsks, isFalse);
+      final key = (await db.select(db.recordingSessions).getSingle())
+          .finalizedAudioPath!;
+      File(key).deleteSync();
+    }
+
+    test('from the start of a take, through a pause, until the stopped audio '
+        'is stored', () async {
+      notifier();
+      expect(leaveAsks, isFalse);
+
+      await startRecording();
+      expect(leaveAsks, isTrue);
+      await notifier().pauseRecording();
+      expect(leaveAsks, isTrue);
+      await notifier().resumeRecording();
+      expect(leaveAsks, isTrue);
+      await notifier().pauseRecording();
+
+      await askedUntilStored(notifier().stopRecording);
+    });
+
+    test('until a discarded take is stored', () async {
+      await startRecording();
+
+      await askedUntilStored(notifier().discardRecording);
+    });
+
+    test('not after the browser ends the capture on its own', () async {
+      await startRecording();
+
+      recorderState.add(RecordState.stop);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(leaveAsks, isFalse);
+    });
+
+    test('not after a stop that left no audio', () async {
+      await startRecording();
+
+      await notifier().stopRecording();
+
+      expect(leaveAsks, isFalse);
+    });
   });
 }

@@ -11,6 +11,10 @@ Path: @/lib/core/web
   `prefers-reduced-motion` synchronously and `watchPrefersReducedMotion()`
   streams each later change; the non-web stub answers `false` and never emits. Its only reader is `AppFrame`
   ([../startup/docs.md](../startup/docs.md)).
+- [./leave_warning.dart](leave_warning.dart): `setLeaveWarning(on)` registers or removes the
+  `beforeunload` listener that makes the browser ask before the page is left; the stub does
+  nothing. Its only reader is the recording session notifier, which keeps it on while a take
+  is recording, paused or still being stored. iOS Safari does not fire the event.
 
 ### How it fits into the larger codebase
 

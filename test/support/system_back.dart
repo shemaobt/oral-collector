@@ -26,6 +26,20 @@ Future<void> simulateSystemBack() {
       );
 }
 
+Future<void> simulateBrowserBack(String location) {
+  return TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .handlePlatformMessage(
+        'flutter/navigation',
+        const JSONMethodCodec().encodeMethodCall(
+          MethodCall('pushRouteInformation', <String, Object?>{
+            'location': location,
+            'state': null,
+          }),
+        ),
+        (ByteData? _) {},
+      );
+}
+
 /// Simulates a completed predictive back gesture, the way Android sends one.
 ///
 /// This is the path a device takes, not [simulateSystemBack]: predictive back
