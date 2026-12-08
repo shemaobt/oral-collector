@@ -79,7 +79,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final isLoggedIn = notifier.isAuthenticated;
       final location = state.matchedLocation;
-      final isAuthRoute = _authRoutes.contains(location);
+      final isAuthRoute = _authRoutes.contains(location.toLowerCase());
 
       if (!isLoggedIn && !isAuthRoute) {
         return notifier.sessionEnded ? '/login' : _signInFrom(state.uri);
@@ -106,19 +106,27 @@ const _authRoutes = {
   '/reset-password',
 };
 
+bool _isPlaceToReturnTo(Uri address) {
+  final screen = address.path
+      .split('/')
+      .firstWhere((segment) => segment.isNotEmpty, orElse: () => '');
+  return screen.isNotEmpty && !_authRoutes.contains('/${screen.toLowerCase()}');
+}
+
 String _signInFrom(Uri opened) => Uri(
   path: '/login',
-  queryParameters: opened.path == '/home' ? null : {'from': '$opened'},
+  queryParameters: opened.path != '/home' && _isPlaceToReturnTo(opened)
+      ? {'from': '$opened'}
+      : null,
 ).toString();
 
 String _returnAddress(Uri signIn) {
   final from = Uri.tryParse(signIn.queryParameters['from'] ?? '');
   final address = '$from';
-  if (from == null || !address.startsWith('/') || address.startsWith('//')) {
-    return '/home';
-  }
-  final screen = '/${from.path.split('/')[1].toLowerCase()}';
-  return _authRoutes.contains(screen) ? '/home' : address;
+  final isInApp = address.startsWith('/') && !address.startsWith('//');
+  return from != null && isInApp && _isPlaceToReturnTo(from)
+      ? address
+      : '/home';
 }
 
 const _waitsForRecording = {

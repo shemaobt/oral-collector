@@ -140,6 +140,7 @@ void main() {
     '/login/',
     '/LOGIN',
     _loginFrom(_loginFrom(_loginFrom(_loginFrom('/recordings')))),
+    '/?utm_source=x',
   ]) {
     testWidgets('a return address of $from leads Home', (tester) async {
       final app = await _open(tester, _loginFrom(from));
@@ -170,6 +171,23 @@ void main() {
     expect(_address(app), '/reset-password');
     expect(find.text('New password'), findsWidgets);
   });
+
+  for (final link in ['/Reset-Password?token=t', '/RESET-PASSWORD?token=t']) {
+    testWidgets('$link shows the form and drops the token', (tester) async {
+      final app = await _open(tester, link);
+
+      expect(_address(app), '/reset-password');
+      expect(find.text('New password'), findsWidgets);
+    });
+  }
+
+  for (final link in ['/reset-password/x?token=t', '/?utm_source=x']) {
+    testWidgets('$link signed out leaves a plain sign-in', (tester) async {
+      final app = await _open(tester, link);
+
+      expect(_address(app), '/login');
+    });
+  }
 
   group('after a session ended on /recordings', () {
     Future<ProviderContainer> endSession(WidgetTester tester) async {
