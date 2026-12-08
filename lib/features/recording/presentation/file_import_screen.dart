@@ -38,6 +38,7 @@ import 'file_import_entry.dart';
 import 'file_import_rejection.dart';
 import 'file_import_validation.dart';
 import 'import_save_runner.dart';
+import 'notifiers/imported_together_provider.dart';
 import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/recordings_list_notifier.dart';
 import 'widgets/import_drop_zone.dart';
@@ -504,6 +505,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final router = GoRouter.of(context);
     final onWeb = ref.read(isWebPlatformProvider);
     final entries = _entries.toList();
+    final together = ref.read(importedTogetherProvider.notifier);
 
     late final Future<void> Function() run;
     run = () async {
@@ -569,6 +571,14 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         return;
       }
       unawaited(sync.processQueue());
+      if (entries.length > 1) {
+        together.update(
+          (batches) => [
+            ...batches,
+            [for (final entry in entries) _recordingIds[entry.id]!],
+          ],
+        );
+      }
       final firstId = _recordingIds[entries.first.id];
       notice.show(
         l10n.import_importedCount(entries.length),
