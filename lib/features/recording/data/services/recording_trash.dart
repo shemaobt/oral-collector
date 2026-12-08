@@ -38,20 +38,26 @@ class RecordingTrash {
     final trashedName = '${stamp}_$originalName';
     final trashedPath = '${dir.path}/$trashedName';
 
+    final note = File('$trashedPath$_metadataSuffix');
+    await note.writeAsString(
+      jsonEncode({
+        ...metadata,
+        'trashedAt': DateTime.now().toIso8601String(),
+        'trashedPath': trashedPath,
+      }),
+    );
     try {
-      await source.rename(trashedPath);
+      try {
+        await source.rename(trashedPath);
+      } on FileSystemException {
+        await source.copy(trashedPath);
+        await source.delete();
+      }
     } on FileSystemException {
-      await source.copy(trashedPath);
-      await source.delete();
+      await note.delete();
+      rethrow;
     }
     await File(trashedPath).setLastModified(DateTime.now());
-
-    final meta = {
-      ...metadata,
-      'trashedAt': DateTime.now().toIso8601String(),
-      'trashedPath': trashedPath,
-    };
-    await File('$trashedPath$_metadataSuffix').writeAsString(jsonEncode(meta));
     return trashedPath;
   }
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,8 +56,6 @@ typedef _Question = ({
 
 typedef _Undoable = ({
   LocalRecording row,
-  LocalRecordingEntity listed,
-  int at,
   ({String trashed, String path})? file,
 });
 
@@ -83,6 +82,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   _Question? _answered;
   final Map<String, int> _deletedAtGeneration = {};
   final Map<String, _Undoable> _undoable = {};
+  final Set<String> _trashing = {};
   int _previewAsk = 0;
   Timer? _searchWait;
   String _asked = '';
@@ -590,7 +590,6 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   ) async {
     final serverId = recording.serverId;
     final keys = {recording.id, ?serverId};
-    final at = state.recordings.indexWhere((r) => r.id == recording.id);
     state = state.copyWith(leaving: {...state.leaving, ...keys});
     var result = DeleteRecordingResult.ok;
     try {
@@ -605,7 +604,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         }
         await _deleteFromDevice(recording);
       } else {
-        result = await _putInTrash(recording, at);
+        result = await _putInTrash(recording);
         if (result == DeleteRecordingResult.failed) return result;
       }
       for (final key in keys) {
@@ -637,29 +636,38 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
 
   Future<DeleteRecordingResult> _putInTrash(
     LocalRecordingEntity recording,
-    int at,
   ) async {
-    ref.read(syncEngineProvider).stopUpload(recording.id);
-    final row = await _localRepo.getRecordingById(recording.id);
-    if (row == null) return DeleteRecordingResult.alreadyGone;
-    if ((row.serverId ?? '').isNotEmpty) return DeleteRecordingResult.failed;
-    if (!await _localRepo.deleteRecording(row.id)) {
-      return DeleteRecordingResult.alreadyGone;
+    if (!_trashing.add(recording.id)) return DeleteRecordingResult.alreadyGone;
+    try {
+      ref.read(syncEngineProvider).stopUpload(recording.id);
+      final row = await _localRepo.getRecordingById(recording.id);
+      if (row == null) return DeleteRecordingResult.alreadyGone;
+      if ((row.serverId ?? '').isNotEmpty) return DeleteRecordingResult.failed;
+      final path = await resolveRecordingPath(row.localFilePath);
+      final String? trashed;
+      try {
+        trashed = path == null
+            ? null
+            : await RecordingTrash.putInTrash(
+                sourcePath: path,
+                metadata: row.toJson(),
+              );
+      } on FileSystemException catch (e, st) {
+        _reportUnexpected(e, st);
+        return DeleteRecordingResult.failed;
+      }
+      final file = trashed == null ? null : (trashed: trashed, path: path!);
+      if (!await _localRepo.deleteRecording(row.id)) {
+        if (file != null) {
+          await RecordingTrash.giveBackFile(file.trashed, to: file.path);
+        }
+        return DeleteRecordingResult.alreadyGone;
+      }
+      _undoable[row.id] = (row: row, file: file);
+      return DeleteRecordingResult.ok;
+    } finally {
+      _trashing.remove(recording.id);
     }
-    final path = await resolveRecordingPath(row.localFilePath);
-    final trashed = path == null
-        ? null
-        : await RecordingTrash.putInTrash(
-            sourcePath: path,
-            metadata: row.toJson(),
-          );
-    _undoable[row.id] = (
-      row: row,
-      listed: recording,
-      at: at,
-      file: trashed == null ? null : (trashed: trashed, path: path!),
-    );
-    return DeleteRecordingResult.ok;
   }
 
   Future<bool> undoDelete(String id) async {
@@ -678,12 +686,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
           .toCompanion(false),
     );
     _deletedAtGeneration.remove(id);
-    if (held.at >= 0) {
-      final shown = [...state.recordings]
-        ..insert(held.at.clamp(0, state.recordings.length), held.listed);
-      state = state.copyWith(recordings: shown);
-    }
-    _askNumbersAgain();
+    await fetchRecordings();
     return true;
   }
 
