@@ -77,12 +77,12 @@ void main() {
     _server = null;
   });
 
-  testWidgets('a member sees no «New storyteller» and edits only their own', (
+  testWidgets('a member has «New storyteller» and edits only their own', (
     tester,
   ) async {
     await _pump(tester);
 
-    expect(find.text(_l10n.storyteller_createTitle), findsNothing);
+    expect(find.text(_l10n.storyteller_createTitle), findsOneWidget);
     expect(_next('Ana Mbala'), findsOneWidget);
     expect(_next('Beto Nzinga'), findsNothing);
   });

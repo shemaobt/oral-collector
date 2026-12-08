@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
@@ -10,13 +9,11 @@ import '../../l10n/app_localizations.dart';
 @immutable
 class CleaningStatusStyle {
   const CleaningStatusStyle({
-    required this.icon,
     required this.color,
     required this.label,
     required this.isFlagged,
   });
 
-  final IconData icon;
   final Color color;
   final String label;
 
@@ -31,35 +28,30 @@ class CleaningStatusStyle {
     switch (status) {
       case 'needs_cleaning':
         return CleaningStatusStyle(
-          icon: LucideIcons.alertCircle,
           color: colors.accent,
           label: l10n.cleaning_needsCleaning,
           isFlagged: true,
         );
       case 'cleaning':
         return CleaningStatusStyle(
-          icon: LucideIcons.loader,
           color: colors.info,
           label: l10n.cleaning_cleaning,
           isFlagged: true,
         );
       case 'cleaned':
         return CleaningStatusStyle(
-          icon: LucideIcons.sparkles,
           color: colors.info,
           label: l10n.cleaning_cleaned,
           isFlagged: true,
         );
       case 'failed':
         return CleaningStatusStyle(
-          icon: LucideIcons.alertTriangle,
           color: colors.error,
           label: l10n.cleaning_cleanFailed,
           isFlagged: true,
         );
       default:
         return CleaningStatusStyle(
-          icon: LucideIcons.minus,
           color: colors.secondary,
           label: l10n.detail_notFlagged,
           isFlagged: false,

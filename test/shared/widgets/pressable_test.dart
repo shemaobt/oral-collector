@@ -7,6 +7,7 @@ import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
 import 'package:oral_collector/shared/widgets/app_option.dart';
 import 'package:oral_collector/shared/widgets/app_switch.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/record_button.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
@@ -35,8 +36,8 @@ Future<void> pumpPiece(
 RoundButton add(
   VoidCallback onPressed, [
   RoundButtonSize size = RoundButtonSize.medium,
-]) => RoundButton(
-  icon: Icons.add,
+]) => RoundButton.sign(
+  sign: Sign.plus,
   semanticLabel: 'add',
   size: size,
   onPressed: onPressed,

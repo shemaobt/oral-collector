@@ -34,20 +34,9 @@ enum RoundButtonTone {
 }
 
 class RoundButton extends StatelessWidget {
-  const RoundButton({
-    super.key,
-    required IconData this.icon,
-    required this.semanticLabel,
-    this.onPressed,
-    this.size = RoundButtonSize.medium,
-    this.tone = RoundButtonTone.action,
-  }) : sign = null,
-       signSize = 18,
-       turns = 0,
-       signColor = null;
   const RoundButton.sign({
     super.key,
-    required Sign this.sign,
+    required this.sign,
     required this.semanticLabel,
     this.onPressed,
     this.size = RoundButtonSize.medium,
@@ -55,12 +44,11 @@ class RoundButton extends StatelessWidget {
     this.signSize = 18,
     this.turns = 0,
     this.signColor,
-  }) : icon = null;
+  });
 
   static const double minTouchTarget = 48;
 
-  final IconData? icon;
-  final Sign? sign;
+  final Sign sign;
   final String semanticLabel;
   final VoidCallback? onPressed;
   final RoundButtonSize size;
@@ -90,14 +78,12 @@ class RoundButton extends StatelessWidget {
               tone: tone.disc,
               pressable: true,
               enabled: onPressed != null,
-              child: sign == null
-                  ? Icon(icon)
-                  : BrushSign(
-                      sign!,
-                      size: signSize,
-                      turns: turns,
-                      color: signColor,
-                    ),
+              child: BrushSign(
+                sign,
+                size: signSize,
+                turns: turns,
+                color: signColor,
+              ),
             ),
           ),
         ),

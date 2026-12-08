@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -42,14 +41,13 @@ void main() {
   final AppLocalizations l10n = AppLocalizationsEn();
 
   group('CleaningStatusStyle.forStatus', () {
-    test('cleaning maps to the info token with the loader glyph', () {
+    test('cleaning maps to the info token', () {
       final style = CleaningStatusStyle.forStatus(
         'cleaning',
         _testColors,
         l10n,
       );
 
-      expect(style.icon, LucideIcons.loader);
       expect(style.color, _testColors.info);
       expect(style.label, l10n.cleaning_cleaning);
       expect(style.isFlagged, isTrue);
@@ -58,7 +56,6 @@ void main() {
     test('failed maps to the error token', () {
       final style = CleaningStatusStyle.forStatus('failed', _testColors, l10n);
 
-      expect(style.icon, LucideIcons.alertTriangle);
       expect(style.color, _testColors.error);
       expect(style.label, l10n.cleaning_cleanFailed);
       expect(style.isFlagged, isTrue);
@@ -67,7 +64,6 @@ void main() {
     test('none is not flagged and uses the neutral presentation', () {
       final style = CleaningStatusStyle.forStatus('none', _testColors, l10n);
 
-      expect(style.icon, LucideIcons.minus);
       expect(style.color, _testColors.secondary);
       expect(style.label, l10n.detail_notFlagged);
       expect(style.isFlagged, isFalse);
@@ -77,7 +73,6 @@ void main() {
       final unknown = CleaningStatusStyle.forStatus('bogus', _testColors, l10n);
       final none = CleaningStatusStyle.forStatus('none', _testColors, l10n);
 
-      expect(unknown.icon, none.icon);
       expect(unknown.color, none.color);
       expect(unknown.label, none.label);
       expect(unknown.isFlagged, isFalse);

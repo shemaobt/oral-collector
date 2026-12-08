@@ -12,6 +12,7 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/proje
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form.dart';
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
+import 'package:oral_collector/features/storyteller/presentation/widgets/storytellers_section.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -94,7 +95,7 @@ void main() {
   testWidgets('a member opens their own storyteller and no other', (
     tester,
   ) async {
-    await _pump(tester);
+    await _pump(tester, width: 1280);
 
     await tester.tap(find.text('Beto Nzinga'));
     await _frames(tester);
@@ -105,6 +106,35 @@ void main() {
     expect(find.byType(StorytellerForm), findsOneWidget);
     expect(find.byType(StorytellerFormScreen), findsNothing);
     expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+  });
+
+  testWidgets('a member adds a storyteller from the page', (tester) async {
+    await _pump(tester, width: 1280);
+
+    expect(find.text(_l10n.projectSettings_edit), findsNothing);
+    expect(find.text(_l10n.common_invite), findsNothing);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(StorytellersSection),
+        matching: find.text(_l10n.storyteller_createTitle),
+      ),
+    );
+    await _frames(tester);
+
+    final form = tester.widget<StorytellerForm>(find.byType(StorytellerForm));
+    expect(form.isEdit, isFalse);
+    expect(find.byType(StorytellerFormScreen), findsNothing);
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+  });
+
+  testWidgets('a manager has «Edit», «Invite» and «New storyteller»', (
+    tester,
+  ) async {
+    await _pump(tester, width: 1280, manager: true);
+
+    expect(find.text(_l10n.projectSettings_edit), findsOneWidget);
+    expect(find.text(_l10n.common_invite), findsOneWidget);
+    expect(find.text(_l10n.storyteller_createTitle), findsOneWidget);
   });
 
   testWidgets('on the web a row and «New storyteller» close back to the page', (

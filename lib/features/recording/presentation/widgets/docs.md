@@ -252,7 +252,7 @@ Path: @/lib/features/recording/presentation/widgets
 - **Cleaning-status presentation has one source of truth.**
   `CleaningStatusStyle.forStatus`
   ([/lib/shared/utils/cleaning_status_style.dart](/lib/shared/utils/cleaning_status_style.dart))
-  maps the status String to its icon, colour and label.
+  maps the status String to its colour and label.
 - **Waveform widgets are isolated from the player.**
   `scrolling_waveform.dart` and `trim_waveform.dart` consume the
   `WaveformExtractor` service from
