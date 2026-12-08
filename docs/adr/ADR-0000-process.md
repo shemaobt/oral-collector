@@ -76,7 +76,6 @@ index.
 | [0007](ADR-0007-lint-baseline.md) | Strict lint baseline | Accepted | E1 |
 | [0008](ADR-0008-data-serialization.md) | Data serialization & safe-readers | Accepted | E8 |
 | [0009](ADR-0009-release-obfuscation.md) | Release obfuscation | Accepted | E6 |
-| [0014](ADR-0014-return-address-after-sign-in.md) | Return address after sign-in | Proposed | — |
 
 ## Template
 

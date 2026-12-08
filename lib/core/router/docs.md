@@ -35,8 +35,10 @@ Path: @/lib/core/router
   running.
 - An address opened while signed out travels to the sign-in as
   `/login?from=…` and opens after it (ENG-2812). Only a path inside the app is
-  honoured. Once a session has ended in this run (sign-out, expiry, deleted
-  account), no address is kept or honoured, so the next person lands on Home.
+  honoured. A session that ends while the app is open carries no address: the
+  next sign-in goes Home. An address opened again while signed out, in a
+  freshly loaded app (reload then Back, another tab), is an opened address
+  like any other and opens after the sign-in.
 - While a recording is in course or paused, the import and trim addresses
   wait (ENG-3124): the redirect keeps the person where they were and shows
   «Você está gravando. Termine antes.» with «Voltar» to the recording. A
