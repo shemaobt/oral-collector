@@ -3950,6 +3950,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_secondClassification => 'Klasifikasi lain';
 
   @override
+  String get recording_secondChange => 'Ubah';
+
+  @override
   String recording_secondBesides(String title, String classification) {
     return '$title. Selain $classification.';
   }

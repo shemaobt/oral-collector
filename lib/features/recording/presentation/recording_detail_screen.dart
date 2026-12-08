@@ -634,7 +634,10 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
         menu: menuButton,
       ),
       if (wide && secondary != null)
-        RecordingSecondaryRow(classification: secondary),
+        RecordingSecondaryRow(
+          classification: secondary,
+          onChange: changeSecond,
+        ),
       RecordingPlayerBar(recording: recording),
       RecordingEditButtons(
         onEditAudio: _canEditRecording ? _handleTrim : null,

@@ -6338,6 +6338,12 @@ abstract class AppLocalizations {
   /// **'Another classification'**
   String get recording_secondClassification;
 
+  /// No description provided for @recording_secondChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get recording_secondChange;
+
   /// No description provided for @recording_secondBesides.
   ///
   /// In en, this message translates to:

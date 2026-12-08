@@ -1209,6 +1209,7 @@
   "recording_splitOrigin": "Dipisah dari",
   "recording_alsoClassifiedAsLine": "Juga diklasifikasikan sebagai {classification}",
   "recording_secondClassification": "Klasifikasi lain",
+  "recording_secondChange": "Ubah",
   "recording_secondBesides": "{title}. Selain {classification}.",
   "recording_secondSubcategory": "Subkategori",
   "recording_spaceKeyHint": "Tombol spasi: putar atau jeda",

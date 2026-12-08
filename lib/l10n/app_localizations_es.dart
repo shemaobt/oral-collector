@@ -4019,6 +4019,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_secondClassification => 'Otra clasificación';
 
   @override
+  String get recording_secondChange => 'Cambiar';
+
+  @override
   String recording_secondBesides(String title, String classification) {
     return '$title. Además de $classification.';
   }

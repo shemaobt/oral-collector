@@ -524,6 +524,7 @@ void main() {
       WidgetTester tester,
       double width, {
       bool web = true,
+      String as = 'owner',
     }) async {
       await seedRecording(
         secondaryGenreId: 'discourse',
@@ -531,6 +532,7 @@ void main() {
       );
       await pumpScreen(
         tester,
+        as: as,
         size: Size(width, 800),
         overrides: [isWebPlatformProvider.overrideWithValue(web)],
       );
@@ -543,6 +545,29 @@ void main() {
       l10n.recording_alsoClassifiedAsLine('Oral Discourse'),
       findRichText: true,
     );
+
+    for (final (name, web, who, offered) in [
+      ('on the web «Mudar» opens the second classification', true, 'owner', 1),
+      ('who may not edit has no «Mudar»', true, 'other', 0),
+      ('off the web there is no «Mudar»', false, 'owner', 0),
+    ]) {
+      testWidgets(name, (tester) async {
+        await pumpWindow(tester, 1280, web: web, as: who);
+        final change = find.text(l10n.recording_secondChange);
+
+        expect(change, findsNWidgets(offered));
+        if (offered == 1) {
+          await tester.tap(change);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expect(
+            find.text(l10n.recording_secondClassification),
+            findsOneWidget,
+          );
+        }
+        await unmount(tester);
+      });
+    }
 
     testWidgets('from 1024 the file details sit in a second column', (
       tester,
