@@ -268,7 +268,6 @@
   "recording_deleteEverywhereTitle": "从所有地方删除？",
   "recording_deleteEverywhereMessage": "此操作无法撤销。",
   "recording_deleted": "录音已删除",
-  "recording_deleteFailedLocal": "从服务器删除失败。已从本地移除。",
   "recording_cleaningStatusFailed": "更新服务器清理状态失败",
   "recording_savedOnDeviceOnly": "已保存在本设备上 — 服务器尚未收到此更改。连接恢复后会自动发送。",
   "recording_updateNoPermission": "您没有权限更新此录音",
@@ -610,17 +609,6 @@
       }
     }
   },
-  "format_dateAt": "{date} {time}",
-  "@format_dateAt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "genre_narrative": "叙事",
   "genre_narrativeDesc": "故事、记述及口头传统的叙事形式",
   "genre_poeticSong": "诗歌 / 歌曲",
@@ -793,7 +781,6 @@
       }
     }
   },
-  "recording_storageForceStopped": "因存储空间不足停止录音。您的进度已保存。",
   "recording_savedAt": "已保存于 {time}",
   "@recording_savedAt": {
     "placeholders": {
@@ -804,18 +791,6 @@
   },
   "recording_continuedInBackground": "录音已在后台继续。",
   "recording_cancel": "取消",
-  "recording_recoverTitle": "恢复中断的录音？",
-  "recording_recoverBody": "我们发现了上次会话中约 {minutes} 分钟的音频。",
-  "@recording_recoverBody": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_recoverButton": "恢复",
-  "recording_recoverDiscard": "放弃",
-  "recording_recoverFailedLastSegment": "末尾附近的部分音频无法读取并已跳过。",
   "recording_finishFirst": "正在录音。请先结束录音。",
   "recording_inProgressNotificationTitle": "正在录音",
   "recording_inProgressNotificationBody": "点击返回应用",
@@ -835,7 +810,6 @@
   "recording_finalizationFailedBody": "我们尝试恢复音频，但没有可用的片段。",
   "recording_finalizationFailedBodyPipeline": "我们无法完成此录音的处理。它保存在您的未保存录音中。",
   "recording_finalizationErrorBack": "返回",
-  "recording_discardAndReturn": "放弃并返回",
   "recording_savingRecording": "正在保存",
   "recording_processingYourAudio": "正在处理您的音频",
   "recording_dontCloseSaveNext": "请不要关闭应用，表单马上打开。",
@@ -977,11 +951,7 @@
   "invite_managerCan": "管理员还可以邀请成员、将人移出团队并编辑项目。",
   "invite_failed": "无法邀请。请重试。",
   "invite_onlyAccounts": "这里只显示已有应用账户的人。请至少输入 2 个字。",
-  "recording_recoveryInProgress": "正在恢复…",
   "recording_recoveryFailed": "恢复失败",
-  "recording_recoverySessionNotFound": "找不到会话",
-  "recording_recoveryNoAudio": "没有音频可恢复",
-  "recording_recoveryConcatFailed": "合并失败",
   "a11y_startRecording": "开始录音",
   "a11y_createProject": "创建项目",
   "a11y_playAudio": "播放音频",

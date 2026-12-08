@@ -261,7 +261,6 @@
   "recording_deleteEverywhereTitle": "Futa kila mahali?",
   "recording_deleteEverywhereMessage": "Huwezi kutendua hili.",
   "recording_deleted": "Rekodi imefutwa",
-  "recording_deleteFailedLocal": "Imeshindwa kufuta kutoka seva. Inafuta kwa ndani.",
   "recording_cleaningStatusFailed": "Imeshindwa kusasisha hali ya usafishaji kwenye seva",
   "recording_savedOnDeviceOnly": "Imehifadhiwa kwenye kifaa hiki — seva bado haijapata badiliko hili. Litatumwa lenyewe muunganisho utakaporudi.",
   "recording_updateNoPermission": "Huna ruhusa ya kusasisha rekodi hii",
@@ -558,7 +557,6 @@
   "admin_cleaningFailed": "Imeshindwa kuanzisha usafishaji",
   "admin_cleaningOthersNot": "{started}. {missed, plural, =1{Nyingine haikuanza.} other{Nyingine hazikuanza.}}",
   "admin_cleaningPartial": "Usafishaji umeanzishwa kwa {success} kati ya {total} rekodi",
-  "format_dateAt": "{date} saa {time}",
   "genre_narrative": "Simulizi",
   "genre_narrativeDesc": "Hadithi, masimulizi, na aina za kusimulia za utamaduni wa mdomo",
   "genre_poeticSong": "Ushairi / Wimbo",
@@ -731,7 +729,6 @@
       }
     }
   },
-  "recording_storageForceStopped": "Kurekodi kumesimamishwa kwa sababu ya hifadhi. Maendeleo yako yamehifadhiwa.",
   "recording_savedAt": "Imehifadhiwa saa {time}",
   "@recording_savedAt": {
     "placeholders": {
@@ -742,18 +739,6 @@
   },
   "recording_continuedInBackground": "Rekodi iliendelea nyuma ya pazia.",
   "recording_cancel": "Ghairi",
-  "recording_recoverTitle": "Rejesha kurekodi kulikoingiliwa?",
-  "recording_recoverBody": "Tulipata takriban dakika {minutes} za sauti kutoka kipindi cha awali.",
-  "@recording_recoverBody": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_recoverButton": "Rejesha",
-  "recording_recoverDiscard": "Tupa",
-  "recording_recoverFailedLastSegment": "Sauti fulani karibu na mwisho haikuweza kusomwa na ikarukwa.",
   "recording_finishFirst": "Unarekodi. Maliza kwanza.",
   "recording_inProgressNotificationTitle": "Inarekodi",
   "recording_inProgressNotificationBody": "Bofya kurudi kwenye programu",
@@ -773,7 +758,6 @@
   "recording_finalizationFailedBody": "Tulijaribu kurejesha sauti lakini hakuna sehemu zilizopatikana.",
   "recording_finalizationFailedBodyPipeline": "Hatukuweza kumaliza kuchakata rekodi hii. Imehifadhiwa katika rekodi zako ambazo hazijahifadhiwa.",
   "recording_finalizationErrorBack": "Rudi",
-  "recording_discardAndReturn": "Tupa na urudi",
   "recording_savingRecording": "Inahifadhi",
   "recording_processingYourAudio": "Inachakata sauti yako",
   "recording_dontCloseSaveNext": "Usifunge programu. Fomu itafunguka mara moja.",
@@ -915,11 +899,7 @@
   "invite_managerCan": "Meneja pia anaweza kualika, kuondoa watu kwenye timu na kuhariri mradi.",
   "invite_failed": "Imeshindikana kualika. Jaribu tena.",
   "invite_onlyAccounts": "Wanaoonekana ni wenye akaunti kwenye programu tu. Andika angalau herufi 2.",
-  "recording_recoveryInProgress": "Inarekebisha…",
   "recording_recoveryFailed": "Urejeshaji umeshindikana",
-  "recording_recoverySessionNotFound": "Kipindi hakipatikani",
-  "recording_recoveryNoAudio": "Hakuna sauti ya kurekebisha",
-  "recording_recoveryConcatFailed": "Imeshindwa kuunganisha",
   "a11y_startRecording": "Anza kurekodi",
   "a11y_createProject": "Unda mradi",
   "a11y_playAudio": "Cheza sauti",

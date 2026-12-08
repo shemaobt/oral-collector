@@ -865,9 +865,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_deleted => '录音已删除';
 
   @override
-  String get recording_deleteFailedLocal => '从服务器删除失败。已从本地移除。';
-
-  @override
   String get recording_cleaningStatusFailed => '更新服务器清理状态失败';
 
   @override
@@ -2167,11 +2164,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String format_dateAt(String date, String time) {
-    return '$date $time';
-  }
-
-  @override
   String get genre_narrative => '叙事';
 
   @override
@@ -2665,9 +2657,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recording_storageForceStopped => '因存储空间不足停止录音。您的进度已保存。';
-
-  @override
   String recording_savedAt(String time) {
     return '已保存于 $time';
   }
@@ -2677,23 +2666,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_cancel => '取消';
-
-  @override
-  String get recording_recoverTitle => '恢复中断的录音？';
-
-  @override
-  String recording_recoverBody(int minutes) {
-    return '我们发现了上次会话中约 $minutes 分钟的音频。';
-  }
-
-  @override
-  String get recording_recoverButton => '恢复';
-
-  @override
-  String get recording_recoverDiscard => '放弃';
-
-  @override
-  String get recording_recoverFailedLastSegment => '末尾附近的部分音频无法读取并已跳过。';
 
   @override
   String get recording_finishFirst => '正在录音。请先结束录音。';
@@ -2752,9 +2724,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_finalizationErrorBack => '返回';
-
-  @override
-  String get recording_discardAndReturn => '放弃并返回';
 
   @override
   String get recording_savingRecording => '正在保存';
@@ -3137,19 +3106,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invite_onlyAccounts => '这里只显示已有应用账户的人。请至少输入 2 个字。';
 
   @override
-  String get recording_recoveryInProgress => '正在恢复…';
-
-  @override
   String get recording_recoveryFailed => '恢复失败';
-
-  @override
-  String get recording_recoverySessionNotFound => '找不到会话';
-
-  @override
-  String get recording_recoveryNoAudio => '没有音频可恢复';
-
-  @override
-  String get recording_recoveryConcatFailed => '合并失败';
 
   @override
   String get a11y_startRecording => '开始录音';

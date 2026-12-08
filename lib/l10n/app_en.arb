@@ -449,7 +449,6 @@
   "@recording_deleted": {
     "description": "Quick notice after a recording that was only on this phone is deleted; it comes with Undo."
   },
-  "recording_deleteFailedLocal": "Failed to delete from server. Removing locally.",
   "recording_cleaningStatusFailed": "Failed to update cleaning status on server",
   "recording_savedOnDeviceOnly": "Saved on this device — the server has not got this change yet. It will be sent on its own when the connection comes back.",
   "@recording_savedOnDeviceOnly": {
@@ -1326,17 +1325,6 @@
       }
     }
   },
-  "format_dateAt": "{date} at {time}",
-  "@format_dateAt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "genre_narrative": "Narrative",
   "genre_narrativeDesc": "Stories, accounts, and narrative forms of oral tradition",
   "genre_poeticSong": "Poetic / Song",
@@ -1518,7 +1506,6 @@
       }
     }
   },
-  "recording_storageForceStopped": "Recording stopped due to critically low storage. Your progress has been saved.",
   "recording_savedAt": "Saved at {time}",
   "@recording_savedAt": {
     "placeholders": {
@@ -1529,18 +1516,6 @@
   },
   "recording_continuedInBackground": "The recording continued in the background.",
   "recording_cancel": "Cancel",
-  "recording_recoverTitle": "Recover interrupted recording?",
-  "recording_recoverBody": "We found about {minutes} min of audio from an earlier session.",
-  "@recording_recoverBody": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_recoverButton": "Recover",
-  "recording_recoverDiscard": "Discard",
-  "recording_recoverFailedLastSegment": "Some audio near the end could not be read and was skipped.",
   "recording_finishFirst": "You're recording. Finish first.",
   "@recording_finishFirst": {
     "description": "Quick notice when a door is refused because a recording is in course or paused"
@@ -1563,7 +1538,6 @@
   "recording_finalizationFailedBody": "We tried to recover the audio but no segments were available.",
   "recording_finalizationFailedBodyPipeline": "We couldn't finish processing this recording. It is kept in your unsaved recordings.",
   "recording_finalizationErrorBack": "Back",
-  "recording_discardAndReturn": "Discard and return",
   "recording_savingRecording": "Saving",
   "@recording_savingRecording": {
     "description": "Headline shown under the timer while audio is being finalized after stop"
@@ -1767,11 +1741,7 @@
   "invite_managerCan": "A manager can also invite, remove people from the team and edit the project.",
   "invite_failed": "Could not invite. Try again.",
   "invite_onlyAccounts": "Only people who already have an account in the app appear. Type at least 2 letters.",
-  "recording_recoveryInProgress": "Recovering…",
   "recording_recoveryFailed": "Recovery failed",
-  "recording_recoverySessionNotFound": "Session not found",
-  "recording_recoveryNoAudio": "No audio to recover",
-  "recording_recoveryConcatFailed": "Concatenation failed",
   "a11y_startRecording": "Start recording",
   "a11y_createProject": "Create project",
   "a11y_playAudio": "Play audio",

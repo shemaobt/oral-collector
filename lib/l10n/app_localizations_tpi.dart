@@ -897,10 +897,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_deleted => 'Rekoding i raus pinis';
 
   @override
-  String get recording_deleteFailedLocal =>
-      'No inap rausim long seva. Rausim long lokal.';
-
-  @override
   String get recording_cleaningStatusFailed =>
       'No inap apdet klining stetas long seva';
 
@@ -2254,11 +2250,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String format_dateAt(String date, String time) {
-    return '$date long $time';
-  }
-
-  @override
   String get genre_narrative => 'Stori';
 
   @override
@@ -2781,10 +2772,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get recording_storageForceStopped =>
-      'Rekodim i stap pinis bikos spes i pinis. Wok bilong yu i sef pinis.';
-
-  @override
   String recording_savedAt(String time) {
     return 'Sef long $time';
   }
@@ -2794,24 +2781,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_cancel => 'Kanselim';
-
-  @override
-  String get recording_recoverTitle => 'Bringim bek rekodim i stop?';
-
-  @override
-  String recording_recoverBody(int minutes) {
-    return 'Mipela painim klostu $minutes minit bilong audio long bipo sesin.';
-  }
-
-  @override
-  String get recording_recoverButton => 'Bringim bek';
-
-  @override
-  String get recording_recoverDiscard => 'Rausim';
-
-  @override
-  String get recording_recoverFailedLastSegment =>
-      'Sampela audio klostu long pinis ino inap rid na mipela skipim.';
 
   @override
   String get recording_finishFirst => 'Yu wok long rekodim. Pinisim pastaim.';
@@ -2878,9 +2847,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_finalizationErrorBack => 'Go bek';
-
-  @override
-  String get recording_discardAndReturn => 'Lusim na go bek';
 
   @override
   String get recording_savingRecording => 'I sevim';
@@ -3286,19 +3252,7 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Ol man i gat akaun long app pinis tasol bai kamap. Raitim 2 leta o moa.';
 
   @override
-  String get recording_recoveryInProgress => 'Wok long kamap bek…';
-
-  @override
   String get recording_recoveryFailed => 'Kamap bek i bagarap';
-
-  @override
-  String get recording_recoverySessionNotFound => 'I no lukim sesen';
-
-  @override
-  String get recording_recoveryNoAudio => 'I no gat sat long kamap bek';
-
-  @override
-  String get recording_recoveryConcatFailed => 'I no inap bungim ol pisis';
 
   @override
   String get a11y_startRecording => 'Kirapim rekoding';

@@ -907,10 +907,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_deleted => 'Recording deleted';
 
   @override
-  String get recording_deleteFailedLocal =>
-      'Failed to delete from server. Removing locally.';
-
-  @override
   String get recording_cleaningStatusFailed =>
       'Failed to update cleaning status on server';
 
@@ -2266,11 +2262,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String format_dateAt(String date, String time) {
-    return '$date at $time';
-  }
-
-  @override
   String get genre_narrative => 'Narrative';
 
   @override
@@ -2800,10 +2791,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recording_storageForceStopped =>
-      'Recording stopped due to critically low storage. Your progress has been saved.';
-
-  @override
   String recording_savedAt(String time) {
     return 'Saved at $time';
   }
@@ -2814,24 +2801,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_cancel => 'Cancel';
-
-  @override
-  String get recording_recoverTitle => 'Recover interrupted recording?';
-
-  @override
-  String recording_recoverBody(int minutes) {
-    return 'We found about $minutes min of audio from an earlier session.';
-  }
-
-  @override
-  String get recording_recoverButton => 'Recover';
-
-  @override
-  String get recording_recoverDiscard => 'Discard';
-
-  @override
-  String get recording_recoverFailedLastSegment =>
-      'Some audio near the end could not be read and was skipped.';
 
   @override
   String get recording_finishFirst => 'You\'re recording. Finish first.';
@@ -2897,9 +2866,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_finalizationErrorBack => 'Back';
-
-  @override
-  String get recording_discardAndReturn => 'Discard and return';
 
   @override
   String get recording_savingRecording => 'Saving';
@@ -3304,19 +3270,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only people who already have an account in the app appear. Type at least 2 letters.';
 
   @override
-  String get recording_recoveryInProgress => 'Recovering…';
-
-  @override
   String get recording_recoveryFailed => 'Recovery failed';
-
-  @override
-  String get recording_recoverySessionNotFound => 'Session not found';
-
-  @override
-  String get recording_recoveryNoAudio => 'No audio to recover';
-
-  @override
-  String get recording_recoveryConcatFailed => 'Concatenation failed';
 
   @override
   String get a11y_startRecording => 'Start recording';

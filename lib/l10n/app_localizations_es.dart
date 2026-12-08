@@ -914,10 +914,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_deleted => 'Grabación eliminada';
 
   @override
-  String get recording_deleteFailedLocal =>
-      'Error al eliminar del servidor. Eliminando localmente.';
-
-  @override
   String get recording_cleaningStatusFailed =>
       'Error al actualizar el estado de limpieza en el servidor';
 
@@ -2289,11 +2285,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String format_dateAt(String date, String time) {
-    return '$date a las $time';
-  }
-
-  @override
   String get genre_narrative => 'Narrativa';
 
   @override
@@ -2827,10 +2818,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get recording_storageForceStopped =>
-      'Grabación detenida por falta de almacenamiento. Tu progreso ha sido guardado.';
-
-  @override
   String recording_savedAt(String time) {
     return 'Guardado a las $time';
   }
@@ -2841,24 +2828,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_cancel => 'Cancelar';
-
-  @override
-  String get recording_recoverTitle => '¿Recuperar grabación interrumpida?';
-
-  @override
-  String recording_recoverBody(int minutes) {
-    return 'Encontramos alrededor de $minutes min de audio de una sesión anterior.';
-  }
-
-  @override
-  String get recording_recoverButton => 'Recuperar';
-
-  @override
-  String get recording_recoverDiscard => 'Descartar';
-
-  @override
-  String get recording_recoverFailedLastSegment =>
-      'Parte del audio cerca del final no se pudo leer y fue omitido.';
 
   @override
   String get recording_finishFirst => 'Estás grabando. Termina primero.';
@@ -2925,9 +2894,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_finalizationErrorBack => 'Volver';
-
-  @override
-  String get recording_discardAndReturn => 'Descartar y volver';
 
   @override
   String get recording_savingRecording => 'Guardando';
@@ -3335,19 +3301,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo aparece quien ya tiene cuenta en la app. Escribe al menos 2 letras.';
 
   @override
-  String get recording_recoveryInProgress => 'Recuperando…';
-
-  @override
   String get recording_recoveryFailed => 'Error en la recuperación';
-
-  @override
-  String get recording_recoverySessionNotFound => 'Sesión no encontrada';
-
-  @override
-  String get recording_recoveryNoAudio => 'No hay audio para recuperar';
-
-  @override
-  String get recording_recoveryConcatFailed => 'Error al unir los segmentos';
 
   @override
   String get a11y_startRecording => 'Iniciar grabación';

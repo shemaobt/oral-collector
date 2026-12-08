@@ -261,7 +261,6 @@
   "recording_deleteEverywhereTitle": "¿Eliminar de todos los lugares?",
   "recording_deleteEverywhereMessage": "No se puede deshacer.",
   "recording_deleted": "Grabación eliminada",
-  "recording_deleteFailedLocal": "Error al eliminar del servidor. Eliminando localmente.",
   "recording_cleaningStatusFailed": "Error al actualizar el estado de limpieza en el servidor",
   "recording_savedOnDeviceOnly": "Guardado en este dispositivo — el servidor aún no ha recibido este cambio. Se enviará solo cuando vuelva la conexión.",
   "recording_updateNoPermission": "No tienes permiso para actualizar esta grabación",
@@ -558,7 +557,6 @@
   "admin_cleaningFailed": "Error al iniciar limpieza",
   "admin_cleaningOthersNot": "{started}. {missed, plural, =1{La otra no.} other{Las otras no.}}",
   "admin_cleaningPartial": "Limpieza iniciada para {success} de {total} grabaciones",
-  "format_dateAt": "{date} a las {time}",
   "genre_narrative": "Narrativa",
   "genre_narrativeDesc": "Historias, relatos y formas narrativas de la tradición oral",
   "genre_poeticSong": "Poético / Canción",
@@ -731,7 +729,6 @@
       }
     }
   },
-  "recording_storageForceStopped": "Grabación detenida por falta de almacenamiento. Tu progreso ha sido guardado.",
   "recording_savedAt": "Guardado a las {time}",
   "@recording_savedAt": {
     "placeholders": {
@@ -742,18 +739,6 @@
   },
   "recording_continuedInBackground": "La grabación continuó en segundo plano.",
   "recording_cancel": "Cancelar",
-  "recording_recoverTitle": "¿Recuperar grabación interrumpida?",
-  "recording_recoverBody": "Encontramos alrededor de {minutes} min de audio de una sesión anterior.",
-  "@recording_recoverBody": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_recoverButton": "Recuperar",
-  "recording_recoverDiscard": "Descartar",
-  "recording_recoverFailedLastSegment": "Parte del audio cerca del final no se pudo leer y fue omitido.",
   "recording_finishFirst": "Estás grabando. Termina primero.",
   "recording_inProgressNotificationTitle": "Grabación en curso",
   "recording_inProgressNotificationBody": "Toca para volver a la app",
@@ -773,7 +758,6 @@
   "recording_finalizationFailedBody": "Intentamos recuperar el audio pero no había segmentos disponibles.",
   "recording_finalizationFailedBodyPipeline": "No pudimos terminar de procesar esta grabación. Queda en tus grabaciones sin guardar.",
   "recording_finalizationErrorBack": "Volver",
-  "recording_discardAndReturn": "Descartar y volver",
   "recording_savingRecording": "Guardando",
   "recording_processingYourAudio": "Procesando tu audio",
   "recording_dontCloseSaveNext": "No cierres la app. La ficha se abre enseguida.",
@@ -915,11 +899,7 @@
   "invite_managerCan": "El gestor también invita, saca del equipo y edita el proyecto.",
   "invite_failed": "No se pudo invitar. Inténtalo de nuevo.",
   "invite_onlyAccounts": "Solo aparece quien ya tiene cuenta en la app. Escribe al menos 2 letras.",
-  "recording_recoveryInProgress": "Recuperando…",
   "recording_recoveryFailed": "Error en la recuperación",
-  "recording_recoverySessionNotFound": "Sesión no encontrada",
-  "recording_recoveryNoAudio": "No hay audio para recuperar",
-  "recording_recoveryConcatFailed": "Error al unir los segmentos",
   "a11y_startRecording": "Iniciar grabación",
   "a11y_createProject": "Crear proyecto",
   "a11y_playAudio": "Reproducir audio",
