@@ -11,7 +11,6 @@
   "common_delete": "삭제",
   "common_remove": "제거",
   "common_continue": "계속",
-  "common_next": "다음",
   "common_retry": "재시도",
   "projectHours_noInternetDescription": "인터넷이 다시 연결되면 시간이 표시됩니다.",
   "projectHours_loadFailed": "시간을 불러오지 못했습니다.",
@@ -237,7 +236,6 @@
   "saveForm_laterSavedSpoken": "나중에. 녹음은 이미 저장되었고 «빠진 정보»에서 기다려요",
   "saveForm_atLeastLetters": "최소 {count}자.",
   "saveForm_lettersMissing": "{count, plural, other{{count}자 남음}}",
-  "recording_uploading": "녹음 업로드 중…",
   "recording_uploadFailed": "업로드 실패: {error}",
   "@recording_uploadFailed": {
     "placeholders": {
@@ -443,25 +441,10 @@
     }
   },
   "import_readingLabel": "오디오를 읽는 중",
-  "import_selectGenre": "장르 선택",
   "import_selectSubcategory": "하위 분류 선택",
-  "import_selectRegister": "사용역 선택",
-  "import_confirmImport": "가져오기 확인",
   "import_analyzing": "오디오 파일 분석 중...",
   "import_selectFile": "가져올 오디오 파일을 선택하세요",
   "import_chooseFile": "파일 선택",
-  "import_accessFailed": "선택한 파일에 접근할 수 없습니다",
-  "import_unknownFile": "알 수 없는 파일",
-  "import_importAndSave": "가져오기 및 저장",
-  "import_countFiles": "{count, plural, =1{1개 파일} other{{count}개 파일}}",
-  "@import_countFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "import_emptyFile": "빈 파일",
   "import_importedCount": "{count, plural, =1{오디오 1개 가져옴} other{오디오 {count}개 가져옴}}",
   "@import_importedCount": {
     "placeholders": {
@@ -477,7 +460,6 @@
   "cleaning_cleaning": "클리닝 중...",
   "cleaning_cleaned": "클리닝 완료",
   "cleaning_cleanFailed": "클리닝 실패",
-  "sync_uploading": "업로드 중...",
   "sync_pending": "{count}개 대기 중",
   "sync_waitingForWifi": "업로드가 Wi-Fi를 기다리고 있습니다. 모바일 데이터로 보내려면 \"Wi-Fi에서만 업로드\"를 끄세요.",
   "profile_photoUpdated": "프로필 사진이 업데이트되었습니다",
@@ -819,7 +801,6 @@
   "error_noPermission": "이 작업을 수행할 권한이 없습니다.",
   "error_generic": "문제가 발생했습니다. 나중에 다시 시도해 주세요.",
   "storyteller_title": "화자",
-  "storyteller_singular": "화자",
   "storyteller_addNew": "화자 추가",
   "storyteller_createTitle": "새 화자",
   "storyteller_editTitle": "화자 편집",
@@ -1071,14 +1052,12 @@
   "common_undoFailed": "실행 취소하지 못했어요.",
   "common_undoKept": "녹음이 돌아왔어요. «저장할 녹음»에 있어요.",
   "common_back": "뒤로",
-  "import_dropActive": "가져오려면 놓으세요",
   "import_pickFailed": "파일을 열 수 없습니다.",
   "import_writeFailed": "{name} 파일이 추가되지 않았습니다.",
   "import_didNotOpen": "{count, plural, =1{파일 1개가 열리지 않았습니다: {names}. MP3, WAV, M4A 또는 OGG를 사용하세요.} other{파일 {count}개가 열리지 않았습니다: {names}. MP3, WAV, M4A 또는 OGG를 사용하세요.}}",
   "import_cannotPlay": "{count, plural, =1{{names} 파일이 열리지 않았습니다. 일반 WAV 또는 M4A로 다시 저장하세요.} other{파일 {count}개가 열리지 않았습니다: {names}. 일반 WAV 또는 M4A로 다시 저장하세요.}}",
   "import_tooLarge": "{count, plural, =1{파일 1개가 2GB를 넘었습니다: {names}.} other{파일 {count}개가 2GB를 넘었습니다: {names}.}}",
   "import_dropHint": "가져올 오디오 파일을 놓으세요",
-  "import_largeFileWarning": "큰 파일({size}). 업로드가 완료될 때까지 이 탭을 열어 두세요.",
   "import_dropTitle": "오디오를 여기로 끌어다 놓으세요",
   "import_needsDescription": "보내기 전에 오디오마다 설명이 필요합니다.",
   "import_toSend": "{count, plural, =1{보낼 오디오 1개} other{보낼 오디오 {count}개}}",
@@ -1114,9 +1093,6 @@
   "recordings_offlineFilterDescription": "어떤 녹음에 아직 정보가 빠져 있는지는 서버가 판단합니다. 다시 연결해 확인하거나, 필터를 지우고 이 기기의 모든 녹음을 살펴보세요.",
   "recordings_filterErrorTitle": "지금은 확인할 수 없음",
   "recordings_filterErrorDescription": "서버가 응답하지 않아 어떤 녹음에 정보가 빠져 있는지 알 수 없습니다. 다시 시도하거나, 필터를 지우고 이 기기의 모든 녹음을 살펴보세요.",
-  "upload_completeNotificationTitle": "업로드 완료",
-  "upload_failedNotificationTitle": "업로드 실패",
-  "upload_inProgressNotificationBody": "백그라운드에서 오디오 전송 중",
   "upload_inProgressNotificationTitle": "녹음 업로드 중",
   "liveActivity_recordingStatus": "녹음 중",
   "liveActivity_uploadingStatus": "업로드 중",
