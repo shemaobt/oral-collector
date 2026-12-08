@@ -408,7 +408,10 @@ Path: @/lib/features/recording/presentation
   for whatever is missing, saving each answer through
   `RecordingDetailNotifier.saveClassification`, `setStoryteller` or
   `saveDetails`, and says «Ficha completa» when nothing is left (not offline
-  on a sent recording, whose flags are still the server's old ones).
+  on a sent recording, whose flags are still the server's old ones). Opened
+  for a file of an import batch whose others still lack genre, way of speaking
+  or storyteller, it offers the switch; on, they get this ficha's four through
+  `RecordingDetailNotifier.takeFichaOf`, never its description (ENG-3193).
   «Classificar» in the ⋮ menu opens the same steps asking all three, the
   recording's answers chosen: a classified recording the server has goes
   through `moveCategory` with its own second classification, sending the way
