@@ -801,7 +801,9 @@ Path: @/lib/features/recording/presentation
   complete an identical triple instead of letting the user build it and
   then complaining:
   [./widgets/secondary_classification_fields.dart](widgets/secondary_classification_fields.dart)
-  for classify / move, and
+  for classify / move,
+  [./widgets/second_classification_fields.dart](widgets/second_classification_fields.dart)
+  for «Outra classificação» (whose window also holds «Salvar» off), and
   [./widgets/web_part_panel.dart](widgets/web_part_panel.dart)
   for per-part overrides in the trim editor (a choice whose resulting
   triple equals the secondary is not offered). There is no inline "same

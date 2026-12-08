@@ -2196,6 +2196,14 @@
       "classification": { "type": "String" }
     }
   },
+  "recording_secondClassification": "Another classification",
+  "recording_secondBesides": "{title}. Besides {classification}.",
+  "@recording_secondBesides": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "classification": { "type": "String" }
+    }
+  },
   "recording_secondSubcategory": "Subcategory",
   "recording_spaceKeyHint": "Space bar: play or pause",
   "recording_needsTitle": "Missing",

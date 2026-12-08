@@ -1210,6 +1210,8 @@
   "recording_partOfCount": "{count} में से {index}",
   "recording_splitOrigin": "इससे विभाजित",
   "recording_alsoClassifiedAsLine": "इस रूप में भी वर्गीकृत: {classification}",
+  "recording_secondClassification": "दूसरा वर्गीकरण",
+  "recording_secondBesides": "{title}. {classification} के अलावा।",
   "recording_secondSubcategory": "उपश्रेणी",
   "recording_spaceKeyHint": "स्पेस कुंजी: चलाएँ या रोकें",
   "recording_needsTitle": "बाकी है",

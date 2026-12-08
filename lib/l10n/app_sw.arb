@@ -1210,6 +1210,8 @@
   "recording_partOfCount": "{index} kati ya {count}",
   "recording_splitOrigin": "Imegawanywa kutoka",
   "recording_alsoClassifiedAsLine": "Pia imeainishwa kama {classification}",
+  "recording_secondClassification": "Uainishaji mwingine",
+  "recording_secondBesides": "{title}. Zaidi ya {classification}.",
   "recording_secondSubcategory": "Kategoria ndogo",
   "recording_spaceKeyHint": "Kitufe cha nafasi: cheza au sitisha",
   "recording_needsTitle": "Kinakosekana",

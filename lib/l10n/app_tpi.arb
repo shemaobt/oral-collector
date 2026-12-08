@@ -1210,6 +1210,8 @@
   "recording_partOfCount": "{index} bilong {count}",
   "recording_splitOrigin": "Brukim long",
   "recording_alsoClassifiedAsLine": "Tu ol i klasifaim olsem {classification}",
+  "recording_secondClassification": "Narapela grup",
+  "recording_secondBesides": "{title}. Antap long {classification}.",
   "recording_secondSubcategory": "Liklik grup",
   "recording_spaceKeyHint": "Spes ki: pilai o pasim liklik",
   "recording_needsTitle": "I sot",

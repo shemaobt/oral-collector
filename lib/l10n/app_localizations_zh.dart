@@ -3779,6 +3779,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get recording_secondClassification => '另一个分类';
+
+  @override
+  String recording_secondBesides(String title, String classification) {
+    return '$title。除了$classification。';
+  }
+
+  @override
   String get recording_secondSubcategory => '子类别';
 
   @override

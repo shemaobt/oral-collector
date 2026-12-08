@@ -63,6 +63,16 @@ void main() {
     expect(chosen(), ('discourse', 'speech', 'casual'));
   });
 
+  testWidgets('another genre drops the kind of the one before', (tester) async {
+    await pump(tester);
+    await pick(tester, l10n.recording_selectGenre, 'Discourse');
+    await pick(tester, l10n.import_selectSubcategory, 'Speech');
+
+    await pick(tester, 'Discourse', 'Narrative');
+
+    expect(chosen(), ('narrative', null, null));
+  });
+
   testWidgets('the way of the first classification is not offered once genre '
       'and kind match it', (tester) async {
     await pump(tester);

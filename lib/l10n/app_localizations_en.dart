@@ -3994,6 +3994,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get recording_secondClassification => 'Another classification';
+
+  @override
+  String recording_secondBesides(String title, String classification) {
+    return '$title. Besides $classification.';
+  }
+
+  @override
   String get recording_secondSubcategory => 'Subcategory';
 
   @override
