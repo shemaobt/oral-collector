@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -44,6 +47,7 @@ import '../../../../support/text_scale.dart';
 /// Comfortably past [minDescriptionGraphemes]; ENG-354 made the field required.
 const _validDescription = 'A folk tale about the river spirits.';
 const _id = 'rec-1';
+const _window = Size(1280, 900);
 
 class _MockApi extends Mock implements RecordingApiRepository {}
 
@@ -84,6 +88,7 @@ Widget _hostApp({
   required VoidCallback onDone,
   RecordingMutationResult outcome = RecordingMutationResult.success,
   bool forDescription = false,
+  Future<RecordingMutationResult>? answer,
 }) {
   return MaterialApp(
     theme: AppTheme.lightTheme,
@@ -103,7 +108,7 @@ Widget _hostApp({
                 forDescription: forDescription,
                 onSave: (details) async {
                   onResult(details);
-                  return outcome;
+                  return answer ?? outcome;
                 },
               );
               onDone();
@@ -144,7 +149,22 @@ class _Storytellers extends ProjectStorytellersNotifier {
 }
 
 void main() {
+  group('on the phone', () => _cases(wide: false));
+  group('in a window', () => _cases(wide: true));
+}
+
+void _cases({required bool wide}) {
   final l10nEn = AppLocalizationsEn();
+  final size = wide ? _window : kPhoneSize;
+
+  if (wide) {
+    setUp(() {
+      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views;
+      view.single.physicalSize = _window;
+      view.single.devicePixelRatio = 1;
+      addTearDown(view.single.reset);
+    });
+  }
 
   testWidgets('prefills inputs with initial values', (tester) async {
     EditRecordingDetailsResult? captured;
@@ -198,7 +218,7 @@ void main() {
     expect(captured!.storyteller, isNull);
   });
 
-  testWidgets('the close disc saves nothing', (tester) async {
+  testWidgets('leaving without «Salvar» saves nothing', (tester) async {
     EditRecordingDetailsResult? captured;
     var done = false;
 
@@ -213,7 +233,11 @@ void main() {
     await tester.tap(find.byType(ElevatedButton));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.bySemanticsLabel(l10nEn.common_close));
+    await tester.tap(
+      wide
+          ? find.text(l10nEn.common_cancel)
+          : find.bySemanticsLabel(l10nEn.common_close),
+    );
     await tester.pumpAndSettle();
 
     expect(done, isTrue);
@@ -221,7 +245,7 @@ void main() {
   });
 
   testWidgets('the sheet is drawn as the board has it', (tester) async {
-    tester.view.physicalSize = kPhoneSize;
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -251,12 +275,26 @@ void main() {
           tester.getRect(find.text(l10nEn.detail_storyteller)).bottom,
       10,
     );
-    expect(box(1).height, 112);
+    expect(box(1).height, wide ? 96 : 112);
     expect(box(0).top - tester.getRect(find.text('Name')).bottom, 10);
-    final save = tester.getRect(find.byType(AppButton));
-    expect(save.top - box(1).bottom, 28);
-    expect(save.width, kPhoneSize.width - 40);
-    expect(kPhoneSize.height - save.bottom, 16);
+    final save = tester.getRect(
+      find.widgetWithText(AppButton, l10nEn.common_save),
+    );
+    if (wide) {
+      final cancel = tester.getRect(
+        find.widgetWithText(AppButton, l10nEn.common_cancel),
+      );
+      expect(save.top - box(1).bottom, 20);
+      expect(save.left - cancel.right, 10);
+      expect((save.height, cancel.height), (48, 48));
+      expect(box(1).right - save.right, 0);
+      expect(box(1).width, 476);
+    } else {
+      expect(find.text(l10nEn.common_cancel), findsNothing);
+      expect(save.top - box(1).bottom, 28);
+      expect(save.width, kPhoneSize.width - 40);
+      expect(kPhoneSize.height - save.bottom, 16);
+    }
 
     final resting = box(0).height;
     await tester.enterText(find.byType(TextField).last, _validDescription);
@@ -268,6 +306,126 @@ void main() {
           (box(0).top + resting),
       10,
     );
+  });
+
+  if (wide) {
+    testWidgets(
+      'on desktop «Descrição» is still 96 high',
+      (tester) async {
+        await tester.pumpWidget(
+          _hostApp(
+            initialTitle: 'Old',
+            initialDescription: '',
+            onResult: (_) {},
+            onDone: () {},
+          ),
+        );
+        await tester.tap(find.byType(ElevatedButton));
+        await tester.pumpAndSettle();
+
+        expect(tester.getSize(find.byType(TextField).last).height, 96);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.linux),
+    );
+  }
+
+  final exits = <String, Future<void> Function(WidgetTester)>{
+    'the close disc': (tester) => tester.tap(
+      find.bySemanticsLabel(l10nEn.common_close),
+      warnIfMissed: false,
+    ),
+    'a click outside': (tester) => tester.tapAt(const Offset(10, 10)),
+    'Esc': (tester) => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+    if (wide)
+      '«Cancelar»': (tester) =>
+          tester.tap(find.text(l10nEn.common_cancel), warnIfMissed: false),
+  };
+
+  Future<void> saveAndTry(
+    WidgetTester tester,
+    String exit,
+    Future<RecordingMutationResult> answer,
+    VoidCallback onDone,
+  ) async {
+    await tester.pumpWidget(
+      _hostApp(
+        initialTitle: 'Old',
+        initialDescription: _validDescription,
+        onResult: (_) {},
+        onDone: onDone,
+        answer: answer,
+      ),
+    );
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10nEn.common_save));
+    await tester.pump();
+    await exits[exit]!(tester);
+    await tester.pumpAndSettle();
+  }
+
+  for (final exit in exits.keys) {
+    testWidgets('$exit waits for a save already on its way', (tester) async {
+      final saving = Completer<RecordingMutationResult>();
+      var done = false;
+
+      await saveAndTry(tester, exit, saving.future, () => done = true);
+
+      expect(done, isFalse);
+      saving.complete(RecordingMutationResult.titleConflict);
+      await tester.pumpAndSettle();
+      expect(find.text(l10nEn.recording_nameTaken), findsOneWidget);
+      await exits[exit]!(tester);
+      await tester.pumpAndSettle();
+      expect(done, isTrue);
+    });
+  }
+
+  testWidgets('a held window still leaves once the save succeeds', (
+    tester,
+  ) async {
+    final saving = Completer<RecordingMutationResult>();
+    var done = false;
+    await saveAndTry(
+      tester,
+      'the close disc',
+      saving.future,
+      () => done = true,
+    );
+
+    saving.complete(RecordingMutationResult.success);
+    await tester.pumpAndSettle();
+
+    expect(done, isTrue);
+    expect(find.text(l10nEn.recording_detailsSaved), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a save that breaks lets the person leave', (tester) async {
+    final broken = <Object>[];
+    final zone = Zone.current.fork(
+      specification: ZoneSpecification(
+        handleUncaughtError: (_, _, _, error, _) => broken.add(error),
+      ),
+    );
+    final saving = zone.run(Completer<RecordingMutationResult>.new);
+    var done = false;
+    await zone.run(
+      () => saveAndTry(
+        tester,
+        'the close disc',
+        saving.future,
+        () => done = true,
+      ),
+    );
+
+    saving.completeError(StateError('disk'));
+    await tester.pumpAndSettle();
+    await exits['the close disc']!(tester);
+    await tester.pumpAndSettle();
+
+    expect(broken, [isStateError]);
+    expect(done, isTrue);
   });
 
   testWidgets('Save with empty title blocks pop and shows error', (
@@ -455,6 +613,7 @@ void main() {
       final tried = <PendingMetadataField>{};
       await pumpAtTextScale(
         tester,
+        size: size,
         overrides: [
           signedInAs('owner'),
           appDatabaseProvider.overrideWithValue(db),

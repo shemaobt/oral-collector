@@ -8,6 +8,7 @@ import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_question.dart';
 import '../../../../shared/widgets/app_window.dart';
+import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
@@ -146,10 +147,9 @@ class _SecondClassificationState extends ConsumerState<_SecondClassification> {
             runSpacing: _gap,
             children: [
               if (removable)
-                AppButton(
+                AppWordButton(
                   label: l10n.recording_needRemoveSecondary,
-                  tone: HandCutButtonTone.danger,
-                  size: HandCutButtonSize.small,
+                  small: true,
                   onPressed: () => _close((values: null)),
                 ),
               Wrap(

@@ -97,7 +97,8 @@ Path: @/lib/features/recording/presentation/widgets
   `errorText` on the description field, cleared as the user types — and neither
   disables its Save button for it, matching how the sheet already treats a
   missing title (the sheet disables it only while a save is in flight, and
-  closes only on saved or saved on this device; ENG-3158). The widget gates are the only *save-time* enforcement: recordings saved
+  closes only on saved or saved on this device; ENG-3158; in a window «Cancelar»
+  stands beside «Salvar», and no exit closes it during a save; ENG-3177). The widget gates are the only *save-time* enforcement: recordings saved
   before ENG-354 are grandfathered in the database, nothing migrates, and the
   Drift column stays nullable. They are not grandfathered on the wire — the API
   requires the description on create, so the sync engine pre-flights the same
@@ -151,7 +152,10 @@ Path: @/lib/features/recording/presentation/widgets
   is the one frame every step shares: it stays put, as tall as its step, and
   only the question and its answers slide (forward from ahead, back from
   behind; neither they nor back take a tap while they move; at once with less
-  motion). Its play, back and close discs are all pale (`onCard`).
+  motion). Its play, back and close discs are all pale (`onCard`). In a window
+  (ENG-3177) it has no recording line or play disc: a sentence under the
+  question names the recording, subcategory and way of speaking are chips, and
+  a run that opened with one question has no dots.
 - `StoppedWebSendRow` (ENG-3173) is one row of the web's stopped sends:
   with the audio still in browser storage it reads where the send stopped,
   with «Descartar» and «Continuar»; without it, it asks for the same file
