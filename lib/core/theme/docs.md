@@ -13,6 +13,7 @@ Path: @/lib/core/theme
   [app_opacity.dart](app_opacity.dart) /
   [context_tokens.dart](context_tokens.dart), re-exported by
   [tokens.dart](tokens.dart)).
+- The kit in [/lib/shared/widgets](/lib/shared/widgets) draws with these tokens.
 - This directory is the **single source of all `Color` construction** in the
   app. Alongside the themed palette it also holds the non-themed color machinery:
   the genre colours
@@ -93,8 +94,7 @@ Path: @/lib/core/theme
   design-token source of truth. ENG-183 burned the rest of the app's color
   literals down to **zero** outside this folder and promoted both rules
   `info`→`warning` (ADR-0007). To absorb that migration `AppColors` gained the
-  neutral anchors `white`/`black`/`transparent` (pure primitives, distinct from
-  the off-white `brandBranco` / near-black `brandPreto` brand tokens); the genre
+  neutral anchors `white`/`black`/`transparent` (pure primitives); the genre
   accents live in `GenreColors` ([genre_colors.dart](genre_colors.dart)).
 - Token values and contracts are pinned by tests under
   [/test/core/theme/](/test/core/theme) (colors in `app_colors_test.dart`;

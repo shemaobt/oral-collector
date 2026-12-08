@@ -4,15 +4,11 @@ Path: @/lib/shared/widgets
 
 ### Overview
 
-- The cross-cutting widget library reused across nearly every feature screen:
-  the app chrome (`app_shell.dart`'s responsive nav scaffold, composed from the
-  mobile bottom bar / web sidebar sub-widgets and the tab container that fades
-  one tab out and the next in, in [app_shell/](app_shell), and
-  [screen_header.dart](screen_header.dart)'s flat `AppBar`/`SliverAppBar`),
-  list/section affordances ([empty_state.dart](empty_state.dart),
-  `section_header.dart`, `status_banner.dart`), send-state signs and words
-  ([upload_status_badge.dart](upload_status_badge.dart)), and
-  dialogs/sheets/inputs.
+- The kit: the pieces every screen is drawn with. Buttons, discs and brush
+  signs; rows, tiles and cards; fields, pickers and selectors; the sheet, the
+  question and the quick notice; still shapes and arriving and leaving rows; a
+  screen's top and foot; and the shell. How they move:
+  [ADR-0014](/docs/adr/ADR-0014-how-the-app-moves.md).
 - A screen is built only from these pieces and the tokens, and a new piece
   enters here before any screen uses it:
   [ADR-0012](/docs/adr/ADR-0012-screens-use-only-kit-pieces.md).
@@ -27,12 +23,14 @@ Path: @/lib/shared/widgets
 - `AppShell` is the persistent shell wrapped around the router's
   `StatefulShellRoute` in
   [/lib/core/router/app_router.dart](/lib/core/router/app_router.dart); it
-  hosts the bottom nav (mobile) / collapsible sidebar (web), the global FAB,
-  and reads Riverpod state (auth/role, the recording session, invites). A tab
+  hosts the floating bar (narrow) or the web menu (wide), and reads Riverpod
+  state (role, active project, the recording session). A tab
   tap leaves a recording going (ENG-3123); only saving holds it. Sign-out,
   from the web menu or Profile, waits for the recording to end (ENG-3124). A stop from
   outside the app while the recording screen is not in view opens the save
-  form over the current screen. Every routed screen renders inside it.
+  form over the current screen. The sign-in screens, the kit catalogue and
+  `/new-storyteller` stay outside it, and the phone opens most inner screens
+  over it.
 - While a recording goes on (recording or paused), on the phone layout the
   shell puts `RecordingBand` above every screen that has the bar: a brick
   hand-cut button (tone `record`, size `band`) «Gravando · 3:12» with
@@ -56,13 +54,10 @@ Path: @/lib/shared/widgets
 - The kit catalogue ([/lib/features/kit_catalogue](/lib/features/kit_catalogue)) lays out every piece beside its kit board, light and dark, in development builds only. It opens only with a session: sign in first. On the web, type `/kit` in the address bar after signing in. On a phone, `flutter run --route=/kit` goes to login and then Home when logged out, so sign in and restart with the route, or navigate to `/kit` once signed in. A release build has no such route. A new piece adds its section there.
 - `ScreenHeader(onClose:)` is the top of a screen one closes: nothing at the
   row's start, the close disc at its end, the title below.
-- `ScreenHeader` / `ScreenHeaderSliver` are the standard per-screen `AppBar`,
-  used by the home, recordings, profile, and recording-flow screens.
-- `EmptyState` is the shared "no content yet" placeholder for the recordings
-  and storytellers lists; `EmptyState.sign` puts a brush `Sign` on
-  the disc in place of an icon (Home and Recordings with no project, an empty
-  project, where `signColor` paints the sign, and the project page with no
-  internet and nothing held). `titleGap` moves the title down from the disc.
+- `ScreenHeader` / `ScreenHeaderSliver` are a screen's top bar.
+- `EmptyState` is the shared «nothing here» placeholder; `EmptyState.sign` puts
+  a brush `Sign` on the disc, `signColor` paints it, and `titleGap` moves the
+  title down from the disc.
 - These widgets are downstream of [/lib/core/theme](/lib/core/theme) (their
   only design dependency) and of [/lib/l10n](/lib/l10n); they do not own domain
   state, so they fit the app as a thin, reusable presentation layer over the

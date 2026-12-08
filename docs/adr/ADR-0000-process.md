@@ -76,6 +76,12 @@ index.
 | [0007](ADR-0007-lint-baseline.md) | Strict lint baseline | Accepted | E1 |
 | [0008](ADR-0008-data-serialization.md) | Data serialization & safe-readers | Accepted | E8 |
 | [0009](ADR-0009-release-obfuscation.md) | Release obfuscation | Accepted | E6 |
+| [0010](ADR-0010-logging-facade.md) | Logging facade | Accepted | E3 |
+| [0011](ADR-0011-architecture-dependency-rules.md) | Architecture & Dependency Rules | Accepted | — |
+| [0012](ADR-0012-screens-use-only-kit-pieces.md) | A screen is built only from kit pieces | Accepted | — |
+| [0013](ADR-0013-reset-token-leaves-the-url-by-the-router.md) | The reset token leaves the web address through the router | Accepted | — |
+| [0014](ADR-0014-how-the-app-moves.md) | How the app moves | Accepted | — |
+| [0015](ADR-0015-a-screen-is-reviewed-beside-its-board.md) | A screen is reviewed beside its board | Accepted | — |
 
 ## Template
 
