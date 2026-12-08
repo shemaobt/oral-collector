@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -307,35 +308,104 @@ void _cases({required bool wide}) {
     );
   });
 
-  if (wide) {
-    testWidgets('«Cancelar» waits for a save already on its way', (
-      tester,
-    ) async {
+  final exits = <String, Future<void> Function(WidgetTester)>{
+    'the close disc': (tester) => tester.tap(
+      find.bySemanticsLabel(l10nEn.common_close),
+      warnIfMissed: false,
+    ),
+    'a click outside': (tester) => tester.tapAt(const Offset(10, 10)),
+    'Esc': (tester) => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+    if (wide)
+      '«Cancelar»': (tester) =>
+          tester.tap(find.text(l10nEn.common_cancel), warnIfMissed: false),
+  };
+
+  Future<void> saveAndTry(
+    WidgetTester tester,
+    String exit,
+    Future<RecordingMutationResult> answer,
+    VoidCallback onDone,
+  ) async {
+    await tester.pumpWidget(
+      _hostApp(
+        initialTitle: 'Old',
+        initialDescription: _validDescription,
+        onResult: (_) {},
+        onDone: onDone,
+        answer: answer,
+      ),
+    );
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10nEn.common_save));
+    await tester.pump();
+    await exits[exit]!(tester);
+    await tester.pumpAndSettle();
+  }
+
+  for (final exit in exits.keys) {
+    testWidgets('$exit waits for a save already on its way', (tester) async {
       final saving = Completer<RecordingMutationResult>();
       var done = false;
-      await tester.pumpWidget(
-        _hostApp(
-          initialTitle: 'Old',
-          initialDescription: _validDescription,
-          onResult: (_) {},
-          onDone: () => done = true,
-          answer: saving.future,
-        ),
-      );
-      await tester.tap(find.byType(ElevatedButton));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(l10nEn.common_save));
-      await tester.pump();
 
-      await tester.tap(find.text(l10nEn.common_cancel), warnIfMissed: false);
-      await tester.pumpAndSettle();
+      await saveAndTry(tester, exit, saving.future, () => done = true);
 
       expect(done, isFalse);
       saving.complete(RecordingMutationResult.titleConflict);
       await tester.pumpAndSettle();
       expect(find.text(l10nEn.recording_nameTaken), findsOneWidget);
+      await exits[exit]!(tester);
+      await tester.pumpAndSettle();
+      expect(done, isTrue);
     });
   }
+
+  testWidgets('a held window still leaves once the save succeeds', (
+    tester,
+  ) async {
+    final saving = Completer<RecordingMutationResult>();
+    var done = false;
+    await saveAndTry(
+      tester,
+      'the close disc',
+      saving.future,
+      () => done = true,
+    );
+
+    saving.complete(RecordingMutationResult.success);
+    await tester.pumpAndSettle();
+
+    expect(done, isTrue);
+    expect(find.text(l10nEn.recording_detailsSaved), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a save that breaks lets the person leave', (tester) async {
+    final broken = <Object>[];
+    final zone = Zone.current.fork(
+      specification: ZoneSpecification(
+        handleUncaughtError: (_, _, _, error, _) => broken.add(error),
+      ),
+    );
+    final saving = zone.run(Completer<RecordingMutationResult>.new);
+    var done = false;
+    await zone.run(
+      () => saveAndTry(
+        tester,
+        'the close disc',
+        saving.future,
+        () => done = true,
+      ),
+    );
+
+    saving.completeError(StateError('disk'));
+    await tester.pumpAndSettle();
+    await exits['the close disc']!(tester);
+    await tester.pumpAndSettle();
+
+    expect(broken, [isStateError]);
+    expect(done, isTrue);
+  });
 
   testWidgets('Save with empty title blocks pop and shows error', (
     tester,

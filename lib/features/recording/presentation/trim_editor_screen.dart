@@ -32,6 +32,7 @@ import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
 import 'notifiers/trim_player_provider.dart';
+import 'notifiers/what_stays_playback.dart';
 import 'part_classification.dart';
 import 'trim_edit_decision.dart';
 import 'widgets/cut_header.dart';
@@ -305,37 +306,20 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   }
 
   Future<bool> _cueWhatStays(AudioPlayer player) async {
-    final from =
-        _state.staysFrom(player.position) ?? _state.staysFrom(Duration.zero);
-    if (from == null) return false;
-    if (from != player.position) await player.seek(from);
-    if (!mounted) return false;
+    if (!await seekToWhatStays(player, _state) || !mounted) return false;
     _watchWhatStays(player);
     return true;
   }
 
   void _watchWhatStays(AudioPlayer player) {
-    _keptSub ??= player
-        .createPositionStream(
-          minPeriod: const Duration(milliseconds: 20),
-          maxPeriod: const Duration(milliseconds: 20),
-        )
-        .listen(_keepToWhatStays);
+    _keptSub ??= watchPlayhead(player, _keepToWhatStays);
   }
 
   void _keepToWhatStays(Duration position) {
     final player = _player;
-    if (player == null || !player.playing || _dividing) return;
-    final from = _state.staysFrom(position);
-    if (from == position) return;
-    if (from != null) {
-      unawaited(player.seek(from));
-      return;
-    }
-    final stop = _state.lastKeptEnd;
-    unawaited(player.pause());
-    unawaited(player.seek(stop));
-    setState(() => _transportPosition = stop);
+    if (player == null || _dividing) return;
+    final stop = keepToWhatStays(player, _state, position);
+    if (stop != null) setState(() => _transportPosition = stop);
   }
 
   Future<void> _applyPreviewVolume() async {
