@@ -335,6 +335,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sair sem salvar?'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Sair sem salvar?'), findsNothing);
+    expect(find.byType(TrimEditorScreen), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Sair sem salvar?'), findsOneWidget);
   });
 
   testWidgets('with no change, the close disc of «Onde divide?» leaves the '
