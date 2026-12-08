@@ -3775,6 +3775,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get recording_spaceKeyHint => '스페이스 키: 재생 또는 일시정지';
+
+  @override
   String get recording_needsTitle => '남은 일';
 
   @override

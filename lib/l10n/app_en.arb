@@ -2159,6 +2159,7 @@
       "classification": { "type": "String" }
     }
   },
+  "recording_spaceKeyHint": "Space bar: play or pause",
   "recording_needsTitle": "Missing",
   "recording_needNameTaken": "A recording with this name already exists.",
   "recording_needDescriptionShort": "Write a little more in the description to send it.",

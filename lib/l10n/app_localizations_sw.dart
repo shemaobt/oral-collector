@@ -3961,6 +3961,9 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get recording_spaceKeyHint => 'Kitufe cha nafasi: cheza au sitisha';
+
+  @override
   String get recording_needsTitle => 'Kinakosekana';
 
   @override

@@ -1206,6 +1206,7 @@
   "recording_partOfCount": "{index} kati ya {count}",
   "recording_splitOrigin": "Imegawanywa kutoka",
   "recording_alsoClassifiedAsLine": "Pia imeainishwa kama {classification}",
+  "recording_spaceKeyHint": "Kitufe cha nafasi: cheza au sitisha",
   "recording_needsTitle": "Kinakosekana",
   "recording_needNameTaken": "Tayari kuna rekodi yenye jina hili.",
   "recording_needDescriptionShort": "Andika zaidi kidogo kwenye maelezo ili kuituma.",

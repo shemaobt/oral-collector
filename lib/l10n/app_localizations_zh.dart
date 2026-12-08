@@ -3750,6 +3750,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get recording_spaceKeyHint => '空格键：播放或暂停';
+
+  @override
   String get recording_needsTitle => '还缺';
 
   @override

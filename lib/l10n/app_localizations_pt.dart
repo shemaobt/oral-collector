@@ -3981,6 +3981,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get recording_spaceKeyHint => 'Tecla espaço: ouvir ou pausar';
+
+  @override
   String get recording_needsTitle => 'Falta';
 
   @override

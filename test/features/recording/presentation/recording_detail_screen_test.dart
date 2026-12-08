@@ -27,11 +27,16 @@ import 'package:oral_collector/features/recording/domain/entities/server_recordi
 import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/recording_detail_screen.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_about.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_edit_buttons.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_file_details.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_needs_block.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_page_header.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_player_bar.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_player_controls.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
@@ -240,6 +245,7 @@ void main() {
     String uploadStatus = 'uploaded',
     String? secondaryGenreId,
     String? serverId = 'srv-1',
+    String? description,
   }) => repo.insertRecording(
     localRecordingEntityToCompanion(
       LocalRecordingEntity(
@@ -263,6 +269,7 @@ void main() {
     ).copyWith(
       gcsUrl: const Value('https://example.com/rec.m4a'),
       secondaryGenreId: Value(secondaryGenreId),
+      description: Value(description),
     ),
   );
 
@@ -492,6 +499,77 @@ void main() {
       );
     }
     await unmount(tester);
+  });
+
+  group('by the window width', () {
+    Future<void> pumpWindow(
+      WidgetTester tester,
+      double width, {
+      bool web = true,
+    }) async {
+      await seedRecording(
+        secondaryGenreId: 'discourse',
+        description: 'About the hunt',
+      );
+      await pumpScreen(
+        tester,
+        size: Size(width, 800),
+        overrides: [isWebPlatformProvider.overrideWithValue(web)],
+      );
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    Finder alsoClassified() => find.textContaining(
+      l10n.recording_alsoClassifiedAsLine('Oral Discourse'),
+      findRichText: true,
+    );
+
+    testWidgets('from 1024 the file details sit in a second column', (
+      tester,
+    ) async {
+      await pumpWindow(tester, 1024);
+
+      final player = tester.getRect(find.byType(RecordingPlayerBar));
+      final details = tester.getRect(find.byType(RecordingFileDetails));
+      final header = tester.getRect(find.byType(RecordingPageHeader));
+      expect(details.width, 340);
+      expect(details.right, 1024 - 12);
+      expect(details.top, header.top);
+      expect((header.left, details.left - header.right), (28, 28));
+      expect(tester.getRect(find.byType(RecordingAbout)).right, header.right);
+      expect(alsoClassified(), findsOneWidget);
+      final hint = tester.getRect(find.text(l10n.recording_spaceKeyHint));
+      final controls = tester.getRect(find.byType(RecordingPlayerControls));
+      expect(hint.top - controls.bottom, 6);
+      expect(player.width, header.width);
+      await unmount(tester);
+    });
+
+    testWidgets('at 1023 the page is the phone\'s one column', (tester) async {
+      await pumpWindow(tester, 1023);
+
+      final buttons = tester.getRect(find.byType(RecordingEditButtons));
+      final about = tester.getRect(find.byType(RecordingAbout));
+      final details = tester.getRect(find.byType(RecordingFileDetails));
+      expect(about.top - buttons.bottom, 18);
+      expect(details.top - about.bottom, 18);
+      expect(details.width, 1023 - 32);
+      expect(alsoClassified(), findsOneWidget);
+      expect(find.text(l10n.recording_spaceKeyHint), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('a wide window off the web promises no space key', (
+      tester,
+    ) async {
+      await pumpWindow(tester, 1280, web: false);
+
+      expect(tester.getSize(find.byType(RecordingFileDetails)).width, 340);
+      expect(find.text(l10n.recording_spaceKeyHint), findsNothing);
+      await unmount(tester);
+    });
   });
 
   testWidgets('with nothing missing, the sections start 18 under the buttons', (

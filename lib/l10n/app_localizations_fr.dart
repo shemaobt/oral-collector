@@ -4026,6 +4026,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get recording_spaceKeyHint =>
+      'Barre d’espace : écouter ou mettre en pause';
+
+  @override
   String get recording_needsTitle => 'Il manque';
 
   @override

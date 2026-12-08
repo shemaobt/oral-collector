@@ -4038,6 +4038,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get recording_spaceKeyHint => 'مفتاح المسافة: تشغيل أو إيقاف مؤقت';
+
+  @override
   String get recording_needsTitle => 'ينقص';
 
   @override

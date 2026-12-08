@@ -1206,6 +1206,7 @@
   "recording_partOfCount": "{index} dari {count}",
   "recording_splitOrigin": "Dipisah dari",
   "recording_alsoClassifiedAsLine": "Juga diklasifikasikan sebagai {classification}",
+  "recording_spaceKeyHint": "Tombol spasi: putar atau jeda",
   "recording_needsTitle": "Kurang",
   "recording_needNameTaken": "Sudah ada rekaman dengan nama ini.",
   "recording_needDescriptionShort": "Tulis sedikit lagi di deskripsi agar bisa dikirim.",
