@@ -6,8 +6,6 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http show ClientException, Response;
 import 'package:logging/logging.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/config/upload_retry_policy.dart';
 import '../../../../core/database/app_database.dart';
@@ -26,6 +24,7 @@ import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/serialization/safe_read.dart';
 import '../../../../shared/utils/recording_description.dart';
 import '../../../../shared/utils/recording_title.dart';
+import '../../../recording/data/recording_file_path.dart';
 import '../../../recording/data/repositories/local_recording_repository.dart';
 import '../../../recording/domain/entities/pending_metadata_field.dart';
 import '../../../recording/domain/entities/review_flag.dart';
@@ -138,8 +137,9 @@ class SyncEngineImpl implements SyncEngine {
 
   bool _isWithinBackoffWindow(int retryCount, DateTime? lastRetryAt) {
     if (retryCount <= 0 || lastRetryAt == null) return false;
-    final backoff = backoffWithJitter(retryCount, _random);
-    return DateTime.now().difference(lastRetryAt) < backoff;
+    final elapsed = DateTime.now().difference(lastRetryAt);
+    return !elapsed.isNegative &&
+        elapsed < backoffWithJitter(retryCount, _random);
   }
 
   @override
@@ -175,6 +175,7 @@ class SyncEngineImpl implements SyncEngine {
 
       await _processPendingStorytellers();
 
+      await _recordingRepo.requeueFilesBackOf(_signedInUserId());
       final pending = await _recordingRepo.getPendingUploadsOf(
         _signedInUserId(),
       );
@@ -332,23 +333,6 @@ class SyncEngineImpl implements SyncEngine {
     if (!identical(_attempts[id], attempt)) throw const _UploadStopped();
   }
 
-  Future<String?> _resolveFilePath(String storedPath) async {
-    if (kIsWeb) return storedPath;
-
-    if (await file_ops.fileExists(storedPath)) return storedPath;
-
-    final docsDir = await getApplicationDocumentsDirectory();
-    final fileName = p.basename(storedPath);
-
-    final resolved = '${docsDir.path}/$fileName';
-    if (await file_ops.fileExists(resolved)) return resolved;
-
-    final inSubdir = '${docsDir.path}/recordings/$fileName';
-    if (await file_ops.fileExists(inSubdir)) return inSubdir;
-
-    return null;
-  }
-
   Future<({String path, String sender})?> _pathToSend(
     String id,
     String? Function(LocalRecording row) senderOf,
@@ -397,13 +381,8 @@ class SyncEngineImpl implements SyncEngine {
     if (toSend == null) return _UploadOutcome.skipped;
     final (path: localFilePath, :sender) = toSend;
     try {
-      final resolvedPath = await _resolveFilePath(localFilePath);
+      final resolvedPath = await resolveRecordingFile(localFilePath);
       if (resolvedPath == null) {
-        // Terminal, not a retry: _resolveFilePath has already looked in all
-        // three places the app ever puts a recording, and deletion is a hard
-        // delete, so no later pass will find what this one could not. Marking
-        // it failed without spending a retry (as this used to) left the row
-        // pending forever — reselected on every drain, skipped on every drain.
         _log.warning('local audio file missing for $id');
         await _markPermanentlyFailed(id, status: 'failed_missing_file');
         return _UploadOutcome.skipped;
@@ -1075,8 +1054,8 @@ class SyncEngineImpl implements SyncEngine {
     }
   }
 
-  /// Writes a status the drain will never pick up again, with the retry budget
-  /// spent to match. Every such status is its own — the generic `failed` is
+  /// Writes a status the drain does not pick up, with the retry budget spent
+  /// to match. Every such status is its own — the generic `failed` is
   /// reserved for a row that still has attempts left — so the detail screen can
   /// name what happened and offer the way out. The budget path does not come
   /// through here: [LocalRecordingRepository.markAsFailed] owns it, because it

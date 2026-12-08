@@ -183,6 +183,7 @@ void main() {
     when(
       () => mockRepo.getRecordingByServerId(any()),
     ).thenAnswer((_) async => null);
+    when(() => mockRepo.requeueFilesBackOf(any())).thenAnswer((_) async => 0);
   });
 
   tearDown(() {
