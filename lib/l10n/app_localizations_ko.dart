@@ -893,6 +893,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_downloadingAudio => '오디오 다운로드 중';
 
   @override
+  String get recording_downloadAudioFailed => '오디오를 내려받지 못했습니다. 다시 시도하세요.';
+
+  @override
   String get recording_downloadNeedsInternet => '오디오를 다운로드하려면 인터넷이 필요합니다.';
 
   @override

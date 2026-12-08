@@ -325,6 +325,9 @@ class _FakeApiRepo implements RecordingApiRepository {
       throw UnimplementedError();
 
   @override
+  Future<String> downloadUrl(String serverId) => throw UnimplementedError();
+
+  @override
   Future<int> countRecordings(
     String projectId, {
     bool anyReviewFlag = false,

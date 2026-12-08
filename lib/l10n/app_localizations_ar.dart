@@ -926,6 +926,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_downloadingAudio => 'جارٍ تنزيل الصوت';
 
   @override
+  String get recording_downloadAudioFailed =>
+      'تعذّر تنزيل الصوت. حاول مرة أخرى.';
+
+  @override
   String get recording_downloadNeedsInternet =>
       'تحتاج إلى الإنترنت لتنزيل الصوت.';
 

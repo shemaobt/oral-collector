@@ -274,6 +274,7 @@
   "recording_menuMarkCleaning": "وضع علامة للتنظيف",
   "recording_menuUnmarkCleaning": "إزالة علامة التنظيف",
   "recording_downloadingAudio": "جارٍ تنزيل الصوت",
+  "recording_downloadAudioFailed": "تعذّر تنزيل الصوت. حاول مرة أخرى.",
   "recording_downloadNeedsInternet": "تحتاج إلى الإنترنت لتنزيل الصوت.",
   "recording_markedForCleaning": "تم وضع علامة للتنظيف",
   "recording_replaceTitle": "استبدال الصوت؟",

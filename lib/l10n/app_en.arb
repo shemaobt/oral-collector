@@ -461,6 +461,7 @@
   "recording_menuMarkCleaning": "Mark for cleaning",
   "recording_menuUnmarkCleaning": "Unmark cleaning",
   "recording_downloadingAudio": "Downloading audio",
+  "recording_downloadAudioFailed": "Couldn't download the audio. Try again.",
   "recording_downloadNeedsInternet": "You need internet to download the audio.",
   "recording_markedForCleaning": "Marked for cleaning",
   "recording_replaceTitle": "Replace audio?",

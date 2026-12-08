@@ -944,6 +944,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_downloadingAudio => 'Baixando o áudio';
 
   @override
+  String get recording_downloadAudioFailed =>
+      'Não deu para baixar o áudio. Tente de novo.';
+
+  @override
   String get recording_downloadNeedsInternet =>
       'Precisa de internet para baixar o áudio.';
 

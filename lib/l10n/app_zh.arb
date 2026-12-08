@@ -281,6 +281,7 @@
   "recording_menuMarkCleaning": "标记为待清理",
   "recording_menuUnmarkCleaning": "取消清理标记",
   "recording_downloadingAudio": "正在下载音频",
+  "recording_downloadAudioFailed": "无法下载音频。请重试。",
   "recording_downloadNeedsInternet": "下载音频需要联网。",
   "recording_markedForCleaning": "已标记为待清理",
   "recording_replaceTitle": "替换音频?",

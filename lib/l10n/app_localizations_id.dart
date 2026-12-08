@@ -924,6 +924,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_downloadingAudio => 'Mengunduh audio';
 
   @override
+  String get recording_downloadAudioFailed =>
+      'Audio tidak bisa diunduh. Coba lagi.';
+
+  @override
   String get recording_downloadNeedsInternet =>
       'Perlu internet untuk mengunduh audio.';
 

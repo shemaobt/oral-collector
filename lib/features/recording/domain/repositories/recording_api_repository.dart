@@ -21,6 +21,7 @@ typedef UpdateRecordingOutcome = ({
 
 abstract class RecordingApiRepository {
   Future<ServerRecording> getRecording(String serverId);
+  Future<String> downloadUrl(String serverId);
   Future<List<ServerRecording>> listRecordings(
     String projectId, {
     int offset = 0,

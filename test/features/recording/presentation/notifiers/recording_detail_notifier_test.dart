@@ -249,20 +249,6 @@ class _CacheDownloaderSpy {
   }
 }
 
-class _ExportDownloaderSpy {
-  int calls = 0;
-  String? lastUrl;
-  Future<String> call({
-    required String url,
-    required String recordingId,
-    required String format,
-  }) async {
-    calls++;
-    lastUrl = url;
-    return '/tmp/export.m4a';
-  }
-}
-
 class _HeldDownloader implements UploadDownloader {
   final puts = <String>[];
   final putAt = <DateTime>[];
@@ -419,7 +405,6 @@ void main() {
     _SyncSpy? syncSpy,
     _ListSpy? listSpy,
     _CacheDownloaderSpy? cacheDownloader,
-    _ExportDownloaderSpy? exportDownloader,
     String signedIn = 'u1',
     bool liveRow = false,
     SyncEngine? engine,
@@ -458,10 +443,6 @@ void main() {
           recordingFileImporterProvider.overrideWithValue(importer),
         if (cacheDownloader != null)
           audioCacheDownloaderProvider.overrideWithValue(cacheDownloader.call),
-        if (exportDownloader != null)
-          audioExportDownloaderProvider.overrideWithValue(
-            exportDownloader.call,
-          ),
         storyteller_providers.storytellerApiRepositoryProvider
             .overrideWithValue(_OfflineStorytellerApi()),
       ],
@@ -2094,19 +2075,6 @@ void main() {
         throwsA(isA<Exception>()),
       );
       expect((await repo.getRecordingById(recordingId))!.localFilePath, '');
-    });
-  });
-
-  group('downloadForExport', () {
-    test('downloads from the gcs url and returns the temp path', () async {
-      final recording = await seed(gcsUrl: 'https://gcs/export.m4a');
-      final dl = _ExportDownloaderSpy();
-      final c = makeContainer(exportDownloader: dl);
-
-      final path = await notifierOf(c).downloadForExport(recording);
-
-      expect(path, '/tmp/export.m4a');
-      expect(dl.lastUrl, 'https://gcs/export.m4a');
     });
   });
 

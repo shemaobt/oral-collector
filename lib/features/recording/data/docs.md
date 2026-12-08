@@ -374,14 +374,12 @@ Path: @/lib/features/recording/data
   direct `dart:io` import so the web bundle still compiles — all filesystem
   access goes through the `file_ops` facade
   ([/lib/core/platform/file_ops.dart](../../../core/platform/file_ops.dart)):
-  - `services/audio_downloader.dart` exposes two function-typedef providers —
-    `audioCacheDownloaderProvider` (`AudioCacheDownloader`) and
-    `audioExportDownloaderProvider` (`AudioExportDownloader`). Each wraps the
-    package-global `http.get` the screen used to call inline (which cannot be
-    intercepted in a unit test) plus the `file_ops` write: the cache downloader
-    fetches the GCS audio and writes it under the app documents dir (for
-    `cacheDownloadedAudio`); the export downloader fetches to a temp file for
-    sharing. Both throw on a non-200 response.
+  - `services/audio_downloader.dart` exposes two providers.
+    `audioCacheDownloaderProvider` (`AudioCacheDownloader`) fetches the GCS
+    audio, writes it under the app documents dir (for `cacheDownloadedAudio`)
+    and throws on a non-200 response. `browserDownloadProvider` hands the
+    server's signed `download-url` to the browser, which saves it under the
+    recording's name.
   - `services/recording_file_importer.dart` exposes
     `recordingFileImporterProvider` (`RecordingFileImporter`). It copies a
     picked file into the docs `recordings/` dir and returns `(path, sizeBytes, trashedPath)`;

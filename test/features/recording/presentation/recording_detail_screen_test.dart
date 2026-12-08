@@ -13,6 +13,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
@@ -57,6 +58,18 @@ class _FakeApiRepo implements RecordingApiRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName} not expected');
+}
+
+class _DownloadApi extends _FakeApiRepo {
+  _DownloadApi({this.refusal});
+
+  final Exception? refusal;
+
+  @override
+  Future<String> downloadUrl(String serverId) async {
+    if (refusal case final no?) throw no;
+    return 'https://storage/$serverId';
+  }
 }
 
 class _SavingApi extends _FakeApiRepo {
@@ -1442,6 +1455,44 @@ void main() {
           audio.path,
         );
         expect(shares, leave ? 0 : 1);
+        await unmount(tester);
+      },
+    );
+  }
+
+  for (final refusal in [null, const ForbiddenException()]) {
+    testWidgets(
+      refusal == null
+          ? 'on the web «Baixar o áudio» hands the browser the address the '
+                'server signs for the recording'
+          : 'on the web a download the server refuses says so and saves nothing',
+      (tester) async {
+        final saved = <String>[];
+        await seedRecording();
+        await pumpScreen(
+          tester,
+          api: _DownloadApi(refusal: refusal),
+          overrides: [
+            isWebPlatformProvider.overrideWithValue(true),
+            browserDownloadProvider.overrideWithValue(saved.add),
+          ],
+        );
+        for (var i = 0; i < 12; i++) {
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+
+        await openMenu(tester);
+        await tapAndSettle(tester, l10n.recording_menuDownloadAudio);
+
+        expect(saved, refusal == null ? ['https://storage/srv-1'] : isEmpty);
+        expect(
+          find.text(l10n.recording_downloadingAudio),
+          refusal == null ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.text(l10n.recording_downloadAudioFailed),
+          refusal == null ? findsNothing : findsOneWidget,
+        );
         await unmount(tester);
       },
     );

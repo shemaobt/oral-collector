@@ -40,6 +40,14 @@ class RecordingApiRepositoryImpl implements RecordingApiRepository {
   }
 
   @override
+  Future<String> downloadUrl(String serverId) => guard(() async {
+    final response = await _client.get(
+      '/api/oc/recordings/$serverId/download-url',
+    );
+    return readString(decodeObject(response), 'download_url');
+  });
+
+  @override
   Future<List<ServerRecording>> listRecordings(
     String projectId, {
     int offset = 0,

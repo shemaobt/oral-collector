@@ -933,6 +933,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_downloadingAudio => 'Inapakua sauti';
 
   @override
+  String get recording_downloadAudioFailed =>
+      'Imeshindikana kupakua sauti. Jaribu tena.';
+
+  @override
   String get recording_downloadNeedsInternet =>
       'Unahitaji intaneti kupakua sauti.';
 

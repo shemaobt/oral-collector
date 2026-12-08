@@ -125,8 +125,6 @@ class RecordingDetailNotifier
       ref.read(recordingApiRepositoryProvider);
   AudioCacheDownloader get _cacheDownloader =>
       ref.read(audioCacheDownloaderProvider);
-  AudioExportDownloader get _exportDownloader =>
-      ref.read(audioExportDownloaderProvider);
   RecordingFileImporter get _fileImporter =>
       ref.read(recordingFileImporterProvider);
 
@@ -1042,14 +1040,9 @@ class RecordingDetailNotifier
     await load();
   }
 
-  /// Downloads the audio to a temp file for sharing (web export). Throws on
-  /// download failure.
-  Future<String> downloadForExport(LocalRecordingEntity recording) {
-    return _exportDownloader(
-      url: recording.gcsUrl!,
-      recordingId: recording.id,
-      format: recording.format,
-    );
+  Future<void> downloadInBrowser(LocalRecordingEntity recording) async {
+    final save = ref.read(browserDownloadProvider);
+    save(await _apiRepo.downloadUrl(recording.serverId!));
   }
 
   Future<bool> replaceCannotBeUndone(String recordingId) async {

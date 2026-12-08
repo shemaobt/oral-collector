@@ -953,6 +953,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_downloadingAudio => 'Téléchargement de l\'audio';
 
   @override
+  String get recording_downloadAudioFailed =>
+      'Impossible de télécharger l\'audio. Réessayez.';
+
+  @override
   String get recording_downloadNeedsInternet =>
       'Il faut internet pour télécharger l\'audio.';
 
