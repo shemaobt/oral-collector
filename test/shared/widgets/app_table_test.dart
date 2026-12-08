@@ -14,8 +14,10 @@ const _columns = [
   AppTableColumn.fixed('Count', 100),
 ];
 
+void _open() {}
+
 const _rows = [
-  AppTableRow(cells: [Text('Atos'), Text('8')]),
+  AppTableRow(cells: [Text('Atos'), Text('8')], onTap: _open),
 ];
 
 Future<void> _show(WidgetTester tester, Widget table) => tester.pumpWidget(
@@ -98,6 +100,30 @@ void main() {
 
     expect(find.byIcon(Icons.check), findsOneWidget);
     expect(find.text('Count'), findsNothing);
+  });
+
+  testWidgets('a row with no tap leaves a button in a cell pressable', (
+    tester,
+  ) async {
+    var pressed = 0;
+    await _show(
+      tester,
+      AppTable.plain(
+        columns: _columns,
+        rows: [
+          AppTableRow(
+            cells: [
+              const Text('Atos'),
+              TextButton(onPressed: () => pressed++, child: const Text('Go')),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    await tester.tap(find.text('Go'));
+
+    expect(pressed, 1);
   });
 
   testWidgets('the plain heading row is 43 high', (tester) async {
