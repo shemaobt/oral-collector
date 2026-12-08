@@ -1140,9 +1140,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'अपलोड को फिर से कतार में नहीं डाला जा सका';
 
   @override
-  String get trim_title => 'रिकॉर्डिंग संपादित करें';
-
-  @override
   String get trim_notFound => 'रिकॉर्डिंग नहीं मिली';
 
   @override
@@ -1169,10 +1166,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get trim_audioUrlNotAvailable =>
       'इस रिकॉर्डिंग का ऑडियो अभी उपलब्ध नहीं है।';
-
-  @override
-  String get trim_localNotAvailable =>
-      'स्थानीय ऑडियो फ़ाइल उपलब्ध नहीं है। पहले रिकॉर्डिंग डाउनलोड करें।';
 
   @override
   String get trim_atLeastOneSegment => 'रिकॉर्डिंग का एक भाग बचा रहना चाहिए।';
@@ -1208,39 +1201,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_applyBoost => 'आवाज़ लागू करें';
 
   @override
-  String get trim_boostApplied => 'आवाज़ लागू की गई';
-
-  @override
-  String trim_savedSegments(int kept, int removed) {
-    String _temp0 = intl.Intl.pluralLogic(
-      kept,
-      locale: localeName,
-      other: 'े',
-      one: 'ा',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      removed,
-      locale: localeName,
-      other: 'े',
-      one: 'ा',
-    );
-    return '$kept खंड सहेज$_temp0, $removed हटाय$_temp1';
-  }
-
-  @override
-  String trim_splitInto(int count) {
-    return '$count रिकॉर्डिंग्स में विभाजित करें';
-  }
-
-  @override
   String get trim_saveChoiceBody =>
       'केवल \"नई रिकॉर्डिंग के रूप में सहेजें\" मूल रिकॉर्डिंग को बनाए रखता है।';
 
   @override
   String get trim_keepSegmentsSeparate => 'खंडों को अलग रखें';
-
-  @override
-  String get trim_saveAsNewRecording => 'नई रिकॉर्डिंग के रूप में सहेजें';
 
   @override
   String get trim_removeStretch => 'अंश हटाएँ';
@@ -2795,9 +2760,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get classify_success => 'रिकॉर्डिंग वर्गीकृत हो गई';
-
-  @override
-  String get classify_register => 'रजिस्टर';
 
   @override
   String get classify_selectRegister => 'रजिस्टर चुनें';

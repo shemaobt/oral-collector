@@ -1138,9 +1138,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّرت إعادة عمليات الرفع إلى قائمة الانتظار';
 
   @override
-  String get trim_title => 'تحرير التسجيل';
-
-  @override
   String get trim_notFound => 'التسجيل غير موجود';
 
   @override
@@ -1166,10 +1163,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_audioUrlNotAvailable => 'صوت هذا التسجيل غير متاح بعد.';
-
-  @override
-  String get trim_localNotAvailable =>
-      'ملف الصوت المحلي غير متاح. قم بتحميل التسجيل أولاً.';
 
   @override
   String get trim_atLeastOneSegment => 'يجب أن يبقى جزء من التسجيل.';
@@ -1205,27 +1198,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_applyBoost => 'تطبيق مستوى الصوت';
 
   @override
-  String get trim_boostApplied => 'تم تطبيق مستوى الصوت';
-
-  @override
-  String trim_savedSegments(int kept, int removed) {
-    return 'تم حفظ $kept مقطع، وإزالة $removed';
-  }
-
-  @override
-  String trim_splitInto(int count) {
-    return 'تقسيم إلى $count تسجيلات';
-  }
-
-  @override
   String get trim_saveChoiceBody =>
       'وحده خيار \"حفظ كتسجيل جديد\" يحتفظ بالتسجيل الأصلي.';
 
   @override
   String get trim_keepSegmentsSeparate => 'إبقاء المقاطع منفصلة';
-
-  @override
-  String get trim_saveAsNewRecording => 'حفظ كتسجيل جديد';
 
   @override
   String get trim_removeStretch => 'إزالة المقطع';
@@ -2889,9 +2866,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classify_success => 'تم تصنيف التسجيل';
-
-  @override
-  String get classify_register => 'السجل';
 
   @override
   String get classify_selectRegister => 'اختر السجل';

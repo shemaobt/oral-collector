@@ -2024,12 +2024,6 @@ abstract class AppLocalizations {
   /// **'Could not queue the uploads again'**
   String get recordings_retryFailed;
 
-  /// No description provided for @trim_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Recording'**
-  String get trim_title;
-
   /// No description provided for @trim_notFound.
   ///
   /// In en, this message translates to:
@@ -2084,12 +2078,6 @@ abstract class AppLocalizations {
   /// **'This recording\'s audio is not available yet.'**
   String get trim_audioUrlNotAvailable;
 
-  /// No description provided for @trim_localNotAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Local audio file not available. Download the recording first.'**
-  String get trim_localNotAvailable;
-
   /// No description provided for @trim_atLeastOneSegment.
   ///
   /// In en, this message translates to:
@@ -2138,24 +2126,6 @@ abstract class AppLocalizations {
   /// **'Apply boost'**
   String get trim_applyBoost;
 
-  /// No description provided for @trim_boostApplied.
-  ///
-  /// In en, this message translates to:
-  /// **'Volume applied'**
-  String get trim_boostApplied;
-
-  /// No description provided for @trim_savedSegments.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved {kept} segment{kept, plural, =1{} other{s}}, removed {removed}'**
-  String trim_savedSegments(int kept, int removed);
-
-  /// No description provided for @trim_splitInto.
-  ///
-  /// In en, this message translates to:
-  /// **'Split into {count} recordings'**
-  String trim_splitInto(int count);
-
   /// No description provided for @trim_saveChoiceBody.
   ///
   /// In en, this message translates to:
@@ -2167,12 +2137,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep segments separate'**
   String get trim_keepSegmentsSeparate;
-
-  /// No description provided for @trim_saveAsNewRecording.
-  ///
-  /// In en, this message translates to:
-  /// **'Save as a new recording'**
-  String get trim_saveAsNewRecording;
 
   /// No description provided for @trim_removeStretch.
   ///
@@ -4489,12 +4453,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recording classified'**
   String get classify_success;
-
-  /// No description provided for @classify_register.
-  ///
-  /// In en, this message translates to:
-  /// **'Register'**
-  String get classify_register;
 
   /// No description provided for @classify_selectRegister.
   ///

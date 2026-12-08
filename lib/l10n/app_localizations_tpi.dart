@@ -1136,9 +1136,6 @@ class AppLocalizationsTpi extends AppLocalizations {
       'I no inap putim ol samting bek long lain bilong salim';
 
   @override
-  String get trim_title => 'Stretim Rekoding';
-
-  @override
   String get trim_notFound => 'Rekoding i no stap';
 
   @override
@@ -1166,10 +1163,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get trim_audioUrlNotAvailable =>
       'Odio bilong dispela rekoding i no redi yet.';
-
-  @override
-  String get trim_localNotAvailable =>
-      'Lokal audio fail i no stap. Kisim rekoding i kam daun pastaim.';
 
   @override
   String get trim_atLeastOneSegment =>
@@ -1206,27 +1199,11 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_applyBoost => 'Putim volium';
 
   @override
-  String get trim_boostApplied => 'Volium i senis pinis';
-
-  @override
-  String trim_savedSegments(int kept, int removed) {
-    return 'Sevim $kept segment, rausim $removed';
-  }
-
-  @override
-  String trim_splitInto(int count) {
-    return 'Brukim i go long $count rekoding';
-  }
-
-  @override
   String get trim_saveChoiceBody =>
       'Long \"Seivim olsem nupela rekoding\" tasol, orijinel rekoding i stap yet.';
 
   @override
   String get trim_keepSegmentsSeparate => 'Holim ol hap i stap wan wan';
-
-  @override
-  String get trim_saveAsNewRecording => 'Seivim olsem nupela rekoding';
 
   @override
   String get trim_removeStretch => 'Rausim hap';
@@ -2775,9 +2752,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get classify_success => 'Rekoding i gat kain pinis';
-
-  @override
-  String get classify_register => 'Rejista';
 
   @override
   String get classify_selectRegister => 'Makim rejista';

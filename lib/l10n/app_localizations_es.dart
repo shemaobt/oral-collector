@@ -1154,9 +1154,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudieron volver a poner las subidas en la cola';
 
   @override
-  String get trim_title => 'Editar Grabación';
-
-  @override
   String get trim_notFound => 'Grabación no encontrada';
 
   @override
@@ -1183,10 +1180,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get trim_audioUrlNotAvailable =>
       'El audio de esta grabación aún no está disponible.';
-
-  @override
-  String get trim_localNotAvailable =>
-      'Archivo de audio local no disponible. Descarga la grabación primero.';
 
   @override
   String get trim_atLeastOneSegment =>
@@ -1223,33 +1216,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_applyBoost => 'Aplicar volumen';
 
   @override
-  String get trim_boostApplied => 'Volumen aplicado';
-
-  @override
-  String trim_savedSegments(int kept, int removed) {
-    String _temp0 = intl.Intl.pluralLogic(
-      kept,
-      locale: localeName,
-      other: 's',
-      one: '',
-    );
-    return 'Se guardaron $kept segmento$_temp0, se eliminaron $removed';
-  }
-
-  @override
-  String trim_splitInto(int count) {
-    return 'Dividir en $count grabaciones';
-  }
-
-  @override
   String get trim_saveChoiceBody =>
       'Solo \"Guardar como nueva grabación\" conserva la grabación original.';
 
   @override
   String get trim_keepSegmentsSeparate => 'Mantener segmentos separados';
-
-  @override
-  String get trim_saveAsNewRecording => 'Guardar como nueva grabación';
 
   @override
   String get trim_removeStretch => 'Eliminar fragmento';
@@ -2826,9 +2797,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get classify_success => 'Grabación clasificada';
-
-  @override
-  String get classify_register => 'Registro';
 
   @override
   String get classify_selectRegister => 'Seleccionar registro';
