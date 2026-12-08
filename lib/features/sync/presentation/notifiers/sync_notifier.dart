@@ -71,7 +71,6 @@ class SyncNotifier extends Notifier<SyncState> {
   DateTime? _speedSampleTime;
   int _speedSampleBytes = 0;
   final Map<String, int> _fileProgress = {};
-  final Set<String> _countedInTotal = {};
 
   ConnectivityService get _connectivity =>
       ref.read(connectivityServiceProvider);
@@ -170,9 +169,6 @@ class SyncNotifier extends Notifier<SyncState> {
         clearBlockReason: true,
       );
       _fileProgress.clear();
-      _countedInTotal
-        ..clear()
-        ..add(recordingId);
 
       try {
         final recording = await _recordingRepo.getRecordingById(recordingId);
@@ -406,9 +402,6 @@ class SyncNotifier extends Notifier<SyncState> {
     final totalBytes = pending.fold(0, (sum, r) => sum + r.fileSizeBytes);
 
     _fileProgress.clear();
-    _countedInTotal
-      ..clear()
-      ..addAll(pending.map((r) => r.id));
 
     if (pending.isNotEmpty) {
       state = state.copyWith(
@@ -463,11 +456,6 @@ class SyncNotifier extends Notifier<SyncState> {
   void _onUploadProgress(String recordingId, int bytesSent, int totalBytes) {
     if (totalBytes <= 0) return;
 
-    if (_countedInTotal.add(recordingId)) {
-      state = state.copyWith(
-        totalQueueSizeBytes: state.totalQueueSizeBytes + totalBytes,
-      );
-    }
     _fileProgress[recordingId] = bytesSent;
     final totalSent = _fileProgress.values.fold(0, (a, b) => a + b);
 

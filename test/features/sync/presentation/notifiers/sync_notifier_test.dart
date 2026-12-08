@@ -643,35 +643,6 @@ void main() {
       ).called(1);
     });
 
-    test('an upload that joins the pass counts toward its total', () async {
-      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer(
-        (_) async => [makeRecording(id: 'rec-1', fileSizeBytes: 1000)],
-      );
-      late SyncState midPass;
-      when(
-        () => mockSyncEngine.processQueue(
-          deleteAfterUpload: any(named: 'deleteAfterUpload'),
-          wifiOnly: any(named: 'wifiOnly'),
-          maxConcurrency: any(named: 'maxConcurrency'),
-          onProgress: any(named: 'onProgress'),
-        ),
-      ).thenAnswer((invocation) async {
-        final onProgress =
-            invocation.namedArguments[#onProgress]
-                as void Function(String, int, int);
-        onProgress('rec-1', 1000, 1000);
-        onProgress('rec-joined', 1000, 3000);
-        midPass = container.read(syncNotifierProvider);
-      });
-
-      container.read(syncNotifierProvider);
-      await Future<void>.delayed(Duration.zero);
-
-      await container.read(syncNotifierProvider.notifier).processQueue();
-
-      expect((midPass.totalQueueSizeBytes, midPass.syncProgress), (4000, 50));
-    });
-
     test('sets initial state from pending recordings', () async {
       final recordings = [
         makeRecording(id: 'rec-1', fileSizeBytes: 1000, title: 'First'),
