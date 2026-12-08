@@ -3237,21 +3237,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filter_clearAll => 'مسح الكل';
 
   @override
-  String filter_countActive(num count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString مرشحات',
-      one: 'مرشح واحد',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get filter_userAll => 'أي مستخدم';
 
   @override
@@ -3320,9 +3305,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_unknownUser => 'مستخدم غير معروف';
-
-  @override
-  String get common_ok => 'موافق';
 
   @override
   String get invite_title => 'دعوة عضو';
@@ -3475,14 +3457,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_audioFileNotFound => 'لم يتم العثور على الملف الصوتي';
 
   @override
-  String get recovery_interruptedTitle => 'التسجيلات المتوقفة';
-
-  @override
-  String recovery_startedAt(String time) {
-    return 'بدأ في $time';
-  }
-
-  @override
   String get recovery_resume => 'استئناف';
 
   @override
@@ -3497,21 +3471,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String recovery_confirmDiscardBody(String duration) {
     return 'سيتم حذف $duration من الصوت نهائيًا.';
-  }
-
-  @override
-  String recovery_homeBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count تسجيل متوقف — اضغط للمتابعة',
-      many: '$count تسجيلاً متوقفًا — اضغط للمتابعة',
-      few: '$count تسجيلات متوقفة — اضغط للمتابعة',
-      two: 'تسجيلان متوقفان — اضغط للمتابعة',
-      one: 'تسجيل متوقف واحد — اضغط للمتابعة',
-      zero: 'لا توجد تسجيلات متوقفة',
-    );
-    return '$_temp0';
   }
 
   @override

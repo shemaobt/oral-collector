@@ -904,15 +904,6 @@
   "filter_apply": "Aplicar",
   "filter_reset": "Redefinir",
   "filter_clearAll": "Limpar tudo",
-  "filter_countActive": "{count, plural, one{1 filtro} other{{count} filtros}}",
-  "@filter_countActive": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "filter_userAll": "Qualquer pessoa",
   "filter_userSearchHint": "Buscar por nome ou e-mail",
   "filter_userYou": "Você · {email}",
@@ -939,7 +930,6 @@
   "detail_storyteller": "Narrador",
   "recording_unknownUser": "Usuário desconhecido",
   "common_close": "Fechar",
-  "common_ok": "OK",
   "invite_title": "Convidar",
   "invite_roleMember": "Membro",
   "invite_roleManager": "Gestor",
@@ -1000,14 +990,11 @@
   "a11y_recordingInProgress": "Gravação em andamento, toque para pausar",
   "a11y_recordingPaused": "Gravação pausada, toque para retomar",
   "recording_audioFileNotFound": "Arquivo de áudio não encontrado",
-  "recovery_interruptedTitle": "Gravações interrompidas",
-  "recovery_startedAt": "Iniciada às {time}",
   "recovery_resume": "Continuar",
   "recovery_save": "Salvar",
   "recovery_discard": "Descartar",
   "recovery_confirmDiscardTitle": "Descartar gravação?",
   "recovery_confirmDiscardBody": "{duration} de áudio serão apagados permanentemente.",
-  "recovery_homeBanner": "{count, plural, =1{1 gravação interrompida — toque para continuar} other{{count} gravações interrompidas — toque para continuar}}",
   "recovery_unsavedCount": "{count, plural, =1{1 gravação não salva} other{{count} gravações não salvas}}",
   "recovery_latestSummary": "Última · {duration} · {time}",
   "recovery_review": "Revisar",

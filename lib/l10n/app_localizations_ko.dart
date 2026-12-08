@@ -2994,21 +2994,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filter_clearAll => '모두 지우기';
 
   @override
-  String filter_countActive(num count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '필터 $countString개',
-      one: '필터 1개',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get filter_userAll => '모든 사용자';
 
   @override
@@ -3074,9 +3059,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_unknownUser => '알 수 없는 사용자';
-
-  @override
-  String get common_ok => '확인';
 
   @override
   String get invite_title => '멤버 초대';
@@ -3223,14 +3205,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_audioFileNotFound => '오디오 파일을 찾을 수 없음';
 
   @override
-  String get recovery_interruptedTitle => '중단된 녹음';
-
-  @override
-  String recovery_startedAt(String time) {
-    return '$time에 시작';
-  }
-
-  @override
   String get recovery_resume => '계속';
 
   @override
@@ -3245,16 +3219,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String recovery_confirmDiscardBody(String duration) {
     return '$duration 분량의 오디오가 영구히 삭제됩니다.';
-  }
-
-  @override
-  String recovery_homeBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '중단된 녹음 $count개 — 눌러서 계속하기',
-    );
-    return '$_temp0';
   }
 
   @override

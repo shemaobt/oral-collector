@@ -3125,21 +3125,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get filter_clearAll => 'Klinim olgeta';
 
   @override
-  String filter_countActive(num count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString filta',
-      one: '1 filta',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get filter_userAll => 'Wanem yusa';
 
   @override
@@ -3205,9 +3190,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_unknownUser => 'Yusa yumi no save';
-
-  @override
-  String get common_ok => 'Orait';
 
   @override
   String get invite_title => 'Singautim wanwok';
@@ -3362,14 +3344,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_audioFileNotFound => 'I no lukim sat fail';
 
   @override
-  String get recovery_interruptedTitle => 'Ol rekoding i bruk';
-
-  @override
-  String recovery_startedAt(String time) {
-    return 'I stat long $time';
-  }
-
-  @override
   String get recovery_resume => 'Statim gen';
 
   @override
@@ -3384,16 +3358,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String recovery_confirmDiscardBody(String duration) {
     return '$duration bilong audio bai lus olgeta.';
-  }
-
-  @override
-  String recovery_homeBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count rekoding i bruk — tasim bilong statim gen',
-    );
-    return '$_temp0';
   }
 
   @override
