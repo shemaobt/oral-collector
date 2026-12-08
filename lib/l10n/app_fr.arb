@@ -591,6 +591,8 @@
   "admin_markAll": "Tout cocher",
   "admin_markRecording": "Cocher {title}",
   "admin_cleanRecording": "Nettoyer {title}",
+  "admin_inQueueCount": "{count} dans la file",
+  "admin_markedCount": "{count, plural, =1{1 cochée} other{{count} cochées}}",
   "admin_deselectAll": "Tout Désélectionner",
   "admin_selectAll": "Tout Sélectionner",
   "admin_cleaningTriggered": "Nettoyage déclenché",

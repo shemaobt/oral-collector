@@ -2247,6 +2247,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '队列中 $count 条';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '已选 $count 条';
+  }
+
+  @override
   String get admin_deselectAll => '取消全选';
 
   @override

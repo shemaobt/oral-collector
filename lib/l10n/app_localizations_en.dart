@@ -2358,6 +2358,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '$count in the queue';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count marked';
+  }
+
+  @override
   String get admin_deselectAll => 'Deselect All';
 
   @override

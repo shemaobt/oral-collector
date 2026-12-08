@@ -2362,6 +2362,16 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '$count kwenye foleni';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count zimewekwa alama';
+  }
+
+  @override
   String get admin_deselectAll => 'Ondoa Uteuzi Wote';
 
   @override

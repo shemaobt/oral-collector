@@ -591,6 +591,8 @@
   "admin_markAll": "Weka alama zote",
   "admin_markRecording": "Weka alama {title}",
   "admin_cleanRecording": "Safisha {title}",
+  "admin_inQueueCount": "{count} kwenye foleni",
+  "admin_markedCount": "{count} zimewekwa alama",
   "admin_deselectAll": "Ondoa Uteuzi Wote",
   "admin_selectAll": "Chagua Zote",
   "admin_cleaningTriggered": "Usafishaji umeanzishwa",

@@ -2261,6 +2261,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '대기열 $count개';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count개 선택됨';
+  }
+
+  @override
   String get admin_deselectAll => '전체 선택 해제';
 
   @override

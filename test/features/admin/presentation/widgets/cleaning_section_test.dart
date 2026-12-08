@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
+import 'package:oral_collector/features/admin/data/providers.dart';
+import 'package:oral_collector/features/admin/presentation/notifiers/admin_notifier.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/cleaning_section.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -12,6 +16,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_table.dart';
 
+import '../../../../support/admin_data.dart';
 import '../../../../support/router_app.dart';
 import '../../../../support/text_scale.dart';
 
@@ -37,6 +42,66 @@ Recording _recording(String id, {String? title}) => Recording(
   cleaningStatus: 'needs_cleaning',
   recordedAt: DateTime(2026),
 );
+
+class _Server extends FakeAdminData {
+  _Server(this.queue);
+
+  final List<Recording> queue;
+  final refused = <String>{};
+  final held = <String, Completer<void>>{};
+
+  @override
+  Future<List<Recording>> fetchCleaningQueue() async => List.of(queue);
+
+  @override
+  Future<void> triggerClean(String recordingId) async {
+    await held[recordingId]?.future;
+    if (refused.contains(recordingId)) throw Exception('refused');
+    queue.removeWhere((r) => r.id == recordingId);
+  }
+}
+
+Future<_Server> _serve(WidgetTester tester, List<Recording> queue) async {
+  final server = _Server(queue);
+  tester.view.physicalSize = const Size(1280, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final app = ProviderContainer(
+    overrides: [
+      syncNotifierProvider.overrideWith(OnlineSync.new),
+      isWebPlatformProvider.overrideWithValue(true),
+      adminRepositoryProvider.overrideWithValue(server),
+    ],
+  );
+  addTearDown(app.dispose);
+  await app.read(adminNotifierProvider.notifier).refreshCleaningQueue();
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: app,
+      child: MaterialApp(
+        theme: AppTheme.lightTheme,
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Consumer(
+              builder: (context, ref, _) => CleaningSection(
+                recordings: ref.watch(adminNotifierProvider).cleaningQueue,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  return server;
+}
+
+Future<void> _tap(WidgetTester tester, String words) async {
+  await tester.tap(find.bySemanticsLabel(words).last);
+  await tester.pumpAndSettle();
+}
 
 Future<void> _show(
   WidgetTester tester,
@@ -187,5 +252,57 @@ void main() {
 
     expect(tick('A criação'), marked(false));
     expect(tick('O dilúvio'), marked(false));
+  });
+
+  testWidgets('the line says how many wait and how many are marked, and offers '
+      '«Limpar» only once one is marked', (tester) async {
+    final queue = [
+      _recording('a', title: 'A criação'),
+      _recording('b', title: 'O dilúvio'),
+    ];
+    await _show(tester, queue, web: true, size: const Size(1280, 800));
+
+    expect(find.text('2 na fila'), findsOneWidget);
+    expect(find.text('Atualizar'), findsOneWidget);
+    expect(find.textContaining('marcada'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Marcar A criação'));
+    await tester.pump();
+
+    expect(find.text('2 na fila · 1 marcada'), findsOneWidget);
+    expect(find.text('Limpar 1 marcada'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('a marked recording that left the queue is no longer counted', (
+    tester,
+  ) async {
+    final queue = [
+      _recording('a', title: 'A criação'),
+      _recording('b', title: 'O dilúvio'),
+    ];
+    await _show(tester, queue, web: true, size: const Size(1280, 800));
+    await tester.tap(find.bySemanticsLabel('Marcar todas'));
+    await tester.pump();
+
+    await _show(tester, [queue.last], web: true, size: const Size(1280, 800));
+
+    expect(find.text('1 na fila · 1 marcada'), findsOneWidget);
+    expect(find.text('Limpar 1 marcada'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Marcar todas'));
+    await tester.pump();
+
+    expect(find.text('1 na fila'), findsOneWidget);
+  });
+
+  testWidgets('«Atualizar» asks the queue again', (tester) async {
+    final server = await _serve(tester, [_recording('a', title: 'A criação')]);
+    server.queue.add(_recording('b', title: 'O dilúvio'));
+
+    await _tap(tester, 'Atualizar');
+
+    expect(find.text('O dilúvio'), findsOneWidget);
+    expect(find.text('2 na fila'), findsOneWidget);
   });
 }

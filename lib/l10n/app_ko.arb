@@ -591,6 +591,8 @@
   "admin_markAll": "모두 선택",
   "admin_markRecording": "{title} 선택",
   "admin_cleanRecording": "{title} 클리닝",
+  "admin_inQueueCount": "대기열 {count}개",
+  "admin_markedCount": "{count}개 선택됨",
   "admin_deselectAll": "전체 선택 해제",
   "admin_selectAll": "전체 선택",
   "admin_cleaningTriggered": "클리닝이 시작되었습니다",

@@ -2402,6 +2402,22 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '$count dans la file';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cochées',
+      one: '1 cochée',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get admin_deselectAll => 'Tout Désélectionner';
 
   @override

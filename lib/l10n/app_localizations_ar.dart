@@ -2447,6 +2447,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String admin_inQueueCount(int count) {
+    return '$count في القائمة';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محددة',
+      many: '$count محددة',
+      few: '$count محددة',
+      two: 'اثنتان محددتان',
+      one: 'واحدة محددة',
+      zero: 'لا شيء محدد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get admin_deselectAll => 'إلغاء تحديد الكل';
 
   @override

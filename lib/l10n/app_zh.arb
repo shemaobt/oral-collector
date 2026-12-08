@@ -657,6 +657,8 @@
   "admin_markAll": "全选",
   "admin_markRecording": "选择{title}",
   "admin_cleanRecording": "清理{title}",
+  "admin_inQueueCount": "队列中 {count} 条",
+  "admin_markedCount": "已选 {count} 条",
   "admin_deselectAll": "取消全选",
   "admin_selectAll": "全选",
   "admin_cleaningTriggered": "清理已触发",

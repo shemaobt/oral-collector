@@ -591,6 +591,8 @@
   "admin_markAll": "Marcar todas",
   "admin_markRecording": "Marcar {title}",
   "admin_cleanRecording": "Limpiar {title}",
+  "admin_inQueueCount": "{count} en la cola",
+  "admin_markedCount": "{count, plural, =1{1 marcada} other{{count} marcadas}}",
   "admin_deselectAll": "Deseleccionar Todos",
   "admin_selectAll": "Seleccionar Todos",
   "admin_cleaningTriggered": "Limpieza iniciada",
