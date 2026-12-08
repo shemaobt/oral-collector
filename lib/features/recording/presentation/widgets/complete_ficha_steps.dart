@@ -23,7 +23,6 @@ import '../../domain/entities/review_pendency.dart';
 import '../notifiers/recording_detail_notifier.dart';
 import '../save_recording/subcategory_step.dart' show SaveChoiceRow;
 import '../save_recording/who_told_step.dart' show StorytellerChoices;
-import 'classify_recording_dialog.dart' show ClassifyResult;
 import 'ficha_step_frame.dart';
 
 typedef SaveClassification =

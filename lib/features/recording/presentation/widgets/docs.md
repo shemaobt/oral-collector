@@ -4,11 +4,10 @@ Path: @/lib/features/recording/presentation/widgets
 
 ### Overview
 
-- Shared widgets used by the recording feature screens: dialogs (move
-  category, classify, replace audio, edit details, leave-without-saving),
+- Shared widgets used by the recording feature screens: dialogs
+  (edit details, leave-without-saving),
   the detail screen's
-  header, needs block and file details, the guided ficha-completion overlay/pill/sheet
-  (`CompleteFichaOverlay`/`CompleteFichaPill`, ENG-374; the question sheets
+  header, needs block and file details, the guided ficha-completion sheets (the question sheets
   of `showCompleteFichaSteps`, ENG-3162),
   recording flow widgets
   (waveforms, finalizing overlays, recording step), the web's part rows
@@ -128,15 +127,6 @@ Path: @/lib/features/recording/presentation/widgets
   narrowing it (the narrowed rows if it was never read so), because a browser
   keeps no recordings;
   on a device, `recentStorytellersProvider`.
-- `CompleteFichaOverlay`/`CompleteFichaPill`
-  ([complete_ficha_overlay.dart](complete_ficha_overlay.dart) /
-  [complete_ficha_pill.dart](complete_ficha_pill.dart), ENG-374) show how
-  many `PendencyKind`s
-  ([../../domain/entities/review_pendency.dart](../../domain/entities/review_pendency.dart))
-  a recording still owes. The overlay exists as a separate widget so the
-  pill's placement can be tested without the screen, and it is where the
-  safe-area offset, the wide-layout offset above the docked player strip, and
-  the width constraint on the pill all live.
 - `showCompleteFichaSteps` ([complete_ficha_steps.dart](complete_ficha_steps.dart),
   ENG-3162) asks for what the ficha is missing, one question per step;
   with `askAll` (ENG-3163, «Classificar») it asks genre, subcategory and way
@@ -197,17 +187,6 @@ Path: @/lib/features/recording/presentation/widgets
   startup — resuming without asking for a *file* is not the same as resuming
   without asking for *permission*, and pushing a large recording up an
   expensive connection is not the app's call.
-- `RecordingUploadBanners` (ENG-377) renders every banner that explains why a
-  recording is not on the server — title conflict, description gap, spent
-  retry budget, missing audio file, secondary-classification collision — in a
-  fixed order, each configured from the shared `RecordingActionBanner`. Split
-  out of `RecordingDetailScreen.build` because the loaded detail screen cannot be pumped in a
-  widget test, so the wiring was untestable while it lived there. It is
-  presentational — a `LocalRecordingEntity`, a `canEdit` flag and four
-  callbacks, no providers. `canEdit` disables the action but never hides the
-  banner: a viewer who cannot fix the problem should still be told what it is.
-  No longer on the page since ENG-3157; the file leaves in ENG-3170, with the
-  pill and overlay above.
 - `RecordingNeedsBlock` (ENG-3157) is the recording page's «Falta»: one row per
   `RecordingNeed` (`recordingNeeds`, in its fixed order) with the button that
   solves it, then «Ficha incompleta» when `whatIsMissing` is not empty. The

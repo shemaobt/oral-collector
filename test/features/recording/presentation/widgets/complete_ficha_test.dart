@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/core/theme/tokens.dart';
@@ -17,8 +16,6 @@ import 'package:oral_collector/features/recording/domain/entities/register.dart'
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_pill.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/complete_ficha_steps.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/ficha_step_frame.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_player_controls.dart';
@@ -116,39 +113,6 @@ void expectChosen(WidgetTester tester, String label, {bool chosen = true}) =>
     );
 
 void main() {
-  group('the pill', () {
-    testWidgets('a complete ficha gets no pill at all', (tester) async {
-      await tester.pumpWidget(
-        host(CompleteFichaPill(pendencyCount: 0, onTap: () {})),
-      );
-
-      // Not "an all good badge" — nothing. A finished ficha should stop
-      // occupying the screen.
-      expect(find.byType(CompleteFichaPill), findsOneWidget);
-      expect(find.byIcon(LucideIcons.clipboardCheck), findsNothing);
-    });
-
-    testWidgets('shows how many fields are still open', (tester) async {
-      await tester.pumpWidget(
-        host(CompleteFichaPill(pendencyCount: 3, onTap: () {})),
-      );
-
-      expect(find.text('3'), findsOneWidget);
-    });
-
-    testWidgets('tapping it asks to open the guided flow', (tester) async {
-      var opened = 0;
-      await tester.pumpWidget(
-        host(CompleteFichaPill(pendencyCount: 2, onTap: () => opened++)),
-      );
-
-      await tester.tap(find.byType(CompleteFichaPill));
-      await tester.pump();
-
-      expect(opened, 1);
-    });
-  });
-
   group('one question per sheet', () => _steps(wide: false));
   group('one question per window', () => _steps(wide: true));
 }
