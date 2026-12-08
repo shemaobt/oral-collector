@@ -29,7 +29,6 @@ import '../notifiers/recording_detail_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
 import '../notifiers/recordings_list_notifier.dart';
-import '../widgets/classify_recording_dialog.dart' show ClassifyResult;
 
 typedef SaveRecordingTarget = RecordingResult;
 

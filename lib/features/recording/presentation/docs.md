@@ -360,13 +360,13 @@ Path: @/lib/features/recording/presentation
   direct-upload path additionally catches the create call's name clash and,
   for a typed name, shows the same message. On native the create happens later in the
   sync engine, which parks the row in `uploadStatus='failed_conflict'`; the
-  detail screen then renders a `RecordingActionBanner` whose action opens the
+  page's «Falta» then offers the rename, which opens the
   edit-details sheet, and `RecordingDetailNotifier.saveDetails` requeues the
   row via `resetAndRetry` once the title actually changes. **If the new title is
   taken as well**, the `PATCH` 409s, `saveDetails` returns
   `RecordingMutationResult.titleConflict` and the sheet, still open, says
   `recording_nameTaken` under the name field; nothing is written,
-  so the row stays `failed_conflict` and the banner keeps offering another
+  so the row stays `failed_conflict` and the page keeps offering another
   rename. The inline "already used" warning compares
   `resolveRecordingTitle(text)` — the string the save actually persists — so a
   trailing space cannot slip a duplicate past it. `RecordingsListState`'s *pending* filter includes it so a conflicted
@@ -376,8 +376,7 @@ Path: @/lib/features/recording/presentation
   before the create call and parks the row in
   `uploadStatus='failed_description'` without issuing the request, so a legacy
   recording (or a split child that inherited a short parent description) stops
-  being a silent permanent failure. `_buildDescriptionGapBanner` renders a
-  `RecordingActionBanner` with `recording_descriptionGapMessage` whose action
+  being a silent permanent failure. The page's «Falta» button
   opens the edit-details sheet — which validates with the same predicate — and
   `RecordingDetailNotifier.saveDetails` calls `resetAndRetry` after the
   description write so the row rejoins the queue. The
@@ -386,54 +385,20 @@ Path: @/lib/features/recording/presentation
   different exits.** `failed_exhausted` (the upload spent its retry budget)
   and `failed_missing_file` (the audio is no longer on the device) leave
   `getPendingUploadsOf`, so the detail screen and the list are where the user
-  meets them. The exhausted banner offers `detail_retry` wired to
-  `resetAndRetry` — and a retry is exactly what it is waiting for. Under its sentence it says the
-  stored `uploadStopCause` (ENG-3380): «Faltou internet.» for `noNetwork`,
-  «O projeto não deixou enviar.» for `projectRefused`, nothing for `other` or
-  a row from before the cause was kept. The missing-file banner deliberately does
+  meets them. The exhausted row offers retry, wired to
+  `resetAndRetry` — and a retry is exactly what it is waiting for. The stored
+  `uploadStopCause` (ENG-3380) is not said on the page. The missing-file row
+  deliberately does
   not offer a retry: `_resolveFilePath` already looked in all three places the
   app puts a recording and the app hard-deletes, so another attempt finds the
-  same nothing; the action is `common_delete`, gated on `canEdit` — the same
+  same nothing; the action is delete, gated on `canEdit` — the same
   gate `RecordingActionMenu` already puts on delete,
   so the screen answers "who may delete this" the same way in both places.
   Retry is gated nowhere, on the same screen, because requeueing an upload the
   device already owns is not an edit of the recording.
   Both statuses are matched by the
-  *pending* filter. All five banners
-  (title conflict, description gap, the two ENG-377 additions, and secondary
-  collision) live in `RecordingUploadBanners`
-  ([./widgets/recording_upload_banners.dart](widgets/recording_upload_banners.dart)),
-  one widget the screen drops into `build` — which keeps `build` under the
-  source-lines metric gate as banners are added, and makes the set testable
-  without mounting the whole screen.
-- **The "what does this recording still owe" prompt is a guided flow, not a
-  banner (ENG-374).** The detail screen no longer renders a classify banner.
-  `Scaffold.body` is now a `Stack`: the base layer is the existing wide/phone
-  `LayoutBuilder` split (unchanged), and the top layer is `CompleteFichaOverlay`
-  ([./widgets/complete_ficha_overlay.dart](widgets/complete_ficha_overlay.dart)),
-  which `Positioned`s the pill (`CompleteFichaPill`,
-  [./widgets/complete_ficha_pill.dart](widgets/complete_ficha_pill.dart))
-  outside every scrollable so it stays reachable regardless of scroll
-  position. The overlay owns all three of the pill's placement rules, because
-  each of them is about something else already occupying that corner of the
-  screen: it adds `MediaQuery.paddingOf(context).bottom` to its offset (the
-  `Scaffold` body runs under the home indicator, and the pill would otherwise
-  reach into the system gesture area); it uses a much larger offset on the wide
-  layout, where the docked player strip sits at the bottom edge and a pill
-  landing on it would put an `InkWell` over the seek slider; and it constrains
-  the pill with a `Padding` + `Flexible` pair, since `Positioned(left: 0,
-  right: 0)` pins the `Row` but a `Row` still hands *unbounded* width to a
-  non-flexible child, which is what let the count badge spill off-screen under
-  a large font. The phone layout's bottom scroll reserve comes from the same
-  place (`CompleteFichaOverlay.scrollReserve`, 96px plus the gesture inset) so
-  the last card clears the pill. The pill is gated on `_canEditRecording` (a user who
-  cannot edit never sees it, not even the count) and renders nothing when
-  there is nothing open. Its count and the sheet it opens both come from
-  `recordingPendencies(recording)`
-  ([../domain/entities/review_pendency.dart](../domain/entities/review_pendency.dart)),
-  the one function that turns the server's flags (once the recording has a
-  `serverId`) or the local classification/description/storyteller fields
-  (before that) into an ordered list of steps. «Completar ficha» opens
+  *pending* filter.
+- **What a recording still owes is asked in steps (ENG-374).** «Completar ficha» opens
   `showCompleteFichaSteps`
   ([./widgets/complete_ficha_steps.dart](widgets/complete_ficha_steps.dart))
   for whatever is missing, saving each answer through
@@ -779,25 +744,8 @@ Path: @/lib/features/recording/presentation
   `RecordingPlayerNotifier`.
 - **The guided-completion flow is tested through its widgets (ENG-374), and
   the question sheets also through the screen (ENG-3162).** The screen test
-  saves each answer to the device and the server. Everything geometric was pulled out into
-  `CompleteFichaOverlay` precisely so it *could* be tested: its placement
-  against a wide-layout player strip and against the home-indicator inset is
-  covered in
-  [/test/features/recording/presentation/widgets/complete_ficha_overlay_test.dart](../../../../test/features/recording/presentation/widgets/complete_ficha_overlay_test.dart),
-  and the pill is covered at 1.0x/1.5x/2.0x (en, fr, pt) in
-  `complete_ficha_pill_text_scale_test.dart`. Behaviour lives in
+  saves each answer to the device and the server. Behaviour lives in
   [/test/features/recording/presentation/widgets/complete_ficha_test.dart](../../../../test/features/recording/presentation/widgets/complete_ficha_test.dart).
-  The same constraint used to block any test of the conditional banners, which
-  is why they were moved out of `build` into `RecordingUploadBanners`
-  (ENG-377): the per-status wiring — which message, which action, whether the
-  action is gated — is covered directly in
-  [/test/features/recording/presentation/widgets/recording_upload_banners_test.dart](../../../../test/features/recording/presentation/widgets/recording_upload_banners_test.dart),
-  and `RecordingActionBanner` itself keeps its own generic test
-  ([/test/features/recording/presentation/widgets/recording_action_banner_test.dart](../../../../test/features/recording/presentation/widgets/recording_action_banner_test.dart)).
-  Note what those tests can and cannot pin: a recording has one
-  `uploadStatus`, so the four status banners are mutually exclusive and their
-  relative order is unobservable. The only real ordering fact — an upload
-  banner precedes the secondary-collision warning — is the one asserted.
 - **Secondary-classification collision is prevented, not validated
   (ENG-72).** A secondary classification is invalid only when its whole
   `(register, genre, subcategory)` triple is identical to the primary
@@ -805,26 +753,17 @@ Path: @/lib/features/recording/presentation
   legitimate pair. The pickers therefore hide the one option that would
   complete an identical triple instead of letting the user build it and
   then complaining:
-  [./widgets/secondary_classification_fields.dart](widgets/secondary_classification_fields.dart)
-  for classify / move,
   [./widgets/second_classification_fields.dart](widgets/second_classification_fields.dart)
   for «Outra classificação» (whose window also holds «Salvar» off), and
   [./widgets/web_part_panel.dart](widgets/web_part_panel.dart)
   for per-part overrides in the trim editor (a choice whose resulting
   triple equals the secondary is not offered). There is no inline "same
-  as primary" error. Call sites must thread the **full** primary triple into the
-  pickers — with only the genre id the hide-logic under-restricts and a
-  colliding triple gets through, which is why those parameters are
-  `required` even where they are nullable. The two surfaces that still
+  as primary" error. The two surfaces that still
   warn both target **legacy rows** — the app can no longer create a
   colliding row, but the database can already hold one: the detail
-  screen's red banner (`_hasSecondaryCollision`), resolved manually with
-  "Clear secondary", and `TrimEditorScreen`, which refuses to open for
+  screen's «Falta», resolved by removing the secondary, and `TrimEditorScreen`, which refuses to open for
   such a row (the split is impossible for every segment, and the FFmpeg
-  export runs before the persist would reject it). The picker itself
-  resets a colliding field on **construction** as well as on a primary
-  change, so opening it on a legacy row does not show a blank field that
-  secretly still holds the old value. The predicate behind all of these is
+  export runs before the persist would reject it). The predicate behind all of these is
   `secondaryEqualsPrimary(...)` in
   [../domain/entities/classification.dart](../domain/entities/classification.dart);
   see
