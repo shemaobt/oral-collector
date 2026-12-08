@@ -42,13 +42,18 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/platform/web_file_store.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/pending_web_upload_card.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/pending_web_uploads_banner.dart';
 import 'package:oral_collector/features/sync/data/services/resumable_upload_service.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -77,6 +82,18 @@ class _SpyUploadService extends Fake implements ResumableUploadService {
 
 class _Storage extends Mock implements FlutterSecureStorage {}
 
+class _NoGenres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState();
+}
+
+class _InProject extends ProjectNotifier {
+  @override
+  ProjectState build() => const ProjectState(
+    activeProject: Project(id: 'proj-1', name: 'P', languageId: 'pt'),
+  );
+}
+
 /// The list refetch the banner kicks off after a successful resume is not what
 /// these tests are about; this keeps it from reaching the network.
 class _StubRecordingsList extends RecordingsListNotifier {
@@ -101,8 +118,7 @@ Future<void> pumpUntil(
   }
 }
 
-int cardCount(WidgetTester tester) =>
-    find.byType(PendingWebUploadCard).evaluate().length;
+int rowCount(WidgetTester tester) => find.text('Descartar').evaluate().length;
 
 void main() {
   LiveTestWidgetsFlutterBinding.ensureInitialized();
@@ -144,6 +160,7 @@ void main() {
     DateTime? createdAt,
     String owner = 'A',
     String format = 'webm',
+    int uploadedBytes = 0,
   }) => db
       .into(db.localRecordings)
       .insert(
@@ -153,6 +170,8 @@ void main() {
           genreId: 'genre-1',
           title: Value(title),
           fileSizeBytes: Value(fileSizeBytes),
+          uploadedBytes: Value(uploadedBytes),
+          durationSeconds: const Value(305),
           format: Value(format),
           localFilePath: localFilePath,
           uploadStatus: const Value('web_uploading'),
@@ -164,31 +183,35 @@ void main() {
       );
 
   Future<void> pumpBanner(WidgetTester tester) async {
+    final storage = _Storage();
+    when(
+      () => storage.read(key: any(named: 'key')),
+    ).thenAnswer((_) async => 'token');
+    final auth = AuthenticatedClient(
+      client: MockClient((request) async {
+        requests.add('${request.method} ${request.url.path}');
+        return http.Response('{}', 200);
+      }),
+      storage: storage,
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           isWebPlatformProvider.overrideWithValue(true),
           localRecordingRepositoryProvider.overrideWithValue(repo),
           resumableUploadServiceProvider.overrideWithValue(upload),
-          directRecordingUploaderProvider.overrideWith((_) {
-            final storage = _Storage();
-            when(
-              () => storage.read(key: any(named: 'key')),
-            ).thenAnswer((_) async => 'token');
-            final auth = AuthenticatedClient(
-              client: MockClient((request) async {
-                requests.add('${request.method} ${request.url.path}');
-                return http.Response('{}', 200);
-              }),
-              storage: storage,
-            );
-            return DirectRecordingUploader(
+          directRecordingUploaderProvider.overrideWith(
+            (_) => DirectRecordingUploader(
               client: auth,
               recordingApi: apiRepoFor(auth),
               resumableUploadService: upload,
               recordingRepo: repo,
-            );
-          }),
+            ),
+          ),
+          recordingApiRepositoryProvider.overrideWithValue(apiRepoFor(auth)),
+          projectNotifierProvider.overrideWith(_InProject.new),
+          genreNotifierProvider.overrideWith(_NoGenres.new),
+          storytellerNamesProvider.overrideWith((ref) => const {}),
           fileExistsProvider.overrideWithValue(browserStorage.exists),
           readFileBytesProvider.overrideWithValue(browserStorage.read),
           deleteFileProvider.overrideWithValue(browserStorage.delete),
@@ -202,30 +225,25 @@ void main() {
           signedInAs('A'),
         ],
         child: const MaterialApp(
+          locale: Locale('pt'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: PendingWebUploadsBanner()),
         ),
       ),
     );
-    await pumpUntil(tester, () => cardCount(tester) > 0);
+    await pumpUntil(tester, () => rowCount(tester) > 0);
   }
 
-  Future<void> tapResume(WidgetTester tester, {int card = 0}) async {
-    await tester.tap(
-      find.descendant(
-        of: find.byType(PendingWebUploadCard).at(card),
-        matching: find.byType(FilledButton),
-      ),
-    );
-    // The button takes its spinner in the frame right after the tap, and the
-    // resume is over when it gives it back — whether the row survived or was
-    // cleared away. Waiting for the spinner to appear first is what keeps the
-    // wait from ending before the work has started.
+  Future<void> tapContinue(
+    WidgetTester tester, {
+    String word = 'Continuar',
+  }) async {
+    await tester.tap(find.text(word).first);
     await tester.pump();
     await pumpUntil(
       tester,
-      () => find.byType(CircularProgressIndicator).evaluate().isEmpty,
+      () => find.textContaining('Enviando').evaluate().isEmpty,
     );
   }
 
@@ -247,7 +265,7 @@ void main() {
 
     await pumpBanner(tester);
 
-    expect(cardCount(tester), 1);
+    expect(rowCount(tester), 1);
     expect(find.textContaining('Ana'), findsOneWidget);
   });
 
@@ -260,7 +278,7 @@ void main() {
     await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
 
     await pumpBanner(tester);
-    await tapResume(tester);
+    await tapContinue(tester);
 
     expect(pickerOpened, 0);
     expect(upload.uploaded, hasLength(1));
@@ -277,7 +295,7 @@ void main() {
     );
 
     await pumpBanner(tester);
-    await tapResume(tester);
+    await tapContinue(tester);
 
     expect(upload.uploaded.single.mimeType, 'audio/mp4');
   });
@@ -293,7 +311,7 @@ void main() {
     );
 
     await pumpBanner(tester);
-    await tapResume(tester);
+    await tapContinue(tester, word: 'Escolher o arquivo');
 
     expect(pickerOpened, 1);
     expect(upload.uploaded, hasLength(1));
@@ -310,11 +328,18 @@ void main() {
     );
 
     await pumpBanner(tester);
-    await tapResume(tester);
+    await tapContinue(tester, word: 'Escolher o arquivo');
 
     expect(pickerOpened, 1);
     expect(upload.uploaded, isEmpty);
     expect(await repo.getPendingWebUploads(), hasLength(1));
+    expect(
+      find.text(
+        'Esse não é o mesmo arquivo. Escolha o que você estava enviando.',
+      ),
+      findsOneWidget,
+    );
+    expect(rowCount(tester), 1);
   });
 
   testWidgets('asks for the file when the address finds no bytes', (
@@ -335,73 +360,56 @@ void main() {
     );
 
     await pumpBanner(tester);
-    await tapResume(tester);
+    await tapContinue(tester, word: 'Escolher o arquivo');
 
     expect(pickerOpened, 1);
     expect(upload.uploaded, hasLength(1));
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('says something different when the audio is still here', (
-    tester,
-  ) async {
-    // Same title and same size on every row, so the only thing that can differ
-    // between the bodies is the sentence itself.
-    //
-    // Three rows, because "the app does not have the audio" has two shapes and
-    // only one of them is an empty address. The third row carries an address
-    // that reads like a real key and has nothing under it — a row written
-    // before ENG-427, or a recording the 24-hour sweep already collected. It
-    // has to read as the same "hand me the file" as the empty one: telling
-    // someone the upload will carry on from where it stopped when the bytes are
-    // gone is the same lie as this issue's, pointed the other way.
+  testWidgets('says where the send stopped when the audio is still here, '
+      'and asks for the file again when it is not', (tester) async {
     final key = recordingKey(2);
     await browserStorage.write(key, recordedBytes(4096));
     await pendingRow(
       id: 'rec-stored',
       localFilePath: key,
       fileSizeBytes: 4096,
+      uploadedBytes: 1721,
+      title: 'Canto de roda',
       createdAt: DateTime.utc(2026, 8, 19, 10),
     );
     await pendingRow(
       id: 'rec-no-address',
       localFilePath: '',
       fileSizeBytes: 4096,
+      title: 'Cantiga',
       createdAt: DateTime.utc(2026, 8, 19, 11),
     );
     await pendingRow(
       id: 'rec-dead-address',
       localFilePath: 'web_import_1755600000000_srv-1',
       fileSizeBytes: 4096,
+      title: 'Reza',
       createdAt: DateTime.utc(2026, 8, 19, 12),
     );
 
     await pumpBanner(tester);
-    await pumpUntil(tester, () => cardCount(tester) == 3);
+    await pumpUntil(tester, () => rowCount(tester) == 3);
 
-    final cards = find.byType(PendingWebUploadCard);
-    expect(cards, findsNWidgets(3));
-
-    String bodyOf(int card) => tester
-        .widgetList<Text>(
-          find.descendant(
-            of: cards.at(card),
-            matching: find.textContaining('Uma gravação longa'),
-          ),
-        )
-        .single
-        .data!;
-
-    final storedBody = bodyOf(0);
-    final pickFileBody = bodyOf(1);
-    final deadAddressBody = bodyOf(2);
-
-    expect(storedBody, isNot(pickFileBody));
-    expect(
-      find.descendant(of: cards.at(0), matching: find.text(pickFileBody)),
-      findsNothing,
-    );
-    expect(deadAddressBody, pickFileBody);
+    expect(find.text('Precisa de você'), findsOneWidget);
+    expect(find.text('Canto de roda'), findsOneWidget);
+    expect(find.textContaining('5:05 · o envio parou em 42%'), findsOneWidget);
+    expect(find.text('Continuar'), findsOneWidget);
+    for (final name in ['Cantiga', 'Reza']) {
+      expect(
+        find.text(
+          '$name · 5:05. Escolha de novo o mesmo arquivo para continuar.',
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('Escolher o arquivo'), findsNWidgets(2));
   });
 
   testWidgets('lets the stored audio go once the upload is through and '
@@ -418,10 +426,15 @@ void main() {
     );
 
     await pumpBanner(tester);
-    await tapResume(tester);
+    await tapContinue(tester);
 
     expect(upload.uploaded, hasLength(1));
     expect(requests, ['POST /api/oc/recordings/srv-1/confirm-upload']);
     expect(await browserStorage.exists(key), isFalse);
+    await pumpUntil(
+      tester,
+      () => find.text('Precisa de você').evaluate().isEmpty,
+    );
+    expect(rowCount(tester), 0);
   });
 }
