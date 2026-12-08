@@ -603,9 +603,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_selectRegisterSubtitle => 'Chagua rejista ya usemi';
 
   @override
-  String get recording_recordingStep => 'Kurekodi';
-
-  @override
   String get recording_recordingStepSubtitle => 'Nasa hadithi yako';
 
   @override
@@ -2004,15 +2001,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Imeshindikana kubadilisha picha. Jaribu tena.';
 
   @override
-  String get profile_about => 'Kuhusu';
-
-  @override
-  String get profile_appVersion => 'Toleo la programu';
-
-  @override
-  String get profile_byShema => 'Oral Collector na Shema';
-
-  @override
   String profile_version(String version) {
     return 'Toleo $version';
   }
@@ -2177,21 +2165,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_freeUp => 'Futa';
 
   @override
-  String get profile_invitations => 'Mialiko';
-
-  @override
-  String get profile_refreshInvitations => 'Onyesha upya mialiko';
-
-  @override
-  String get profile_noInvitations => 'Hakuna mialiko inayosubiri';
-
-  @override
-  String get profile_roleManager => 'Jukumu: Meneja';
-
-  @override
-  String get profile_roleMember => 'Jukumu: Mwanachama';
-
-  @override
   String get profile_decline => 'Kataa';
 
   @override
@@ -2323,19 +2296,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_descriptionOptional => 'Maelezo (si lazima)';
 
   @override
-  String get admin_cleaningQueue => 'Foleni ya Usafishaji wa Sauti';
-
-  @override
   String admin_cleanSelected(int count) {
     return 'Safisha Zilizochaguliwa ($count)';
   }
 
   @override
   String get admin_refreshCleaning => 'Onyesha upya foleni ya usafishaji';
-
-  @override
-  String get admin_cleaningWebOnly =>
-      'Usafishaji wa sauti ni kipengele cha wavuti pekee. Michakato ya usafishaji inafanywa kwenye seva.';
 
   @override
   String get admin_noCleaningRecordings =>
@@ -2364,9 +2330,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_cleaningRecorded => 'Imerekodwa';
 
   @override
-  String get admin_cleaningActions => 'Vitendo';
-
-  @override
   String get admin_clean => 'Safisha';
 
   @override
@@ -2393,12 +2356,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get admin_deselectAll => 'Ondoa Uteuzi Wote';
-
-  @override
-  String get admin_selectAll => 'Chagua Zote';
-
-  @override
   String get admin_cleaningTriggered => 'Usafishaji umeanzishwa';
 
   @override
@@ -2419,14 +2376,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String admin_cleaningPartial(int success, int total) {
     return 'Usafishaji umeanzishwa kwa $success kati ya $total rekodi';
   }
-
-  @override
-  String format_memberSince(String date) {
-    return 'Mwanachama tangu $date';
-  }
-
-  @override
-  String get format_member => 'Mwanachama';
 
   @override
   String format_dateAt(String date, String time) {

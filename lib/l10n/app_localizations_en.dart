@@ -607,9 +607,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recording_selectRegisterSubtitle => 'Choose the speech register';
 
   @override
-  String get recording_recordingStep => 'Recording';
-
-  @override
   String get recording_recordingStepSubtitle => 'Capture your story';
 
   @override
@@ -2001,15 +1998,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_photoFailed => 'Couldn\'t change the photo. Try again.';
 
   @override
-  String get profile_about => 'About';
-
-  @override
-  String get profile_appVersion => 'App version';
-
-  @override
-  String get profile_byShema => 'Oral Collector by Shema';
-
-  @override
   String profile_version(String version) {
     return 'Version $version';
   }
@@ -2175,21 +2163,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_freeUp => 'Free up';
 
   @override
-  String get profile_invitations => 'Invitations';
-
-  @override
-  String get profile_refreshInvitations => 'Refresh invitations';
-
-  @override
-  String get profile_noInvitations => 'No pending invitations';
-
-  @override
-  String get profile_roleManager => 'Role: Manager';
-
-  @override
-  String get profile_roleMember => 'Role: Member';
-
-  @override
   String get profile_decline => 'Decline';
 
   @override
@@ -2320,19 +2293,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_descriptionOptional => 'Description (optional)';
 
   @override
-  String get admin_cleaningQueue => 'Audio Cleaning Queue';
-
-  @override
   String admin_cleanSelected(int count) {
     return 'Clean Selected ($count)';
   }
 
   @override
   String get admin_refreshCleaning => 'Refresh cleaning queue';
-
-  @override
-  String get admin_cleaningWebOnly =>
-      'Audio cleaning is a web-only feature. Cleaning processes run on the server.';
 
   @override
   String get admin_noCleaningRecordings => 'No recordings flagged for cleaning';
@@ -2358,9 +2324,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_cleaningRecorded => 'Recorded';
-
-  @override
-  String get admin_cleaningActions => 'Actions';
 
   @override
   String get admin_clean => 'Clean';
@@ -2389,12 +2352,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get admin_deselectAll => 'Deselect All';
-
-  @override
-  String get admin_selectAll => 'Select All';
-
-  @override
   String get admin_cleaningTriggered => 'Cleaning triggered';
 
   @override
@@ -2415,14 +2372,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String admin_cleaningPartial(int success, int total) {
     return 'Cleaning triggered for $success of $total recordings';
   }
-
-  @override
-  String format_memberSince(String date) {
-    return 'Member since $date';
-  }
-
-  @override
-  String get format_member => 'Member';
 
   @override
   String format_dateAt(String date, String time) {

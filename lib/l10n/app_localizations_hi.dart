@@ -599,9 +599,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_selectRegisterSubtitle => 'बोलने की शैली चुनें';
 
   @override
-  String get recording_recordingStep => 'रिकॉर्डिंग';
-
-  @override
   String get recording_recordingStepSubtitle => 'अपनी कहानी रिकॉर्ड करें';
 
   @override
@@ -2003,15 +2000,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'फ़ोटो बदली नहीं जा सकी। फिर से कोशिश करें।';
 
   @override
-  String get profile_about => 'परिचय';
-
-  @override
-  String get profile_appVersion => 'ऐप संस्करण';
-
-  @override
-  String get profile_byShema => 'Oral Collector, Shema द्वारा';
-
-  @override
   String profile_version(String version) {
     return 'संस्करण $version';
   }
@@ -2177,21 +2165,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_freeUp => 'खाली करें';
 
   @override
-  String get profile_invitations => 'आमंत्रण';
-
-  @override
-  String get profile_refreshInvitations => 'आमंत्रण रीफ़्रेश करें';
-
-  @override
-  String get profile_noInvitations => 'कोई लंबित आमंत्रण नहीं';
-
-  @override
-  String get profile_roleManager => 'भूमिका: प्रबंधक';
-
-  @override
-  String get profile_roleMember => 'भूमिका: सदस्य';
-
-  @override
   String get profile_decline => 'अस्वीकार';
 
   @override
@@ -2322,19 +2295,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_descriptionOptional => 'विवरण (वैकल्पिक)';
 
   @override
-  String get admin_cleaningQueue => 'ऑडियो सफ़ाई कतार';
-
-  @override
   String admin_cleanSelected(int count) {
     return 'चयनित साफ़ करें ($count)';
   }
 
   @override
   String get admin_refreshCleaning => 'सफ़ाई कतार रीफ़्रेश करें';
-
-  @override
-  String get admin_cleaningWebOnly =>
-      'ऑडियो सफ़ाई केवल वेब पर उपलब्ध है। सफ़ाई प्रक्रियाएँ सर्वर पर चलती हैं।';
 
   @override
   String get admin_noCleaningRecordings =>
@@ -2363,9 +2329,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get admin_cleaningRecorded => 'रिकॉर्ड किया गया';
 
   @override
-  String get admin_cleaningActions => 'कार्रवाइयाँ';
-
-  @override
   String get admin_clean => 'साफ़ करें';
 
   @override
@@ -2392,12 +2355,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get admin_deselectAll => 'सभी अचयनित करें';
-
-  @override
-  String get admin_selectAll => 'सभी चयनित करें';
-
-  @override
   String get admin_cleaningTriggered => 'सफ़ाई शुरू की गई';
 
   @override
@@ -2418,14 +2375,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String admin_cleaningPartial(int success, int total) {
     return '$total में से $success रिकॉर्डिंग्स के लिए सफ़ाई शुरू की गई';
   }
-
-  @override
-  String format_memberSince(String date) {
-    return '$date से सदस्य';
-  }
-
-  @override
-  String get format_member => 'सदस्य';
 
   @override
   String format_dateAt(String date, String time) {

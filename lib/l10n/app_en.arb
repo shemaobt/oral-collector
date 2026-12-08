@@ -263,7 +263,6 @@
   "projectSettings_inviteSent": "Invite sent successfully",
   "recording_selectGenre": "Select Genre",
   "recording_selectRegisterSubtitle": "Choose the speech register",
-  "recording_recordingStep": "Recording",
   "recording_recordingStepSubtitle": "Capture your story",
   "recording_reviewStep": "Review Recording",
   "recording_reviewStepSubtitle": "Listen and save",
@@ -1154,9 +1153,6 @@
   "profile_nameUpdated": "Name updated",
   "profile_uploadingPhoto": "Uploading photo",
   "profile_photoFailed": "Couldn't change the photo. Try again.",
-  "profile_about": "About",
-  "profile_appVersion": "App version",
-  "profile_byShema": "Oral Collector by Shema",
   "profile_version": "Version {version}",
   "@profile_version": {
     "placeholders": {
@@ -1272,11 +1268,6 @@
   "profile_freeSpaceUnknown": "Free space",
   "profile_cannotMeasure": "Could not measure it now",
   "profile_freeUp": "Free up",
-  "profile_invitations": "Invitations",
-  "profile_refreshInvitations": "Refresh invitations",
-  "profile_noInvitations": "No pending invitations",
-  "profile_roleManager": "Role: Manager",
-  "profile_roleMember": "Role: Member",
   "profile_decline": "Decline",
   "profile_accept": "Accept",
   "admin_title": "Administration",
@@ -1314,7 +1305,6 @@
   "@admin_recordingCount": {"placeholders": {"count": {"type": "int"}}},
   "admin_noRecordings": "no recordings",
   "admin_descriptionOptional": "Description (optional)",
-  "admin_cleaningQueue": "Audio Cleaning Queue",
   "admin_cleanSelected": "Clean Selected ({count})",
   "@admin_cleanSelected": {
     "placeholders": {
@@ -1324,7 +1314,6 @@
     }
   },
   "admin_refreshCleaning": "Refresh cleaning queue",
-  "admin_cleaningWebOnly": "Audio cleaning is a web-only feature. Cleaning processes run on the server.",
   "admin_noCleaningRecordings": "No recordings flagged for cleaning",
   "admin_cleanOnComputer": "Open this on a computer to clean audio. Here you see the queue.",
   "admin_inQueue": "In the queue",
@@ -1333,7 +1322,6 @@
   "admin_cleaningSize": "Size",
   "admin_cleaningFormat": "Format",
   "admin_cleaningRecorded": "Recorded",
-  "admin_cleaningActions": "Actions",
   "admin_clean": "Clean",
   "admin_markAll": "Mark all",
   "admin_markRecording": "Mark {title}",
@@ -1368,8 +1356,6 @@
       }
     }
   },
-  "admin_deselectAll": "Deselect All",
-  "admin_selectAll": "Select All",
   "admin_cleaningTriggered": "Cleaning triggered",
   "admin_cleaningFailed": "Failed to trigger cleaning",
   "admin_cleaningOthersNot": "{started}. {missed, plural, =1{The other did not.} other{The others did not.}}",
@@ -1394,15 +1380,6 @@
       }
     }
   },
-  "format_memberSince": "Member since {date}",
-  "@format_memberSince": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "format_member": "Member",
   "format_dateAt": "{date} at {time}",
   "@format_dateAt": {
     "placeholders": {
