@@ -111,10 +111,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
 
   // Subtítulos do seletor: o nome do idioma na língua de quem lê.
   // Cognatos e empréstimos.
-  'admin_cleaningActions': (
-    locales: ['fr'],
-    reason: '"Actions" é a grafia francesa.',
-  ),
   'admin_title': (
     locales: ['fr'],
     reason: '"Administration" é a grafia francesa.',
@@ -143,10 +139,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
   'profile_administration': (
     locales: ['fr'],
     reason: '"Administration" é a grafia francesa.',
-  ),
-  'profile_invitations': (
-    locales: ['fr'],
-    reason: '"Invitations" é a grafia francesa.',
   ),
   'project_description': (
     locales: ['fr'],
