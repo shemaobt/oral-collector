@@ -129,16 +129,19 @@ Path: @/lib/features/recording/presentation/widgets
   on a device, `recentStorytellersProvider`.
 - `showCompleteFichaSteps` ([complete_ficha_steps.dart](complete_ficha_steps.dart),
   ENG-3162) asks for what the ficha is missing, one question per step;
-  with `askAll` (ENG-3163, «Classificar») it asks genre, subcategory and way
+  with `FichaAsks.all` (ENG-3163, «Classificar») it asks genre, subcategory and way
   of speaking whatever is missing, the recording's answers chosen.
   What it asks is frozen when it opens; a tapped answer goes to the caller's
   save with every answer so far, and the next step shows only once that save
-  succeeded. With `saveAtTheEnd` (a part's sheet) the answers instead go to
+  succeeded. With `FichaAsks.allSavedTogether` (a part's sheet) the answers instead go to
   the save once, together, with the last one, and closing before it saves
   nothing. An answer that would be saved never makes the classification equal
-  to the secondary one: without `saveAtTheEnd` every step hides such an
+  to the secondary one: otherwise every step hides such an
   answer, with it only the last step does, since earlier answers are not
-  saved and the way of speaking still to come may make them valid. `FichaStepFrame` ([ficha_step_frame.dart](ficha_step_frame.dart))
+  saved and the way of speaking still to come may make them valid. Given
+  `others` (ENG-3193), the last step ends with «Usar esta ficha nos N áudios»,
+  their names and a switch, on; leaving that step by any way with the switch
+  on calls `others.use`, leaving earlier never does. `FichaStepFrame` ([ficha_step_frame.dart](ficha_step_frame.dart))
   is the one frame every step shares: it stays put, as tall as its step, and
   only the question and its answers slide (forward from ahead, back from
   behind; neither they nor back take a tap while they move; at once with less

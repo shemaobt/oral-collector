@@ -269,7 +269,9 @@ Path: @/lib/features/recording/presentation
   On the phone it saves at once with no ficha (genre and subcategory
   `unclassified`, no description), so the sync's `failed_description`
   pre-flight keeps the files on the device until their ficha is complete,
-  then announces «N áudios importados» with «Completar ficha». The per-batch save
+  then announces «N áudios importados» with «Completar ficha», which opens the
+  first file's ficha itself (`?open=ficha`). Two or more files are kept as one
+  batch in `importedTogetherProvider`, in memory only. The per-batch save
   delegates to the pure
   [./import_save_runner.dart](import_save_runner.dart) seam, which walks
   the entries and invokes a per-entry callback. That callback branches on
