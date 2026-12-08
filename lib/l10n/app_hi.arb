@@ -251,8 +251,6 @@
   "recording_seeRecordings": "रिकॉर्डिंग देखें",
   "recording_splitRecording": "रिकॉर्डिंग संपादित करें",
   "recording_moveCategory": "श्रेणी बदलें",
-  "recording_downloadAudio": "ऑडियो डाउनलोड करें",
-  "recording_downloadAudioMessage": "ऑडियो फ़ाइल इस डिवाइस पर संग्रहीत नहीं है। क्या आप इसे ट्रिम करने के लिए डाउनलोड करना चाहते हैं?",
   "recording_downloadBeforeCutTitle": "काटने से पहले डाउनलोड करें",
   "recording_notOnThisDevice": "यह रिकॉर्डिंग इस डिवाइस पर नहीं है।",
   "common_notNow": "अभी नहीं",

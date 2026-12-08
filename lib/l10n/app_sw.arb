@@ -251,8 +251,6 @@
   "recording_seeRecordings": "Tazama rekodi",
   "recording_splitRecording": "Hariri Rekodi",
   "recording_moveCategory": "Hamisha Kategoria",
-  "recording_downloadAudio": "Pakua Sauti",
-  "recording_downloadAudioMessage": "Faili ya sauti haipo kwenye kifaa hiki. Ungependa kuipakua ili kuikata?",
   "recording_downloadBeforeCutTitle": "Pakua kabla ya kukata",
   "recording_notOnThisDevice": "Rekodi hii haipo kwenye kifaa hiki.",
   "common_notNow": "Si sasa",

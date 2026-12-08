@@ -251,8 +251,6 @@
   "recording_seeRecordings": "Ver las grabaciones",
   "recording_splitRecording": "Editar Grabación",
   "recording_moveCategory": "Mover Categoría",
-  "recording_downloadAudio": "Descargar Audio",
-  "recording_downloadAudioMessage": "El archivo de audio no está almacenado en este dispositivo. ¿Deseas descargarlo para recortar?",
   "recording_downloadBeforeCutTitle": "Descarga antes de cortar",
   "recording_notOnThisDevice": "Esta grabación no está en este dispositivo.",
   "common_notNow": "Ahora no",

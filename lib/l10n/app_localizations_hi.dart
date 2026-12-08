@@ -858,13 +858,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_moveCategory => 'श्रेणी बदलें';
 
   @override
-  String get recording_downloadAudio => 'ऑडियो डाउनलोड करें';
-
-  @override
-  String get recording_downloadAudioMessage =>
-      'ऑडियो फ़ाइल इस डिवाइस पर संग्रहीत नहीं है। क्या आप इसे ट्रिम करने के लिए डाउनलोड करना चाहते हैं?';
-
-  @override
   String get recording_downloadBeforeCutTitle => 'काटने से पहले डाउनलोड करें';
 
   @override

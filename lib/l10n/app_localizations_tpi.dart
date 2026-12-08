@@ -854,13 +854,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_moveCategory => 'Muvim Kategori';
 
   @override
-  String get recording_downloadAudio => 'Kisim Audio i Kam Daun';
-
-  @override
-  String get recording_downloadAudioMessage =>
-      'Audio fail i no stap long dispela divais. Yu laik kisim i kam daun bilong katim?';
-
-  @override
   String get recording_downloadBeforeCutTitle => 'Daunlodim pastaim long katim';
 
   @override
