@@ -4,9 +4,12 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/database/app_database.dart';
@@ -27,8 +30,11 @@ import 'package:oral_collector/features/recording/domain/repositories/recording_
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
+import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
+import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
+import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,6 +46,21 @@ class _MockApi extends Mock implements RecordingApiRepository {}
 class _MockLocal extends Mock implements LocalRecordingRepository {}
 
 class _MockClient extends Mock implements AuthenticatedClient {}
+
+class _StillEngine extends Mock implements SyncEngine {}
+
+class _Storage extends Mock implements FlutterSecureStorage {}
+
+class _Online implements ConnectivityService {
+  @override
+  Future<bool> get isOnline async => true;
+
+  @override
+  Future<bool> get isOnWifi async => true;
+
+  @override
+  Stream<bool> get onConnectivityChanged => const Stream.empty();
+}
 
 class _Offline implements ConnectivityService {
   @override
@@ -1191,6 +1212,11 @@ void main() {
       tmpDir = Directory.systemTemp.createTempSync('eng120_del_');
       db = AppDatabase.forTesting(NativeDatabase.memory());
       realLocal = LocalRecordingRepository(db);
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      final messenger =
+          TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (_) async => tmpDir.path);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     });
 
     tearDown(() async {
@@ -1204,10 +1230,12 @@ void main() {
     ProviderContainer realContainer({
       RecordingApiRepository? apiRepo,
       LocalRecordingRepository? local,
+      SyncEngine? engine,
     }) => ProviderContainer(
       overrides: [
         recordingApiRepositoryProvider.overrideWithValue(apiRepo ?? api),
         localRecordingRepositoryProvider.overrideWithValue(local ?? realLocal),
+        syncEngineProvider.overrideWithValue(engine ?? _StillEngine()),
         projectNotifierProvider.overrideWith(
           () =>
               _FakeProjectNotifier(ProjectState(activeProject: activeProject)),
@@ -1222,6 +1250,12 @@ void main() {
 
     File seedFile(String name) =>
         File('${tmpDir.path}/$name')..writeAsStringSync('audio-bytes');
+
+    List<String> trashedAudio() => [
+      if (Directory('${tmpDir.path}/.trash').existsSync())
+        for (final f in Directory('${tmpDir.path}/.trash').listSync())
+          if (f is File && !f.path.endsWith('.json')) f.readAsStringSync(),
+    ];
 
     Future<void> insertRow({
       required String id,
@@ -1503,38 +1537,171 @@ void main() {
       },
     );
 
-    test(
-      'local-only (no serverId): skips the API, deletes the row and the file',
-      () async {
-        final file = seedFile('local.m4a');
-        await insertRow(id: 'loc-1', localFilePath: file.path);
+    test('only on the phone: skips the API, deletes the row, the audio goes to '
+        'the trash', () async {
+      final file = seedFile('local.m4a');
+      await insertRow(id: 'loc-1', localFilePath: file.path);
 
-        final container = realContainer();
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, const []);
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .single;
+      final marks = <bool>[];
+      container.listen(
+        recordingsListNotifierProvider,
+        (_, next) => marks.add(next.isLeaving(listed)),
+      );
+
+      final result = await notifier.deleteRecording(listed);
+
+      expect(marks.first, isTrue);
+      expect(marks.last, isFalse);
+
+      expect(result, DeleteRecordingResult.ok);
+      verifyNever(() => api.deleteRecording(any()));
+      expect(file.existsSync(), isFalse);
+      expect(trashedAudio(), ['audio-bytes']);
+      expect(await realLocal.getAllRecordings('proj-1'), isEmpty);
+      expect(
+        container.read(recordingsListNotifierProvider).recordings,
+        isEmpty,
+      );
+    });
+
+    test('«Desfazer» gives back the row as it was, its audio byte for byte, '
+        'in its old place in the list', () async {
+      final file = seedFile('kept.m4a');
+      await insertRow(id: 'newer', localFilePath: '');
+      await realLocal.updateRecording(
+        'newer',
+        LocalRecordingsCompanion(recordedAt: Value(DateTime(2026, 3, 1))),
+      );
+      await realLocal.insertRecording(
+        LocalRecordingsCompanion.insert(
+          id: 'loc-2',
+          projectId: 'proj-1',
+          genreId: 'genre-1',
+          localFilePath: file.path,
+          recordedAt: DateTime(2026, 2, 1),
+          userId: const Value('A'),
+          title: const Value('Ruth at the well'),
+          storytellerId: const Value('st-1'),
+          subcategoryId: const Value('sub-1'),
+          registerId: const Value('reg-1'),
+          description: const Value('Ruth 1:4, told aloud.'),
+          durationSeconds: const Value(42.5),
+          uploadStatus: const Value('failed'),
+          retryCount: const Value(1),
+        ),
+      );
+      await insertRow(id: 'older', localFilePath: '');
+      final before = await realLocal.getRecordingById('loc-2');
+
+      final container = realContainer();
+      addTearDown(container.dispose);
+      final notifier = await seeded(container, const []);
+      List<String> shown() => [
+        for (final r
+            in container.read(recordingsListNotifierProvider).recordings)
+          r.id,
+      ];
+      final order = shown();
+      final listed = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .firstWhere((r) => r.id == 'loc-2');
+
+      await notifier.deleteRecording(listed);
+      final given = await notifier.undoDelete(listed.id);
+
+      expect(given, isTrue);
+      expect(await realLocal.getRecordingById('loc-2'), before);
+      expect(file.readAsStringSync(), 'audio-bytes');
+      expect(trashedAudio(), isEmpty);
+      expect(order, ['newer', 'loc-2', 'older']);
+      expect(shown(), order);
+    });
+
+    test(
+      'a send whose create is on the wire stops before the row goes: no '
+      'create after the delete, and «Desfazer» puts it back in the queue',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final file = seedFile('sending.m4a');
+        await realLocal.insertRecording(
+          LocalRecordingsCompanion.insert(
+            id: 'loc-9',
+            projectId: 'proj-1',
+            genreId: 'genre-1',
+            localFilePath: file.path,
+            recordedAt: DateTime(2026, 1, 1),
+            userId: const Value('A'),
+            description: const Value('Ruth 1:4, told aloud in Hawaiian.'),
+            fileSizeBytes: const Value(11),
+          ),
+        );
+        final asked = <String>[];
+        final arrived = Completer<void>();
+        final answer = Completer<void>();
+        final server = MockClient((request) async {
+          asked.add('${request.method} ${request.url.path}');
+          if (request.url.path != '/api/oc/recordings') {
+            return http.Response('Not Found', 404);
+          }
+          arrived.complete();
+          await answer.future;
+          return http.Response(
+            jsonEncode({
+              ...jsonDecode(request.body) as Map<String, dynamic>,
+              'id': 'srv-9',
+              'user_id': 'A',
+              'upload_status': 'local',
+              'cleaning_status': 'pending',
+            }),
+            201,
+          );
+        });
+        final storage = _Storage();
+        when(
+          () => storage.read(key: any(named: 'key')),
+        ).thenAnswer((_) async => 'token');
+        final engine = SyncEngineImpl(
+          recordingRepo: realLocal,
+          storytellerRepo: LocalStorytellerRepository(db),
+          connectivity: _Online(),
+          client: AuthenticatedClient(client: server, storage: storage),
+          recordingApi: api,
+          signedInUserId: () => 'A',
+        );
+        final container = realContainer(engine: engine);
         addTearDown(container.dispose);
         final notifier = await seeded(container, const []);
         final listed = container
             .read(recordingsListNotifierProvider)
             .recordings
             .single;
-        final marks = <bool>[];
-        container.listen(
-          recordingsListNotifierProvider,
-          (_, next) => marks.add(next.isLeaving(listed)),
-        );
+        final sending = engine.processQueue();
+        await arrived.future;
 
         final result = await notifier.deleteRecording(listed);
-
-        expect(marks.first, isTrue);
-        expect(marks.last, isFalse);
+        answer.complete();
+        await sending;
 
         expect(result, DeleteRecordingResult.ok);
-        verifyNever(() => api.deleteRecording(any()));
-        expect(file.existsSync(), isFalse);
-        expect(await realLocal.getAllRecordings('proj-1'), isEmpty);
-        expect(
-          container.read(recordingsListNotifierProvider).recordings,
-          isEmpty,
-        );
+        expect(asked, ['POST /api/oc/recordings']);
+        expect(await realLocal.getRecordingById('loc-9'), isNull);
+        expect(trashedAudio(), ['audio-bytes']);
+
+        expect(await notifier.undoDelete(listed.id), isTrue);
+        final back = await realLocal.getRecordingById('loc-9');
+        expect((back!.uploadStatus, back.serverId), ('local', null));
+        expect((await realLocal.getPendingUploadsOf('A')).map((r) => r.id), [
+          'loc-9',
+        ]);
+        expect(file.existsSync(), isTrue);
       },
     );
 
