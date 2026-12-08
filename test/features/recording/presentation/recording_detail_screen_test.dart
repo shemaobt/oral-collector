@@ -49,8 +49,8 @@ import 'package:oral_collector/features/storyteller/presentation/notifiers/recen
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
-import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';

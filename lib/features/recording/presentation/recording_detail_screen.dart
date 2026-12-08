@@ -15,7 +15,6 @@ import '../../../core/auth/auth_notifier.dart';
 import '../../../core/errors/app_exception.dart' show AppException;
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/router/navigation.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_shell.dart';
