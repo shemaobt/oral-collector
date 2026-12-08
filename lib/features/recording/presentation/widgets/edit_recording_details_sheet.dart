@@ -279,6 +279,7 @@ class _EditRecordingDetailsSheetState
                 minLines: inWindow ? 3 : 4,
                 maxLines: 6,
                 lineHeight: inWindow ? _windowAboutLine : _aboutLine,
+                visualDensity: inWindow ? VisualDensity.standard : null,
                 keyboardType: TextInputType.multiline,
                 textCapitalization: TextCapitalization.sentences,
                 errorText: !_tooShort
