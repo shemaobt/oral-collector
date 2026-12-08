@@ -3,7 +3,6 @@
 // long description at large scale actually has to fit the screen.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/empty_state.dart';
@@ -21,8 +20,8 @@ Future<void> _pump(WidgetTester tester, double scale) async {
   await pumpAtTextScale(
     tester,
     scale: scale,
-    child: EmptyState(
-      icon: LucideIcons.listMusic,
+    child: EmptyState.sign(
+      sign: Sign.music,
       title: _title,
       description: _description,
       action: FilledButton(onPressed: () {}, child: const Text('Add')),

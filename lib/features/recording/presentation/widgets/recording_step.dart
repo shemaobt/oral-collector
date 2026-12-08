@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/observability/error_reporter.dart';
@@ -806,7 +805,7 @@ class _BackToListButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.arrowLeft, size: 14, color: colors.secondary),
+              BrushSign(Sign.back, size: 14, color: colors.secondary),
               const SizedBox(width: SpacingScale.s8),
               Text(
                 label,

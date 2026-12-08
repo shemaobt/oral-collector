@@ -104,7 +104,7 @@ This document defines engineering standards and behaviors for LLM agents working
 - **HTTP**: **http** package or **dio**; single API base URL from config
 - **Local storage**: **flutter_secure_storage** for tokens/credentials; **path_provider** for files; **shared_preferences** for simple key-value when appropriate
 - **Env / config**: compile-time `--dart-define` / `--dart-define-from-file=.env` read via `String.fromEnvironment` (see `core/config/env.dart`); never bundle `.env` as a Flutter asset; never ship secrets in the client
-- **Icons**: the kit's 47 brush signs, drawn by `BrushSign`; `lucide_icons` stays only until its last use is swapped; no new lucide icon
+- **Icons**: the kit's brush signs, drawn by `BrushSign`; no icon package
 - **Fonts**: bundled in `assets/fonts/` and declared in `pubspec.yaml` (no google_fonts): Caveat Brush for screen, section and dialog titles and big numbers, Geist (medium and semibold only) for everything else, with Noto Sans (cut to the Latin ranges, every letter and mark) as the fallback for the letters Geist lacks; no italics
 - **Linting**: **flutter_lints** + **custom_lint** / **riverpod_lint** in `dev_dependencies`; respect `analysis_options.yaml`. Strict rules are staged at `info` and analysis runs with `--no-fatal-infos` — see [ADR-0007](docs/adr/ADR-0007-lint-baseline.md)
 
@@ -277,7 +277,7 @@ lib/
 - [ ] Thin client: app consumes APIs and presents data; business logic lives on the backend; local persistence only when a feature justifies it (offline, credentials, preferences, caching).
 - [ ] Respect clean architecture: domain independent of Flutter and data; presentation and data depend on domain.
 - [ ] Prefer existing methods and abstractions; avoid overengineering.
-- [ ] Use only the stack above: Flutter, Dart 3, Riverpod, go_router (or MaterialApp.home), http/dio, flutter_secure_storage, env via `--dart-define`/`String.fromEnvironment`, lucide/cupertino icons, bundled fonts, flutter_lints.
+- [ ] Use only the stack above: Flutter, Dart 3, Riverpod, go_router (or MaterialApp.home), http/dio, flutter_secure_storage, env via `--dart-define`/`String.fromEnvironment`, the kit's brush signs, bundled fonts, flutter_lints.
 - [ ] Structure: Feature-based `lib/features/<name>/data|domain|presentation`; core for config, theme, router.
 - [ ] State: Riverpod only; one provider per logical state; screens watch and call notifiers; no duplicate state in widgets.
 - [ ] Build: Flutter CLI on host; document env and platform steps.

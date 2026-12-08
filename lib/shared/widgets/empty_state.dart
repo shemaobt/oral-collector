@@ -8,21 +8,9 @@ import 'brush_sign.dart';
 enum EmptyTone { calm, failed }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({
-    super.key,
-    required this.icon,
-    required this.title,
-    this.description,
-    this.action,
-    this.tone = EmptyTone.calm,
-    this.padding = _padding,
-    this.titleGap = _gap,
-    this.textGap = _gap,
-  }) : sign = null,
-       signColor = null;
   const EmptyState.sign({
     super.key,
-    required Sign this.sign,
+    required this.sign,
     this.signColor,
     required this.title,
     this.description,
@@ -31,10 +19,9 @@ class EmptyState extends StatelessWidget {
     this.padding = _padding,
     this.titleGap = _gap,
     this.textGap = _gap,
-  }) : icon = null;
+  });
 
-  final IconData? icon;
-  final Sign? sign;
+  final Sign sign;
   final Color? signColor;
   final String title;
   final String? description;
@@ -71,9 +58,7 @@ class EmptyState extends StatelessWidget {
                     tone: tone == EmptyTone.failed
                         ? DiscTone.failed
                         : DiscTone.onCard,
-                    child: sign == null
-                        ? Icon(icon)
-                        : BrushSign(sign!, color: signColor),
+                    child: BrushSign(sign, color: signColor),
                   ),
                   SizedBox(height: titleGap),
                   Text(

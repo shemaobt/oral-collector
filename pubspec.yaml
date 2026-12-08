@@ -46,7 +46,6 @@ dependencies:
   shared_preferences: ^2.3.3
   http: ^1.2.2
   http_parser: ^4.1.0
-  lucide_icons: ^0.257.0
   # Pinned exact (with committed pubspec.lock) for reproducible schema codegen;
   # 2.29.0 is the ceiling under custom_lint ^0.7's analyzer ^7 (ENG-165).
   drift: 2.29.0

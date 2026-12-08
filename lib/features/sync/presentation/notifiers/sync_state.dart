@@ -8,11 +8,6 @@ class SyncState {
   final bool isOnline;
   final bool connectivityKnown;
   final int pendingCount;
-
-  /// The uploads alone, for the one surface that shows a number beside the list
-  /// it counts (ENG-422). [pendingCount] is every kind of outstanding work and
-  /// is what the profile screen reads; the upload-queue sheet
-  /// lists uploads, so its number has to be uploads too.
   final int pendingUploadCount;
   final String? uploadingId;
   final int syncProgress;
