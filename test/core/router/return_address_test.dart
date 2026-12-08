@@ -6,7 +6,6 @@ import 'package:oral_collector/core/auth/auth_repository.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/auth/providers.dart';
 import 'package:oral_collector/core/router/app_router.dart';
-import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/auth/presentation/login_screen.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
@@ -16,19 +15,17 @@ import 'package:oral_collector/shared/widgets/app_button.dart';
 
 import '../../support/router_app.dart';
 
-class _Session extends AuthNotifier {
+class _Session extends FakeAuthNotifier {
   _Session({bool signedIn = false}) : _signedIn = signedIn;
 
   final bool _signedIn;
 
-  static const _user = User(id: 'u1', email: 'a@b.c', isPlatformAdmin: false);
-
   @override
-  AuthState build() => AuthState(currentUser: _signedIn ? _user : null);
+  AuthState build() => _signedIn ? super.build() : const AuthState();
 
   @override
   Future<void> login(String email, String password) async =>
-      state = const AuthState(currentUser: _user);
+      state = super.build();
 
   void end() => state = const AuthState();
 }
@@ -140,6 +137,9 @@ void main() {
     '/signup',
     '/forgot-password',
     '/reset-password?token=t',
+    '/login/',
+    '/LOGIN',
+    _loginFrom(_loginFrom(_loginFrom(_loginFrom('/recordings')))),
   ]) {
     testWidgets('a return address of $from leads Home', (tester) async {
       final app = await _open(tester, _loginFrom(from));

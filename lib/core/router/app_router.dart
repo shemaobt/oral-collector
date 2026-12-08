@@ -44,14 +44,16 @@ class _RouterNotifier extends ChangeNotifier {
     _ref.listen<bool>(
       authNotifierProvider.select((auth) => auth.isAuthenticated),
       (_, isSignedIn) {
-        if (!isSignedIn) sessionEnded = true;
+        if (!isSignedIn) _sessionEnded = true;
         notifyListeners();
       },
     );
   }
 
   final Ref _ref;
-  bool sessionEnded = false;
+  bool _sessionEnded = false;
+
+  bool get sessionEnded => _sessionEnded;
 
   bool get isAuthenticated => _ref.read(authNotifierProvider).isAuthenticated;
 }
@@ -77,14 +79,10 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final isLoggedIn = notifier.isAuthenticated;
       final location = state.matchedLocation;
-      final isAuthRoute =
-          location == '/login' ||
-          location == '/signup' ||
-          location == '/forgot-password' ||
-          location == '/reset-password';
+      final isAuthRoute = _authRoutes.contains(location);
 
       if (!isLoggedIn && !isAuthRoute) {
-        return notifier.sessionEnded ? '/login' : _signInKeeping(state.uri);
+        return notifier.sessionEnded ? '/login' : _signInFrom(state.uri);
       }
       if (isLoggedIn && isAuthRoute) {
         return notifier.sessionEnded ? '/home' : _returnAddress(state.uri);
@@ -101,15 +99,26 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-String _signInKeeping(Uri opened) => Uri(
+const _authRoutes = {
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/reset-password',
+};
+
+String _signInFrom(Uri opened) => Uri(
   path: '/login',
   queryParameters: opened.path == '/home' ? null : {'from': '$opened'},
 ).toString();
 
 String _returnAddress(Uri signIn) {
-  final from = '${Uri.tryParse(signIn.queryParameters['from'] ?? '')}';
-  final isInApp = from.startsWith('/') && !from.startsWith('//');
-  return isInApp ? from : '/home';
+  final from = Uri.tryParse(signIn.queryParameters['from'] ?? '');
+  final address = '$from';
+  if (from == null || !address.startsWith('/') || address.startsWith('//')) {
+    return '/home';
+  }
+  final screen = '/${from.path.split('/')[1].toLowerCase()}';
+  return _authRoutes.contains(screen) ? '/home' : address;
 }
 
 const _waitsForRecording = {
