@@ -390,8 +390,9 @@ Path: @/lib/features/recording/presentation
   and `failed_missing_file` (the audio is no longer on the device) leave
   `getPendingUploadsOf`, so the detail screen and the list are where the user
   meets them. The exhausted row offers retry, wired to
-  `resetAndRetry` — and a retry is exactly what it is waiting for. The stored
-  `uploadStopCause` (ENG-3380) is not said on the page. The missing-file row
+  `resetAndRetry` — and a retry is exactly what it is waiting for. Under its
+  sentence the page says the stored `uploadStopCause` when it is no network or
+  the project's refusal (ENG-3533); the list keeps the one sentence. The missing-file row
   deliberately does
   not offer a retry: a retry cannot bring the file back, and a pass that finds
   it requeues the row by itself (ENG-1483); the action is delete, gated on `canEdit` — the same
