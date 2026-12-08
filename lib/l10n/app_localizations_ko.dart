@@ -1107,9 +1107,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recordings_retryFailed => '업로드를 다시 대기열에 넣지 못했습니다';
 
   @override
-  String get trim_title => '녹음 편집';
-
-  @override
   String get trim_notFound => '녹음을 찾을 수 없습니다';
 
   @override
@@ -1137,64 +1134,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_audioUrlNotAvailable => '이 녹음의 오디오는 아직 사용할 수 없어요.';
 
   @override
-  String get trim_localNotAvailable => '로컬 오디오 파일을 사용할 수 없습니다. 먼저 녹음을 다운로드하세요.';
-
-  @override
   String get trim_atLeastOneSegment => '녹음의 한 부분은 남아야 해요.';
 
   @override
-  String get trim_segments => '세그먼트';
-
-  @override
-  String get trim_restoreAll => '모두 복원';
-
-  @override
-  String get trim_instructions => '위의 파형을 탭하여 분할 지점을\n설정하고 이 녹음을 나누세요';
-
-  @override
   String get trim_splitting => '나누는 중';
-
-  @override
-  String trim_saveSegments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '세그먼트 $count개 저장',
-      one: '세그먼트 1개 저장',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trim_addSplitsFirst => '먼저 분할 지점을 추가하세요';
-
-  @override
-  String get trim_applyBoost => '볼륨 적용';
-
-  @override
-  String get trim_boostApplied => '볼륨이 적용되었습니다';
-
-  @override
-  String trim_savedSegments(int kept, int removed) {
-    return '세그먼트 $kept개 저장, $removed개 제거';
-  }
-
-  @override
-  String trim_splitInto(int count) {
-    return '$count개 녹음으로 분할';
-  }
-
-  @override
-  String get trim_saveChoiceBody => '\"새 녹음으로 저장\"만 원본 녹음을 유지합니다.';
-
-  @override
-  String get trim_keepSegmentsSeparate => '세그먼트를 따로 유지';
-
-  @override
-  String get trim_saveAsNewRecording => '새 녹음으로 저장';
-
-  @override
-  String get trim_removeStretch => '구간 삭제';
 
   @override
   String get trim_savedAsNewRecording => '새 녹음으로 저장됨';
@@ -1219,15 +1162,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trim_saveAsNewMeta => '원본은 그대로예요.';
-
-  @override
-  String get trim_stretchRemoved => '구간이 삭제됨';
-
-  @override
-  String get trim_saveConfirmTitle => '변경 사항을 저장하시겠습니까?';
-
-  @override
-  String get trim_copyFromPrevious => '이전에서 복사';
 
   @override
   String get trim_volume => '볼륨';
@@ -2691,9 +2625,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get classify_success => '녹음이 분류되었습니다';
 
   @override
-  String get classify_register => '사용역';
-
-  @override
   String get classify_selectRegister => '사용역 선택';
 
   @override
@@ -3389,16 +3320,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_audioFileNotFound => '오디오 파일을 찾을 수 없음';
 
   @override
-  String trim_segmentRemoved(int index) {
-    return '세그먼트 $index — 제거됨';
-  }
-
-  @override
-  String trim_segmentOfTotal(int index, int total) {
-    return '$total개 중 세그먼트 $index';
-  }
-
-  @override
   String get recovery_interruptedTitle => '중단된 녹음';
 
   @override
@@ -3557,9 +3478,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_pendencyStorytellerContext => '이 이야기를 들려주는 사람입니다.';
-
-  @override
-  String get trim_excludeRange => '구간 제외';
 
   @override
   String get recordings_viewAll => '전체';

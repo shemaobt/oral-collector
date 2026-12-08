@@ -160,7 +160,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr'],
     reason: '"Exhortation" e "Sermon" são as grafias francesas.',
   ),
-  'trim_segments': (locales: ['fr'], reason: '"Segments" é a grafia francesa.'),
   'register_ceremonial': (
     locales: ['es'],
     reason: '"Ceremonial" é a grafia espanhola.',
@@ -184,15 +183,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     reason: '"Normal" é palavra destas três línguas.',
   ),
 
-  // Ambíguas, declaradas como tal (ENG-524). Todas em indonésio: o empréstimo
-  // já é ortograficamente indonésio, então adaptá-lo como sw e tpi fizeram
-  // produziria a mesma palavra. A alternativa nativa fica registrada.
-  'classify_register': (
-    locales: ['id'],
-    reason:
-        'Ambígua: o KBBI registra "register" como termo de linguística '
-        '(ragam bahasa). Alternativa nativa: "Ragam".',
-  ),
   'paraSalvar_when': (
     locales: ['es', 'fr', 'hi', 'id', 'pt', 'sw', 'tpi'],
     reason:

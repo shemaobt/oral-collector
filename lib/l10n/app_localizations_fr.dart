@@ -1182,9 +1182,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de remettre les téléversements dans la file';
 
   @override
-  String get trim_title => 'Modifier l\'Enregistrement';
-
-  @override
   String get trim_notFound => 'Enregistrement introuvable';
 
   @override
@@ -1214,75 +1211,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'audio de cet enregistrement n\'est pas encore disponible.';
 
   @override
-  String get trim_localNotAvailable =>
-      'Fichier audio local non disponible. Téléchargez l\'enregistrement d\'abord.';
-
-  @override
   String get trim_atLeastOneSegment =>
       'Une partie de l\'enregistrement doit rester.';
 
   @override
-  String get trim_segments => 'Segments';
-
-  @override
-  String get trim_restoreAll => 'Tout restaurer';
-
-  @override
-  String get trim_instructions =>
-      'Appuyez sur la forme d\'onde ci-dessus pour placer\ndes marqueurs de division et diviser cet enregistrement';
-
-  @override
   String get trim_splitting => 'Découpage';
-
-  @override
-  String trim_saveSegments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Sauvegarder $count segments',
-      one: 'Sauvegarder 1 segment',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trim_addSplitsFirst => 'Ajoutez d\'abord des divisions';
-
-  @override
-  String get trim_applyBoost => 'Appliquer le volume';
-
-  @override
-  String get trim_boostApplied => 'Volume appliqué';
-
-  @override
-  String trim_savedSegments(int kept, int removed) {
-    String _temp0 = intl.Intl.pluralLogic(
-      kept,
-      locale: localeName,
-      other: 's sauvegardés',
-      one: ' sauvegardé',
-    );
-    return '$kept segment$_temp0, $removed supprimé(s)';
-  }
-
-  @override
-  String trim_splitInto(int count) {
-    return 'Diviser en $count enregistrements';
-  }
-
-  @override
-  String get trim_saveChoiceBody =>
-      'Seul « Enregistrer comme nouvel enregistrement » conserve l\'enregistrement original.';
-
-  @override
-  String get trim_keepSegmentsSeparate => 'Garder les segments séparés';
-
-  @override
-  String get trim_saveAsNewRecording =>
-      'Enregistrer comme nouvel enregistrement';
-
-  @override
-  String get trim_removeStretch => 'Supprimer le passage';
 
   @override
   String get trim_savedAsNewRecording =>
@@ -1308,15 +1241,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trim_saveAsNewMeta => 'L\'original reste inchangé.';
-
-  @override
-  String get trim_stretchRemoved => 'Passage supprimé';
-
-  @override
-  String get trim_saveConfirmTitle => 'Enregistrer les modifications ?';
-
-  @override
-  String get trim_copyFromPrevious => 'Copier du précédent';
 
   @override
   String get trim_volume => 'Volume';
@@ -2872,9 +2796,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get classify_success => 'Enregistrement classé';
 
   @override
-  String get classify_register => 'Registre';
-
-  @override
   String get classify_selectRegister => 'Sélectionner le registre';
 
   @override
@@ -3619,16 +3540,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_audioFileNotFound => 'Fichier audio introuvable';
 
   @override
-  String trim_segmentRemoved(int index) {
-    return 'Segment $index — supprimé';
-  }
-
-  @override
-  String trim_segmentOfTotal(int index, int total) {
-    return 'Segment $index sur $total';
-  }
-
-  @override
   String get recovery_interruptedTitle => 'Enregistrements interrompus';
 
   @override
@@ -3796,9 +3707,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Qui raconte cette histoire.';
-
-  @override
-  String get trim_excludeRange => 'Exclure l\'extrait';
 
   @override
   String get recordings_viewAll => 'Tout';
