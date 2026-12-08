@@ -378,6 +378,10 @@
   "saveForm_whatAboutRecording": "What is the recording about?",
   "saveForm_aboutExample": "E.g.: Seu Joaquim remembers when the village moved.",
   "recording_fichaComplete": "Details complete",
+  "recording_fichaOnlyThisLeft": "{recording}. Only this is missing from the details.",
+  "@recording_fichaOnlyThisLeft": { "placeholders": { "recording": { "type": "String" } } },
+  "recording_fichaOf": "{recording}.",
+  "@recording_fichaOf": { "placeholders": { "recording": { "type": "String" } } },
   "saveForm_whatGenre": "What genre is it?",
   "saveForm_whatKind": "What kind of {genre} is it?",
   "@saveForm_whatKind": {

@@ -227,6 +227,8 @@
   "saveForm_whatAboutRecording": "De quoi parle l'enregistrement ?",
   "saveForm_aboutExample": "Ex. : Seu Joaquim se souvient du déménagement du village.",
   "recording_fichaComplete": "Fiche complète",
+  "recording_fichaOnlyThisLeft": "{recording}. Il ne manque que cela à la fiche.",
+  "recording_fichaOf": "{recording}.",
   "saveForm_whatGenre": "Quel genre ?",
   "saveForm_whatKind": "Quel type de {genre} ?",
   "saveForm_howWasSpeech": "Comment était la parole ?",

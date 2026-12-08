@@ -785,6 +785,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_fichaComplete => 'اكتملت البيانات';
 
   @override
+  String recording_fichaOnlyThisLeft(String recording) {
+    return '$recording. لا ينقص البيانات إلا هذا.';
+  }
+
+  @override
+  String recording_fichaOf(String recording) {
+    return '$recording.';
+  }
+
+  @override
   String get saveForm_whatGenre => 'ما النوع الأدبي؟';
 
   @override
