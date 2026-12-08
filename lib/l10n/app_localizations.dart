@@ -2084,65 +2084,11 @@ abstract class AppLocalizations {
   /// **'A part of the recording has to remain.'**
   String get trim_atLeastOneSegment;
 
-  /// No description provided for @trim_segments.
-  ///
-  /// In en, this message translates to:
-  /// **'Segments'**
-  String get trim_segments;
-
-  /// No description provided for @trim_restoreAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore all'**
-  String get trim_restoreAll;
-
-  /// No description provided for @trim_instructions.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap on the waveform above to place\nsplit markers and divide this recording'**
-  String get trim_instructions;
-
   /// No description provided for @trim_splitting.
   ///
   /// In en, this message translates to:
   /// **'Dividing'**
   String get trim_splitting;
-
-  /// No description provided for @trim_saveSegments.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Save 1 segment} other{Save {count} segments}}'**
-  String trim_saveSegments(int count);
-
-  /// No description provided for @trim_addSplitsFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Add splits first'**
-  String get trim_addSplitsFirst;
-
-  /// No description provided for @trim_applyBoost.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply boost'**
-  String get trim_applyBoost;
-
-  /// No description provided for @trim_saveChoiceBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Only \"Save as a new recording\" keeps the original.'**
-  String get trim_saveChoiceBody;
-
-  /// No description provided for @trim_keepSegmentsSeparate.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep segments separate'**
-  String get trim_keepSegmentsSeparate;
-
-  /// No description provided for @trim_removeStretch.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove stretch'**
-  String get trim_removeStretch;
 
   /// No description provided for @trim_savedAsNewRecording.
   ///
@@ -2191,24 +2137,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The original stays as it was.'**
   String get trim_saveAsNewMeta;
-
-  /// No description provided for @trim_stretchRemoved.
-  ///
-  /// In en, this message translates to:
-  /// **'Stretch removed'**
-  String get trim_stretchRemoved;
-
-  /// No description provided for @trim_saveConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Save changes?'**
-  String get trim_saveConfirmTitle;
-
-  /// No description provided for @trim_copyFromPrevious.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy from previous'**
-  String get trim_copyFromPrevious;
 
   /// No description provided for @trim_volume.
   ///
@@ -5702,18 +5630,6 @@ abstract class AppLocalizations {
   /// **'Audio file not found'**
   String get recording_audioFileNotFound;
 
-  /// No description provided for @trim_segmentRemoved.
-  ///
-  /// In en, this message translates to:
-  /// **'Segment {index} — removed'**
-  String trim_segmentRemoved(int index);
-
-  /// No description provided for @trim_segmentOfTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Segment {index} of {total}'**
-  String trim_segmentOfTotal(int index, int total);
-
   /// No description provided for @recovery_interruptedTitle.
   ///
   /// In en, this message translates to:
@@ -5941,12 +5857,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who tells this story.'**
   String get recording_pendencyStorytellerContext;
-
-  /// No description provided for @trim_excludeRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Exclude stretch'**
-  String get trim_excludeRange;
 
   /// No description provided for @recordings_viewAll.
   ///

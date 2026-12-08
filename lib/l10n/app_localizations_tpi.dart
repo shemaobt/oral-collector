@@ -1169,44 +1169,7 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Wanpela hap bilong rekoding i mas stap.';
 
   @override
-  String get trim_segments => 'Ol Segment';
-
-  @override
-  String get trim_restoreAll => 'Stretim bek olgeta';
-
-  @override
-  String get trim_instructions =>
-      'Presim long wevfom antap bilong putim\nol maka bilong brukim dispela rekoding';
-
-  @override
   String get trim_splitting => 'Brukim i go long hap';
-
-  @override
-  String trim_saveSegments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Sevim $count segment',
-      one: 'Sevim 1 segment',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trim_addSplitsFirst => 'Putim ol brukim pastaim';
-
-  @override
-  String get trim_applyBoost => 'Putim volium';
-
-  @override
-  String get trim_saveChoiceBody =>
-      'Long \"Seivim olsem nupela rekoding\" tasol, orijinel rekoding i stap yet.';
-
-  @override
-  String get trim_keepSegmentsSeparate => 'Holim ol hap i stap wan wan';
-
-  @override
-  String get trim_removeStretch => 'Rausim hap';
 
   @override
   String get trim_savedAsNewRecording => 'Seivim pinis olsem nupela rekoding';
@@ -1231,15 +1194,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get trim_saveAsNewMeta => 'Orijinal i stap olsem bipo.';
-
-  @override
-  String get trim_stretchRemoved => 'Hap i raus pinis';
-
-  @override
-  String get trim_saveConfirmTitle => 'Sevim senis?';
-
-  @override
-  String get trim_copyFromPrevious => 'Kopim long paslain';
 
   @override
   String get trim_volume => 'Volium';
@@ -3490,16 +3444,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_audioFileNotFound => 'I no lukim sat fail';
 
   @override
-  String trim_segmentRemoved(int index) {
-    return 'Pisis $index — rausim';
-  }
-
-  @override
-  String trim_segmentOfTotal(int index, int total) {
-    return 'Pisis $index bilong $total';
-  }
-
-  @override
   String get recovery_interruptedTitle => 'Ol rekoding i bruk';
 
   @override
@@ -3659,9 +3603,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Husat i tokim dispela stori.';
-
-  @override
-  String get trim_excludeRange => 'Rausim wanpela hap';
 
   @override
   String get recordings_viewAll => 'Olgeta';
