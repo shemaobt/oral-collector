@@ -6,7 +6,7 @@ import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
-import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
+import 'package:oral_collector/features/storyteller/presentation/storyteller_form.dart';
 import 'package:oral_collector/features/storyteller/presentation/widgets/storyteller_row.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 
