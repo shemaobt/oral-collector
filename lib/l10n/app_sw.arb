@@ -228,6 +228,8 @@
   "recording_fichaComplete": "Maelezo yamekamilika",
   "recording_fichaOnlyThisLeft": "{recording}. Ni hili tu linalokosekana kwenye maelezo.",
   "recording_fichaOf": "{recording}.",
+  "recording_useFichaForOthers": "{count, plural, =1{Tumia maelezo haya kwa sauti nyingine} other{Tumia maelezo haya kwa sauti {count}}}",
+  "common_andList": "{first} na {last}",
   "saveForm_whatGenre": "Ni aina gani ya utanzu?",
   "saveForm_whatKind": "Ni aina gani ya {genre}?",
   "saveForm_howWasSpeech": "Usemi ulikuwaje?",

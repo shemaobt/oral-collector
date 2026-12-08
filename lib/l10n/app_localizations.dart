@@ -1478,6 +1478,18 @@ abstract class AppLocalizations {
   /// **'{recording}.'**
   String recording_fichaOf(String recording);
 
+  /// No description provided for @recording_useFichaForOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Use these details for the other audio} other{Use these details for the {count} audios}}'**
+  String recording_useFichaForOthers(int count);
+
+  /// No description provided for @common_andList.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String common_andList(String first, String last);
+
   /// No description provided for @saveForm_whatGenre.
   ///
   /// In en, this message translates to:

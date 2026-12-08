@@ -228,6 +228,8 @@
   "recording_fichaComplete": "Ficha completa",
   "recording_fichaOnlyThisLeft": "{recording}. Solo falta esto en la ficha.",
   "recording_fichaOf": "{recording}.",
+  "recording_useFichaForOthers": "{count, plural, =1{Usar esta ficha en el otro audio} other{Usar esta ficha en los {count} audios}}",
+  "common_andList": "{first} y {last}",
   "saveForm_whatGenre": "¿Qué género es?",
   "saveForm_whatKind": "¿Qué tipo de {genre} es?",
   "saveForm_howWasSpeech": "¿Cómo fue el habla?",

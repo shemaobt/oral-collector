@@ -381,6 +381,10 @@
   "@recording_fichaOnlyThisLeft": { "placeholders": { "recording": { "type": "String" } } },
   "recording_fichaOf": "{recording}.",
   "@recording_fichaOf": { "placeholders": { "recording": { "type": "String" } } },
+  "recording_useFichaForOthers": "{count, plural, =1{Use these details for the other audio} other{Use these details for the {count} audios}}",
+  "@recording_useFichaForOthers": { "placeholders": { "count": { "type": "int" } } },
+  "common_andList": "{first} and {last}",
+  "@common_andList": { "placeholders": { "first": { "type": "String" }, "last": { "type": "String" } } },
   "saveForm_whatGenre": "What genre is it?",
   "saveForm_whatKind": "What kind of {genre} is it?",
   "@saveForm_whatKind": {
