@@ -5,6 +5,18 @@ import '../shared/widgets/kit_fixture.dart';
 
 typedef Btn = ElevatedButton;
 
+// expect_lint: only_kit_pieces
+class RawButton extends ElevatedButton {
+  const RawButton({super.key, required super.onPressed, required super.child});
+}
+
+class RawView extends StatelessWidget {
+  const RawView({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Text('');
+}
+
 void noop() {}
 
 void changed(Object? _) {}

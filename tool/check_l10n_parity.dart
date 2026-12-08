@@ -115,7 +115,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     reason: 'Endônimo: o idioma escrito na própria língua.',
   ),
 
-  // Subtítulos do seletor: o nome do idioma na língua de quem lê.
   // Cognatos e empréstimos.
   'admin_title': (
     locales: ['fr'],

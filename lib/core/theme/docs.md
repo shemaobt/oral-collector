@@ -258,8 +258,8 @@ SpacingScale/RadiusScale/MotionScale/OpacityScale ─► AppSpacing/AppRadii/App
   (seed), ENG-115 ([app_theme.dart](app_theme.dart) consuming the `const` scales
   instead of inlining literals), ENG-163 (value-identical long tail), ENG-162
   (off-grid behavior-changing) — is closed. Two sets of literals are intentionally
-  left raw: (1) the `lib/core/theme/` builder literals themselves, e.g. the
-  elevated/filled-button `vertical: 14` padding in [app_theme.dart](app_theme.dart)
+  left raw: (1) the `lib/core/theme/` builder literals themselves, in
+  [app_theme.dart](app_theme.dart)
   — the ENG-162 codemod excludes this folder (and `l10n/`, generated `*.g.dart` /
   `*.freezed.dart`), since it is the token source of truth, not a consumer; and
   (2) non-enumerated stragglers outside the snapped set, e.g. radius 15 and

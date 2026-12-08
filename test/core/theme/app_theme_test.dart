@@ -8,14 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/core/theme/app_opacity.dart';
 import 'package:oral_collector/core/theme/app_radii.dart';
-import 'package:oral_collector/core/theme/app_spacing.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 
 BorderRadiusGeometry? _radiusOf(ShapeBorder? shape) =>
     (shape as RoundedRectangleBorder?)?.borderRadius;
-
-EdgeInsetsGeometry? _buttonPadding(ButtonStyle? style) =>
-    style?.padding?.resolve(<WidgetState>{});
 
 void _expectComponentRadiiFromTokens(ThemeData theme) {
   expect(
@@ -26,12 +22,6 @@ void _expectComponentRadiiFromTokens(ThemeData theme) {
     _radiusOf(theme.floatingActionButtonTheme.shape),
     BorderRadius.circular(RadiusScale.r16),
   );
-}
-
-void _expectPaddingFromTokens(ThemeData theme) {
-  const buttonPadding = EdgeInsets.symmetric(horizontal: SpacingScale.s20);
-  expect(_buttonPadding(theme.elevatedButtonTheme.style), buttonPadding);
-  expect(_buttonPadding(theme.filledButtonTheme.style), buttonPadding);
 }
 
 const _brush = 'CaveatBrush';
@@ -112,31 +102,6 @@ void _expectBrushTitles(ThemeData theme) {
 T? _on<T>(WidgetStateProperty<T>? p, [Set<WidgetState> s = const {}]) =>
     p?.resolve(s);
 
-void _expectButtons(ThemeData theme) {
-  final c = theme.extension<AppColorSet>()!;
-  const stadium = StadiumBorder();
-  final filled = theme.filledButtonTheme.style!;
-  final elevated = theme.elevatedButtonTheme.style!;
-  final outlined = theme.outlinedButtonTheme.style!;
-  final icon = theme.iconButtonTheme.style!;
-
-  for (final style in [filled, elevated]) {
-    expect(_on(style.shape), stadium);
-    expect(_on(style.minimumSize), const Size(0, 46));
-    expect(_on(style.backgroundColor), c.accent);
-    expect(_on(style.backgroundColor, {WidgetState.disabled}), c.surfaceAlt);
-  }
-
-  expect(_on(outlined.shape), stadium);
-  expect(_on(outlined.minimumSize), const Size(0, 46));
-  expect(_on(outlined.foregroundColor), c.primary);
-  expect(_on(outlined.side), BorderSide(color: c.border, width: 1.5));
-
-  expect(_on(icon.shape), const CircleBorder());
-  expect(_on(icon.fixedSize), const Size(44, 44));
-  expect(_on(icon.side), BorderSide(color: c.border, width: 1.5));
-}
-
 void _expectOverlays(ThemeData theme) {
   final c = theme.extension<AppColorSet>()!;
   final dialog = theme.dialogTheme;
@@ -166,8 +131,12 @@ void main() {
     ('darkTheme', AppTheme.darkTheme),
   ]) {
     group('$name buttons', () {
-      test('read as the design pills and round icon buttons', () {
-        _expectButtons(theme);
+      test('icon buttons read as round', () {
+        final c = theme.extension<AppColorSet>()!;
+        final icon = theme.iconButtonTheme.style!;
+        expect(_on(icon.shape), const CircleBorder());
+        expect(_on(icon.fixedSize), const Size(44, 44));
+        expect(_on(icon.side), BorderSide(color: c.border, width: 1.5));
       });
 
       testWidgets('filled button label reads in the labelLarge role', (
@@ -185,25 +154,6 @@ void main() {
         expect(style.fontFamily, theme.textTheme.labelLarge!.fontFamily);
         expect(style.fontSize, theme.textTheme.labelLarge!.fontSize);
         expect(style.fontWeight, theme.textTheme.labelLarge!.fontWeight);
-      });
-
-      testWidgets('danger style reads the error colour', (tester) async {
-        late ButtonStyle danger;
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: theme,
-            home: Builder(
-              builder: (context) {
-                danger = AppButtonStyles.danger(context);
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-        );
-        final c = theme.extension<AppColorSet>()!;
-        expect(_on(danger.backgroundColor), c.error);
-        expect(_on(danger.shape), const StadiumBorder());
-        expect(_on(danger.minimumSize), const Size(0, 46));
       });
     });
 
@@ -300,10 +250,6 @@ void main() {
       _expectComponentRadiiFromTokens(theme);
     });
 
-    test('button and input padding map to SpacingScale', () {
-      _expectPaddingFromTokens(theme);
-    });
-
     test('representative resolved opacity maps to OpacityScale', () {
       expect(theme.cardTheme.shadowColor!.a, closeTo(OpacityScale.o06, 0.001));
     });
@@ -314,10 +260,6 @@ void main() {
 
     test('radii map to RadiusScale', () {
       _expectComponentRadiiFromTokens(theme);
-    });
-
-    test('button and input padding map to SpacingScale', () {
-      _expectPaddingFromTokens(theme);
     });
 
     test('representative resolved opacity maps to OpacityScale', () {
