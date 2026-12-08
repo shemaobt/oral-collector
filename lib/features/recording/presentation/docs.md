@@ -188,8 +188,8 @@ Path: @/lib/features/recording/presentation
   with « · » between their names (`part_classification.dart`).
   On the phone «Cortar»'s «Ouvir» plays only what its «Salvar» keeps: it
   jumps over what is marked to leave and stops after the last audio that
-  stays. The playhead can still be put anywhere. The web's editor and
-  «Dividir em partes» play the whole audio.
+  stays. The playhead can still be put anywhere. «Onde divide?» plays the
+  same (ENG-3532). The web's editor plays the whole audio.
   On the web the second column lists the parts (`WebPartRow`): a click on
   the disc plays only that part, «Tirar» takes it out and «Voltar» keeps it
   again; «Juntar tudo de novo» removes every division; with no division the

@@ -80,12 +80,18 @@ void main() {
   late Duration position;
   late StreamController<Duration> positions;
   late StreamController<PlayerState> states;
+  late List<String> asked;
+  late bool playing;
+
+  setUpAll(() => registerFallbackValue(Duration.zero));
 
   setUp(() async {
     playersMade = 0;
     position = Duration.zero;
     positions = StreamController<Duration>.broadcast();
     states = StreamController<PlayerState>.broadcast();
+    asked = [];
+    playing = false;
     player = _MockPlayer();
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await LocalRecordingRepository(db).insertRecording(
@@ -108,15 +114,29 @@ void main() {
       ),
     );
     when(() => player.dispose()).thenAnswer((_) async {});
-    when(() => player.pause()).thenAnswer((_) async {});
-    when(() => player.play()).thenAnswer((_) async {});
+    when(() => player.pause()).thenAnswer((_) async {
+      asked.add('pause');
+      playing = false;
+    });
+    when(() => player.play()).thenAnswer((_) async {
+      asked.add('play');
+      playing = true;
+    });
     when(() => player.seek(any())).thenAnswer((invocation) async {
       position = invocation.positionalArguments.first as Duration;
+      asked.add('seek ${position.inSeconds}');
     });
+    when(
+      () => player.createPositionStream(
+        minPeriod: any(named: 'minPeriod'),
+        maxPeriod: any(named: 'maxPeriod'),
+      ),
+    ).thenAnswer((_) => positions.stream);
+    when(() => player.setVolume(any())).thenAnswer((_) async {});
     when(() => player.setFilePath(any())).thenAnswer((_) async => _total);
     when(() => player.duration).thenReturn(_total);
     when(() => player.position).thenAnswer((_) => position);
-    when(() => player.playing).thenReturn(false);
+    when(() => player.playing).thenAnswer((_) => playing);
     when(() => player.positionStream).thenAnswer((_) => positions.stream);
     when(() => player.playerStateStream).thenAnswer((_) => states.stream);
   });
@@ -735,5 +755,101 @@ void main() {
 
     expect(otherClassification(), findsNothing);
     expect(find.bySemanticsLabel('Ouvir a parte 2'), findsNothing);
+  });
+
+  Future<TrimEditorNotifier> openDivide(WidgetTester tester) async {
+    await openCut(tester);
+    await tapText(tester, 'Dividir em partes');
+    return ProviderScope.containerOf(
+      tester.element(find.byType(DivideScreen)),
+    ).read(trimEditorProvider(_recordingId).notifier);
+  }
+
+  double fraction(int seconds) => seconds / _total.inSeconds;
+
+  Future<void> play(WidgetTester tester) async {
+    asked.clear();
+    await tester.tap(disc(Sign.play));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> reach(WidgetTester tester, int seconds) async {
+    position = Duration(seconds: seconds);
+    positions.add(position);
+    await tester.pumpAndSettle();
+  }
+
+  for (final (name, playhead, expected) in [
+    ('before the start disc', 0, ['seek 10', 'play']),
+    ('inside a stretch taken out', 65, ['seek 70', 'play']),
+    ('after the end disc', 150, ['seek 10', 'play']),
+  ]) {
+    testWidgets('play on «Onde divide?» with the playhead $name starts at '
+        'what stays', (tester) async {
+      final editor = await openDivide(tester);
+      editor
+        ..confirmExcludedRange(
+          startFraction: fraction(60),
+          endFraction: fraction(70),
+        )
+        ..setStart(fraction(10))
+        ..setEnd(fraction(120));
+      position = Duration(seconds: playhead);
+
+      await play(tester);
+
+      expect(asked, expected);
+    });
+  }
+
+  testWidgets('playing on «Onde divide?» goes on after a stretch taken out', (
+    tester,
+  ) async {
+    final editor = await openDivide(tester);
+    editor.confirmExcludedRange(
+      startFraction: fraction(60),
+      endFraction: fraction(70),
+    );
+    await play(tester);
+
+    await reach(tester, 60);
+
+    expect(asked, ['play', 'seek 70']);
+  });
+
+  testWidgets('audio already playing on «Onde divide?» stops at the end disc', (
+    tester,
+  ) async {
+    final editor = await openDivide(tester);
+    editor.setEnd(fraction(120));
+    playing = true;
+    asked.clear();
+
+    await reach(tester, 120);
+
+    expect(asked, ['pause', 'seek 120']);
+  });
+
+  testWidgets('playing on «Onde divide?» stops at the end disc', (
+    tester,
+  ) async {
+    final editor = await openDivide(tester);
+    editor.setEnd(fraction(120));
+    await play(tester);
+
+    await reach(tester, 120);
+
+    expect(asked, ['play', 'pause', 'seek 120']);
+  });
+
+  testWidgets('with nothing marked, play on «Onde divide?» goes from the '
+      'playhead to the end', (tester) async {
+    await openDivide(tester);
+    position = const Duration(seconds: 50);
+
+    await play(tester);
+    await reach(tester, _total.inSeconds);
+
+    expect(asked, ['play']);
   });
 }
