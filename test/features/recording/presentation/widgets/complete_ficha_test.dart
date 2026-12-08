@@ -141,6 +141,8 @@ void _steps({required bool wide}) {
     String description = 'Seu Joaquim lembra a mudança da aldeia.',
     List<String>? written,
     String title = 'O rio',
+    List<String> others = const [],
+    List<bool>? used,
   }) async {
     final saved = <ClassifyResult>[];
     final recording = LocalRecordingEntity(
@@ -198,8 +200,14 @@ void _steps({required bool wide}) {
                   page,
                   recording: recording,
                   storyteller: null,
-                  askAll: askAll,
-                  saveAtTheEnd: saveAtTheEnd,
+                  asks: saveAtTheEnd
+                      ? FichaAsks.allSavedTogether
+                      : askAll
+                      ? FichaAsks.all
+                      : FichaAsks.missing,
+                  others: others.isEmpty
+                      ? null
+                      : (names: others, use: () => used?.add(true)),
                   onStoryteller: (storyteller) {
                     told?.add(storyteller);
                     return respond?.call() ??
@@ -861,6 +869,65 @@ void _steps({required bool wide}) {
         tester.getRect(find.text(pt.common_save)).bottom,
         lessThanOrEqualTo(keyboardTop),
       );
+    });
+  });
+
+  group('imported with others', () {
+    const others = ['relato-aldeia', 'canto-roca'];
+    Finder row() =>
+        find.bySemanticsLabel(RegExp('^${pt.recording_useFichaForOthers(2)}'));
+
+    testWidgets('the last step ends with the switch, on, named for the '
+        'others, and leaving by an answer uses the ficha for them', (
+      tester,
+    ) async {
+      final used = <bool>[];
+      await open(tester, genreId: 'narrative', others: others, used: used);
+
+      expect(find.text('relato-aldeia e canto-roca'), findsOneWidget);
+      expect(
+        tester.getSemantics(row()),
+        isSemantics(hasToggledState: true, isToggled: true),
+      );
+
+      await answer(tester, pt.register_casual);
+      expect(used, [true]);
+    });
+
+    testWidgets('switched off, leaving the last step uses it for no one', (
+      tester,
+    ) async {
+      final used = <bool>[];
+      await open(tester, genreId: 'narrative', others: others, used: used);
+
+      await tester.tap(row());
+      await tester.pump();
+      expect(tester.getSemantics(row()), isSemantics(isToggled: false));
+      await answer(tester, pt.register_casual);
+
+      expect(used, isEmpty);
+    });
+
+    testWidgets('the close disc on the last step uses it too', (tester) async {
+      final used = <bool>[];
+      await open(tester, genreId: 'narrative', others: others, used: used);
+
+      await tester.tap(find.bySemanticsLabel(pt.common_close).last);
+      await tester.pumpAndSettle();
+
+      expect(used, [true]);
+    });
+
+    testWidgets('a step before the last shows no switch, and closing there '
+        'uses it for no one', (tester) async {
+      final used = <bool>[];
+      await open(tester, others: others, used: used);
+      expect(row(), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel(pt.common_close).last);
+      await tester.pumpAndSettle();
+
+      expect(used, isEmpty);
     });
   });
 
