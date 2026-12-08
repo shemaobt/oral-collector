@@ -894,6 +894,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Échec de la suppression de l\'enregistrement';
 
   @override
+  String get recording_deleteEverywhereTitle => 'Supprimer de partout ?';
+
+  @override
+  String get recording_deleteEverywhereMessage => 'C\'est irréversible.';
+
+  @override
+  String get recording_deleted => 'Enregistrement supprimé';
+
+  @override
   String get recording_deleteFailedLocal =>
       'Échec de la suppression du serveur. Suppression locale.';
 

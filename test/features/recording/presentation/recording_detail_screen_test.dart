@@ -630,7 +630,7 @@ void main() {
     await tapAndSettle(tester, l10n.common_retry);
 
     expect((await repo.getRecordingById(recordingId))!.uploadStatus, 'local');
-    expect(find.text(l10n.recording_deleteTitle), findsNothing);
+    expect(find.text(l10n.recording_deleteEverywhereTitle), findsNothing);
     await unmount(tester);
   });
 
@@ -641,7 +641,7 @@ void main() {
 
     await tapAndSettle(tester, l10n.common_delete);
 
-    expect(find.text(l10n.recording_deleteTitle), findsOneWidget);
+    expect(find.text(l10n.recording_deleteEverywhereTitle), findsOneWidget);
     expect(
       (await repo.getRecordingById(recordingId))!.uploadStatus,
       'failed_missing_file',

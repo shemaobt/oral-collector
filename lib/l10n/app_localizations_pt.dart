@@ -884,6 +884,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_deleteFailed => 'Falha ao excluir gravação';
 
   @override
+  String get recording_deleteEverywhereTitle => 'Excluir de todos os lugares?';
+
+  @override
+  String get recording_deleteEverywhereMessage => 'Não dá para desfazer.';
+
+  @override
+  String get recording_deleted => 'Gravação excluída';
+
+  @override
   String get recording_deleteFailedLocal =>
       'Falha ao excluir do servidor. Removendo localmente.';
 

@@ -128,8 +128,10 @@ Path: @/lib/features/recording/presentation
   it gates are unchanged (see below); it now reads the recording off
   `ref.read(recordingDetailProvider(id)).recording` instead of a screen field.
 - **Delete is the one action both screens delegate, not inline (ENG-120).**
-  The list and detail screens each only show the confirm dialog, call
-  `RecordingsListNotifier.deleteRecording(recording)` (which takes a
+  Both screens go through `deleteRecording` in `recording_need_actions.dart`:
+  it asks «Excluir de todos os lugares?» only for a recording with a server
+  id; one only on the phone goes with «Gravação excluída · Desfazer» (ENG-3160).
+  It calls `RecordingsListNotifier.deleteRecording(recording)` (which takes a
   `LocalRecordingEntity` as of ENG-197 — the list already holds entities, the
   detail screen converts its Drift row at the call site via
   `localRecordingToEntity`), and `switch` on the

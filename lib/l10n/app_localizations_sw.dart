@@ -873,6 +873,15 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_deleteFailed => 'Imeshindwa kufuta rekodi';
 
   @override
+  String get recording_deleteEverywhereTitle => 'Futa kila mahali?';
+
+  @override
+  String get recording_deleteEverywhereMessage => 'Huwezi kutendua hili.';
+
+  @override
+  String get recording_deleted => 'Rekodi imefutwa';
+
+  @override
   String get recording_deleteFailedLocal =>
       'Imeshindwa kufuta kutoka seva. Inafuta kwa ndani.';
 

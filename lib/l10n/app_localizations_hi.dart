@@ -872,6 +872,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_deleteFailed => 'रिकॉर्डिंग हटाने में विफल';
 
   @override
+  String get recording_deleteEverywhereTitle => 'हर जगह से हटाएँ?';
+
+  @override
+  String get recording_deleteEverywhereMessage =>
+      'इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get recording_deleted => 'रिकॉर्डिंग हटा दी गई';
+
+  @override
   String get recording_deleteFailedLocal =>
       'सर्वर से हटाने में विफल। स्थानीय रूप से हटाया जा रहा है।';
 
