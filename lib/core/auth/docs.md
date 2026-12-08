@@ -150,15 +150,11 @@ Path: @/lib/core/auth
   token. Offline or a timeout stays silent; any other failure, a keychain that
   fails to clear included, is reported, and none is thrown to the callers.
 - **A «Sair» the keychain refused never signs the person back in (ENG-3294).**
-  The refusal is marked in SharedPreferences, outside the keychain that refused.
-  While the mark stands, what stayed in the keychain restores no one, the
-  start-up refresh and the 401 refresh ask the server nothing, and
-  `AuthenticatedClient` sends no token. The next opening clears the leftovers
-  before anything reads them and drops the mark only once they are gone; the
-  next sign-in or sign-up drops it too. Preferences that cannot be read at the
-  opening restore as before the mark existed; a mark that cannot be written is
-  reported and «Sair» still signs out; a sign-in that cannot drop the mark
-  fails, and the next one tries again.
+  The refusal is marked in SharedPreferences. While the mark stands, nothing
+  restores, refreshes or sends the leftover tokens. The next opening clears them
+  first and drops the mark once they are gone; a sign-in drops it too, and fails
+  if it cannot. A mark that cannot be written is reported and «Sair» still signs
+  out; unreadable preferences at an opening restore as before.
 - **Only the project roles follow the signed-in user, not a sign-out call
   (ENG-3088).** `RoleNotifier` watches `currentUser?.id` and rebuilds empty
   when it changes, and a fetch that returns after the user changed is dropped.

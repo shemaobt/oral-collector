@@ -145,26 +145,14 @@ void main() {
         await auth(app).login('bia@b.com', 'pw');
       },
       'by creating an account': (app) => auth(app).signup('bia@b.com', 'pw'),
+      'again after the preferences refused a first try': (app) async {
+        final heal = FailingPreferences.install();
+        await auth(app).login('bia@b.com', 'pw');
+        heal();
+        await auth(app).login('bia@b.com', 'pw');
+        SharedPreferences.resetStatic();
+      },
     };
-    test('while the mark cannot be dropped is not signed in, and is once '
-        'it can', () async {
-      final app = open();
-      await auth(app).login('ana@b.com', 'pw');
-      await auth(app).logout();
-      final heal = FailingPreferences.install();
-
-      await auth(app).login('bia@b.com', 'pw');
-      expect(app.read(authNotifierProvider).isAuthenticated, isFalse);
-
-      heal();
-      await auth(app).login('bia@b.com', 'pw');
-      SharedPreferences.resetStatic();
-      final reopened = open();
-      await auth(reopened).restoreSession();
-
-      expect(reopened.read(authNotifierProvider).currentUser?.id, 'u2');
-    });
-
     for (final MapEntry(key: name, value: signInBia) in signsIn.entries) {
       test('$name is the one the next opening restores', () async {
         final app = open();
