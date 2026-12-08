@@ -150,7 +150,7 @@ Path: @/lib/features/recording/presentation/notifiers
     so the entity is the only recording type that leaves the notifier — every
     mutation/IO method (`setStoryteller`, `saveDetails`, `toggleCleaningStatus`,
     `moveCategory`, `classify`, `saveSecondary`, `downloadAndCache`,
-    `downloadForExport`, `replaceAudio`) and the private `_resolveStoryteller`
+    `downloadInBrowser`, `replaceAudio`) and the private `_resolveStoryteller`
     take a `LocalRecordingEntity`. After the row lands it fetches the project
     role, resolves the storyteller (local cache then, online, the API), and warms
     the member cache. The post-fetch role and member steps end with an empty
@@ -258,8 +258,8 @@ Path: @/lib/features/recording/presentation/notifiers
     storyteller the server had rejected.
   - **Audio mutations** behind the IO seams: `downloadAndCache` (GCS download +
     `cacheDownloadedAudio`, throws on failure so the widget dismisses its
-    progress dialog and shows the error), `downloadForExport` (temp download for
-    share, throws), and `replaceAudio` (refuse another format or an unreadable
+    progress dialog and shows the error), `downloadInBrowser` (hands the browser
+    the server's signed address, throws), and `replaceAudio` (refuse another format or an unreadable
     file, import the picked file, write the row through
     `replaceAudioAndQueueResend` and ask for a sync pass without waiting for
     it; returns a `ReplaceAudioOutcome`). `undoReplaceAudio` gives the
@@ -722,8 +722,8 @@ Path: @/lib/features/recording/presentation/notifiers
   shared `_showSavedOnDeviceOnly` helper (ENG-399); `success` → the success
   notice or nothing). This is the same headless →
   result → widget-owns-UI boundary as the trim editor's `TrimSaveOutcome`. The
-  download paths instead **throw** (`downloadAndCache`, `downloadForExport`)
-  because the screen wraps them in a progress dialog it must dismiss.
+  download paths instead **throw** (`downloadAndCache`, `downloadInBrowser`)
+  and the screen shows the failure.
 - **`RecordingDetailState` has no value `==`/`hashCode` (ENG-194), even though
   it now holds a `LocalRecordingEntity` (ENG-199/ENG-200).** The entity carries
   value equality but the state wrapping it uses identity equality. The dedup that
