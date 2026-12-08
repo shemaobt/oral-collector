@@ -1025,13 +1025,20 @@ void main() {
       };
       const ficha = ('narrative', 'origin', 'casual', 'st-iraci');
 
-      Future<void> openTogether(WidgetTester tester, {String? deleted}) async {
+      Future<void> openTogether(
+        WidgetTester tester, {
+        String? deleted,
+        ValueListenable<bool>? shown,
+      }) async {
         await seedRecording(serverId: null, uploadStatus: 'local');
         await repo.updateRecording(
           recordingId,
           const LocalRecordingsCompanion(genreId: Value(kUnclassifiedGenreId)),
         );
-        for (final MapEntry(key: id, value: (title, about)) in others.entries) {
+        for (final MapEntry(key: id, value: (title, about)) in {
+          ...others,
+          'rec-4': ('cantiga', null),
+        }.entries) {
           await repo.insertRecording(
             LocalRecordingsCompanion.insert(
               id: id,
@@ -1048,15 +1055,24 @@ void main() {
             ),
           );
         }
+        await repo.updateRecording(
+          'rec-4',
+          const LocalRecordingsCompanion(
+            genreId: Value('discourse'),
+            registerId: Value('formal'),
+            storytellerId: Value('st-1'),
+          ),
+        );
         if (deleted != null) await repo.deleteRecording(deleted);
         await pumpScreen(
           tester,
+          shown: shown,
           overrides: [
             projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
             recentStorytellersProvider.overrideWith((_) async => [_iraci]),
             importedTogetherProvider.overrideWith(
               (_) => [
-                [recordingId, ...others.keys],
+                [recordingId, ...others.keys, 'rec-4'],
               ],
             ),
           ],
@@ -1083,8 +1099,8 @@ void main() {
         await answer(tester, 'Dona Iraci', l10n.saveForm_whatAboutRecording);
       }
 
-      Future<void> leave(WidgetTester tester, Finder by) async {
-        await tester.tap(by);
+      Future<void> leave(WidgetTester tester, [Finder? by]) async {
+        if (by != null) await tester.tap(by);
         for (var i = 0; i < 20; i++) {
           await tester.runAsync(() => Future<void>.delayed(Durations.short1));
           await tester.pump(Durations.short1);
@@ -1120,6 +1136,24 @@ void main() {
           'The river rose and took the bridge.',
         );
         await leave(tester, find.text(l10n.common_save));
+
+        expect(await stored(), {
+          'rec-2': own('rec-2', ficha),
+          'rec-3': own('rec-3', ficha),
+        });
+        await unmount(tester);
+      });
+
+      testWidgets('the page closed under the ficha still gives it to both', (
+        tester,
+      ) async {
+        final shown = ValueNotifier(true);
+        await openTogether(tester, shown: shown);
+        await answerAllButTheDescription(tester);
+
+        shown.value = false;
+        await tester.pump();
+        await leave(tester, find.text(l10n.saveForm_later));
 
         expect(await stored(), {
           'rec-2': own('rec-2', ficha),

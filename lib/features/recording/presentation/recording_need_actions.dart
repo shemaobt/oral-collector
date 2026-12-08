@@ -293,22 +293,24 @@ Future<List<LocalRecordingEntity>> _importedWith(
 }
 
 Future<List<RecordingMutationResult>> _giveFicha(
-  WidgetRef ref,
+  ProviderContainer container,
   LocalRecordingEntity ficha,
   List<LocalRecordingEntity> others,
 ) async => [
-  for (final other in others) ?await _takeFicha(ref, other.id, ficha),
+  for (final other in others) ?await _takeFicha(container, other.id, ficha),
 ];
 
 Future<RecordingMutationResult?> _takeFicha(
-  WidgetRef ref,
+  ProviderContainer container,
   String id,
   LocalRecordingEntity ficha,
 ) async {
-  final provider = recordingDetailProvider(id);
-  final hold = ref.listenManual(provider, (_, _) {});
+  final hold = container.listen(
+    recordingDetailProvider(id).notifier,
+    (_, _) {},
+  );
   try {
-    return await ref.read(provider.notifier).takeFichaOf(ficha);
+    return await hold.read().takeFichaOf(ficha);
   } finally {
     hold.close();
   }
@@ -330,81 +332,93 @@ Future<void> _fichaSteps(
   List<LocalRecordingEntity> others = const [],
 }) async {
   final provider = recordingDetailProvider(detailId);
-  var forOthers = false;
-  final saves = <Future<RecordingMutationResult>>[];
-  Future<RecordingMutationResult> track(Future<RecordingMutationResult> save) {
-    saves.add(save);
-    return save;
-  }
+  final container = ProviderScope.containerOf(context, listen: false);
+  final held = container.listen(provider, (_, _) {});
+  try {
+    var forOthers = false;
+    final saves = <Future<RecordingMutationResult>>[];
+    Future<RecordingMutationResult> track(
+      Future<RecordingMutationResult> save,
+    ) {
+      saves.add(save);
+      return save;
+    }
 
-  await showCompleteFichaSteps(
-    context,
-    recording: recording,
-    storyteller: storytellerNameOf(
-      recording,
-      resolved: ref.read(provider).resolvedStoryteller,
-      names: ref.read(storytellerNamesProvider).valueOrNull,
-    ),
-    asks: askAll ? FichaAsks.all : FichaAsks.missing,
-    others: others.isEmpty
-        ? null
-        : (
-            names: [for (final other in others) other.title ?? ''],
-            use: () => forOthers = true,
-          ),
-    onAnswer: (answer) => track(
-      ref
-          .read(provider.notifier)
-          .saveClassification(answer, reclassify: askAll),
-    ),
-    onStoryteller: (storyteller) => track(
-      ref
-          .read(provider.notifier)
-          .setStoryteller(
-            ref.read(provider).recording ?? recording,
-            storyteller,
-          ),
-    ),
-    onDescription: (description) {
-      final now = ref.read(provider).recording ?? recording;
-      return track(
+    await showCompleteFichaSteps(
+      context,
+      recording: recording,
+      storyteller: storytellerNameOf(
+        recording,
+        resolved: ref.read(provider).resolvedStoryteller,
+        names: ref.read(storytellerNamesProvider).valueOrNull,
+      ),
+      asks: askAll ? FichaAsks.all : FichaAsks.missing,
+      others: others.isEmpty
+          ? null
+          : (
+              names: [for (final other in others) other.title ?? ''],
+              use: () => forOthers = true,
+            ),
+      onAnswer: (answer) => track(
         ref
             .read(provider.notifier)
-            .saveDetails(
-              now,
-              title: (now.title ?? '').trim(),
-              description: description,
-              tried: {PendingMetadataField.description},
+            .saveClassification(answer, reclassify: askAll),
+      ),
+      onStoryteller: (storyteller) => track(
+        ref
+            .read(provider.notifier)
+            .setStoryteller(
+              ref.read(provider).recording ?? recording,
+              storyteller,
             ),
+      ),
+      onDescription: (description) {
+        final now = ref.read(provider).recording ?? recording;
+        return track(
+          ref
+              .read(provider.notifier)
+              .saveDetails(
+                now,
+                title: (now.title ?? '').trim(),
+                description: description,
+                tried: {PendingMetadataField.description},
+              ),
+        );
+      },
+    );
+    final outcomes = await Future.wait(saves);
+    final given = forOthers
+        ? await _giveFicha(
+            container,
+            held.read().recording ?? recording,
+            others,
+          )
+        : const <RecordingMutationResult>[];
+    if (!context.mounted) return;
+    final now = ref.read(provider).recording;
+    if (given.any(
+      (outcome) => !const {
+        RecordingMutationResult.success,
+        RecordingMutationResult.savedLocallyOnly,
+      }.contains(outcome),
+    )) {
+      showQuickNotice(
+        context,
+        AppLocalizations.of(context).recording_updateFailed,
+        tone: QuickNoticeTone.failed,
       );
-    },
-  );
-  final outcomes = await Future.wait(saves);
-  final given = forOthers
-      ? await _giveFicha(ref, ref.read(provider).recording ?? recording, others)
-      : const <RecordingMutationResult>[];
-  if (!context.mounted) return;
-  final now = ref.read(provider).recording;
-  if (given.any(
-    (outcome) => !const {
-      RecordingMutationResult.success,
-      RecordingMutationResult.savedLocallyOnly,
-    }.contains(outcome),
-  )) {
-    showQuickNotice(
-      context,
-      AppLocalizations.of(context).recording_updateFailed,
-      tone: QuickNoticeTone.failed,
-    );
-  } else if ([
-    ...outcomes,
-    ...given,
-  ].contains(RecordingMutationResult.savedLocallyOnly)) {
-    showSavedOnDeviceOnly(context);
-  } else if (!askAll && now != null && whatIsMissing(now).isEmpty) {
-    showQuickNotice(
-      context,
-      AppLocalizations.of(context).recording_fichaComplete,
-    );
+    } else if ([
+      ...outcomes,
+      ...given,
+    ].contains(RecordingMutationResult.savedLocallyOnly)) {
+      showSavedOnDeviceOnly(context);
+    } else if (!askAll && now != null && whatIsMissing(now).isEmpty) {
+      showQuickNotice(
+        context,
+        AppLocalizations.of(context).recording_fichaComplete,
+      );
+    }
+  } finally {
+    held.close();
   }
 }
