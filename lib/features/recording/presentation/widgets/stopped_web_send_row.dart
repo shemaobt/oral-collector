@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/utils/genre_helpers.dart';
@@ -47,7 +48,7 @@ class StoppedWebSendRow extends ConsumerWidget {
     if (!hasStoredAudio && onContinue != null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: SpacingScale.s12,
         children: [
           Text(
             l10n.recording_stoppedPickFile(name, length),
@@ -57,7 +58,7 @@ class StoppedWebSendRow extends ConsumerWidget {
             ),
           ),
           Row(
-            spacing: 8,
+            spacing: SpacingScale.s8,
             children: [
               discard,
               Expanded(
@@ -103,7 +104,7 @@ class StoppedWebSendRow extends ConsumerWidget {
             )
           : Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: 8,
+              spacing: SpacingScale.s8,
               children: [
                 discard,
                 AppButton(

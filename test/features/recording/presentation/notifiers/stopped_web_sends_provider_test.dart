@@ -150,7 +150,10 @@ void main() {
     expect(listed(c), isEmpty);
 
     putAnswer.complete(500);
-    await expectLater(sending, throwsA(anything));
+    await expectLater(
+      sending,
+      throwsA(isA<Exception>().having((e) => '$e', 'failure', contains('500'))),
+    );
     await settle();
 
     expect(listed(c), ['web_srv-1']);
