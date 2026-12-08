@@ -143,9 +143,8 @@ class RecordingDetailNotifier
       final viewer = ref.read(authNotifierProvider).currentUser?.id;
 
       if (kIsWeb) {
-        final server = await _apiRepo.getRecording(arg);
+        (:recording, :deletedOnServer) = await _askServer();
         if (_disposed) return;
-        recording = serverRecordingToLocal(server);
       } else {
         LocalRecording? seen(LocalRecording? row) =>
             row != null && shownTo(row, viewer) ? row : null;
@@ -161,11 +160,13 @@ class RecordingDetailNotifier
             (_needsGcsRefresh(current) ||
                 _needsUserRefresh(current) ||
                 _needsSendTime(current))) {
-          state = state.copyWith(
-            recording: entityShownTo(current, viewer),
-            isLoading: false,
-            isRefreshing: true,
-          );
+          if (!_needsUserRefresh(current)) {
+            state = state.copyWith(
+              recording: entityShownTo(current, viewer),
+              isLoading: false,
+              isRefreshing: true,
+            );
+          }
           final healed = await _healMetadata(current);
           if (healed == null) return;
           recording = healed.recording;
@@ -174,9 +175,8 @@ class RecordingDetailNotifier
 
         if (isOnline && recording == null && !deletedOnServer) {
           try {
-            final server = await _apiRepo.getRecording(arg);
+            (:recording, :deletedOnServer) = await _askServer();
             if (_disposed) return;
-            recording = serverRecordingToLocal(server);
           } catch (_) {}
         }
       }
@@ -189,6 +189,7 @@ class RecordingDetailNotifier
         clearRecording: entity == null,
         isLoading: false,
         isRefreshing: false,
+        isGone: entity == null && deletedOnServer,
       );
 
       if (isOnline && entity != null) {
@@ -210,6 +211,20 @@ class RecordingDetailNotifier
     }
   }
 
+  Future<({LocalRecording? recording, bool deletedOnServer})>
+  _askServer() async {
+    try {
+      final server = await _apiRepo.getRecording(arg);
+      return (
+        recording: serverRecordingToLocal(server),
+        deletedOnServer: false,
+      );
+    } catch (e) {
+      if (!isRecordingNotFound(e)) rethrow;
+      return (recording: null, deletedOnServer: true);
+    }
+  }
+
   /// Refreshes [current] from the server when its stored metadata is
   /// incomplete, and reads a 404 as "the server hard-deleted it".
   ///
@@ -228,7 +243,7 @@ class RecordingDetailNotifier
         local: current,
         server: server,
       );
-      await _localRepo.updateRecording(current.id, updates);
+      await _localRepo.updateRecordingIfUnchanged(current, updates);
       if (_disposed) return null;
       final reloaded = await _localRepo.getRecordingById(current.id);
       if (_disposed) return null;
@@ -686,14 +701,16 @@ class RecordingDetailNotifier
     _ServerWrite.accepted || _ServerWrite.unreachable => null,
   };
 
+  Future<RecordingMutationResult>? _toggling;
+
   Future<RecordingMutationResult> toggleCleaningStatus(
     LocalRecordingEntity recording,
-  ) => _writeCleaningStatus(
+  ) => _toggling ??= _writeCleaningStatus(
     recording,
     const {'none', 'cleaned'}.contains(recording.cleaningStatus)
         ? 'needs_cleaning'
         : 'none',
-  );
+  ).whenComplete(() => _toggling = null);
 
   Future<RecordingMutationResult> undoCleaningMark() async {
     final recording = state.recording;

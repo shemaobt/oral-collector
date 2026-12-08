@@ -248,6 +248,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "Stopim",
+  "recording_notFound": "Rekoding i no stap",
   "recording_gone": "Dispela rekoding i no stap hia moa.",
   "recording_seeRecordings": "Lukim ol rekoding",
   "recording_splitRecording": "Stretim Rekoding",

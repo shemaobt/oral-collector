@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
@@ -60,7 +61,10 @@ class RecordingGone extends StatelessWidget {
     return _Page(
       onBack: onBack,
       child: AppTile(
-        padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
+        padding: const EdgeInsets.symmetric(
+          vertical: 30,
+          horizontal: SpacingScale.s20,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 14,
@@ -109,17 +113,17 @@ class _Page extends StatelessWidget {
         bottom: false,
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            16,
+            SpacingScale.s16,
             6,
-            16,
-            24 + MediaQuery.paddingOf(context).bottom,
+            SpacingScale.s16,
+            SpacingScale.s24 + MediaQuery.paddingOf(context).bottom,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 18,
             children: [
               SizedBox(
-                height: 48,
+                height: SpacingScale.s48,
                 child: Row(
                   children: [
                     RoundButton.sign(

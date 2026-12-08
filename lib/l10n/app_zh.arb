@@ -255,6 +255,7 @@
     }
   },
   "recording_serviceNotificationStopAction": "停止",
+  "recording_notFound": "未找到录音",
   "recording_gone": "这段录音已不在这里。",
   "recording_seeRecordings": "查看录音",
   "recording_splitRecording": "编辑录音",

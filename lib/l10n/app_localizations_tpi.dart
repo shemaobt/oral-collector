@@ -842,6 +842,9 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'Stopim';
 
   @override
+  String get recording_notFound => 'Rekoding i no stap';
+
+  @override
   String get recording_gone => 'Dispela rekoding i no stap hia moa.';
 
   @override

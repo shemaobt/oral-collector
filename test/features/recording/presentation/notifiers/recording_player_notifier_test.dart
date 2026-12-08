@@ -186,6 +186,32 @@ void main() {
       },
     );
 
+    test('a recording playing from its file keeps playing when its address '
+        'arrives', () async {
+      final mockPlayer = _MockAudioPlayer();
+      _stubBasicPlayerStubs(mockPlayer);
+      when(() => mockPlayer.setFilePath(any())).thenAnswer((_) async => null);
+      final container = _container(
+        mockPlayer: mockPlayer,
+        resolver: (path) async => '/docs/$path',
+      );
+      final notifier = container.read(
+        recordingPlayerProvider(_recordingId).notifier,
+      );
+      await notifier.load(filePath: 'recording.m4a');
+      final seen = <RecordingPlayerState>[];
+      container.listen(
+        recordingPlayerProvider(_recordingId),
+        (_, next) => seen.add(next),
+      );
+
+      await notifier.load(filePath: 'recording.m4a', url: 'https://gcs/in.m4a');
+
+      verify(() => mockPlayer.setFilePath(any())).called(1);
+      verifyNever(() => mockPlayer.setUrl(any()));
+      expect(seen, isEmpty);
+    });
+
     test(
       'when local file is missing and url is provided, falls back to setUrl',
       () async {

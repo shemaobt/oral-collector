@@ -843,6 +843,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'إيقاف';
 
   @override
+  String get recording_notFound => 'التسجيل غير موجود';
+
+  @override
   String get recording_gone => 'هذا التسجيل لم يعد هنا.';
 
   @override

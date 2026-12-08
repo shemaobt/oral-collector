@@ -858,6 +858,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'Parar';
 
   @override
+  String get recording_notFound => 'Gravação não encontrada';
+
+  @override
   String get recording_gone => 'Esta gravação não está mais aqui.';
 
   @override

@@ -846,6 +846,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'बंद करें';
 
   @override
+  String get recording_notFound => 'रिकॉर्डिंग नहीं मिली';
+
+  @override
   String get recording_gone => 'यह रिकॉर्डिंग अब यहाँ नहीं है।';
 
   @override

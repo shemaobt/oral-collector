@@ -858,6 +858,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_serviceNotificationStopAction => 'Detener';
 
   @override
+  String get recording_notFound => 'Grabación no encontrada';
+
+  @override
   String get recording_gone => 'Esta grabación ya no está aquí.';
 
   @override

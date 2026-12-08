@@ -811,6 +811,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_serviceNotificationStopAction => '停止';
 
   @override
+  String get recording_notFound => '未找到录音';
+
+  @override
   String get recording_gone => '这段录音已不在这里。';
 
   @override

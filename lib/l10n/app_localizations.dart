@@ -1556,6 +1556,12 @@ abstract class AppLocalizations {
   /// **'Stop'**
   String get recording_serviceNotificationStopAction;
 
+  /// No description provided for @recording_notFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording not found'**
+  String get recording_notFound;
+
   /// The recording's page when the recording was deleted, for example on another phone
   ///
   /// In en, this message translates to:
