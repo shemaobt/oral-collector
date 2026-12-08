@@ -97,7 +97,7 @@ class AppTable extends StatelessWidget {
     double wide(String text, TextStyle? style) {
       var shown = DefaultTextStyle.of(context).style.merge(style);
       if (MediaQuery.boldTextOf(context)) {
-        shown = shown.copyWith(fontWeight: FontWeight.w600);
+        shown = shown.copyWith(fontWeight: FontWeight.bold);
       }
       painter
         ..text = TextSpan(text: text, style: shown)

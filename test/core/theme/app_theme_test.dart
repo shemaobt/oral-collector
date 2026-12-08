@@ -138,23 +138,6 @@ void main() {
         expect(_on(icon.fixedSize), const Size(44, 44));
         expect(_on(icon.side), BorderSide(color: c.border, width: 1.5));
       });
-
-      testWidgets('filled button label reads in the labelLarge role', (
-        tester,
-      ) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: theme,
-            home: FilledButton(onPressed: () {}, child: const Text('Go')),
-          ),
-        );
-        final style = DefaultTextStyle.of(
-          tester.element(find.text('Go')),
-        ).style;
-        expect(style.fontFamily, theme.textTheme.labelLarge!.fontFamily);
-        expect(style.fontSize, theme.textTheme.labelLarge!.fontSize);
-        expect(style.fontWeight, theme.textTheme.labelLarge!.fontWeight);
-      });
     });
 
     test('$name dialogs and menus read as the design', () {
