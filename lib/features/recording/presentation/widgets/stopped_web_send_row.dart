@@ -9,6 +9,7 @@ import '../../../../shared/utils/genre_helpers.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_disc.dart';
 import '../../../../shared/widgets/app_row.dart';
+import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/upload_status_badge.dart';
@@ -57,20 +58,15 @@ class StoppedWebSendRow extends ConsumerWidget {
               color: AppColors.of(context).foreground,
             ),
           ),
-          Row(
-            spacing: SpacingScale.s8,
-            children: [
-              discard,
-              Expanded(
-                child: AppButton(
-                  label: l10n.recording_pickFileAgain,
-                  sign: Sign.file,
-                  size: HandCutButtonSize.small,
-                  onPressed: onContinue,
-                ),
-              ),
-            ],
-          ),
+          _Actions([
+            discard,
+            AppButton(
+              label: l10n.recording_pickFileAgain,
+              sign: Sign.file,
+              size: HandCutButtonSize.small,
+              onPressed: onContinue,
+            ),
+          ]),
         ],
       );
     }
@@ -80,7 +76,17 @@ class StoppedWebSendRow extends ConsumerWidget {
       ),
     );
     final size = send.fileSizeBytes;
-    return AppRow(
+    final actions = _Actions([
+      discard,
+      AppButton(
+        label: l10n.common_continue,
+        sign: Sign.up,
+        size: HandCutButtonSize.small,
+        onPressed: onContinue,
+      ),
+    ]);
+    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+    final row = AppRow(
       kind: AppRowKind.needsYou,
       lead: AppDisc(
         tone: DiscTone.onCard,
@@ -102,19 +108,30 @@ class StoppedWebSendRow extends ConsumerWidget {
               percent: sendingPercent,
               compact: true,
             )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: SpacingScale.s8,
-              children: [
-                discard,
-                AppButton(
-                  label: l10n.common_continue,
-                  sign: Sign.up,
-                  size: HandCutButtonSize.small,
-                  onPressed: onContinue,
-                ),
-              ],
-            ),
+          : wide
+          ? actions
+          : null,
+    );
+    if (onContinue == null || wide) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SpacingScale.s8,
+      children: [row, actions],
     );
   }
+}
+
+class _Actions extends StatelessWidget {
+  const _Actions(this.children);
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => OverflowBar(
+    alignment: MainAxisAlignment.end,
+    overflowAlignment: OverflowBarAlignment.end,
+    spacing: SpacingScale.s8,
+    overflowSpacing: SpacingScale.s8,
+    children: children,
+  );
 }
