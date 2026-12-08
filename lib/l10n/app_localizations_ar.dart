@@ -796,7 +796,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'استخدم هذه البيانات للتسجيلات الـ $count',
+      other: 'استخدم هذه البيانات لـ $count تسجيل',
+      many: 'استخدم هذه البيانات لـ $count تسجيلًا',
+      few: 'استخدم هذه البيانات لـ $count تسجيلات',
+      two: 'استخدم هذه البيانات للتسجيلين الآخرين',
       one: 'استخدم هذه البيانات للتسجيل الآخر',
     );
     return '$_temp0';
