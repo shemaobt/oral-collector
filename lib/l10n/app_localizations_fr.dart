@@ -1199,44 +1199,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une partie de l\'enregistrement doit rester.';
 
   @override
-  String get trim_segments => 'Segments';
-
-  @override
-  String get trim_restoreAll => 'Tout restaurer';
-
-  @override
-  String get trim_instructions =>
-      'Appuyez sur la forme d\'onde ci-dessus pour placer\ndes marqueurs de division et diviser cet enregistrement';
-
-  @override
   String get trim_splitting => 'Découpage';
-
-  @override
-  String trim_saveSegments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Sauvegarder $count segments',
-      one: 'Sauvegarder 1 segment',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trim_addSplitsFirst => 'Ajoutez d\'abord des divisions';
-
-  @override
-  String get trim_applyBoost => 'Appliquer le volume';
-
-  @override
-  String get trim_saveChoiceBody =>
-      'Seul « Enregistrer comme nouvel enregistrement » conserve l\'enregistrement original.';
-
-  @override
-  String get trim_keepSegmentsSeparate => 'Garder les segments séparés';
-
-  @override
-  String get trim_removeStretch => 'Supprimer le passage';
 
   @override
   String get trim_savedAsNewRecording =>
@@ -1262,15 +1225,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trim_saveAsNewMeta => 'L\'original reste inchangé.';
-
-  @override
-  String get trim_stretchRemoved => 'Passage supprimé';
-
-  @override
-  String get trim_saveConfirmTitle => 'Enregistrer les modifications ?';
-
-  @override
-  String get trim_copyFromPrevious => 'Copier du précédent';
 
   @override
   String get trim_volume => 'Volume';
@@ -3570,16 +3524,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_audioFileNotFound => 'Fichier audio introuvable';
 
   @override
-  String trim_segmentRemoved(int index) {
-    return 'Segment $index — supprimé';
-  }
-
-  @override
-  String trim_segmentOfTotal(int index, int total) {
-    return 'Segment $index sur $total';
-  }
-
-  @override
   String get recovery_interruptedTitle => 'Enregistrements interrompus';
 
   @override
@@ -3747,9 +3691,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Qui raconte cette histoire.';
-
-  @override
-  String get trim_excludeRange => 'Exclure l\'extrait';
 
   @override
   String get recordings_viewAll => 'Tout';

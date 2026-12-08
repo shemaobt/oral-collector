@@ -1117,42 +1117,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_atLeastOneSegment => '录音至少要保留一段。';
 
   @override
-  String get trim_segments => '片段';
-
-  @override
-  String get trim_restoreAll => '全部恢复';
-
-  @override
-  String get trim_instructions => '点击上方波形图放置\n分割标记来分割此录音';
-
-  @override
   String get trim_splitting => '正在分割';
-
-  @override
-  String trim_saveSegments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '保存 $count 个片段',
-      one: '保存 1 个片段',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trim_addSplitsFirst => '请先添加分割点';
-
-  @override
-  String get trim_applyBoost => '应用音量';
-
-  @override
-  String get trim_saveChoiceBody => '只有“另存为新录音”会保留原始录音。';
-
-  @override
-  String get trim_keepSegmentsSeparate => '保持片段分开';
-
-  @override
-  String get trim_removeStretch => '删除片段';
 
   @override
   String get trim_savedAsNewRecording => '已另存为新录音';
@@ -1177,15 +1142,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_saveAsNewMeta => '原录音保持不变。';
-
-  @override
-  String get trim_stretchRemoved => '片段已删除';
-
-  @override
-  String get trim_saveConfirmTitle => '保存更改？';
-
-  @override
-  String get trim_copyFromPrevious => '从上一个复制';
 
   @override
   String get trim_volume => '音量';
@@ -3332,16 +3288,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_audioFileNotFound => '未找到音频文件';
 
   @override
-  String trim_segmentRemoved(int index) {
-    return '片段 $index — 已移除';
-  }
-
-  @override
-  String trim_segmentOfTotal(int index, int total) {
-    return '片段 $index，共 $total 个';
-  }
-
-  @override
   String get recovery_interruptedTitle => '已中断的录音';
 
   @override
@@ -3498,9 +3444,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_pendencyStorytellerContext => '谁讲述了这个故事。';
-
-  @override
-  String get trim_excludeRange => '排除片段';
 
   @override
   String get recordings_viewAll => '全部';

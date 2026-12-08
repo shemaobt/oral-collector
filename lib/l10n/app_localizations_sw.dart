@@ -1184,44 +1184,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_atLeastOneSegment => 'Sehemu moja ya rekodi lazima ibaki.';
 
   @override
-  String get trim_segments => 'Sehemu';
-
-  @override
-  String get trim_restoreAll => 'Rejesha zote';
-
-  @override
-  String get trim_instructions =>
-      'Gusa kwenye wimbi la sauti hapo juu ili kuweka\nalama za kugawa na kugawa rekodi hii';
-
-  @override
   String get trim_splitting => 'Inagawanya';
-
-  @override
-  String trim_saveSegments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Hifadhi sehemu $count',
-      one: 'Hifadhi sehemu 1',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trim_addSplitsFirst => 'Ongeza migawanyo kwanza';
-
-  @override
-  String get trim_applyBoost => 'Weka sauti';
-
-  @override
-  String get trim_saveChoiceBody =>
-      'Ni \"Hifadhi kama rekodi mpya\" pekee inayobakiza rekodi ya awali.';
-
-  @override
-  String get trim_keepSegmentsSeparate => 'Weka sehemu tofauti';
-
-  @override
-  String get trim_removeStretch => 'Ondoa kipande';
 
   @override
   String get trim_savedAsNewRecording => 'Imehifadhiwa kama rekodi mpya';
@@ -1246,15 +1209,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_saveAsNewMeta => 'Asili inabaki vilevile.';
-
-  @override
-  String get trim_stretchRemoved => 'Kipande kimeondolewa';
-
-  @override
-  String get trim_saveConfirmTitle => 'Hifadhi mabadiliko?';
-
-  @override
-  String get trim_copyFromPrevious => 'Nakili kutoka iliyotangulia';
 
   @override
   String get trim_volume => 'Sauti';
@@ -3512,16 +3466,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_audioFileNotFound => 'Faili ya sauti haijapatikana';
 
   @override
-  String trim_segmentRemoved(int index) {
-    return 'Sehemu $index — imeondolewa';
-  }
-
-  @override
-  String trim_segmentOfTotal(int index, int total) {
-    return 'Sehemu $index kati ya $total';
-  }
-
-  @override
   String get recovery_interruptedTitle => 'Rekodi zilizokatizwa';
 
   @override
@@ -3685,9 +3629,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_pendencyStorytellerContext =>
       'Ni nani anayesimulia hadithi hii.';
-
-  @override
-  String get trim_excludeRange => 'Ondoa sehemu';
 
   @override
   String get recordings_viewAll => 'Zote';

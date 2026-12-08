@@ -160,7 +160,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr'],
     reason: '"Exhortation" e "Sermon" são as grafias francesas.',
   ),
-  'trim_segments': (locales: ['fr'], reason: '"Segments" é a grafia francesa.'),
   'register_ceremonial': (
     locales: ['es'],
     reason: '"Ceremonial" é a grafia espanhola.',
