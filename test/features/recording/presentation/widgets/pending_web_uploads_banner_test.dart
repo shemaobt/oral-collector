@@ -33,6 +33,7 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -128,7 +129,8 @@ List<Object> stillStopped(WidgetTester tester) => ProviderScope.containerOf(
   tester.element(find.byType(PendingWebUploadsBanner)),
 ).read(stoppedWebSendsProvider);
 
-int rowCount(WidgetTester tester) => find.text('Descartar').evaluate().length;
+int rowCount(WidgetTester tester) =>
+    find.text('Descartar').hitTestable().evaluate().length;
 
 class _NoHold implements WebSendsHolder {
   @override
@@ -202,7 +204,15 @@ void main() {
         ),
       );
 
-  Future<void> pumpBanner(WidgetTester tester) async {
+  Future<void> pumpBanner(
+    WidgetTester tester, {
+    double? width,
+    double textScale = 1,
+  }) async {
+    if (width != null) {
+      await tester.binding.setSurfaceSize(Size(width, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+    }
     final storage = _Storage();
     when(
       () => storage.read(key: any(named: 'key')),
@@ -264,11 +274,25 @@ void main() {
           recordingsListNotifierProvider.overrideWith(_StubRecordingsList.new),
           signedInAs('A'),
         ],
-        child: const MaterialApp(
-          locale: Locale('pt'),
+        child: MaterialApp(
+          locale: const Locale('pt'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: PendingWebUploadsBanner()),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: ListView(
+              children: const [
+                PendingWebUploadsBanner(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -518,6 +542,44 @@ void main() {
     expect(upload.uploaded, hasLength(1));
   });
 
+  for (final width in [320.0, 390.0, 1280.0]) {
+    testWidgets('at $width px and 2.0x text every action of a stopped send '
+        'can be reached', (tester) async {
+      final key = recordingKey(7);
+      await browserStorage.write(key, recordedBytes(4096));
+      await pendingRow(
+        id: 'rec-stored',
+        localFilePath: key,
+        fileSizeBytes: 4096,
+      );
+      await pendingRow(
+        id: 'rec-gone',
+        localFilePath: '',
+        fileSizeBytes: 4096,
+        createdAt: DateTime.utc(2026, 8, 19, 11),
+      );
+
+      await pumpBanner(tester, width: width, textScale: 2);
+      await pumpUntil(tester, () => rowCount(tester) == 2);
+
+      for (final word in ['Descartar', 'Continuar', 'Escolher o arquivo']) {
+        for (final action in find.text(word).evaluate()) {
+          final rect = tester.getRect(find.byWidget(action.widget));
+          expect(rect.left, greaterThanOrEqualTo(0), reason: word);
+          expect(rect.right, lessThanOrEqualTo(width), reason: word);
+          final label = tester.renderObject<RenderParagraph>(
+            find.byWidget(action.widget),
+          );
+          expect(label.didExceedMaxLines, isFalse, reason: word);
+        }
+        await tester.ensureVisible(find.text(word).first);
+        await tester.pump();
+        expect(find.text(word).hitTestable(), findsWidgets, reason: word);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   group('Descartar', () {
     late String key;
 
@@ -537,6 +599,32 @@ void main() {
       await pumpUntil(tester, () => rowCount(tester) == rows - 1);
       await noticeReady(tester);
     }
+
+    testWidgets('one stopped send: the block leaves with the motion and '
+        'Desfazer brings it back with the motion', (tester) async {
+      await browserStorage.write(key, recordedBytes(4096));
+      await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
+      await pumpBanner(tester);
+      double height() => tester
+          .getSize(find.byType(PendingWebUploadsBanner, skipOffstage: false))
+          .height;
+      final full = height();
+
+      await tester.tap(find.text('Descartar'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.text('Precisa de você'), findsOneWidget);
+      expect(height(), greaterThan(0));
+      await pumpUntil(tester, () => height() == 0);
+      expect(height(), 0);
+
+      await noticeReady(tester);
+      await tester.tap(find.text('Desfazer'), warnIfMissed: false);
+      await pumpUntil(tester, () => height() > 0);
+      expect(height(), lessThan(full));
+      await pumpUntil(tester, () => height() == full);
+      expect(height(), full);
+    });
 
     testWidgets('1 — the row leaves the block, and the row and the audio stay '
         'in the browser while the notice shows', (tester) async {
