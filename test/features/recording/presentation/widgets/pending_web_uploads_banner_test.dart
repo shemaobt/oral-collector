@@ -26,6 +26,7 @@
 ///   settles; [pumpUntil] waits for the thing the test is actually about.
 library;
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
@@ -42,13 +43,19 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/platform/web_file_store.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/pending_web_upload_card.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/stopped_web_sends_provider.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/pending_web_uploads_banner.dart';
 import 'package:oral_collector/features/sync/data/services/resumable_upload_service.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -61,6 +68,7 @@ import '../../../../support/sync_engine_api.dart';
 /// apart from "the bytes were readable" only through what it kept.
 class _SpyUploadService extends Fake implements ResumableUploadService {
   final uploaded = <FileSource>[];
+  Completer<void>? held;
 
   @override
   Future<ResumableUploadResult> uploadFromSource({
@@ -71,11 +79,24 @@ class _SpyUploadService extends Fake implements ResumableUploadService {
     void Function(int bytesSent, int totalBytes)? onProgress,
   }) async {
     uploaded.add(source);
+    await held?.future;
     return const ResumableUploadResult(success: true);
   }
 }
 
 class _Storage extends Mock implements FlutterSecureStorage {}
+
+class _NoGenres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState();
+}
+
+class _InProject extends ProjectNotifier {
+  @override
+  ProjectState build() => const ProjectState(
+    activeProject: Project(id: 'proj-1', name: 'P', languageId: 'pt'),
+  );
+}
 
 /// The list refetch the banner kicks off after a successful resume is not what
 /// these tests are about; this keeps it from reaching the network.
@@ -101,8 +122,19 @@ Future<void> pumpUntil(
   }
 }
 
-int cardCount(WidgetTester tester) =>
-    find.byType(PendingWebUploadCard).evaluate().length;
+List<Object> stillStopped(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(PendingWebUploadsBanner)),
+).read(stoppedWebSendsProvider);
+
+int rowCount(WidgetTester tester) => find.text('Descartar').evaluate().length;
+
+class _NoHold implements WebSendsHolder {
+  @override
+  void hold(String id) {}
+
+  @override
+  void release(String id) {}
+}
 
 void main() {
   LiveTestWidgetsFlutterBinding.ensureInitialized();
@@ -117,6 +149,7 @@ void main() {
   /// is. Null answers the way a person who cancels the dialog does.
   late int pickerOpened;
   late FileSource? pickedFile;
+  late bool deletesFail;
 
   setUp(() {
     browserStorage = WebFileStore(newIdbFactoryMemory());
@@ -127,6 +160,7 @@ void main() {
     requests = [];
     pickerOpened = 0;
     pickedFile = null;
+    deletesFail = false;
   });
 
   Uint8List recordedBytes(int length) =>
@@ -144,6 +178,7 @@ void main() {
     DateTime? createdAt,
     String owner = 'A',
     String format = 'webm',
+    int uploadedBytes = 0,
   }) => db
       .into(db.localRecordings)
       .insert(
@@ -153,6 +188,8 @@ void main() {
           genreId: 'genre-1',
           title: Value(title),
           fileSizeBytes: Value(fileSizeBytes),
+          uploadedBytes: Value(uploadedBytes),
+          durationSeconds: const Value(305),
           format: Value(format),
           localFilePath: localFilePath,
           uploadStatus: const Value('web_uploading'),
@@ -164,31 +201,36 @@ void main() {
       );
 
   Future<void> pumpBanner(WidgetTester tester) async {
+    final storage = _Storage();
+    when(
+      () => storage.read(key: any(named: 'key')),
+    ).thenAnswer((_) async => 'token');
+    final auth = AuthenticatedClient(
+      client: MockClient((request) async {
+        requests.add('${request.method} ${request.url.path}');
+        return http.Response('{}', deletesFail ? 503 : 200);
+      }),
+      storage: storage,
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           isWebPlatformProvider.overrideWithValue(true),
           localRecordingRepositoryProvider.overrideWithValue(repo),
           resumableUploadServiceProvider.overrideWithValue(upload),
-          directRecordingUploaderProvider.overrideWith((_) {
-            final storage = _Storage();
-            when(
-              () => storage.read(key: any(named: 'key')),
-            ).thenAnswer((_) async => 'token');
-            final auth = AuthenticatedClient(
-              client: MockClient((request) async {
-                requests.add('${request.method} ${request.url.path}');
-                return http.Response('{}', 200);
-              }),
-              storage: storage,
-            );
-            return DirectRecordingUploader(
+          directRecordingUploaderProvider.overrideWith(
+            (_) => DirectRecordingUploader(
+              busy: _NoHold(),
               client: auth,
               recordingApi: apiRepoFor(auth),
               resumableUploadService: upload,
               recordingRepo: repo,
-            );
-          }),
+            ),
+          ),
+          recordingApiRepositoryProvider.overrideWithValue(apiRepoFor(auth)),
+          projectNotifierProvider.overrideWith(_InProject.new),
+          genreNotifierProvider.overrideWith(_NoGenres.new),
+          storytellerNamesProvider.overrideWith((ref) => const {}),
           fileExistsProvider.overrideWithValue(browserStorage.exists),
           readFileBytesProvider.overrideWithValue(browserStorage.read),
           deleteFileProvider.overrideWithValue(browserStorage.delete),
@@ -202,30 +244,42 @@ void main() {
           signedInAs('A'),
         ],
         child: const MaterialApp(
+          locale: Locale('pt'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: PendingWebUploadsBanner()),
         ),
       ),
     );
-    await pumpUntil(tester, () => cardCount(tester) > 0);
+    await pumpUntil(tester, () => rowCount(tester) > 0);
   }
 
-  Future<void> tapResume(WidgetTester tester, {int card = 0}) async {
-    await tester.tap(
-      find.descendant(
-        of: find.byType(PendingWebUploadCard).at(card),
-        matching: find.byType(FilledButton),
-      ),
-    );
-    // The button takes its spinner in the frame right after the tap, and the
-    // resume is over when it gives it back — whether the row survived or was
-    // cleared away. Waiting for the spinner to appear first is what keeps the
-    // wait from ending before the work has started.
+  Future<void> tapContinue(
+    WidgetTester tester, {
+    String word = 'Continuar',
+  }) async {
+    await tester.tap(find.text(word).first);
     await tester.pump();
     await pumpUntil(
       tester,
-      () => find.byType(CircularProgressIndicator).evaluate().isEmpty,
+      () => find.textContaining('Enviando').evaluate().isEmpty,
+    );
+  }
+
+  Future<void> noticeReady(WidgetTester tester) async {
+    await pumpUntil(tester, () => find.text('Desfazer').evaluate().isNotEmpty);
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  Future<void> closeNotice(WidgetTester tester) async {
+    await tester.fling(
+      find.text('Envio descartado'),
+      const Offset(0, 300),
+      1000,
+    );
+    await pumpUntil(
+      tester,
+      () => find.text('Envio descartado').evaluate().isEmpty,
     );
   }
 
@@ -247,26 +301,29 @@ void main() {
 
     await pumpBanner(tester);
 
-    expect(cardCount(tester), 1);
+    expect(rowCount(tester), 1);
     expect(find.textContaining('Ana'), findsOneWidget);
   });
 
-  testWidgets('resumes from the stored audio without asking for the file', (
+  testWidgets(
+    '«Continuar» sends the stored audio without asking for the file',
+    (tester) async {
+      final key = recordingKey(1);
+      final bytes = recordedBytes(4096);
+      await browserStorage.write(key, bytes);
+      await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
+
+      await pumpBanner(tester);
+      await tapContinue(tester);
+
+      expect(pickerOpened, 0);
+      expect(upload.uploaded, hasLength(1));
+    },
+  );
+
+  testWidgets('«Continuar» sends a stored m4a recording as audio/mp4', (
     tester,
   ) async {
-    final key = recordingKey(1);
-    final bytes = recordedBytes(4096);
-    await browserStorage.write(key, bytes);
-    await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
-
-    await pumpBanner(tester);
-    await tapResume(tester);
-
-    expect(pickerOpened, 0);
-    expect(upload.uploaded, hasLength(1));
-  });
-
-  testWidgets('sends a stored m4a recording as audio/mp4', (tester) async {
     const key = 'web_record_1.m4a';
     await browserStorage.write(key, recordedBytes(4096));
     await pendingRow(
@@ -277,29 +334,30 @@ void main() {
     );
 
     await pumpBanner(tester);
-    await tapResume(tester);
+    await tapContinue(tester);
 
     expect(upload.uploaded.single.mimeType, 'audio/mp4');
   });
 
-  testWidgets('asks for the file when the row carries no address', (
-    tester,
-  ) async {
-    await pendingRow(id: 'rec-1', localFilePath: '', fileSizeBytes: 4096);
-    pickedFile = FileSource.fromBytes(
-      recordedBytes(4096),
-      name: 'gravacao.webm',
-      mimeType: 'audio/webm',
-    );
+  testWidgets(
+    '«Escolher o arquivo» asks for the file when the row carries no address',
+    (tester) async {
+      await pendingRow(id: 'rec-1', localFilePath: '', fileSizeBytes: 4096);
+      pickedFile = FileSource.fromBytes(
+        recordedBytes(4096),
+        name: 'gravacao.webm',
+        mimeType: 'audio/webm',
+      );
 
-    await pumpBanner(tester);
-    await tapResume(tester);
+      await pumpBanner(tester);
+      await tapContinue(tester, word: 'Escolher o arquivo');
 
-    expect(pickerOpened, 1);
-    expect(upload.uploaded, hasLength(1));
-  });
+      expect(pickerOpened, 1);
+      expect(upload.uploaded, hasLength(1));
+    },
+  );
 
-  testWidgets('refuses a file of a different size and keeps the row', (
+  testWidgets('«Escolher o arquivo» refuses another file and keeps the row', (
     tester,
   ) async {
     await pendingRow(id: 'rec-1', localFilePath: '', fileSizeBytes: 4096);
@@ -310,98 +368,233 @@ void main() {
     );
 
     await pumpBanner(tester);
-    await tapResume(tester);
+    await tapContinue(tester, word: 'Escolher o arquivo');
 
     expect(pickerOpened, 1);
     expect(upload.uploaded, isEmpty);
     expect(await repo.getPendingWebUploads(), hasLength(1));
+    expect(
+      find.text(
+        'Esse não é o mesmo arquivo. Escolha o que você estava enviando.',
+      ),
+      findsOneWidget,
+    );
+    expect(rowCount(tester), 1);
   });
 
-  testWidgets('asks for the file when the address finds no bytes', (
-    tester,
-  ) async {
-    // A row written before the address was real carries an invented name, and a
-    // recording the 24-hour sweep already collected leaves a real key with
-    // nothing under it. Neither is an error: both are "ask for the file".
-    await pendingRow(
-      id: 'rec-1',
-      localFilePath: 'web_import_1755600000000_srv-1',
-      fileSizeBytes: 4096,
-    );
-    pickedFile = FileSource.fromBytes(
-      recordedBytes(4096),
-      name: 'gravacao.webm',
-      mimeType: 'audio/webm',
-    );
+  testWidgets(
+    '«Escolher o arquivo» asks for the file when the address finds no bytes',
+    (tester) async {
+      // A row written before the address was real carries an invented name, and a
+      // recording the 24-hour sweep already collected leaves a real key with
+      // nothing under it. Neither is an error: both are "ask for the file".
+      await pendingRow(
+        id: 'rec-1',
+        localFilePath: 'web_import_1755600000000_srv-1',
+        fileSizeBytes: 4096,
+      );
+      pickedFile = FileSource.fromBytes(
+        recordedBytes(4096),
+        name: 'gravacao.webm',
+        mimeType: 'audio/webm',
+      );
 
-    await pumpBanner(tester);
-    await tapResume(tester);
+      await pumpBanner(tester);
+      await tapContinue(tester, word: 'Escolher o arquivo');
 
-    expect(pickerOpened, 1);
-    expect(upload.uploaded, hasLength(1));
-    expect(tester.takeException(), isNull);
-  });
+      expect(pickerOpened, 1);
+      expect(upload.uploaded, hasLength(1));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('says something different when the audio is still here', (
-    tester,
-  ) async {
-    // Same title and same size on every row, so the only thing that can differ
-    // between the bodies is the sentence itself.
-    //
-    // Three rows, because "the app does not have the audio" has two shapes and
-    // only one of them is an empty address. The third row carries an address
-    // that reads like a real key and has nothing under it — a row written
-    // before ENG-427, or a recording the 24-hour sweep already collected. It
-    // has to read as the same "hand me the file" as the empty one: telling
-    // someone the upload will carry on from where it stopped when the bytes are
-    // gone is the same lie as this issue's, pointed the other way.
+  testWidgets('says where the send stopped when the audio is still here, '
+      'and asks for the file again when it is not', (tester) async {
     final key = recordingKey(2);
     await browserStorage.write(key, recordedBytes(4096));
     await pendingRow(
       id: 'rec-stored',
       localFilePath: key,
       fileSizeBytes: 4096,
+      uploadedBytes: 1721,
+      title: 'Canto de roda',
       createdAt: DateTime.utc(2026, 8, 19, 10),
     );
     await pendingRow(
       id: 'rec-no-address',
       localFilePath: '',
       fileSizeBytes: 4096,
+      title: 'Cantiga',
       createdAt: DateTime.utc(2026, 8, 19, 11),
     );
     await pendingRow(
       id: 'rec-dead-address',
       localFilePath: 'web_import_1755600000000_srv-1',
       fileSizeBytes: 4096,
+      title: 'Reza',
       createdAt: DateTime.utc(2026, 8, 19, 12),
     );
 
     await pumpBanner(tester);
-    await pumpUntil(tester, () => cardCount(tester) == 3);
+    await pumpUntil(tester, () => rowCount(tester) == 3);
 
-    final cards = find.byType(PendingWebUploadCard);
-    expect(cards, findsNWidgets(3));
+    expect(find.text('Precisa de você'), findsOneWidget);
+    expect(find.text('Canto de roda'), findsOneWidget);
+    expect(find.textContaining('5:05 · o envio parou em 42%'), findsOneWidget);
+    expect(find.text('Continuar'), findsOneWidget);
+    for (final name in ['Cantiga', 'Reza']) {
+      expect(
+        find.text(
+          '$name · 5:05. Escolha de novo o mesmo arquivo para continuar.',
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('Escolher o arquivo'), findsNWidgets(2));
+  });
 
-    String bodyOf(int card) => tester
-        .widgetList<Text>(
-          find.descendant(
-            of: cards.at(card),
-            matching: find.textContaining('Uma gravação longa'),
-          ),
-        )
-        .single
-        .data!;
-
-    final storedBody = bodyOf(0);
-    final pickFileBody = bodyOf(1);
-    final deadAddressBody = bodyOf(2);
-
-    expect(storedBody, isNot(pickFileBody));
-    expect(
-      find.descendant(of: cards.at(0), matching: find.text(pickFileBody)),
-      findsNothing,
+  testWidgets('a send without a name is called by when it was recorded', (
+    tester,
+  ) async {
+    await pendingRow(
+      id: 'rec-1',
+      localFilePath: '',
+      fileSizeBytes: 4096,
+      title: '',
     );
-    expect(deadAddressBody, pickFileBody);
+
+    await pumpBanner(tester);
+
+    expect(
+      find.textContaining(RegExp(r'^\S.* · 5:05\. Escolha de novo')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a send being continued here cannot be continued again', (
+    tester,
+  ) async {
+    final key = recordingKey(4);
+    await browserStorage.write(key, recordedBytes(4096));
+    await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
+    upload.held = Completer<void>();
+
+    await pumpBanner(tester);
+    await tester.tap(find.text('Continuar'));
+    await pumpUntil(tester, () => upload.uploaded.isNotEmpty);
+    await tester.pump();
+
+    expect(find.textContaining('Enviando'), findsOneWidget);
+    expect(find.text('Continuar'), findsNothing);
+    expect(find.text('Descartar'), findsNothing);
+    expect(stillStopped(tester), isEmpty);
+
+    upload.held!.complete();
+    await pumpUntil(
+      tester,
+      () => find.text('Precisa de você').evaluate().isEmpty,
+    );
+    expect(upload.uploaded, hasLength(1));
+  });
+
+  group('Descartar', () {
+    late String key;
+
+    setUp(() => key = recordingKey(5));
+
+    Future<void> discardOne(WidgetTester tester, {int rows = 1}) async {
+      await browserStorage.write(key, recordedBytes(4096));
+      await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
+      await pumpBanner(tester);
+      await pumpUntil(tester, () => rowCount(tester) == rows);
+      await tester.tap(find.text('Descartar').first);
+      await pumpUntil(tester, () => rowCount(tester) == rows - 1);
+      await noticeReady(tester);
+    }
+
+    testWidgets('1 — the row leaves the block, and the row and the audio stay '
+        'in the browser while the notice shows', (tester) async {
+      await discardOne(tester);
+
+      expect(find.text('Envio descartado'), findsOneWidget);
+      expect(find.text('Desfazer'), findsOneWidget);
+      expect(stillStopped(tester), isEmpty);
+      expect(await repo.getPendingWebUploads(), hasLength(1));
+      expect(await browserStorage.exists(key), isTrue);
+      expect(requests, isEmpty);
+    });
+
+    testWidgets('2 — Desfazer brings the row back unchanged, with its audio', (
+      tester,
+    ) async {
+      await discardOne(tester);
+
+      await tester.tap(find.text('Desfazer'), warnIfMissed: false);
+      await pumpUntil(tester, () => rowCount(tester) == 1);
+      await pumpUntil(
+        tester,
+        () => find.text('Envio descartado').evaluate().isEmpty,
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(rowCount(tester), 1);
+      expect(find.text('Uma gravação longa'), findsOneWidget);
+      expect(find.text('Continuar'), findsOneWidget);
+      expect(await repo.getPendingWebUploads(), hasLength(1));
+      expect(await browserStorage.exists(key), isTrue);
+      expect(requests, isEmpty);
+    });
+
+    testWidgets('3 — when the notice closes the server\'s recording, the row '
+        'and the audio leave', (tester) async {
+      await discardOne(tester);
+
+      await closeNotice(tester);
+      await pumpUntil(tester, () => requests.isNotEmpty);
+      await pumpUntil(
+        tester,
+        () => find.text('Precisa de você').evaluate().isEmpty,
+      );
+
+      expect(requests, ['DELETE /api/oc/recordings/srv-1']);
+      expect(await repo.getPendingWebUploads(), isEmpty);
+      expect(await browserStorage.exists(key), isFalse);
+    });
+
+    testWidgets('a second Descartar while the first notice shows still lets '
+        'the first send go', (tester) async {
+      final other = recordingKey(6);
+      await browserStorage.write(other, recordedBytes(4096));
+      await pendingRow(
+        id: 'rec-2',
+        localFilePath: other,
+        fileSizeBytes: 4096,
+        serverId: 'srv-2',
+        createdAt: DateTime.utc(2026, 8, 19, 11),
+      );
+      await discardOne(tester, rows: 2);
+
+      await tester.tap(find.text('Descartar').hitTestable());
+      await pumpUntil(tester, () => requests.isNotEmpty);
+      await pumpUntil(tester, () => rowCount(tester) == 0);
+
+      expect(requests, ['DELETE /api/oc/recordings/srv-1']);
+      expect(await browserStorage.exists(key), isFalse);
+      expect(await browserStorage.exists(other), isTrue);
+    });
+
+    testWidgets('when the server cannot be reached nothing leaves and the row '
+        'comes back', (tester) async {
+      deletesFail = true;
+      await discardOne(tester);
+
+      await closeNotice(tester);
+      await pumpUntil(tester, () => rowCount(tester) == 1);
+
+      expect(find.text('Falha ao excluir gravação'), findsOneWidget);
+      expect(await repo.getPendingWebUploads(), hasLength(1));
+      expect(await browserStorage.exists(key), isTrue);
+    });
   });
 
   testWidgets('lets the stored audio go once the upload is through and '
@@ -418,10 +611,15 @@ void main() {
     );
 
     await pumpBanner(tester);
-    await tapResume(tester);
+    await tapContinue(tester);
 
     expect(upload.uploaded, hasLength(1));
     expect(requests, ['POST /api/oc/recordings/srv-1/confirm-upload']);
     expect(await browserStorage.exists(key), isFalse);
+    await pumpUntil(
+      tester,
+      () => find.text('Precisa de você').evaluate().isEmpty,
+    );
+    expect(rowCount(tester), 0);
   });
 }
