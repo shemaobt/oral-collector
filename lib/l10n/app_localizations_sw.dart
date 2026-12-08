@@ -841,6 +841,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_notFound => 'Rekodi haikupatikana';
 
   @override
+  String get recording_gone => 'Rekodi hii haipo hapa tena.';
+
+  @override
+  String get recording_seeRecordings => 'Tazama rekodi';
+
+  @override
   String get recording_splitRecording => 'Hariri Rekodi';
 
   @override
@@ -1781,6 +1787,19 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_resumeSizeMismatch =>
       'Hiyo ni faili tofauti. Chagua faili ileile kabisa uliyokuwa ukipakia.';
+
+  @override
+  String recording_sendStoppedAt(int percent) {
+    return 'kutuma kulisimama kwenye $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. Chagua tena faili ileile ili kuendelea.';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'Chagua faili';
 
   @override
   String import_largeFileWarning(String size) {

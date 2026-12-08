@@ -1544,6 +1544,18 @@ abstract class AppLocalizations {
   /// **'Recording not found'**
   String get recording_notFound;
 
+  /// The recording's page when the recording was deleted, for example on another phone
+  ///
+  /// In en, this message translates to:
+  /// **'This recording is not here any more.'**
+  String get recording_gone;
+
+  /// No description provided for @recording_seeRecordings.
+  ///
+  /// In en, this message translates to:
+  /// **'See recordings'**
+  String get recording_seeRecordings;
+
   /// No description provided for @recording_splitRecording.
   ///
   /// In en, this message translates to:
@@ -2851,6 +2863,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That\'s a different file. Select the exact same file you were uploading.'**
   String get recording_resumeSizeMismatch;
+
+  /// No description provided for @recording_sendStoppedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'the upload stopped at {percent}%'**
+  String recording_sendStoppedAt(int percent);
+
+  /// No description provided for @recording_stoppedPickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {duration}. Choose the same file again to continue.'**
+  String recording_stoppedPickFile(String name, String duration);
+
+  /// No description provided for @recording_pickFileAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the file'**
+  String get recording_pickFileAgain;
 
   /// No description provided for @import_largeFileWarning.
   ///

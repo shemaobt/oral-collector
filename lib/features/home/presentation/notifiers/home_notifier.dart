@@ -9,6 +9,7 @@ import '../../../project/presentation/notifiers/stats_notifier.dart';
 import '../../../recording/data/providers.dart';
 import '../../../recording/domain/entities/classification.dart';
 import '../../../recording/presentation/notifiers/recording_session_notifier.dart';
+import '../../../recording/presentation/notifiers/stopped_web_sends_provider.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import 'home_state.dart';
 
@@ -48,6 +49,10 @@ class HomeNotifier extends Notifier<HomeState> {
       },
       fireImmediately: true,
     );
+    ref.listen(stoppedWebSendsProvider, (_, sends) {
+      _notFinishedCount = sends.length;
+      computeTotals();
+    });
     ref.onDispose(() => _projectStats?.close());
     return const HomeState();
   }
@@ -86,11 +91,9 @@ class HomeNotifier extends Notifier<HomeState> {
 
     final repo = ref.read(localRecordingRepositoryProvider);
     if (ref.read(isWebPlatformProvider)) {
-      final begun = await repo.getPendingWebUploads();
+      await ref.read(webSendRowsProvider.future);
       if (generation != _fetchGeneration) return;
-      _notFinishedCount = begun
-          .where((r) => r.projectId == projectId && r.userId == userId)
-          .length;
+      _notFinishedCount = ref.read(stoppedWebSendsProvider).length;
     } else {
       final (localOnly, unclassified, incomplete, notSent) = await (
         repo.getLocalOnlyStats(projectId, userId),

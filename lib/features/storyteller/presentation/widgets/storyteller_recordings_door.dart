@@ -14,16 +14,19 @@ import '../../../project/presentation/open_with_project_active.dart';
 import '../../../recording/presentation/notifiers/recordings_list_notifier.dart';
 import '../../domain/entities/storyteller.dart';
 import '../notifiers/project_storytellers_notifier.dart';
+import '../storyteller_form_location.dart';
 
 class StorytellerRecordingsDoor extends ConsumerWidget {
   const StorytellerRecordingsDoor({
     super.key,
     required this.projectId,
     required this.storytellerId,
+    required this.fromProjectPage,
   });
 
   final String projectId;
   final String storytellerId;
+  final bool fromProjectPage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,7 +47,6 @@ class StorytellerRecordingsDoor extends ConsumerWidget {
     }
     final l10n = AppLocalizations.of(context);
     final count = storyteller.recordingCount;
-    final storytellers = '/project/$projectId/storytellers';
     return Padding(
       padding: const EdgeInsets.only(top: 18),
       child: Pressable(
@@ -59,8 +61,12 @@ class StorytellerRecordingsDoor extends ConsumerWidget {
             ).toString(),
             backTo: [
               '/project/$projectId/settings',
-              storytellers,
-              '$storytellers/$storytellerId/edit',
+              if (!fromProjectPage) '/project/$projectId/storytellers',
+              storytellerFormLocation(
+                projectId,
+                storytellerId: storytellerId,
+                fromProjectPage: fromProjectPage,
+              ),
             ],
             beforeOpen: () => unawaited(
               ref

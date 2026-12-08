@@ -73,6 +73,8 @@ Path: @/lib/core/router
 - A page's door to Recordings goes to the tab and remembers the pages to go
   back through (`recordingsBackToProvider`, outermost first). The system back
   rebuilds them over Home, so a storyteller's page still closes to the list.
+- The storyteller form closes to the list, or to the project's page when its
+  address says it was opened from there (`?from=project`).
 - On the phone `/admin` is an inner screen too, opened from Profile's row.
   The route has no redirect: `AdminDashboardScreen` itself sends anyone who is
   not a platform admin to `/profile`.

@@ -28,18 +28,20 @@ class ProjectStillHead extends StatelessWidget {
 }
 
 class ProjectStillNumbers extends StatelessWidget {
-  const ProjectStillNumbers({super.key});
+  const ProjectStillNumbers({super.key, this.wide = false});
+
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     return _loading(
       context,
-      const Row(
-        spacing: 10,
+      Row(
+        spacing: wide ? 12 : 10,
         children: [
-          Expanded(flex: 100, child: ProjectStillNumber()),
-          Expanded(flex: 145, child: ProjectStillNumber()),
-          Expanded(flex: 100, child: ProjectStillNumber()),
+          const Expanded(flex: 100, child: ProjectStillNumber()),
+          Expanded(flex: wide ? 130 : 145, child: const ProjectStillNumber()),
+          const Expanded(flex: 100, child: ProjectStillNumber()),
         ],
       ),
     );

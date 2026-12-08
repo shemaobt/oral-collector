@@ -836,6 +836,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_notFound => 'التسجيل غير موجود';
 
   @override
+  String get recording_gone => 'هذا التسجيل لم يعد هنا.';
+
+  @override
+  String get recording_seeRecordings => 'عرض التسجيلات';
+
+  @override
   String get recording_splitRecording => 'تحرير التسجيل';
 
   @override
@@ -1823,6 +1829,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recording_resumeSizeMismatch =>
       'هذا ملف مختلف. اختر الملف نفسه تمامًا الذي كنت ترفعه.';
+
+  @override
+  String recording_sendStoppedAt(int percent) {
+    return 'توقف الإرسال عند $percent%';
+  }
+
+  @override
+  String recording_stoppedPickFile(String name, String duration) {
+    return '$name · $duration. اختر الملف نفسه مرة أخرى للمتابعة.';
+  }
+
+  @override
+  String get recording_pickFileAgain => 'اختيار الملف';
 
   @override
   String import_largeFileWarning(String size) {
