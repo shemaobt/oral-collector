@@ -1,4 +1,3 @@
-# Uncomment this line to define a global platform for your project
 MIN_IOS = '16.0'
 platform :ios, MIN_IOS
 
