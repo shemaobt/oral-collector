@@ -258,8 +258,8 @@ Path: @/lib/features/recording/presentation/notifiers
     storyteller the server had rejected.
   - **Audio mutations** behind the IO seams: `downloadAndCache` (GCS download +
     `cacheDownloadedAudio`, throws on failure so the widget dismisses its
-    progress dialog and shows the error), `downloadInBrowser` (hands the browser
-    the server's signed address, throws), and `replaceAudio` (refuse another format or an unreadable
+    progress dialog and shows the error), `downloadInBrowser` (fetches the
+    server's signed address and saves the bytes, throws), and `replaceAudio` (refuse another format or an unreadable
     file, import the picked file, write the row through
     `replaceAudioAndQueueResend` and ask for a sync pass without waiting for
     it; returns a `ReplaceAudioOutcome`). `undoReplaceAudio` gives the

@@ -377,8 +377,9 @@ Path: @/lib/features/recording/data
   - `services/audio_downloader.dart` exposes two providers.
     `audioCacheDownloaderProvider` (`AudioCacheDownloader`) fetches the GCS
     audio, writes it under the app documents dir (for `cacheDownloadedAudio`)
-    and throws on a non-200 response. `browserDownloadProvider` hands the
-    server's signed `download-url` to the browser, which saves it under the
+    and throws on a non-200 response. On the web the bytes are fetched from the
+    server's signed `download-url` first, so a refusal leaves the page where it
+    is, and `browserSaveProvider` saves them under the `filename` the server
     recording's name.
   - `services/recording_file_importer.dart` exposes
     `recordingFileImporterProvider` (`RecordingFileImporter`). It copies a

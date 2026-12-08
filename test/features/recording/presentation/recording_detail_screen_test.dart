@@ -9,11 +9,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
+import 'package:oral_collector/core/providers/http_client_provider.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
@@ -66,9 +69,9 @@ class _DownloadApi extends _FakeApiRepo {
   final Exception? refusal;
 
   @override
-  Future<String> downloadUrl(String serverId) async {
+  Future<SignedDownload> downloadUrl(String serverId) async {
     if (refusal case final no?) throw no;
-    return 'https://storage/$serverId';
+    return (url: 'https://storage/$serverId', filename: 'Chegada.m4a');
   }
 }
 
@@ -1460,41 +1463,49 @@ void main() {
     );
   }
 
-  for (final refusal in [null, const ForbiddenException()]) {
-    testWidgets(
-      refusal == null
-          ? 'on the web «Baixar o áudio» hands the browser the address the '
-                'server signs for the recording'
-          : 'on the web a download the server refuses says so and saves nothing',
-      (tester) async {
-        final saved = <String>[];
-        await seedRecording();
-        await pumpScreen(
-          tester,
-          api: _DownloadApi(refusal: refusal),
-          overrides: [
-            isWebPlatformProvider.overrideWithValue(true),
-            browserDownloadProvider.overrideWithValue(saved.add),
-          ],
-        );
-        for (var i = 0; i < 12; i++) {
-          await tester.pump(const Duration(milliseconds: 20));
-        }
+  for (final (name, refusal, storage) in [
+    ('«Baixar o áudio» saves the audio under the server\'s name', null, 200),
+    (
+      'a download the server refuses saves nothing',
+      const ForbiddenException(),
+      200,
+    ),
+    ('a download storage refuses saves nothing', null, 403),
+  ]) {
+    testWidgets('on the web $name', (tester) async {
+      final saved = <String>[];
+      final works = refusal == null && storage == 200;
+      await seedRecording();
+      await pumpScreen(
+        tester,
+        api: _DownloadApi(refusal: refusal),
+        overrides: [
+          isWebPlatformProvider.overrideWithValue(true),
+          browserSaveProvider.overrideWithValue(
+            (bytes, name) => saved.add('$name ${String.fromCharCodes(bytes)}'),
+          ),
+          httpClientProvider.overrideWithValue(
+            MockClient((asked) async => http.Response('${asked.url}', storage)),
+          ),
+        ],
+      );
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
 
-        await openMenu(tester);
-        await tapAndSettle(tester, l10n.recording_menuDownloadAudio);
+      await openMenu(tester);
+      await tapAndSettle(tester, l10n.recording_menuDownloadAudio);
 
-        expect(saved, refusal == null ? ['https://storage/srv-1'] : isEmpty);
-        expect(
-          find.text(l10n.recording_downloadingAudio),
-          refusal == null ? findsOneWidget : findsNothing,
-        );
-        expect(
-          find.text(l10n.recording_downloadAudioFailed),
-          refusal == null ? findsNothing : findsOneWidget,
-        );
-        await unmount(tester);
-      },
-    );
+      expect(saved, works ? ['Chegada.m4a https://storage/srv-1'] : isEmpty);
+      expect(
+        find.text(l10n.recording_downloadingAudio),
+        works ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text(l10n.recording_downloadAudioFailed),
+        works ? findsNothing : findsOneWidget,
+      );
+      await unmount(tester);
+    });
   }
 }
