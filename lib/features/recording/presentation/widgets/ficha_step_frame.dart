@@ -28,6 +28,7 @@ class FichaStepFrame extends StatefulWidget {
     required this.question,
     required this.answers,
     this.busy = false,
+    this.alone = false,
   });
 
   final int step;
@@ -39,6 +40,7 @@ class FichaStepFrame extends StatefulWidget {
   final String question;
   final Widget answers;
   final bool busy;
+  final bool alone;
 
   @override
   State<FichaStepFrame> createState() => _FichaStepFrameState();
@@ -96,19 +98,64 @@ class _FichaStepFrameState extends State<FichaStepFrame>
     );
   }
 
+  Widget _subtitle(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final recording = [
+      ?widget.recording.title,
+      ?_teller(l10n, widget.recording, widget.storyteller),
+    ].join(' · ');
+    return Text(
+      widget.alone
+          ? l10n.recording_fichaOnlyThisLeft(recording)
+          : l10n.recording_fichaOf(recording),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        fontSize: 15,
+        color: AppColors.of(context).secondary,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final motion = context.motion;
     final FichaStepFrame(:step, :total, :onClose, :question, :answers) = widget;
     final back = widget.onBack;
+    final inWindow = AppWindow.contains(context);
+    final alone = inWindow && widget.alone;
+    final gap = inWindow ? 14.0 : 16.0;
+    final text = Theme.of(context).textTheme;
+    final close = RoundButton.sign(
+      sign: Sign.plus,
+      turns: 0.125,
+      semanticLabel: l10n.common_close,
+      onPressed: onClose,
+      size: RoundButtonSize.small,
+      tone: RoundButtonTone.onCard,
+    );
+    final title = Text(
+      question,
+      style: inWindow
+          ? text.displayMedium?.copyWith(fontSize: 30, height: 1.1)
+          : text.displayMedium,
+    );
     final content = Column(
       key: ValueKey(step),
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+      spacing: gap,
       children: [
-        Text(question, style: Theme.of(context).textTheme.displayMedium),
+        if (alone)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: title),
+              close,
+            ],
+          )
+        else
+          title,
+        if (inWindow) _subtitle(context),
         Flexible(
           child: SingleChildScrollView(
             child: AbsorbPointer(
@@ -128,64 +175,58 @@ class _FichaStepFrameState extends State<FichaStepFrame>
     return ColoredBox(
       color: AppColors.of(context).card,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          24,
-          20,
-          28 +
-              (AppWindow.contains(context)
-                  ? 0
-                  : MediaQuery.viewInsetsOf(context).bottom),
-        ),
+        padding: inWindow
+            ? EdgeInsets.zero
+            : EdgeInsets.fromLTRB(
+                20,
+                24,
+                20,
+                28 + MediaQuery.viewInsetsOf(context).bottom,
+              ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
+          spacing: gap,
           children: [
-            Row(
-              children: [
-                if (back == null)
-                  _slot
-                else
-                  AnimatedBuilder(
-                    animation: _sliding,
-                    child: RoundButton.sign(
-                      sign: Sign.back,
-                      semanticLabel: MaterialLocalizations.of(
-                        context,
-                      ).backButtonTooltip,
-                      onPressed: widget.busy ? null : back,
-                      size: RoundButtonSize.small,
-                      tone: RoundButtonTone.onCard,
+            if (!alone)
+              Row(
+                children: [
+                  if (back == null)
+                    _slot
+                  else
+                    AnimatedBuilder(
+                      animation: _sliding,
+                      child: RoundButton.sign(
+                        sign: Sign.back,
+                        semanticLabel: MaterialLocalizations.of(
+                          context,
+                        ).backButtonTooltip,
+                        onPressed: widget.busy ? null : back,
+                        size: RoundButtonSize.small,
+                        tone: RoundButtonTone.onCard,
+                      ),
+                      builder: (_, child) => IgnorePointer(
+                        ignoring: _sliding.isAnimating,
+                        child: child,
+                      ),
                     ),
-                    builder: (_, child) => IgnorePointer(
-                      ignoring: _sliding.isAnimating,
-                      child: child,
+                  Expanded(
+                    child: Center(
+                      child: StepDots(
+                        step: step,
+                        count: total,
+                        semanticLabel: l10n.saveForm_stepOf(step, total),
+                      ),
                     ),
                   ),
-                Expanded(
-                  child: Center(
-                    child: StepDots(
-                      step: step,
-                      count: total,
-                      semanticLabel: l10n.saveForm_stepOf(step, total),
-                    ),
-                  ),
-                ),
-                RoundButton.sign(
-                  sign: Sign.plus,
-                  turns: 0.125,
-                  semanticLabel: l10n.common_close,
-                  onPressed: onClose,
-                  size: RoundButtonSize.small,
-                  tone: RoundButtonTone.onCard,
-                ),
-              ],
-            ),
-            _RecordingLine(
-              recording: widget.recording,
-              storyteller: widget.storyteller,
-            ),
+                  close,
+                ],
+              ),
+            if (!inWindow)
+              _RecordingLine(
+                recording: widget.recording,
+                storyteller: widget.storyteller,
+              ),
             Flexible(
               child: motion.still
                   ? content
@@ -211,6 +252,16 @@ class _FichaStepFrameState extends State<FichaStepFrame>
   }
 }
 
+String? _teller(
+  AppLocalizations l10n,
+  LocalRecordingEntity recording,
+  String? storyteller,
+) =>
+    storyteller ??
+    ((recording.storytellerId?.isEmpty ?? true)
+        ? l10n.recordings_noStoryteller
+        : null);
+
 class _RecordingLine extends ConsumerWidget {
   const _RecordingLine({required this.recording, required this.storyteller});
 
@@ -223,10 +274,7 @@ class _RecordingLine extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final player = ref.watch(recordingPlayerProvider(recording.id).notifier);
     final meta = [
-      if (storyteller != null)
-        storyteller!
-      else if (recording.storytellerId?.isEmpty ?? true)
-        l10n.recordings_noStoryteller,
+      ?_teller(l10n, recording, storyteller),
       formatLength(recording.durationSeconds),
       formatDayAndMonth(
         recording.recordedAt,
