@@ -2345,6 +2345,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_clean => 'Clean';
 
   @override
+  String get admin_markAll => 'Mark all';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'Mark $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'Clean $title';
+  }
+
+  @override
   String get admin_deselectAll => 'Deselect All';
 
   @override
@@ -3953,6 +3966,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'Also classified as $classification';
   }
+
+  @override
+  String get recording_spaceKeyHint => 'Space bar: play or pause';
 
   @override
   String get recording_needsTitle => 'Missing';
