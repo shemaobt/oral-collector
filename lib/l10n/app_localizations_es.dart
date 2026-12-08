@@ -30,9 +30,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_cancel => 'Cancelar';
 
   @override
-  String get common_resume => 'Continuar';
-
-  @override
   String get common_undo => 'Deshacer';
 
   @override
@@ -436,15 +433,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get home_noGenres => 'Este proyecto aún no tiene géneros.';
 
   @override
-  String get stats_recordings => 'grabaciones';
-
-  @override
-  String get stats_recorded => 'grabado';
-
-  @override
-  String get stats_members => 'miembros';
-
-  @override
   String get project_switchTitle => 'Cambiar Proyecto';
 
   @override
@@ -454,17 +442,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get project_viewProjectHint => 'Narradores, equipo y cifras';
 
   @override
-  String get project_projects => 'Proyectos';
-
-  @override
   String get project_subtitle => 'Gestiona tus colecciones';
-
-  @override
-  String get project_noProjectsTitle => 'Aún no hay proyectos';
-
-  @override
-  String get project_noProjectsSubtitle =>
-      'Crea tu primer proyecto para empezar a recopilar historias orales.';
 
   @override
   String get project_newProject => 'Nuevo Proyecto';
@@ -665,9 +643,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_detailsSaved => 'Detalles guardados';
-
-  @override
-  String get recording_saveRecording => 'Guardar Grabación';
 
   @override
   String get recording_discard => 'Descartar';
@@ -871,12 +846,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_seeRecordings => 'Ver las grabaciones';
 
   @override
-  String get recording_splitRecording => 'Editar Grabación';
-
-  @override
-  String get recording_moveCategory => 'Mover Categoría';
-
-  @override
   String get recording_downloadBeforeCutTitle => 'Descarga antes de cortar';
 
   @override
@@ -933,14 +902,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_updateFailed => 'Error al actualizar en el servidor';
 
   @override
-  String get recording_exportAudio => 'Exportar audio';
-
-  @override
   String get recording_exportShareFailed =>
       'Error al compartir el archivo de audio';
-
-  @override
-  String get recording_replaceAudio => 'Reemplazar audio';
 
   @override
   String get recording_menuDownloadAudio => 'Descargar el audio';
@@ -992,10 +955,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_replaceFailed => 'Error al reemplazar el audio';
-
-  @override
-  String get recording_replaceNotAvailableWeb =>
-      'Reemplazar audio no está disponible en la aplicación web';
 
   @override
   String get recordings_title => 'Grabaciones';
@@ -1131,9 +1090,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recording_uploadStoppedProjectRefused =>
       'El proyecto no dejó enviarla.';
-
-  @override
-  String get recording_duplicateTitleTitle => 'Nombre ya usado';
 
   @override
   String recording_duplicateTitleMessage(String title) {
@@ -1699,16 +1655,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_resumePromptTitle => 'Reanudar subida interrumpida';
-
-  @override
-  String recording_resumePromptBodyStored(String name, String size) {
-    return '\"$name\" ($size) no terminó de subirse. Continúa desde donde se detuvo.';
-  }
-
-  @override
-  String recording_resumePromptBodyPickFile(String name, String size) {
-    return '\"$name\" ($size) no terminó de subirse. Vuelve a elegir el mismo archivo para continuar.';
-  }
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -2622,12 +2568,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get detail_notFlagged => 'No marcado';
 
   @override
-  String get action_flagClean => 'Marcar Limpieza';
-
-  @override
-  String get action_clearFlag => 'Quitar Marca';
-
-  @override
   String get projectPage_recordings => 'grabaciones';
 
   @override
@@ -2646,9 +2586,6 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get project_active => 'Activo';
 
   @override
   String get recording_paused => 'Pausado';
@@ -2699,9 +2636,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get quickRecord_subtitle => 'Clasificar después';
-
-  @override
-  String get quickRecord_classifyLater => 'Clasificar después';
 
   @override
   String get classify_action => 'Clasificar';
@@ -3073,9 +3007,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyteller_selectHint => 'Elige un narrador';
-
-  @override
-  String get storyteller_required => 'Se requiere un narrador';
 
   @override
   String get storyteller_searchPlaceholder => 'Buscar narradores';

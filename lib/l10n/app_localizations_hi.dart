@@ -30,9 +30,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get common_cancel => 'रद्द करें';
 
   @override
-  String get common_resume => 'जारी रखें';
-
-  @override
   String get common_undo => 'पूर्ववत करें';
 
   @override
@@ -423,15 +420,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home_noGenres => 'इस परियोजना में अभी कोई विधा नहीं है।';
 
   @override
-  String get stats_recordings => 'रिकॉर्डिंग्स';
-
-  @override
-  String get stats_recorded => 'रिकॉर्ड किया';
-
-  @override
-  String get stats_members => 'सदस्य';
-
-  @override
   String get project_switchTitle => 'प्रोजेक्ट बदलें';
 
   @override
@@ -441,17 +429,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_viewProjectHint => 'कथावाचक, टीम और आँकड़े';
 
   @override
-  String get project_projects => 'प्रोजेक्ट्स';
-
-  @override
   String get project_subtitle => 'अपने संग्रह प्रबंधित करें';
-
-  @override
-  String get project_noProjectsTitle => 'अभी कोई प्रोजेक्ट नहीं';
-
-  @override
-  String get project_noProjectsSubtitle =>
-      'मौखिक कहानियाँ संग्रह करना शुरू करने के लिए अपना पहला प्रोजेक्ट बनाएँ।';
 
   @override
   String get project_newProject => 'नया प्रोजेक्ट';
@@ -652,9 +630,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_detailsSaved => 'विवरण सहेजे गए';
-
-  @override
-  String get recording_saveRecording => 'रिकॉर्डिंग सहेजें';
 
   @override
   String get recording_discard => 'छोड़ दें';
@@ -859,12 +834,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_seeRecordings => 'रिकॉर्डिंग देखें';
 
   @override
-  String get recording_splitRecording => 'रिकॉर्डिंग संपादित करें';
-
-  @override
-  String get recording_moveCategory => 'श्रेणी बदलें';
-
-  @override
   String get recording_downloadBeforeCutTitle => 'काटने से पहले डाउनलोड करें';
 
   @override
@@ -920,13 +889,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_updateFailed => 'सर्वर पर अपडेट करने में विफल';
 
   @override
-  String get recording_exportAudio => 'ऑडियो निर्यात करें';
-
-  @override
   String get recording_exportShareFailed => 'ऑडियो फ़ाइल साझा करने में विफल';
-
-  @override
-  String get recording_replaceAudio => 'ऑडियो बदलें';
 
   @override
   String get recording_menuDownloadAudio => 'ऑडियो डाउनलोड करें';
@@ -977,10 +940,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_replaceFailed => 'ऑडियो बदलने में विफल';
-
-  @override
-  String get recording_replaceNotAvailableWeb =>
-      'ऑडियो बदलने की सुविधा वेब ऐप पर उपलब्ध नहीं है';
 
   @override
   String get recordings_title => 'रिकॉर्डिंग्स';
@@ -1117,9 +1076,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_uploadStoppedProjectRefused =>
       'प्रोजेक्ट ने इसे भेजने नहीं दिया।';
-
-  @override
-  String get recording_duplicateTitleTitle => 'नाम पहले से उपयोग में है';
 
   @override
   String recording_duplicateTitleMessage(String title) {
@@ -1682,16 +1638,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_resumePromptTitle => 'रुका हुआ अपलोड फिर से शुरू करें';
-
-  @override
-  String recording_resumePromptBodyStored(String name, String size) {
-    return '\"$name\" ($size) का अपलोड पूरा नहीं हुआ। जहाँ रुका था वहीं से जारी रखें।';
-  }
-
-  @override
-  String recording_resumePromptBodyPickFile(String name, String size) {
-    return '\"$name\" ($size) का अपलोड पूरा नहीं हुआ। जारी रखने के लिए वही फ़ाइल फिर से चुनें।';
-  }
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -2586,12 +2532,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get detail_notFlagged => 'चिह्नित नहीं';
 
   @override
-  String get action_flagClean => 'सफ़ाई चिह्नित करें';
-
-  @override
-  String get action_clearFlag => 'चिह्न हटाएँ';
-
-  @override
   String get projectPage_recordings => 'रिकॉर्डिंग';
 
   @override
@@ -2610,9 +2550,6 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get project_active => 'सक्रिय';
 
   @override
   String get recording_paused => 'रुका हुआ';
@@ -2663,9 +2600,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get quickRecord_subtitle => 'बाद में वर्गीकृत करें';
-
-  @override
-  String get quickRecord_classifyLater => 'बाद में वर्गीकृत करें';
 
   @override
   String get classify_action => 'वर्गीकृत करें';
@@ -3034,9 +2968,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyteller_selectHint => 'कथाकार चुनें';
-
-  @override
-  String get storyteller_required => 'कथाकार आवश्यक है';
 
   @override
   String get storyteller_searchPlaceholder => 'कथाकार खोजें';

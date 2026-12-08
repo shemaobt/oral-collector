@@ -30,9 +30,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_cancel => '取消';
 
   @override
-  String get common_resume => '继续';
-
-  @override
   String get common_undo => '撤销';
 
   @override
@@ -406,15 +403,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_noGenres => '这个项目还没有体裁。';
 
   @override
-  String get stats_recordings => '录音';
-
-  @override
-  String get stats_recorded => '已录制';
-
-  @override
-  String get stats_members => '成员';
-
-  @override
   String get project_switchTitle => '切换项目';
 
   @override
@@ -424,16 +412,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_viewProjectHint => '讲述者、团队和数据';
 
   @override
-  String get project_projects => '项目';
-
-  @override
   String get project_subtitle => '管理您的收藏';
-
-  @override
-  String get project_noProjectsTitle => '暂无项目';
-
-  @override
-  String get project_noProjectsSubtitle => '创建您的第一个项目，开始收集口述故事。';
 
   @override
   String get project_newProject => '新建项目';
@@ -630,9 +609,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_detailsSaved => '详细信息已保存';
 
   @override
-  String get recording_saveRecording => '保存录音';
-
-  @override
   String get recording_discard => '丢弃';
 
   @override
@@ -825,12 +801,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_seeRecordings => '查看录音';
 
   @override
-  String get recording_splitRecording => '编辑录音';
-
-  @override
-  String get recording_moveCategory => '移动分类';
-
-  @override
   String get recording_downloadBeforeCutTitle => '请先下载再剪切';
 
   @override
@@ -880,13 +850,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_updateFailed => '更新服务器失败';
 
   @override
-  String get recording_exportAudio => '导出音频';
-
-  @override
   String get recording_exportShareFailed => '共享音频文件失败';
-
-  @override
-  String get recording_replaceAudio => '替换音频';
 
   @override
   String get recording_menuDownloadAudio => '下载音频';
@@ -934,9 +898,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_replaceFailed => '替换音频失败';
-
-  @override
-  String get recording_replaceNotAvailableWeb => '网页应用不支持替换音频';
 
   @override
   String get recordings_title => '录音列表';
@@ -1066,9 +1027,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_uploadStoppedProjectRefused => '项目不允许发送。';
-
-  @override
-  String get recording_duplicateTitleTitle => '名称已被使用';
 
   @override
   String recording_duplicateTitleMessage(String title) {
@@ -1610,16 +1568,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_resumePromptTitle => '继续中断的上传';
-
-  @override
-  String recording_resumePromptBodyStored(String name, String size) {
-    return '“$name”（$size）尚未上传完成。将从中断处继续。';
-  }
-
-  @override
-  String recording_resumePromptBodyPickFile(String name, String size) {
-    return '“$name”（$size）尚未上传完成。请重新选择同一个文件以继续。';
-  }
 
   @override
   String get recording_resumeSizeMismatch => '这是另一个文件。请选择您正在上传的那个完全相同的文件。';
@@ -2473,12 +2421,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detail_notFlagged => '未标记';
 
   @override
-  String get action_flagClean => '标记清理';
-
-  @override
-  String get action_clearFlag => '清除标记';
-
-  @override
   String get projectPage_recordings => '录音';
 
   @override
@@ -2497,9 +2439,6 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get project_active => '活跃';
 
   @override
   String get recording_paused => '已暂停';
@@ -2548,9 +2487,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get quickRecord_subtitle => '稍后分类';
-
-  @override
-  String get quickRecord_classifyLater => '稍后分类';
 
   @override
   String get classify_action => '分类';
@@ -2886,9 +2822,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyteller_selectHint => '选择讲述者';
-
-  @override
-  String get storyteller_required => '必须有讲述者';
 
   @override
   String get storyteller_searchPlaceholder => '搜索讲述者';

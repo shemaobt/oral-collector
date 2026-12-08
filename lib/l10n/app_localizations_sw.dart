@@ -30,9 +30,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get common_cancel => 'Ghairi';
 
   @override
-  String get common_resume => 'Endelea';
-
-  @override
   String get common_undo => 'Tendua';
 
   @override
@@ -427,15 +424,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get home_noGenres => 'Mradi huu bado hauna aina.';
 
   @override
-  String get stats_recordings => 'rekodi';
-
-  @override
-  String get stats_recorded => 'imerekodwa';
-
-  @override
-  String get stats_members => 'wanachama';
-
-  @override
   String get project_switchTitle => 'Badilisha Mradi';
 
   @override
@@ -445,17 +433,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_viewProjectHint => 'Wasimulizi, timu na namba';
 
   @override
-  String get project_projects => 'Miradi';
-
-  @override
   String get project_subtitle => 'Simamia makusanyo yako';
-
-  @override
-  String get project_noProjectsTitle => 'Hakuna miradi bado';
-
-  @override
-  String get project_noProjectsSubtitle =>
-      'Unda mradi wako wa kwanza ili kuanza kukusanya hadithi za mdomo.';
 
   @override
   String get project_newProject => 'Mradi Mpya';
@@ -655,9 +633,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_detailsSaved => 'Maelezo yamehifadhiwa';
-
-  @override
-  String get recording_saveRecording => 'Hifadhi Rekodi';
 
   @override
   String get recording_discard => 'Tupa';
@@ -861,12 +836,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_seeRecordings => 'Tazama rekodi';
 
   @override
-  String get recording_splitRecording => 'Hariri Rekodi';
-
-  @override
-  String get recording_moveCategory => 'Hamisha Kategoria';
-
-  @override
   String get recording_downloadBeforeCutTitle => 'Pakua kabla ya kukata';
 
   @override
@@ -920,14 +889,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_updateFailed => 'Imeshindwa kusasisha kwenye seva';
 
   @override
-  String get recording_exportAudio => 'Hamisha sauti';
-
-  @override
   String get recording_exportShareFailed =>
       'Imeshindwa kushiriki faili ya sauti';
-
-  @override
-  String get recording_replaceAudio => 'Badilisha sauti';
 
   @override
   String get recording_menuDownloadAudio => 'Pakua sauti';
@@ -979,10 +942,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_replaceFailed => 'Imeshindwa kubadilisha sauti';
-
-  @override
-  String get recording_replaceNotAvailableWeb =>
-      'Kubadilisha sauti hakupatikani kwenye programu ya wavuti';
 
   @override
   String get recordings_title => 'Rekodi';
@@ -1130,9 +1089,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_uploadStoppedProjectRefused =>
       'Mradi haukuruhusu kutumwa.';
-
-  @override
-  String get recording_duplicateTitleTitle => 'Jina limekwisha tumika';
 
   @override
   String recording_duplicateTitleMessage(String title) {
@@ -1695,16 +1651,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_resumePromptTitle => 'Endelea upakiaji uliokatizwa';
-
-  @override
-  String recording_resumePromptBodyStored(String name, String size) {
-    return '\"$name\" ($size) haikumaliza kupakiwa. Endelea kutoka mahali ilipoishia.';
-  }
-
-  @override
-  String recording_resumePromptBodyPickFile(String name, String size) {
-    return '\"$name\" ($size) haikumaliza kupakiwa. Chagua tena faili ileile ili kuendelea.';
-  }
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -2601,12 +2547,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get detail_notFlagged => 'Haijawekwa alama';
 
   @override
-  String get action_flagClean => 'Weka Alama Usafishaji';
-
-  @override
-  String get action_clearFlag => 'Ondoa Alama';
-
-  @override
   String get projectPage_recordings => 'rekodi';
 
   @override
@@ -2625,9 +2565,6 @@ class AppLocalizationsSw extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get project_active => 'Hai';
 
   @override
   String get recording_paused => 'Imesimamishwa';
@@ -2678,9 +2615,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get quickRecord_subtitle => 'Ainisha baadaye';
-
-  @override
-  String get quickRecord_classifyLater => 'Ainisha baadaye';
 
   @override
   String get classify_action => 'Ainisha';
@@ -3047,9 +2981,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get storyteller_selectHint => 'Chagua msimulizi';
-
-  @override
-  String get storyteller_required => 'Msimulizi anahitajika';
 
   @override
   String get storyteller_searchPlaceholder => 'Tafuta wasimulizi';

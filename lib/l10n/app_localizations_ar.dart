@@ -30,9 +30,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_cancel => 'إلغاء';
 
   @override
-  String get common_resume => 'استئناف';
-
-  @override
   String get common_undo => 'تراجع';
 
   @override
@@ -428,15 +425,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_noGenres => 'لا توجد أنواع في هذا المشروع بعد.';
 
   @override
-  String get stats_recordings => 'تسجيلات';
-
-  @override
-  String get stats_recorded => 'مسجّل';
-
-  @override
-  String get stats_members => 'أعضاء';
-
-  @override
   String get project_switchTitle => 'تبديل المشروع';
 
   @override
@@ -446,17 +434,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_viewProjectHint => 'الرواة والفريق والأرقام';
 
   @override
-  String get project_projects => 'المشاريع';
-
-  @override
   String get project_subtitle => 'إدارة مجموعاتك';
-
-  @override
-  String get project_noProjectsTitle => 'لا توجد مشاريع بعد';
-
-  @override
-  String get project_noProjectsSubtitle =>
-      'أنشئ مشروعك الأول لبدء جمع القصص الشفهية.';
 
   @override
   String get project_newProject => 'مشروع جديد';
@@ -653,9 +631,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_detailsSaved => 'تم حفظ التفاصيل';
-
-  @override
-  String get recording_saveRecording => 'حفظ التسجيل';
 
   @override
   String get recording_discard => 'تجاهل';
@@ -859,12 +834,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_seeRecordings => 'عرض التسجيلات';
 
   @override
-  String get recording_splitRecording => 'تحرير التسجيل';
-
-  @override
-  String get recording_moveCategory => 'نقل الفئة';
-
-  @override
   String get recording_downloadBeforeCutTitle => 'نزّل قبل القص';
 
   @override
@@ -917,13 +886,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_updateFailed => 'فشل في التحديث على الخادم';
 
   @override
-  String get recording_exportAudio => 'تصدير الصوت';
-
-  @override
   String get recording_exportShareFailed => 'فشل مشاركة الملف الصوتي';
-
-  @override
-  String get recording_replaceAudio => 'استبدال الصوت';
 
   @override
   String get recording_menuDownloadAudio => 'تنزيل الصوت';
@@ -974,10 +937,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_replaceFailed => 'فشل استبدال الصوت';
-
-  @override
-  String get recording_replaceNotAvailableWeb =>
-      'استبدال الصوت غير متاح في تطبيق الويب';
 
   @override
   String get recordings_title => 'التسجيلات';
@@ -1115,9 +1074,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recording_uploadStoppedProjectRefused =>
       'لم يسمح المشروع بإرساله.';
-
-  @override
-  String get recording_duplicateTitleTitle => 'الاسم مستخدم بالفعل';
 
   @override
   String recording_duplicateTitleMessage(String title) {
@@ -1740,16 +1696,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_resumePromptTitle => 'استئناف الرفع المتوقف';
-
-  @override
-  String recording_resumePromptBodyStored(String name, String size) {
-    return 'لم يكتمل رفع \"$name\" ($size). تابع من حيث توقف.';
-  }
-
-  @override
-  String recording_resumePromptBodyPickFile(String name, String size) {
-    return 'لم يكتمل رفع \"$name\" ($size). اختر الملف نفسه مرة أخرى للمتابعة.';
-  }
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -2691,12 +2637,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get detail_notFlagged => 'غير مُعلّم';
 
   @override
-  String get action_flagClean => 'تعليم للتنظيف';
-
-  @override
-  String get action_clearFlag => 'إزالة التعليم';
-
-  @override
   String get projectPage_recordings => 'تسجيلات';
 
   @override
@@ -2719,9 +2659,6 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get project_active => 'نشط';
 
   @override
   String get recording_paused => 'متوقف مؤقتاً';
@@ -2772,9 +2709,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickRecord_subtitle => 'تصنيف لاحقاً';
-
-  @override
-  String get quickRecord_classifyLater => 'تصنيف لاحقاً';
 
   @override
   String get classify_action => 'تصنيف';
@@ -3137,9 +3071,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyteller_selectHint => 'اختر راويًا';
-
-  @override
-  String get storyteller_required => 'الراوي مطلوب';
 
   @override
   String get storyteller_searchPlaceholder => 'ابحث عن الرواة';

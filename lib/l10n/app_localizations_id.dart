@@ -30,9 +30,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get common_cancel => 'Batal';
 
   @override
-  String get common_resume => 'Lanjutkan';
-
-  @override
   String get common_undo => 'Urungkan';
 
   @override
@@ -418,15 +415,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get home_noGenres => 'Proyek ini belum punya genre.';
 
   @override
-  String get stats_recordings => 'rekaman';
-
-  @override
-  String get stats_recorded => 'direkam';
-
-  @override
-  String get stats_members => 'anggota';
-
-  @override
   String get project_switchTitle => 'Ganti Proyek';
 
   @override
@@ -436,17 +424,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get project_viewProjectHint => 'Narator, tim, dan angka';
 
   @override
-  String get project_projects => 'Proyek';
-
-  @override
   String get project_subtitle => 'Kelola koleksi Anda';
-
-  @override
-  String get project_noProjectsTitle => 'Belum ada proyek';
-
-  @override
-  String get project_noProjectsSubtitle =>
-      'Buat proyek pertama Anda untuk mulai mengumpulkan cerita lisan.';
 
   @override
   String get project_newProject => 'Proyek Baru';
@@ -649,9 +627,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_detailsSaved => 'Detail disimpan';
 
   @override
-  String get recording_saveRecording => 'Simpan Rekaman';
-
-  @override
   String get recording_discard => 'Buang';
 
   @override
@@ -852,12 +827,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_seeRecordings => 'Lihat rekaman';
 
   @override
-  String get recording_splitRecording => 'Edit Rekaman';
-
-  @override
-  String get recording_moveCategory => 'Pindah Kategori';
-
-  @override
   String get recording_downloadBeforeCutTitle => 'Unduh sebelum memotong';
 
   @override
@@ -913,13 +882,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_updateFailed => 'Gagal memperbarui di server';
 
   @override
-  String get recording_exportAudio => 'Ekspor audio';
-
-  @override
   String get recording_exportShareFailed => 'Gagal membagikan file audio';
-
-  @override
-  String get recording_replaceAudio => 'Ganti audio';
 
   @override
   String get recording_menuDownloadAudio => 'Unduh audio';
@@ -971,10 +934,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_replaceFailed => 'Gagal mengganti audio';
-
-  @override
-  String get recording_replaceNotAvailableWeb =>
-      'Penggantian audio tidak tersedia di aplikasi web';
 
   @override
   String get recordings_title => 'Rekaman';
@@ -1109,9 +1068,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_uploadStoppedProjectRefused =>
       'Proyek tidak mengizinkannya dikirim.';
-
-  @override
-  String get recording_duplicateTitleTitle => 'Nama sudah digunakan';
 
   @override
   String recording_duplicateTitleMessage(String title) {
@@ -1669,16 +1625,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_resumePromptTitle => 'Lanjutkan unggahan yang terhenti';
-
-  @override
-  String recording_resumePromptBodyStored(String name, String size) {
-    return '\"$name\" ($size) belum selesai diunggah. Lanjutkan dari tempat berhentinya.';
-  }
-
-  @override
-  String recording_resumePromptBodyPickFile(String name, String size) {
-    return '\"$name\" ($size) belum selesai diunggah. Pilih lagi berkas yang sama untuk melanjutkan.';
-  }
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -2576,12 +2522,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get detail_notFlagged => 'Tidak ditandai';
 
   @override
-  String get action_flagClean => 'Tandai Bersihkan';
-
-  @override
-  String get action_clearFlag => 'Hapus Tanda';
-
-  @override
   String get projectPage_recordings => 'rekaman';
 
   @override
@@ -2600,9 +2540,6 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get project_active => 'Aktif';
 
   @override
   String get recording_paused => 'Dijeda';
@@ -2653,9 +2590,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get quickRecord_subtitle => 'Klasifikasi nanti';
-
-  @override
-  String get quickRecord_classifyLater => 'Klasifikasi nanti';
 
   @override
   String get classify_action => 'Klasifikasi';
@@ -3022,9 +2956,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyteller_selectHint => 'Pilih pencerita';
-
-  @override
-  String get storyteller_required => 'Pencerita wajib diisi';
 
   @override
   String get storyteller_searchPlaceholder => 'Cari pencerita';

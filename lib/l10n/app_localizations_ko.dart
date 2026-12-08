@@ -30,9 +30,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_cancel => '취소';
 
   @override
-  String get common_resume => '계속';
-
-  @override
   String get common_undo => '실행 취소';
 
   @override
@@ -406,15 +403,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_noGenres => '이 프로젝트에는 아직 장르가 없습니다.';
 
   @override
-  String get stats_recordings => '녹음';
-
-  @override
-  String get stats_recorded => '녹음됨';
-
-  @override
-  String get stats_members => '구성원';
-
-  @override
   String get project_switchTitle => '프로젝트 전환';
 
   @override
@@ -424,16 +412,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_viewProjectHint => '화자, 팀, 숫자';
 
   @override
-  String get project_projects => '프로젝트';
-
-  @override
   String get project_subtitle => '컬렉션 관리';
-
-  @override
-  String get project_noProjectsTitle => '프로젝트가 아직 없습니다';
-
-  @override
-  String get project_noProjectsSubtitle => '구전 이야기 수집을 시작하려면 첫 번째 프로젝트를 만드세요.';
 
   @override
   String get project_newProject => '새 프로젝트';
@@ -630,9 +609,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_detailsSaved => '세부 정보가 저장되었습니다';
 
   @override
-  String get recording_saveRecording => '녹음 저장';
-
-  @override
   String get recording_discard => '삭제';
 
   @override
@@ -826,12 +802,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_seeRecordings => '녹음 보기';
 
   @override
-  String get recording_splitRecording => '녹음 편집';
-
-  @override
-  String get recording_moveCategory => '분류 이동';
-
-  @override
   String get recording_downloadBeforeCutTitle => '자르기 전에 다운로드하세요';
 
   @override
@@ -882,13 +852,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_updateFailed => '서버에서 업데이트하지 못했습니다';
 
   @override
-  String get recording_exportAudio => '오디오 내보내기';
-
-  @override
   String get recording_exportShareFailed => '오디오 파일 공유 실패';
-
-  @override
-  String get recording_replaceAudio => '오디오 교체';
 
   @override
   String get recording_menuDownloadAudio => '오디오 다운로드';
@@ -937,9 +901,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_replaceFailed => '오디오 교체 실패';
-
-  @override
-  String get recording_replaceNotAvailableWeb => '오디오 교체는 웹 앱에서 지원되지 않습니다';
 
   @override
   String get recordings_title => '녹음 목록';
@@ -1070,9 +1031,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_uploadStoppedProjectRefused => '프로젝트에서 보내기를 허용하지 않았습니다.';
-
-  @override
-  String get recording_duplicateTitleTitle => '이미 사용 중인 이름';
 
   @override
   String recording_duplicateTitleMessage(String title) {
@@ -1615,16 +1573,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_resumePromptTitle => '중단된 업로드 재개';
-
-  @override
-  String recording_resumePromptBodyStored(String name, String size) {
-    return '\"$name\"($size) 업로드가 끝나지 않았습니다. 중단된 지점부터 이어서 올립니다.';
-  }
-
-  @override
-  String recording_resumePromptBodyPickFile(String name, String size) {
-    return '\"$name\"($size) 업로드가 끝나지 않았습니다. 계속하려면 같은 파일을 다시 선택하세요.';
-  }
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -2481,12 +2429,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get detail_notFlagged => '미표시';
 
   @override
-  String get action_flagClean => '클리닝 표시';
-
-  @override
-  String get action_clearFlag => '표시 해제';
-
-  @override
   String get projectPage_recordings => '녹음';
 
   @override
@@ -2505,9 +2447,6 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get project_active => '활성';
 
   @override
   String get recording_paused => '일시정지됨';
@@ -2557,9 +2496,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get quickRecord_subtitle => '나중에 분류';
-
-  @override
-  String get quickRecord_classifyLater => '나중에 분류';
 
   @override
   String get classify_action => '분류';
@@ -2897,9 +2833,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyteller_selectHint => '화자를 선택하세요';
-
-  @override
-  String get storyteller_required => '화자가 필요합니다';
 
   @override
   String get storyteller_searchPlaceholder => '화자 검색';

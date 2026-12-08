@@ -7,7 +7,6 @@
   "nav_projects": "Projects",
   "nav_profile": "Profile",
   "common_cancel": "Cancel",
-  "common_resume": "Resume",
   "common_undo": "Undo",
   "common_undoFailed": "Could not undo.",
   "common_undoKept": "The recording is back. It is in “To save”.",
@@ -174,16 +173,10 @@
     "placeholders": {"count": {"type": "int"}}
   },
   "home_noGenres": "This project has no genres yet.",
-  "stats_recordings": "recordings",
-  "stats_recorded": "recorded",
-  "stats_members": "members",
   "project_switchTitle": "Switch Project",
   "project_viewProject": "View project",
   "project_viewProjectHint": "Storytellers, team and numbers",
-  "project_projects": "Projects",
   "project_subtitle": "Manage your collections",
-  "project_noProjectsTitle": "No projects yet",
-  "project_noProjectsSubtitle": "Create your first project to start collecting oral stories.",
   "project_newProject": "New Project",
   "project_projectNameRequired": "Write the project name.",
   "project_description": "Description",
@@ -293,7 +286,6 @@
   "recording_nameTaken": "There is already a recording with this name. Choose another.",
   "recording_descriptionTooShortToSend": "Write a little more to send it.",
   "recording_detailsSaved": "Details saved",
-  "recording_saveRecording": "Save Recording",
   "recording_discard": "Discard",
   "recording_discardTitle": "Discard Recording?",
   "recording_discardMessage": "This recording will be permanently deleted.",
@@ -427,8 +419,6 @@
     "description": "The recording's page when the recording was deleted, for example on another phone"
   },
   "recording_seeRecordings": "See recordings",
-  "recording_splitRecording": "Edit Recording",
-  "recording_moveCategory": "Move Category",
   "recording_downloadBeforeCutTitle": "Download before cutting",
   "recording_notOnThisDevice": "This recording is not on this device.",
   "common_notNow": "Not now",
@@ -457,9 +447,7 @@
   "recording_updateNoPermission": "You do not have permission to update this recording",
   "recording_moveNoPermission": "You do not have permission to move this recording",
   "recording_updateFailed": "Failed to update on server",
-  "recording_exportAudio": "Export audio",
   "recording_exportShareFailed": "Failed to share audio file",
-  "recording_replaceAudio": "Replace audio",
   "recording_menuDownloadAudio": "Download audio",
   "recording_menuReplaceAudio": "Replace audio",
   "recording_menuMarkCleaning": "Mark for cleaning",
@@ -482,7 +470,6 @@
   "recording_replaceForGoodMessage": "The project's audio is replaced by the file you pick. This can't be undone.",
   "recording_replaceForGoodConfirm": "Replace",
   "recording_replaceFailed": "Failed to replace audio",
-  "recording_replaceNotAvailableWeb": "Replacing audio is not available on the web app",
   "recordings_title": "Recordings",
   "recordings_searchHint": "Search",
   "recordings_importAudio": "Import audio",
@@ -559,7 +546,6 @@
   },
   "recording_uploadStoppedNoNetwork": "There was no internet.",
   "recording_uploadStoppedProjectRefused": "The project did not let it be sent.",
-  "recording_duplicateTitleTitle": "Name already used",
   "recording_duplicateTitleMessage": "An audio named \"{title}\" already exists in this project. Choose another name.",
   "@recording_duplicateTitleMessage": {
     "placeholders": {
@@ -960,28 +946,6 @@
     }
   },
   "recording_resumePromptTitle": "Resume interrupted upload",
-  "recording_resumePromptBodyStored": "\"{name}\" ({size}) didn't finish uploading. Continue from where it stopped.",
-  "@recording_resumePromptBodyStored": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "recording_resumePromptBodyPickFile": "\"{name}\" ({size}) didn't finish uploading. Pick the same file again to continue.",
-  "@recording_resumePromptBodyPickFile": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "recording_resumeSizeMismatch": "That's a different file. Select the exact same file you were uploading.",
   "recording_sendStoppedAt": "the upload stopped at {percent}%",
   "@recording_sendStoppedAt": {
@@ -1431,8 +1395,6 @@
   "detail_size": "Size",
   "detail_cleaning": "Cleaning",
   "detail_notFlagged": "Not flagged",
-  "action_flagClean": "Flag Clean",
-  "action_clearFlag": "Clear Flag",
   "projectPage_recordings": "recordings",
   "projectPage_hoursRecorded": "hours recorded",
   "projectPage_incomplete": "no record",
@@ -1440,7 +1402,6 @@
   "@projectPage_incompleteSpoken": {
     "placeholders": {"count": {"type": "int"}}
   },
-  "project_active": "Active",
   "recording_paused": "Paused",
   "recording_menuKeepsRecording": "You can use the menu while you record. The recording goes on.",
   "@recording_menuKeepsRecording": {
@@ -1460,7 +1421,6 @@
   "recording_minimizeSpoken": "Minimize. The recording keeps going while you use the app",
   "recording_pause": "Pause",
   "quickRecord_subtitle": "Classify later",
-  "quickRecord_classifyLater": "Classify later",
   "classify_action": "Classify",
   "classify_success": "Recording classified",
   "classify_selectRegister": "Select register",
@@ -1623,7 +1583,6 @@
   "storyteller_deleted": "Storyteller deleted",
   "storyteller_deleteFailed": "Could not delete. Try again.",
   "storyteller_selectHint": "Pick a storyteller",
-  "storyteller_required": "A storyteller is required",
   "storyteller_searchPlaceholder": "Search storytellers",
   "storyteller_empty": "No storytellers yet",
   "storyteller_emptyDescription": "Create a storyteller for the project to assign to recordings.",
