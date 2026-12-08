@@ -861,7 +861,7 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Audio fail i no stap long dispela divais. Yu laik kisim i kam daun bilong katim?';
 
   @override
-  String get recording_downloadBeforeCutTitle => 'Daunim pastaim long katim';
+  String get recording_downloadBeforeCutTitle => 'Daunlodim pastaim long katim';
 
   @override
   String get recording_notOnThisDevice =>
