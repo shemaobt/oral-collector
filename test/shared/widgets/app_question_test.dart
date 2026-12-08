@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oral_collector/shared/widgets/app_question.dart';
 
 void main() {
@@ -152,5 +155,42 @@ void main() {
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
     expect(seen, const Color(0xFF123456));
+  });
+
+  testWidgets('leaves with the page it was opened over, and only then', (
+    t,
+  ) async {
+    final router = GoRouter(
+      routes: [
+        ShellRoute(
+          builder: (_, _, child) => child,
+          routes: [
+            for (final page in ['/a', '/b'])
+              GoRoute(path: page, builder: (_, _) => Text('page $page')),
+          ],
+        ),
+      ],
+      initialLocation: '/a?tab=1',
+    );
+    addTearDown(router.dispose);
+    await t.pumpWidget(MaterialApp.router(routerConfig: router));
+    unawaited(
+      showAppQuestion<void>(
+        context: t.element(find.text('page /a')),
+        title: 'Sair?',
+        message: 'Linha.',
+        actionsBuilder: (_) => [],
+      ),
+    );
+    await t.pumpAndSettle();
+
+    router.go('/a?tab=2');
+    await t.pumpAndSettle();
+    expect(find.text('Sair?'), findsOneWidget);
+
+    router.go('/b');
+    await t.pumpAndSettle();
+    expect(find.text('page /b'), findsOneWidget);
+    expect(find.text('Sair?'), findsNothing);
   });
 }

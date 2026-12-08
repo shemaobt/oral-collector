@@ -10,6 +10,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
+import 'package:oral_collector/features/storyteller/presentation/storyteller_form.dart';
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -97,11 +98,13 @@ void main() {
 
     await tester.tap(find.text('Beto Nzinga'));
     await _frames(tester);
-    expect(find.byType(StorytellerFormScreen), findsNothing);
+    expect(find.byType(StorytellerForm), findsNothing);
 
     await tester.tap(find.text('Ana Mbala'));
     await _frames(tester);
-    expect(find.byType(StorytellerFormScreen), findsOneWidget);
+    expect(find.byType(StorytellerForm), findsOneWidget);
+    expect(find.byType(StorytellerFormScreen), findsNothing);
+    expect(find.byType(ProjectSettingsScreen), findsOneWidget);
   });
 
   testWidgets('on the web a row and «New storyteller» close back to the page', (
@@ -112,11 +115,12 @@ void main() {
     for (final door in ['Beto Nzinga', _l10n.storyteller_createTitle]) {
       await tester.tap(find.text(door));
       await _frames(tester);
+      expect(find.byType(StorytellerFormScreen), findsNothing);
       await tester.tap(find.bySemanticsLabel('Close'));
       await _frames(tester);
 
       expect(find.byType(ProjectSettingsScreen), findsOneWidget);
-      expect(find.byType(StorytellerFormScreen), findsNothing);
+      expect(find.byType(StorytellerForm), findsNothing);
     }
   });
 

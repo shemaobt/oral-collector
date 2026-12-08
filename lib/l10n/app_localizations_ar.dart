@@ -602,9 +602,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_selectRegisterSubtitle => 'اختر سجل الكلام';
 
   @override
-  String get recording_recordingStep => 'التسجيل';
-
-  @override
   String get recording_recordingStepSubtitle => 'سجّل قصتك';
 
   @override
@@ -2055,15 +2052,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_photoFailed => 'تعذّر تغيير الصورة. حاول مرة أخرى.';
 
   @override
-  String get profile_about => 'حول';
-
-  @override
-  String get profile_appVersion => 'إصدار التطبيق';
-
-  @override
-  String get profile_byShema => 'Oral Collector من Shema';
-
-  @override
   String profile_version(String version) {
     return 'الإصدار $version';
   }
@@ -2246,21 +2234,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_freeUp => 'تحرير';
 
   @override
-  String get profile_invitations => 'الدعوات';
-
-  @override
-  String get profile_refreshInvitations => 'تحديث الدعوات';
-
-  @override
-  String get profile_noInvitations => 'لا توجد دعوات معلقة';
-
-  @override
-  String get profile_roleManager => 'الدور: مدير';
-
-  @override
-  String get profile_roleMember => 'الدور: عضو';
-
-  @override
   String get profile_decline => 'رفض';
 
   @override
@@ -2403,19 +2376,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_descriptionOptional => 'الوصف (اختياري)';
 
   @override
-  String get admin_cleaningQueue => 'قائمة انتظار تنظيف الصوت';
-
-  @override
   String admin_cleanSelected(int count) {
     return 'تنظيف المحدد ($count)';
   }
 
   @override
   String get admin_refreshCleaning => 'تحديث قائمة التنظيف';
-
-  @override
-  String get admin_cleaningWebOnly =>
-      'تنظيف الصوت ميزة للويب فقط. عمليات التنظيف تعمل على الخادم.';
 
   @override
   String get admin_noCleaningRecordings => 'لا توجد تسجيلات مُعلّمة للتنظيف';
@@ -2441,9 +2407,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get admin_cleaningRecorded => 'تاريخ التسجيل';
-
-  @override
-  String get admin_cleaningActions => 'الإجراءات';
 
   @override
   String get admin_clean => 'تنظيف';
@@ -2482,12 +2445,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get admin_deselectAll => 'إلغاء تحديد الكل';
-
-  @override
-  String get admin_selectAll => 'تحديد الكل';
-
-  @override
   String get admin_cleaningTriggered => 'تم بدء التنظيف';
 
   @override
@@ -2512,14 +2469,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String admin_cleaningPartial(int success, int total) {
     return 'تم بدء التنظيف لـ $success من $total تسجيلات';
   }
-
-  @override
-  String format_memberSince(String date) {
-    return 'عضو منذ $date';
-  }
-
-  @override
-  String get format_member => 'عضو';
 
   @override
   String format_dateAt(String date, String time) {

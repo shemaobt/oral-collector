@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
@@ -45,23 +46,53 @@ Future<T?> showAppDialog<T>({
       themes: InheritedTheme.capture(from: context, to: navigator.context),
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       isDismissible: isDismissible,
+      routerDelegate: isDismissible
+          ? GoRouter.maybeOf(context)?.routerDelegate
+          : null,
     ),
   );
 }
 
-class _AppQuestionRoute<T> extends PopupRoute<T> {
+mixin LeavesWithItsPage<T> on PopupRoute<T> {
+  GoRouterDelegate? get routerDelegate;
+  late final String? _openedOn;
+
+  String? get _page => routerDelegate?.currentConfiguration.uri.path;
+
+  @override
+  void install() {
+    super.install();
+    _openedOn = _page;
+    routerDelegate?.addListener(_leaveWithThePage);
+  }
+
+  @override
+  void dispose() {
+    routerDelegate?.removeListener(_leaveWithThePage);
+    super.dispose();
+  }
+
+  void _leaveWithThePage() {
+    if (isActive && _page != _openedOn) navigator!.removeRoute(this);
+  }
+}
+
+class _AppQuestionRoute<T> extends PopupRoute<T> with LeavesWithItsPage<T> {
   _AppQuestionRoute({
     required this.builder,
     required this.motion,
     required this.themes,
     required this.barrierLabel,
     required this.isDismissible,
+    required this.routerDelegate,
   });
 
   final WidgetBuilder builder;
   final AppMotion motion;
   final CapturedThemes themes;
   final bool isDismissible;
+  @override
+  final GoRouterDelegate? routerDelegate;
   bool? _entering;
 
   @override

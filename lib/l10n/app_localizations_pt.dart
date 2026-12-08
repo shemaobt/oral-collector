@@ -613,9 +613,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_selectRegisterSubtitle => 'Escolha o registro de fala';
 
   @override
-  String get recording_recordingStep => 'Gravação';
-
-  @override
   String get recording_recordingStepSubtitle => 'Capture sua história';
 
   @override
@@ -2006,15 +2003,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não deu para trocar a foto. Tente de novo.';
 
   @override
-  String get profile_about => 'Sobre';
-
-  @override
-  String get profile_appVersion => 'Versão do app';
-
-  @override
-  String get profile_byShema => 'Oral Collector por Shema';
-
-  @override
   String profile_version(String version) {
     return 'Versão $version';
   }
@@ -2180,21 +2168,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profile_freeUp => 'Liberar';
 
   @override
-  String get profile_invitations => 'Convites';
-
-  @override
-  String get profile_refreshInvitations => 'Atualizar convites';
-
-  @override
-  String get profile_noInvitations => 'Nenhum convite pendente';
-
-  @override
-  String get profile_roleManager => 'Função: Gerente';
-
-  @override
-  String get profile_roleMember => 'Função: Membro';
-
-  @override
   String get profile_decline => 'Recusar';
 
   @override
@@ -2326,9 +2299,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get admin_descriptionOptional => 'Descrição (opcional)';
 
   @override
-  String get admin_cleaningQueue => 'Fila de Limpeza de Áudio';
-
-  @override
   String admin_cleanSelected(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2341,10 +2311,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get admin_refreshCleaning => 'Atualizar';
-
-  @override
-  String get admin_cleaningWebOnly =>
-      'A limpeza de áudio é um recurso exclusivo para web. Os processos de limpeza são executados no servidor.';
 
   @override
   String get admin_noCleaningRecordings =>
@@ -2371,9 +2337,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get admin_cleaningRecorded => 'Gravada em';
-
-  @override
-  String get admin_cleaningActions => 'Ações';
 
   @override
   String get admin_clean => 'Limpar';
@@ -2408,12 +2371,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get admin_deselectAll => 'Desmarcar Todos';
-
-  @override
-  String get admin_selectAll => 'Selecionar Todos';
-
-  @override
   String get admin_cleaningTriggered => 'Limpeza começou';
 
   @override
@@ -2434,14 +2391,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String admin_cleaningPartial(int success, int total) {
     return 'Limpeza começou em $success de $total gravações';
   }
-
-  @override
-  String format_memberSince(String date) {
-    return 'Membro desde $date';
-  }
-
-  @override
-  String get format_member => 'Membro';
 
   @override
   String format_dateAt(String date, String time) {

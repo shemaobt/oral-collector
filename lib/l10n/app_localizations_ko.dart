@@ -578,9 +578,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_selectRegisterSubtitle => '언어 사용역을 선택하세요';
 
   @override
-  String get recording_recordingStep => '녹음';
-
-  @override
   String get recording_recordingStepSubtitle => '이야기를 녹음하세요';
 
   @override
@@ -1910,15 +1907,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_photoFailed => '사진을 바꾸지 못했어요. 다시 시도해 주세요.';
 
   @override
-  String get profile_about => '정보';
-
-  @override
-  String get profile_appVersion => '앱 버전';
-
-  @override
-  String get profile_byShema => 'Oral Collector, Shema 제공';
-
-  @override
   String profile_version(String version) {
     return '버전 $version';
   }
@@ -2079,21 +2067,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_freeUp => '확보';
 
   @override
-  String get profile_invitations => '초대';
-
-  @override
-  String get profile_refreshInvitations => '초대 새로고침';
-
-  @override
-  String get profile_noInvitations => '대기 중인 초대가 없습니다';
-
-  @override
-  String get profile_roleManager => '역할: 관리자';
-
-  @override
-  String get profile_roleMember => '역할: 구성원';
-
-  @override
   String get profile_decline => '거절';
 
   @override
@@ -2217,19 +2190,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_descriptionOptional => '설명 (선택 사항)';
 
   @override
-  String get admin_cleaningQueue => '오디오 클리닝 대기열';
-
-  @override
   String admin_cleanSelected(int count) {
     return '선택 항목 클리닝 ($count)';
   }
 
   @override
   String get admin_refreshCleaning => '클리닝 대기열 새로고침';
-
-  @override
-  String get admin_cleaningWebOnly =>
-      '오디오 클리닝은 웹 전용 기능입니다. 클리닝 작업은 서버에서 실행됩니다.';
 
   @override
   String get admin_noCleaningRecordings => '클리닝이 필요한 녹음이 없습니다';
@@ -2255,9 +2221,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get admin_cleaningRecorded => '녹음일';
-
-  @override
-  String get admin_cleaningActions => '작업';
 
   @override
   String get admin_clean => '클리닝';
@@ -2286,12 +2249,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get admin_deselectAll => '전체 선택 해제';
-
-  @override
-  String get admin_selectAll => '전체 선택';
-
-  @override
   String get admin_cleaningTriggered => '클리닝이 시작되었습니다';
 
   @override
@@ -2311,14 +2268,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String admin_cleaningPartial(int success, int total) {
     return '$total개 녹음 중 $success개 클리닝이 시작되었습니다';
   }
-
-  @override
-  String format_memberSince(String date) {
-    return '$date부터 구성원';
-  }
-
-  @override
-  String get format_member => '구성원';
 
   @override
   String format_dateAt(String date, String time) {
