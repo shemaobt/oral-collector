@@ -230,8 +230,12 @@ Future<ProviderContainer> pumpApp(
       container: container,
       child: MaterialApp.router(
         routerConfig: container.read(routerProvider),
-        builder: (context, child) =>
-            ScreenTitle(router: container.read(routerProvider), child: child!),
+        title: 'Oral Collector',
+        builder: (context, child) => ScreenTitle(
+          router: container.read(routerProvider),
+          isWeb: container.read(isWebPlatformProvider),
+          child: child!,
+        ),
         theme: ScreenTransition.pick(
           AppTheme.lightTheme,
           isWeb: container.read(isWebPlatformProvider),

@@ -236,6 +236,6 @@ void main() {
     final (titles, _) = await boot(tester, at: '/home', web: false);
 
     expect(titles, isNotEmpty);
-    expect(titles, everyElement(isNot(contains('·'))));
+    expect(titles, everyElement('Oral Collector'));
   });
 }
