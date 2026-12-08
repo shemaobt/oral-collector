@@ -821,10 +821,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_moveCategory => '移动分类';
 
   @override
-  String get recording_downloadAudio => '下载音频';
+  String get recording_downloadBeforeCutTitle => '请先下载再剪切';
 
   @override
-  String get recording_downloadAudioMessage => '音频文件未存储在此设备上。是否要下载以进行剪辑？';
+  String get recording_notOnThisDevice => '这条录音不在此设备上。';
+
+  @override
+  String get common_notNow => '暂不';
 
   @override
   String get recording_audioNotAvailable => '音频文件不可用';

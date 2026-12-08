@@ -15,7 +15,6 @@ import '../../../core/auth/auth_notifier.dart';
 import '../../../core/errors/app_exception.dart' show AppException;
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/router/navigation.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_question.dart';
 import '../../../shared/widgets/app_shell.dart';
@@ -169,32 +168,36 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   }
 
   Future<bool> _ensureLocalFile(LocalRecordingEntity recording) async {
-    if (kIsWeb) return false;
-
-    if (await _hasLocalFile(recording)) return true;
-
-    if (recording.gcsUrl == null || recording.gcsUrl!.isEmpty) return false;
+    if (!kIsWeb && await _hasLocalFile(recording)) return true;
     if (!mounted) return false;
 
     final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-    final shouldDownload = await showAppDialog<bool>(
+    if (kIsWeb || recording.gcsUrl == null || recording.gcsUrl!.isEmpty) {
+      showQuickNotice(
+        context,
+        l10n.recording_audioNotAvailable,
+        tone: QuickNoticeTone.failed,
+      );
+      return false;
+    }
+    final shouldDownload = await showAppQuestion<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.recording_downloadAudio),
-        content: Text(l10n.recording_downloadAudioMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: colors.accent),
-            child: Text(l10n.common_download),
-          ),
-        ],
-      ),
+      title: l10n.recording_downloadBeforeCutTitle,
+      message: l10n.recording_notOnThisDevice,
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_notNow,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: l10n.common_download,
+          sign: Sign.import,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
     );
 
     if (shouldDownload != true || !mounted) return false;
@@ -325,20 +328,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       return;
     }
 
-    final hasLocalFile = await _ensureLocalFile(recording);
-    if (!hasLocalFile) {
-      if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        showQuickNotice(
-          context,
-          l10n.recording_audioNotAvailable,
-          tone: QuickNoticeTone.failed,
-        );
-      }
-      return;
-    }
-
-    if (!mounted) return;
+    if (!await _ensureLocalFile(recording) || !mounted) return;
     unawaited(
       openScreen<void>(context, ref, '/recording/${widget.recordingId}/trim'),
     );

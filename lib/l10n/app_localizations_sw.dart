@@ -857,11 +857,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_moveCategory => 'Hamisha Kategoria';
 
   @override
-  String get recording_downloadAudio => 'Pakua Sauti';
+  String get recording_downloadBeforeCutTitle => 'Pakua kabla ya kukata';
 
   @override
-  String get recording_downloadAudioMessage =>
-      'Faili ya sauti haipo kwenye kifaa hiki. Ungependa kuipakua ili kuikata?';
+  String get recording_notOnThisDevice => 'Rekodi hii haipo kwenye kifaa hiki.';
+
+  @override
+  String get common_notNow => 'Si sasa';
 
   @override
   String get recording_audioNotAvailable => 'Faili ya sauti haipatikani';

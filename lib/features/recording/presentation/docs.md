@@ -119,7 +119,7 @@ Path: @/lib/features/recording/presentation
   «Baixando o áudio», or, offline with no audio on the phone, that it needs
   internet. `_ensureLocalFile`, used by cutting only, is the
   **confirmation-dialog + progress-spinner shell**: it asks the user
-  (`recording_downloadAudio`), shows a blocking spinner, and delegates the
+  «Baixe antes de cortar», shows a blocking spinner, and delegates the
   actual GCS download + cache write to `_notifier.downloadAndCache` — the
   hand-built insert it used to do was the ENG-64 corruption site, and the inline
   `http.get` is now behind the `audioCacheDownloaderProvider` seam
@@ -657,7 +657,7 @@ Path: @/lib/features/recording/presentation
   where `saveRecordingDescription` already returned `savedLocallyOnly` in the
   identical situation.
 - **The "download for edit" UX dialog gating.** Before cutting, `_ensureLocalFile` first
-  asks the user for confirmation (`recording_downloadAudio`) before
+  asks the user for confirmation («Baixe antes de cortar») before
   pulling the bytes. If the user cancels, no write happens; if the
   download fails, the dialog dismisses and a localized error snackbar is
   shown.

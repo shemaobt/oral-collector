@@ -848,11 +848,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_moveCategory => 'Pindah Kategori';
 
   @override
-  String get recording_downloadAudio => 'Unduh Audio';
+  String get recording_downloadBeforeCutTitle => 'Unduh sebelum memotong';
 
   @override
-  String get recording_downloadAudioMessage =>
-      'File audio tidak tersimpan di perangkat ini. Apakah Anda ingin mengunduhnya untuk memotong?';
+  String get recording_notOnThisDevice =>
+      'Rekaman ini tidak ada di perangkat ini.';
+
+  @override
+  String get common_notNow => 'Nanti saja';
 
   @override
   String get recording_audioNotAvailable => 'File audio tidak tersedia';
