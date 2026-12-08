@@ -222,8 +222,11 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
     if (widget.isEdit || !ref.read(isWebPlatformProvider)) {
       return l10n.projectSettings_saveFailed;
     }
-    return error is NetworkException
-        ? l10n.storyteller_createRequiresConnection
+    if (error is NetworkException) {
+      return l10n.storyteller_createRequiresConnection;
+    }
+    return _window
+        ? l10n.projectSettings_saveFailed
         : friendlyErrorFor(error, l10n);
   }
 
@@ -314,7 +317,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
             child: AppField(
               controller: _nameCtrl,
               hint: window ? l10n.storyteller_nameHint : null,
-              autofocus: window,
+              autofocus: window && !widget.isEdit,
               onCard: window,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
@@ -371,7 +374,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
               fromProjectPage: widget.fromProjectPage,
               storytellerId: id,
             ),
-          if (_existing case final existing?) ...[
+          if (_existing case final existing? when !window) ...[
             SizedBox(height: gap),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -437,6 +440,16 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
           child: Row(
             spacing: _windowButtonGap,
             children: [
+              if (_existing case final existing?)
+                AppWordButton(
+                  label: l10n.common_delete,
+                  sign: Sign.trash,
+                  signSize: _deleteSign,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SpacingScale.s4,
+                  ),
+                  onPressed: _isBusy ? null : () => _delete(existing),
+                ),
               const Spacer(),
               AppButton(
                 label: l10n.common_cancel,

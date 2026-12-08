@@ -596,9 +596,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_selectRegisterSubtitle => 'Makim pasin bilong toktok';
 
   @override
-  String get recording_recordingStep => 'Rekodim';
-
-  @override
   String get recording_recordingStepSubtitle => 'Rekodim stori bilong yu';
 
   @override
@@ -1987,15 +1984,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_photoFailed => 'I no inap senisim piksa. Traim gen.';
 
   @override
-  String get profile_about => 'Tok piksa';
-
-  @override
-  String get profile_appVersion => 'Vesen bilong ep';
-
-  @override
-  String get profile_byShema => 'Oral Collector long Shema';
-
-  @override
   String profile_version(String version) {
     return 'Vesen $version';
   }
@@ -2158,21 +2146,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_freeUp => 'Mekim spes';
 
   @override
-  String get profile_invitations => 'Ol Invitesen';
-
-  @override
-  String get profile_refreshInvitations => 'Rifresim ol invitesen';
-
-  @override
-  String get profile_noInvitations => 'I no gat invitesen i wet';
-
-  @override
-  String get profile_roleManager => 'Rol: Maneja';
-
-  @override
-  String get profile_roleMember => 'Rol: Memba';
-
-  @override
   String get profile_decline => 'No laik';
 
   @override
@@ -2301,19 +2274,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_descriptionOptional => 'Tok piksa (sapos yu laik)';
 
   @override
-  String get admin_cleaningQueue => 'Klu bilong Klinim Audio';
-
-  @override
   String admin_cleanSelected(int count) {
     return 'Klinim Ol i Makim ($count)';
   }
 
   @override
   String get admin_refreshCleaning => 'Rifresim klu bilong klining';
-
-  @override
-  String get admin_cleaningWebOnly =>
-      'Klining bilong audio em bilong web tasol. Klining proses i ran long seva.';
 
   @override
   String get admin_noCleaningRecordings =>
@@ -2342,9 +2308,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get admin_cleaningRecorded => 'Rekodim long';
 
   @override
-  String get admin_cleaningActions => 'Ol Aksen';
-
-  @override
   String get admin_clean => 'Klinim';
 
   @override
@@ -2371,12 +2334,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get admin_deselectAll => 'Rausim makim olgeta';
-
-  @override
-  String get admin_selectAll => 'Makim Olgeta';
-
-  @override
   String get admin_cleaningTriggered => 'Klining i stat';
 
   @override
@@ -2397,14 +2354,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String admin_cleaningPartial(int success, int total) {
     return 'Klining i stat long $success bilong $total rekoding';
   }
-
-  @override
-  String format_memberSince(String date) {
-    return 'Memba stat long $date';
-  }
-
-  @override
-  String get format_member => 'Memba';
 
   @override
   String format_dateAt(String date, String time) {

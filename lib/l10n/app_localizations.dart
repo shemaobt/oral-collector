@@ -1148,12 +1148,6 @@ abstract class AppLocalizations {
   /// **'Choose the speech register'**
   String get recording_selectRegisterSubtitle;
 
-  /// No description provided for @recording_recordingStep.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording'**
-  String get recording_recordingStep;
-
   /// No description provided for @recording_recordingStepSubtitle.
   ///
   /// In en, this message translates to:
@@ -3176,24 +3170,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t change the photo. Try again.'**
   String get profile_photoFailed;
 
-  /// No description provided for @profile_about.
-  ///
-  /// In en, this message translates to:
-  /// **'About'**
-  String get profile_about;
-
-  /// No description provided for @profile_appVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'App version'**
-  String get profile_appVersion;
-
-  /// No description provided for @profile_byShema.
-  ///
-  /// In en, this message translates to:
-  /// **'Oral Collector by Shema'**
-  String get profile_byShema;
-
   /// No description provided for @profile_version.
   ///
   /// In en, this message translates to:
@@ -3410,36 +3386,6 @@ abstract class AppLocalizations {
   /// **'Free up'**
   String get profile_freeUp;
 
-  /// No description provided for @profile_invitations.
-  ///
-  /// In en, this message translates to:
-  /// **'Invitations'**
-  String get profile_invitations;
-
-  /// No description provided for @profile_refreshInvitations.
-  ///
-  /// In en, this message translates to:
-  /// **'Refresh invitations'**
-  String get profile_refreshInvitations;
-
-  /// No description provided for @profile_noInvitations.
-  ///
-  /// In en, this message translates to:
-  /// **'No pending invitations'**
-  String get profile_noInvitations;
-
-  /// No description provided for @profile_roleManager.
-  ///
-  /// In en, this message translates to:
-  /// **'Role: Manager'**
-  String get profile_roleManager;
-
-  /// No description provided for @profile_roleMember.
-  ///
-  /// In en, this message translates to:
-  /// **'Role: Member'**
-  String get profile_roleMember;
-
   /// No description provided for @profile_decline.
   ///
   /// In en, this message translates to:
@@ -3644,12 +3590,6 @@ abstract class AppLocalizations {
   /// **'Description (optional)'**
   String get admin_descriptionOptional;
 
-  /// No description provided for @admin_cleaningQueue.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio Cleaning Queue'**
-  String get admin_cleaningQueue;
-
   /// No description provided for @admin_cleanSelected.
   ///
   /// In en, this message translates to:
@@ -3661,12 +3601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh cleaning queue'**
   String get admin_refreshCleaning;
-
-  /// No description provided for @admin_cleaningWebOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio cleaning is a web-only feature. Cleaning processes run on the server.'**
-  String get admin_cleaningWebOnly;
 
   /// No description provided for @admin_noCleaningRecordings.
   ///
@@ -3716,12 +3650,6 @@ abstract class AppLocalizations {
   /// **'Recorded'**
   String get admin_cleaningRecorded;
 
-  /// No description provided for @admin_cleaningActions.
-  ///
-  /// In en, this message translates to:
-  /// **'Actions'**
-  String get admin_cleaningActions;
-
   /// No description provided for @admin_clean.
   ///
   /// In en, this message translates to:
@@ -3758,18 +3686,6 @@ abstract class AppLocalizations {
   /// **'{count} marked'**
   String admin_markedCount(int count);
 
-  /// No description provided for @admin_deselectAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Deselect All'**
-  String get admin_deselectAll;
-
-  /// No description provided for @admin_selectAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Select All'**
-  String get admin_selectAll;
-
   /// No description provided for @admin_cleaningTriggered.
   ///
   /// In en, this message translates to:
@@ -3793,18 +3709,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cleaning triggered for {success} of {total} recordings'**
   String admin_cleaningPartial(int success, int total);
-
-  /// No description provided for @format_memberSince.
-  ///
-  /// In en, this message translates to:
-  /// **'Member since {date}'**
-  String format_memberSince(String date);
-
-  /// No description provided for @format_member.
-  ///
-  /// In en, this message translates to:
-  /// **'Member'**
-  String get format_member;
 
   /// No description provided for @format_dateAt.
   ///
