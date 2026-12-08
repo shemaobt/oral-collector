@@ -95,9 +95,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get projectHours_none => 'अभी कोई रिकॉर्डिंग नहीं';
 
   @override
-  String get common_move => 'स्थानांतरित करें';
-
-  @override
   String get common_invite => 'आमंत्रित करें';
 
   @override
@@ -912,10 +909,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपको यह रिकॉर्डिंग स्थानांतरित करने की अनुमति नहीं है';
 
   @override
-  String get recording_movedSuccess =>
-      'रिकॉर्डिंग सफलतापूर्वक स्थानांतरित की गई';
-
-  @override
   String get recording_updateFailed => 'सर्वर पर अपडेट करने में विफल';
 
   @override
@@ -952,20 +945,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_markedForCleaning => 'सफ़ाई के लिए चिह्नित';
-
-  @override
-  String get recording_replaceTitle => 'ऑडियो बदलें?';
-
-  @override
-  String get recording_replaceMessage =>
-      'वर्तमान ऑडियो को 24 घंटे के लिए ट्रैश में ले जाया जाएगा और आपके द्वारा चुनी गई फ़ाइल से बदला जाएगा। केवल वही ऑडियो फ़ाइलें उपयोग की जा सकती हैं जिनका प्रारूप मूल से मेल खाता हो।';
-
-  @override
-  String get recording_replaceReuploadNotice =>
-      'यह रिकॉर्डिंग पहले ही अपलोड हो चुकी है। नई फ़ाइल सर्वर पर इसे बदल देगी।';
-
-  @override
-  String get recording_replaceConfirm => 'बदलें';
 
   @override
   String recording_replaceFormatMismatch(String format) {
@@ -1125,23 +1104,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionGapMessage =>
-      'इस रिकॉर्डिंग को अपलोड नहीं किया जा सकता जब तक आप एक लंबा विवरण नहीं जोड़ते।';
-
-  @override
-  String get recording_uploadExhaustedMessage =>
-      'कई प्रयासों के बाद अपलोड रुक गया। आप फिर से कोशिश कर सकते हैं।';
-
-  @override
   String get recording_uploadStoppedNoNetwork => 'इंटरनेट नहीं था।';
 
   @override
   String get recording_uploadStoppedProjectRefused =>
       'प्रोजेक्ट ने इसे भेजने नहीं दिया।';
-
-  @override
-  String get recording_fileMissingMessage =>
-      'इस रिकॉर्डिंग की ऑडियो फ़ाइल अब इस डिवाइस पर नहीं है, इसलिए इसे अपलोड नहीं किया जा सकता।';
 
   @override
   String get recording_duplicateTitleTitle => 'नाम पहले से उपयोग में है';
@@ -1969,9 +1936,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get moveCategory_title => 'श्रेणी बदलें';
-
-  @override
   String get moveCategory_genre => 'विधा';
 
   @override
@@ -2731,9 +2695,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get detail_cleaning => 'सफ़ाई';
 
   @override
-  String get detail_retry => 'पुनः प्रयास';
-
-  @override
   String get detail_notFlagged => 'चिह्नित नहीं';
 
   @override
@@ -2819,9 +2780,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get quickRecord_classifyLater => 'बाद में वर्गीकृत करें';
 
   @override
-  String get classify_title => 'रिकॉर्डिंग वर्गीकृत करें';
-
-  @override
   String get classify_action => 'वर्गीकृत करें';
 
   @override
@@ -2832,13 +2790,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get classify_selectRegister => 'रजिस्टर चुनें';
-
-  @override
-  String get classify_predominantHeader => 'प्रमुख वर्गीकरण';
-
-  @override
-  String get classify_addAlternativeTitle =>
-      'अस्पष्ट है? वैकल्पिक वर्गीकरण जोड़ें';
 
   @override
   String get classify_secondaryNote =>
@@ -2857,17 +2808,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get classify_clearAlternative => 'वैकल्पिक साफ़ करें';
 
   @override
-  String get recording_removeSecondary => 'वैकल्पिक वर्गीकरण हटाएँ';
-
-  @override
   String get recording_secondaryRemoved => 'वैकल्पिक वर्गीकरण हटा दिया गया';
 
   @override
   String get recording_secondaryCollisionBanner =>
       'इस रिकॉर्डिंग की प्राथमिक और द्वितीयक वर्गीकरण समान हैं। समन्वयित करने के लिए द्वितीयक को साफ करें या प्राथमिक को बदलें।';
-
-  @override
-  String get recording_clearSecondary => 'द्वितीयक साफ करें';
 
   @override
   String get recording_unclassified => 'अवर्गीकृत';
@@ -3759,31 +3704,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trim_excludeRange => 'अंश बाहर करें';
-
-  @override
-  String recording_uploadRefusedEditMessage(String reason) {
-    return 'सर्वर ने संपादित ऑडियो अस्वीकार कर दिया ($reason)। पहले वाला ऑडियो अब भी प्रकाशित है।';
-  }
-
-  @override
-  String get recording_uploadRefusedEditNoReasonMessage =>
-      'सर्वर ने संपादित ऑडियो अस्वीकार कर दिया। पहले वाला ऑडियो अब भी प्रकाशित है।';
-
-  @override
-  String get recording_uploadRefusedMessage =>
-      'अपलोड अस्वीकार कर दिया गया। आप फिर से कोशिश कर सकते हैं।';
-
-  @override
-  String get recording_uploadRefusalObjectMissing =>
-      'ऑडियो सर्वर तक नहीं पहुँचा';
-
-  @override
-  String get recording_uploadRefusalSizeMismatch =>
-      'ऑडियो का आकार दर्ज आकार से मेल नहीं खाता';
-
-  @override
-  String get recording_uploadRefusalChecksumMismatch =>
-      'ऑडियो की सामग्री भेजी गई सामग्री से अलग पहुँची';
 
   @override
   String get recordings_viewAll => 'सब';

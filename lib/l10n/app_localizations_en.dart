@@ -94,9 +94,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectHours_none => 'No recordings yet';
 
   @override
-  String get common_move => 'Move';
-
-  @override
   String get common_invite => 'Invite';
 
   @override
@@ -917,9 +914,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You do not have permission to move this recording';
 
   @override
-  String get recording_movedSuccess => 'Recording moved successfully';
-
-  @override
   String get recording_updateFailed => 'Failed to update on server';
 
   @override
@@ -956,20 +950,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_markedForCleaning => 'Marked for cleaning';
-
-  @override
-  String get recording_replaceTitle => 'Replace audio?';
-
-  @override
-  String get recording_replaceMessage =>
-      'The current audio will be moved to a 24-hour trash and swapped for the file you pick. Only audio files with the same format as the original can be used.';
-
-  @override
-  String get recording_replaceReuploadNotice =>
-      'This recording has already been uploaded. The new file will overwrite it on the server.';
-
-  @override
-  String get recording_replaceConfirm => 'Replace';
 
   @override
   String recording_replaceFormatMismatch(String format) {
@@ -1129,23 +1109,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionGapMessage =>
-      'This recording can\'t be uploaded until you add a longer description.';
-
-  @override
-  String get recording_uploadExhaustedMessage =>
-      'The upload stopped after several attempts. You can try again.';
-
-  @override
   String get recording_uploadStoppedNoNetwork => 'There was no internet.';
 
   @override
   String get recording_uploadStoppedProjectRefused =>
       'The project did not let it be sent.';
-
-  @override
-  String get recording_fileMissingMessage =>
-      'The audio file for this recording is no longer on this device, so it can\'t be uploaded.';
 
   @override
   String get recording_duplicateTitleTitle => 'Name already used';
@@ -1967,9 +1935,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moveCategory_title => 'Move Category';
-
-  @override
   String get moveCategory_genre => 'Genre';
 
   @override
@@ -2734,9 +2699,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detail_cleaning => 'Cleaning';
 
   @override
-  String get detail_retry => 'Retry';
-
-  @override
   String get detail_notFlagged => 'Not flagged';
 
   @override
@@ -2822,9 +2784,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickRecord_classifyLater => 'Classify later';
 
   @override
-  String get classify_title => 'Classify Recording';
-
-  @override
   String get classify_action => 'Classify';
 
   @override
@@ -2835,13 +2794,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classify_selectRegister => 'Select register';
-
-  @override
-  String get classify_predominantHeader => 'PREDOMINANT CLASSIFICATION';
-
-  @override
-  String get classify_addAlternativeTitle =>
-      'Ambiguous? Add alternative classification';
 
   @override
   String get classify_secondaryNote =>
@@ -2860,17 +2812,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classify_clearAlternative => 'Clear alternative';
 
   @override
-  String get recording_removeSecondary => 'Remove alternative classification';
-
-  @override
   String get recording_secondaryRemoved => 'Alternative classification removed';
 
   @override
   String get recording_secondaryCollisionBanner =>
       'This recording\'s primary and secondary classifications are the same. Clear the secondary or change the primary to sync.';
-
-  @override
-  String get recording_clearSecondary => 'Clear secondary';
 
   @override
   String get recording_unclassified => 'Unclassified';
@@ -3758,31 +3704,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_excludeRange => 'Exclude stretch';
-
-  @override
-  String recording_uploadRefusedEditMessage(String reason) {
-    return 'The server refused the edited audio ($reason). The earlier audio is still published.';
-  }
-
-  @override
-  String get recording_uploadRefusedEditNoReasonMessage =>
-      'The server refused the edited audio. The earlier audio is still published.';
-
-  @override
-  String get recording_uploadRefusedMessage =>
-      'The upload was refused. You can try again.';
-
-  @override
-  String get recording_uploadRefusalObjectMissing =>
-      'the audio did not reach the server';
-
-  @override
-  String get recording_uploadRefusalSizeMismatch =>
-      'the audio size does not match the recorded size';
-
-  @override
-  String get recording_uploadRefusalChecksumMismatch =>
-      'the audio content arrived different from what was sent';
 
   @override
   String get recordings_viewAll => 'All';

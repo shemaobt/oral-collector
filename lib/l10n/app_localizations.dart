@@ -266,12 +266,6 @@ abstract class AppLocalizations {
   /// **'No recordings yet'**
   String get projectHours_none;
 
-  /// No description provided for @common_move.
-  ///
-  /// In en, this message translates to:
-  /// **'Move'**
-  String get common_move;
-
   /// No description provided for @common_invite.
   ///
   /// In en, this message translates to:
@@ -1664,12 +1658,6 @@ abstract class AppLocalizations {
   /// **'You do not have permission to move this recording'**
   String get recording_moveNoPermission;
 
-  /// No description provided for @recording_movedSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording moved successfully'**
-  String get recording_movedSuccess;
-
   /// No description provided for @recording_updateFailed.
   ///
   /// In en, this message translates to:
@@ -1741,30 +1729,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marked for cleaning'**
   String get recording_markedForCleaning;
-
-  /// No description provided for @recording_replaceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Replace audio?'**
-  String get recording_replaceTitle;
-
-  /// No description provided for @recording_replaceMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The current audio will be moved to a 24-hour trash and swapped for the file you pick. Only audio files with the same format as the original can be used.'**
-  String get recording_replaceMessage;
-
-  /// No description provided for @recording_replaceReuploadNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'This recording has already been uploaded. The new file will overwrite it on the server.'**
-  String get recording_replaceReuploadNotice;
-
-  /// No description provided for @recording_replaceConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Replace'**
-  String get recording_replaceConfirm;
 
   /// No description provided for @recording_replaceFormatMismatch.
   ///
@@ -2012,18 +1976,6 @@ abstract class AppLocalizations {
   /// **'Sending {percent}%'**
   String sendState_sendingPercent(int percent);
 
-  /// No description provided for @recording_descriptionGapMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'This recording can\'t be uploaded until you add a longer description.'**
-  String get recording_descriptionGapMessage;
-
-  /// No description provided for @recording_uploadExhaustedMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The upload stopped after several attempts. You can try again.'**
-  String get recording_uploadExhaustedMessage;
-
   /// No description provided for @recording_uploadStoppedNoNetwork.
   ///
   /// In en, this message translates to:
@@ -2035,12 +1987,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The project did not let it be sent.'**
   String get recording_uploadStoppedProjectRefused;
-
-  /// No description provided for @recording_fileMissingMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The audio file for this recording is no longer on this device, so it can\'t be uploaded.'**
-  String get recording_fileMissingMessage;
 
   /// No description provided for @recording_duplicateTitleTitle.
   ///
@@ -3103,12 +3049,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} wasn\'t sent.'**
   String import_notSentName(String name);
-
-  /// No description provided for @moveCategory_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Move Category'**
-  String get moveCategory_title;
 
   /// No description provided for @moveCategory_genre.
   ///
@@ -4364,12 +4304,6 @@ abstract class AppLocalizations {
   /// **'Cleaning'**
   String get detail_cleaning;
 
-  /// No description provided for @detail_retry.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get detail_retry;
-
   /// No description provided for @detail_notFlagged.
   ///
   /// In en, this message translates to:
@@ -4520,12 +4454,6 @@ abstract class AppLocalizations {
   /// **'Classify later'**
   String get quickRecord_classifyLater;
 
-  /// No description provided for @classify_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Classify Recording'**
-  String get classify_title;
-
   /// No description provided for @classify_action.
   ///
   /// In en, this message translates to:
@@ -4549,18 +4477,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select register'**
   String get classify_selectRegister;
-
-  /// No description provided for @classify_predominantHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'PREDOMINANT CLASSIFICATION'**
-  String get classify_predominantHeader;
-
-  /// No description provided for @classify_addAlternativeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Ambiguous? Add alternative classification'**
-  String get classify_addAlternativeTitle;
 
   /// No description provided for @classify_secondaryNote.
   ///
@@ -4592,12 +4508,6 @@ abstract class AppLocalizations {
   /// **'Clear alternative'**
   String get classify_clearAlternative;
 
-  /// No description provided for @recording_removeSecondary.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove alternative classification'**
-  String get recording_removeSecondary;
-
   /// No description provided for @recording_secondaryRemoved.
   ///
   /// In en, this message translates to:
@@ -4609,12 +4519,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This recording\'s primary and secondary classifications are the same. Clear the secondary or change the primary to sync.'**
   String get recording_secondaryCollisionBanner;
-
-  /// No description provided for @recording_clearSecondary.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear secondary'**
-  String get recording_clearSecondary;
 
   /// No description provided for @recording_unclassified.
   ///
@@ -6061,42 +5965,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exclude stretch'**
   String get trim_excludeRange;
-
-  /// No description provided for @recording_uploadRefusedEditMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The server refused the edited audio ({reason}). The earlier audio is still published.'**
-  String recording_uploadRefusedEditMessage(String reason);
-
-  /// No description provided for @recording_uploadRefusedEditNoReasonMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The server refused the edited audio. The earlier audio is still published.'**
-  String get recording_uploadRefusedEditNoReasonMessage;
-
-  /// No description provided for @recording_uploadRefusedMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The upload was refused. You can try again.'**
-  String get recording_uploadRefusedMessage;
-
-  /// No description provided for @recording_uploadRefusalObjectMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'the audio did not reach the server'**
-  String get recording_uploadRefusalObjectMissing;
-
-  /// No description provided for @recording_uploadRefusalSizeMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'the audio size does not match the recorded size'**
-  String get recording_uploadRefusalSizeMismatch;
-
-  /// No description provided for @recording_uploadRefusalChecksumMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'the audio content arrived different from what was sent'**
-  String get recording_uploadRefusalChecksumMismatch;
 
   /// No description provided for @recordings_viewAll.
   ///

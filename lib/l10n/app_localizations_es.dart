@@ -94,9 +94,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get projectHours_none => 'Aún no hay grabaciones';
 
   @override
-  String get common_move => 'Mover';
-
-  @override
   String get common_invite => 'Invitar';
 
   @override
@@ -924,9 +921,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No tienes permiso para mover esta grabación';
 
   @override
-  String get recording_movedSuccess => 'Grabación movida con éxito';
-
-  @override
   String get recording_updateFailed => 'Error al actualizar en el servidor';
 
   @override
@@ -964,20 +958,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_markedForCleaning => 'Marcada para limpieza';
-
-  @override
-  String get recording_replaceTitle => '¿Reemplazar audio?';
-
-  @override
-  String get recording_replaceMessage =>
-      'El audio actual se moverá a una papelera de 24 horas y se cambiará por el archivo que elijas. Solo se pueden usar archivos de audio con el mismo formato que el original.';
-
-  @override
-  String get recording_replaceReuploadNotice =>
-      'Esta grabación ya se ha subido. El nuevo archivo la sobrescribirá en el servidor.';
-
-  @override
-  String get recording_replaceConfirm => 'Reemplazar';
 
   @override
   String recording_replaceFormatMismatch(String format) {
@@ -1137,23 +1117,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionGapMessage =>
-      'Esta grabación no se puede subir hasta que añadas una descripción más larga.';
-
-  @override
-  String get recording_uploadExhaustedMessage =>
-      'La subida se detuvo tras varios intentos. Puedes volver a intentarlo.';
-
-  @override
   String get recording_uploadStoppedNoNetwork => 'Faltó internet.';
 
   @override
   String get recording_uploadStoppedProjectRefused =>
       'El proyecto no dejó enviarla.';
-
-  @override
-  String get recording_fileMissingMessage =>
-      'El archivo de audio de esta grabación ya no está en este dispositivo, así que no se puede subir.';
 
   @override
   String get recording_duplicateTitleTitle => 'Nombre ya usado';
@@ -1979,9 +1947,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get moveCategory_title => 'Mover Categoría';
-
-  @override
   String get moveCategory_genre => 'Género';
 
   @override
@@ -2760,9 +2725,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get detail_cleaning => 'Limpieza';
 
   @override
-  String get detail_retry => 'Reintentar';
-
-  @override
   String get detail_notFlagged => 'No marcado';
 
   @override
@@ -2848,9 +2810,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get quickRecord_classifyLater => 'Clasificar después';
 
   @override
-  String get classify_title => 'Clasificar Grabación';
-
-  @override
   String get classify_action => 'Clasificar';
 
   @override
@@ -2861,13 +2820,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get classify_selectRegister => 'Seleccionar registro';
-
-  @override
-  String get classify_predominantHeader => 'CLASIFICACIÓN PREDOMINANTE';
-
-  @override
-  String get classify_addAlternativeTitle =>
-      '¿Ambiguo? Añadir clasificación alternativa';
 
   @override
   String get classify_secondaryNote =>
@@ -2886,18 +2838,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get classify_clearAlternative => 'Borrar alternativa';
 
   @override
-  String get recording_removeSecondary => 'Eliminar clasificación alternativa';
-
-  @override
   String get recording_secondaryRemoved =>
       'Clasificación alternativa eliminada';
 
   @override
   String get recording_secondaryCollisionBanner =>
       'Esta grabación tiene la misma clasificación primaria y secundaria. Borra la secundaria o cambia la primaria para sincronizar.';
-
-  @override
-  String get recording_clearSecondary => 'Borrar secundaria';
 
   @override
   String get recording_unclassified => 'Sin clasificar';
@@ -3792,31 +3738,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_excludeRange => 'Excluir tramo';
-
-  @override
-  String recording_uploadRefusedEditMessage(String reason) {
-    return 'El servidor rechazó el audio editado ($reason). El audio anterior sigue publicado.';
-  }
-
-  @override
-  String get recording_uploadRefusedEditNoReasonMessage =>
-      'El servidor rechazó el audio editado. El audio anterior sigue publicado.';
-
-  @override
-  String get recording_uploadRefusedMessage =>
-      'Se rechazó el envío. Puedes intentarlo de nuevo.';
-
-  @override
-  String get recording_uploadRefusalObjectMissing =>
-      'el audio no llegó al servidor';
-
-  @override
-  String get recording_uploadRefusalSizeMismatch =>
-      'el tamaño del audio no coincide con el registrado';
-
-  @override
-  String get recording_uploadRefusalChecksumMismatch =>
-      'el contenido del audio llegó distinto de lo enviado';
 
   @override
   String get recordings_viewAll => 'Todo';

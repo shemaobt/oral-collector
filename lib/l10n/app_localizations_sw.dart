@@ -94,9 +94,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get projectHours_none => 'Bado hakuna rekodi';
 
   @override
-  String get common_move => 'Hamisha';
-
-  @override
   String get common_invite => 'Alika';
 
   @override
@@ -912,9 +909,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Huna ruhusa ya kuhamisha rekodi hii';
 
   @override
-  String get recording_movedSuccess => 'Rekodi imehamishwa';
-
-  @override
   String get recording_updateFailed => 'Imeshindwa kusasisha kwenye seva';
 
   @override
@@ -952,20 +946,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_markedForCleaning => 'Imewekwa alama ya kusafisha';
-
-  @override
-  String get recording_replaceTitle => 'Badilisha sauti?';
-
-  @override
-  String get recording_replaceMessage =>
-      'Sauti ya sasa itahamishiwa kwenye pipa la saa 24 na kubadilishwa na faili uliyochagua. Faili za sauti zenye umbizo sawa na asili pekee zinaweza kutumika.';
-
-  @override
-  String get recording_replaceReuploadNotice =>
-      'Rekodi hii tayari imepakiwa. Faili mpya itaibadilisha kwenye seva.';
-
-  @override
-  String get recording_replaceConfirm => 'Badilisha';
 
   @override
   String recording_replaceFormatMismatch(String format) {
@@ -1137,23 +1117,11 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionGapMessage =>
-      'Rekodi hii haiwezi kupakiwa hadi uongeze maelezo marefu zaidi.';
-
-  @override
-  String get recording_uploadExhaustedMessage =>
-      'Upakiaji ulisimama baada ya majaribio kadhaa. Unaweza kujaribu tena.';
-
-  @override
   String get recording_uploadStoppedNoNetwork => 'Hapakuwa na intaneti.';
 
   @override
   String get recording_uploadStoppedProjectRefused =>
       'Mradi haukuruhusu kutumwa.';
-
-  @override
-  String get recording_fileMissingMessage =>
-      'Faili ya sauti ya rekodi hii haipo tena kwenye kifaa hiki, kwa hivyo haiwezi kupakiwa.';
 
   @override
   String get recording_duplicateTitleTitle => 'Jina limekwisha tumika';
@@ -1969,9 +1937,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get moveCategory_title => 'Hamisha Kategoria';
-
-  @override
   String get moveCategory_genre => 'Aina';
 
   @override
@@ -2733,9 +2698,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get detail_cleaning => 'Usafishaji';
 
   @override
-  String get detail_retry => 'Jaribu tena';
-
-  @override
   String get detail_notFlagged => 'Haijawekwa alama';
 
   @override
@@ -2821,9 +2783,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get quickRecord_classifyLater => 'Ainisha baadaye';
 
   @override
-  String get classify_title => 'Ainisha Rekodi';
-
-  @override
   String get classify_action => 'Ainisha';
 
   @override
@@ -2834,12 +2793,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get classify_selectRegister => 'Chagua rejista';
-
-  @override
-  String get classify_predominantHeader => 'AINISHO KUU';
-
-  @override
-  String get classify_addAlternativeTitle => 'Si wazi? Ongeza ainisho mbadala';
 
   @override
   String get classify_secondaryNote =>
@@ -2858,17 +2811,11 @@ class AppLocalizationsSw extends AppLocalizations {
   String get classify_clearAlternative => 'Futa mbadala';
 
   @override
-  String get recording_removeSecondary => 'Ondoa ainisho mbadala';
-
-  @override
   String get recording_secondaryRemoved => 'Ainisho mbadala imeondolewa';
 
   @override
   String get recording_secondaryCollisionBanner =>
       'Rekodi hii ina uainishaji msingi na wa pili sawa. Futa wa pili au badilisha msingi ili kusawazisha.';
-
-  @override
-  String get recording_clearSecondary => 'Futa wa pili';
 
   @override
   String get recording_unclassified => 'Haijainishwa';
@@ -3756,31 +3703,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trim_excludeRange => 'Ondoa sehemu';
-
-  @override
-  String recording_uploadRefusedEditMessage(String reason) {
-    return 'Seva imekataa sauti iliyohaririwa ($reason). Sauti ya awali bado imechapishwa.';
-  }
-
-  @override
-  String get recording_uploadRefusedEditNoReasonMessage =>
-      'Seva imekataa sauti iliyohaririwa. Sauti ya awali bado imechapishwa.';
-
-  @override
-  String get recording_uploadRefusedMessage =>
-      'Utumaji umekataliwa. Unaweza kujaribu tena.';
-
-  @override
-  String get recording_uploadRefusalObjectMissing =>
-      'sauti haikufika kwenye seva';
-
-  @override
-  String get recording_uploadRefusalSizeMismatch =>
-      'ukubwa wa sauti haulingani na uliorekodiwa';
-
-  @override
-  String get recording_uploadRefusalChecksumMismatch =>
-      'maudhui ya sauti yalifika tofauti na yaliyotumwa';
 
   @override
   String get recordings_viewAll => 'Zote';

@@ -91,9 +91,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get projectHours_none => '아직 녹음 없음';
 
   @override
-  String get common_move => '이동';
-
-  @override
   String get common_invite => '초대';
 
   @override
@@ -873,9 +870,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_moveNoPermission => '이 녹음을 이동할 권한이 없습니다';
 
   @override
-  String get recording_movedSuccess => '녹음이 성공적으로 이동되었습니다';
-
-  @override
   String get recording_updateFailed => '서버에서 업데이트하지 못했습니다';
 
   @override
@@ -910,20 +904,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_markedForCleaning => '정리 표시됨';
-
-  @override
-  String get recording_replaceTitle => '오디오를 교체하시겠습니까?';
-
-  @override
-  String get recording_replaceMessage =>
-      '현재 오디오는 24시간 동안 임시 보관함으로 이동하고 선택한 파일로 교체됩니다. 원본과 동일한 형식의 오디오 파일만 사용할 수 있습니다.';
-
-  @override
-  String get recording_replaceReuploadNotice =>
-      '이 녹음은 이미 업로드되었습니다. 새 파일이 서버의 기존 파일을 덮어씁니다.';
-
-  @override
-  String get recording_replaceConfirm => '교체';
 
   @override
   String recording_replaceFormatMismatch(String format) {
@@ -1077,22 +1057,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recording_descriptionGapMessage =>
-      '설명을 더 길게 작성해야 이 녹음을 업로드할 수 있습니다.';
-
-  @override
-  String get recording_uploadExhaustedMessage =>
-      '여러 번 시도한 뒤 업로드가 중단되었습니다. 다시 시도할 수 있습니다.';
-
-  @override
   String get recording_uploadStoppedNoNetwork => '인터넷이 없었습니다.';
 
   @override
   String get recording_uploadStoppedProjectRefused => '프로젝트에서 보내기를 허용하지 않았습니다.';
-
-  @override
-  String get recording_fileMissingMessage =>
-      '이 녹음의 오디오 파일이 이 기기에 더 이상 없어 업로드할 수 없습니다.';
 
   @override
   String get recording_duplicateTitleTitle => '이미 사용 중인 이름';
@@ -1881,9 +1849,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get moveCategory_title => '분류 이동';
-
-  @override
   String get moveCategory_genre => '장르';
 
   @override
@@ -2609,9 +2574,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get detail_cleaning => '클리닝';
 
   @override
-  String get detail_retry => '재시도';
-
-  @override
   String get detail_notFlagged => '미표시';
 
   @override
@@ -2696,9 +2658,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get quickRecord_classifyLater => '나중에 분류';
 
   @override
-  String get classify_title => '녹음 분류';
-
-  @override
   String get classify_action => '분류';
 
   @override
@@ -2709,12 +2668,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get classify_selectRegister => '사용역 선택';
-
-  @override
-  String get classify_predominantHeader => '주요 분류';
-
-  @override
-  String get classify_addAlternativeTitle => '모호한가요? 대체 분류 추가';
 
   @override
   String get classify_secondaryNote => '장르별 시간 합계에는 주요 분류만 포함됩니다.';
@@ -2732,17 +2685,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get classify_clearAlternative => '대체 지우기';
 
   @override
-  String get recording_removeSecondary => '대체 분류 제거';
-
-  @override
   String get recording_secondaryRemoved => '대체 분류가 제거되었습니다';
 
   @override
   String get recording_secondaryCollisionBanner =>
       '이 녹음의 기본 및 보조 분류가 동일합니다. 동기화하려면 보조를 지우거나 기본을 변경하세요.';
-
-  @override
-  String get recording_clearSecondary => '보조 지우기';
 
   @override
   String get recording_unclassified => '미분류';
@@ -3586,28 +3533,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trim_excludeRange => '구간 제외';
-
-  @override
-  String recording_uploadRefusedEditMessage(String reason) {
-    return '서버가 편집된 오디오를 거부했습니다($reason). 이전 오디오는 계속 게시되어 있습니다.';
-  }
-
-  @override
-  String get recording_uploadRefusedEditNoReasonMessage =>
-      '서버가 편집된 오디오를 거부했습니다. 이전 오디오는 계속 게시되어 있습니다.';
-
-  @override
-  String get recording_uploadRefusedMessage => '업로드가 거부되었습니다. 다시 시도할 수 있습니다.';
-
-  @override
-  String get recording_uploadRefusalObjectMissing => '오디오가 서버에 도착하지 않았습니다';
-
-  @override
-  String get recording_uploadRefusalSizeMismatch => '오디오 크기가 기록된 크기와 일치하지 않습니다';
-
-  @override
-  String get recording_uploadRefusalChecksumMismatch =>
-      '오디오 내용이 보낸 것과 다르게 도착했습니다';
 
   @override
   String get recordings_viewAll => '전체';
