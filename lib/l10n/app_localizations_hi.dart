@@ -795,6 +795,22 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String recording_useFichaForOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'यह विवरण $count ऑडियो पर भी लगाएँ',
+      one: 'यह विवरण दूसरे ऑडियो पर भी लगाएँ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String common_andList(String first, String last) {
+    return '$first और $last';
+  }
+
+  @override
   String get saveForm_whatGenre => 'कौन सी विधा है?';
 
   @override

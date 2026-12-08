@@ -807,6 +807,22 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String recording_useFichaForOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Usar esta ficha en los $count audios',
+      one: 'Usar esta ficha en el otro audio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String common_andList(String first, String last) {
+    return '$first y $last';
+  }
+
+  @override
   String get saveForm_whatGenre => '¿Qué género es?';
 
   @override

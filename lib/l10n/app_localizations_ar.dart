@@ -792,6 +792,22 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String recording_useFichaForOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'استخدم هذه البيانات للتسجيلات الـ $count',
+      one: 'استخدم هذه البيانات للتسجيل الآخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String common_andList(String first, String last) {
+    return '$first و$last';
+  }
+
+  @override
   String get saveForm_whatGenre => 'ما النوع الأدبي؟';
 
   @override
