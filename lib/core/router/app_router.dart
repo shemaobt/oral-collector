@@ -30,7 +30,7 @@ import '../../features/recording/presentation/recovery_confirm_screen.dart';
 import '../../features/recording/presentation/trim_editor_screen.dart';
 import '../../features/recording/presentation/widgets/finish_recording_first.dart';
 import '../../features/storyteller/presentation/storyteller_form_location.dart';
-import '../../features/storyteller/presentation/storyteller_form.dart';
+import '../../features/storyteller/presentation/storyteller_form_screen.dart';
 import '../../features/storyteller/presentation/storytellers_list_screen.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../../shared/widgets/app_shell/tab_fade.dart';
