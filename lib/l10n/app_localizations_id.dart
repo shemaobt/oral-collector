@@ -2317,6 +2317,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get admin_clean => 'Bersihkan';
 
   @override
+  String get admin_markAll => 'Tandai semua';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'Tandai $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'Bersihkan $title';
+  }
+
+  @override
   String get admin_deselectAll => 'Batal Pilih Semua';
 
   @override
@@ -3929,6 +3942,9 @@ class AppLocalizationsId extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'Juga diklasifikasikan sebagai $classification';
   }
+
+  @override
+  String get recording_spaceKeyHint => 'Tombol spasi: putar atau jeda';
 
   @override
   String get recording_needsTitle => 'Kurang';

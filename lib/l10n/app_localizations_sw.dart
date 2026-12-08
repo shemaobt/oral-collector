@@ -2349,6 +2349,19 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_clean => 'Safisha';
 
   @override
+  String get admin_markAll => 'Weka alama zote';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'Weka alama $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'Safisha $title';
+  }
+
+  @override
   String get admin_deselectAll => 'Ondoa Uteuzi Wote';
 
   @override
@@ -3962,6 +3975,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return 'Pia imeainishwa kama $classification';
   }
+
+  @override
+  String get recording_spaceKeyHint => 'Kitufe cha nafasi: cheza au sitisha';
 
   @override
   String get recording_needsTitle => 'Kinakosekana';

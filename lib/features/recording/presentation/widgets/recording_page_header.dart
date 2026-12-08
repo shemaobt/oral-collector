@@ -27,7 +27,7 @@ class RecordingPageHeader extends ConsumerWidget {
     this.subcategoryName,
     this.registerName,
     this.secondaryLine,
-    required this.onBack,
+    this.onBack,
     this.menu,
     this.now = DateTime.now,
   });
@@ -38,7 +38,7 @@ class RecordingPageHeader extends ConsumerWidget {
   final String? subcategoryName;
   final String? registerName;
   final String? secondaryLine;
-  final VoidCallback onBack;
+  final VoidCallback? onBack;
   final Widget? menu;
   final DateTime Function() now;
 
@@ -81,22 +81,8 @@ class RecordingPageHeader extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: _rowHeight),
-          child: Row(
-            children: [
-              RoundButton.sign(
-                sign: Sign.back,
-                semanticLabel: l10n.common_back,
-                onPressed: onBack,
-                size: RoundButtonSize.small,
-                tone: RoundButtonTone.resting,
-              ),
-              const Spacer(),
-              ?menu,
-            ],
-          ),
-        ),
+        if (onBack case final back?)
+          RecordingPageTopRow(onBack: back, menu: menu),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Column(
@@ -201,5 +187,32 @@ class RecordingPageHeader extends ConsumerWidget {
       l10n: l10n,
     );
     return '${l10n.sendState_sent} · $when';
+  }
+}
+
+class RecordingPageTopRow extends StatelessWidget {
+  const RecordingPageTopRow({super.key, required this.onBack, this.menu});
+
+  final VoidCallback onBack;
+  final Widget? menu;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _rowHeight),
+      child: Row(
+        children: [
+          RoundButton.sign(
+            sign: Sign.back,
+            semanticLabel: AppLocalizations.of(context).common_back,
+            onPressed: onBack,
+            size: RoundButtonSize.small,
+            tone: RoundButtonTone.resting,
+          ),
+          const Spacer(),
+          ?menu,
+        ],
+      ),
+    );
   }
 }

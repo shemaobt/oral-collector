@@ -2248,6 +2248,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get admin_clean => '클리닝';
 
   @override
+  String get admin_markAll => '모두 선택';
+
+  @override
+  String admin_markRecording(String title) {
+    return '$title 선택';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return '$title 클리닝';
+  }
+
+  @override
   String get admin_deselectAll => '전체 선택 해제';
 
   @override
@@ -3776,6 +3789,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String recording_alsoClassifiedAsLine(String classification) {
     return '추가 분류: $classification';
   }
+
+  @override
+  String get recording_spaceKeyHint => '스페이스 키: 재생 또는 일시정지';
 
   @override
   String get recording_needsTitle => '남은 일';
