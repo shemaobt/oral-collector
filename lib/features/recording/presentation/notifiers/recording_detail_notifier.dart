@@ -972,7 +972,23 @@ class RecordingDetailNotifier
   }
 
   /// Persists (or clears, when [values] is null) the secondary classification.
+  Future<void> _secondaryWrites = Future.value();
+
   Future<RecordingMutationResult> saveSecondary(
+    LocalRecordingEntity recording,
+    SecondaryValues? values,
+  ) {
+    final alive = ref.keepAlive();
+    final write = _secondaryWrites.then(
+      (_) => _writeSecondary(recording, values),
+    );
+    _secondaryWrites = write
+        .then<void>((_) {}, onError: (_) {})
+        .whenComplete(alive.close);
+    return write;
+  }
+
+  Future<RecordingMutationResult> _writeSecondary(
     LocalRecordingEntity recording,
     SecondaryValues? values,
   ) async {

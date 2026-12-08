@@ -24,6 +24,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, [
     (String, String, String)? second,
+    String title = 'The river',
   ]) async {
     closed = false;
     await pumpAtTextScale(
@@ -35,7 +36,7 @@ void main() {
           onTap: () async {
             choice = await showSecondClassificationWindow(
               context,
-              narrativeRecording(second: second),
+              narrativeRecording(second: second, title: title),
             );
             closed = true;
           },
@@ -71,12 +72,27 @@ void main() {
     });
   }
 
-  testWidgets('a stored second classification equal to the first cannot be '
-      'saved again', (tester) async {
-    await open(tester, ('narrative', 'origin', 'casual'));
+  for (final (why, second) in [
+    ('equal to the first', ('narrative', 'origin', 'casual')),
+    ('of a genre no longer listed', ('gone', 'speech', 'formal')),
+    ('of a kind no longer listed', ('discourse', 'gone', 'formal')),
+  ]) {
+    testWidgets('a stored second classification $why cannot be saved again', (
+      tester,
+    ) async {
+      await open(tester, second);
 
-    await tap(tester, l10n.common_save);
+      await tap(tester, l10n.common_save);
 
-    expect(closed, isFalse);
+      expect(closed, isFalse);
+    });
+  }
+
+  testWidgets('a title ending in a full stop is not given another', (
+    tester,
+  ) async {
+    await open(tester, null, 'The river.');
+
+    expect(find.text('The river. Besides Narrative · Origin.'), findsOneWidget);
   });
 }
