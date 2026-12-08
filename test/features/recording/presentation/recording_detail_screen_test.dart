@@ -1029,6 +1029,7 @@ void main() {
         WidgetTester tester, {
         String? deleted,
         ValueListenable<bool>? shown,
+        LocalRecordingsCompanion? second,
       }) async {
         await seedRecording(serverId: null, uploadStatus: 'local');
         await repo.updateRecording(
@@ -1038,6 +1039,7 @@ void main() {
         for (final MapEntry(key: id, value: (title, about)) in {
           ...others,
           'rec-4': ('cantiga', null),
+          'rec-5': ('outra-vez', null),
         }.entries) {
           await repo.insertRecording(
             LocalRecordingsCompanion.insert(
@@ -1063,6 +1065,7 @@ void main() {
             storytellerId: Value('st-1'),
           ),
         );
+        if (second != null) await repo.updateRecording('rec-2', second);
         if (deleted != null) await repo.deleteRecording(deleted);
         await pumpScreen(
           tester,
@@ -1073,6 +1076,7 @@ void main() {
             importedTogetherProvider.overrideWith(
               (_) => [
                 [recordingId, ...others.keys, 'rec-4'],
+                ['rec-5'],
               ],
             ),
           ],
@@ -1141,8 +1145,79 @@ void main() {
           'rec-2': own('rec-2', ficha),
           'rec-3': own('rec-3', ficha),
         });
+        expect(
+          (await repo.getRecordingById('rec-5'))!.genreId,
+          kUnclassifiedGenreId,
+        );
         await unmount(tester);
       });
+
+      testWidgets('a file with its own genre keeps it and its missing kind, '
+          'and gets only the way of speaking and the storyteller', (
+        tester,
+      ) async {
+        await openTogether(
+          tester,
+          second: const LocalRecordingsCompanion(genreId: Value('discourse')),
+        );
+        await answerAllButTheDescription(tester);
+
+        await leave(tester, find.text(l10n.saveForm_later));
+
+        expect(await stored(), {
+          'rec-2': own('rec-2', ('discourse', null, 'casual', 'st-iraci')),
+          'rec-3': own('rec-3', ficha),
+        });
+        await unmount(tester);
+      });
+
+      testWidgets('a genre that would equal a file\'s second classification '
+          'is not given to it', (tester) async {
+        await openTogether(
+          tester,
+          second: const LocalRecordingsCompanion(
+            secondaryGenreId: Value('narrative'),
+            secondarySubcategoryId: Value('origin'),
+            secondaryRegisterId: Value('casual'),
+          ),
+        );
+        await answerAllButTheDescription(tester);
+
+        await leave(tester, find.text(l10n.saveForm_later));
+
+        expect(
+          (await stored())['rec-2'],
+          own('rec-2', (kUnclassifiedGenreId, null, 'casual', 'st-iraci')),
+        );
+        await unmount(tester);
+      });
+
+      for (final (way, close)
+          in <(String, Future<void> Function(WidgetTester))>[
+            (
+              'the close disc',
+              (tester) =>
+                  tester.tap(find.bySemanticsLabel(l10n.common_close).last),
+            ),
+            ('the system back', (tester) => tester.binding.handlePopRoute()),
+          ]) {
+        testWidgets('the last step closed by $way gives the others nothing', (
+          tester,
+        ) async {
+          await openTogether(tester);
+          await answerAllButTheDescription(tester);
+
+          await close(tester);
+          await leave(tester);
+
+          expect(find.text(l10n.saveForm_whatAboutRecording), findsNothing);
+          expect(await stored(), {
+            'rec-2': own('rec-2'),
+            'rec-3': own('rec-3'),
+          });
+          await unmount(tester);
+        });
+      }
 
       testWidgets('the page closed under the ficha still gives it to both', (
         tester,
