@@ -269,7 +269,9 @@ Path: @/lib/features/recording/presentation
   On the phone it saves at once with no ficha (genre and subcategory
   `unclassified`, no description), so the sync's `failed_description`
   pre-flight keeps the files on the device until their ficha is complete,
-  then announces «N áudios importados» with «Completar ficha». The per-batch save
+  then announces «N áudios importados» with «Completar ficha», which opens the
+  first file's ficha itself (`?open=ficha`). Two or more files are kept as one
+  batch in `importedTogetherProvider`, in memory only. The per-batch save
   delegates to the pure
   [./import_save_runner.dart](import_save_runner.dart) seam, which walks
   the entries and invokes a per-entry callback. That callback branches on
@@ -406,7 +408,10 @@ Path: @/lib/features/recording/presentation
   for whatever is missing, saving each answer through
   `RecordingDetailNotifier.saveClassification`, `setStoryteller` or
   `saveDetails`, and says «Ficha completa» when nothing is left (not offline
-  on a sent recording, whose flags are still the server's old ones).
+  on a sent recording, whose flags are still the server's old ones). Opened
+  for a file of an import batch whose others still lack genre, way of speaking
+  or storyteller, it offers the switch; on, they get this ficha's four through
+  `RecordingDetailNotifier.takeFichaOf`, never its description (ENG-3193).
   «Classificar» in the ⋮ menu opens the same steps asking all three, the
   recording's answers chosen: a classified recording the server has goes
   through `moveCategory` with its own second classification, sending the way

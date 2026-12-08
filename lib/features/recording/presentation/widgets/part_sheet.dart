@@ -130,8 +130,7 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                 : ref.read(storytellerByIdProvider(storytellerId)).valueOrNull),
         names: ref.read(storytellerNamesProvider).valueOrNull,
       ),
-      askAll: true,
-      saveAtTheEnd: true,
+      asks: FichaAsks.allSavedTogether,
       onAnswer: (answer) {
         notifier.setSegmentTaxonomy(
           index: widget.index,

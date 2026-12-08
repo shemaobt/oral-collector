@@ -797,6 +797,22 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String recording_useFichaForOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tumia maelezo haya kwa sauti $count',
+      one: 'Tumia maelezo haya kwa sauti nyingine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String common_andList(String first, String last) {
+    return '$first na $last';
+  }
+
+  @override
   String get saveForm_whatGenre => 'Ni aina gani ya utanzu?';
 
   @override

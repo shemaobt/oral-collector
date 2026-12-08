@@ -235,6 +235,8 @@
   "recording_fichaComplete": "信息已完整",
   "recording_fichaOnlyThisLeft": "{recording}。信息里只差这一项。",
   "recording_fichaOf": "{recording}。",
+  "recording_useFichaForOthers": "{count, plural, =1{将此信息用于另一个音频} other{将此信息用于这 {count} 个音频}}",
+  "common_andList": "{first}和{last}",
   "saveForm_whatGenre": "是什么体裁？",
   "saveForm_whatKind": "是哪种{genre}？",
   "saveForm_howWasSpeech": "说话方式是怎样的？",

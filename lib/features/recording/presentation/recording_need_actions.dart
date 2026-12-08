@@ -292,7 +292,7 @@ Future<void> _fichaSteps(
       resolved: ref.read(provider).resolvedStoryteller,
       names: ref.read(storytellerNamesProvider).valueOrNull,
     ),
-    askAll: askAll,
+    asks: askAll ? FichaAsks.all : FichaAsks.missing,
     onAnswer: (answer) => track(
       ref
           .read(provider.notifier)
