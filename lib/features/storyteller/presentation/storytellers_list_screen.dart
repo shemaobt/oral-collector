@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,131 +12,53 @@ import '../../../shared/widgets/screen_foot.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../../shared/widgets/still_rows.dart';
 import '../../../shared/widgets/updating_line.dart';
-import '../../auth/data/providers/role_provider.dart';
-import '../../sync/presentation/notifiers/sync_notifier.dart';
-import '../domain/entities/storyteller.dart';
-import 'notifiers/project_storytellers_notifier.dart';
+import 'widgets/project_storytellers.dart';
 import 'widgets/storyteller_card.dart';
 
-class StorytellersListScreen extends ConsumerStatefulWidget {
+class StorytellersListScreen extends ConsumerWidget {
   const StorytellersListScreen({super.key, required this.projectId});
 
   final String projectId;
 
   @override
-  ConsumerState<StorytellersListScreen> createState() =>
-      _StorytellersListScreenState();
-}
-
-class _StorytellersListScreenState
-    extends ConsumerState<StorytellersListScreen> {
-  bool _arriving = false;
-  bool _asking = true;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() async {
-      unawaited(
-        ref
-            .read(roleNotifierProvider.notifier)
-            .fetchRoleForProject(widget.projectId),
-      );
-      await ref
-          .read(projectStorytellersNotifierProvider.notifier)
-          .fetch(widget.projectId);
-      if (mounted) setState(() => _asking = false);
-    });
-  }
-
-  bool _shown = true;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final shown = TickerMode.valuesOf(context).enabled;
-    if (shown && !_shown) Future.microtask(_takeBackProject);
-    _shown = shown;
-  }
-
-  void _takeBackProject() {
-    if (!mounted) return;
-    final held = ref.read(projectStorytellersNotifierProvider).projectId;
-    if (held == widget.projectId) return;
-    ref
-        .read(projectStorytellersNotifierProvider.notifier)
-        .fetch(widget.projectId);
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final state = ref.watch(projectStorytellersNotifierProvider);
-    final own = state.projectId == widget.projectId;
-    final held = own ? state.storytellers : const <Storyteller>[];
-
-    ref.listen<String?>(
-      projectStorytellersNotifierProvider.select((s) => s.projectId),
-      (_, next) {
-        if (TickerMode.valuesOf(context).enabled) _takeBackProject();
-      },
-    );
-
-    ref.listen<bool>(
-      projectStorytellersNotifierProvider.select((s) => s.isLoading),
-      (wasLoading, loading) {
-        if (wasLoading != true || loading) return;
-        _arriving = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) => _arriving = false);
-      },
-    );
-
-    ref.listen<bool>(syncNotifierProvider.select((s) => s.isOnline), (
-      prev,
-      next,
-    ) {
-      if (next && prev == false) {
-        ref
-            .read(projectStorytellersNotifierProvider.notifier)
-            .fetch(widget.projectId);
-      }
-    });
-
-    return UpdatingLine(
-      checking: state.isLoading && held.isNotEmpty,
-      child: PinnedFoot(
-        child: Scaffold(
-          appBar: ScreenHeader(
-            title: l10n.storyteller_title,
-            onBack: () =>
-                popOrGo(context, '/project/${widget.projectId}/settings'),
-          ),
-          body: Column(
-            children: [
-              Expanded(child: _body(held, state.isLoading || !own, l10n)),
-              ScreenFoot(
-                children: [
-                  AppButton(
-                    label: l10n.storyteller_createTitle,
-                    sign: Sign.plus,
-                    onPressed: () => openScreen<void>(
-                      context,
-                      ref,
-                      '/project/${widget.projectId}/storytellers/new',
+    return ProjectStorytellers(
+      projectId: projectId,
+      builder: (context, view) => UpdatingLine(
+        checking: view.checking,
+        child: PinnedFoot(
+          child: Scaffold(
+            appBar: ScreenHeader(
+              title: l10n.storyteller_title,
+              onBack: () => popOrGo(context, '/project/$projectId/settings'),
+            ),
+            body: Column(
+              children: [
+                Expanded(child: _body(view, l10n)),
+                ScreenFoot(
+                  children: [
+                    AppButton(
+                      label: l10n.storyteller_createTitle,
+                      sign: Sign.plus,
+                      onPressed: () => openScreen<void>(
+                        context,
+                        ref,
+                        '/project/$projectId/storytellers/new',
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _body(List<Storyteller> held, bool loading, AppLocalizations l10n) {
-    final waiting = held.isEmpty && (loading || _asking);
-    if (held.isEmpty && !waiting) {
+  Widget _body(StorytellersView view, AppLocalizations l10n) {
+    if (view.held.isEmpty && !view.waiting) {
       return EmptyState.sign(
         sign: Sign.people,
         title: l10n.storyteller_empty,
@@ -147,18 +67,16 @@ class _StorytellersListScreenState
       );
     }
     return RefreshIndicator.noSpinner(
-      onRefresh: () => ref
-          .read(projectStorytellersNotifierProvider.notifier)
-          .fetch(widget.projectId),
+      onRefresh: view.refetch,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
         children: [
-          ArriveSwap(waiting: waiting, shapes: const StillRows()),
-          if (held.isNotEmpty)
+          ArriveSwap(waiting: view.waiting, shapes: const StillRows()),
+          if (view.held.isNotEmpty)
             StorytellerCard(
-              projectId: widget.projectId,
-              storytellers: held,
-              arriving: _arriving,
+              projectId: projectId,
+              storytellers: view.held,
+              arriving: view.arriving,
             ),
         ],
       ),
