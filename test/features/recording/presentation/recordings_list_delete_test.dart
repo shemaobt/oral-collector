@@ -66,12 +66,15 @@ class _Offline extends SyncNotifier {
 void main() {
   late AppDatabase db;
   late LocalRecordingRepository repo;
+  late _NoServer api;
 
   Future<void> showList(WidgetTester tester, {String? serverId}) async {
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
     repo = LocalRecordingRepository(db);
+    api = _NoServer();
+    when(() => api.deleteRecording(any())).thenAnswer((_) async {});
     await repo.insertRecording(
       LocalRecordingsCompanion.insert(
         id: 'r1',
@@ -90,7 +93,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(repo),
-        recordingApiRepositoryProvider.overrideWithValue(_NoServer()),
+        recordingApiRepositoryProvider.overrideWithValue(api),
         syncEngineProvider.overrideWithValue(_StillEngine()),
         projectNotifierProvider.overrideWith(_Project.new),
         genreNotifierProvider.overrideWith(_Genres.new),
@@ -159,6 +162,23 @@ void main() {
       (await tester.runAsync(() => repo.getRecordingById('r1')))?.serverId,
       'srv-1',
     );
+    await leave(tester);
+  });
+
+  testWidgets('«Excluir» on a recording in the project deletes it and offers '
+      'no «Desfazer»', (tester) async {
+    await showList(tester, serverId: 'srv-1');
+
+    await swipe(tester);
+    await tester.tap(find.text(_l10n.common_delete).last);
+    await pumpUntil(
+      tester,
+      () => find.text('Ruth at the well').evaluate().isEmpty,
+    );
+
+    expect(find.text(_l10n.recording_deleted), findsNothing);
+    expect(find.text(_l10n.common_undo), findsNothing);
+    expect(await tester.runAsync(() => repo.getRecordingById('r1')), isNull);
     await leave(tester);
   });
 }

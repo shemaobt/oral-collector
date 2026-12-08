@@ -144,7 +144,7 @@ Future<bool> deleteRecording(
     case DeleteRecordingResult.ok || DeleteRecordingResult.alreadyGone:
       break;
   }
-  if (!inProject) {
+  if (result == DeleteRecordingResult.ok && !inProject) {
     Future<void> undo() async {
       if (await list.undoDelete(recording.id)) return;
       notice.show(l10n.common_undoFailed, tone: QuickNoticeTone.failed);
