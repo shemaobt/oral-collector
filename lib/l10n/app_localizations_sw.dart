@@ -2349,6 +2349,29 @@ class AppLocalizationsSw extends AppLocalizations {
   String get admin_clean => 'Safisha';
 
   @override
+  String get admin_markAll => 'Weka alama zote';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'Weka alama $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'Safisha $title';
+  }
+
+  @override
+  String admin_inQueueCount(int count) {
+    return '$count kwenye foleni';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '$count zimewekwa alama';
+  }
+
+  @override
   String get admin_deselectAll => 'Ondoa Uteuzi Wote';
 
   @override
@@ -2359,6 +2382,17 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => 'Imeshindwa kuanzisha usafishaji';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'Nyingine hazikuanza.',
+      one: 'Nyingine haikuanza.',
+    );
+    return '$started. $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {

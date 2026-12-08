@@ -2234,6 +2234,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admin_clean => '清理';
 
   @override
+  String get admin_markAll => '全选';
+
+  @override
+  String admin_markRecording(String title) {
+    return '选择$title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return '清理$title';
+  }
+
+  @override
+  String admin_inQueueCount(int count) {
+    return '队列中 $count 条';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    return '已选 $count 条';
+  }
+
+  @override
   String get admin_deselectAll => '取消全选';
 
   @override
@@ -2244,6 +2267,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => '触发清理失败';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '其余的没有开始。',
+    );
+    return '$started。$_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {

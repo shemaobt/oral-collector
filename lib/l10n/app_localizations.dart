@@ -3686,6 +3686,36 @@ abstract class AppLocalizations {
   /// **'Clean'**
   String get admin_clean;
 
+  /// No description provided for @admin_markAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all'**
+  String get admin_markAll;
+
+  /// No description provided for @admin_markRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {title}'**
+  String admin_markRecording(String title);
+
+  /// No description provided for @admin_cleanRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean {title}'**
+  String admin_cleanRecording(String title);
+
+  /// No description provided for @admin_inQueueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in the queue'**
+  String admin_inQueueCount(int count);
+
+  /// No description provided for @admin_markedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} marked'**
+  String admin_markedCount(int count);
+
   /// No description provided for @admin_deselectAll.
   ///
   /// In en, this message translates to:
@@ -3709,6 +3739,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to trigger cleaning'**
   String get admin_cleaningFailed;
+
+  /// No description provided for @admin_cleaningOthersNot.
+  ///
+  /// In en, this message translates to:
+  /// **'{started}. {missed, plural, =1{The other did not.} other{The others did not.}}'**
+  String admin_cleaningOthersNot(String started, int missed);
 
   /// No description provided for @admin_cleaningPartial.
   ///

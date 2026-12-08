@@ -2362,6 +2362,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admin_clean => 'Limpiar';
 
   @override
+  String get admin_markAll => 'Marcar todas';
+
+  @override
+  String admin_markRecording(String title) {
+    return 'Marcar $title';
+  }
+
+  @override
+  String admin_cleanRecording(String title) {
+    return 'Limpiar $title';
+  }
+
+  @override
+  String admin_inQueueCount(int count) {
+    return '$count en la cola';
+  }
+
+  @override
+  String admin_markedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marcadas',
+      one: '1 marcada',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get admin_deselectAll => 'Deseleccionar Todos';
 
   @override
@@ -2372,6 +2401,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get admin_cleaningFailed => 'Error al iniciar limpieza';
+
+  @override
+  String admin_cleaningOthersNot(String started, int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: 'Las otras no.',
+      one: 'La otra no.',
+    );
+    return '$started. $_temp0';
+  }
 
   @override
   String admin_cleaningPartial(int success, int total) {
