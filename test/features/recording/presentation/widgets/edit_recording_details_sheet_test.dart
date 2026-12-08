@@ -244,69 +244,78 @@ void _cases({required bool wide}) {
     expect(captured, isNull);
   });
 
-  testWidgets('the sheet is drawn as the board has it', (tester) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      _hostApp(
-        initialTitle: 'Old',
-        initialDescription: '',
-        onResult: (_) {},
-        onDone: () {},
-        outcome: RecordingMutationResult.titleConflict,
-      ),
-    );
-    await tester.tap(find.byType(ElevatedButton));
-    await tester.pumpAndSettle();
-
-    Rect box(int i) =>
-        tester.getRect(find.byWidgetPredicate((w) => w is TextField).at(i));
-    expect(find.text(l10nEn.recording_descriptionPlaceholder), findsOneWidget);
-    expect(
-      find.bySemanticsLabel(
-        l10nEn.recording_narratorChange(l10nEn.recordings_noStoryteller),
-      ),
-      findsOneWidget,
-    );
-    final narrator = tester.getRect(find.byType(AppPickField));
-    expect(
-      narrator.top -
-          tester.getRect(find.text(l10nEn.detail_storyteller)).bottom,
-      10,
-    );
-    expect(box(1).height, wide ? 96 : 112);
-    expect(box(0).top - tester.getRect(find.text('Name')).bottom, 10);
-    final save = tester.getRect(
-      find.widgetWithText(AppButton, l10nEn.common_save),
-    );
-    if (wide) {
-      final cancel = tester.getRect(
-        find.widgetWithText(AppButton, l10nEn.common_cancel),
+  testWidgets(
+    'the sheet is drawn as the board has it',
+    (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _hostApp(
+          initialTitle: 'Old',
+          initialDescription: '',
+          onResult: (_) {},
+          onDone: () {},
+          outcome: RecordingMutationResult.titleConflict,
+        ),
       );
-      expect(save.top - box(1).bottom, 20);
-      expect(save.left - cancel.right, 10);
-      expect((save.height, cancel.height), (48, 48));
-      expect(box(1).right - save.right, 0);
-      expect(box(1).width, 476);
-    } else {
-      expect(find.text(l10nEn.common_cancel), findsNothing);
-      expect(save.top - box(1).bottom, 28);
-      expect(save.width, kPhoneSize.width - 40);
-      expect(kPhoneSize.height - save.bottom, 16);
-    }
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
 
-    final resting = box(0).height;
-    await tester.enterText(find.byType(TextField).last, _validDescription);
-    await tester.tap(find.text(l10nEn.common_save));
-    await tester.pumpAndSettle();
+      Rect box(int i) =>
+          tester.getRect(find.byWidgetPredicate((w) => w is TextField).at(i));
+      expect(
+        find.text(l10nEn.recording_descriptionPlaceholder),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          l10nEn.recording_narratorChange(l10nEn.recordings_noStoryteller),
+        ),
+        findsOneWidget,
+      );
+      final narrator = tester.getRect(find.byType(AppPickField));
+      expect(
+        narrator.top -
+            tester.getRect(find.text(l10nEn.detail_storyteller)).bottom,
+        10,
+      );
+      expect(box(1).height, wide ? 96 : 112);
+      expect(box(0).top - tester.getRect(find.text('Name')).bottom, 10);
+      final save = tester.getRect(
+        find.widgetWithText(AppButton, l10nEn.common_save),
+      );
+      if (wide) {
+        final cancel = tester.getRect(
+          find.widgetWithText(AppButton, l10nEn.common_cancel),
+        );
+        expect(save.top - box(1).bottom, 20);
+        expect(save.left - cancel.right, 10);
+        expect((save.height, cancel.height), (48, 48));
+        expect(box(1).right - save.right, 0);
+        expect(box(1).width, 476);
+      } else {
+        expect(find.text(l10nEn.common_cancel), findsNothing);
+        expect(save.top - box(1).bottom, 28);
+        expect(save.width, kPhoneSize.width - 40);
+        expect(kPhoneSize.height - save.bottom, 16);
+      }
 
-    expect(
-      tester.getRect(find.text(l10nEn.recording_nameTaken)).top -
-          (box(0).top + resting),
-      10,
-    );
-  });
+      final resting = box(0).height;
+      await tester.enterText(find.byType(TextField).last, _validDescription);
+      await tester.tap(find.text(l10nEn.common_save));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getRect(find.text(l10nEn.recording_nameTaken)).top -
+            (box(0).top + resting),
+        10,
+      );
+    },
+    variant: TargetPlatformVariant.only(
+      wide ? TargetPlatform.linux : TargetPlatform.android,
+    ),
+  );
 
   final exits = <String, Future<void> Function(WidgetTester)>{
     'the close disc': (tester) => tester.tap(
