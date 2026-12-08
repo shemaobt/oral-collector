@@ -20,6 +20,9 @@ const double _partGap = 18;
 const double _fieldGap = 10;
 const double _errorGap = 6;
 const double _aboutLine = 22 / 17;
+const double _windowPartGap = 14;
+const double _windowFootTop = 6;
+const double _windowAboutLine = 24 / 17;
 
 class EditRecordingDetailsResult {
   const EditRecordingDetailsResult({
@@ -179,9 +182,15 @@ class _EditRecordingDetailsSheetState
 
     final narrator = (_chosen ?? widget.initialStoryteller)?.name;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final inWindow = AppWindow.contains(context);
+    final save = AppButton(
+      label: l10n.common_save,
+      size: inWindow ? HandCutButtonSize.small : HandCutButtonSize.regular,
+      onPressed: _saving ? null : _onSave,
+    );
 
     return SingleChildScrollView(
-      padding: AppWindow.contains(context)
+      padding: inWindow
           ? EdgeInsets.zero
           : EdgeInsets.fromLTRB(
               SpacingScale.s20,
@@ -194,7 +203,7 @@ class _EditRecordingDetailsSheetState
             ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: _partGap,
+        spacing: inWindow ? _windowPartGap : _partGap,
         children: [
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
@@ -203,7 +212,10 @@ class _EditRecordingDetailsSheetState
                 Expanded(
                   child: Text(
                     l10n.recording_editDetails,
-                    style: titleStyle?.copyWith(fontSize: 32, height: 1.1),
+                    style: titleStyle?.copyWith(
+                      fontSize: inWindow ? 30 : 32,
+                      height: 1.1,
+                    ),
                   ),
                 ),
                 RoundButton.sign(
@@ -258,9 +270,9 @@ class _EditRecordingDetailsSheetState
               controller: _descriptionController,
               onCard: true,
               hint: l10n.recording_descriptionPlaceholder,
-              minLines: 4,
+              minLines: inWindow ? 3 : 4,
               maxLines: 6,
-              lineHeight: _aboutLine,
+              lineHeight: inWindow ? _windowAboutLine : _aboutLine,
               keyboardType: TextInputType.multiline,
               textCapitalization: TextCapitalization.sentences,
               errorText: !_tooShort
@@ -276,11 +288,25 @@ class _EditRecordingDetailsSheetState
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: _fieldGap),
-            child: AppButton(
-              label: l10n.common_save,
-              onPressed: _saving ? null : _onSave,
+            padding: EdgeInsets.only(
+              top: inWindow ? _windowFootTop : _fieldGap,
             ),
+            child: inWindow
+                ? Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: _fieldGap,
+                    runSpacing: _fieldGap,
+                    children: [
+                      AppButton(
+                        label: l10n.common_cancel,
+                        tone: HandCutButtonTone.quietOnCard,
+                        size: HandCutButtonSize.small,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                      save,
+                    ],
+                  )
+                : save,
           ),
         ],
       ),

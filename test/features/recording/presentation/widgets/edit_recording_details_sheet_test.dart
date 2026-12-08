@@ -44,6 +44,7 @@ import '../../../../support/text_scale.dart';
 /// Comfortably past [minDescriptionGraphemes]; ENG-354 made the field required.
 const _validDescription = 'A folk tale about the river spirits.';
 const _id = 'rec-1';
+const _window = Size(1280, 900);
 
 class _MockApi extends Mock implements RecordingApiRepository {}
 
@@ -144,7 +145,22 @@ class _Storytellers extends ProjectStorytellersNotifier {
 }
 
 void main() {
+  group('on the phone', () => _cases(wide: false));
+  group('in a window', () => _cases(wide: true));
+}
+
+void _cases({required bool wide}) {
   final l10nEn = AppLocalizationsEn();
+  final size = wide ? _window : kPhoneSize;
+
+  if (wide) {
+    setUp(() {
+      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views;
+      view.single.physicalSize = _window;
+      view.single.devicePixelRatio = 1;
+      addTearDown(view.single.reset);
+    });
+  }
 
   testWidgets('prefills inputs with initial values', (tester) async {
     EditRecordingDetailsResult? captured;
@@ -198,7 +214,7 @@ void main() {
     expect(captured!.storyteller, isNull);
   });
 
-  testWidgets('the close disc saves nothing', (tester) async {
+  testWidgets('leaving without «Salvar» saves nothing', (tester) async {
     EditRecordingDetailsResult? captured;
     var done = false;
 
@@ -213,7 +229,11 @@ void main() {
     await tester.tap(find.byType(ElevatedButton));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.bySemanticsLabel(l10nEn.common_close));
+    await tester.tap(
+      wide
+          ? find.text(l10nEn.common_cancel)
+          : find.bySemanticsLabel(l10nEn.common_close),
+    );
     await tester.pumpAndSettle();
 
     expect(done, isTrue);
@@ -221,7 +241,7 @@ void main() {
   });
 
   testWidgets('the sheet is drawn as the board has it', (tester) async {
-    tester.view.physicalSize = kPhoneSize;
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -251,12 +271,26 @@ void main() {
           tester.getRect(find.text(l10nEn.detail_storyteller)).bottom,
       10,
     );
-    expect(box(1).height, 112);
+    expect(box(1).height, wide ? 96 : 112);
     expect(box(0).top - tester.getRect(find.text('Name')).bottom, 10);
-    final save = tester.getRect(find.byType(AppButton));
-    expect(save.top - box(1).bottom, 28);
-    expect(save.width, kPhoneSize.width - 40);
-    expect(kPhoneSize.height - save.bottom, 16);
+    final save = tester.getRect(
+      find.widgetWithText(AppButton, l10nEn.common_save),
+    );
+    if (wide) {
+      final cancel = tester.getRect(
+        find.widgetWithText(AppButton, l10nEn.common_cancel),
+      );
+      expect(save.top - box(1).bottom, 20);
+      expect(save.left - cancel.right, 10);
+      expect((save.height, cancel.height), (48, 48));
+      expect(box(1).right - save.right, 0);
+      expect(box(1).width, 476);
+    } else {
+      expect(find.text(l10nEn.common_cancel), findsNothing);
+      expect(save.top - box(1).bottom, 28);
+      expect(save.width, kPhoneSize.width - 40);
+      expect(kPhoneSize.height - save.bottom, 16);
+    }
 
     final resting = box(0).height;
     await tester.enterText(find.byType(TextField).last, _validDescription);
@@ -455,6 +489,7 @@ void main() {
       final tried = <PendingMetadataField>{};
       await pumpAtTextScale(
         tester,
+        size: size,
         overrides: [
           signedInAs('owner'),
           appDatabaseProvider.overrideWithValue(db),
