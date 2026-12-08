@@ -348,4 +348,30 @@ void main() {
     expect((row!.serverId, row.uploadStatus), ('srv-1', 'uploaded'));
     server.client.close();
   });
+
+  test('a stopped create that fails on the wire leaves the row put back '
+      'untouched', () async {
+    await recordingRepo.insertRecording(recording('rec-1', 'Ruth at the well'));
+    final answer = Completer<void>();
+    final server = _KeepingServer(
+      answerFirstCreate: answer.future,
+      loseAnswerOfCreate: 1,
+    );
+    final engine = engineOver(server);
+
+    final draining = engine.processQueue();
+    await server.firstCreateArrived.future;
+    final held = await recordingRepo.getRecordingById('rec-1');
+    engine.stopUpload('rec-1');
+    await recordingRepo.deleteRecording('rec-1');
+    await recordingRepo.insertRecording(
+      held!.copyWith(uploadStatus: 'local').toCompanion(false),
+    );
+    answer.complete();
+    await draining;
+
+    final row = await recordingRepo.getRecordingById('rec-1');
+    expect((row!.uploadStatus, row.retryCount), ('local', 0));
+    server.client.close();
+  });
 }

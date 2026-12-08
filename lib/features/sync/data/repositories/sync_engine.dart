@@ -328,7 +328,7 @@ class SyncEngineImpl implements SyncEngine {
   @override
   void stopUpload(String recordingId) => _attempts.remove(recordingId);
 
-  void _goOn(String id, Object attempt) {
+  void _throwIfStopped(String id, Object attempt) {
     if (!identical(_attempts[id], attempt)) throw const _UploadStopped();
   }
 
@@ -488,7 +488,7 @@ class SyncEngineImpl implements SyncEngine {
           attempt,
         );
         if (created == null) return _UploadOutcome.failed;
-        _goOn(id, attempt);
+        _throwIfStopped(id, attempt);
         serverId = created.id;
         final createdFlags = created.flags;
 
@@ -677,6 +677,7 @@ class SyncEngineImpl implements SyncEngine {
           fileSizeBytes: recording.fileSizeBytes,
         ),
       );
+      _throwIfStopped(recording.id, attempt);
       if (own != null &&
           await _recordingRepo.getRecordingByServerId(own.id) == null) {
         await _oweDetails(recording.id, detailsToChange(body, own), sender);
@@ -722,12 +723,14 @@ class SyncEngineImpl implements SyncEngine {
     Object attempt,
   ) async {
     Future<http.Response> post() async {
-      _goOn(recording.id, attempt);
-      final response = await _client
-          .post('/api/oc/recordings', body: body)
-          .timeout(_apiTimeout);
-      _goOn(recording.id, attempt);
-      return response;
+      _throwIfStopped(recording.id, attempt);
+      try {
+        return await _client
+            .post('/api/oc/recordings', body: body)
+            .timeout(_apiTimeout);
+      } finally {
+        _throwIfStopped(recording.id, attempt);
+      }
     }
 
     final response = await post();
