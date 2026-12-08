@@ -49,7 +49,17 @@ class _SecondClassificationState extends ConsumerState<_SecondClassification> {
 
   bool get _canSave {
     final r = widget.recording;
+    final listed = ref
+        .watch(genreNotifierProvider)
+        .genres
+        .where((g) => g.id == _value.genreId)
+        .any(
+          (g) =>
+              _value.subcategoryId == null ||
+              g.subcategories.any((s) => s.id == _value.subcategoryId),
+        );
     return _value.isValid &&
+        listed &&
         !secondaryEqualsPrimary(
           primaryRegisterId: r.registerId,
           primaryGenreId: r.genreId,
@@ -70,7 +80,7 @@ class _SecondClassificationState extends ConsumerState<_SecondClassification> {
     final kind = genre?.subcategories
         .where((s) => s.id == r.subcategoryId)
         .firstOrNull;
-    final title = r.title?.trim() ?? '';
+    final title = (r.title?.trim() ?? '').replaceFirst(RegExp(r'\.+$'), '');
     final locale = Localizations.localeOf(context).languageCode;
     return l10n.recording_secondBesides(
       title.isEmpty ? formatDayAndTime(r.recordedAt, locale) : title,

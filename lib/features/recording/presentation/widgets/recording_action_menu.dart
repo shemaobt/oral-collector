@@ -21,6 +21,7 @@ class RecordingActionMenu extends StatefulWidget {
     required this.onReplace,
     required this.onToggleCleaning,
     required this.onDelete,
+    this.onSecondClassification,
   });
 
   final bool canEdit;
@@ -31,6 +32,7 @@ class RecordingActionMenu extends StatefulWidget {
   final VoidCallback onReplace;
   final VoidCallback onToggleCleaning;
   final VoidCallback onDelete;
+  final VoidCallback? onSecondClassification;
 
   @override
   State<RecordingActionMenu> createState() => _RecordingActionMenuState();
@@ -70,6 +72,8 @@ class _RecordingActionMenuState extends State<RecordingActionMenu> {
       onSelected: (act) => act(),
       itemBuilder: (context) => [
         if (w.canEdit) _row(w.onClassify, Sign.tag, l10n.classify_action),
+        if (w.onSecondClassification case final open?)
+          _row(open, Sign.copy, l10n.recording_secondClassification),
         _row(w.onDownload, Sign.import, l10n.recording_menuDownloadAudio),
         if (w.canEdit) ...[
           if (w.canReplace)
