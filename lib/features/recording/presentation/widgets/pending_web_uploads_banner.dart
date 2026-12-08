@@ -229,8 +229,7 @@ class _PendingWebUploadsBannerState
       ..._continuing,
       ..._leaving,
     }.values.toList()..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    if (!ref.watch(isWebPlatformProvider) ||
-        shown.every((s) => _leaving.containsKey(s.id))) {
+    if (!ref.watch(isWebPlatformProvider) || shown.isEmpty) {
       return const SizedBox.shrink();
     }
     final block = NeedsYouBlock(
@@ -252,6 +251,9 @@ class _PendingWebUploadsBannerState
           ),
       ],
     );
-    return Padding(padding: widget.padding, child: block);
+    return LeavingRow(
+      gone: shown.every((s) => _leaving.containsKey(s.id)),
+      child: Padding(padding: widget.padding, child: block),
+    );
   }
 }

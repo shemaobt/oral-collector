@@ -156,12 +156,17 @@ Path: @/lib/features/recording/presentation/widgets
   with the audio still in browser storage it reads where the send stopped,
   with «Descartar» and «Continuar»; without it, it asks for the same file
   with «Escolher o arquivo» (ENG-427: those are two different things to read).
+  Below the shell's wide breakpoint the actions sit under the name, and they
+  stack when they do not fit side by side, so a narrow screen or large text
+  never hides one.
 - `PendingWebUploadsBanner` is the «Precisa de você» block of those rows
   (ENG-3173): it reads `stoppedWebSendsProvider` (the signed-in person's sends
   of the active project, live; another person's never show, ENG-3308), asks
   storage whether each row's audio is still there, and owns continue and
   discard. A send it continues or discards is held in `webSendsBusyProvider`,
-  so it leaves Home's count too. «Descartar» shows «Envio descartado ·
+  so it leaves Home's count too. Rows leave and come back with the leaving
+  motion (ENG-3064), and so does the whole block when its last row leaves.
+  «Descartar» shows «Envio descartado ·
   Desfazer»; the server's recording, the row and the audio leave only when
   the notice closes, through `discardStoppedWebSends` as on the save form; if
   the server cannot be reached nothing leaves and the row comes back. The
