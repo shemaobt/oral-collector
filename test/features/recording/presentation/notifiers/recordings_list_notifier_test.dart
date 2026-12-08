@@ -1742,7 +1742,10 @@ void main() {
         serveAgain(() => slow.future);
 
         final undone = notifier.undoDelete('loc-s');
-        await pumpEventQueue();
+        await Future.any([
+          undone,
+          Future<void>.delayed(const Duration(seconds: 2)),
+        ]);
         final before = shownIn(container);
         slow.complete(const []);
         await undone;
