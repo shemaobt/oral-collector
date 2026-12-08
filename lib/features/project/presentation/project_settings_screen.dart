@@ -7,6 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_notice.dart';
@@ -17,12 +18,14 @@ import '../../auth/data/providers/role_provider.dart';
 import '../../home/presentation/widgets/home_not_loaded.dart';
 import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
 import '../../recording/presentation/notifiers/recordings_list_state.dart';
+import '../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../domain/entities/project.dart';
 import '../domain/entities/project_stats.dart';
 import 'notifiers/member_notifier.dart';
 import 'notifiers/project_notifier.dart';
+import 'notifiers/stats_notifier.dart';
 import 'open_with_project_active.dart';
 import 'widgets/edit_project_sheet.dart';
 import 'widgets/invite_sheet.dart';
@@ -31,6 +34,7 @@ import 'widgets/project_doors.dart';
 import 'widgets/project_numbers.dart';
 import 'widgets/project_page_head.dart';
 import 'widgets/project_still_shapes.dart';
+import 'widgets/project_wide_columns.dart';
 
 class ProjectSettingsScreen extends ConsumerStatefulWidget {
   const ProjectSettingsScreen({super.key, required this.projectId});
@@ -170,8 +174,8 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     );
   }
 
-  Widget _backRow(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(4),
+  Widget _backRow(BuildContext context, {bool wide = false}) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: 4, vertical: wide ? 0 : 4),
     child: SizedBox(
       height: 48,
       child: Align(
@@ -187,8 +191,35 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     ),
   );
 
-  Widget _noInternet(BuildContext context) {
+  Widget _noInternet(BuildContext context, bool wide) {
     final l10n = AppLocalizations.of(context);
+    final empty = EmptyState.sign(
+      sign: Sign.offline,
+      tone: EmptyTone.failed,
+      title: l10n.projectSettings_noInternet,
+      description: l10n.projectSettings_noInternetDescription,
+      padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
+      titleGap: 20,
+      action: AppButton(
+        label: l10n.common_retry,
+        sign: Sign.again,
+        tone: HandCutButtonTone.quiet,
+        size: HandCutButtonSize.small,
+        onPressed: _askServer,
+      ),
+    );
+    if (wide) {
+      return ListView(
+        padding: projectWidePadding,
+        children: [
+          _backRow(context, wide: true),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 560),
+            child: empty,
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -196,23 +227,7 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
           child: _backRow(context),
         ),
-        Expanded(
-          child: EmptyState.sign(
-            sign: Sign.offline,
-            tone: EmptyTone.failed,
-            title: l10n.projectSettings_noInternet,
-            description: l10n.projectSettings_noInternetDescription,
-            padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
-            titleGap: 20,
-            action: AppButton(
-              label: l10n.common_retry,
-              sign: Sign.again,
-              tone: HandCutButtonTone.quiet,
-              size: HandCutButtonSize.small,
-              onPressed: _askServer,
-            ),
-          ),
-        ),
+        Expanded(child: empty),
       ],
     );
   }
@@ -235,43 +250,52 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       memberNotifierProvider.select((s) => s.isLoading),
     );
 
+    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+    final loadingColumns =
+        wide &&
+        (ref.watch(
+              projectStorytellersNotifierProvider.select((s) => s.isLoading),
+            ) ||
+            ref.watch(statsNotifierProvider.select((s) => s.isLoading)));
+    final failed = shown == null && _failed;
+    final parts = [
+      _backRow(context, wide: wide),
+      SizedBox(height: wide ? 10 : 18),
+      if (failed)
+        HomeNotLoaded(onRetry: _askServer)
+      else ...[
+        if (shown == null) ...[
+          const ProjectStillHead(),
+          SizedBox(height: wide ? 22 : 18),
+          ProjectStillNumbers(wide: wide),
+        ] else
+          ..._held(context, l10n, shown, isManager, wide),
+        SizedBox(height: wide ? 22 : SpacingScale.s28),
+        MemberList(
+          projectId: widget.projectId,
+          canManage: isManager,
+          onInvite: _invite,
+        ),
+      ],
+    ];
+
     ref.listen(syncNotifierProvider.select((s) => s.isOnline), (prev, next) {
       if (next && prev == false) _fetchAll();
     });
 
     return UpdatingLine(
-      checking: _asking || loadingTeam,
+      checking: _asking || loadingTeam || loadingColumns,
       child: Scaffold(
         body: SafeArea(
           child: noInternet
-              ? _noInternet(context)
+              ? _noInternet(context, wide)
+              : wide && !failed
+              ? ProjectWideColumns(projectId: widget.projectId, parts: parts)
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    16,
-                    6,
-                    16,
-                    SpacingScale.s48,
-                  ),
-                  children: [
-                    _backRow(context),
-                    const SizedBox(height: 18),
-                    if (shown == null && _failed)
-                      HomeNotLoaded(onRetry: _askServer)
-                    else ...[
-                      if (shown == null) ...const [
-                        ProjectStillHead(),
-                        SizedBox(height: 18),
-                        ProjectStillNumbers(),
-                      ] else
-                        ..._held(context, l10n, shown, isManager),
-                      const SizedBox(height: SpacingScale.s28),
-                      MemberList(
-                        projectId: widget.projectId,
-                        canManage: isManager,
-                        onInvite: _invite,
-                      ),
-                    ],
-                  ],
+                  padding: wide
+                      ? projectWidePadding
+                      : const EdgeInsets.fromLTRB(16, 6, 16, SpacingScale.s48),
+                  children: parts,
                 ),
         ),
       ),
@@ -283,11 +307,12 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     AppLocalizations l10n,
     Project project,
     bool isManager,
+    bool wide,
   ) {
     return [
-      ProjectPageHead(project: project),
+      ProjectPageHead(project: project, wide: wide),
       if (isManager) ...[
-        const SizedBox(height: SpacingScale.s4),
+        SizedBox(height: wide ? SpacingScale.s12 : SpacingScale.s4),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Align(
@@ -302,8 +327,9 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
           ),
         ),
       ],
-      const SizedBox(height: 18),
+      SizedBox(height: wide ? 22 : 18),
       ProjectNumbers(
+        wide: wide,
         project: project,
         withoutRecord: _stats?.recordingsWithReviewFlags,
         waiting: _asking,
@@ -319,20 +345,22 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
           ),
         ),
       ),
-      const SizedBox(height: 18),
-      ProjectDoors(
-        storytellerCount: _numbersUnknown ? null : project.storytellerCount,
-        onStorytellers: () => openScreen<void>(
-          context,
-          ref,
-          '/project/${widget.projectId}/storytellers',
+      if (!wide) ...[
+        const SizedBox(height: 18),
+        ProjectDoors(
+          storytellerCount: _numbersUnknown ? null : project.storytellerCount,
+          onStorytellers: () => openScreen<void>(
+            context,
+            ref,
+            '/project/${widget.projectId}/storytellers',
+          ),
+          onHours: () => openScreen<void>(
+            context,
+            ref,
+            '/project/${widget.projectId}/hours',
+          ),
         ),
-        onHours: () => openScreen<void>(
-          context,
-          ref,
-          '/project/${widget.projectId}/hours',
-        ),
-      ),
+      ],
     ];
   }
 }
