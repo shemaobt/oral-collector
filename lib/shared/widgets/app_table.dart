@@ -171,6 +171,9 @@ class AppTable extends StatelessWidget {
     ),
   );
 
+  Widget _pressed(VoidCallback? onTap, Widget row) =>
+      onTap == null ? row : Pressable(onTap: onTap, child: row);
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: PaintingBinding.instance.systemFonts,
@@ -203,9 +206,9 @@ class AppTable extends StatelessWidget {
           ),
           for (final row in rows) ...[
             const AppRule(),
-            Pressable(
-              onTap: row.onTap,
-              child: ConstrainedBox(
+            _pressed(
+              row.onTap,
+              ConstrainedBox(
                 constraints: BoxConstraints(minHeight: _measure.row),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: _measure.line),
