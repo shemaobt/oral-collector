@@ -1195,7 +1195,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_leaveQuestion => 'बिना सहेजे बाहर निकलें?';
 
   @override
-  String get trim_leaveBody => 'आपकी की गई कटाई खो जाएगी।';
+  String get trim_leaveBody => 'आपका किया गया कट खो जाएगा।';
 
   @override
   String get trim_leaveAction => 'बिना सहेजे बाहर निकलें';

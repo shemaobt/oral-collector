@@ -1470,6 +1470,7 @@ void main() {
         }
       }
 
+      SharedPreferences.setMockInitialValues({});
       await seedRecording();
       await pumpScreen(
         tester,
@@ -1497,6 +1498,7 @@ void main() {
       await settleWithDisk();
 
       expect(find.text('Download before cutting'), findsNothing);
+      expect(find.text(l10n.recording_audioNotAvailable), findsNothing);
       expect(find.text('the cut'), download ? findsOneWidget : findsNothing);
       expect(
         (await repo.getRecordingById(recordingId))!.localFilePath,

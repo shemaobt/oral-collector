@@ -861,7 +861,7 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Audio fail i no stap long dispela divais. Yu laik kisim i kam daun bilong katim?';
 
   @override
-  String get recording_downloadBeforeCutTitle => 'Daunim pastaim long katim';
+  String get recording_downloadBeforeCutTitle => 'Daunlodim pastaim long katim';
 
   @override
   String get recording_notOnThisDevice =>
@@ -1188,13 +1188,13 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Mipela no inap opim odio bilong dispela rekoding.';
 
   @override
-  String get trim_leaveQuestion => 'Lusim na no ken sevim?';
+  String get trim_leaveQuestion => 'Lusim na i no sevim?';
 
   @override
   String get trim_leaveBody => 'Katim yu bin mekim bai lus.';
 
   @override
-  String get trim_leaveAction => 'Lusim na no ken sevim';
+  String get trim_leaveAction => 'Lusim na i no sevim';
 
   @override
   String get trim_saving => 'Sevim i go';

@@ -168,14 +168,18 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
   }
 
   Future<bool> _ensureLocalFile(LocalRecordingEntity recording) async {
-    if (kIsWeb) return false;
-
-    if (await _hasLocalFile(recording)) return true;
-
-    if (recording.gcsUrl == null || recording.gcsUrl!.isEmpty) return false;
+    if (!kIsWeb && await _hasLocalFile(recording)) return true;
     if (!mounted) return false;
 
     final l10n = AppLocalizations.of(context);
+    if (kIsWeb || recording.gcsUrl == null || recording.gcsUrl!.isEmpty) {
+      showQuickNotice(
+        context,
+        l10n.recording_audioNotAvailable,
+        tone: QuickNoticeTone.failed,
+      );
+      return false;
+    }
     final shouldDownload = await showAppQuestion<bool>(
       context: context,
       title: l10n.recording_downloadBeforeCutTitle,
@@ -324,20 +328,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       return;
     }
 
-    final hasLocalFile = await _ensureLocalFile(recording);
-    if (!hasLocalFile) {
-      if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        showQuickNotice(
-          context,
-          l10n.recording_audioNotAvailable,
-          tone: QuickNoticeTone.failed,
-        );
-      }
-      return;
-    }
-
-    if (!mounted) return;
+    if (!await _ensureLocalFile(recording) || !mounted) return;
     unawaited(
       openScreen<void>(context, ref, '/recording/${widget.recordingId}/trim'),
     );

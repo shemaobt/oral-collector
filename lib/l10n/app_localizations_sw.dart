@@ -1207,7 +1207,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_leaveQuestion => 'Uondoke bila kuhifadhi?';
 
   @override
-  String get trim_leaveBody => 'Ukataji uliofanya utapotea.';
+  String get trim_leaveBody => 'Mkato uliofanya utapotea.';
 
   @override
   String get trim_leaveAction => 'Ondoka bila kuhifadhi';

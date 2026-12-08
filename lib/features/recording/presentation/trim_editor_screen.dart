@@ -340,7 +340,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       : context.go('/recording/${widget.recordingId}');
 
   Future<void> _close() async {
-    if (_state.isSaving) return;
+    if (_saving || _state.isSaving) return;
     if (_state.decision.hasEdits && !await askToLeaveCut(context)) return;
     if (mounted) _leave();
   }
