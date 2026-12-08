@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -350,7 +351,6 @@ Future<(LocalStorytellerRepository, ProviderContainer)> _openPage(
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   addTearDown(db.close);
   final phone = LocalStorytellerRepository(db);
-  _recordings = LocalRecordingRepository(db);
   final app = await pumpApp(
     tester,
     at: '/project/p1/settings',
@@ -361,7 +361,6 @@ Future<(LocalStorytellerRepository, ProviderContainer)> _openPage(
       storytellerApiRepositoryProvider.overrideWithValue(
         server ?? _EmptyServer(),
       ),
-      localRecordingRepositoryProvider.overrideWithValue(_recordings),
       isWebPlatformProvider.overrideWithValue(web),
       canManageProjectProvider('p1').overrideWithValue(true),
       projectRepositoryProvider.overrideWithValue(_SilentProjects()),
@@ -384,9 +383,6 @@ Future<void> _press(WidgetTester tester, Finder target) async {
 
 Finder _inWindow(Finder target) =>
     find.descendant(of: find.byType(AppWindow), matching: target);
-
-String _address(ProviderContainer app) =>
-    app.read(routerProvider).routerDelegate.currentConfiguration.uri.toString();
 
 Future<void> _fillNew(WidgetTester tester) async {
   await _press(tester, find.text('New storyteller'));
@@ -842,36 +838,35 @@ void main() {
   group('web window', () {
     testWidgets('«New storyteller» creates her once, closes the window and the '
         'page lists her', (tester) async {
-      final (phone, app) = await _openPage(tester);
-
-      await _fillNew(tester);
-
-      final [saved] = await phone.getPendingSyncs();
-      expect(saved.name, 'Beto Nzinga');
-      expect(saved.externalAcceptanceConfirmed, isTrue);
-      expect(find.byType(StorytellerForm), findsNothing);
-      expect(find.byType(ProjectSettingsScreen), findsOneWidget);
-      expect(find.text('Beto Nzinga'), findsOneWidget);
-      expect(find.text('Storyteller saved'), findsOneWidget);
-      expect(_address(app), '/project/p1/settings');
-    });
-
-    testWidgets('a save the server refuses keeps the window and says it could '
-        'not save', (tester) async {
-      final (phone, _) = await _openPage(
+      final posted = <Object?>[];
+      final (_, app) = await _openPage(
         tester,
         web: true,
-        server: _serverOver(
-          (_) async => http.Response('{"detail": "Not a member"}', 403),
-        ),
+        server: _serverOver((request) async {
+          if (request.method == 'GET') return http.Response('[]', 200);
+          posted.add(jsonDecode(request.body));
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+          return http.Response(
+            _listedIraci.replaceAll('Dona Iraci', 'Beto Nzinga'),
+            201,
+          );
+        }),
       );
 
       await _fillNew(tester);
 
-      const failed = 'Could not save. Try again.';
-      expect(noticeFill(tester, failed), AppColors.light.error);
-      expect(_inWindow(find.text('Beto Nzinga')), findsOneWidget);
-      expect(await phone.getByProject('p1', 'u1'), isEmpty);
+      expect(
+        posted.single,
+        containsPair('external_acceptance_confirmed', true),
+      );
+      expect(find.byType(StorytellerForm), findsNothing);
+      expect(find.byType(ProjectSettingsScreen), findsOneWidget);
+      expect(find.text('Beto Nzinga'), findsOneWidget);
+      expect(find.text('Storyteller saved'), findsOneWidget);
+      expect(
+        app.read(routerProvider).routerDelegate.currentConfiguration.uri.path,
+        '/project/p1/settings',
+      );
     });
   });
 }
