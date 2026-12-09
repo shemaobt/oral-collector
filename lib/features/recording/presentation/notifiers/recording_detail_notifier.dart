@@ -893,6 +893,9 @@ class RecordingDetailNotifier
 
     final serverFlags = write.reviewFlags;
     final localOnly = write.status == _ServerWrite.unreachable;
+    if (localOnly && await _isServerOnly(recording.id)) {
+      return RecordingMutationResult.failed;
+    }
     final saved = localOnly
         ? RecordingMutationResult.savedLocallyOnly
         : RecordingMutationResult.success;

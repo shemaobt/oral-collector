@@ -3250,11 +3250,13 @@ void main() {
     });
   }
 
-  group('a recording only on the server, with the server out of reach', () {
+  group('a recording only on the server', () {
     final server = ServerRecording(
       id: 'srv-1',
       projectId: 'proj',
       genreId: 'genre-1',
+      subcategoryId: 'sub-1',
+      registerId: 'reg-1',
       title: 'Story',
       description: 'initial',
       durationSeconds: 30,
@@ -3280,7 +3282,7 @@ void main() {
       ('description', 'Story', 'a new note', null),
       ('storyteller', 'Story', 'initial', ana),
     ]) {
-      test('a new $name fails, and the page keeps the recording', () async {
+      test('out of reach, a new $name fails and the page keeps it', () async {
         final api = _FakeApiRepo(getRecordingResult: server);
         final list = _ListSpy();
         final c = makeContainer(isOnline: true, api: api, listSpy: list);
@@ -3332,6 +3334,45 @@ void main() {
 
       expect(result, RecordingMutationResult.failed);
       expect(await repo.getRecordingById(recordingId), isNull);
+    });
+
+    const moved = ClassifyResult(genreId: 'genre-2', registerId: 'reg-1');
+
+    test('out of reach, a changed classification fails and the page keeps '
+        'it', () async {
+      final api = _FakeApiRepo(getRecordingResult: server);
+      final c = makeContainer(isOnline: true, api: api);
+      addTearDown(
+        c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+      );
+      await notifierOf(c).load();
+      api
+        ..updateError = const NetworkException()
+        ..getRecordingResult = null
+        ..getRecordingError = const NetworkException();
+
+      final result = await notifierOf(
+        c,
+      ).saveClassification(moved, reclassify: true);
+
+      expect(result, RecordingMutationResult.failed);
+      expect(stateOf(c).recording?.genreId, 'genre-1');
+    });
+
+    test('in reach, a changed classification is saved', () async {
+      final api = _FakeApiRepo(getRecordingResult: server);
+      final c = makeContainer(isOnline: true, api: api);
+      addTearDown(
+        c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+      );
+      await notifierOf(c).load();
+
+      final result = await notifierOf(
+        c,
+      ).saveClassification(moved, reclassify: true);
+
+      expect(result, RecordingMutationResult.success);
+      expect(api.lastUpdate['genreId'], 'genre-2');
     });
 
     test('a name the server took stays on the page when the description does '
