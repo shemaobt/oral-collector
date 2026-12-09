@@ -24,6 +24,11 @@ class _Genres extends GenreNotifier {
   GenreState build() => const GenreState();
 }
 
+class _Idle extends SyncNotifier {
+  @override
+  SyncState build() => const SyncState();
+}
+
 class _Sending extends SyncNotifier {
   @override
   SyncState build() =>
@@ -74,9 +79,7 @@ Future<void> _pump(
   scale: scale,
   overrides: [
     genreNotifierProvider.overrideWith(_Genres.new),
-    syncNotifierProvider.overrideWith(
-      sending ? _Sending.new : () => SyncNotifier(),
-    ),
+    syncNotifierProvider.overrideWith(sending ? _Sending.new : _Idle.new),
     storytellerNamesProvider.overrideWith((_) async => const {}),
     stoppedSendServerIdsProvider.overrideWithValue(const {}),
   ],
