@@ -264,6 +264,40 @@ void main() {
     );
   });
 
+  testWidgets('scrolled to its end, nothing of Perfil is drawn in the status '
+      'bar\'s band', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 24 * 3.0);
+    tester.view.viewPadding = const FakeViewPadding(top: 24 * 3.0);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    tester.platformDispatcher.localesTestValue = const [Locale('pt')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await pumpApp(
+      tester,
+      at: '/profile',
+      auth: _SignedInAsA.new,
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      settled: false,
+    );
+    tester.view.physicalSize = const Size(360, 640) * 3.0;
+    await _quiet(tester);
+    final restingTop = top(tester, 'Envio');
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -2000),
+    );
+    await tester.pump();
+
+    expect(tester.getTopLeft(find.byType(SingleChildScrollView)).dy, 24);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, 2000),
+    );
+    await tester.pump();
+    expect(top(tester, 'Envio'), restingTop);
+  });
+
   testWidgets(
     'at the end of Perfil the version keeps its room above the gesture bar',
     (tester) async {
