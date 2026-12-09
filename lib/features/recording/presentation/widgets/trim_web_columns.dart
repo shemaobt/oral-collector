@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/tokens.dart';
 import '../../../../shared/widgets/app_shell.dart';
+import '../../../../shared/widgets/wide_page_sides.dart';
 
 class TrimWebColumns extends StatelessWidget {
   const TrimWebColumns({super.key, required this.first, required this.second});
@@ -28,35 +29,35 @@ class TrimWebColumns extends StatelessWidget {
         ),
       );
     }
-    return Row(
-      spacing: SpacingScale.s28,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              SpacingScale.s28,
-              SpacingScale.s20,
-              0,
-              SpacingScale.s40,
-            ),
-            child: first,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: SpacingScale.s12),
-          child: SizedBox(
-            width: 360,
+    return WidePageSides(
+      builder: (context, start, end) => Row(
+        spacing: SpacingScale.s28,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.only(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                start,
+                SpacingScale.s20,
+                0,
+                SpacingScale.s40,
+              ),
+              child: first,
+            ),
+          ),
+          SizedBox(
+            width: 360 + end,
+            child: SingleChildScrollView(
+              padding: EdgeInsetsDirectional.only(
                 top: SpacingScale.s20 + secondDrop,
+                end: end,
                 bottom: SpacingScale.s40,
               ),
               child: second,
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

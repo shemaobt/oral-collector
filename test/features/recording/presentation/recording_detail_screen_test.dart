@@ -52,11 +52,13 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/still_rows.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
 import '../../../support/signed_in.dart';
 import '../../../support/text_scale.dart';
+import '../../../support/wide_page.dart';
 
 class _FakeApiRepo implements RecordingApiRepository {
   @override
@@ -338,11 +340,13 @@ void main() {
     List<Override> overrides = const [],
     GoRouter? router,
     bool openFicha = false,
+    bool menu = false,
   }) async {
-    final screen = RecordingDetailScreen(
+    Widget screen = RecordingDetailScreen(
       recordingId: openedAs,
       openFicha: openFicha,
     );
+    if (menu) screen = BesideMenu(child: screen);
     await pumpAtTextScale(
       tester,
       size: size,
@@ -652,6 +656,38 @@ void main() {
       final controls = tester.getRect(find.byType(RecordingPlayerControls));
       expect(hint.top - controls.bottom, 6);
       expect(player.width, header.width);
+      await unmount(tester);
+    });
+
+    for (final (width, start, end) in wideFrame) {
+      testWidgets('at $width px the page runs from $start to $end', (
+        tester,
+      ) async {
+        await seedRecording(description: 'About the hunt');
+        wideWindow(tester, width);
+        await pumpScreen(
+          tester,
+          size: Size(width, 900),
+          menu: true,
+          overrides: [isWebPlatformProvider.overrideWithValue(true)],
+        );
+        await settle(tester);
+
+        expect(tester.getTopLeft(find.byType(RecordingPageHeader)).dx, start);
+        final details = tester.getRect(find.byType(RecordingFileDetails));
+        expect((details.width, details.right), (340, end));
+        await unmount(tester);
+      });
+    }
+
+    testWidgets('at 1920 px the loading page already runs from 542 to 1642', (
+      tester,
+    ) async {
+      wideWindow(tester, 1920);
+      await pumpScreen(tester, size: const Size(1920, 900), menu: true);
+
+      final rows = tester.getRect(find.byType(StillRows));
+      expect((rows.left, rows.right), (542, 1642));
       await unmount(tester);
     });
 

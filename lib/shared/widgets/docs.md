@@ -55,6 +55,9 @@ Path: @/lib/shared/widgets
 - `SliverWidePage` holds a wide page's slivers to 1100 px of content, centred
   beside the menu; the scroll view keeps the whole width, so the wheel works
   over the gutters. Under 1140 px it changes nothing.
+- `WidePageSides` gives a wide page that is not made of slivers the same two
+  lines, as paddings from its own width. The page adds them inside its scroll
+  view and keeps its own `start` and `end` when they are wider.
 - `ScreenHeader(onClose:)` is the top of a screen one closes: nothing at the
   row's start, the close disc at its end, the title below.
 - `ScreenHeader` / `ScreenHeaderSliver` are a screen's top bar.

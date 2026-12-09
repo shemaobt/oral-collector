@@ -40,11 +40,14 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
     show isWebPlatformProvider;
 import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/cut_header.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/clay_bar.dart';
 
 import '../../../support/text_scale.dart';
+import '../../../support/wide_page.dart';
 
 class _MockPlayer extends Mock implements AudioPlayer {}
 
@@ -184,6 +187,7 @@ void main() {
     bool Function()? exists,
     Locale locale = const Locale('en'),
     GoRouter? sameRouter,
+    double width = 1280,
   }) async {
     final router =
         sameRouter ??
@@ -192,8 +196,9 @@ void main() {
           routes: [
             GoRoute(
               path: '/recording/:id/trim',
-              builder: (_, _) =>
-                  const TrimEditorScreen(recordingId: recordingId),
+              builder: (_, _) => const BesideMenu(
+                child: TrimEditorScreen(recordingId: recordingId),
+              ),
             ),
             GoRoute(
               path: '/recording/:id',
@@ -205,7 +210,7 @@ void main() {
     await pumpAtTextScale(
       tester,
       locale: locale,
-      size: const Size(1280, 800),
+      size: Size(width, 800),
       routerConfig: router,
       overrides: [
         ...overrides(api: api, exists: exists),
@@ -508,4 +513,27 @@ void main() {
     expect(find.text(l10n.trim_audioUrlNotAvailable), findsNothing);
     expect(find.text(l10n.common_save), findsOneWidget);
   });
+
+  for (final (width, start, end) in wideFrame) {
+    testWidgets('on the web at $width px the editor runs from $start to $end', (
+      tester,
+    ) async {
+      await seed(localFilePath: '/audio/present.m4a');
+      await pumpWeb(
+        tester,
+        api: _FakeApiRepo((_) async => throw StateError('not expected')),
+        width: width,
+      );
+      await settleLoad(tester);
+
+      expect(tester.getTopLeft(find.byType(CutHeader)).dx, start);
+      final cancel = tester.getRect(
+        find.widgetWithText(AppButton, l10n.common_cancel),
+      );
+      final save = tester.getRect(
+        find.widgetWithText(AppButton, l10n.common_save),
+      );
+      expect((save.right - cancel.left, save.right), (360, end));
+    });
+  }
 }

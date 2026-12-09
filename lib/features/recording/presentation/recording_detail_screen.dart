@@ -23,6 +23,7 @@ import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/updating_line.dart';
+import '../../../shared/widgets/wide_page_sides.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
@@ -673,27 +674,34 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
       child: Scaffold(
         body: SafeArea(
           bottom: false,
-          child: SingleChildScrollView(
-            padding: wide
-                ? EdgeInsetsDirectional.fromSTEB(28, 20, 12, 40 + bottomInset)
-                : EdgeInsets.fromLTRB(16, 6, 16, 24 + bottomInset),
-            child: wide
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 22,
-                    children: [
-                      RecordingPageTopRow(onBack: back, menu: menuButton),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 28,
-                        children: [
-                          Expanded(child: _stacked(recordingParts)),
-                          SizedBox(width: 340, child: fileDetails),
-                        ],
-                      ),
-                    ],
-                  )
-                : _stacked([...recordingParts, fileDetails]),
+          child: WidePageSides(
+            builder: (context, start, end) => SingleChildScrollView(
+              padding: wide
+                  ? EdgeInsetsDirectional.fromSTEB(
+                      start,
+                      20,
+                      end,
+                      40 + bottomInset,
+                    )
+                  : EdgeInsets.fromLTRB(16, 6, 16, 24 + bottomInset),
+              child: wide
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 22,
+                      children: [
+                        RecordingPageTopRow(onBack: back, menu: menuButton),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 28,
+                          children: [
+                            Expanded(child: _stacked(recordingParts)),
+                            SizedBox(width: 340, child: fileDetails),
+                          ],
+                        ),
+                      ],
+                    )
+                  : _stacked([...recordingParts, fileDetails]),
+            ),
           ),
         ),
       ),
