@@ -71,6 +71,7 @@ class ProjectNumbers extends StatelessWidget {
                     ? const EdgeInsetsDirectional.fromSTEB(16, 14, 10, 14)
                     : null,
                 value: '$incomplete',
+                oneLine: wide,
                 label: l10n.projectPage_incomplete,
                 hot: incomplete > 0,
                 opens: true,
