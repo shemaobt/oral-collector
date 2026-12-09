@@ -422,12 +422,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     // search sieve emptying the list is this device's doing, and blaming the
     // connection for it sends the user looking for a signal they do not need.
     final missingView = listState.view == RecordingsView.missing;
-    final unanswered =
-        (isOffline || listState.fetchFailed) &&
-        (missingView
-            ? listState.viewIsEmpty
-            : listState.view == RecordingsView.all &&
-                  listState.recordings.isEmpty);
+    final unanswered = _unanswered(listState, offline: isOffline);
     final waiting = listState.view == RecordingsView.waiting;
     if (!listState.loading) _answeredEmpty = listState.projectIsEmpty;
     final projectIsEmpty =
@@ -1047,6 +1042,12 @@ class _SearchField extends StatelessWidget {
     );
   }
 }
+
+bool _unanswered(RecordingsListState state, {required bool offline}) =>
+    (offline || state.fetchFailed) &&
+    (state.view == RecordingsView.missing
+        ? state.viewIsEmpty
+        : state.view == RecordingsView.all && state.recordings.isEmpty);
 
 EdgeInsets _emptyPadding(BuildContext context) =>
     EdgeInsets.fromLTRB(26, 0, 26, 60 + AppShell.scrollPaddingFor(context));
