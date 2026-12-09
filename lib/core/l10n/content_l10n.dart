@@ -34,6 +34,16 @@ String localizedGenreShortName(
     _genreShortNames[fallback]?.call(l10n) ??
     localizedGenreName(l10n, fallback, id: id).toLowerCase();
 
+String localizedGenreHeadingName(
+  AppLocalizations l10n,
+  String fallback, {
+  required String id,
+}) {
+  final short = _genreShortNames[fallback]?.call(l10n);
+  if (short == null) return localizedGenreName(l10n, fallback, id: id);
+  return '${short[0].toUpperCase()}${short.substring(1)}';
+}
+
 String localizedGenreDescription(
   AppLocalizations l10n,
   String fallback, {

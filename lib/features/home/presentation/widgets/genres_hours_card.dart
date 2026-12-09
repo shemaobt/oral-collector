@@ -103,7 +103,7 @@ class GenresHoursCard extends StatelessWidget {
                         const SizedBox(height: SpacingScale.s8),
                         for (var i = 0; i < shown.length; i++)
                           _GenreHoursRow(
-                            name: localizedGenreName(
+                            name: localizedGenreHeadingName(
                               l10n,
                               shown[i].name,
                               id: shown[i].id,

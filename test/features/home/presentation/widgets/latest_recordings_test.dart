@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/home/presentation/widgets/latest_recordings.dart';
@@ -11,6 +8,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
 
+import '../../../../support/geist.dart';
 import '../../../../support/text_scale.dart';
 
 class _Uploading extends SyncNotifier {
@@ -46,13 +44,6 @@ LocalRecordingEntity _sent(List<ReviewFlag> flags) => LocalRecordingEntity(
   reviewFlags: flags,
 );
 
-Future<void> _loadGeist() async {
-  final bytes = File('assets/fonts/Geist-Medium.ttf').readAsBytesSync();
-  await (FontLoader(
-    'Geist',
-  )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-}
-
 RenderParagraph _line(WidgetTester tester, String fragment) =>
     tester.renderObject(find.textContaining(fragment));
 
@@ -66,7 +57,7 @@ bool _shows(WidgetTester tester, String fragment) {
 }
 
 void main() {
-  setUpAll(_loadGeist);
+  setUpAll(loadGeist);
   final pt = AppLocalizationsPt();
 
   final states = <(String, List<ReviewFlag>, String?, String)>[
