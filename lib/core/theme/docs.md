@@ -38,9 +38,9 @@ Path: @/lib/core/theme
   screen inherits the palette and all token extensions.
 - The same `MaterialApp` is also the single registration point for the app-wide
   **text-scale ceiling**: its `builder` wraps the whole tree in `AppFrame`, which
-  applies `MediaQuery.withClampedTextScaling(maxScaleFactor: 2.0)` (ENG-171, foundation
+  applies `MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5)` (ENG-171, foundation
   of the ENG-177 a11y program). This bounds the OS `textScaler` every screen
-  reads, so pathological system font settings (>2×) cannot break layouts
+  reads, so system font sizes above 1.5× are held at 1.5× and cannot break layouts
   app-wide. Per-screen responsive layout (e.g. the recording ready state
   in
   [/lib/features/recording/presentation/widgets/recording_step.dart](/lib/features/recording/presentation/widgets/recording_step.dart),
@@ -152,9 +152,9 @@ SpacingScale/RadiusScale/MotionScale/OpacityScale ─► AppSpacing/AppRadii/App
   `ThemeData` (tests, previews).
 - **Text-scale invariant: high ceiling only, never a floor.** The
   `AppFrame` clamp (installed by the `builder` in [../../main.dart](../../main.dart)) uses
-  `withClampedTextScaling(maxScaleFactor: 2.0)` with no `minScaleFactor`, so it
+  `withClampedTextScaling(maxScaleFactor: 1.5)` with no `minScaleFactor`, so it
   only *lowers* extreme up-scaling and never raises the floor — low-vision users
-  keep full up-scaling up to 2×. A symmetric/low clamp was explicitly rejected
+  keep full up-scaling up to 1.5×. A symmetric/low clamp was explicitly rejected
   for that reason; resilience to large fonts is instead the responsibility of
   responsive layout — both in each feature screen and, since ENG-178, in the
   cross-cutting shared widget library

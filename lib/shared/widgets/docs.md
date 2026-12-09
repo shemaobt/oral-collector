@@ -155,7 +155,7 @@ Path: @/lib/shared/widgets
   menu.
 - **Text-scale resilience is a contract here.** Because these widgets render on
   nearly every screen, they must survive the system `TextScaler` up to the
-  app-wide **2.0× ceiling** (the global clamp in
+  app-wide **1.5× ceiling** (the global clamp in
   [/lib/main.dart](/lib/main.dart); invariant documented in
   [/lib/core/theme/docs.md](/lib/core/theme/docs.md)) without `RenderFlex`
   overflow or hidden controls. The clamp is only a ceiling — staying laid-out
