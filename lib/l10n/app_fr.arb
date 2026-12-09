@@ -211,7 +211,6 @@
   "recording_useFichaForOthers": "{count, plural, =1{Utiliser cette fiche pour l'autre audio} other{Utiliser cette fiche pour les {count} audios}}",
   "common_andList": "{first} et {last}",
   "saveForm_whatGenre": "Quel genre ?",
-  "saveForm_whatKind": "Quel type de {genre} ?",
   "saveForm_howWasSpeech": "Comment était la parole ?",
   "saveForm_saved": "Enregistrée",
   "saveForm_laterSavedSpoken": "Plus tard. L'enregistrement est déjà sauvegardé et attend dans «À compléter»",

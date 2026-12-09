@@ -752,11 +752,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get saveForm_whatGenre => 'Ni aina gani ya utanzu?';
 
   @override
-  String saveForm_whatKind(String genre) {
-    return 'Ni aina gani ya $genre?';
-  }
-
-  @override
   String get saveForm_howWasSpeech => 'Usemi ulikuwaje?';
 
   @override

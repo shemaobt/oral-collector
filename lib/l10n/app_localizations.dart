@@ -1370,12 +1370,6 @@ abstract class AppLocalizations {
   /// **'What genre is it?'**
   String get saveForm_whatGenre;
 
-  /// No description provided for @saveForm_whatKind.
-  ///
-  /// In en, this message translates to:
-  /// **'What kind of {genre} is it?'**
-  String saveForm_whatKind(String genre);
-
   /// No description provided for @saveForm_howWasSpeech.
   ///
   /// In en, this message translates to:
@@ -3356,7 +3350,7 @@ abstract class AppLocalizations {
   /// **'Speeches, teachings, prayers, and discursive oral forms'**
   String get genre_oralDiscourseDesc;
 
-  /// One lower-case word for the genre, read inside saveForm_whatKind.
+  /// One lower-case word for the genre, read inside saveForm_subcategoryOf.
   ///
   /// In en, this message translates to:
   /// **'narrative'**

@@ -891,7 +891,7 @@ void main() {
       await answer(
         tester,
         l10n.genre_narrative,
-        l10n.saveForm_whatKind('narrative'),
+        l10n.saveForm_subcategoryOf('Narrative'),
       );
 
       expect((await stored()).genreId, 'narrative');
@@ -1017,7 +1017,7 @@ void main() {
       await answer(
         tester,
         l10n.genre_narrative,
-        l10n.saveForm_whatKind('narrative'),
+        l10n.saveForm_subcategoryOf('Narrative'),
       );
       expect((await stored()).genreId, 'narrative');
       expect(api.sent.single.genreId, 'narrative');
@@ -1050,7 +1050,7 @@ void main() {
       await answer(
         tester,
         l10n.genre_narrative,
-        l10n.saveForm_whatKind('narrative'),
+        l10n.saveForm_subcategoryOf('Narrative'),
       );
       await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
       expect(find.text(l10n.recording_savedOnDeviceOnly), findsNothing);
@@ -1168,7 +1168,7 @@ void main() {
         await answer(
           tester,
           l10n.genre_narrative,
-          l10n.saveForm_whatKind('narrative'),
+          l10n.saveForm_subcategoryOf('Narrative'),
         );
         await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
         await answer(tester, l10n.register_casual, l10n.saveForm_whoTold);
@@ -1369,7 +1369,7 @@ void main() {
         await answer(
           tester,
           l10n.genre_narrative,
-          l10n.saveForm_whatKind('narrative'),
+          l10n.saveForm_subcategoryOf('Narrative'),
         );
 
         await leave(tester, find.bySemanticsLabel(l10n.common_close).last);
@@ -1400,12 +1400,15 @@ void main() {
       await answer(
         tester,
         l10n.genre_narrative,
-        l10n.saveForm_whatKind('narrative'),
+        l10n.saveForm_subcategoryOf('Narrative'),
       );
       await tester.tap(find.bySemanticsLabel(l10n.common_close).last);
       await pumpUntil(
         tester,
-        () => find.text(l10n.saveForm_whatKind('narrative')).evaluate().isEmpty,
+        () => find
+            .text(l10n.saveForm_subcategoryOf('Narrative'))
+            .evaluate()
+            .isEmpty,
       );
 
       final saved = await stored();
@@ -1414,7 +1417,7 @@ void main() {
         ('narrative', null, null),
       );
       expect(api.sent, hasLength(1));
-      expect(find.text(l10n.saveForm_whatKind('narrative')), findsNothing);
+      expect(find.text(l10n.saveForm_subcategoryOf('Narrative')), findsNothing);
       await unmount(tester);
     });
   });
@@ -1676,7 +1679,11 @@ void main() {
       (tester) async {
         await openClassificar(tester, classification: classified);
 
-        await answer(tester, 'Discourse', l10n.saveForm_whatKind('discourse'));
+        await answer(
+          tester,
+          'Discourse',
+          l10n.saveForm_subcategoryOf('Discourse'),
+        );
         await answer(tester, 'Assembly', l10n.saveForm_howWasSpeech);
         await answerLast(tester, l10n.register_formal);
 
@@ -1707,11 +1714,18 @@ void main() {
         'server', (tester) async {
       await openClassificar(tester, classification: classified);
 
-      await answer(tester, 'Discourse', l10n.saveForm_whatKind('discourse'));
+      await answer(
+        tester,
+        'Discourse',
+        l10n.saveForm_subcategoryOf('Discourse'),
+      );
       await tester.tap(find.bySemanticsLabel(l10n.common_close).last);
       await pumpUntil(
         tester,
-        () => find.text(l10n.saveForm_whatKind('discourse')).evaluate().isEmpty,
+        () => find
+            .text(l10n.saveForm_subcategoryOf('Discourse'))
+            .evaluate()
+            .isEmpty,
       );
 
       final saved = (await repo.getRecordingById(recordingId))!;
@@ -1729,7 +1743,11 @@ void main() {
         'each answer on the device only', (tester) async {
       await openClassificar(tester, classification: classified, serverId: null);
 
-      await answer(tester, 'Discourse', l10n.saveForm_whatKind('discourse'));
+      await answer(
+        tester,
+        'Discourse',
+        l10n.saveForm_subcategoryOf('Discourse'),
+      );
 
       final saved = (await repo.getRecordingById(recordingId))!;
       expect(
@@ -1762,7 +1780,7 @@ void main() {
       await answer(
         tester,
         l10n.genre_narrative,
-        l10n.saveForm_whatKind('narrative'),
+        l10n.saveForm_subcategoryOf('Narrative'),
       );
       nothingChosen(l10n.sub_originStory);
       await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);

@@ -744,11 +744,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveForm_whatGenre => 'Genre apa?';
 
   @override
-  String saveForm_whatKind(String genre) {
-    return 'Jenis $genre apa?';
-  }
-
-  @override
   String get saveForm_howWasSpeech => 'Bagaimana tuturannya?';
 
   @override

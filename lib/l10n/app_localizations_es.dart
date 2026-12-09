@@ -762,11 +762,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveForm_whatGenre => '¿Qué género es?';
 
   @override
-  String saveForm_whatKind(String genre) {
-    return '¿Qué tipo de $genre es?';
-  }
-
-  @override
   String get saveForm_howWasSpeech => '¿Cómo fue el habla?';
 
   @override

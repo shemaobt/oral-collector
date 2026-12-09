@@ -719,11 +719,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveForm_whatGenre => '是什么体裁？';
 
   @override
-  String saveForm_whatKind(String genre) {
-    return '是哪种$genre？';
-  }
-
-  @override
   String get saveForm_howWasSpeech => '说话方式是怎样的？';
 
   @override

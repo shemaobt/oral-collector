@@ -211,7 +211,6 @@
   "recording_useFichaForOthers": "{count, plural, =1{استخدم هذه البيانات للتسجيل الآخر} =2{استخدم هذه البيانات للتسجيلين الآخرين} few{استخدم هذه البيانات لـ {count} تسجيلات} many{استخدم هذه البيانات لـ {count} تسجيلًا} other{استخدم هذه البيانات لـ {count} تسجيل}}",
   "common_andList": "{first} و{last}",
   "saveForm_whatGenre": "ما النوع الأدبي؟",
-  "saveForm_whatKind": "ما نوع {genre}؟",
   "saveForm_howWasSpeech": "كيف كان الكلام؟",
   "saveForm_saved": "محفوظ",
   "saveForm_laterSavedSpoken": "لاحقًا. التسجيل محفوظ بالفعل وينتظر في «ينقصه شيء»",
