@@ -746,11 +746,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get saveForm_whatGenre => 'Em i wanem kain?';
 
   @override
-  String saveForm_whatKind(String genre) {
-    return 'Em i wanem kain $genre?';
-  }
-
-  @override
   String get saveForm_howWasSpeech => 'Toktok i bin olsem wanem?';
 
   @override

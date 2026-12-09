@@ -365,14 +365,6 @@
   "common_andList": "{first} and {last}",
   "@common_andList": { "placeholders": { "first": { "type": "String" }, "last": { "type": "String" } } },
   "saveForm_whatGenre": "What genre is it?",
-  "saveForm_whatKind": "What kind of {genre} is it?",
-  "@saveForm_whatKind": {
-    "placeholders": {
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
   "saveForm_howWasSpeech": "How was the speech?",
   "saveForm_saved": "Saved",
   "saveForm_laterSavedSpoken": "Later. The recording is already saved and waits in «Missing something»",
@@ -1260,7 +1252,7 @@
   "genre_oralDiscourseDesc": "Speeches, teachings, prayers, and discursive oral forms",
   "genre_narrativeShort": "narrative",
   "@genre_narrativeShort": {
-    "description": "One lower-case word for the genre, read inside saveForm_whatKind."
+    "description": "One lower-case word for the genre; the genre squares and the subcategory step title capitalise it."
   },
   "genre_poeticSongShort": "poetry",
   "genre_instructionalShort": "instruction",

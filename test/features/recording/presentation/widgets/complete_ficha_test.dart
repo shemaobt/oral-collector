@@ -262,7 +262,7 @@ void _steps({required bool wide}) {
     expect(find.byType(PlayPauseDisc), wide ? findsNothing : findsOneWidget);
 
     await answer(tester, pt.genre_narrative);
-    expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    expect(find.text(pt.saveForm_subcategoryOf('Narrativa')), findsOneWidget);
     expect(dots(2, 3), findsOneWidget);
 
     await answer(tester, pt.sub_originStory);
@@ -417,7 +417,7 @@ void _steps({required bool wide}) {
 
     expect(find.byType(FichaStepFrame), findsOneWidget);
     expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
-    expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    expect(find.text(pt.saveForm_subcategoryOf('Narrativa')), findsOneWidget);
     expect(close(), resting);
   });
 
@@ -447,7 +447,7 @@ void _steps({required bool wide}) {
     await tester.pumpAndSettle();
 
     expect(saved.map((s) => s.genreId), ['narrative']);
-    expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    expect(find.text(pt.saveForm_subcategoryOf('Narrativa')), findsOneWidget);
   });
 
   testWidgets('back takes no tap while a step slides', (tester) async {
@@ -459,7 +459,7 @@ void _steps({required bool wide}) {
     await tester.tap(find.bySemanticsLabel('Voltar'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
-    expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    expect(find.text(pt.saveForm_subcategoryOf('Narrativa')), findsOneWidget);
     expect(dots(2, 3), findsOneWidget);
   });
 
@@ -478,7 +478,7 @@ void _steps({required bool wide}) {
       lessThan(edge),
     );
     expect(
-      tester.getTopLeft(find.text(pt.saveForm_whatKind('narrativa'))).dx,
+      tester.getTopLeft(find.text(pt.saveForm_subcategoryOf('Narrativa'))).dx,
       greaterThan(edge),
     );
   });
@@ -496,25 +496,26 @@ void _steps({required bool wide}) {
 
     expect(tester.takeException(), isNull);
     expect(find.text(pt.saveForm_whatGenre), findsNothing);
-    expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    expect(find.text(pt.saveForm_subcategoryOf('Narrativa')), findsOneWidget);
   });
 
-  testWidgets('the squares and the kind question use the genre short name', (
-    tester,
-  ) async {
-    await open(tester);
-    expect(
-      [
-        for (final c in tester.widgetList<BigChoice>(find.byType(BigChoice)))
-          c.label,
-      ],
-      ['Narrativa', 'Poético', 'Discurso'],
-    );
+  testWidgets(
+    'the squares and the subcategory title use the genre short name',
+    (tester) async {
+      await open(tester);
+      expect(
+        [
+          for (final c in tester.widgetList<BigChoice>(find.byType(BigChoice)))
+            c.label,
+        ],
+        ['Narrativa', 'Poético', 'Discurso'],
+      );
 
-    await answer(tester, 'Poético');
+      await answer(tester, 'Poético');
 
-    expect(find.text(pt.saveForm_whatKind('poético')), findsOneWidget);
-  });
+      expect(find.text(pt.saveForm_subcategoryOf('Poético')), findsOneWidget);
+    },
+  );
 
   testWidgets('back shows the previous question with its answer chosen', (
     tester,
@@ -552,11 +553,11 @@ void _steps({required bool wide}) {
 
     await answer(tester, pt.genre_narrative);
     expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
-    expect(find.text(pt.saveForm_whatKind('narrativa')), findsNothing);
+    expect(find.text(pt.saveForm_subcategoryOf('Narrativa')), findsNothing);
 
     saving.complete(RecordingMutationResult.success);
     await tester.pumpAndSettle();
-    expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    expect(find.text(pt.saveForm_subcategoryOf('Narrativa')), findsOneWidget);
   });
 
   testWidgets('closing while the last answer saves leaves the page open', (
@@ -651,7 +652,7 @@ void _steps({required bool wide}) {
     await tester.tap(find.bySemanticsLabel('Voltar').last);
     await tester.pumpAndSettle();
 
-    expect(find.text(pt.saveForm_whatKind('narrativa')), findsOneWidget);
+    expect(find.text(pt.saveForm_subcategoryOf('Narrativa')), findsOneWidget);
     expectChosen(tester, pt.sub_originStory);
 
     await tester.tap(find.bySemanticsLabel('Voltar').last);
@@ -1052,7 +1053,7 @@ void _steps({required bool wide}) {
 
       await answer(tester, 'Poético');
 
-      expect(find.text(pt.saveForm_whatKind('poético')), findsOneWidget);
+      expect(find.text(pt.saveForm_subcategoryOf('Poético')), findsOneWidget);
       expect(find.text(pt.sub_lament), findsNothing);
     });
 

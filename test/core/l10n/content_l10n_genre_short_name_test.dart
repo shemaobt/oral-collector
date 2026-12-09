@@ -4,7 +4,7 @@ import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
 
 void main() {
-  test('the four genres answer «Que tipo de … é?» with one short word', () {
+  test('the four genres have one short word each', () {
     final pt = AppLocalizationsPt();
 
     expect(

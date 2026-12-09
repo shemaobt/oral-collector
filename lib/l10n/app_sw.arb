@@ -211,7 +211,6 @@
   "recording_useFichaForOthers": "{count, plural, =1{Tumia maelezo haya kwa sauti nyingine} other{Tumia maelezo haya kwa sauti {count}}}",
   "common_andList": "{first} na {last}",
   "saveForm_whatGenre": "Ni aina gani ya utanzu?",
-  "saveForm_whatKind": "Ni aina gani ya {genre}?",
   "saveForm_howWasSpeech": "Usemi ulikuwaje?",
   "saveForm_saved": "Imehifadhiwa",
   "saveForm_laterSavedSpoken": "Baadaye. Rekodi imeshahifadhiwa na inasubiri kwenye «Kinakosekana»",

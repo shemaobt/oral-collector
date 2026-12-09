@@ -720,11 +720,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveForm_whatGenre => '어떤 장르인가요?';
 
   @override
-  String saveForm_whatKind(String genre) {
-    return '어떤 종류의 $genre인가요?';
-  }
-
-  @override
   String get saveForm_howWasSpeech => '말투는 어땠나요?';
 
   @override

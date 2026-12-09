@@ -211,7 +211,6 @@
   "recording_useFichaForOthers": "{count, plural, =1{Pakai detail ini untuk audio lainnya} other{Pakai detail ini untuk {count} audio}}",
   "common_andList": "{first} dan {last}",
   "saveForm_whatGenre": "Genre apa?",
-  "saveForm_whatKind": "Jenis {genre} apa?",
   "saveForm_howWasSpeech": "Bagaimana tuturannya?",
   "saveForm_saved": "Tersimpan",
   "saveForm_laterSavedSpoken": "Nanti. Rekaman sudah tersimpan dan menunggu di «Belum lengkap»",

@@ -211,7 +211,6 @@
   "recording_useFichaForOthers": "{count, plural, =1{यह विवरण दूसरे ऑडियो पर भी लगाएँ} other{यह विवरण {count} ऑडियो पर भी लगाएँ}}",
   "common_andList": "{first} और {last}",
   "saveForm_whatGenre": "कौन सी विधा है?",
-  "saveForm_whatKind": "{genre} का प्रकार कौन सा है?",
   "saveForm_howWasSpeech": "बोलने का ढंग कैसा था?",
   "saveForm_saved": "सहेजी गई",
   "saveForm_laterSavedSpoken": "बाद में। रिकॉर्डिंग पहले ही सहेजी जा चुकी है और «कुछ बाकी» में प्रतीक्षा कर रही है",

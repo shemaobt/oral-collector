@@ -777,7 +777,7 @@ void main() {
 
       await tap(tester, 'Narrativa');
 
-      expect(find.text('Que tipo de narrativa é?'), findsOneWidget);
+      expect(find.text('Subcategoria de Narrativa'), findsOneWidget);
       expect(find.text('3:12 · Dona Iraci · Narrativa'), findsOneWidget);
       expect(
         find.text('Histórias sobre como as coisas surgiram'),
@@ -814,15 +814,13 @@ void main() {
       expect(find.text('Gravações'), findsOneWidget);
     });
 
-    testWidgets('step 4 asks for the kind with the genre short name', (
-      tester,
-    ) async {
+    testWidgets('step 4 asks for the subcategory of the genre', (tester) async {
       await openForm(tester);
       await saveThroughStepTwo(tester);
 
       await tap(tester, 'Poético');
 
-      expect(find.text('Que tipo de poético é?'), findsOneWidget);
+      expect(find.text('Subcategoria de Poético'), findsOneWidget);
     });
 
     testWidgets('going back on step 4 returns to step 3 with the genre kept, '
@@ -935,7 +933,7 @@ void main() {
 
       await back(tester);
 
-      expect(find.text('Que tipo de narrativa é?'), findsOneWidget);
+      expect(find.text('Subcategoria de Narrativa'), findsOneWidget);
       expect(saved, 0);
     });
 
@@ -948,7 +946,7 @@ void main() {
       await tap(tester, 'Discurso');
 
       await tap(tester, 'Narrativa');
-      expect(find.text('Que tipo de narrativa é?'), findsNothing);
+      expect(find.text('Subcategoria de Narrativa'), findsNothing);
       await tap(tester, 'Depois');
       await back(tester);
 
