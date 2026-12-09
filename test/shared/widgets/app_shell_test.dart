@@ -730,40 +730,36 @@ void main() {
     },
   );
 
-  testWidgets(
-    'tapping a tab while error overlay is up shows snackbar and does not '
-    'navigate',
-    (tester) async {
-      tester.view.physicalSize = const Size(400, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-
-      final router = _buildRouter();
-      await tester.pumpWidget(
-        _harness(
-          recordingState: const RecordingState(
-            finalizationErrorKind: FinalizationErrorKind.noSegments,
+  for (final (kind, says, action) in [
+    (FinalizationErrorKind.finalizationFailed, "Couldn't save", 'See To save'),
+    (FinalizationErrorKind.noSegments, 'No audio was kept.', 'Record again'),
+  ]) {
+    testWidgets('on the phone, a tap on a tab after a failed save '
+        '(${kind.name}) opens the failure', (tester) async {
+      await pumpApp(
+        tester,
+        at: '/recordings',
+        overrides: [
+          isWebPlatformProvider.overrideWithValue(false),
+          recordingSessionNotifierProvider.overrideWith(
+            () => _FakeRecordingSessionNotifier(
+              RecordingState(finalizationErrorKind: kind),
+            ),
           ),
-          router: router,
-        ),
+          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+          inviteNotifierProvider.overrideWith(_FakeInviteNotifier.new),
+        ],
       );
+
+      await tester.tap(find.bySemanticsLabel('Home tab'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.bySemanticsLabel('Record tab'));
-      await tester.pump();
-
-      expect(find.text('Saving the recording. Wait a moment.'), findsOneWidget);
-      expect(
-        noticeFill(tester, 'Saving the recording. Wait a moment.'),
-        AppColors.light.primary,
-      );
-      expect(
-        find.byWidgetPredicate((w) => w is BrushSign && w.sign == Sign.info),
-        findsOneWidget,
-      );
-      expect(find.text('record page'), findsNothing);
-    },
-  );
+      expect(find.text('Saving the recording. Wait a moment.'), findsNothing);
+      expect(find.byType(RecordingStep), findsOneWidget);
+      expect(find.text(says), findsOneWidget);
+      expect(find.text(action), findsOneWidget);
+    });
+  }
 
   for (final (from, tap, arrives, keeps) in [
     ('/record', 'Home tab', 'home page', false),

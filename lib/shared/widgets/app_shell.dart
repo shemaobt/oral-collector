@@ -144,12 +144,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     final form = _waitingForm;
     if (form?.discarding ?? false) return;
     final sending = form?.sending ?? false;
-    if (state.isFinalizing || sending || (state.hasFinalizationError && !web)) {
+    if (state.isFinalizing || sending) {
       showQuickNotice(
         context,
         l10n.recording_savingPleaseWait,
         sign: Sign.info,
       );
+      return;
+    }
+    if (state.hasFinalizationError && !web) {
+      unawaited(context.push('/record'));
       return;
     }
     if (state.hasFinalizationError && _onRecordingScreen(context)) {

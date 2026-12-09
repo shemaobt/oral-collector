@@ -146,6 +146,9 @@ Path: @/lib/shared/widgets
   recording with a session for later without asking, as «Depois» does
   (ENG-3132); only one with no session asks «Discard Recording?». The phone
   bar is hidden while the form is up (ENG-3127).
+- **A save that failed leads to its failure (ENG-3556).** On the phone a tab
+  tap opens the recording screen with that failure; «Salvando…» is said only
+  while something is being saved.
 - **A screen with a pinned foot hides the bar too.** Under 1024 on the web
   the shell drops `FloatingNavBar` while a `PinnedFoot` screen is shown, so
   the screen's own foot sits at the bottom alone; the wide layout keeps its
