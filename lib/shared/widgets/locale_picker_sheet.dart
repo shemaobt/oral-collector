@@ -14,9 +14,7 @@ import 'pressable.dart';
 import 'round_button.dart';
 
 class LocalePickerSheet extends ConsumerWidget {
-  const LocalePickerSheet({super.key, this.closable = true});
-
-  final bool closable;
+  const LocalePickerSheet({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,7 +39,7 @@ class LocalePickerSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            _Title(closable: closable),
+            const _Title(),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
@@ -68,9 +66,7 @@ class LocalePickerSheet extends ConsumerWidget {
 }
 
 class _Title extends StatelessWidget {
-  const _Title({required this.closable});
-
-  final bool closable;
+  const _Title();
 
   @override
   Widget build(BuildContext context) {
@@ -88,15 +84,14 @@ class _Title extends StatelessWidget {
               ),
             ),
           ),
-          if (closable)
-            RoundButton.sign(
-              sign: Sign.plus,
-              size: RoundButtonSize.small,
-              turns: 0.125,
-              tone: RoundButtonTone.onCard,
-              semanticLabel: l10n.common_close,
-              onPressed: () => Navigator.pop(context),
-            ),
+          RoundButton.sign(
+            sign: Sign.plus,
+            size: RoundButtonSize.small,
+            turns: 0.125,
+            tone: RoundButtonTone.onCard,
+            semanticLabel: l10n.common_close,
+            onPressed: () => Navigator.pop(context),
+          ),
         ],
       ),
     );

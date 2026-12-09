@@ -50,6 +50,7 @@ import 'package:oral_collector/features/sync/domain/repositories/connectivity_se
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/shared/widgets/app_share_bar.dart';
+import 'package:oral_collector/shared/widgets/locale_picker_sheet.dart';
 import 'package:oral_collector/shared/widgets/quiet_line.dart';
 import 'package:oral_collector/shared/widgets/status_banner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -316,6 +317,11 @@ class _English extends LocaleNotifier {
   Locale? build() => const Locale('en');
 }
 
+class _NoChoice extends LocaleNotifier {
+  @override
+  Locale? build() => null;
+}
+
 class _Connection extends SyncNotifier {
   _Connection({required bool online, required bool known})
     : _online = online,
@@ -349,6 +355,7 @@ Future<ProviderContainer> _homeWith(
   _Wire? wire,
   bool connectivityKnown = true,
   bool web = false,
+  bool saved = true,
   StatsNotifier Function() stats = _NoStats.new,
 }) {
   SharedPreferences.setMockInitialValues({});
@@ -377,7 +384,7 @@ Future<ProviderContainer> _homeWith(
         if (cache != null) genreNotifierProvider.overrideWith(_Genres.new),
         statsNotifierProvider.overrideWith(stats),
       ],
-      localeProvider.overrideWith(_English.new),
+      localeProvider.overrideWith(saved ? _English.new : _NoChoice.new),
       projectNotifierProvider.overrideWith(ProjectNotifier.new),
       projectRepositoryProvider.overrideWithValue(server),
       projectCacheProvider.overrideWithValue(cache ?? _NoCache()),
@@ -420,6 +427,15 @@ class _Browser extends FakeLocal {
 const _notFinished = 'did not finish sending';
 
 void main() {
+  testWidgets('with no saved language, Home opens without asking for it', (
+    tester,
+  ) async {
+    await _homeWith(tester, _Server(joined: [project]), saved: false);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LocalePickerSheet), findsNothing);
+  });
+
   group('convite', () {
     testWidgets('Home asks for the invitations when the internet returns', (
       tester,
