@@ -49,7 +49,7 @@ class RecordingRow extends ConsumerWidget {
     final storyteller =
         r.storytellerName ??
         ref.watch(storytellerNamesProvider).valueOrNull?[r.storytellerId];
-    final (state, percent) = _watchState(ref, r);
+    final (state, percent) = watchRecordingRowState(ref, r);
     final title = r.title?.trim() ?? '';
     final missing = showsMissing ? whatIsMissing(r) : const <MissingDetail>[];
     return Pressable(
@@ -92,7 +92,10 @@ class RecordingRow extends ConsumerWidget {
   }
 }
 
-(RecordingRowState, int?) _watchState(WidgetRef ref, LocalRecordingEntity r) {
+(RecordingRowState, int?) watchRecordingRowState(
+  WidgetRef ref,
+  LocalRecordingEntity r,
+) {
   final percent = ref.watch(
     syncNotifierProvider.select(
       (s) => s.uploadingId == (r.deviceId ?? r.id) ? s.syncProgress : null,
@@ -118,7 +121,7 @@ class RecordingStateMark extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (state, percent) = _watchState(ref, recording);
+    final (state, percent) = watchRecordingRowState(ref, recording);
     return _State(state, percent);
   }
 }

@@ -157,6 +157,9 @@ Path: @/lib/features/recording/presentation/widgets
   Below the shell's wide breakpoint the actions sit under the name, and they
   stack when they do not fit side by side, so a narrow screen or large text
   never hides one.
+- A recording whose web send stopped (its `serverId` among
+  `stoppedSendServerIdsProvider`) reads «precisa de você», never «Enviando», in
+  the Gravações table, Início's latest list and the recording's header.
 - `PendingWebUploadsBanner` is the «Precisa de você» block of those rows
   (ENG-3173): it reads `stoppedWebSendsProvider` (the signed-in person's sends
   of the active project, live; another person's never show, ENG-3308), asks

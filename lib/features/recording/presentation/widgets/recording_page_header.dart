@@ -8,12 +8,11 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/progress_beads.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../storyteller/domain/entities/storyteller.dart';
-import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/recording_row_state.dart';
-import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/storyteller_names_provider.dart';
+import 'recording_row.dart';
 
 const double _rowHeight = 48;
 const double _word = 15;
@@ -54,18 +53,7 @@ class RecordingPageHeader extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).languageCode;
     final r = recording;
-    final percent = ref.watch(
-      syncNotifierProvider.select(
-        (s) => s.uploadingId == (r.deviceId ?? r.id) ? s.syncProgress : null,
-      ),
-    );
-    final state = recordingRowState(
-      r,
-      recordingActive: ref.watch(
-        recordingSessionNotifierProvider.select((s) => s.isRecording),
-      ),
-      sendingPercent: percent,
-    );
+    final (state, percent) = watchRecordingRowState(ref, r);
     final storyteller = storytellerNameOf(
       r,
       resolved: resolvedStoryteller,
