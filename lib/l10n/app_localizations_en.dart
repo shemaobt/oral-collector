@@ -2621,6 +2621,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Don\'t close the app. The form opens next.';
 
   @override
+  String get recording_stageShortCombining => 'COMBINING';
+
+  @override
   String get recording_savedQualityReduced =>
       'Saved. The sound may have lost quality.';
 

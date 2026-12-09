@@ -2612,6 +2612,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।';
 
   @override
+  String get recording_stageShortCombining => 'संयोजन';
+
+  @override
   String get recording_savedQualityReduced =>
       'सहेज ली गई। हो सकता है आवाज़ की गुणवत्ता घट गई हो।';
 

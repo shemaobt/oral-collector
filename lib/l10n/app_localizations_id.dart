@@ -2600,6 +2600,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Jangan tutup aplikasi. Formulir segera terbuka.';
 
   @override
+  String get recording_stageShortCombining => 'MENGGABUNGKAN';
+
+  @override
   String get recording_savedQualityReduced =>
       'Tersimpan. Kualitas suara mungkin menurun.';
 

@@ -2625,6 +2625,9 @@ class AppLocalizationsSw extends AppLocalizations {
       'Usifunge programu. Fomu itafunguka mara moja.';
 
   @override
+  String get recording_stageShortCombining => 'KUUNGANISHA';
+
+  @override
   String get recording_savedQualityReduced =>
       'Imehifadhiwa. Huenda sauti imepoteza ubora.';
 

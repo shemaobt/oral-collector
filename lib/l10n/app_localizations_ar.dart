@@ -2715,6 +2715,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا تغلق التطبيق. ستُفتح البطاقة بعد ذلك.';
 
   @override
+  String get recording_stageShortCombining => 'الدمج';
+
+  @override
   String get recording_savedQualityReduced =>
       'تم الحفظ. ربما فقد الصوت بعض جودته.';
 

@@ -2484,6 +2484,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_dontCloseSaveNext => '请不要关闭应用，表单马上打开。';
 
   @override
+  String get recording_stageShortCombining => '合并中';
+
+  @override
   String get recording_savedQualityReduced => '已保存。音质可能有所下降。';
 
   @override

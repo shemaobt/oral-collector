@@ -683,6 +683,7 @@
   "recording_finalizationErrorBack": "Retour",
   "recording_savingRecording": "Sauvegarde",
   "recording_dontCloseSaveNext": "Ne fermez pas l'application. La fiche s'ouvre ensuite.",
+  "recording_stageShortCombining": "ASSEMBLAGE",
   "recording_savedQualityReduced": "Enregistré. Le son a peut-être perdu en qualité.",
   "recording_savingPleaseWait": "Sauvegarde de l'enregistrement. Patientez un peu.",
   "profile_defaultMicrophone": "Microphone",

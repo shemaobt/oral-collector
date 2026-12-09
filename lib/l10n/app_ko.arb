@@ -683,6 +683,7 @@
   "recording_finalizationErrorBack": "뒤로",
   "recording_savingRecording": "저장 중",
   "recording_dontCloseSaveNext": "앱을 닫지 마세요. 곧 기록지가 열려요.",
+  "recording_stageShortCombining": "결합 중",
   "recording_savedQualityReduced": "저장했어요. 음질이 떨어졌을 수 있어요.",
   "recording_savingPleaseWait": "녹음을 저장하는 중이에요. 잠시만 기다려 주세요.",
   "profile_defaultMicrophone": "마이크",

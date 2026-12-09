@@ -683,6 +683,7 @@
   "recording_finalizationErrorBack": "رجوع",
   "recording_savingRecording": "جارٍ الحفظ",
   "recording_dontCloseSaveNext": "لا تغلق التطبيق. ستُفتح البطاقة بعد ذلك.",
+  "recording_stageShortCombining": "الدمج",
   "recording_savedQualityReduced": "تم الحفظ. ربما فقد الصوت بعض جودته.",
   "recording_savingPleaseWait": "جارٍ حفظ التسجيل. انتظر قليلاً.",
   "profile_defaultMicrophone": "الميكروفون",

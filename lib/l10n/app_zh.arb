@@ -728,6 +728,7 @@
   "recording_finalizationErrorBack": "返回",
   "recording_savingRecording": "正在保存",
   "recording_dontCloseSaveNext": "请不要关闭应用，表单马上打开。",
+  "recording_stageShortCombining": "合并中",
   "recording_savedQualityReduced": "已保存。音质可能有所下降。",
   "recording_savingPleaseWait": "正在保存录音，请稍等。",
   "profile_defaultMicrophone": "麦克风",

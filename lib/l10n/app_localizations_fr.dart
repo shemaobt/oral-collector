@@ -2674,6 +2674,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ne fermez pas l\'application. La fiche s\'ouvre ensuite.';
 
   @override
+  String get recording_stageShortCombining => 'ASSEMBLAGE';
+
+  @override
   String get recording_savedQualityReduced =>
       'Enregistré. Le son a peut-être perdu en qualité.';
 

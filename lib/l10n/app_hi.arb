@@ -683,6 +683,7 @@
   "recording_finalizationErrorBack": "वापस",
   "recording_savingRecording": "सहेजा जा रहा है",
   "recording_dontCloseSaveNext": "ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।",
+  "recording_stageShortCombining": "संयोजन",
   "recording_savedQualityReduced": "सहेज ली गई। हो सकता है आवाज़ की गुणवत्ता घट गई हो।",
   "recording_savingPleaseWait": "रिकॉर्डिंग सहेजी जा रही है। थोड़ा रुकें।",
   "profile_defaultMicrophone": "माइक्रोफ़ोन",

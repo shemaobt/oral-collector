@@ -2602,6 +2602,9 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Noken pasim ep. Pom bai i op bihain liklik.';
 
   @override
+  String get recording_stageShortCombining => 'BUNGIM';
+
+  @override
   String get recording_savedQualityReduced =>
       'Em i sevim pinis. Ating saun i no gutpela olsem bipo.';
 

@@ -2648,6 +2648,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'No cierres la app. La ficha se abre enseguida.';
 
   @override
+  String get recording_stageShortCombining => 'COMBINANDO';
+
+  @override
   String get recording_savedQualityReduced =>
       'Guardada. El sonido puede haber perdido calidad.';
 

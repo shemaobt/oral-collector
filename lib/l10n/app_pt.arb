@@ -729,6 +729,7 @@
   "recording_finalizationErrorBack": "Voltar",
   "recording_savingRecording": "Salvando",
   "recording_dontCloseSaveNext": "Não feche o app. A ficha abre em seguida.",
+  "recording_stageShortCombining": "COMBINANDO",
   "recording_savedQualityReduced": "Salva. O som pode ter perdido qualidade.",
   "recording_savingPleaseWait": "Salvando a gravação. Espere um pouco.",
   "profile_defaultMicrophone": "Microfone",

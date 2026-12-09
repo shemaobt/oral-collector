@@ -2494,6 +2494,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_dontCloseSaveNext => '앱을 닫지 마세요. 곧 기록지가 열려요.';
 
   @override
+  String get recording_stageShortCombining => '결합 중';
+
+  @override
   String get recording_savedQualityReduced => '저장했어요. 음질이 떨어졌을 수 있어요.';
 
   @override

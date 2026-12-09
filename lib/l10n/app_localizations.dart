@@ -4154,6 +4154,12 @@ abstract class AppLocalizations {
   /// **'Don\'t close the app. The form opens next.'**
   String get recording_dontCloseSaveNext;
 
+  /// Short uppercase tag — combining segments stage
+  ///
+  /// In en, this message translates to:
+  /// **'COMBINING'**
+  String get recording_stageShortCombining;
+
   /// Quick notice when a stopped recording was saved with reduced sound quality
   ///
   /// In en, this message translates to:
