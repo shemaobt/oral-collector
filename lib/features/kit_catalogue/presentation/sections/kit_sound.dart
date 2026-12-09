@@ -9,6 +9,7 @@ import '../../../../shared/widgets/recording_clock.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/sound_strokes.dart';
 import '../../../../shared/widgets/waveform_visualizer.dart';
+import '../../../recording/presentation/widgets/seek_wave.dart';
 import '../kit_item.dart';
 
 void _nothing() {}
@@ -75,6 +76,11 @@ class _Recording extends StatelessWidget {
           barColor: colors.mic,
           fillWidth: true,
           height: 60,
+        ),
+        SeekWave(
+          position: const Duration(minutes: 1, seconds: 20),
+          duration: const Duration(minutes: 3, seconds: 12),
+          onSeek: (_) {},
         ),
         Wrap(
           alignment: WrapAlignment.spaceEvenly,
