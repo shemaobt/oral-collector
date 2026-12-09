@@ -4,8 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/observability/api_error_reporter.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
 
-const _email = 'ana@example.org';
-
 class _Harness {
   final posts = <Map<String, Object?>>[];
   var signedIn = true;
@@ -99,8 +97,7 @@ void main() {
   });
 
   final secrets = <String, String>{
-    'the signed-in e-mail': _email,
-    "another person's e-mail": 'rui.k+x@mail.example.com',
+    'an e-mail': 'rui.k+x@mail.example.com',
     'a bearer token': 'Bearer abc.def.ghi',
     'a cut-off refresh response':
         '{"access_token":"s3cr3t1","refresh_token":"s3cr3t2',
@@ -132,7 +129,9 @@ void main() {
         ).join('\n'),
       );
 
-      await h.report(Exception('a' * 900), stack);
+      final watch = Stopwatch()..start();
+      await h.report(Exception('a' * 40000), stack);
+      expect(watch.elapsed, lessThan(const Duration(milliseconds: 500)));
 
       final body = h.posts.single;
       expect(utf8.encode(jsonEncode(body)).length, lessThan(16384));

@@ -68,18 +68,18 @@ class ApiErrorReporter extends NoopErrorReporter {
     (RegExp(r'Bearer\s+\S+'), 'Bearer [token]'),
     (
       RegExp(
-        '(\\w*(?:token|password|secret)\\w*["\']?\\s*[:=]\\s*["\']?)[^\\s"\',}&]+',
+        '(?<!\\w)(\\w*(?:token|password|secret)\\w*["\']?\\s*[:=]\\s*["\']?)[^\\s"\',}&]+',
         caseSensitive: false,
       ),
       r'$1[redacted]',
     ),
-    (RegExp(r'eyJ[\w-]+(?:\.[\w-]+){0,2}'), '[token]'),
-    (RegExp(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+'), '[email]'),
+    (RegExp(r'(?<![\w-])eyJ[\w-]+(?:\.[\w-]+){0,2}'), '[token]'),
+    (RegExp(r'(?<![\w.+-])[\w.+-]+@[\w.-]*'), '[email]'),
   ];
 
   String _clean(String text, int limit) {
-    final cleaned = _secrets.fold(text, (t, r) => t.replaceAll(r.$1, r.$2));
-    return cleaned.length <= limit ? cleaned : cleaned.substring(0, limit);
+    String cut(String t) => t.length <= limit ? t : t.substring(0, limit);
+    return cut(_secrets.fold(cut(text), (t, r) => t.replaceAll(r.$1, r.$2)));
   }
 
   Map<String, Object?> _body(
