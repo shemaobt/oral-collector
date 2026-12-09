@@ -44,8 +44,17 @@ final latestRecordingsOfProvider = StreamProvider.autoDispose
       if (server == null || !ref.state.hasValue) {
         yield _merged(device, const [], names);
       }
-      if (server != null) yield _merged(device, await server ?? [], names);
+      if (server == null) return;
+      final answered = await server;
+      if (answered == null && device.isEmpty) {
+        throw const LatestRecordingsNotRead();
+      }
+      yield _merged(device, answered ?? [], names);
     });
+
+class LatestRecordingsNotRead implements Exception {
+  const LatestRecordingsNotRead();
+}
 
 const _settled = {'uploaded', 'verified'};
 

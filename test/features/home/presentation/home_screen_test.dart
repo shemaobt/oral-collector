@@ -45,7 +45,11 @@ import 'package:oral_collector/features/project/presentation/notifiers/stats_not
 import 'package:oral_collector/features/project/presentation/notifiers/stats_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/server_to_local_recording.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
+import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/storyteller/data/providers.dart';
+import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -313,6 +317,36 @@ class _NoStats extends StatsNotifier {
   Future<void> fetchGenreStats(String projectId) async {}
 }
 
+class _Latest extends FakeApi {
+  bool down = false;
+  bool none = false;
+
+  @override
+  Future<List<ServerRecording>> listRecordings(
+    String projectId, {
+    int offset = 0,
+    int limit = 50,
+    String? title,
+    String? uploadStatus,
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) async {
+    if (down) throw const ServerException(statusCode: 503);
+    return none ? const [] : [serverRecording];
+  }
+}
+
+class _NoTellers extends Fake implements LocalStorytellerRepository {
+  @override
+  Future<Map<String, String>> namesByProject(
+    String projectId,
+    String? userId,
+  ) async => const {};
+}
+
+const _notLoaded = 'Could not load the project.';
+
 class _English extends LocaleNotifier {
   @override
   Locale? build() => const Locale('en');
@@ -359,6 +393,7 @@ Future<ProviderContainer> _homeWith(
   bool saved = true,
   Size size = const Size(390, 844),
   StatsNotifier Function() stats = _NoStats.new,
+  _Latest? latest,
 }) {
   SharedPreferences.setMockInitialValues({});
   return pumpApp(
@@ -367,6 +402,10 @@ Future<ProviderContainer> _homeWith(
     settled: settled,
     size: size,
     overrides: [
+      if (latest != null) ...[
+        recordingApiRepositoryProvider.overrideWithValue(latest),
+        localStorytellerRepositoryProvider.overrideWithValue(_NoTellers()),
+      ],
       if (genresLoading) genreNotifierProvider.overrideWith(_GenresLoading.new),
       canCreateProjectProvider.overrideWithValue(canCreate),
       homeNotifierProvider.overrideWith(() => _Home(home)),
@@ -588,7 +627,7 @@ void main() {
   });
 
   group('carregando', () {
-    const notLoaded = 'Could not load the project.';
+    const notLoaded = _notLoaded;
 
     testWidgets('nothing held and the server fails: Home says it could not '
         'load, no spinner', (tester) async {
@@ -771,10 +810,12 @@ void main() {
         home: const HomeState(totalDuration: 600),
       );
       expectNoHours(tester);
+      expect(find.text(_notLoaded), findsOneWidget);
 
       checks.statsDown = false;
       await pull(tester);
 
+      expect(find.text(_notLoaded), findsNothing);
       expect(find.text('10 min'), findsOneWidget);
       expect(find.text('0 min'), findsNWidgets(_genreNames.length));
       semantics.dispose();
@@ -791,9 +832,11 @@ void main() {
             for (final (id, name) in _genreNames) Genre(id: id, name: name),
           ],
         online: false,
+        latest: _Latest()..down = true,
       );
 
       expectNoHours(tester);
+      expect(find.text(_notLoaded), findsNothing);
       semantics.dispose();
     });
 
@@ -817,6 +860,130 @@ void main() {
       await pull(tester);
 
       expect(find.text('2 h'), findsOneWidget);
+      expect(find.text(_notLoaded), findsNothing);
+    });
+  });
+
+  group('blocks not read', () {
+    Future<void> scrollToEnd(WidgetTester tester) =>
+        tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+
+    testWidgets('the latest recordings fail and none is on the device: the '
+        'piece shows once', (tester) async {
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: _Checks(),
+        latest: _Latest()..down = true,
+      );
+
+      expect(find.text(_notLoaded), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+    });
+
+    testWidgets('both reads fail: still one piece, and Retry brings the '
+        'figures and the rows', (tester) async {
+      final checks = _Checks()
+        ..statsDown = true
+        ..hours = const {
+          'n': GenreStat(
+            genreId: 'n',
+            totalDurationSeconds: 7200,
+            recordingCount: 1,
+          ),
+        };
+      final latest = _Latest()..down = true;
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: checks,
+        latest: latest,
+      );
+      expect(find.text(_notLoaded), findsOneWidget);
+
+      checks.statsDown = false;
+      latest.down = false;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      await scrollToEnd(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text(_notLoaded), findsNothing);
+      expect(find.text('2 h'), findsOneWidget);
+      expect(find.text(serverRecording.title!), findsOneWidget);
+    });
+
+    testWidgets('rows shown and a refresh the server fails: the rows stay, '
+        'no piece', (tester) async {
+      final latest = _Latest();
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: _Checks(),
+        latest: latest,
+      );
+      await scrollToEnd(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(serverRecording.title!), findsOneWidget);
+
+      latest.down = true;
+      await tester.fling(find.text(project.name), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+      await scrollToEnd(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text(serverRecording.title!), findsOneWidget);
+      expect(find.text(_notLoaded), findsNothing);
+    });
+
+    testWidgets('a failure shown, then the connection drops: the piece '
+        'leaves', (tester) async {
+      final home = await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: _Checks()..statsDown = true,
+      );
+      expect(find.text(_notLoaded), findsOneWidget);
+
+      (home.read(syncNotifierProvider.notifier) as _Connection).goOffline();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_notLoaded), findsNothing);
+    });
+
+    testWidgets('a project with no recordings whose reads answered: no '
+        'piece', (tester) async {
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: _Checks(),
+        latest: _Latest()..none = true,
+      );
+
+      expect(find.text(_notLoaded), findsNothing);
+    });
+
+    testWidgets('on a wide window the piece sits under the cards\' row', (
+      tester,
+    ) async {
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: _Checks()..statsDown = true,
+        size: const Size(1280, 900),
+      );
+
+      expect(find.text(_notLoaded), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(_notLoaded)).dy,
+        greaterThan(tester.getBottomLeft(find.byType(GenresHoursCard)).dy),
+      );
     });
   });
 
