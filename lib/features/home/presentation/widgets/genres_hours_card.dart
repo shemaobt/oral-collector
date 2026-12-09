@@ -110,12 +110,12 @@ class GenresHoursCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         AppShareBar(
-                          parts: known == null
-                              ? [AppSharePart(0, colors.border)]
-                              : [
+                          parts: rows.any((row) => (row.seconds ?? 0) > 0)
+                              ? [
                                   for (final row in rows)
                                     AppSharePart(row.seconds!, row.color),
-                                ],
+                                ]
+                              : [AppSharePart(0, colors.border)],
                         ),
                         const SizedBox(height: SpacingScale.s8),
                         for (final row in rows)

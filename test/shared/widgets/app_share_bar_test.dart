@@ -96,6 +96,7 @@ void main() {
   ) async {
     final parts = await _pumpParts(tester, width: 244, values: [0, 0]);
 
+    expect(parts, hasLength(2));
     expect(parts.map((p) => p.width), everyElement(closeTo(120.5, 1e-9)));
   });
 }

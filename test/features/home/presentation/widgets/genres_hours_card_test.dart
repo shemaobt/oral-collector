@@ -116,6 +116,15 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('with no hours in any row the bar is one neutral part', (
+    tester,
+  ) async {
+    await _pump(tester, {}, total: 0);
+
+    final part = tester.widget<DecoratedBox>(_bar);
+    expect((part.decoration as BoxDecoration).color, AppColors.light.border);
+  });
+
   testWidgets('a genre with 1 min beside one with 10 h keeps a 6 px part', (
     tester,
   ) async {
