@@ -761,7 +761,11 @@ class _CopyConcat implements RecordingConcatService {
     required List<String> segmentPaths,
     required String outputPath,
   }) async {
-    if (outputPath.endsWith('.wav') || !copyJoinWorks) return null;
+    if (outputPath.endsWith('.wav')) return null;
+    if (!copyJoinWorks) {
+      await File(outputPath).writeAsBytes(utf8.encode('partial'));
+      return null;
+    }
     final bytes = [
       for (final p in segmentPaths) ...await File(p).readAsBytes(),
     ];
