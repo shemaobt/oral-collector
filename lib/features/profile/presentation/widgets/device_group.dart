@@ -70,6 +70,7 @@ class _DeviceGroupState extends ConsumerState<DeviceGroup> {
                 () => showAppSheet<void>(
                   context: context,
                   isScrollControlled: true,
+                  useSafeArea: true,
                   scrollable: false,
                   constraints: const BoxConstraints(maxWidth: 600),
                   builder: (_) => const LocalePickerSheet(),
