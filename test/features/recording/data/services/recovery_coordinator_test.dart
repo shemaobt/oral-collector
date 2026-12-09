@@ -248,6 +248,7 @@ void main() {
       expect(list.length, 1);
       expect(list.first.sessionId, 'with-segments');
       expect(list.first.segmentCount, 2);
+      expect(list.first.projectId, 'proj-1');
       expect(list.first.totalDuration, const Duration(seconds: 120));
 
       final noSegments = await repo.getById('no-segments');

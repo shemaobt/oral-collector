@@ -9,6 +9,9 @@ import 'package:path_provider/path_provider.dart';
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/observability/error_reporter.dart';
+import '../../../../core/providers/active_project_provider.dart';
+import '../../../project/domain/entities/project.dart';
+import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/recording_session_repository.dart'
     show isContinued;
@@ -46,6 +49,15 @@ class PendingRecovery {
   final String genreId;
   final String? subcategoryId;
 }
+
+final keptProjectProvider = Provider.family<Project?, String>((ref, id) {
+  final active = ref.watch(activeProjectProvider)?.id;
+  if (id.isEmpty || id == active) return null;
+  return ref
+      .watch(projectNotifierProvider.select((s) => s.projects))
+      .where((p) => p.id == id)
+      .firstOrNull;
+});
 
 final pendingRecoveryProvider = StateProvider<PendingRecovery?>((_) => null);
 

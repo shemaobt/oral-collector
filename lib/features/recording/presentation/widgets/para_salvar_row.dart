@@ -71,7 +71,13 @@ class _ParaSalvarRowState extends ConsumerState<ParaSalvarRow> {
       locale: locale,
       l10n: l10n,
     );
-    return widget.mostRecent ? '$when · ${l10n.paraSalvar_mostRecent}' : when;
+    final project = ref.watch(keptProjectProvider(widget.session.projectId));
+    final detail = [
+      when,
+      if (widget.mostRecent) l10n.paraSalvar_mostRecent,
+      ?project?.name,
+    ];
+    return detail.join(' · ');
   }
 
   @override

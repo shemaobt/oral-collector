@@ -25,10 +25,12 @@ class InterruptedSession {
     required this.totalDuration,
     required this.startedAt,
     required this.segmentCount,
+    this.projectId = '',
     this.finished = false,
   });
 
   final String sessionId;
+  final String projectId;
   final String genreId;
   final String? subcategoryId;
   final Duration totalDuration;
@@ -277,6 +279,7 @@ class RecoveryCoordinator {
       result.add(
         InterruptedSession(
           sessionId: session.id,
+          projectId: session.projectId,
           genreId: session.genreId,
           subcategoryId: session.subcategoryId,
           totalDuration: Duration(
