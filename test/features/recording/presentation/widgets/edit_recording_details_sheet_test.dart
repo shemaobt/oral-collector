@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
@@ -32,6 +33,7 @@ import 'package:oral_collector/features/storyteller/domain/repositories/storytel
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
+import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -148,9 +150,136 @@ class _Storytellers extends ProjectStorytellersNotifier {
   );
 }
 
+class _Saving extends _Storytellers {
+  @override
+  Future<void> fetch(String projectId) async {}
+
+  @override
+  Future<Storyteller?> create({
+    required String projectId,
+    required String name,
+    required StorytellerSex sex,
+    int? age,
+    String? location,
+    String? dialect,
+    required bool externalAcceptanceConfirmed,
+  }) async => Storyteller(
+    id: 'st-new',
+    projectId: projectId,
+    name: name,
+    sex: sex,
+    externalAcceptanceConfirmed: externalAcceptanceConfirmed,
+    createdAt: DateTime.utc(2026, 1, 1),
+  );
+}
+
+Future<void> _openNewStoryteller(
+  WidgetTester tester,
+  void Function(EditRecordingDetailsResult) onSave,
+) async {
+  tester.view.physicalSize = _window;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final l10n = AppLocalizationsEn();
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, _) => TextButton(
+          onPressed: () => showEditRecordingDetailsSheet(
+            context,
+            initialTitle: 'Old',
+            initialDescription: _validDescription,
+            projectId: 'p1',
+            onSave: (details) async {
+              onSave(details);
+              return RecordingMutationResult.success;
+            },
+          ),
+          child: const Text('Go'),
+        ),
+      ),
+      GoRoute(
+        path: '/project/:projectId/storytellers/new',
+        builder: (_, _) => const StorytellerFormScreen(projectId: 'p1'),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        projectStorytellersNotifierProvider.overrideWith(_Saving.new),
+        syncNotifierProvider.overrideWith(() => _Sync(true)),
+        recentStorytellersProvider.overrideWith((_) async => []),
+      ],
+      child: MaterialApp.router(
+        routerConfig: router,
+        theme: AppTheme.lightTheme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+      ),
+    ),
+  );
+  await tester.tap(find.text('Go'));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextField).first, 'Typed name');
+  await tester.tap(find.byType(AppPickField));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(l10n.storyteller_newOne));
+  await tester.pumpAndSettle();
+  expect(find.text(l10n.storyteller_createTitle).hitTestable(), findsOneWidget);
+}
+
+void _newStorytellerCases() {
+  final l10n = AppLocalizationsEn();
+
+  testWidgets('«New storyteller» saved shows over the window and is chosen', (
+    tester,
+  ) async {
+    EditRecordingDetailsResult? saved;
+    await _openNewStoryteller(tester, (details) => saved = details);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, l10n.storyteller_nameHint),
+      'Dona Nova',
+    );
+    await tester.tap(find.text(l10n.storyteller_sexFemale));
+    await tester.tap(find.text(l10n.storyteller_externalAcceptanceDescription));
+    await tester.pump();
+    await tester.tap(find.text(l10n.common_save).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.storyteller_createTitle), findsNothing);
+    expect(find.text('Typed name'), findsOneWidget);
+    await tester.tap(find.text(l10n.common_save));
+    await tester.pumpAndSettle();
+    expect(saved?.storyteller?.name, 'Dona Nova');
+  });
+
+  testWidgets('«New storyteller» closed without saving changes nothing', (
+    tester,
+  ) async {
+    EditRecordingDetailsResult? saved;
+    await _openNewStoryteller(tester, (details) => saved = details);
+
+    await tester.tap(find.text(l10n.common_cancel).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(l10n.common_close).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Typed name'), findsOneWidget);
+    await tester.tap(find.text(l10n.common_save));
+    await tester.pumpAndSettle();
+    expect(saved?.title, 'Typed name');
+    expect(saved?.storyteller, isNull);
+  });
+}
+
 void main() {
   group('on the phone', () => _cases(wide: false));
   group('in a window', () => _cases(wide: true));
+  group('in a window', _newStorytellerCases);
 }
 
 void _cases({required bool wide}) {

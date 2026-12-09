@@ -19,7 +19,9 @@ class StatsNotifier extends Notifier<StatsState> {
   StatsState build() => const StatsState();
 
   Future<void> fetchGenreStats(String projectId) async {
-    state = state.copyWith(isLoading: true);
+    state = state.answeredFor == projectId
+        ? state.copyWith(isLoading: true)
+        : const StatsState(isLoading: true);
 
     try {
       final genreStats = await _repo.fetchGenreStats(projectId);
