@@ -54,8 +54,13 @@ class _ImportDropZoneState extends State<ImportDropZone> {
         widget.onFilesDropped(detail.files);
       },
       child: Stack(
+        fit: StackFit.expand,
         children: [
-          widget.child,
+          Visibility(
+            visible: !_dragging,
+            maintainState: true,
+            child: widget.child,
+          ),
           if (_dragging)
             Positioned.fill(
               child: IgnorePointer(

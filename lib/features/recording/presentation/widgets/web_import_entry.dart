@@ -99,6 +99,7 @@ class WebImportEntry extends StatelessWidget {
                   sign: Sign.plus,
                   turns: 0.125,
                   size: RoundButtonSize.small,
+                  tone: RoundButtonTone.resting,
                   semanticLabel: l10n.import_takeOff(name),
                   onPressed: onRemove,
                 ),
