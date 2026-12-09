@@ -81,14 +81,21 @@ void main() {
     );
   });
 
-  testWidgets('no part is narrower than 6, even one at zero', (tester) async {
-    final parts = await _pumpParts(
-      tester,
-      width: 244,
-      values: [3600, 100, 0, 0, 0],
-    );
+  testWidgets('a part at zero is not drawn, and no other is narrower than 6', (
+    tester,
+  ) async {
+    final parts = await _pumpParts(tester, width: 244, values: [3600, 0, 1, 0]);
 
-    expect(parts.map((p) => p.width), everyElement(greaterThanOrEqualTo(6)));
+    expect(parts, hasLength(2));
+    expect(parts.last.width, closeTo(6, 1e-9));
     expect(parts.last.right - parts.first.left, closeTo(244, 1e-9));
+  });
+
+  testWidgets('with nothing in any part each one keeps an equal share', (
+    tester,
+  ) async {
+    final parts = await _pumpParts(tester, width: 244, values: [0, 0]);
+
+    expect(parts.map((p) => p.width), everyElement(closeTo(120.5, 1e-9)));
   });
 }

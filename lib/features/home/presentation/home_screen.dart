@@ -400,6 +400,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                 stats: statsState.answeredFor == activeProject.id
                     ? statsState.genreStats
                     : null,
+                unsentSeconds: homeState.unsentSecondsByGenre,
                 totalSeconds: homeState.totalDuration,
                 padding: wide ? EdgeInsets.zero : _sectionPadding,
                 fill: wide,

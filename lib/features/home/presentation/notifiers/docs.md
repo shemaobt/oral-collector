@@ -14,6 +14,13 @@ Path: @/lib/features/home/presentation/notifiers
   (ENG-355). That invariant is the reason this notifier exists as a
   standalone class rather than inline `Stats` math in the screen.
 
+- «Gêneros» is the sum of its rows (ENG-3614). `HomeState.unsentSecondsByGenre`
+  (`getLocalOnlySecondsByGenre`, grouped by `genreId`, same predicate as the
+  device addend) is added to each genre's server hours, and «Não classificado»
+  is the last row when above zero. A recording with a genre and no register
+  belongs to its genre here, as on the server. Hours under a genre the project
+  no longer lists are in the total and in no row.
+
 - `HomeState.incompleteCount` feeds «Falta fazer»'s row «sem ficha completa»:
   the device's rows not yet on the server that are unclassified or carry a
   review flag (`countLocalNeedingDetails`, each row once), plus the server's

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/core/theme/genre_colors.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/home/presentation/widgets/genres_hours_card.dart';
 import 'package:oral_collector/features/project/domain/entities/stats.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
+import 'package:oral_collector/shared/widgets/app_disc.dart';
 import 'package:oral_collector/shared/widgets/app_share_bar.dart';
 
 import '../../../../support/geist.dart';
@@ -37,6 +39,8 @@ Future<void> _pump(
   Size size = kPhoneSize,
   Locale locale = const Locale('pt'),
   ThemeData? theme,
+  Map<String, double> unsent = const {},
+  double total = 40200,
 }) => pumpAtTextScale(
   tester,
   theme: theme,
@@ -47,7 +51,8 @@ Future<void> _pump(
     child: GenresHoursCard(
       genres: genres,
       stats: _stats(seconds),
-      totalSeconds: 40200,
+      unsentSeconds: unsent,
+      totalSeconds: total,
     ),
   ),
 );
@@ -91,18 +96,66 @@ void main() {
   });
 
   testWidgets('a genre with nothing reads «0 min», is heard «0 minutos» and '
-      'keeps a 6 px part', (tester) async {
+      'has no part in the bar', (tester) async {
     final semantics = tester.ensureSemantics();
-    await _pump(tester, {'n': 18600, 'p': 7200, 'i': 11400});
+    await _pump(tester, {'n': 18600, 'i': 11400});
 
-    expect(find.text('0 min'), findsOneWidget);
+    expect(find.text('0 min'), findsNWidgets(2));
     expect(find.bySemanticsLabel('Discurso, 0 minutos'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Narrativa, 5 horas e 10 minutos'),
       findsOneWidget,
     );
-    expect(_parts(tester).last.width, closeTo(6, 1e-9));
+    expect(
+      [
+        for (final b in tester.widgetList<DecoratedBox>(_bar))
+          (b.decoration as BoxDecoration).color,
+      ],
+      [GenreColors.light.tones[0].disc, GenreColors.light.tones[2].disc],
+    );
     semantics.dispose();
+  });
+
+  testWidgets('a genre with 1 min beside one with 10 h keeps a 6 px part', (
+    tester,
+  ) async {
+    await _pump(tester, {'n': 36000, 'p': 60});
+
+    expect(_parts(tester).last.width, closeTo(6, 1e-9));
+  });
+
+  testWidgets('hours with no genre have the last row, in the total and in the '
+      'bar, in the colour of its disc', (tester) async {
+    await _pump(tester, {'n': 1800, kUnclassifiedGenreId: 7200}, total: 9000);
+
+    expect(find.text('2 h 30 min'), findsOneWidget);
+    expect(find.text('30 min'), findsOneWidget);
+    expect(find.text('2 h'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Não classificado')).dy,
+      greaterThan(tester.getTopLeft(find.text('Discurso')).dy),
+    );
+    final last = tester.widgetList<DecoratedBox>(_bar).last;
+    expect((last.decoration as BoxDecoration).color, AppColors.light.pale);
+    expect(
+      tester.widget<AppDisc>(find.byType(AppDisc).last).tone,
+      DiscTone.onCard,
+    );
+  });
+
+  testWidgets('the hours still only on this device are in their genre\'s row '
+      'and in «Não classificado»', (tester) async {
+    await _pump(
+      tester,
+      {'n': 1800},
+      unsent: {'p': 600, kUnclassifiedGenreId: 300},
+      total: 2700,
+    );
+
+    expect(find.text('45 min'), findsOneWidget);
+    expect(find.text('30 min'), findsOneWidget);
+    expect(find.text('10 min'), findsOneWidget);
+    expect(find.text('5 min'), findsOneWidget);
   });
 
   testWidgets('a project with no genre shows no total and says so', (
