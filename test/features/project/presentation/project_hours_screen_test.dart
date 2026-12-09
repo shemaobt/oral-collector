@@ -245,9 +245,15 @@ void main() {
       (390.0, 1.0),
     ]) {
       testWidgets('shows whole at $width dp and ${scale}x', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await pumpAt(tester, Size(width, 844), scale);
 
         expect(cut(tester), isFalse);
+        expect(
+          tester.getRect(find.text(_l10n.projectHours_title)).bottom,
+          lessThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom + 0.5),
+        );
       });
     }
 
