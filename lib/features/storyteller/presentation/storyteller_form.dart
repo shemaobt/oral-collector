@@ -35,11 +35,11 @@ const double _windowGap = 14;
 const double _windowButtonGap = 10;
 const _sexes = [StorytellerSex.female, StorytellerSex.male];
 
-Future<void> showStorytellerWindow(
+Future<Storyteller?> showStorytellerWindow(
   BuildContext context, {
   required String projectId,
   String? storytellerId,
-}) => showAppDialog<void>(
+}) => showAppDialog<Storyteller>(
   context: context,
   builder: (_) => AppWindow(
     width: _windowWidth,

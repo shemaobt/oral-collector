@@ -1,4 +1,3 @@
-import '../../../../core/network/api_error_handler.dart';
 import '../../../../core/network/authenticated_client.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/serialization/safe_read.dart';
@@ -15,11 +14,7 @@ class StatsRepositoryImpl implements StatsRepository {
     final response = await _client.get(
       '/api/oc/projects/$projectId/genre-stats',
     );
-    guardResponse(response);
-    if (response.statusCode != 200) return {};
-
-    final data = decodeObject(response);
-    return _parseGenreStats(data);
+    return _parseGenreStats(decodeObject(response));
   }
 
   Map<String, GenreStat> _parseGenreStats(Map<String, dynamic> data) {

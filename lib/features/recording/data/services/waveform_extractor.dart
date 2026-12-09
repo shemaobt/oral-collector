@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show ComputeCallback, compute, kIsWeb;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/platform/ffmpeg_ops.dart' as ffmpeg;
@@ -16,6 +16,14 @@ class WaveformPeaks {
   bool get isEmpty => peaks.isEmpty;
 }
 
+typedef PeaksRequest = (String pcmPath, int targetCount);
+
+typedef PeaksWorker =
+    Future<List<double>> Function(
+      ComputeCallback<PeaksRequest, List<double>> task,
+      PeaksRequest request,
+    );
+
 class WaveformExtractor {
   static final Map<String, WaveformPeaks> _cache = {};
 
@@ -26,6 +34,8 @@ class WaveformExtractor {
   static Future<WaveformPeaks> extractPeaks(
     String audioPath, {
     int targetCount = 2000,
+    ffmpeg.FFmpegRunner runner = ffmpeg.executeFFmpegCommand,
+    PeaksWorker worker = compute,
   }) async {
     if (kIsWeb) return const WaveformPeaks([], 0);
 
@@ -45,7 +55,7 @@ class WaveformExtractor {
     final pcmPath = '${tempDir.path}/peaks_$stamp.pcm';
 
     final command = '-y -i "$audioPath" -ac 1 -ar 8000 -f s16le "$pcmPath"';
-    final success = await ffmpeg.executeFFmpegCommand(command);
+    final success = await runner(command);
     if (!success) {
       return const WaveformPeaks([], 0);
     }
@@ -54,10 +64,9 @@ class WaveformExtractor {
       final pcmFile = File(pcmPath);
       if (!await pcmFile.exists()) return const WaveformPeaks([], 0);
 
-      final bytes = await pcmFile.readAsBytes();
-      if (bytes.isEmpty) return const WaveformPeaks([], 0);
+      final peaks = await worker(_readAndBinPeaks, (pcmPath, targetCount));
+      if (peaks.isEmpty) return const WaveformPeaks([], 0);
 
-      final peaks = _binPeaks(bytes, targetCount);
       final result = WaveformPeaks(peaks, targetCount);
       _cache[key] = result;
       return result;
@@ -73,28 +82,33 @@ class WaveformExtractor {
   static void invalidate(String audioPath) {
     _cache.removeWhere((k, _) => k.startsWith('$audioPath|'));
   }
+}
 
-  static List<double> _binPeaks(Uint8List bytes, int targetCount) {
-    final sampleCount = bytes.lengthInBytes ~/ 2;
-    if (sampleCount == 0 || targetCount <= 0) return const [];
+Future<List<double>> _readAndBinPeaks(PeaksRequest request) async {
+  final (pcmPath, targetCount) = request;
+  return binPeaks(await File(pcmPath).readAsBytes(), targetCount);
+}
 
-    final samplesPerBin = math.max(1, sampleCount ~/ targetCount);
-    final peaks = List<double>.filled(targetCount, 0.0);
-    final data = ByteData.sublistView(bytes);
+List<double> binPeaks(Uint8List bytes, int targetCount) {
+  final sampleCount = bytes.lengthInBytes ~/ 2;
+  if (sampleCount == 0 || targetCount <= 0) return const [];
 
-    for (var bin = 0; bin < targetCount; bin++) {
-      final start = bin * samplesPerBin;
-      final end = math.min(sampleCount, start + samplesPerBin);
-      if (start >= end) break;
+  final samplesPerBin = math.max(1, sampleCount ~/ targetCount);
+  final peaks = List<double>.filled(targetCount, 0.0);
+  final data = ByteData.sublistView(bytes);
 
-      var peak = 0;
-      for (var i = start; i < end; i++) {
-        final v = data.getInt16(i * 2, Endian.little).abs();
-        if (v > peak) peak = v;
-      }
-      peaks[bin] = (peak / 32767.0).clamp(0.0, 1.0);
+  for (var bin = 0; bin < targetCount; bin++) {
+    final start = bin * samplesPerBin;
+    final end = math.min(sampleCount, start + samplesPerBin);
+    if (start >= end) break;
+
+    var peak = 0;
+    for (var i = start; i < end; i++) {
+      final v = data.getInt16(i * 2, Endian.little).abs();
+      if (v > peak) peak = v;
     }
-
-    return peaks;
+    peaks[bin] = (peak / 32767.0).clamp(0.0, 1.0);
   }
+
+  return peaks;
 }
