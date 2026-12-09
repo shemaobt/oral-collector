@@ -3089,22 +3089,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_pendencyClassification => 'Sin clasificar';
 
   @override
-  String get recording_pendencyClassificationContext =>
-      'El género y el registro indican qué tipo de historia es esta.';
-
-  @override
   String get recording_pendencyDescription => 'Descripción demasiado corta';
 
   @override
-  String get recording_pendencyDescriptionContext =>
-      'Unas palabras sobre lo que ocurre en la grabación.';
-
-  @override
   String get recording_pendencyStoryteller => 'Sin narrador';
-
-  @override
-  String get recording_pendencyStorytellerContext =>
-      'Quién cuenta esta historia.';
 
   @override
   String get recordings_viewAll => 'Todo';

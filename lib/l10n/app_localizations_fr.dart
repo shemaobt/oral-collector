@@ -3118,22 +3118,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recording_pendencyClassification => 'Pas de classification';
 
   @override
-  String get recording_pendencyClassificationContext =>
-      'Le genre et le registre indiquent de quel type de récit il s\'agit.';
-
-  @override
   String get recording_pendencyDescription => 'Description trop courte';
 
   @override
-  String get recording_pendencyDescriptionContext =>
-      'Quelques mots sur ce qui se passe dans l\'enregistrement.';
-
-  @override
   String get recording_pendencyStoryteller => 'Pas de narrateur';
-
-  @override
-  String get recording_pendencyStorytellerContext =>
-      'Qui raconte cette histoire.';
 
   @override
   String get recordings_viewAll => 'Tout';

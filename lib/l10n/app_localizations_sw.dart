@@ -3064,22 +3064,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_pendencyClassification => 'Haijainishwa';
 
   @override
-  String get recording_pendencyClassificationContext =>
-      'Aina na rejista huonyesha hii ni hadithi ya aina gani.';
-
-  @override
   String get recording_pendencyDescription => 'Maelezo ni mafupi mno';
 
   @override
-  String get recording_pendencyDescriptionContext =>
-      'Maneno machache kuhusu kinachotokea katika rekodi.';
-
-  @override
   String get recording_pendencyStoryteller => 'Hakuna msimulizi';
-
-  @override
-  String get recording_pendencyStorytellerContext =>
-      'Ni nani anayesimulia hadithi hii.';
 
   @override
   String get recordings_viewAll => 'Zote';

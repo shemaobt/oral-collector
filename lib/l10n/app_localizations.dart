@@ -4910,35 +4910,17 @@ abstract class AppLocalizations {
   /// **'No classification'**
   String get recording_pendencyClassification;
 
-  /// Step context line explaining why the classification matters.
-  ///
-  /// In en, this message translates to:
-  /// **'Genre and register say what kind of story this is.'**
-  String get recording_pendencyClassificationContext;
-
   /// Step title: the recording's description does not meet the minimum.
   ///
   /// In en, this message translates to:
   /// **'Description too short'**
   String get recording_pendencyDescription;
 
-  /// Step context line explaining what the description should contain.
-  ///
-  /// In en, this message translates to:
-  /// **'A few words about what happens in the recording.'**
-  String get recording_pendencyDescriptionContext;
-
   /// Step title: no storyteller is assigned to the recording.
   ///
   /// In en, this message translates to:
   /// **'No storyteller'**
   String get recording_pendencyStoryteller;
-
-  /// Step context line explaining what the storyteller field is for.
-  ///
-  /// In en, this message translates to:
-  /// **'Who tells this story.'**
-  String get recording_pendencyStorytellerContext;
 
   /// No description provided for @recordings_viewAll.
   ///

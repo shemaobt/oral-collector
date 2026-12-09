@@ -1626,25 +1626,13 @@
   "@recording_pendencyClassification": {
     "description": "Step title: the recording has no genre/register yet. Names the gap, never blames the user."
   },
-  "recording_pendencyClassificationContext": "Genre and register say what kind of story this is.",
-  "@recording_pendencyClassificationContext": {
-    "description": "Step context line explaining why the classification matters."
-  },
   "recording_pendencyDescription": "Description too short",
   "@recording_pendencyDescription": {
     "description": "Step title: the recording's description does not meet the minimum."
   },
-  "recording_pendencyDescriptionContext": "A few words about what happens in the recording.",
-  "@recording_pendencyDescriptionContext": {
-    "description": "Step context line explaining what the description should contain."
-  },
   "recording_pendencyStoryteller": "No storyteller",
   "@recording_pendencyStoryteller": {
     "description": "Step title: no storyteller is assigned to the recording."
-  },
-  "recording_pendencyStorytellerContext": "Who tells this story.",
-  "@recording_pendencyStorytellerContext": {
-    "description": "Step context line explaining what the storyteller field is for."
   },
   "recordings_viewAll": "All",
   "recordings_viewMissing": "Missing something",

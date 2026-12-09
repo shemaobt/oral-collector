@@ -3041,22 +3041,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_pendencyClassification => 'I no makim kain yet';
 
   @override
-  String get recording_pendencyClassificationContext =>
-      'Kain na rejista i soim wanem kain stori dispela i stap.';
-
-  @override
   String get recording_pendencyDescription => 'Stori i sotpela tumas';
 
   @override
-  String get recording_pendencyDescriptionContext =>
-      'Sampela toktok long wanem samting i kamap long rekoding.';
-
-  @override
   String get recording_pendencyStoryteller => 'I no gat stori man';
-
-  @override
-  String get recording_pendencyStorytellerContext =>
-      'Husat i tokim dispela stori.';
 
   @override
   String get recordings_viewAll => 'Olgeta';
