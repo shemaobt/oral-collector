@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
@@ -31,9 +32,16 @@ class _Idle extends SyncNotifier {
   SyncState build() => const SyncState();
 }
 
-Future<void> _pump(WidgetTester tester, ThemeData theme) => pumpAtTextScale(
+Future<void> _pump(
+  WidgetTester tester,
+  ThemeData theme, {
+  Size size = kPhoneSize,
+  double scale = 1,
+}) => pumpAtTextScale(
   tester,
   theme: theme,
+  size: size,
+  scale: scale,
   overrides: [
     genreNotifierProvider.overrideWith(_Genres.new),
     syncNotifierProvider.overrideWith(_Idle.new),
@@ -125,7 +133,7 @@ void main() {
   });
 
   testWidgets('an entry sits where cv01 draws it', (tester) async {
-    await _pump(tester, AppTheme.lightTheme);
+    await _pump(tester, AppTheme.lightTheme, size: const Size(1000, 800));
 
     final block = tester.getRect(find.byType(NeedsYouBlock));
     final square = tester.getRect(find.byType(AppDisc));
@@ -137,5 +145,40 @@ void main() {
     );
     expect(square.top - block.top, closeTo(53, 3));
     expect(button.top - square.bottom, closeTo(14, 3));
+  });
+
+  int linesOf(WidgetTester tester) {
+    final line = tester.renderObject<RenderParagraph>(
+      find.text(_l10n.recording_needNameTaken),
+    );
+    final one = line.getFullHeightForCaret(const TextPosition(offset: 0));
+    return (line.size.height / one).round();
+  }
+
+  testWidgets('a reason that fits one line stays on one line', (tester) async {
+    await _pump(tester, AppTheme.lightTheme, size: const Size(1000, 800));
+
+    expect(linesOf(tester), 1);
+  });
+
+  testWidgets('a reason that does not fit goes on whole, never cut', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      AppTheme.lightTheme,
+      size: const Size(360, 640),
+      scale: 2,
+    );
+
+    expect(linesOf(tester), greaterThan(1));
+    expect(
+      tester
+          .renderObject<RenderParagraph>(
+            find.text(_l10n.recording_needNameTaken),
+          )
+          .didExceedMaxLines,
+      isFalse,
+    );
   });
 }

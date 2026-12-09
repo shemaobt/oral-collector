@@ -84,9 +84,11 @@ void main() {
     String? teller,
     Set<String> stopped = const {},
     double scale = 1,
+    Size size = kPhoneSize,
   }) => pumpAtTextScale(
     tester,
     scale: scale,
+    size: size,
     locale: const Locale('pt'),
     theme: AppTheme.lightTheme,
     overrides: [
@@ -201,5 +203,32 @@ void main() {
     );
     expect(find.bySemanticsLabel(row), findsOneWidget);
     semantics.dispose();
+  });
+
+  const small = Size(360, 640);
+  final figures = ' · 3:12 · ${pt.when_now}';
+
+  testWidgets('at 360 dp a sending row cuts the name and keeps « · » and '
+      'the figures', (tester) async {
+    await pump(tester, const [], 'r-1', teller: _teller, size: small);
+
+    expectNoOverflow(tester);
+    expect(_line(tester, _teller).didExceedMaxLines, isTrue);
+    expect(_shows(tester, figures), isTrue);
+  });
+
+  testWidgets('at 360 dp a short name shows the whole line', (tester) async {
+    await pump(tester, const [], 'r-1', teller: 'Dona Iraci', size: small);
+
+    expect(find.text('Dona Iraci'), findsOneWidget);
+    expect(find.text(figures), findsOneWidget);
+    expect(_line(tester, 'Dona Iraci').didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('at 360 dp and 2.0x only the name is cut', (tester) async {
+    await pump(tester, const [], 'r-1', teller: _teller, size: small, scale: 2);
+
+    expectNoOverflow(tester);
+    expect(_shows(tester, '3:12 · ${pt.when_now}'), isTrue);
   });
 }
