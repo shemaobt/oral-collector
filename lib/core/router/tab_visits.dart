@@ -2,6 +2,25 @@ import 'package:flutter/widgets.dart';
 
 enum ShellTab { home, record, recordings, profile, admin }
 
+ShellTab? sectionAt(String path, ShellTab? openedFrom) {
+  switch (path) {
+    case '/home':
+      return ShellTab.home;
+    case '/record':
+      return ShellTab.record;
+    case '/recordings':
+      return ShellTab.recordings;
+    case '/profile':
+      return ShellTab.profile;
+    case '/admin':
+      return ShellTab.admin;
+    case '/recovery-confirm':
+      return null;
+  }
+  if (openedFrom != null) return openedFrom;
+  return path.startsWith('/project/') ? ShellTab.home : ShellTab.recordings;
+}
+
 class TabVisits extends InheritedWidget {
   const TabVisits({
     super.key,
