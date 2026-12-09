@@ -18,6 +18,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/recording_flow_screen.dart';
+import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
+import 'package:oral_collector/features/storyteller/presentation/notifiers/recent_storytellers.dart';
 
 import '../../../../support/router_app.dart';
 
@@ -55,6 +57,11 @@ class _TwoProjects extends FakeProjectNotifier {
       state = state.copyWith(activeProject: next);
 }
 
+class _FailingSwitch extends _TwoProjects {
+  @override
+  Future<void> setActiveProject(Project next) async => throw Exception('prefs');
+}
+
 class _Recorder extends RecordingSessionNotifier {
   @override
   RecordingState build() => const RecordingState();
@@ -71,6 +78,11 @@ class _Recorder extends RecordingSessionNotifier {
     );
     return true;
   }
+}
+
+class _LiveRecorder extends _Recorder {
+  @override
+  RecordingState build() => const RecordingState(isRecording: true);
 }
 
 class _NoDevices extends InputDeviceNotifier {
@@ -93,6 +105,8 @@ Future<ProviderContainer> _home(
   WidgetTester tester, {
   RecordingSessionNotifier Function() recorder = _Recorder.new,
   String madeIn = '',
+  ProjectNotifier Function() projects = _TwoProjects.new,
+  List<Override> also = const [],
 }) {
   final player = _Player();
   when(() => player.playerStateStream).thenAnswer((_) => const Stream.empty());
@@ -104,7 +118,8 @@ Future<ProviderContainer> _home(
     at: '/home',
     overrides: [
       homeNotifierProvider.overrideWith(_QuietHome.new),
-      projectNotifierProvider.overrideWith(_TwoProjects.new),
+      projectNotifierProvider.overrideWith(projects),
+      ...also,
       latestRecordingsProvider.overrideWith((ref) => const AsyncData([])),
       audioPlayerFactoryProvider.overrideWithValue(() => player),
       interruptedSessionsNotifierProvider.overrideWith(_Kept.new),
@@ -223,5 +238,65 @@ void main() {
     await settle(tester);
 
     expect(app.read(activeProjectProvider)?.id, 'p1');
+  });
+
+  testWidgets('«Salvar» on a take of another project while a recording is '
+      'live keeps the active project and the sheet', (tester) async {
+    final app = await _home(tester, madeIn: 'p2', recorder: _LiveRecorder.new);
+    await _openSheet(tester);
+
+    await tester.tap(find.text('Save').last);
+    await settle(tester);
+
+    expect(app.read(activeProjectProvider)?.id, 'p1');
+    expect(app.read(pendingRecoveryProvider), isNull);
+    expect(find.text('Discard'), findsWidgets);
+  });
+
+  testWidgets('«Salvar» when the switch fails keeps the active project and '
+      'does not open the form', (tester) async {
+    final app = await _home(tester, madeIn: 'p2', projects: _FailingSwitch.new);
+    await _openSheet(tester);
+
+    await tester.tap(find.text('Save').last);
+    await settle(tester);
+
+    expect(app.read(activeProjectProvider)?.id, 'p1');
+    expect(app.read(pendingRecoveryProvider), isNull);
+  });
+
+  testWidgets('«Salvar» on a take of another project opens the form already '
+      'in that project, with its storytellers', (tester) async {
+    final read = <String?>[];
+    Storyteller told(String project, String name) => Storyteller(
+      id: 's-$project',
+      projectId: project,
+      name: name,
+      sex: StorytellerSex.unknown,
+      externalAcceptanceConfirmed: false,
+      createdAt: DateTime(2026),
+    );
+    await _home(
+      tester,
+      madeIn: 'p2',
+      also: [
+        recentStorytellersProvider.overrideWith((ref) async {
+          final id = ref.watch(
+            projectNotifierProvider.select((s) => s.activeProject?.id),
+          );
+          read.add(id);
+          return [told('p1', 'Bia'), told('p2', 'Ana')];
+        }),
+      ],
+    );
+    await _openSheet(tester);
+
+    await tester.tap(find.text('Save').last);
+    await settle(tester);
+
+    expect(read, isNotEmpty);
+    expect(read, everyElement('p2'));
+    expect(find.text('Ana'), findsOneWidget);
+    expect(find.text('Bia'), findsNothing);
   });
 }
