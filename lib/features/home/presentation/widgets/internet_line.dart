@@ -19,22 +19,29 @@ class InternetLine extends ConsumerWidget {
   final VoidCallback onOpen;
   final EdgeInsetsGeometry padding;
 
-  bool _heldForWifi(SyncState sync, WidgetRef ref) =>
-      sync.autoUploadWifiOnly &&
+  bool _heldForWifi(SyncBlockReason? blockReason, WidgetRef ref) =>
       switch (ref.watch(onWifiProvider).value) {
         final onWifi? => !onWifi,
-        null => sync.blockReason == SyncBlockReason.wifiOnly,
+        null => blockReason == SyncBlockReason.wifiOnly,
       };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final sync = ref.watch(syncNotifierProvider);
-    final count = sync.pendingUploadCount;
-    final (sign, text) = switch (sync.isOnline) {
+    final (:isOnline, :count, :wifiOnly, :blockReason) = ref.watch(
+      syncNotifierProvider.select(
+        (s) => (
+          isOnline: s.isOnline,
+          count: s.pendingUploadCount,
+          wifiOnly: s.autoUploadWifiOnly,
+          blockReason: s.blockReason,
+        ),
+      ),
+    );
+    final (sign, text) = switch (isOnline) {
       false when count == 0 => (Sign.offline, l10n.home_offline),
       false => (Sign.offline, l10n.home_waitingInternet(count)),
-      true when count > 0 && _heldForWifi(sync, ref) => (
+      true when count > 0 && wifiOnly && _heldForWifi(blockReason, ref) => (
         Sign.up,
         l10n.home_waitingWifi(count),
       ),

@@ -13,6 +13,9 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_sheet.dart';
 import 'package:oral_collector/shared/widgets/person_row.dart';
+import 'package:oral_collector/shared/widgets/status_banner.dart';
+
+import '../../../../support/upload_progress.dart';
 
 class _Storytellers extends ProjectStorytellersNotifier {
   _Storytellers(this._initial);
@@ -58,6 +61,7 @@ Future<Object? Function()> _open(
   bool online = true,
   String? chosenId,
   bool showAddNew = false,
+  SyncNotifier? sync,
 }) async {
   Object? picked;
   await t.pumpWidget(
@@ -69,7 +73,7 @@ Future<Object? Function()> _open(
           ),
         ),
         syncNotifierProvider.overrideWith(
-          () => _Sync(SyncState(isOnline: online)),
+          () => sync ?? _Sync(SyncState(isOnline: online)),
         ),
         recentStorytellersProvider.overrideWith((_) async => recent),
       ],
@@ -108,6 +112,23 @@ Future<Object? Function()> _open(
 
 void main() {
   final everyone = [_joaquim, _antonio, _jorge, _iraci, _teresa];
+
+  testWidgets('progress leaves the picker alone, the internet still moves it', (
+    t,
+  ) async {
+    final sync = UploadingSync();
+    await _open(t, sync: sync);
+
+    expect(await buildsOf<StorytellerPickerSheet>(t, sync.advance), 0);
+
+    sync.connect(false);
+    await t.pump();
+    expect(find.byType(StatusBanner), findsOneWidget);
+
+    sync.connect(true);
+    await t.pump();
+    expect(find.byType(StatusBanner), findsNothing);
+  });
 
   testWidgets('recent ones come first, then the rest without repeats', (
     t,
