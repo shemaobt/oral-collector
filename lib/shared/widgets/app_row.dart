@@ -52,6 +52,7 @@ class AppRow extends StatelessWidget {
     this.detail,
     this.state,
     this.below,
+    this.detailWraps = false,
     this.destructive = false,
     this.muted = false,
   });
@@ -63,6 +64,7 @@ class AppRow extends StatelessWidget {
   final String? detail;
   final Widget? state;
   final Widget? below;
+  final bool detailWraps;
   final bool destructive;
   final bool muted;
 
@@ -102,7 +104,11 @@ class AppRow extends StatelessWidget {
                   DefaultTextStyle.merge(
                     style: text.bodySmall?.copyWith(color: colors.secondary),
                     maxLines: kind.detailLines,
-                    child: _Detail(lead: detailLead, rest: detail),
+                    child: detailWraps
+                        ? _Unlimited(
+                            child: _Detail(lead: detailLead, rest: detail),
+                          )
+                        : _Detail(lead: detailLead, rest: detail),
                   ),
               ],
             ),
@@ -153,10 +159,47 @@ class _Detail extends StatelessWidget {
     final rest = this.rest;
     final lead = this.lead;
     if (lead == null || rest == null) return Text(lead ?? rest!);
-    return NameAndState(
-      adjacent: true,
-      name: Text('$lead · '),
-      state: Text(rest),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final style = DefaultTextStyle.of(context).style;
+        final figures = TextPainter(
+          text: TextSpan(text: ' · $rest', style: style),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final fits = figures.width <= box.maxWidth;
+        figures.dispose();
+        if (fits) {
+          return NameAndState(
+            adjacent: true,
+            name: Text(lead),
+            state: Text(' · $rest'),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(lead, maxLines: 1, overflow: TextOverflow.ellipsis),
+            _Unlimited(child: Text(rest)),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Unlimited extends StatelessWidget {
+  const _Unlimited({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context);
+    return DefaultTextStyle(
+      style: style.style,
+      textAlign: style.textAlign,
+      child: child,
     );
   }
 }

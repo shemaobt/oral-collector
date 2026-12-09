@@ -18,6 +18,7 @@ import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/services/confirmation_draft_store.dart';
 import '../../data/services/direct_recording_uploader.dart';
+import '../../data/services/recovery_coordinator.dart';
 import '../../domain/entities/classification.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/server_recording.dart';
@@ -229,6 +230,7 @@ class SaveRecordingNotifier
       _busy = false;
       state = state.copyWith(sending: false);
       state = state.copyWith(stoppedAt: await _stoppedAt());
+      await ref.read(recoveryCoordinatorProvider).refresh();
       rethrow;
     }
   }

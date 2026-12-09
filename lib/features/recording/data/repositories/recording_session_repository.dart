@@ -35,10 +35,35 @@ class RecordingSessionRepository {
     )..where((t) => t.status.equals('active'))).get();
   }
 
-  Future<List<RecordingSession>> findCrashedSessions(String userId) {
+  Future<List<RecordingSession>> findCrashedSessions(
+    String userId, {
+    String? activeProjectId,
+  }) {
+    final audio = _db.recordingSessions.finalizedAudioPath;
+    final stopped = _db.selectOnly(_db.localRecordings)
+      ..addColumns([_db.localRecordings.localFilePath])
+      ..where(
+        _db.localRecordings.uploadStatus.equals('web_uploading') &
+            _db.localRecordings.userId.equals(userId) &
+            _db.localRecordings.projectId.equals(activeProjectId ?? ''),
+      );
     return (_db.select(_db.recordingSessions)
-          ..where((t) => t.status.equals('crashed') & t.userId.equals(userId))
+          ..where(
+            (t) =>
+                t.status.equals('crashed') &
+                t.userId.equals(userId) &
+                (audio.isNull() | audio.isNotInQuery(stopped)),
+          )
           ..orderBy([(t) => OrderingTerm.desc(t.startedAt)]))
+        .get();
+  }
+
+  Future<List<RecordingSession>> findKeptByAudio(String audioKey) {
+    return (_db.select(_db.recordingSessions)..where(
+          (t) =>
+              t.status.equals('crashed') &
+              t.finalizedAudioPath.equals(audioKey),
+        ))
         .get();
   }
 
