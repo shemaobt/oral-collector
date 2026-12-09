@@ -33,7 +33,6 @@ class EntranceGlass extends StatelessWidget {
   static const double _blur = 16;
   static const double _page = 0.74;
   static const double _gap = 18;
-  static const double _fadeStart = 0.6;
   static const EdgeInsets _padding = EdgeInsets.fromLTRB(16, 22, 16, 40);
 
   final double sheetTop;
@@ -91,7 +90,7 @@ class EntranceGlass extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      stops: const [_fadeStart, 1],
+                      stops: [(top / photoHeight).clamp(0.0, 1.0), 1],
                       colors: [
                         colors.background.withValues(alpha: 0),
                         colors.background,

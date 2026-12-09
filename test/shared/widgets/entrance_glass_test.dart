@@ -27,6 +27,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the photo fades from the top of the sheet, inset included', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 59);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: EntranceGlass(sheetTop: 178, children: [TextField()]),
+        ),
+      ),
+    );
+
+    final fade = tester
+        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+        .map((w) => w.decoration)
+        .whereType<BoxDecoration>()
+        .map((d) => d.gradient)
+        .whereType<LinearGradient>()
+        .single;
+    expect(fade.stops!.first, (59 + 178) / EntranceGlass.photoHeight);
+  });
+
   testWidgets(
     'the photo panel is 540 wide and names the app on a ringed glass card',
     (tester) async {
