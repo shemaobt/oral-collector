@@ -34,6 +34,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/importe
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/import_drop_zone.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/web_import_drop.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/web_import_entry.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
@@ -1409,30 +1411,50 @@ void main() {
       expect(genreSquare(l10nEn.recording_unclassified), findsNothing);
     });
 
-    testWidgets('a value that wraps leaves the field names level', (
+    testWidgets('each field of a file has room for its value at 1280', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await dropOnWeb(tester, 1);
       await open(tester, l10nEn.import_genreField, 0);
       await chooseNarrative(tester);
 
-      final fields = [
-        l10nEn.import_genreField,
-        l10nEn.import_speechField,
-        l10nEn.import_toldByField,
-      ].map((label) => fieldOf(label, 0)).toList();
+      final genre = fieldOf(l10nEn.import_genreField, 0);
+      final speech = fieldOf(l10nEn.import_speechField, 0);
+      final told = fieldOf(l10nEn.import_toldByField, 0);
+      final line = tester.getSize(told).height;
+      expect(tester.getSize(genre).height, line);
+      expect(tester.getSize(speech).height, line);
+      expect(tester.getSize(speech).width, tester.getSize(told).width);
       expect(
-        tester.getSize(fields.first).height,
-        greaterThan(tester.getSize(fields.last).height),
+        tester.getSize(genre).width,
+        greaterThan(tester.getSize(speech).width),
       );
-      final names = find.byWidgetPredicate(
-        (w) => w is AppLabelled && w.label != l10nEn.recording_description,
+      expect(
+        tester.getTopLeft(speech).dy,
+        greaterThan(tester.getTopLeft(genre).dy),
       );
-      expect(names, findsNWidgets(3));
-      expect({
-        for (var i = 0; i < 3; i++) tester.getTopLeft(names.at(i)).dy,
-      }, hasLength(1));
+      expect(tester.getTopLeft(speech).dy, tester.getTopLeft(told).dy);
     });
+
+    for (final (width, beside) in [(1100.0, true), (1023.0, false)]) {
+      testWidgets('at $width wide the drop zone is '
+          '${beside ? 'beside' : 'under'} the list', (tester) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await dropOnWeb(tester, 1);
+
+        final list = tester.getRect(find.byType(WebImportEntry));
+        final drop = tester.getRect(find.byType(WebImportDrop));
+        expect(
+          beside ? drop.left >= list.right : drop.top >= list.bottom,
+          true,
+        );
+      });
+    }
 
     testWidgets('while sending, each file says how it stands, one at a time', (
       tester,
