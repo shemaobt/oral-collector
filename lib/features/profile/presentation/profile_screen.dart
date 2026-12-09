@@ -196,68 +196,71 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     }
 
     return Scaffold(
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 700;
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 700;
 
-          return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              SpacingScale.s16,
-              MediaQuery.of(context).padding.top + 6,
-              SpacingScale.s16,
-              SpacingScale.s40 + MediaQuery.paddingOf(context).bottom,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: isWide ? 1000 : 800),
-                child: Column(
-                  children: [
-                    const _BackRow(),
-                    const SizedBox(height: _pageGap),
-                    header,
-                    const SizedBox(height: _pageGap),
-                    if (isAdmin) ...[
-                      const _AdminSection(),
-                      const SizedBox(height: SpacingScale.s24),
-                    ],
-                    if (isWide) ...[
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              children: [
-                                syncSection,
-                                const SizedBox(height: SpacingScale.s24),
-                                const DeviceGroup(),
-                                const SizedBox(height: SpacingScale.s24),
-                              ],
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                SpacingScale.s16,
+                6,
+                SpacingScale.s16,
+                SpacingScale.s40 + MediaQuery.paddingOf(context).bottom,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: isWide ? 1000 : 800),
+                  child: Column(
+                    children: [
+                      const _BackRow(),
+                      const SizedBox(height: _pageGap),
+                      header,
+                      const SizedBox(height: _pageGap),
+                      if (isAdmin) ...[
+                        const _AdminSection(),
+                        const SizedBox(height: SpacingScale.s24),
+                      ],
+                      if (isWide) ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  syncSection,
+                                  const SizedBox(height: SpacingScale.s24),
+                                  const DeviceGroup(),
+                                  const SizedBox(height: SpacingScale.s24),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: SpacingScale.s24),
-                          Expanded(child: accountSection),
-                        ],
-                      ),
-                    ] else ...[
-                      syncSection,
-                      const SizedBox(height: SpacingScale.s24),
-                      const DeviceGroup(),
-                      const SizedBox(height: SpacingScale.s24),
-                      accountSection,
-                    ],
-                    if (version != null)
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          top: _pageGap + SpacingScale.s4,
+                            const SizedBox(width: SpacingScale.s24),
+                            Expanded(child: accountSection),
+                          ],
                         ),
-                        child: version,
-                      ),
-                  ],
+                      ] else ...[
+                        syncSection,
+                        const SizedBox(height: SpacingScale.s24),
+                        const DeviceGroup(),
+                        const SizedBox(height: SpacingScale.s24),
+                        accountSection,
+                      ],
+                      if (version != null)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: _pageGap + SpacingScale.s4,
+                          ),
+                          child: version,
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
