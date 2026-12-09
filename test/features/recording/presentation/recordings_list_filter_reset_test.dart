@@ -227,7 +227,9 @@ void main() {
   });
 
   testWidgets('a search typed stays, and the keyboard stays shut, after '
-      'something opened over the whole app closes', (tester) async {
+      '«Filtrar» opens something over the whole app and it closes', (
+    tester,
+  ) async {
     await pumpChild(
       tester,
       Navigator(
@@ -245,18 +247,15 @@ void main() {
       find.bySemanticsLabel('Filter by genre, storyteller or who recorded'),
     );
     await tester.pump(const Duration(seconds: 1));
-    final context = tester.element(find.byType(RecordingsListScreen));
-    Navigator.of(context, rootNavigator: true).pop();
+    Navigator.of(
+      tester.element(find.byType(RecordingsListScreen)),
+      rootNavigator: true,
+    ).pop();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-      'hunter',
-    );
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
-      isFalse,
-    );
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, 'hunter');
+    expect(field.focusNode.hasFocus, isFalse);
 
     await tester.tap(find.byType(TextField));
     await tester.pump();
