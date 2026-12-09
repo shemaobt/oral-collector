@@ -1329,7 +1329,6 @@
   "register_elderAuthority": "Elder / Authority",
   "register_religiousWorship": "Religious / Worship",
   "locale_selectLanguage": "Language",
-  "filter_missingDescription": "Missing description",
   "detail_duration": "Duration",
   "detail_size": "Size",
   "detail_cleaning": "Cleaning",
@@ -1352,27 +1351,18 @@
   "recording_sensitivityLow": "Low",
   "recording_sensitivityMed": "Med",
   "recording_sensitivityHigh": "High",
-  "recording_stopRecording": "Stop recording",
   "recording_stop": "Stop and save",
   "recording_resume": "Continue",
   "recording_resumeSpoken": "Continue recording",
   "recording_minimize": "Minimize",
   "recording_minimizeSpoken": "Minimize. The recording keeps going while you use the app",
   "recording_pause": "Pause",
-  "quickRecord_subtitle": "Classify later",
   "classify_action": "Classify",
-  "classify_success": "Recording classified",
   "classify_selectRegister": "Select register",
-  "classify_secondaryNote": "Only the predominant classification counts toward genre time totals.",
-  "classify_secondaryGenre": "Secondary genre",
-  "classify_secondarySubcategory": "Secondary subcategory",
-  "classify_secondaryRegister": "Secondary register",
-  "classify_clearAlternative": "Clear alternative",
   "recording_secondaryRemoved": "Alternative classification removed",
   "recording_secondaryCollisionBanner": "This recording's primary and secondary classifications are the same. Clear the secondary or change the primary to sync.",
   "recording_unclassified": "Unclassified",
   "recording_unclassifiedDesc": "Recordings pending classification",
-  "recording_unclassifiedSubcategoryDesc": "Holds recordings still waiting to be classified",
   "recording_selectMicrophone": "Microphone",
   "recording_builtInMicrophone": "Device default",
   "recording_micPermissionNeeded": "Allow the microphone to see the list.",
@@ -1405,14 +1395,6 @@
       }
     }
   },
-  "recording_savedAt": "Saved at {time}",
-  "@recording_savedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recording_continuedInBackground": "The recording continued in the background.",
   "recording_cancel": "Cancel",
   "recording_finishFirst": "You're recording. Finish first.",
@@ -1421,10 +1403,6 @@
   },
   "recording_inProgressNotificationTitle": "Recording in progress",
   "recording_inProgressNotificationBody": "Tap to return to the app",
-  "recording_finalizing": "Finalizing recording…",
-  "recording_combiningSegments": "Combining segments…",
-  "recording_compressingAudio": "Compressing audio…",
-  "recording_finalizationDegradedHint": "Audio quality may be reduced.",
   "recording_notSavedTitle": "Couldn't save",
   "recording_notSavedKept": "The audio was kept in «To save». You can save it from there.",
   "recording_seeKept": "See To save",
@@ -1434,24 +1412,14 @@
   "recording_micRefusedWebHint": "Allow the microphone in the padlock next to the address.",
   "recording_browserCannotKeepTitle": "This browser can't keep the recording",
   "recording_browserCannotKeepBody": "Leave the private window, free up space on the device or use another browser.",
-  "recording_finalizationFailedBody": "We tried to recover the audio but no segments were available.",
-  "recording_finalizationFailedBodyPipeline": "We couldn't finish processing this recording. It is kept in your unsaved recordings.",
   "recording_finalizationErrorBack": "Back",
   "recording_savingRecording": "Saving",
   "@recording_savingRecording": {
     "description": "Headline shown under the timer while audio is being finalized after stop"
   },
-  "recording_processingYourAudio": "Processing your audio",
-  "@recording_processingYourAudio": {
-    "description": "Title of the inline status card shown in place of pause/stop controls during finalization"
-  },
   "recording_dontCloseSaveNext": "Don't close the app. The form opens next.",
   "@recording_dontCloseSaveNext": {
     "description": "Body copy reassuring the user that the save screen will appear automatically"
-  },
-  "recording_stageShortFinalizing": "FINALIZING",
-  "@recording_stageShortFinalizing": {
-    "description": "Short uppercase tag shown on the right of the inline finalization card"
   },
   "recording_stageShortCombining": "COMBINING",
   "@recording_stageShortCombining": {

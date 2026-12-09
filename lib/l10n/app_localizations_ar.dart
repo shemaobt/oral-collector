@@ -2492,9 +2492,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get locale_selectLanguage => 'اللغة';
 
   @override
-  String get filter_missingDescription => 'بدون وصف';
-
-  @override
   String get detail_duration => 'المدة';
 
   @override
@@ -2556,9 +2553,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_sensitivityHigh => 'مرتفع';
 
   @override
-  String get recording_stopRecording => 'إيقاف التسجيل';
-
-  @override
   String get recording_stop => 'إيقاف وحفظ';
 
   @override
@@ -2578,32 +2572,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_pause => 'إيقاف مؤقت';
 
   @override
-  String get quickRecord_subtitle => 'تصنيف لاحقاً';
-
-  @override
   String get classify_action => 'تصنيف';
 
   @override
-  String get classify_success => 'تم تصنيف التسجيل';
-
-  @override
   String get classify_selectRegister => 'اختر السجل';
-
-  @override
-  String get classify_secondaryNote =>
-      'فقط التصنيف السائد يُحتسب في إجماليات زمن النوع.';
-
-  @override
-  String get classify_secondaryGenre => 'النوع الثانوي';
-
-  @override
-  String get classify_secondarySubcategory => 'الفئة الفرعية الثانوية';
-
-  @override
-  String get classify_secondaryRegister => 'السجل الثانوي';
-
-  @override
-  String get classify_clearAlternative => 'مسح البديل';
 
   @override
   String get recording_secondaryRemoved => 'تمت إزالة التصنيف البديل';
@@ -2617,10 +2589,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_unclassifiedDesc => 'تسجيلات بانتظار التصنيف';
-
-  @override
-  String get recording_unclassifiedSubcategoryDesc =>
-      'يضم التسجيلات التي لا تزال بانتظار التصنيف';
 
   @override
   String get recording_selectMicrophone => 'الميكروفون';
@@ -2691,11 +2659,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String recording_savedAt(String time) {
-    return 'تم الحفظ في $time';
-  }
-
-  @override
   String get recording_continuedInBackground => 'استمر التسجيل في الخلفية.';
 
   @override
@@ -2709,18 +2672,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_inProgressNotificationBody => 'اضغط للعودة إلى التطبيق';
-
-  @override
-  String get recording_finalizing => 'إنهاء التسجيل…';
-
-  @override
-  String get recording_combiningSegments => 'دمج الأجزاء…';
-
-  @override
-  String get recording_compressingAudio => 'ضغط الصوت…';
-
-  @override
-  String get recording_finalizationDegradedHint => 'قد تكون جودة الصوت منخفضة.';
 
   @override
   String get recording_notSavedTitle => 'تعذّر الحفظ';
@@ -2754,28 +2705,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'اخرج من النافذة الخاصة أو وفّر مساحة على الجهاز أو استخدم متصفحًا آخر.';
 
   @override
-  String get recording_finalizationFailedBody =>
-      'حاولنا استرداد الصوت لكن لم تكن هناك أجزاء متاحة.';
-
-  @override
-  String get recording_finalizationFailedBodyPipeline =>
-      'لم نتمكن من إنهاء معالجة هذا التسجيل. إنه محفوظ ضمن تسجيلاتك غير المحفوظة.';
-
-  @override
   String get recording_finalizationErrorBack => 'رجوع';
 
   @override
   String get recording_savingRecording => 'جارٍ الحفظ';
 
   @override
-  String get recording_processingYourAudio => 'جارٍ معالجة الصوت';
-
-  @override
   String get recording_dontCloseSaveNext =>
       'لا تغلق التطبيق. ستُفتح البطاقة بعد ذلك.';
-
-  @override
-  String get recording_stageShortFinalizing => 'الإنهاء';
 
   @override
   String get recording_stageShortCombining => 'الدمج';

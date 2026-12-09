@@ -2379,9 +2379,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get locale_selectLanguage => 'Tokples';
 
   @override
-  String get filter_missingDescription => 'I no gat stori';
-
-  @override
   String get detail_duration => 'Hamas longpela taim';
 
   @override
@@ -2439,9 +2436,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_sensitivityHigh => 'Antap';
 
   @override
-  String get recording_stopRecording => 'Stopim rekodim';
-
-  @override
   String get recording_stop => 'Stopim na sevim';
 
   @override
@@ -2461,32 +2455,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_pause => 'Stopim liklik';
 
   @override
-  String get quickRecord_subtitle => 'Makim kain bihain';
-
-  @override
   String get classify_action => 'Makim Kain';
 
   @override
-  String get classify_success => 'Rekoding i gat kain pinis';
-
-  @override
   String get classify_selectRegister => 'Makim rejista';
-
-  @override
-  String get classify_secondaryNote =>
-      'Nambawan klasifikesen tasol i kaunim long taim bilong senre.';
-
-  @override
-  String get classify_secondaryGenre => 'Namba tu senre';
-
-  @override
-  String get classify_secondarySubcategory => 'Namba tu liklik klas';
-
-  @override
-  String get classify_secondaryRegister => 'Namba tu rejista';
-
-  @override
-  String get classify_clearAlternative => 'Rausim narapela';
 
   @override
   String get recording_secondaryRemoved => 'Rausim pinis narapela klasifikesen';
@@ -2501,10 +2473,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_unclassifiedDesc =>
       'Ol rekoding i wet long makim kain bilong ol';
-
-  @override
-  String get recording_unclassifiedSubcategoryDesc =>
-      'I holim ol rekoding i wet yet long makim kain bilong ol';
 
   @override
   String get recording_selectMicrophone => 'Maikrofon';
@@ -2576,11 +2544,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String recording_savedAt(String time) {
-    return 'Sef long $time';
-  }
-
-  @override
   String get recording_continuedInBackground => 'Rekod i go het long baksait.';
 
   @override
@@ -2595,19 +2558,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_inProgressNotificationBody =>
       'Tasim bilong go bek long ap';
-
-  @override
-  String get recording_finalizing => 'I pinisim rekoding…';
-
-  @override
-  String get recording_combiningSegments => 'I bungim ol hap…';
-
-  @override
-  String get recording_compressingAudio => 'I sotim audio…';
-
-  @override
-  String get recording_finalizationDegradedHint =>
-      'Audio kuality inap kamap liklik.';
 
   @override
   String get recording_notSavedTitle => 'I no inap sevim';
@@ -2642,29 +2592,14 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Lusim praivet windo, mekim spes long fon o yusim narapela brausa.';
 
   @override
-  String get recording_finalizationFailedBody =>
-      'Mipela traim long kisim bek audio tasol i nogat ol hap.';
-
-  @override
-  String get recording_finalizationFailedBodyPipeline =>
-      'Mipela i no inap pinisim wok long dispela rekoding. Em i stap long ol rekoding yu no bin sevim.';
-
-  @override
   String get recording_finalizationErrorBack => 'Go bek';
 
   @override
   String get recording_savingRecording => 'I sevim';
 
   @override
-  String get recording_processingYourAudio =>
-      'Wok long stretim audio bilong yu';
-
-  @override
   String get recording_dontCloseSaveNext =>
       'Noken pasim ep. Pom bai i op bihain liklik.';
-
-  @override
-  String get recording_stageShortFinalizing => 'PINISIM';
 
   @override
   String get recording_stageShortCombining => 'BUNGIM';

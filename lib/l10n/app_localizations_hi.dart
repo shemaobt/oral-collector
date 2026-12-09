@@ -2387,9 +2387,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get locale_selectLanguage => 'भाषा';
 
   @override
-  String get filter_missingDescription => 'विवरण नहीं है';
-
-  @override
   String get detail_duration => 'अवधि';
 
   @override
@@ -2447,9 +2444,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_sensitivityHigh => 'उच्च';
 
   @override
-  String get recording_stopRecording => 'रिकॉर्डिंग बंद करें';
-
-  @override
   String get recording_stop => 'रोकें और सहेजें';
 
   @override
@@ -2469,32 +2463,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_pause => 'रोकें';
 
   @override
-  String get quickRecord_subtitle => 'बाद में वर्गीकृत करें';
-
-  @override
   String get classify_action => 'वर्गीकृत करें';
 
   @override
-  String get classify_success => 'रिकॉर्डिंग वर्गीकृत हो गई';
-
-  @override
   String get classify_selectRegister => 'रजिस्टर चुनें';
-
-  @override
-  String get classify_secondaryNote =>
-      'शैली समय योग में केवल प्रमुख वर्गीकरण ही गिना जाता है।';
-
-  @override
-  String get classify_secondaryGenre => 'द्वितीयक शैली';
-
-  @override
-  String get classify_secondarySubcategory => 'द्वितीयक उपश्रेणी';
-
-  @override
-  String get classify_secondaryRegister => 'द्वितीयक रजिस्टर';
-
-  @override
-  String get classify_clearAlternative => 'वैकल्पिक साफ़ करें';
 
   @override
   String get recording_secondaryRemoved => 'वैकल्पिक वर्गीकरण हटा दिया गया';
@@ -2509,10 +2481,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_unclassifiedDesc =>
       'वर्गीकरण की प्रतीक्षा में रिकॉर्डिंग्स';
-
-  @override
-  String get recording_unclassifiedSubcategoryDesc =>
-      'उन रिकॉर्डिंग्स को रखता है जो अब भी वर्गीकरण की प्रतीक्षा में हैं';
 
   @override
   String get recording_selectMicrophone => 'माइक्रोफ़ोन';
@@ -2584,11 +2552,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String recording_savedAt(String time) {
-    return '$time पर सहेजा गया';
-  }
-
-  @override
   String get recording_continuedInBackground =>
       'रिकॉर्डिंग पृष्ठभूमि में जारी रही।';
 
@@ -2605,19 +2568,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_inProgressNotificationBody =>
       'ऐप पर लौटने के लिए टैप करें';
-
-  @override
-  String get recording_finalizing => 'रिकॉर्डिंग समाप्त की जा रही है…';
-
-  @override
-  String get recording_combiningSegments => 'खंडों को मिलाया जा रहा है…';
-
-  @override
-  String get recording_compressingAudio => 'ऑडियो संपीड़ित किया जा रहा है…';
-
-  @override
-  String get recording_finalizationDegradedHint =>
-      'ऑडियो गुणवत्ता कम हो सकती है।';
 
   @override
   String get recording_notSavedTitle => 'सहेजा नहीं जा सका';
@@ -2652,28 +2602,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'निजी विंडो से बाहर आएँ, डिवाइस में जगह खाली करें या कोई दूसरा ब्राउज़र इस्तेमाल करें।';
 
   @override
-  String get recording_finalizationFailedBody =>
-      'हमने ऑडियो पुनर्प्राप्त करने का प्रयास किया लेकिन कोई खंड उपलब्ध नहीं था।';
-
-  @override
-  String get recording_finalizationFailedBodyPipeline =>
-      'हम इस रिकॉर्डिंग की प्रोसेसिंग पूरी नहीं कर सके। यह आपकी बिना सहेजी रिकॉर्डिंग में रखी है।';
-
-  @override
   String get recording_finalizationErrorBack => 'वापस';
 
   @override
   String get recording_savingRecording => 'सहेजा जा रहा है';
 
   @override
-  String get recording_processingYourAudio => 'आपका ऑडियो प्रोसेस हो रहा है';
-
-  @override
   String get recording_dontCloseSaveNext =>
       'ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।';
-
-  @override
-  String get recording_stageShortFinalizing => 'समापन';
 
   @override
   String get recording_stageShortCombining => 'संयोजन';
