@@ -62,6 +62,11 @@ class WebImportList extends StatelessWidget {
         : ImportSendState.queued;
   }
 
+  ImportSendState? _idleStateOf(FileImportEntry entry) {
+    final state = _stateOf(entry);
+    return state == ImportSendState.queued ? null : state;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -105,11 +110,7 @@ class WebImportList extends StatelessWidget {
                         flagged: errorEntryIds.contains(entry.id),
                         onRemove: () => onRemove(entry.id),
                         onPick: (field) => onPick(entry, field),
-                        state:
-                            failedEntryId != null ||
-                                sentEntryIds.contains(entry.id)
-                            ? _stateOf(entry)
-                            : null,
+                        state: _idleStateOf(entry),
                       ),
                     ],
                   ],
