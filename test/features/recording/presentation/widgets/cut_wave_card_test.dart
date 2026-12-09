@@ -137,6 +137,68 @@ void main() {
       expect((marks.last.end - at(91)) * wave.width, closeTo(10, 1));
     });
 
+    bool shown(WidgetTester tester, Key key) => tester
+        .widget<Visibility>(
+          find.ancestor(of: find.byKey(key), matching: find.byType(Visibility)),
+        )
+        .visible;
+
+    Future<void> openAtZoom(
+      WidgetTester tester, {
+      required String zoom,
+      required double playhead,
+      required ExcludeRangeDraft stretch,
+    }) async {
+      await pumpCard(tester, playhead: playhead);
+      await tester.tap(find.text(zoom));
+      await tester.pump();
+      await pumpCard(tester, playhead: playhead, marking: stretch);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opened at 2× with the playhead at the view edge, both show', (
+      tester,
+    ) async {
+      await openAtZoom(
+        tester,
+        zoom: '2×',
+        playhead: at(96),
+        stretch: (start: at(95.5), end: at(96.5)),
+      );
+
+      expect(shown(tester, kStretchStartDiscKey), isTrue);
+      expect(shown(tester, kStretchEndDiscKey), isTrue);
+      expect(marks, isEmpty);
+    });
+
+    testWidgets('opened at 4× far from the view, both show', (tester) async {
+      await openAtZoom(
+        tester,
+        zoom: '4×',
+        playhead: 0,
+        stretch: (start: at(190), end: at(191.9)),
+      );
+
+      expect(shown(tester, kStretchStartDiscKey), isTrue);
+      expect(shown(tester, kStretchEndDiscKey), isTrue);
+    });
+
+    testWidgets('opened at 2× read right to left, both show', (tester) async {
+      await pumpCard(tester, locale: const Locale('ar'), playhead: at(96));
+      await tester.tap(find.text('2×'));
+      await tester.pump();
+      await pumpCard(
+        tester,
+        locale: const Locale('ar'),
+        playhead: at(96),
+        marking: (start: at(95.5), end: at(96.5)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(shown(tester, kStretchStartDiscKey), isTrue);
+      expect(shown(tester, kStretchEndDiscKey), isTrue);
+    });
+
     testWidgets('can be brought as near as 250 ms, at each zoom', (
       tester,
     ) async {

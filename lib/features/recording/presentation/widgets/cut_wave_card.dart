@@ -96,6 +96,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
   final _content = GlobalKey();
   int _zoomIndex = 0;
   double _grab = 0;
+  bool _framed = false;
 
   @override
   void dispose() {
@@ -106,9 +107,37 @@ class _CutWaveCardState extends State<CutWaveCard> {
   void _keepPlayheadInView(double viewport) {
     if (!_scroll.hasClients) return;
     final content = viewport * waveZooms[_zoomIndex];
+    final marking = widget.marking;
+    if (marking == null) _framed = false;
+    if (marking != null && !_framed) {
+      _framed = true;
+      _frame(marking, content, viewport);
+    }
+    if (marking != null) return;
     final x = widget.playheadFraction * content;
     if (x >= _scroll.offset && x <= _scroll.offset + viewport) return;
     _scroll.jumpTo((x - viewport / 2).clamp(0.0, content - viewport));
+  }
+
+  void _frame(ExcludeRangeDraft m, double content, double viewport) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final a = _lineX(m.start, content, viewport, rtl);
+    final b = _lineX(m.end, content, viewport, rtl);
+    final left = math.min(a, b);
+    final right = math.max(a, b);
+    final shift = right > _inset + viewport
+        ? _inset + viewport - right
+        : math.max(0.0, _inset - left);
+    if (shift == 0) return;
+    _scroll.jumpTo(
+      (_scroll.offset + (rtl ? shift : -shift)).clamp(0.0, content - viewport),
+    );
+  }
+
+  double _lineX(double fraction, double content, double viewport, bool rtl) {
+    final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+    final fromStart = fraction * content - offset;
+    return (rtl ? viewport - fromStart : fromStart) + _inset;
   }
 
   double _fractionAt(Offset global, bool rtl) {
@@ -181,14 +210,8 @@ class _CutWaveCardState extends State<CutWaveCard> {
     double viewport,
     bool rtl,
   ) {
-    final offset = _scroll.hasClients ? _scroll.offset : 0.0;
-    double lineX(double f) {
-      final from = f * content - offset;
-      return (rtl ? viewport - from : from) + _inset;
-    }
-
-    final a = lineX(m.start);
-    final b = lineX(m.end);
+    final a = _lineX(m.start, content, viewport, rtl);
+    final b = _lineX(m.end, content, viewport, rtl);
     if ((a - b).abs() >= 2 * kRangeDiscSize) return (start: a, end: b);
     final lo = kRangeDiscSize / 2;
     final hi = viewport + 2 * _inset - kRangeDiscSize / 2;
