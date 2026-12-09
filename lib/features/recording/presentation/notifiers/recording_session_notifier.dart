@@ -147,7 +147,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   /// estarem escritos.
   String? _webSessionId;
   Timer? _elapsedTimer;
-  Timer? _toastTimer;
   StreamController<double>? _webAmplitudeController;
   StreamSubscription<Amplitude>? _webAmplitudeSub;
   StreamSubscription<RecordState>? _webStateSub;
@@ -296,7 +295,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     }
 
     _elapsedTimer?.cancel();
-    _toastTimer?.cancel();
     await recorder.finish();
     _segRecorder = null;
 
@@ -730,14 +728,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
 
   void _attachRecorderCallbacks(SegmentedRecorder recorder) {
     recorder.onCheckpoint = (totalSaved) {
-      _toastTimer?.cancel();
-      state = state.copyWith(
-        lastCheckpointAt: totalSaved,
-        showCheckpointToast: true,
-      );
-      _toastTimer = Timer(const Duration(seconds: 2), () {
-        state = state.copyWith(showCheckpointToast: false);
-      });
+      state = state.copyWith(lastCheckpointAt: totalSaved);
     };
 
     recorder.onAudioWritten = (audioWritten) {
@@ -780,7 +771,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     try {
       await _abandonResumeInFlight();
       _elapsedTimer?.cancel();
-      _toastTimer?.cancel();
       final elapsed = state.elapsed;
 
       if (ref.read(isWebPlatformProvider)) {
@@ -1318,7 +1308,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   Future<Discarded?> _discard() async {
     await _abandonResumeInFlight();
     _elapsedTimer?.cancel();
-    _toastTimer?.cancel();
     Discarded? trashed;
 
     if (ref.read(isWebPlatformProvider)) {
@@ -1508,7 +1497,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     if (_isStopping || !state.isRecording) return;
 
     _elapsedTimer?.cancel();
-    _toastTimer?.cancel();
     state = state.copyWith(
       isRecording: false,
       isPaused: false,
@@ -1554,7 +1542,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
 
   void _cleanup() {
     _elapsedTimer?.cancel();
-    _toastTimer?.cancel();
     _segRecorder?.dispose();
     _segRecorder = null;
     unawaited(_disposeWebRecorder());

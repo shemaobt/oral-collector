@@ -16,11 +16,7 @@ class FileImportEntry {
     this.subcategoryId,
     this.registerId,
     this.storyteller,
-    String? initialDescription,
-  }) : recordedAt = DateTime.now(),
-       descriptionController = TextEditingController(
-         text: initialDescription ?? '',
-       );
+  }) : recordedAt = DateTime.now();
 
   final String id;
   final String path;
@@ -36,7 +32,7 @@ class FileImportEntry {
   String? registerId;
   Storyteller? storyteller;
 
-  final TextEditingController descriptionController;
+  final TextEditingController descriptionController = TextEditingController();
 
   String? get storytellerId => storyteller?.id;
 
