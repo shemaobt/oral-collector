@@ -577,7 +577,7 @@ void main() {
     expect(failure(), FinalizationErrorKind.finalizationFailed);
     final kept = container.read(interruptedSessionsProvider).single;
     expect(kept.totalDuration, const Duration(seconds: 4));
-    expect(reported.errors.whereType<FinishedJoinFailed>(), hasLength(1));
+    expect(reported.errors.whereType<JoinFailed>(), hasLength(1));
   });
 
   test('a recorder that dies with nothing to read back still says the audio '

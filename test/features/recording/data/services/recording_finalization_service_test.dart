@@ -398,55 +398,86 @@ void main() {
       },
     );
 
-    test(
-      'falls back to first-segment-only when both ffmpeg and pure-Dart fail',
-      () async {
-        final w1 = '${tmp.path}/s1.wav';
-        final junk = '${tmp.path}/junk.wav';
-        await File(w1).writeAsBytes(_buildWavFile([1, 2]));
-        // junk is NOT a WAV (no RIFF header) — pure-Dart concat will fail.
-        await File(junk).writeAsBytes(Uint8List.fromList([0, 0, 0, 0]));
+    test('three pieces that cannot be joined are not saved as the first one: '
+        'it throws and leaves the three pieces as the only files', () async {
+      final pieces = [
+        for (final n in [1, 2, 3]) '${tmp.path}/rec_sess_00$n.m4a',
+      ];
+      for (final (i, piece) in pieces.indexed) {
+        await File(piece).writeAsBytes(utf8.encode('P$i'));
+      }
 
-        final service = RecordingFinalizationService(
+      await expectLater(
+        RecordingFinalizationService(
+          concat: _CopyConcat(copyJoinWorks: false),
+          documentsDirFn: tmpDocsDir,
+          compressFn: okCompress,
+        ).finalize(
+          sessionId: 'sess',
+          segmentPaths: pieces,
+          totalDuration: const Duration(seconds: 30),
+        ),
+        throwsA(isA<JoinFailed>()),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      expect(tmp.listSync().map((e) => e.path).toSet(), pieces.toSet());
+      for (final (i, piece) in pieces.indexed) {
+        expect(await File(piece).readAsString(), 'P$i');
+      }
+    });
+
+    test('three WAV pieces that neither route can join throw', () async {
+      final junk = '${tmp.path}/s1.wav';
+      final w2 = '${tmp.path}/s2.wav';
+      final w3 = '${tmp.path}/s3.wav';
+      await File(junk).writeAsBytes(Uint8List(20));
+      await File(w2).writeAsBytes(_buildWavFile([1, 2]));
+      await File(w3).writeAsBytes(_buildWavFile([5, 6]));
+
+      await expectLater(
+        RecordingFinalizationService(
           concat: _StubConcatService(result: () => null),
           documentsDirFn: tmpDocsDir,
           compressFn: okCompress,
-        );
-
-        final outcome = await service.finalize(
+        ).finalize(
           sessionId: 'sess',
-          segmentPaths: [w1, junk],
+          segmentPaths: [junk, w2, w3],
           totalDuration: const Duration(seconds: 5),
-        );
-
-        expect(outcome, isNotNull);
-        expect(outcome!.degraded, isTrue);
-      },
-    );
-
-    test('for non-WAV multi-segment, pure-Dart fallback does NOT run (concat '
-        'failure falls straight to first segment)', () async {
-      final m1 = '${tmp.path}/s1.m4a';
-      final m2 = '${tmp.path}/s2.m4a';
-      await File(m1).writeAsBytes(Uint8List(8));
-      await File(m2).writeAsBytes(Uint8List(8));
-
-      final service = RecordingFinalizationService(
-        concat: _StubConcatService(result: () => null),
-        documentsDirFn: tmpDocsDir,
-        compressFn: okCompress,
+        ),
+        throwsA(isA<JoinFailed>()),
       );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
 
-      final outcome = await service.finalize(
-        sessionId: 'sess',
-        segmentPaths: [m1, m2],
-        totalDuration: const Duration(seconds: 5),
-      );
+      expect(tmp.listSync().map((e) => e.path).toSet(), {junk, w2, w3});
+    });
 
-      expect(outcome, isNotNull);
-      expect(outcome!.degraded, isTrue);
-      // No compress stage for m4a → result is the first segment as-is.
-      expect(outcome.result.filePath, m1);
+    test('the kept pieces, joined later when the join works, give one '
+        'recording holding the three in order', () async {
+      final pieces = [
+        for (final n in [1, 2, 3]) '${tmp.path}/rec_sess_00$n.m4a',
+      ];
+      for (final (i, piece) in pieces.indexed) {
+        await File(piece).writeAsBytes(utf8.encode('P$i'));
+      }
+      RecordingFinalizationService service(bool works) =>
+          RecordingFinalizationService(
+            concat: _CopyConcat(copyJoinWorks: works),
+            documentsDirFn: tmpDocsDir,
+            compressFn: okCompress,
+          );
+      Future<FinalizationOutcome?> finalize(bool works) =>
+          service(works).finalize(
+            sessionId: 'sess',
+            segmentPaths: pieces,
+            totalDuration: const Duration(seconds: 30),
+          );
+
+      await expectLater(finalize(false), throwsA(isA<JoinFailed>()));
+      final outcome = await finalize(true);
+
+      expect(await File(outcome!.result.filePath).readAsString(), 'P0P1P2');
+      expect(outcome.result.durationSeconds, 30);
     });
   });
 
@@ -689,7 +720,7 @@ void main() {
           totalDuration: const Duration(seconds: 15),
           finishedHead: head,
         ),
-        throwsA(isA<FinishedJoinFailed>()),
+        throwsA(isA<JoinFailed>()),
       );
 
       expect(filesInDocs(), before);
@@ -710,7 +741,7 @@ void main() {
           totalDuration: const Duration(seconds: 15),
           finishedHead: head,
         ),
-        throwsA(isA<FinishedJoinFailed>()),
+        throwsA(isA<JoinFailed>()),
       );
 
       expect(filesInDocs(), before);
