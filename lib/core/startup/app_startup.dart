@@ -16,7 +16,6 @@ final appStartupProvider = FutureProvider<void>((ref) async {
   await Future.wait([
     ref.read(authNotifierProvider.notifier).restoreSession(),
     EntranceGlass.precache(),
-    ref.read(themeModeProvider.notifier).restore(),
   ]);
 });
 
@@ -36,12 +35,10 @@ class StartupSplash extends ConsumerWidget {
       view: View.of(context),
       child: Builder(
         builder: (context) {
-          final dark = switch (mode) {
-            ThemeMode.dark => true,
-            ThemeMode.light => false,
-            ThemeMode.system =>
-              MediaQuery.platformBrightnessOf(context) == Brightness.dark,
-          };
+          final dark =
+              mode == ThemeMode.dark ||
+              mode == ThemeMode.system &&
+                  MediaQuery.platformBrightnessOf(context) == Brightness.dark;
           final theme = dark ? AppTheme.darkTheme : AppTheme.lightTheme;
           return Directionality(
             textDirection: TextDirection.ltr,
@@ -79,4 +76,12 @@ class _OpeningMark extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> runAppWithSavedTheme(
+  ProviderContainer container,
+  Widget app,
+) async {
+  await container.read(themeModeProvider.notifier).restore();
+  runApp(UncontrolledProviderScope(container: container, child: app));
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' show ThemeMode;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,9 +14,13 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   ThemeMode build() => ThemeMode.system;
 
   Future<void> restore() async {
-    final prefs = await SharedPreferences.getInstance();
-    final name = prefs.getString(_kThemeModeKey);
-    state = ThemeMode.values.asNameMap()[name] ?? ThemeMode.system;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final name = prefs.getString(_kThemeModeKey);
+      state = ThemeMode.values.asNameMap()[name] ?? ThemeMode.system;
+    } on PlatformException {
+      state = ThemeMode.system;
+    }
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

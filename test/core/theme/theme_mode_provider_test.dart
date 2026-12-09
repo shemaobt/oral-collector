@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/theme_mode_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/failing_preferences.dart';
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -15,34 +17,24 @@ void main() {
   }
 
   test('with no choice saved the app follows the device', () async {
-    final container = await opened();
-
-    expect(container.read(themeModeProvider), ThemeMode.system);
+    expect((await opened()).read(themeModeProvider), ThemeMode.system);
   });
 
-  for (final mode in [ThemeMode.dark, ThemeMode.light]) {
-    test(
-      'a saved «${mode.name}» is the choice after the app reopens',
-      () async {
-        final first = await opened();
-        await first.read(themeModeProvider.notifier).setThemeMode(mode);
-        expect(first.read(themeModeProvider), mode);
+  test('the choice is kept; the device again forgets it', () async {
+    for (final mode in [ThemeMode.dark, ThemeMode.light, ThemeMode.system]) {
+      await (await opened())
+          .read(themeModeProvider.notifier)
+          .setThemeMode(mode);
 
-        final reopened = await opened();
+      expect((await opened()).read(themeModeProvider), mode);
+    }
+  });
 
-        expect(reopened.read(themeModeProvider), mode);
-      },
-    );
-  }
+  test('unreadable preferences leave the device\'s theme', () async {
+    FailingPreferences.install(unreadable: true);
+    SharedPreferences.resetStatic();
+    addTearDown(SharedPreferences.resetStatic);
 
-  test('choosing the device again forgets the earlier choice', () async {
-    final first = await opened();
-    final notifier = first.read(themeModeProvider.notifier);
-    await notifier.setThemeMode(ThemeMode.dark);
-    await notifier.setThemeMode(ThemeMode.system);
-
-    final reopened = await opened();
-
-    expect(reopened.read(themeModeProvider), ThemeMode.system);
+    expect((await opened()).read(themeModeProvider), ThemeMode.system);
   });
 }

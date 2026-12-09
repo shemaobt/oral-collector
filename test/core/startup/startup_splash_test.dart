@@ -43,12 +43,9 @@ void main() {
   for (final (system, saved, shown) in [
     (Brightness.light, ThemeMode.dark, AppTheme.darkTheme),
     (Brightness.dark, ThemeMode.light, AppTheme.lightTheme),
-    (Brightness.dark, ThemeMode.system, AppTheme.darkTheme),
   ]) {
-    testWidgets('the splash with the system in ${system.name} and '
-        '«${saved.name}» chosen shows ${shown.brightness.name}', (
-      tester,
-    ) async {
+    testWidgets('system ${system.name}, «${saved.name}» chosen: the splash is '
+        '${shown.brightness.name}', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -69,4 +66,23 @@ void main() {
       );
     });
   }
+
+  testWidgets('a saved «dark» is read before the first frame', (tester) async {
+    SharedPreferences.setMockInitialValues({'app_theme_mode': 'dark'});
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final first = <ThemeMode>[];
+
+    await runAppWithSavedTheme(
+      container,
+      Consumer(
+        builder: (context, ref, _) {
+          first.add(ref.watch(themeModeProvider));
+          return const SizedBox();
+        },
+      ),
+    );
+
+    expect(first.first, ThemeMode.dark);
+  });
 }

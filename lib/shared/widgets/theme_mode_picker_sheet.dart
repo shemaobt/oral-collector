@@ -39,7 +39,7 @@ class ThemeModePickerSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            PickerTitle(title: l10n.profile_appearance, closable: !window),
+            PickerTitle(title: l10n.profile_appearance),
             for (final mode in ThemeMode.values)
               PickerRow(
                 label: themeModeLabel(l10n, mode),

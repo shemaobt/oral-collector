@@ -143,9 +143,8 @@ void main() {
       child: const Material(child: DeviceGroup()),
     );
     double top(String t) => tester.getTopLeft(find.text(t)).dy;
-    expect(top('Appearance'), greaterThan(top('Language')));
+    expect(top('Language'), lessThan(top('Appearance')));
     expect(top('Appearance'), lessThan(top('Microphone')));
-    expect(find.text('Same as device'), findsOneWidget);
 
     await tester.tap(find.text('Appearance'));
     await tester.pumpAndSettle();

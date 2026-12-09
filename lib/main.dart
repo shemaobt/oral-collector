@@ -74,12 +74,7 @@ void main() {
         }
       }
 
-      runApp(
-        UncontrolledProviderScope(
-          container: container,
-          child: const OralCollectorApp(),
-        ),
-      );
+      await runAppWithSavedTheme(container, const OralCollectorApp());
     },
     (error, stack) {
       developer.log(

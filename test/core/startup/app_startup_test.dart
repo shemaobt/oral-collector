@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/startup/app_startup.dart';
 import 'package:oral_collector/shared/widgets/entrance_glass.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class _NoSession extends AuthNotifier {
   @override
@@ -16,7 +15,6 @@ void main() {
   testWidgets(
     'the startup gate opens only after the entrance photo is decoded',
     (tester) async {
-      SharedPreferences.setMockInitialValues({});
       final cache = PaintingBinding.instance.imageCache..clear();
       final container = ProviderContainer(
         overrides: [authNotifierProvider.overrideWith(_NoSession.new)],

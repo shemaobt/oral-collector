@@ -1,6 +1,7 @@
 import 'dart:async' show Completer;
 
 import 'package:cross_file/cross_file.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -16,6 +17,7 @@ import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/providers/http_client_provider.dart';
 import 'package:oral_collector/core/providers/secure_storage_provider.dart';
+import 'package:oral_collector/core/theme/theme_mode_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
@@ -177,6 +179,19 @@ void main() {
 
     verify(() => repo.logout('r1')).called(1);
     expectSignedOutOnDevice();
+  });
+
+  test('keeps the appearance chosen on the device', () async {
+    await container
+        .read(themeModeProvider.notifier)
+        .setThemeMode(ThemeMode.dark);
+
+    await notifier().logout();
+
+    final reopened = ProviderContainer();
+    addTearDown(reopened.dispose);
+    await reopened.read(themeModeProvider.notifier).restore();
+    expect(reopened.read(themeModeProvider), ThemeMode.dark);
   });
 
   test('is signed out while the server answer is still pending', () async {
