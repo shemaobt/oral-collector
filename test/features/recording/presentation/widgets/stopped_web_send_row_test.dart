@@ -21,37 +21,46 @@ Future<void> _pump(
   WidgetTester tester, {
   required Size size,
   required bool hasStoredAudio,
+  double scale = 1.0,
+  double? boxWidth,
 }) => pumpAtTextScale(
   tester,
   size: size,
+  scale: scale,
   locale: const Locale('pt'),
   theme: AppTheme.lightTheme,
   overrides: [
     genreNotifierProvider.overrideWith(_Genres.new),
     storytellerNamesProvider.overrideWith((_) async => const {}),
   ],
-  child: StoppedWebSendRow(
-    send: LocalRecordingEntity(
-      id: 'web_s-1',
-      projectId: 'p',
-      genreId: 'g',
-      title: 'relato-1',
-      durationSeconds: 10,
-      fileSizeBytes: 1024,
-      format: 'm4a',
-      cleaningStatus: 'none',
-      retryCount: 0,
-      uploadedBytes: 0,
-      localFilePath: '/r.m4a',
-      uploadStatus: 'web_uploading',
-      serverId: 's-1',
-      recordedAt: DateTime(2026, 1, 1),
-      createdAt: DateTime(2026, 1, 1),
+  child: Align(
+    alignment: Alignment.topLeft,
+    child: SizedBox(
+      width: boxWidth,
+      child: StoppedWebSendRow(
+        send: LocalRecordingEntity(
+          id: 'web_s-1',
+          projectId: 'p',
+          genreId: 'g',
+          title: 'relato-1',
+          durationSeconds: 10,
+          fileSizeBytes: 1024,
+          format: 'm4a',
+          cleaningStatus: 'none',
+          retryCount: 0,
+          uploadedBytes: 0,
+          localFilePath: '/r.m4a',
+          uploadStatus: 'web_uploading',
+          serverId: 's-1',
+          recordedAt: DateTime(2026, 1, 1),
+          createdAt: DateTime(2026, 1, 1),
+        ),
+        hasStoredAudio: hasStoredAudio,
+        sendingPercent: null,
+        onContinue: () {},
+        onDiscard: () {},
+      ),
     ),
-    hasStoredAudio: hasStoredAudio,
-    sendingPercent: null,
-    onContinue: () {},
-    onDiscard: () {},
   ),
 );
 
@@ -100,6 +109,23 @@ void main() {
     expect(
       tester.getBottomLeft(find.textContaining('Escolha de novo')).dy,
       lessThan(tester.getTopLeft(_button(_pt.recording_pickFileAgain)).dy),
+    );
+  });
+
+  testWidgets('wide with a sidebar and 2× text: the buttons fall under the '
+      'sentence without overflowing', (tester) async {
+    await _pump(
+      tester,
+      size: const Size(1024, 800),
+      scale: 2.0,
+      boxWidth: 712,
+      hasStoredAudio: false,
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopRight(_button(_pt.recording_pickFileAgain)).dx,
+      lessThanOrEqualTo(712),
     );
   });
 }

@@ -12,6 +12,7 @@ import '../../../../shared/widgets/app_row.dart';
 import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/name_and_state.dart';
 import '../../../../shared/widgets/upload_status_badge.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../domain/entities/local_recording_entity.dart';
@@ -62,13 +63,12 @@ class StoppedWebSendRow extends ConsumerWidget {
         ),
       );
       if (wide) {
-        return Row(
-          spacing: SpacingScale.s16,
-          children: [
-            Expanded(child: sentence),
-            discard,
-            pick,
-          ],
+        return NameAndState(
+          name: DefaultTextStyle(
+            style: DefaultTextStyle.of(context).style,
+            child: sentence,
+          ),
+          state: _Actions([discard, pick]),
         );
       }
       return Column(
