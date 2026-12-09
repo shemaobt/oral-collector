@@ -40,4 +40,17 @@ void main() {
       expect((await opened()).read(themeModeProvider), ThemeMode.system);
     },
   );
+
+  test('unwritable preferences keep the choice for the session', () async {
+    final container = await opened();
+    FailingPreferences.install(unreadable: true);
+    SharedPreferences.resetStatic();
+    addTearDown(SharedPreferences.resetStatic);
+
+    await container
+        .read(themeModeProvider.notifier)
+        .setThemeMode(ThemeMode.dark);
+
+    expect(container.read(themeModeProvider), ThemeMode.dark);
+  });
 }

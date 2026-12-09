@@ -27,11 +27,15 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
 
   Future<void> setThemeMode(ThemeMode mode) async {
     state = mode;
-    final prefs = await SharedPreferences.getInstance();
-    if (mode == ThemeMode.system) {
-      await prefs.remove(_kThemeModeKey);
-    } else {
-      await prefs.setString(_kThemeModeKey, mode.name);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (mode == ThemeMode.system) {
+        await prefs.remove(_kThemeModeKey);
+      } else {
+        await prefs.setString(_kThemeModeKey, mode.name);
+      }
+    } on Object catch (error) {
+      if (!isBlockedStorage(error)) rethrow;
     }
   }
 }
