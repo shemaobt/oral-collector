@@ -628,7 +628,7 @@ void main() {
                         ),
                       ],
                     )
-                  : QuickNoticeFloor(child: button);
+                  : _shell(button);
             },
           ),
         ),
@@ -637,7 +637,7 @@ void main() {
       expect(cardOf(tester, 'Saved').center.dx, (232 + 1280) / 2);
 
       await resize(800);
-      expect(cardOf(tester, 'Saved').bottom, 800 - 34 - 10);
+      expect(cardOf(tester, 'Saved').bottom, 800 - 88 - 10);
       expect(cardOf(tester, 'Saved').left, 16);
 
       await resize(1280);
