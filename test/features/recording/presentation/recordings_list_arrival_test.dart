@@ -14,11 +14,13 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/stopped_web_sends_provider.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
@@ -122,6 +124,7 @@ Future<GoRouter> _pumpList(
   List<String>? opened,
   double width = 390,
   bool web = false,
+  List<LocalRecordingEntity> stopped = const [],
 }) async {
   tester.view.physicalSize = Size(width * 3, 844 * 3);
   tester.view.devicePixelRatio = 3.0;
@@ -155,6 +158,7 @@ Future<GoRouter> _pumpList(
         genreNotifierProvider.overrideWith(_FakeGenreNotifier.new),
         syncNotifierProvider.overrideWith(_OnlineSync.new),
         isWebPlatformProvider.overrideWithValue(web),
+        stoppedWebSendsProvider.overrideWithValue(stopped),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -174,6 +178,25 @@ Future<GoRouter> _pumpList(
   await tester.pump();
   return router;
 }
+
+final _stoppedSend = LocalRecordingEntity(
+  id: 'l1',
+  projectId: 'p1',
+  genreId: 'g1',
+  durationSeconds: 10,
+  fileSizeBytes: 1024,
+  format: 'm4a',
+  localFilePath: '',
+  uploadStatus: 'failed',
+  cleaningStatus: 'none',
+  recordedAt: DateTime(2026, 1, 1),
+  createdAt: DateTime(2026, 1, 1),
+  retryCount: 0,
+  uploadedBytes: 0,
+);
+
+double _top(WidgetTester tester, Finder finder) =>
+    tester.getTopLeft(finder.first).dy;
 
 void main() {
   testWidgets('a refresh, new data and a return leave every row whole', (
@@ -280,6 +303,55 @@ void main() {
 
     expect(find.text('Story 1'), findsOneWidget);
     expect(find.text('Recording'), findsNothing);
+  });
+
+  testWidgets('under 1024 px a stopped send sits under search and the tabs', (
+    tester,
+  ) async {
+    await _pumpList(
+      tester,
+      _GatedApi(2),
+      width: 390,
+      web: true,
+      stopped: [_stoppedSend],
+    );
+    await tester.pumpAndSettle();
+
+    final search = _top(tester, find.text('Search'));
+    final tabs = _top(tester, find.textContaining('All'));
+    final block = _top(tester, find.text('Needs you'));
+    final rows = _top(tester, find.text('Story 0'));
+    expect(search, lessThan(tabs));
+    expect(tabs, lessThan(block));
+    expect(block, lessThan(rows));
+  });
+
+  testWidgets('from 1024 px a stopped send sits between search and table', (
+    tester,
+  ) async {
+    await _pumpList(
+      tester,
+      _GatedApi(2),
+      width: 1280,
+      web: true,
+      stopped: [_stoppedSend],
+    );
+    await tester.pumpAndSettle();
+
+    final search = _top(tester, find.text('Search'));
+    final block = _top(tester, find.text('Needs you'));
+    final table = _top(tester, find.text('Recording'));
+    expect(search, lessThan(block));
+    expect(block, lessThan(table));
+  });
+
+  testWidgets('with no stopped send the narrow page has no such block', (
+    tester,
+  ) async {
+    await _pumpList(tester, _GatedApi(2), width: 390, web: true);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Needs you'), findsNothing);
   });
 
   testWidgets('off the web, a 1280 px window keeps the phone list', (
