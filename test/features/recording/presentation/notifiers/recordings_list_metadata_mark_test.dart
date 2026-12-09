@@ -372,22 +372,11 @@ void main() {
     'a classification owed to the server reads as given, not missing',
     () async {
       await repo.insertRecording(
-        LocalRecordingsCompanion.insert(
-          id: 'rec-2',
-          projectId: _project.id,
-          genreId: 'genre-2',
-          registerId: const Value('reg-2'),
-          durationSeconds: const Value(30.0),
-          fileSizeBytes: const Value(1024),
-          format: const Value('m4a'),
-          localFilePath: '/tmp/rec-2.m4a',
-          recordedAt: DateTime(2026, 1, 2),
-          uploadStatus: const Value('uploaded'),
+        _pendingRow().copyWith(
+          id: const Value('rec-2'),
           serverId: const Value('srv-2'),
-          cleaningStatus: const Value('none'),
-          userId: const Value('A'),
-          metadataEditedByUserId: const Value('A'),
-          metadataSyncStatus: const Value(MetadataSyncStatus.pending),
+          genreId: const Value('genre-2'),
+          registerId: const Value('reg-2'),
           pendingMetadataJson: Value(
             encodePendingMetadataFields(const {
               PendingMetadataField.genre,

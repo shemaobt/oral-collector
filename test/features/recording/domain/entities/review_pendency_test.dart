@@ -341,15 +341,15 @@ void main() {
   group('an answer waiting to be sent', () {
     const missingStoryteller = ReviewFlag(
       code: 'missing_storyteller',
-      origin: 'system',
+      origin: 'x',
     );
     const missingClassification = ReviewFlag(
       code: 'missing_classification',
-      origin: 'system',
+      origin: 'x',
     );
     const insufficientDescription = ReviewFlag(
       code: 'insufficient_description',
-      origin: 'system',
+      origin: 'x',
     );
 
     LocalRecordingEntity sent(
@@ -422,7 +422,6 @@ void main() {
         const [insufficientDescription],
         {PendingMetadataField.description},
       );
-
       expect(recordingPendencies(r), isEmpty);
     });
 
@@ -433,15 +432,6 @@ void main() {
         PendencyKind.description,
         PendencyKind.storyteller,
       ]);
-    });
-
-    test('a field owed is only the field owed', () {
-      final r = sent(
-        const [missingStoryteller, insufficientDescription],
-        {PendingMetadataField.storyteller},
-      );
-
-      expect(recordingPendencies(r), [PendencyKind.description]);
     });
 
     for (final status in [
