@@ -43,6 +43,8 @@ const double _webColumn = 720;
 @Preview(name: 'Profile Screen', wrapper: previewWrapper)
 Widget profileScreenPreview() => const ProfileScreen();
 
+final appVersionProvider = Provider<String>((_) => Env.appVersion);
+
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -170,10 +172,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       administers: onWeb && isAdmin,
     );
 
-    final version = Env.appVersion.isEmpty
+    final appVersion = ref.watch(appVersionProvider);
+    final version = appVersion.isEmpty
         ? null
         : Text(
-            l10n.profile_version(Env.appVersion),
+            l10n.profile_version(appVersion),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: colors.secondary),
           );
@@ -202,7 +205,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
               SpacingScale.s16,
               MediaQuery.of(context).padding.top + 6,
               SpacingScale.s16,
-              SpacingScale.s40,
+              SpacingScale.s40 + MediaQuery.paddingOf(context).bottom,
             ),
             child: Center(
               child: ConstrainedBox(

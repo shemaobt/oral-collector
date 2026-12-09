@@ -22,16 +22,19 @@ class ScreenHeader extends StatelessWidget implements PreferredSizeWidget {
     this.actions,
     this.onBack,
     this.onClose,
+    this.titleLines = 1,
   }) : assert(onBack == null || onClose == null);
 
   final String title;
+  final int titleLines;
   final List<Widget>? actions;
   final VoidCallback? onBack;
   final VoidCallback? onClose;
 
   @override
-  Size get preferredSize =>
-      Size.fromHeight(_height(onBack != null || onClose != null));
+  Size get preferredSize => Size.fromHeight(
+    _height(onBack != null || onClose != null, null, titleLines),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +48,25 @@ class ScreenHeader extends StatelessWidget implements PreferredSizeWidget {
         actions: actions,
         onBack: onBack,
         onClose: onClose,
+        titleLines: titleLines,
       ),
     );
   }
+}
+
+int headerTitleLines(BuildContext context, String title) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: title,
+      style: Theme.of(context).textTheme.displayMedium,
+    ),
+    textScaler: MediaQuery.textScalerOf(
+      context,
+    ).clamp(maxScaleFactor: _maxHeaderTextScale),
+    textDirection: Directionality.of(context),
+  )..layout();
+  final room = MediaQuery.sizeOf(context).width - 2 * _edge;
+  return painter.width > room ? 2 : 1;
 }
 
 class ScreenHeaderSliver extends StatelessWidget {
@@ -83,7 +102,7 @@ class ScreenHeaderSliver extends StatelessWidget {
   }
 }
 
-double _height(bool discRow, [TextScaler? scaler]) {
+double _height(bool discRow, [TextScaler? scaler, int lines = 1]) {
   const line = AppTheme.titleSize * AppTheme.titleHeight;
   final title = math.min(
     (scaler ??
@@ -93,8 +112,11 @@ double _height(bool discRow, [TextScaler? scaler]) {
         .scale(line),
     line * _maxHeaderTextScale,
   );
+  final titleBlock = title * lines;
   return _air +
-      (discRow ? _rowHeight + _titleGap + title : math.max(_rowHeight, title));
+      (discRow
+          ? _rowHeight + _titleGap + titleBlock
+          : math.max(_rowHeight, titleBlock));
 }
 
 class _ScreenTop extends StatelessWidget {
@@ -103,19 +125,21 @@ class _ScreenTop extends StatelessWidget {
     this.actions,
     this.onBack,
     this.onClose,
+    this.titleLines = 1,
   });
 
   final String title;
   final List<Widget>? actions;
   final VoidCallback? onBack;
   final VoidCallback? onClose;
+  final int titleLines;
 
   @override
   Widget build(BuildContext context) {
     final back = onBack;
     final close = onClose;
     final titleBelow = back != null || close != null;
-    final titleText = _HeaderTitle(title: title);
+    final titleText = _HeaderTitle(title: title, lines: titleLines);
     final trailing = [
       for (final (i, action) in (actions ?? const <Widget>[]).indexed) ...[
         if (i > 0) const SizedBox(width: _actionsGap - 2 * _discInset),
@@ -191,9 +215,10 @@ class _ScreenTop extends StatelessWidget {
 }
 
 class _HeaderTitle extends StatelessWidget {
-  const _HeaderTitle({required this.title});
+  const _HeaderTitle({required this.title, required this.lines});
 
   final String title;
+  final int lines;
 
   @override
   Widget build(BuildContext context) {
@@ -202,7 +227,7 @@ class _HeaderTitle extends StatelessWidget {
       style: Theme.of(context).textTheme.displayMedium?.copyWith(
         color: AppColors.of(context).foreground,
       ),
-      maxLines: 1,
+      maxLines: lines,
       overflow: TextOverflow.ellipsis,
     );
   }

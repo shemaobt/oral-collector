@@ -22,7 +22,6 @@ class StatTile extends StatelessWidget {
     this.opens = false,
     this.padding,
     this.onTap,
-    this.oneLine = false,
   });
 
   final String value;
@@ -32,7 +31,6 @@ class StatTile extends StatelessWidget {
   final bool opens;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
-  final bool oneLine;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +77,7 @@ class StatTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: SpacingScale.s8),
-            if (oneLine) _Fit(child: caption) else caption,
+            _Fit(child: caption),
           ],
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:oral_collector/shared/widgets/brush_number.dart';
@@ -120,4 +121,76 @@ void main() {
     }
     expect(tester.takeException(), isNull);
   });
+
+  for (final scale in const [1.0, 1.3, 2.0]) {
+    testWidgets('at 360 dp and ${scale}x no label is split inside a word', (
+      tester,
+    ) async {
+      await pumpAtTextScale(
+        tester,
+        size: const Size(360, 640),
+        scale: scale,
+        child: const Scaffold(
+          body: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [
+                  Expanded(
+                    flex: 100,
+                    child: StatTile(value: '18', label: 'gravações'),
+                  ),
+                  Expanded(
+                    flex: 145,
+                    child: StatTile(
+                      value: '2 h 5 min',
+                      label: 'horas gravadas',
+                    ),
+                  ),
+                  Expanded(
+                    flex: 100,
+                    child: StatTile(
+                      value: '3',
+                      label: 'sem ficha',
+                      opens: true,
+                      onTap: _noop,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      for (final label in const ['gravações', 'horas gravadas', 'sem ficha']) {
+        for (final word in label.split(' ')) {
+          final painter = TextPainter(
+            text: TextSpan(text: word, style: _styleOf(tester, label)),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          expect(
+            painter.width,
+            lessThanOrEqualTo(_widthOf(tester, label) + 0.5),
+            reason: '«$word» does not fit its line',
+          );
+        }
+      }
+    });
+  }
 }
+
+void _noop() {}
+
+TextStyle _styleOf(WidgetTester tester, String label) {
+  final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+  return paragraph.text.style!.copyWith(
+    fontSize:
+        (paragraph.text.style!.fontSize ?? 13) * paragraph.textScaler.scale(1),
+  );
+}
+
+double _widthOf(WidgetTester tester, String label) =>
+    tester.renderObject<RenderParagraph>(find.text(label)).size.width;
