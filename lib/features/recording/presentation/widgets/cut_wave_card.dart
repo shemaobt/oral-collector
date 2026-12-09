@@ -121,14 +121,13 @@ class _CutWaveCardState extends State<CutWaveCard> {
 
   void _frame(ExcludeRangeDraft m, double content, double viewport) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final offset = _scroll.offset.clamp(0.0, content - viewport);
+    final offset = _scroll.offset;
     final a = _lineX(m.start, content, viewport, rtl, offset);
     final b = _lineX(m.end, content, viewport, rtl, offset);
-    final left = math.min(a, b);
-    final right = math.max(a, b);
-    final shift = right > _inset + viewport
-        ? _inset + viewport - right
-        : math.max(0.0, _inset - left);
+    final inside =
+        math.min(a, b) >= _inset + kRangeTouchSize &&
+        math.max(a, b) <= _inset + viewport - kRangeTouchSize;
+    final shift = inside ? 0.0 : _inset + viewport / 2 - (a + b) / 2;
     _scroll.jumpTo(
       (offset + (rtl ? shift : -shift)).clamp(0.0, content - viewport),
     );

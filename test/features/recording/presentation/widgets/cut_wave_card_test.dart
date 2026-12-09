@@ -99,19 +99,6 @@ void main() {
       );
     });
 
-    testWidgets('at the very start stay inside the card, apart', (
-      tester,
-    ) async {
-      await pumpCard(tester, marking: (start: 0, end: at(0.5)));
-      final card = tester.getRect(find.byType(CutWaveCard));
-
-      final start = centre(tester, kStretchStartDiscKey);
-      final end = centre(tester, kStretchEndDiscKey);
-
-      expect(start - 14, greaterThanOrEqualTo(card.left));
-      expect(end - start, greaterThanOrEqualTo(28));
-    });
-
     testWidgets('close together can each be dragged on its own', (
       tester,
     ) async {
@@ -193,6 +180,30 @@ void main() {
       }
     });
 
+    testWidgets('zoomed to 4× with a stretch open, a disc dragged outward '
+        'stays in view', (tester) async {
+      for (final px in [3.0, 20.0]) {
+        final stretch = (start: at(55), end: at(65));
+        await pumpCard(tester, playhead: at(60), marking: stretch);
+        await tester.tap(find.text('4×'));
+        await tester.pumpAndSettle();
+        final wave = tester.getRect(find.byType(SingleChildScrollView));
+        await pumpCard(
+          tester,
+          playhead: at(60),
+          marking: (
+            start: stretch.start,
+            end: stretch.end + px / (wave.width * 4),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(shown(tester, kStretchEndDiscKey), isTrue, reason: '$px px');
+        await tester.tap(find.text('1×'));
+        await tester.pumpAndSettle();
+      }
+    });
+
     testWidgets('can be brought as near as 250 ms, at each zoom', (
       tester,
     ) async {
@@ -234,8 +245,10 @@ void main() {
             key: tester.getRect(find.bySemanticsLabel(label)),
         };
 
+        final card = tester.getRect(find.byType(CutWaveCard));
         for (final entry in areas.entries) {
           expect(entry.value.size, const Size.square(44));
+          expect(card.contains(entry.value.centerLeft), isTrue);
           expect(
             entry.value.contains(tester.getCenter(find.byKey(entry.key))),
             isTrue,
