@@ -3,6 +3,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
@@ -10,6 +11,7 @@ import 'package:oral_collector/features/genre/presentation/notifiers/genre_notif
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
+import 'package:oral_collector/features/project/domain/entities/stats.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_state.dart';
 import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
@@ -21,6 +23,7 @@ import 'package:oral_collector/features/storyteller/presentation/storyteller_for
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 import 'package:oral_collector/features/storyteller/presentation/widgets/storytellers_section.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/utils/format.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/router_app.dart';
@@ -76,8 +79,17 @@ class _Stats extends StatsNotifier {
   StatsState build() => const StatsState();
 
   @override
-  Future<void> fetchGenreStats(String projectId) async =>
-      state = StatsState(genreStats: const {}, answeredFor: projectId);
+  Future<void> fetchGenreStats(String projectId) async => state = StatsState(
+    genreStats: const {
+      'g1': GenreStat(
+        genreId: 'g1',
+        totalDurationSeconds: 7500,
+        recordingCount: 1,
+        subcategories: {},
+      ),
+    },
+    answeredFor: projectId,
+  );
 }
 
 class _SilentRepo implements ProjectRepository {
@@ -95,14 +107,14 @@ Future<void> _frames(WidgetTester tester) async {
   }
 }
 
-Future<void> _pump(
+Future<ProviderContainer> _pump(
   WidgetTester tester, {
   double width = 1024,
   bool web = false,
   bool manager = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
-  await pumpApp(
+  final app = await pumpApp(
     tester,
     at: '/project/p1/settings',
     size: Size(width, 998),
@@ -117,6 +129,7 @@ Future<void> _pump(
     ],
   );
   await _frames(tester);
+  return app;
 }
 
 void main() {
@@ -242,6 +255,27 @@ void main() {
     await _frames(tester);
     expect(genre().flagsCollection.isExpanded, Tristate.isTrue);
     expect(genre().flagsCollection.isButton, isTrue);
+    expect(genre().value, spokenHoursMinutes(_l10n, 7500));
     semantics.dispose();
   });
+
+  testWidgets(
+    'a genre added before an open one leaves it open and the other closed',
+    (tester) async {
+      final app = await _pump(tester, width: 1280);
+      await tester.tap(find.text('Song'));
+      await _frames(tester);
+
+      app.read(genreNotifierProvider.notifier).state = const GenreState(
+        genres: [
+          Genre(id: 'g0', name: 'Proverb', subcategories: []),
+          ..._genres,
+        ],
+      );
+      await _frames(tester);
+
+      expect(find.text('Lullaby'), findsOneWidget);
+      expect(find.text('Origin'), findsNothing);
+    },
+  );
 }

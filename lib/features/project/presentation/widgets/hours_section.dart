@@ -43,7 +43,11 @@ class HoursSection extends StatelessWidget {
               spacing: SpacingScale.s12,
               children: [
                 for (final genre in view.genres)
-                  GenreHoursCard(genre: genre, stat: view.stats[genre.id]),
+                  GenreHoursCard(
+                    key: ValueKey(genre.id),
+                    genre: genre,
+                    stat: view.stats[genre.id],
+                  ),
               ],
             ),
         ],

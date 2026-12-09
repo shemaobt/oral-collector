@@ -97,6 +97,7 @@ class _GenreHoursCardState extends State<GenreHoursCard> {
           button: true,
           expanded: _open,
           label: name,
+          value: spokenHoursMinutes(l10n, stat?.totalDurationSeconds ?? 0),
           excludeSemantics: true,
           onTap: () => setState(() => _open = !_open),
           child: InkWell(
