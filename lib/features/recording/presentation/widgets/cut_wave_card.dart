@@ -97,6 +97,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
   int _zoomIndex = 0;
   double _grab = 0;
   bool _framed = false;
+  bool _movingEnd = false;
 
   @override
   void dispose() {
@@ -124,10 +125,16 @@ class _CutWaveCardState extends State<CutWaveCard> {
     final offset = _scroll.offset;
     final a = _lineX(m.start, content, viewport, rtl, offset);
     final b = _lineX(m.end, content, viewport, rtl, offset);
-    final inside =
-        math.min(a, b) >= _inset + kRangeTouchSize &&
-        math.max(a, b) <= _inset + viewport - kRangeTouchSize;
-    final shift = inside ? 0.0 : _inset + viewport / 2 - (a + b) / 2;
+    final near = _inset + kRangeTouchSize;
+    final far = _inset + viewport - kRangeTouchSize;
+    final double shift;
+    if ((a - b).abs() > far - near) {
+      shift = (_movingEnd != rtl ? far : near) - (_movingEnd ? b : a);
+    } else if (math.min(a, b) >= near && math.max(a, b) <= far) {
+      shift = 0;
+    } else {
+      shift = _inset + viewport / 2 - (a + b) / 2;
+    }
     _scroll.jumpTo(
       (offset + (rtl ? shift : -shift)).clamp(0.0, content - viewport),
     );
@@ -305,6 +312,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
 
   void _moveMarking({double? start, double? end}) {
     final m = widget.marking!;
+    _movingEnd = end != null;
     final gap = minSplitGapFraction(widget.total);
     widget.onMarkingChanged?.call((
       start: start == null
