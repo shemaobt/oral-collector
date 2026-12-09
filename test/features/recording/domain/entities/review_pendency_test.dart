@@ -411,12 +411,14 @@ void main() {
       (MetadataSyncStatus.failedExhausted, storyteller, both),
     ]) {
       test('flags for description and storyteller, $status, owing $owed', () {
-        final r = sent([missingStoryteller, insufficientDescription], owed, status: status);
+        final r = sent(
+          [missingStoryteller, insufficientDescription],
+          owed,
+          status: status,
+        );
 
         expect(recordingPendencies(r), listed);
       });
-    }
-  });
     }
   });
 
