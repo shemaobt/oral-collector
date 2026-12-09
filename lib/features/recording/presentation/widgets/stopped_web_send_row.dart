@@ -12,10 +12,13 @@ import '../../../../shared/widgets/app_row.dart';
 import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/name_and_state.dart';
 import '../../../../shared/widgets/upload_status_badge.dart';
 import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/storyteller_names_provider.dart';
+
+const _besideWidth = 640.0;
 
 class StoppedWebSendRow extends ConsumerWidget {
   const StoppedWebSendRow({
@@ -54,28 +57,37 @@ class StoppedWebSendRow extends ConsumerWidget {
         size: HandCutButtonSize.small,
         onPressed: onContinue,
       );
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: SpacingScale.s12,
-        children: [
-          Text(
-            l10n.recording_stoppedPickFile(name, length),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: 13,
-              color: AppColors.of(context).foreground,
-            ),
-          ),
-          if (wide)
-            Row(
-              spacing: SpacingScale.s8,
-              children: [
-                discard,
-                Expanded(child: pick),
-              ],
-            )
-          else
-            _Actions([discard, pick]),
-        ],
+      final sentence = Text(
+        l10n.recording_stoppedPickFile(name, length),
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          fontSize: 13,
+          color: AppColors.of(context).foreground,
+        ),
+      );
+      return LayoutBuilder(
+        builder: (context, box) {
+          final fits =
+              wide &&
+              box.maxWidth >=
+                  MediaQuery.textScalerOf(context).scale(_besideWidth);
+          if (fits) {
+            return NameAndState(
+              name: DefaultTextStyle(
+                style: DefaultTextStyle.of(context).style,
+                child: sentence,
+              ),
+              state: _Actions([discard, pick]),
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: SpacingScale.s12,
+            children: [
+              sentence,
+              _Actions([discard, pick]),
+            ],
+          );
+        },
       );
     }
     final genre = ref.watch(
