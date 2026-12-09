@@ -1877,18 +1877,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profile_language => 'Langue';
 
   @override
-  String get profile_appearance => 'Apparence';
-
-  @override
-  String get profile_appearanceDevice => 'Comme l\'appareil';
-
-  @override
-  String get profile_appearanceLight => 'Clair';
-
-  @override
-  String get profile_appearanceDark => 'Sombre';
-
-  @override
   String profile_lastSync(String time) {
     return 'Dernière synchronisation : $time';
   }

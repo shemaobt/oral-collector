@@ -410,8 +410,6 @@ Path: @/lib/shared/widgets
 
 - **`LocalePickerSheet`** ([locale_picker_sheet.dart](locale_picker_sheet.dart)) is «Idioma»: the eleven languages in `supportedLocales` order, each row an `AppChoice` and the language's own name (read in that language), 600 for the one in use; a tap sets the language and closes.
 
-- **`ThemeModePickerSheet`** is «Aparência»: the device's, light or dark, built from `PickerTitle` and `PickerRow` (shared with `LocalePickerSheet`); a tap saves the choice on the device and closes.
-
 - **`AppFilterChoice` and `AppActiveFilter`**
   ([app_filter_choice.dart](app_filter_choice.dart),
   [app_active_filter.dart](app_active_filter.dart)) are the two filter pieces.

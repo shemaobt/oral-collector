@@ -1833,18 +1833,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_language => 'Tokples';
 
   @override
-  String get profile_appearance => 'Piksa bilong app';
-
-  @override
-  String get profile_appearanceDevice => 'Wankain olsem masin';
-
-  @override
-  String get profile_appearanceLight => 'Lait';
-
-  @override
-  String get profile_appearanceDark => 'Tudak';
-
-  @override
   String profile_lastSync(String time) {
     return 'Las singk: $time';
   }

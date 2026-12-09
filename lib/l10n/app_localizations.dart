@@ -2858,30 +2858,6 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get profile_language;
 
-  /// No description provided for @profile_appearance.
-  ///
-  /// In en, this message translates to:
-  /// **'Appearance'**
-  String get profile_appearance;
-
-  /// No description provided for @profile_appearanceDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'Same as device'**
-  String get profile_appearanceDevice;
-
-  /// No description provided for @profile_appearanceLight.
-  ///
-  /// In en, this message translates to:
-  /// **'Light'**
-  String get profile_appearanceLight;
-
-  /// No description provided for @profile_appearanceDark.
-  ///
-  /// In en, this message translates to:
-  /// **'Dark'**
-  String get profile_appearanceDark;
-
   /// No description provided for @profile_lastSync.
   ///
   /// In en, this message translates to:

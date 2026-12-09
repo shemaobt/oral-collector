@@ -34,7 +34,7 @@ Path: @/lib/core/theme
 
 - `AppTheme.lightTheme` / `AppTheme.darkTheme` are installed into a `MaterialApp`
   in [../../main.dart](../../main.dart) (and the preview helpers); `themeMode` (the
-  person's «Aparência», `themeModeProvider`, read before the first frame) selects between them. This is the single registration point, so every
+  person's saved choice, `themeModeProvider`, read before the first frame) selects between them. This is the single registration point, so every
   screen inherits the palette and all token extensions.
 - The same `MaterialApp` is also the single registration point for the app-wide
   **text-scale ceiling**: its `builder` wraps the whole tree in `AppFrame`, which

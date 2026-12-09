@@ -1080,10 +1080,6 @@
   },
   "profile_inviteDeclined": "Invite declined",
   "profile_language": "Language",
-  "profile_appearance": "Appearance",
-  "profile_appearanceDevice": "Same as device",
-  "profile_appearanceLight": "Light",
-  "profile_appearanceDark": "Dark",
   "profile_lastSync": "Last sync: {time}",
   "@profile_lastSync": {
     "placeholders": {
