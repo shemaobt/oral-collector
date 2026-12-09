@@ -32,10 +32,7 @@ class _RenderShrinkToWidestWord extends RenderProxyBox {
   @override
   void performLayout() {
     _scale = _scaleFor(constraints.maxWidth);
-    child!.layout(
-      constraints.copyWith(maxWidth: constraints.maxWidth / _scale),
-      parentUsesSize: true,
-    );
+    child!.layout(constraints / _scale, parentUsesSize: true);
     size = child!.size * _scale;
   }
 
