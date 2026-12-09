@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:oral_collector/shared/widgets/brush_number.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/shrink_to_widest_word.dart';
 import 'package:oral_collector/shared/widgets/stat_tile.dart';
 
 import '../../support/text_scale.dart';
@@ -118,6 +119,31 @@ void main() {
       expect(rect.left, greaterThanOrEqualTo(tile.left));
       expect(rect.right, lessThanOrEqualTo(tile.right));
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a tile in no width, and a label in tight bounds, both lay out', (
+    tester,
+  ) async {
+    await pumpAtTextScale(
+      tester,
+      child: const Scaffold(
+        body: Row(
+          children: [
+            SizedBox(
+              width: 0,
+              child: StatTile(value: '9', label: 'gravações'),
+            ),
+            SizedBox(
+              width: 20,
+              height: 30,
+              child: ShrinkToWidestWord(child: Text('gravações')),
+            ),
+          ],
+        ),
+      ),
+    );
+
     expect(tester.takeException(), isNull);
   });
 }

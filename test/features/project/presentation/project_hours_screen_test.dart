@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
@@ -101,6 +104,9 @@ Future<void> _pump(
   bool serverAnswers = true,
   bool online = true,
   bool slow = false,
+  Size size = kPhoneSize,
+  double scale = 1.0,
+  ThemeData? theme,
 }) async {
   _genresHeld = genresHeld;
   _statsHeldFor = statsHeldFor;
@@ -109,6 +115,9 @@ Future<void> _pump(
   _gate = slow ? Completer<void>() : null;
   await pumpAtTextScale(
     tester,
+    size: size,
+    scale: scale,
+    theme: theme,
     locale: const Locale('pt'),
     overrides: [
       genreNotifierProvider.overrideWith(_Genres.new),
@@ -209,5 +218,53 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     _expectHours();
+  });
+
+  group('the title of the screen', () {
+    setUpAll(() async {
+      final loader = FontLoader('CaveatBrush')
+        ..addFont(rootBundle.load('assets/fonts/CaveatBrush-Regular.ttf'));
+      await loader.load();
+    });
+
+    Future<void> pumpAt(WidgetTester tester, Size size, double scale) => _pump(
+      tester,
+      statsHeldFor: 'p1',
+      size: size,
+      scale: scale,
+      theme: AppTheme.lightTheme,
+    );
+
+    bool cut(WidgetTester tester) => tester
+        .renderObject<RenderParagraph>(find.text(_l10n.projectHours_title))
+        .didExceedMaxLines;
+
+    for (final (width, scale) in const [
+      (360.0, 1.0),
+      (360.0, 1.3),
+      (390.0, 1.0),
+    ]) {
+      testWidgets('shows whole at $width dp and ${scale}x', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpAt(tester, Size(width, 844), scale);
+
+        expect(cut(tester), isFalse);
+        expect(
+          tester.getRect(find.text(_l10n.projectHours_title)).bottom,
+          lessThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom + 0.5),
+        );
+      });
+    }
+
+    testWidgets('stays on one line on a wide window', (tester) async {
+      await pumpAt(tester, const Size(1200, 844), 1.0);
+
+      expect(cut(tester), isFalse);
+      expect(
+        tester.getSize(find.text(_l10n.projectHours_title)).height,
+        lessThan(48),
+      );
+    });
   });
 }

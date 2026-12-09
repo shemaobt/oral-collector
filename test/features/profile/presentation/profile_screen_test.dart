@@ -264,6 +264,42 @@ void main() {
     );
   });
 
+  testWidgets(
+    'at the end of Perfil the version keeps its room above the gesture bar',
+    (tester) async {
+      tester.view.padding = const FakeViewPadding(bottom: 24 * 3.0);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 24 * 3.0);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      tester.platformDispatcher.localesTestValue = const [Locale('pt')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await pumpApp(
+        tester,
+        at: '/profile',
+        auth: _SignedInAsA.new,
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          appVersionProvider.overrideWithValue('1.6.0'),
+        ],
+        settled: false,
+      );
+      tester.view.physicalSize = const Size(360, 640) * 3.0;
+      await _quiet(tester);
+
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -2000),
+      );
+      await tester.pump();
+
+      const barTop = 640.0 - 24;
+      expect(
+        barTop - tester.getRect(find.text('Versão 1.6.0')).bottom,
+        greaterThanOrEqualTo(40),
+      );
+    },
+  );
+
   group('the admin\'s door by platform and width', () {
     const adminLine = 'Administra a plataforma';
     const adminRow = 'Painel de administração';

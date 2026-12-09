@@ -6,6 +6,7 @@ import 'app_tile.dart';
 import 'brush_number.dart';
 import 'brush_sign.dart';
 import 'pressable.dart';
+import 'shrink_to_widest_word.dart';
 
 const double _radius = 18;
 const double _minWidth = 108;
@@ -48,7 +49,9 @@ class StatTile extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 3,
       children: [
-        Flexible(child: Text(label, style: small)),
+        Flexible(
+          child: ShrinkToWidestWord(child: Text(label, style: small)),
+        ),
         if (opens) BrushSign(Sign.next, size: 14, color: colors.secondary),
       ],
     );

@@ -26,6 +26,7 @@ class ProjectHoursScreen extends StatelessWidget {
         child: Scaffold(
           appBar: ScreenHeader(
             title: l10n.projectHours_title,
+            titleLines: headerTitleLines(context, l10n.projectHours_title),
             onBack: () => popOrGo(context, '/project/$projectId/settings'),
           ),
           body: SafeArea(

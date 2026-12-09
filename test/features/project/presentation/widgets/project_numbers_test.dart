@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/project/presentation/widgets/project_numbers.dart';
 import 'package:oral_collector/shared/widgets/brush_number.dart';
@@ -15,6 +18,8 @@ const _project = Project(
   recordingCount: 1240,
   totalDurationSeconds: 37200,
 );
+
+const _labels = ['gravações', 'horas gravadas', 'sem ficha'];
 
 Future<void> _pump(WidgetTester tester, int? withoutRecord) => pumpAtTextScale(
   tester,
@@ -83,5 +88,67 @@ void main() {
         .byWidgetPredicate((w) => w is BrushNumber && w.text == '1240')
         .first;
     expect(tester.getRect(wide).height, lessThan(tester.getSize(wide).height));
+  });
+
+  group('the labels', () {
+    setUpAll(() async {
+      final loader = FontLoader('Geist')
+        ..addFont(rootBundle.load('assets/fonts/Geist-Medium.ttf'))
+        ..addFont(rootBundle.load('assets/fonts/Geist-SemiBold.ttf'));
+      await loader.load();
+    });
+
+    Future<void> pumpAt(WidgetTester tester, double width, double scale) =>
+        pumpAtTextScale(
+          tester,
+          size: Size(width, 640),
+          scale: scale,
+          theme: AppTheme.lightTheme,
+          locale: const Locale('pt'),
+          child: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ProjectNumbers(
+                project: _project,
+                withoutRecord: 3,
+                onIncomplete: () {},
+              ),
+            ),
+          ),
+        );
+
+    RenderParagraph label(WidgetTester tester, String text) =>
+        tester.renderObject<RenderParagraph>(find.text(text));
+
+    for (final scale in const [1.0, 1.3, 2.0]) {
+      testWidgets('at 360 dp and ${scale}x no word is split', (tester) async {
+        await pumpAt(tester, 360, scale);
+
+        for (final text in _labels) {
+          final paragraph = label(tester, text);
+          expect(
+            paragraph.size.width,
+            greaterThanOrEqualTo(
+              paragraph.getMinIntrinsicWidth(double.infinity) - 0.01,
+            ),
+            reason: text,
+          );
+        }
+      });
+    }
+
+    testWidgets('at 390 dp and the default size nothing shrinks', (
+      tester,
+    ) async {
+      await pumpAt(tester, 390, 1.0);
+
+      for (final text in _labels) {
+        expect(
+          tester.getRect(find.text(text)).width,
+          closeTo(label(tester, text).size.width, 0.01),
+          reason: text,
+        );
+      }
+    });
   });
 }
