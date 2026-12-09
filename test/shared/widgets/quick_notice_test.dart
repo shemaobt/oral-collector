@@ -594,6 +594,58 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('crossing 1024 both ways keeps the floor and the menu', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.reset);
+      Future<void> resize(double width) async {
+        tester.view.physicalSize = Size(width, 800);
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpWidget(
+        _app(
+          home: Builder(
+            builder: (context) {
+              final button = TextButton(
+                onPressed: () => showQuickNotice(context, 'Saved'),
+                child: const Text('show'),
+              );
+              return MediaQuery.sizeOf(context).width >= 1024
+                  ? Row(
+                      children: [
+                        const SizedBox(width: 232),
+                        Expanded(
+                          child: QuickNoticeFloor(
+                            menuWidth: 232,
+                            child: button,
+                          ),
+                        ),
+                      ],
+                    )
+                  : QuickNoticeFloor(child: button);
+            },
+          ),
+        ),
+      );
+      await _show(tester);
+      expect(cardOf(tester, 'Saved').center.dx, (232 + 1280) / 2);
+
+      await resize(800);
+      expect(cardOf(tester, 'Saved').bottom, 800 - 34 - 10);
+      expect(cardOf(tester, 'Saved').left, 16);
+
+      await resize(1280);
+      expect(cardOf(tester, 'Saved').center.dx, (232 + 1280) / 2);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('a long sentence wraps inside the card, «Desfazer» whole', (
       tester,
     ) async {

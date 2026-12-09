@@ -32,6 +32,7 @@ class QuickNoticeAction {
 final _stages = Expando<_Stage>('quickNotice');
 final _floors = Expando<ValueNotifier<double>>('quickNoticeFloor');
 
+final _owners = Expando<Object>('quickNoticeFloorOwner');
 final _menus = Expando<ValueNotifier<double>>('quickNoticeMenu');
 
 ValueNotifier<double> _floorOf(OverlayState overlay) =>
@@ -230,6 +231,7 @@ class QuickNoticeFloor extends StatefulWidget {
 class _QuickNoticeFloorState extends State<QuickNoticeFloor> {
   late ValueNotifier<double> _floor;
   late ValueNotifier<double> _menu;
+  late OverlayState _overlay;
 
   void _set(double height, double menu) =>
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -240,9 +242,10 @@ class _QuickNoticeFloorState extends State<QuickNoticeFloor> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final overlay = Overlay.of(context, rootOverlay: true);
-    _floor = _floorOf(overlay);
-    _menu = _menuOf(overlay);
+    _overlay = Overlay.of(context, rootOverlay: true);
+    _owners[_overlay] = this;
+    _floor = _floorOf(_overlay);
+    _menu = _menuOf(_overlay);
     final current = ModalRoute.isCurrentOf(context) ?? true;
     _set(
       current ? MediaQuery.paddingOf(context).bottom : 0,
@@ -252,7 +255,7 @@ class _QuickNoticeFloorState extends State<QuickNoticeFloor> {
 
   @override
   void dispose() {
-    _set(0, 0);
+    if (_owners[_overlay] == this) _set(0, 0);
     super.dispose();
   }
 
