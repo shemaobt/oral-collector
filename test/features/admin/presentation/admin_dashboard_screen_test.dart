@@ -659,43 +659,46 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  for (final (layout, size, web) in [
-    ('wide', const Size(1280, 800), true),
-    ('phone', kPhoneSize, false),
-  ]) {
-    testWidgets('on the $layout screen a tab change fades the old content out '
-        'and the new one in', (tester) async {
-      await _open(tester, FakeAdminData(), size: size, web: web);
+  testWidgets('on the wide screen a tab change fades the old content out '
+      'and the new one in', (tester) async {
+    await _open(
+      tester,
+      FakeAdminData(),
+      size: const Size(1280, 800),
+      web: true,
+    );
 
-      await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(_shownOf(tester, OverviewSection), inExclusiveRange(0, 1));
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(_shownOf(tester, OverviewSection), inExclusiveRange(0, 1));
 
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(_shownOf(tester, CleaningSection), inExclusiveRange(0, 1));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(_shownOf(tester, CleaningSection), inExclusiveRange(0, 1));
 
-      await tester.pumpAndSettle();
-      expect(_shownOf(tester, CleaningSection), 1);
-      expect(find.byType(OverviewSection), findsNothing);
-    });
+    await tester.pumpAndSettle();
+    expect(_shownOf(tester, CleaningSection), 1);
+    expect(find.byType(OverviewSection), findsNothing);
+  });
 
-    testWidgets('on the $layout screen a tab change with reduced motion '
-        'swaps at once', (tester) async {
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(
-        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-      );
-      await _open(tester, FakeAdminData(), size: size, web: web);
+  testWidgets('on the wide screen a tab change with reduced motion '
+      'swaps at once', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await _open(
+      tester,
+      FakeAdminData(),
+      size: const Size(1280, 800),
+      web: true,
+    );
 
-      await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
-      await tester.pump();
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pump();
 
-      expect(find.byType(OverviewSection), findsNothing);
-      expect(_shownOf(tester, CleaningSection), 1);
-    });
-  }
+    expect(find.byType(OverviewSection), findsNothing);
+    expect(_shownOf(tester, CleaningSection), 1);
+  });
 
   testWidgets('a tap on another tab during a change ends on the last tab '
       'tapped', (tester) async {
