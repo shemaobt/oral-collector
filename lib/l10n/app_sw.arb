@@ -683,8 +683,6 @@
   "recording_finalizationErrorBack": "Rudi",
   "recording_savingRecording": "Inahifadhi",
   "recording_dontCloseSaveNext": "Usifunge programu. Fomu itafunguka mara moja.",
-  "recording_stageShortCombining": "KUUNGANISHA",
-  "recording_stageShortCompressing": "KUBANA",
   "recording_savedQualityReduced": "Imehifadhiwa. Huenda sauti imepoteza ubora.",
   "recording_savingPleaseWait": "Inahifadhi rekodi. Subiri kidogo.",
   "profile_defaultMicrophone": "Maikrofoni",
@@ -706,7 +704,6 @@
   "error_noPermission": "Huna ruhusa ya kufanya kitendo hiki.",
   "error_generic": "Kuna tatizo limetokea. Tafadhali jaribu tena baadaye.",
   "storyteller_title": "Wasimulizi",
-  "storyteller_addNew": "Ongeza msimulizi",
   "storyteller_createTitle": "Msimulizi mpya",
   "storyteller_editTitle": "Hariri msimulizi",
   "storyteller_speakerName": "Jina",
@@ -726,7 +723,6 @@
   "storyteller_delete": "Futa msimulizi",
   "storyteller_deleted": "Msimulizi amefutwa",
   "storyteller_deleteFailed": "Imeshindwa kufuta. Jaribu tena.",
-  "storyteller_searchPlaceholder": "Tafuta wasimulizi",
   "storyteller_empty": "Hakuna wasimulizi bado",
   "storyteller_emptyDescription": "Unda msimulizi kwa mradi ili kumpangia rekodi.",
   "storyteller_offlineNoCache": "Hakuna intaneti. Wasimulizi wataonekana ukiunganishwa.",
@@ -759,16 +755,9 @@
       }
     }
   },
-  "filters_sectionStatus": "Hali kwenye kifaa hiki",
-  "filters_sectionStatusHint": "Huchuja rekodi zilizo tayari kwenye skrini. Hufanya kazi bila mtandao.",
   "filters_sectionGenre": "Aina",
   "filters_sectionStoryteller": "Msimulizi",
   "filters_sectionUser": "Imerekodiwa na",
-  "filters_sectionPendency": "Yanayokosekana kwa mujibu wa seva",
-  "filters_sectionPendencyHint": "Huuliza seva ni rekodi zipi bado zinahitaji maelezo. Inahitaji mtandao.",
-  "filter_apply": "Tumia",
-  "filter_reset": "Weka upya",
-  "filter_clearAll": "Futa zote",
   "filter_userAll": "Mtumiaji yeyote",
   "filter_userSearchHint": "Tafuta kwa jina au barua pepe",
   "filter_userYou": "Wewe · {email}",
@@ -779,9 +768,6 @@
       }
     }
   },
-  "filter_storytellerAll": "Msimulizi yeyote",
-  "filter_genreAll": "Aina yoyote",
-  "filter_pendencyAll": "Sehemu yoyote",
   "filters_subcategoryOf": "Kategoria ndogo ya {genre}",
   "filters_anySubcategory": "Yoyote",
   "filters_otherStoryteller": "Mwingine",
@@ -808,9 +794,7 @@
   "invite_managerCan": "Meneja pia anaweza kualika, kuondoa watu kwenye timu na kuhariri mradi.",
   "invite_failed": "Imeshindikana kualika. Jaribu tena.",
   "invite_onlyAccounts": "Wanaoonekana ni wenye akaunti kwenye programu tu. Andika angalau herufi 2.",
-  "recording_recoveryFailed": "Urejeshaji umeshindikana",
   "a11y_startRecording": "Anza kurekodi",
-  "a11y_createProject": "Unda mradi",
   "a11y_playAudio": "Cheza sauti",
   "a11y_pauseAudio": "Simamisha sauti",
   "a11y_tabLabel": "Kichupo cha {label}",
@@ -840,7 +824,6 @@
       }
     }
   },
-  "a11y_minimapScrubber": "Muhtasari wa sauti. Gusa au buruta ili kwenda mahali fulani.",
   "projectSettings_noInternet": "Hakuna intaneti",
   "projectSettings_noInternetDescription": "Mradi utafunguka intaneti ikirudi.",
   "recording_noAudioAvailable": "Hakuna sauti inayopatikana",
@@ -851,18 +834,8 @@
   "a11y_recordingInProgress": "Rekodi inaendelea, gusa kusitisha",
   "a11y_recordingPaused": "Rekodi imesitishwa, gusa kuendelea",
   "recording_audioFileNotFound": "Faili ya sauti haijapatikana",
-  "recovery_resume": "Endelea",
   "recovery_save": "Hifadhi",
   "recovery_discard": "Tupa",
-  "recovery_confirmDiscardTitle": "Tupa rekodi?",
-  "recovery_confirmDiscardBody": "Sauti ya {duration} itafutwa kabisa.",
-  "@recovery_confirmDiscardBody": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_unsavedCount": "{count, plural, one{Rekodi {count} haijahifadhiwa} other{Rekodi {count} hazijahifadhiwa}}",
   "@recovery_unsavedCount": {
     "placeholders": {

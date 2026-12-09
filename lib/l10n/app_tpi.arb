@@ -683,8 +683,6 @@
   "recording_finalizationErrorBack": "Go bek",
   "recording_savingRecording": "I sevim",
   "recording_dontCloseSaveNext": "Noken pasim ep. Pom bai i op bihain liklik.",
-  "recording_stageShortCombining": "BUNGIM",
-  "recording_stageShortCompressing": "PRESIM",
   "recording_savedQualityReduced": "Em i sevim pinis. Ating saun i no gutpela olsem bipo.",
   "recording_savingPleaseWait": "Mipela i sevim rekoding. Wet liklik.",
   "profile_defaultMicrophone": "Maikrofon",
@@ -706,7 +704,6 @@
   "error_noPermission": "Yu no gat pemisin bilong mekim dispela aksen.",
   "error_generic": "Samting i go rong. Plis traim gen bihain.",
   "storyteller_title": "Ol stori man",
-  "storyteller_addNew": "Putim stori man",
   "storyteller_createTitle": "Nupela stori man",
   "storyteller_editTitle": "Senisim stori man",
   "storyteller_speakerName": "Nem",
@@ -726,7 +723,6 @@
   "storyteller_delete": "Rausim stori man",
   "storyteller_deleted": "Stori man i raus pinis",
   "storyteller_deleteFailed": "I no inap rausim. Traim gen.",
-  "storyteller_searchPlaceholder": "Painim ol stori man",
   "storyteller_empty": "I no gat stori man yet",
   "storyteller_emptyDescription": "Wokim wanpela stori man bilong projek bai yu ken makim em long ol rekoding.",
   "storyteller_offlineNoCache": "Nogat intanet. Ol man bilong stori bai kamap taim yu konek.",
@@ -759,16 +755,9 @@
       }
     }
   },
-  "filters_sectionStatus": "Stetas long dispela masin",
-  "filters_sectionStatusHint": "Em i filtaim ol rekoding i stap pinis long skrin. Em i wok tu taim i no gat net.",
   "filters_sectionGenre": "Kain stori",
   "filters_sectionStoryteller": "Stori man",
   "filters_sectionUser": "Husat i rekodim",
-  "filters_sectionPendency": "Wanem samting Sever i tok i sot yet",
-  "filters_sectionPendencyHint": "Em i askim Sever long wanem ol rekoding i sot yet long ol tok. Yu mas gat net.",
-  "filter_apply": "Wokim",
-  "filter_reset": "Stretim gen",
-  "filter_clearAll": "Klinim olgeta",
   "filter_userAll": "Wanem yusa",
   "filter_userSearchHint": "Painim long nem o imel",
   "filter_userYou": "Yu · {email}",
@@ -779,9 +768,6 @@
       }
     }
   },
-  "filter_storytellerAll": "Wanem stori man",
-  "filter_genreAll": "Wanem kain stori",
-  "filter_pendencyAll": "Wanem samting",
   "filters_subcategoryOf": "Liklik kain bilong {genre}",
   "filters_anySubcategory": "Olgeta",
   "filters_otherStoryteller": "Narapela",
@@ -808,9 +794,7 @@
   "invite_managerCan": "Maneja tu inap singautim, rausim man long tim na senisim projek.",
   "invite_failed": "I no inap singautim. Traim gen.",
   "invite_onlyAccounts": "Ol man i gat akaun long app pinis tasol bai kamap. Raitim 2 leta o moa.",
-  "recording_recoveryFailed": "Kamap bek i bagarap",
   "a11y_startRecording": "Kirapim rekoding",
-  "a11y_createProject": "Wokim projek",
   "a11y_playAudio": "Plei sat",
   "a11y_pauseAudio": "Holim sat",
   "a11y_tabLabel": "Tab {label}",
@@ -840,7 +824,6 @@
       }
     }
   },
-  "a11y_minimapScrubber": "Piksa bilong olgeta sat. Klikim o pulim bilong go long wanpela hap.",
   "projectSettings_noInternet": "No gat intanet",
   "projectSettings_noInternetDescription": "Projek bai op taim intanet i kam bek.",
   "recording_noAudioAvailable": "I no gat sat i stap",
@@ -851,18 +834,8 @@
   "a11y_recordingInProgress": "Rekoding i wok, klikim bai yu holim",
   "a11y_recordingPaused": "Rekoding i stap holim, klikim bai yu stat gen",
   "recording_audioFileNotFound": "I no lukim sat fail",
-  "recovery_resume": "Statim gen",
   "recovery_save": "Sevim",
   "recovery_discard": "Rausim",
-  "recovery_confirmDiscardTitle": "Rausim rekoding?",
-  "recovery_confirmDiscardBody": "{duration} bilong audio bai lus olgeta.",
-  "@recovery_confirmDiscardBody": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_unsavedCount": "{count, plural, other{{count} rekoding i no sevim yet}}",
   "@recovery_unsavedCount": {
     "placeholders": {

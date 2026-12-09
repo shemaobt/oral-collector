@@ -2612,12 +2612,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।';
 
   @override
-  String get recording_stageShortCombining => 'संयोजन';
-
-  @override
-  String get recording_stageShortCompressing => 'संपीड़न';
-
-  @override
   String get recording_savedQualityReduced =>
       'सहेज ली गई। हो सकता है आवाज़ की गुणवत्ता घट गई हो।';
 
@@ -2696,9 +2690,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyteller_title => 'कथाकार';
 
   @override
-  String get storyteller_addNew => 'कथाकार जोड़ें';
-
-  @override
   String get storyteller_createTitle => 'नया कथाकार';
 
   @override
@@ -2773,9 +2764,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'हटाया नहीं जा सका। फिर से कोशिश करें।';
 
   @override
-  String get storyteller_searchPlaceholder => 'कथाकार खोजें';
-
-  @override
   String get storyteller_empty => 'अभी तक कोई कथाकार नहीं';
 
   @override
@@ -2836,13 +2824,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get filters_sectionStatus => 'इस डिवाइस पर स्थिति';
-
-  @override
-  String get filters_sectionStatusHint =>
-      'स्क्रीन पर पहले से मौजूद रिकॉर्डिंग को छाँटता है। ऑफ़लाइन भी काम करता है।';
-
-  @override
   String get filters_sectionGenre => 'शैली';
 
   @override
@@ -2850,22 +2831,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get filters_sectionUser => 'द्वारा रिकॉर्ड';
-
-  @override
-  String get filters_sectionPendency => 'सर्वर के अनुसार क्या बाकी है';
-
-  @override
-  String get filters_sectionPendencyHint =>
-      'सर्वर से पूछता है कि किन रिकॉर्डिंग में अब भी विवरण बाकी हैं। इसके लिए कनेक्शन चाहिए।';
-
-  @override
-  String get filter_apply => 'लागू करें';
-
-  @override
-  String get filter_reset => 'रीसेट करें';
-
-  @override
-  String get filter_clearAll => 'सभी साफ़ करें';
 
   @override
   String get filter_userAll => 'कोई भी उपयोगकर्ता';
@@ -2877,15 +2842,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String filter_userYou(String email) {
     return 'आप · $email';
   }
-
-  @override
-  String get filter_storytellerAll => 'कोई भी कथाकार';
-
-  @override
-  String get filter_genreAll => 'कोई भी शैली';
-
-  @override
-  String get filter_pendencyAll => 'कोई भी विवरण';
 
   @override
   String filters_subcategoryOf(String genre) {
@@ -2977,23 +2933,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'केवल वही दिखते हैं जिनका ऐप में पहले से खाता है। कम से कम 2 अक्षर लिखें।';
 
   @override
-  String get recording_recoveryFailed => 'पुनर्प्राप्ति विफल';
-
-  @override
   String get a11y_startRecording => 'रिकॉर्डिंग शुरू करें';
-
-  @override
-  String get a11y_createProject => 'प्रोजेक्ट बनाएं';
 
   @override
   String get a11y_playAudio => 'ऑडियो चलाएं';
 
   @override
   String get a11y_pauseAudio => 'ऑडियो रोकें';
-
-  @override
-  String get a11y_minimapScrubber =>
-      'ऑडियो का अवलोकन। किसी स्थान पर जाने के लिए टैप करें या खींचें।';
 
   @override
   String a11y_tabLabel(String label) {
@@ -3075,21 +3021,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_audioFileNotFound => 'ऑडियो फ़ाइल नहीं मिली';
 
   @override
-  String get recovery_resume => 'जारी रखें';
-
-  @override
   String get recovery_save => 'सहेजें';
 
   @override
   String get recovery_discard => 'हटाएँ';
-
-  @override
-  String get recovery_confirmDiscardTitle => 'रिकॉर्डिंग हटाएँ?';
-
-  @override
-  String recovery_confirmDiscardBody(String duration) {
-    return '$duration का ऑडियो स्थायी रूप से हटा दिया जाएगा।';
-  }
 
   @override
   String recovery_unsavedCount(int count) {

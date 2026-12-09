@@ -2648,12 +2648,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No cierres la app. La ficha se abre enseguida.';
 
   @override
-  String get recording_stageShortCombining => 'COMBINANDO';
-
-  @override
-  String get recording_stageShortCompressing => 'COMPRIMIENDO';
-
-  @override
   String get recording_savedQualityReduced =>
       'Guardada. El sonido puede haber perdido calidad.';
 
@@ -2734,9 +2728,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyteller_title => 'Narradores';
 
   @override
-  String get storyteller_addNew => 'Añadir narrador';
-
-  @override
   String get storyteller_createTitle => 'Nuevo narrador';
 
   @override
@@ -2811,9 +2802,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo eliminar. Inténtelo de nuevo.';
 
   @override
-  String get storyteller_searchPlaceholder => 'Buscar narradores';
-
-  @override
   String get storyteller_empty => 'Aún no hay narradores';
 
   @override
@@ -2875,13 +2863,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get filters_sectionStatus => 'Estado en este dispositivo';
-
-  @override
-  String get filters_sectionStatusHint =>
-      'Filtra las grabaciones que ya están en pantalla. Funciona sin conexión.';
-
-  @override
   String get filters_sectionGenre => 'Género';
 
   @override
@@ -2889,22 +2870,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get filters_sectionUser => 'Grabado por';
-
-  @override
-  String get filters_sectionPendency => 'Lo que el servidor dice que falta';
-
-  @override
-  String get filters_sectionPendencyHint =>
-      'Pregunta al servidor qué grabaciones todavía necesitan detalles. Requiere conexión.';
-
-  @override
-  String get filter_apply => 'Aplicar';
-
-  @override
-  String get filter_reset => 'Restablecer';
-
-  @override
-  String get filter_clearAll => 'Borrar todo';
 
   @override
   String get filter_userAll => 'Cualquier usuario';
@@ -2916,15 +2881,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String filter_userYou(String email) {
     return 'Tú · $email';
   }
-
-  @override
-  String get filter_storytellerAll => 'Cualquier narrador';
-
-  @override
-  String get filter_genreAll => 'Cualquier género';
-
-  @override
-  String get filter_pendencyAll => 'Cualquier campo';
 
   @override
   String filters_subcategoryOf(String genre) {
@@ -3016,23 +2972,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo aparece quien ya tiene cuenta en la app. Escribe al menos 2 letras.';
 
   @override
-  String get recording_recoveryFailed => 'Error en la recuperación';
-
-  @override
   String get a11y_startRecording => 'Iniciar grabación';
-
-  @override
-  String get a11y_createProject => 'Crear proyecto';
 
   @override
   String get a11y_playAudio => 'Reproducir audio';
 
   @override
   String get a11y_pauseAudio => 'Pausar audio';
-
-  @override
-  String get a11y_minimapScrubber =>
-      'Vista general del audio. Toca o arrastra para ir a una posición.';
 
   @override
   String a11y_tabLabel(String label) {
@@ -3113,21 +3059,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_audioFileNotFound => 'Archivo de audio no encontrado';
 
   @override
-  String get recovery_resume => 'Continuar';
-
-  @override
   String get recovery_save => 'Guardar';
 
   @override
   String get recovery_discard => 'Descartar';
-
-  @override
-  String get recovery_confirmDiscardTitle => '¿Descartar grabación?';
-
-  @override
-  String recovery_confirmDiscardBody(String duration) {
-    return 'Se eliminarán permanentemente $duration de audio.';
-  }
 
   @override
   String recovery_unsavedCount(int count) {

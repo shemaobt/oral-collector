@@ -683,8 +683,6 @@
   "recording_finalizationErrorBack": "رجوع",
   "recording_savingRecording": "جارٍ الحفظ",
   "recording_dontCloseSaveNext": "لا تغلق التطبيق. ستُفتح البطاقة بعد ذلك.",
-  "recording_stageShortCombining": "الدمج",
-  "recording_stageShortCompressing": "الضغط",
   "recording_savedQualityReduced": "تم الحفظ. ربما فقد الصوت بعض جودته.",
   "recording_savingPleaseWait": "جارٍ حفظ التسجيل. انتظر قليلاً.",
   "profile_defaultMicrophone": "الميكروفون",
@@ -706,7 +704,6 @@
   "error_noPermission": "ليس لديك صلاحية للقيام بهذا الإجراء.",
   "error_generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى لاحقاً.",
   "storyteller_title": "الرواة",
-  "storyteller_addNew": "إضافة راوٍ",
   "storyteller_createTitle": "راوٍ جديد",
   "storyteller_editTitle": "تعديل الراوي",
   "storyteller_speakerName": "الاسم",
@@ -726,7 +723,6 @@
   "storyteller_delete": "حذف الراوي",
   "storyteller_deleted": "تم حذف الراوي",
   "storyteller_deleteFailed": "تعذّر الحذف. حاول مرة أخرى.",
-  "storyteller_searchPlaceholder": "ابحث عن الرواة",
   "storyteller_empty": "لا يوجد رواة بعد",
   "storyteller_emptyDescription": "أنشئ راويًا للمشروع لتعيينه إلى التسجيلات.",
   "storyteller_offlineNoCache": "لا يوجد إنترنت. يظهر الرواة عند اتصالك.",
@@ -759,16 +755,9 @@
       }
     }
   },
-  "filters_sectionStatus": "الحالة على هذا الجهاز",
-  "filters_sectionStatusHint": "يصفّي التسجيلات الظاهرة على الشاشة. يعمل دون اتصال.",
   "filters_sectionGenre": "النوع",
   "filters_sectionStoryteller": "الراوي",
   "filters_sectionUser": "مسجل بواسطة",
-  "filters_sectionPendency": "ما ينقص بحسب الخادم",
-  "filters_sectionPendencyHint": "يسأل الخادم عن التسجيلات التي ما زالت تنقصها تفاصيل. يتطلب اتصالاً.",
-  "filter_apply": "تطبيق",
-  "filter_reset": "إعادة تعيين",
-  "filter_clearAll": "مسح الكل",
   "filter_userAll": "أي مستخدم",
   "filter_userSearchHint": "ابحث بالاسم أو البريد الإلكتروني",
   "filter_userYou": "أنت · {email}",
@@ -779,9 +768,6 @@
       }
     }
   },
-  "filter_storytellerAll": "أي راوٍ",
-  "filter_genreAll": "أي نوع",
-  "filter_pendencyAll": "أي حقل",
   "filters_subcategoryOf": "الفئة الفرعية لـ{genre}",
   "filters_anySubcategory": "أي فئة",
   "filters_otherStoryteller": "آخر",
@@ -808,9 +794,7 @@
   "invite_managerCan": "يمكن للمدير أيضًا الدعوة وإزالة أعضاء من الفريق وتعديل المشروع.",
   "invite_failed": "تعذّرت الدعوة. حاول مرة أخرى.",
   "invite_onlyAccounts": "لا يظهر إلا من لديه حساب في التطبيق. اكتب حرفين على الأقل.",
-  "recording_recoveryFailed": "فشل الاسترداد",
   "a11y_startRecording": "بدء التسجيل",
-  "a11y_createProject": "إنشاء مشروع",
   "a11y_playAudio": "تشغيل الصوت",
   "a11y_pauseAudio": "إيقاف الصوت مؤقتًا",
   "a11y_tabLabel": "علامة تبويب {label}",
@@ -840,7 +824,6 @@
       }
     }
   },
-  "a11y_minimapScrubber": "نظرة عامة على الصوت. انقر أو اسحب للانتقال إلى موضع.",
   "projectSettings_noInternet": "لا يوجد إنترنت",
   "projectSettings_noInternetDescription": "يُفتح المشروع عندما يعود الإنترنت.",
   "recording_noAudioAvailable": "لا يوجد صوت متاح",
@@ -851,18 +834,8 @@
   "a11y_recordingInProgress": "التسجيل قيد التقدم، انقر للإيقاف المؤقت",
   "a11y_recordingPaused": "التسجيل متوقف مؤقتًا، انقر للاستئناف",
   "recording_audioFileNotFound": "لم يتم العثور على الملف الصوتي",
-  "recovery_resume": "استئناف",
   "recovery_save": "حفظ",
   "recovery_discard": "تجاهل",
-  "recovery_confirmDiscardTitle": "تجاهل التسجيل؟",
-  "recovery_confirmDiscardBody": "سيتم حذف {duration} من الصوت نهائيًا.",
-  "@recovery_confirmDiscardBody": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_unsavedCount": "{count, plural, zero{لا توجد تسجيلات غير محفوظة} one{تسجيل واحد غير محفوظ} two{تسجيلان غير محفوظين} few{{count} تسجيلات غير محفوظة} many{{count} تسجيلاً غير محفوظ} other{{count} تسجيل غير محفوظ}}",
   "@recovery_unsavedCount": {
     "placeholders": {

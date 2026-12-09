@@ -1421,14 +1421,6 @@
   "@recording_dontCloseSaveNext": {
     "description": "Body copy reassuring the user that the save screen will appear automatically"
   },
-  "recording_stageShortCombining": "COMBINING",
-  "@recording_stageShortCombining": {
-    "description": "Short uppercase tag — combining segments stage"
-  },
-  "recording_stageShortCompressing": "COMPRESSING",
-  "@recording_stageShortCompressing": {
-    "description": "Short uppercase tag — compressing audio stage"
-  },
   "recording_savedQualityReduced": "Saved. The sound may have lost quality.",
   "@recording_savedQualityReduced": {
     "description": "Quick notice when a stopped recording was saved with reduced sound quality"
@@ -1460,7 +1452,6 @@
   "error_generic": "Something went wrong. Please try again later.",
   "common_close": "Close",
   "storyteller_title": "Storytellers",
-  "storyteller_addNew": "Add storyteller",
   "storyteller_createTitle": "New storyteller",
   "storyteller_editTitle": "Edit storyteller",
   "storyteller_speakerName": "Name",
@@ -1489,7 +1480,6 @@
   "storyteller_delete": "Delete storyteller",
   "storyteller_deleted": "Storyteller deleted",
   "storyteller_deleteFailed": "Could not delete. Try again.",
-  "storyteller_searchPlaceholder": "Search storytellers",
   "storyteller_empty": "No storytellers yet",
   "storyteller_emptyDescription": "Create a storyteller for the project to assign to recordings.",
   "storyteller_offlineNoCache": "No internet. Storytellers appear when you connect.",
@@ -1522,28 +1512,9 @@
       }
     }
   },
-  "filters_sectionStatus": "Status on this device",
-  "@filters_sectionStatus": {
-    "description": "Section header in the recordings filter sheet for the on-device status chips. Names the device because two of its chips (unclassified, missing description) read almost identically to the pendency chips below, and where the answer comes from is the only difference (ENG-383)."
-  },
-  "filters_sectionStatusHint": "Narrows the recordings already on screen. Works offline.",
-  "@filters_sectionStatusHint": {
-    "description": "Supporting line under the status section header in the recordings filter sheet (ENG-383)."
-  },
   "filters_sectionGenre": "Genre",
   "filters_sectionStoryteller": "Storyteller",
   "filters_sectionUser": "Recorded by",
-  "filters_sectionPendency": "What the server says is missing",
-  "@filters_sectionPendency": {
-    "description": "Section header in the recordings filter sheet for the review-pendency filter. Names the server because the chips below repeat the wording of the status chips above in several languages (ENG-383)."
-  },
-  "filters_sectionPendencyHint": "Asks the server which recordings still need details. Needs a connection.",
-  "@filters_sectionPendencyHint": {
-    "description": "Supporting line under the pendency section header in the recordings filter sheet (ENG-383)."
-  },
-  "filter_apply": "Apply",
-  "filter_reset": "Reset",
-  "filter_clearAll": "Clear all",
   "filter_userAll": "Any user",
   "filter_userSearchHint": "Search by name or email",
   "filter_userYou": "You · {email}",
@@ -1554,9 +1525,6 @@
       }
     }
   },
-  "filter_storytellerAll": "Any storyteller",
-  "filter_genreAll": "Any genre",
-  "filter_pendencyAll": "Any field",
   "filters_subcategoryOf": "Subcategory of {genre}",
   "@filters_subcategoryOf": {
     "placeholders": {
@@ -1596,12 +1564,9 @@
   "invite_managerCan": "A manager can also invite, remove people from the team and edit the project.",
   "invite_failed": "Could not invite. Try again.",
   "invite_onlyAccounts": "Only people who already have an account in the app appear. Type at least 2 letters.",
-  "recording_recoveryFailed": "Recovery failed",
   "a11y_startRecording": "Start recording",
-  "a11y_createProject": "Create project",
   "a11y_playAudio": "Play audio",
   "a11y_pauseAudio": "Pause audio",
-  "a11y_minimapScrubber": "Audio overview. Tap or drag to navigate to a position.",
   "a11y_tabLabel": "{label} tab",
   "@a11y_tabLabel": {
     "placeholders": {
@@ -1639,18 +1604,8 @@
   "a11y_recordingInProgress": "Recording in progress, tap to pause",
   "a11y_recordingPaused": "Recording paused, tap to resume",
   "recording_audioFileNotFound": "Audio file not found",
-  "recovery_resume": "Resume",
   "recovery_save": "Save",
   "recovery_discard": "Discard",
-  "recovery_confirmDiscardTitle": "Discard recording?",
-  "recovery_confirmDiscardBody": "{duration} of audio will be permanently deleted.",
-  "@recovery_confirmDiscardBody": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_unsavedCount": "{count, plural, =1{1 unsaved recording} other{{count} unsaved recordings}}",
   "@recovery_unsavedCount": {
     "placeholders": {

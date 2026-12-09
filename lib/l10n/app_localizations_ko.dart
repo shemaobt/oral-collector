@@ -2494,12 +2494,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_dontCloseSaveNext => '앱을 닫지 마세요. 곧 기록지가 열려요.';
 
   @override
-  String get recording_stageShortCombining => '결합 중';
-
-  @override
-  String get recording_stageShortCompressing => '압축 중';
-
-  @override
   String get recording_savedQualityReduced => '저장했어요. 음질이 떨어졌을 수 있어요.';
 
   @override
@@ -2564,9 +2558,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyteller_title => '화자';
-
-  @override
-  String get storyteller_addNew => '화자 추가';
 
   @override
   String get storyteller_createTitle => '새 화자';
@@ -2641,9 +2632,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyteller_deleteFailed => '삭제하지 못했습니다. 다시 시도해 주세요.';
 
   @override
-  String get storyteller_searchPlaceholder => '화자 검색';
-
-  @override
   String get storyteller_empty => '아직 화자가 없습니다';
 
   @override
@@ -2702,12 +2690,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get filters_sectionStatus => '이 기기의 상태';
-
-  @override
-  String get filters_sectionStatusHint => '화면에 이미 있는 녹음을 걸러 냅니다. 오프라인에서도 됩니다.';
-
-  @override
   String get filters_sectionGenre => '장르';
 
   @override
@@ -2715,22 +2697,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get filters_sectionUser => '녹음자';
-
-  @override
-  String get filters_sectionPendency => '서버가 알려주는 미완성 항목';
-
-  @override
-  String get filters_sectionPendencyHint =>
-      '어떤 녹음에 아직 정보가 빠져 있는지 서버에 물어봅니다. 연결이 필요합니다.';
-
-  @override
-  String get filter_apply => '적용';
-
-  @override
-  String get filter_reset => '재설정';
-
-  @override
-  String get filter_clearAll => '모두 지우기';
 
   @override
   String get filter_userAll => '모든 사용자';
@@ -2742,15 +2708,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String filter_userYou(String email) {
     return '나 · $email';
   }
-
-  @override
-  String get filter_storytellerAll => '모든 화자';
-
-  @override
-  String get filter_genreAll => '모든 장르';
-
-  @override
-  String get filter_pendencyAll => '모든 항목';
 
   @override
   String filters_subcategoryOf(String genre) {
@@ -2839,22 +2796,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get invite_onlyAccounts => '앱에 이미 계정이 있는 사람만 표시됩니다. 2글자 이상 입력하세요.';
 
   @override
-  String get recording_recoveryFailed => '복구 실패';
-
-  @override
   String get a11y_startRecording => '녹음 시작';
-
-  @override
-  String get a11y_createProject => '프로젝트 만들기';
 
   @override
   String get a11y_playAudio => '오디오 재생';
 
   @override
   String get a11y_pauseAudio => '오디오 일시정지';
-
-  @override
-  String get a11y_minimapScrubber => '오디오 개요. 탭하거나 드래그하여 원하는 위치로 이동합니다.';
 
   @override
   String a11y_tabLabel(String label) {
@@ -2932,21 +2880,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_audioFileNotFound => '오디오 파일을 찾을 수 없음';
 
   @override
-  String get recovery_resume => '계속';
-
-  @override
   String get recovery_save => '저장';
 
   @override
   String get recovery_discard => '삭제';
-
-  @override
-  String get recovery_confirmDiscardTitle => '녹음을 삭제하시겠습니까?';
-
-  @override
-  String recovery_confirmDiscardBody(String duration) {
-    return '$duration 분량의 오디오가 영구히 삭제됩니다.';
-  }
 
   @override
   String recovery_unsavedCount(int count) {

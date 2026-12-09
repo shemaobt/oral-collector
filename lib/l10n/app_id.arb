@@ -683,8 +683,6 @@
   "recording_finalizationErrorBack": "Kembali",
   "recording_savingRecording": "Menyimpan",
   "recording_dontCloseSaveNext": "Jangan tutup aplikasi. Formulir segera terbuka.",
-  "recording_stageShortCombining": "MENGGABUNGKAN",
-  "recording_stageShortCompressing": "MENGOMPRES",
   "recording_savedQualityReduced": "Tersimpan. Kualitas suara mungkin menurun.",
   "recording_savingPleaseWait": "Menyimpan rekaman. Tunggu sebentar.",
   "profile_defaultMicrophone": "Mikrofon",
@@ -706,7 +704,6 @@
   "error_noPermission": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
   "error_generic": "Terjadi kesalahan. Silakan coba lagi nanti.",
   "storyteller_title": "Pencerita",
-  "storyteller_addNew": "Tambah pencerita",
   "storyteller_createTitle": "Pencerita baru",
   "storyteller_editTitle": "Ubah pencerita",
   "storyteller_speakerName": "Nama",
@@ -726,7 +723,6 @@
   "storyteller_delete": "Hapus pencerita",
   "storyteller_deleted": "Pencerita dihapus",
   "storyteller_deleteFailed": "Tidak bisa menghapus. Coba lagi.",
-  "storyteller_searchPlaceholder": "Cari pencerita",
   "storyteller_empty": "Belum ada pencerita",
   "storyteller_emptyDescription": "Buat pencerita untuk proyek agar dapat ditetapkan ke rekaman.",
   "storyteller_offlineNoCache": "Tidak ada internet. Para narator muncul saat Anda terhubung.",
@@ -759,16 +755,9 @@
       }
     }
   },
-  "filters_sectionStatus": "Status di perangkat ini",
-  "filters_sectionStatusHint": "Menyaring rekaman yang sudah tampil di layar. Berfungsi tanpa koneksi.",
   "filters_sectionGenre": "Genre",
   "filters_sectionStoryteller": "Pencerita",
   "filters_sectionUser": "Direkam oleh",
-  "filters_sectionPendency": "Yang menurut server masih kurang",
-  "filters_sectionPendencyHint": "Menanyakan ke server rekaman mana yang masih memerlukan detail. Perlu koneksi.",
-  "filter_apply": "Terapkan",
-  "filter_reset": "Atur ulang",
-  "filter_clearAll": "Hapus semua",
   "filter_userAll": "Semua pengguna",
   "filter_userSearchHint": "Cari berdasarkan nama atau email",
   "filter_userYou": "Anda · {email}",
@@ -779,9 +768,6 @@
       }
     }
   },
-  "filter_storytellerAll": "Semua pencerita",
-  "filter_genreAll": "Semua genre",
-  "filter_pendencyAll": "Semua bidang",
   "filters_subcategoryOf": "Subkategori {genre}",
   "filters_anySubcategory": "Apa saja",
   "filters_otherStoryteller": "Lainnya",
@@ -808,9 +794,7 @@
   "invite_managerCan": "Manajer juga dapat mengundang, mengeluarkan anggota tim, dan mengubah proyek.",
   "invite_failed": "Tidak bisa mengundang. Coba lagi.",
   "invite_onlyAccounts": "Hanya yang sudah punya akun di aplikasi yang muncul. Ketik minimal 2 huruf.",
-  "recording_recoveryFailed": "Pemulihan gagal",
   "a11y_startRecording": "Mulai rekaman",
-  "a11y_createProject": "Buat proyek",
   "a11y_playAudio": "Putar audio",
   "a11y_pauseAudio": "Jeda audio",
   "a11y_tabLabel": "Tab {label}",
@@ -840,7 +824,6 @@
       }
     }
   },
-  "a11y_minimapScrubber": "Ikhtisar audio. Ketuk atau seret untuk menuju suatu posisi.",
   "projectSettings_noInternet": "Tidak ada internet",
   "projectSettings_noInternetDescription": "Proyek terbuka saat internet kembali.",
   "recording_noAudioAvailable": "Tidak ada audio tersedia",
@@ -851,18 +834,8 @@
   "a11y_recordingInProgress": "Perekaman berlangsung, ketuk untuk menjeda",
   "a11y_recordingPaused": "Perekaman dijeda, ketuk untuk melanjutkan",
   "recording_audioFileNotFound": "File audio tidak ditemukan",
-  "recovery_resume": "Lanjutkan",
   "recovery_save": "Simpan",
   "recovery_discard": "Buang",
-  "recovery_confirmDiscardTitle": "Buang rekaman?",
-  "recovery_confirmDiscardBody": "Audio {duration} akan dihapus permanen.",
-  "@recovery_confirmDiscardBody": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_unsavedCount": "{count, plural, other{{count} rekaman belum disimpan}}",
   "@recovery_unsavedCount": {
     "placeholders": {
