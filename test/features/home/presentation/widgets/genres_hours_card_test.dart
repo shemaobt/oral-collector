@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/core/theme/genre_colors.dart';
@@ -12,6 +9,7 @@ import 'package:oral_collector/features/project/domain/entities/stats.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/shared/widgets/app_share_bar.dart';
 
+import '../../../../support/geist.dart';
 import '../../../../support/text_scale.dart';
 
 const _genres = [
@@ -64,13 +62,6 @@ final _bar = find.descendant(
 List<Rect> _parts(WidgetTester tester) => [
   for (var i = 0; i < _bar.evaluate().length; i++) tester.getRect(_bar.at(i)),
 ];
-
-Future<void> _loadGeist() async {
-  final bytes = File('assets/fonts/Geist-Medium.ttf').readAsBytesSync();
-  await (FontLoader(
-    'Geist',
-  )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-}
 
 void main() {
   testWidgets('the total, one row per genre and a bar in g1 to g4 in the ratio '
@@ -143,7 +134,7 @@ void main() {
 
   testWidgets('each seeded genre reads its short name, capitalised, whole at '
       '360 dp', (tester) async {
-    await _loadGeist();
+    await loadGeist();
     await _pump(
       tester,
       _project,
@@ -179,7 +170,7 @@ void main() {
   testWidgets('a project-made genre keeps its own name, cut with «…» and its '
       'hours whole', (tester) async {
     const long = 'Histórias contadas pelos anciãos da aldeia ao entardecer';
-    await _loadGeist();
+    await loadGeist();
     await _pump(
       tester,
       {'x': 3000},
