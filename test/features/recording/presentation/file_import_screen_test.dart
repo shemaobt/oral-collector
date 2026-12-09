@@ -53,10 +53,13 @@ import 'package:oral_collector/shared/widgets/app_window.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
+import 'package:oral_collector/shared/widgets/screen_header.dart';
+import 'package:oral_collector/shared/widgets/section_header.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
 import '../../../support/system_ffmpeg.dart';
+import '../../../support/wide_page.dart';
 
 const _projectId = 'proj-1';
 
@@ -351,14 +354,7 @@ void main() {
         container: container,
         child: MaterialApp.router(
           routerConfig: router,
-          builder: menu
-              ? (context, child) => Row(
-                  children: [
-                    const SizedBox(width: 232),
-                    Expanded(child: child!),
-                  ],
-                )
-              : null,
+          builder: menu ? (context, child) => BesideMenu(child: child!) : null,
           locale: const Locale('en'),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
@@ -740,22 +736,6 @@ void main() {
       );
       await press(tester, find.text(l10nEn.import_done));
     }
-
-    testWidgets('the empty card spans the page under the title', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1280, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await openImport(tester, [], choose: false, uploader: _Uploader());
-      await waitFor(tester, l10nEn.import_dropTitle);
-
-      final card = find.ancestor(
-        of: find.text(l10nEn.import_dropTitle),
-        matching: find.byType(AppTile),
-      );
-      expect(tester.getSize(card).width, 1280 - 40);
-    });
 
     testWidgets('the page sits 40 under the window top, clear of its title', (
       tester,
@@ -1458,6 +1438,40 @@ void main() {
           beside ? drop.left >= list.right : drop.top >= list.bottom,
           true,
         );
+      });
+    }
+
+    for (final (width, start, end) in [
+      (1280.0, 268.0, 1260.0),
+      (1920.0, 542.0, 1642.0),
+    ]) {
+      testWidgets('at $width px the page runs from $start to $end', (
+        tester,
+      ) async {
+        wideWindow(tester, width);
+        await dropOnWeb(tester, 1, menu: true);
+
+        final header = tester.getRect(find.byType(ScreenHeader));
+        expect((header.left, header.right), (start - 20, end + 20));
+        expect(tester.getTopLeft(find.byType(SectionHeader)).dx, start);
+        final drop = tester.getRect(find.byType(WebImportDrop));
+        expect((drop.width, drop.right), (360, end));
+      });
+
+      testWidgets('at $width px the empty page runs from $start to $end', (
+        tester,
+      ) async {
+        wideWindow(tester, width);
+        await openImport(
+          tester,
+          [],
+          choose: false,
+          uploader: _Uploader(),
+          menu: true,
+        );
+
+        final drop = tester.getRect(find.byType(WebImportDrop));
+        expect((drop.left, drop.right), (start, end));
       });
     }
 

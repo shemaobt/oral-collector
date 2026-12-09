@@ -26,6 +26,7 @@ import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/screen_header.dart';
 import '../../../shared/widgets/still_rows.dart';
+import '../../../shared/widgets/wide_page_sides.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
@@ -707,9 +708,18 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
               preferredSize: Size.fromHeight(
                 header.preferredSize.height + _wideTop,
               ),
-              child: Padding(
-                padding: const EdgeInsets.only(top: _wideTop),
-                child: header,
+              child: WidePageSides(
+                start: SpacingScale.s20,
+                end: SpacingScale.s20,
+                builder: (context, start, end) => Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    start - SpacingScale.s20,
+                    _wideTop,
+                    end - SpacingScale.s20,
+                    0,
+                  ),
+                  child: header,
+                ),
               ),
             )
           : header,
@@ -730,11 +740,15 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   Widget _body() {
     if (!_onWeb || _isAnalyzing) return _buildPickingState();
     if (_entries.isEmpty) {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-        child: SizedBox(
-          width: double.infinity,
-          child: WebImportDrop(onChoose: _pickFile),
+      return WidePageSides(
+        start: SpacingScale.s20,
+        end: SpacingScale.s20,
+        builder: (context, start, end) => SingleChildScrollView(
+          padding: EdgeInsetsDirectional.fromSTEB(start, 0, end, 40),
+          child: SizedBox(
+            width: double.infinity,
+            child: WebImportDrop(onChoose: _pickFile),
+          ),
         ),
       );
     }
@@ -759,40 +773,39 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   Widget _buildPickingState() {
     final l10n = AppLocalizations.of(context);
     final reading = _isAnalyzing || _isSaving;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        SpacingScale.s12,
-        0,
-        SpacingScale.s12,
-        90,
-      ),
-      child: Center(
-        child: SingleChildScrollView(
-          child: reading
-              ? AppTile(
-                  padding: const EdgeInsets.all(18),
-                  child: Semantics(
-                    image: true,
-                    label: l10n.import_readingLabel,
-                    excludeSemantics: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          l10n.import_reading(_readingCount),
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                fontSize: 15,
-                                color: AppColors.of(context).foreground,
-                              ),
-                        ),
-                        const SizedBox(height: SpacingScale.s16),
-                        StillRows(count: _readingCount),
-                      ],
+    return WidePageSides(
+      start: SpacingScale.s12,
+      end: SpacingScale.s12,
+      builder: (context, start, end) => Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(start, 0, end, 90),
+        child: Center(
+          child: SingleChildScrollView(
+            child: reading
+                ? AppTile(
+                    padding: const EdgeInsets.all(18),
+                    child: Semantics(
+                      image: true,
+                      label: l10n.import_readingLabel,
+                      excludeSemantics: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.import_reading(_readingCount),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  fontSize: 15,
+                                  color: AppColors.of(context).foreground,
+                                ),
+                          ),
+                          const SizedBox(height: SpacingScale.s16),
+                          StillRows(count: _readingCount),
+                        ],
+                      ),
                     ),
-                  ),
-                )
-              : _ImportIntro(onChoose: _pickFile),
+                  )
+                : _ImportIntro(onChoose: _pickFile),
+          ),
         ),
       ),
     );

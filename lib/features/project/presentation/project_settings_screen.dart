@@ -15,6 +15,7 @@ import '../../../shared/widgets/error_notice.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/updating_line.dart';
+import '../../../shared/widgets/wide_page_sides.dart';
 import '../../auth/data/providers/role_provider.dart';
 import '../../home/presentation/widgets/home_not_loaded.dart';
 import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
@@ -210,15 +211,17 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       ),
     );
     if (wide) {
-      return ListView(
-        padding: projectWidePadding,
-        children: [
-          _backRow(context, wide: true),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 560),
-            child: empty,
-          ),
-        ],
+      return WidePageSides(
+        builder: (context, start, end) => ListView(
+          padding: projectWidePadding(start, end),
+          children: [
+            _backRow(context, wide: true),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 560),
+              child: empty,
+            ),
+          ],
+        ),
       );
     }
     return Column(
@@ -295,16 +298,18 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
                 ? _noInternet(context, wide)
                 : wide && !failed
                 ? ProjectWideColumns(projectId: widget.projectId, parts: parts)
-                : ListView(
-                    padding: wide
-                        ? projectWidePadding
-                        : const EdgeInsets.fromLTRB(
-                            16,
-                            6,
-                            16,
-                            SpacingScale.s48,
-                          ),
-                    children: parts,
+                : WidePageSides(
+                    builder: (context, start, end) => ListView(
+                      padding: wide
+                          ? projectWidePadding(start, end)
+                          : const EdgeInsets.fromLTRB(
+                              16,
+                              6,
+                              16,
+                              SpacingScale.s48,
+                            ),
+                      children: parts,
+                    ),
                   ),
           ),
         ),

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../shared/widgets/wide_page_sides.dart';
 import 'admin_tabs.dart';
 
 const double adminWidePartGap = 22;
-const double _startFromMenu = 28;
 
 class AdminWidePage extends StatelessWidget {
   const AdminWidePage({
@@ -31,30 +31,32 @@ class AdminWidePage extends StatelessWidget {
       child: Scaffold(
         body: RefreshIndicator.noSpinner(
           onRefresh: onRefresh,
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsetsDirectional.fromSTEB(
-              _startFromMenu,
-              MediaQuery.paddingOf(context).top + SpacingScale.s20,
-              SpacingScale.s12,
-              SpacingScale.s40,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: adminWidePartGap,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: SpacingScale.s4,
+          child: WidePageSides(
+            builder: (context, start, end) => SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                start,
+                MediaQuery.paddingOf(context).top + SpacingScale.s20,
+                end,
+                SpacingScale.s40,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: adminWidePartGap,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: SpacingScale.s4,
+                    ),
+                    child: Text(
+                      AppLocalizations.of(context).admin_title,
+                      style: Theme.of(context).textTheme.displayMedium,
+                    ),
                   ),
-                  child: Text(
-                    AppLocalizations.of(context).admin_title,
-                    style: Theme.of(context).textTheme.displayMedium,
-                  ),
-                ),
-                AdminTabs(tabs: tabs, onTab: onTab),
-                child,
-              ],
+                  AdminTabs(tabs: tabs, onTab: onTab),
+                  child,
+                ],
+              ),
             ),
           ),
         ),

@@ -10,6 +10,7 @@ import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/admin/data/providers.dart';
 import 'package:oral_collector/features/admin/domain/entities/admin_stats.dart';
 import 'package:oral_collector/features/admin/presentation/admin_dashboard_screen.dart';
+import 'package:oral_collector/features/admin/presentation/widgets/admin_tabs.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/cleaning_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/overview_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/projects_section.dart';
@@ -30,6 +31,7 @@ import 'package:oral_collector/shared/widgets/updating_line.dart';
 import '../../../support/admin_data.dart';
 import '../../../support/router_app.dart';
 import '../../../support/text_scale.dart';
+import '../../../support/wide_page.dart';
 
 const _offline = 'No internet. The numbers return when it is back.';
 
@@ -93,6 +95,7 @@ Future<void> _open(
   bool web = false,
   SyncNotifier Function() sync = OnlineSync.new,
   _Network? network,
+  bool menu = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -110,7 +113,9 @@ Future<void> _open(
         theme: AppTheme.lightTheme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminDashboardScreen(),
+        home: menu
+            ? const BesideMenu(child: AdminDashboardScreen())
+            : const AdminDashboardScreen(),
       ),
     ),
   );
@@ -767,4 +772,30 @@ void main() {
     expect(find.text('2 in the queue · 1 marked'), findsOneWidget);
     expect(find.text('Clean Selected (1)'), findsOneWidget);
   });
+
+  for (final (width, start, end) in wideFrame) {
+    testWidgets('on the web at $width px both tabs run from $start to $end', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        _Queued(),
+        size: Size(width, 900),
+        web: true,
+        menu: true,
+      );
+      Rect of(Type type) => tester.getRect(find.byType(type));
+
+      for (final section in [AdminTabs, OverviewSection]) {
+        expect((of(section).left, of(section).right), (start, end));
+      }
+      await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (of(CleaningSection).left, of(CleaningSection).right),
+        (start, end),
+      );
+    });
+  }
 }

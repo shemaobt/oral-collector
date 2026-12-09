@@ -15,6 +15,8 @@ import 'package:oral_collector/features/project/domain/repositories/project_repo
 import 'package:oral_collector/features/project/presentation/notifiers/stats_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/stats_state.dart';
 import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
+import 'package:oral_collector/features/project/presentation/widgets/hours_section.dart';
+import 'package:oral_collector/features/project/presentation/widgets/project_page_head.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
@@ -27,6 +29,7 @@ import 'package:oral_collector/shared/utils/format.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/router_app.dart';
+import '../../../support/wide_page.dart';
 
 final _l10n = AppLocalizationsEn();
 
@@ -143,6 +146,18 @@ void main() {
     expect(find.text(_l10n.storyteller_title), findsOneWidget);
     expect(find.text(_l10n.projectHours_title), findsOneWidget);
   });
+
+  for (final (width, start, end) in wideFrame) {
+    testWidgets('at $width px the page runs from $start to $end', (
+      tester,
+    ) async {
+      await _pump(tester, width: width, web: true);
+
+      expect(tester.getTopLeft(find.byType(ProjectPageHead)).dx, start);
+      final hours = tester.getRect(find.byType(HoursSection));
+      expect((hours.width, hours.right), (360, end));
+    });
+  }
 
   testWidgets('a member opens their own storyteller and no other', (
     tester,
