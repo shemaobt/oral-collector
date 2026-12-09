@@ -20,7 +20,6 @@ import '../../../shared/widgets/updating_line.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
-import '../../project/presentation/notifiers/project_state.dart';
 import '../../project/presentation/notifiers/stats_notifier.dart';
 import '../../recording/data/services/recovery_coordinator.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
@@ -31,6 +30,7 @@ import '../../sync/presentation/notifiers/sync_notifier.dart';
 import 'notifiers/home_notifier.dart';
 import 'notifiers/home_state.dart';
 import 'notifiers/latest_recordings_provider.dart';
+import 'project_load.dart';
 import 'widgets/falta_fazer.dart';
 import 'widgets/genres_hours_card.dart';
 import 'widgets/home_not_loaded.dart';
@@ -43,24 +43,6 @@ import 'widgets/no_project_home.dart';
 import 'widgets/project_switcher_sheet.dart';
 
 const double _sectionGap = 18;
-typedef _Load = ({bool waiting, bool failed, bool noProject});
-
-_Load _loadOf(ProjectState project, {required bool knownOffline}) {
-  final held = project.activeProject != null;
-  final answered = project.lastFetched != null;
-  final failed =
-      !held &&
-      !answered &&
-      !project.isLoading &&
-      project.cacheRead &&
-      (project.error != null || knownOffline);
-  return (
-    waiting: !held && !answered && !failed,
-    failed: failed,
-    noProject: !held && answered && project.projects.isEmpty,
-  );
-}
-
 const _sectionPadding = EdgeInsets.fromLTRB(
   SpacingScale.s20,
   _sectionGap,
@@ -252,7 +234,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
   @override
   Widget build(BuildContext context) {
     final projectState = ref.watch(projectNotifierProvider);
-    final load = _loadOf(
+    final load = projectLoadOf(
       projectState,
       knownOffline: ref.watch(
         syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
@@ -302,7 +284,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     });
   }
 
-  Widget _scaffold(BuildContext context, _Load load) {
+  Widget _scaffold(BuildContext context, ProjectLoad load) {
     final projectState = ref.watch(projectNotifierProvider);
     final genreState = ref.watch(genreNotifierProvider);
     final statsState = ref.watch(statsNotifierProvider);

@@ -36,6 +36,8 @@ import '../../../shared/widgets/status_banner.dart';
 import '../../../shared/widgets/still_rows.dart';
 import '../../../shared/widgets/updating_line.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
+import '../../home/presentation/project_load.dart';
+import '../../home/presentation/widgets/home_not_loaded.dart';
 import '../../home/presentation/widgets/project_switcher_sheet.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
@@ -303,7 +305,50 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     }
   }
 
-  Widget _emptyList(BuildContext context, bool projectIsEmpty) {
+  Widget _noActiveProject(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final load = projectLoadOf(
+      ref.watch(projectNotifierProvider),
+      knownOffline: ref.watch(
+        syncNotifierProvider.select((s) => s.connectivityKnown && !s.isOnline),
+      ),
+    );
+    if (load.failed) {
+      return Center(
+        child: SingleChildScrollView(
+          padding: _emptyPadding(context),
+          child: HomeNotLoaded(
+            onRetry: () => unawaited(
+              ref.read(projectNotifierProvider.notifier).fetchProjects(),
+            ),
+          ),
+        ),
+      );
+    }
+    if (load.waiting) {
+      return const Padding(
+        padding: EdgeInsets.all(SpacingScale.s16),
+        child: StillRows(),
+      );
+    }
+    return EmptyState.sign(
+      sign: Sign.folder,
+      padding: _emptyPadding(context),
+      textGap: 6,
+      title: l10n.recordings_selectProject,
+      description: l10n.recordings_selectProjectSubtitle,
+      action: AppButton(
+        label: l10n.recordings_chooseProject,
+        onPressed: () => showProjectSwitcher(context, ref),
+      ),
+    );
+  }
+
+  Widget _emptyList(
+    BuildContext context, {
+    required bool narrowed,
+    required bool projectIsEmpty,
+  }) {
     final l10n = AppLocalizations.of(context);
     return ImportDropZone(
       onFilesDropped: _importDropped,
@@ -313,8 +358,10 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
         signColor: projectIsEmpty ? AppColors.of(context).mic : null,
         padding: _emptyPadding(context),
         textGap: 6,
-        title: l10n.recordings_noRecordings,
-        description: l10n.recordings_noRecordingsSubtitle,
+        title: narrowed
+            ? l10n.recordings_count(0)
+            : l10n.recordings_noRecordings,
+        description: narrowed ? null : l10n.recordings_noRecordingsSubtitle,
         action: !projectIsEmpty
             ? null
             : AppButton(
@@ -393,17 +440,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
             ? ScreenHeader(title: l10n.recordings_title)
             : null,
         body: activeProject == null
-            ? EmptyState.sign(
-                sign: Sign.folder,
-                padding: _emptyPadding(context),
-                textGap: 6,
-                title: l10n.recordings_selectProject,
-                description: l10n.recordings_selectProjectSubtitle,
-                action: AppButton(
-                  label: l10n.recordings_chooseProject,
-                  onPressed: () => showProjectSwitcher(context, ref),
-                ),
-              )
+            ? _noActiveProject(context)
             : ref.watch(isWebPlatformProvider) &&
                   MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint
             ? _wideList(
@@ -555,7 +592,11 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       ? SliverFillRemaining(
                           child: pendencyUnanswered
                               ? _MissingUnanswered(offline: isOffline)
-                              : _emptyList(context, projectIsEmpty),
+                              : _emptyList(
+                                  context,
+                                  narrowed: listState.narrowed,
+                                  projectIsEmpty: projectIsEmpty,
+                                ),
                         )
                       : SliverPadding(
                           padding: const EdgeInsets.symmetric(
@@ -771,7 +812,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                           )
                         : EmptyState.sign(
                             sign: Sign.mic,
-                            title: l10n.recordings_noRecordings,
+                            title: state.narrowed
+                                ? l10n.recordings_count(0)
+                                : l10n.recordings_noRecordings,
                           ),
                   )
                 : SliverToBoxAdapter(
