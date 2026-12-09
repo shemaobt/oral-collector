@@ -66,15 +66,11 @@ void main() {
         }
       }
 
-      if (!kIsWeb) {
-        try {
-          await RecordingNotification.instance.init();
-        } on Exception {
-          // noop
-        }
-      }
-
-      await runAppWithSavedTheme(container, const OralCollectorApp());
+      await startApp(
+        container,
+        const OralCollectorApp(),
+        afterFirstFrame: _startRecordingNotification,
+      );
     },
     (error, stack) {
       developer.log(
@@ -86,6 +82,15 @@ void main() {
       reporter.reportError(error, stack, level: ErrorLevel.fatal);
     },
   );
+}
+
+Future<void> _startRecordingNotification() async {
+  if (kIsWeb) return;
+  try {
+    await RecordingNotification.instance.init();
+  } on Exception {
+    // noop
+  }
 }
 
 class OralCollectorApp extends ConsumerStatefulWidget {
