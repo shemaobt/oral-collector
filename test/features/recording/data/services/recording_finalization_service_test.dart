@@ -13,8 +13,8 @@ const _sampleRate = 16000;
 const _numChannels = 1;
 const _bitsPerSample = 16;
 
-Uint8List _buildWavFile(List<int> samples) {
-  final byteRate = _sampleRate * _numChannels * _bitsPerSample ~/ 8;
+Uint8List _buildWavFile(List<int> samples, {int sampleRate = _sampleRate}) {
+  final byteRate = sampleRate * _numChannels * _bitsPerSample ~/ 8;
   final blockAlign = _numChannels * _bitsPerSample ~/ 8;
   final dataSize = samples.length * 2;
   final fileSize = 36 + dataSize;
@@ -27,7 +27,7 @@ Uint8List _buildWavFile(List<int> samples) {
   builder.add(_uint32LE(16));
   builder.add(_uint16LE(1));
   builder.add(_uint16LE(_numChannels));
-  builder.add(_uint32LE(_sampleRate));
+  builder.add(_uint32LE(sampleRate));
   builder.add(_uint32LE(byteRate));
   builder.add(_uint16LE(blockAlign));
   builder.add(_uint16LE(_bitsPerSample));
@@ -450,6 +450,32 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
 
       expect(tmp.listSync().map((e) => e.path).toSet(), {junk, w2, w3});
+    });
+
+    test('when the fallback meets a piece at another sample rate it saves '
+        'nothing and keeps every piece', () async {
+      final w1 = '${tmp.path}/s1.wav';
+      final w2 = '${tmp.path}/s2.wav';
+      final w3 = '${tmp.path}/s3.wav';
+      await File(w1).writeAsBytes(_buildWavFile([1, 2]));
+      await File(w2).writeAsBytes(_buildWavFile([3, 4], sampleRate: 44100));
+      await File(w3).writeAsBytes(_buildWavFile([5, 6]));
+
+      await expectLater(
+        RecordingFinalizationService(
+          concat: _StubConcatService(result: () => null),
+          documentsDirFn: tmpDocsDir,
+          compressFn: okCompress,
+        ).finalize(
+          sessionId: 'sess',
+          segmentPaths: [w1, w2, w3],
+          totalDuration: const Duration(seconds: 5),
+        ),
+        throwsA(isA<JoinFailed>()),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      expect(tmp.listSync().map((e) => e.path).toSet(), {w1, w2, w3});
     });
 
     test('the kept pieces, joined later when the join works, give one '
