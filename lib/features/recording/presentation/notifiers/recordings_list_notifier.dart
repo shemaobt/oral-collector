@@ -119,6 +119,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         _reportUnexpected(error, next.stackTrace ?? StackTrace.current);
       }
       _remarkDevice();
+      unawaited(_rereadDevice());
     });
     ref.listen(unsettledUploadsProvider, (previous, next) {
       _remarkDevice();
@@ -152,10 +153,43 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     return [
       for (final r in list)
         _withUnsettledUpload(
-          owed == null ? r : _withOutbox(r, owed),
+          _withOwedClassification(owed == null ? r : _withOutbox(r, owed)),
           unsettled,
         ),
     ];
+  }
+
+  /// What the person answered, on the server's copy that still holds the old
+  /// answer: the page reads the device's genre and way of speaking for the
+  /// fields the row owes, so the list has to as well.
+  static bool _owesClassification(LocalRecordingEntity r) =>
+      r.metadataSyncStatus == MetadataSyncStatus.pending &&
+      (r.pendingMetadataFields.contains(PendingMetadataField.genre) ||
+          r.pendingMetadataFields.contains(PendingMetadataField.register));
+
+  LocalRecordingEntity _withOwedClassification(LocalRecordingEntity r) {
+    if (!_owesClassification(r)) return r;
+    final device = state.device
+        .where((d) => d.id != r.id && d.serverId == r.serverId)
+        .firstOrNull;
+    if (device == null) return r;
+    final owed = r.pendingMetadataFields;
+    return r.copyWith(
+      genreId: owed.contains(PendingMetadataField.genre)
+          ? device.genreId
+          : r.genreId,
+      registerId: owed.contains(PendingMetadataField.register)
+          ? device.registerId
+          : r.registerId,
+    );
+  }
+
+  Future<void> _rereadDevice() async {
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    if (projectId == null || _onWeb) return;
+    if (!state.recordings.any(_owesClassification)) return;
+    await _readDevice(projectId, _fetchGeneration);
+    _remarkDevice();
   }
 
   void _remarkDevice() =>

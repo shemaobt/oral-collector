@@ -17,6 +17,7 @@ LocalRecordingEntity _recording({
   int uploadedBytes = 0,
   String? gcsUrl,
   String metadataSyncStatus = MetadataSyncStatus.synced,
+  Set<PendingMetadataField> owed = const {},
 }) => LocalRecordingEntity(
   id: 'r-1',
   projectId: 'p',
@@ -40,6 +41,7 @@ LocalRecordingEntity _recording({
   uploadedBytes: uploadedBytes,
   gcsUrl: gcsUrl,
   metadataSyncStatus: metadataSyncStatus,
+  pendingMetadataFields: owed,
 );
 
 RecordingRowState _stateOf(
@@ -485,6 +487,23 @@ void main() {
             ),
           ),
           RecordingRowState.incomplete,
+        );
+      });
+
+      test('$status with its missing answer waiting to be sent is sent', () {
+        expect(
+          _stateOf(
+            _recording(
+              status: status,
+              serverId: 's-1',
+              flags: const [
+                ReviewFlag(code: 'missing_storyteller', origin: 'auto'),
+              ],
+              metadataSyncStatus: MetadataSyncStatus.pending,
+              owed: {PendingMetadataField.storyteller},
+            ),
+          ),
+          RecordingRowState.sent,
         );
       });
     }

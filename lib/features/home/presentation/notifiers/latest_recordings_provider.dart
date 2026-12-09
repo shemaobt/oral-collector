@@ -9,6 +9,7 @@ import '../../../recording/data/providers.dart';
 import '../../../recording/data/server_to_local_recording.dart';
 import '../../../recording/data/shown_to.dart';
 import '../../../recording/domain/entities/local_recording_entity.dart';
+import '../../../recording/domain/entities/pending_metadata_field.dart';
 import '../../../recording/domain/entities/server_recording.dart';
 import '../../../storyteller/data/providers.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
@@ -65,7 +66,10 @@ List<LatestRecording> _merged(
 ) {
   final resending = {
     for (final d in device)
-      if (!_settled.contains(d.recording.uploadStatus)) d.recording.serverId,
+      if (!_settled.contains(d.recording.uploadStatus) ||
+          d.recording.metadataSyncStatus == MetadataSyncStatus.pending &&
+              d.recording.hasPendingMetadata)
+        d.recording.serverId,
   };
   final onServer = {for (final s in server) s.id};
   return ([

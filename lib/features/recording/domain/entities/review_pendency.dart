@@ -1,6 +1,7 @@
 import '../../../../shared/utils/recording_description.dart';
 import 'classification.dart';
 import 'local_recording_entity.dart';
+import 'pending_metadata_field.dart';
 
 /// A pendency the app knows how to walk the user through (ENG-374).
 ///
@@ -34,18 +35,41 @@ const Map<String, PendencyKind> _knownCodes = {
 ///
 /// Offline does have a case, since ENG-399: an edit the server never received
 /// is written locally anyway, so the stored flags describe a recording the
-/// server has not seen. They go stale until the user redoes the edit online.
+/// server has not seen. An answer waiting to be sent counts as given (ENG-3610).
 List<PendencyKind> recordingPendencies(LocalRecordingEntity recording) {
   final serverId = recording.serverId;
   if (serverId == null || serverId.isEmpty) return _fromFields(recording);
   return _fromFlags(recording);
 }
 
+Set<PendingMetadataField> _answeredOffline(LocalRecordingEntity recording) =>
+    recording.metadataSyncStatus == MetadataSyncStatus.pending
+    ? recording.pendingMetadataFields
+    : const {};
+
+bool _classificationAnswered(LocalRecordingEntity recording) {
+  final owed = _answeredOffline(recording);
+  return recordingHasGenre(recording.genreId) &&
+      recordingHasRegister(recording.registerId) &&
+      (owed.contains(PendingMetadataField.genre) ||
+          owed.contains(PendingMetadataField.register));
+}
+
 List<PendencyKind> _fromFlags(LocalRecordingEntity recording) {
+  final owed = _answeredOffline(recording);
   final kinds = <PendencyKind>{};
   for (final flag in recording.reviewFlags) {
     final kind = _knownCodes[flag.code];
     if (kind != null) kinds.add(kind);
+  }
+  if (owed.contains(PendingMetadataField.storyteller)) {
+    kinds.remove(PendencyKind.storyteller);
+  }
+  if (owed.contains(PendingMetadataField.description)) {
+    kinds.remove(PendencyKind.description);
+  }
+  if (_classificationAnswered(recording)) {
+    kinds.remove(PendencyKind.classification);
   }
   // Reading order, not wire order: the sheet numbers these steps.
   return PendencyKind.values.where(kinds.contains).toList();

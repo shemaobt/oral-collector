@@ -33,6 +33,8 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
@@ -149,10 +151,15 @@ LocalRecordingsCompanion _pendingRow() => LocalRecordingsCompanion.insert(
   ),
 );
 
-ServerRecording _serverCopy({String id = _serverId}) => ServerRecording(
+ServerRecording _serverCopy({
+  String id = _serverId,
+  String genreId = 'genre-1',
+  List<ReviewFlag> reviewFlags = const [],
+}) => ServerRecording(
   id: id,
   projectId: _project.id,
-  genreId: 'genre-1',
+  genreId: genreId,
+  reviewFlags: reviewFlags,
   // The server still holds the name from before the offline rename.
   title: 'Original name',
   durationSeconds: 30,
@@ -366,4 +373,51 @@ void main() {
     expect(sync.syncProgress, 0);
     expect(sync.blockReason, SyncBlockReason.wifiOnly);
   });
+  test(
+    'a classification owed to the server reads as given, not missing',
+    () async {
+      when(
+        () => api.listRecordings(
+          any(),
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+          filter: any(named: 'filter'),
+        ),
+      ).thenAnswer(
+        (_) async => [
+          _serverCopy(
+            id: 'srv-2',
+            genreId: 'unclassified',
+            reviewFlags: const [
+              ReviewFlag(code: 'missing_classification', origin: 'system'),
+            ],
+          ),
+        ],
+      );
+
+      await loadList();
+      await repo.insertRecording(
+        _pendingRow().copyWith(
+          id: const Value('rec-2'),
+          serverId: const Value('srv-2'),
+          genreId: const Value('genre-2'),
+          registerId: const Value('reg-2'),
+          pendingMetadataJson: Value(
+            encodePendingMetadataFields(const {
+              PendingMetadataField.genre,
+              PendingMetadataField.register,
+            }),
+          ),
+        ),
+      );
+      await _pumpUntil(
+        () => whatIsMissing(
+          container
+              .read(recordingsListNotifierProvider)
+              .recordings
+              .firstWhere((r) => r.serverId == 'srv-2'),
+        ).isEmpty,
+      );
+    },
+  );
 }
