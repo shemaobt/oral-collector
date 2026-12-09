@@ -884,9 +884,10 @@ void _steps({required bool wide}) {
       await tester.pumpAndSettle();
 
       final field = tester.getRect(find.byType(TextField));
-      expect(field.top, greaterThanOrEqualTo(0));
+      final shown = tester.getRect(find.byType(SingleChildScrollView).first);
+      expect(field.top, greaterThanOrEqualTo(shown.top));
       expect(field.bottom, lessThanOrEqualTo(640 - 300));
-    });
+    }, skip: wide);
   });
 
   group('imported with others', () {

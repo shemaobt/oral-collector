@@ -132,7 +132,6 @@ class _FichaStepFrameState extends State<FichaStepFrame>
     final FichaStepFrame(:step, :total, :onClose, :question, :answers) = widget;
     final back = widget.onBack;
     final inWindow = AppWindow.contains(context);
-    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     final alone = inWindow && widget.alone;
     final gap = inWindow ? 14.0 : 16.0;
     final text = Theme.of(context).textTheme;
@@ -230,7 +229,7 @@ class _FichaStepFrameState extends State<FichaStepFrame>
                   close,
                 ],
               ),
-            if (!inWindow && !typing)
+            if (!inWindow)
               _RecordingLine(
                 recording: widget.recording,
                 storyteller: widget.storyteller,
