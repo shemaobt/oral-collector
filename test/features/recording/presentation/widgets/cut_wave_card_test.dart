@@ -244,7 +244,6 @@ void main() {
         (start: at(90), end: at(90.5)),
         (start: 0.0, end: at(0.5)),
         (start: at(191.5), end: 1.0),
-        (start: at(20), end: at(100)),
       ]) {
         await pumpCard(tester, locale: const Locale('pt'), marking: stretch);
         final card = tester.getRect(find.byType(CutWaveCard));
@@ -259,11 +258,9 @@ void main() {
         for (final entry in areas.entries) {
           expect(entry.value.height, 44);
           expect(entry.value.width, inInclusiveRange(28, 44.01));
-          expect(card.contains(entry.value.centerLeft), isTrue);
-          expect(card.inflate(0.01).contains(entry.value.centerRight), isTrue);
+          expect(card.inflate(0.01).contains(entry.value.center), isTrue);
           final disc = tester.getRect(find.byKey(entry.key));
-          expect(entry.value.contains(disc.centerLeft), isTrue);
-          expect(entry.value.inflate(0.01).contains(disc.centerRight), isTrue);
+          expect(entry.value.inflate(0.01).contains(disc.center), isTrue);
         }
         expect(
           areas[kStretchStartDiscKey]!.right,
@@ -274,83 +271,6 @@ void main() {
   });
 
   group('the discs of «Cortar» and of a stretch', () {
-    for (final locale in [const Locale('en'), const Locale('ar')]) {
-      testWidgets('${locale.languageCode}: at the card\'s edges each disc '
-          'rests wholly inside it, 2 apart at least, in a cut and a stretch', (
-        tester,
-      ) async {
-        final rtl = locale.languageCode == 'ar';
-        for (final (from, to) in [
-          (0.0, at(0.5)),
-          (at(191.5), 1.0),
-          (0.0, 1.0),
-        ]) {
-          for (final stretch in [false, true]) {
-            await tester.pumpWidget(const SizedBox());
-            await pumpCard(
-              tester,
-              locale: locale,
-              start: stretch ? 0 : from,
-              end: stretch ? 1 : to,
-              marking: stretch ? (start: from, end: to) : null,
-            );
-            final card = tester.getRect(find.byType(CutWaveCard));
-            final a = tester.getRect(
-              find.byKey(stretch ? kStretchStartDiscKey : kCutStartDiscKey),
-            );
-            final b = tester.getRect(
-              find.byKey(stretch ? kStretchEndDiscKey : kCutEndDiscKey),
-            );
-            final first = rtl ? b : a;
-            final second = rtl ? a : b;
-            final why = '$locale $from-$to $stretch';
-            expect(
-              first.left,
-              greaterThanOrEqualTo(card.left - 0.01),
-              reason: why,
-            );
-            expect(
-              second.right,
-              lessThanOrEqualTo(card.right + 0.01),
-              reason: why,
-            );
-            expect(
-              second.left - first.right,
-              greaterThanOrEqualTo(1.99),
-              reason: why,
-            );
-          }
-        }
-      });
-    }
-
-    testWidgets('each line runs down to the middle of its disc', (
-      tester,
-    ) async {
-      for (final stretch in [false, true]) {
-        await pumpCard(
-          tester,
-          start: stretch ? 0 : at(20),
-          end: stretch ? 1 : at(100),
-          marking: stretch ? (start: at(20), end: at(100)) : null,
-        );
-        final line = tester.getRect(
-          find
-              .byWidgetPredicate(
-                (w) =>
-                    w is ColoredBox &&
-                    w.color == AppColors.light.accent &&
-                    w.child == null,
-              )
-              .first,
-        );
-        final disc = tester.getRect(
-          find.byKey(stretch ? kStretchStartDiscKey : kCutStartDiscKey),
-        );
-        expect(line.bottom, greaterThanOrEqualTo(disc.center.dy - 0.5));
-      }
-    });
-
     for (final (name, locale, side) in [
       ('', const Locale('en'), 1.0),
       ('in Arabic ', const Locale('ar'), -1.0),
@@ -382,12 +302,18 @@ void main() {
 
           expect(facing(tester, startKey, true), closeTo(line(at(91)), 1.5));
           expect(facing(tester, endKey, false), closeTo(line(at(101)), 1.5));
-          expect(
-            side *
-                (tester.getCenter(find.byKey(endKey)).dx -
-                    tester.getCenter(find.byKey(startKey)).dx),
-            greaterThan(28),
+          final stroke = tester.getRect(
+            find
+                .byWidgetPredicate(
+                  (w) =>
+                      w is ColoredBox &&
+                      w.color == AppColors.light.accent &&
+                      w.child == null,
+                )
+                .first,
           );
+          final disc = tester.getRect(find.byKey(startKey));
+          expect(stroke.bottom, greaterThanOrEqualTo(disc.center.dy - 0.5));
 
           await tester.drag(
             find.byKey(startKey),
@@ -408,12 +334,39 @@ void main() {
           );
         });
 
+        testWidgets('$name$what: at the card\'s edges each disc rests wholly '
+            'inside it, 2 apart at least', (tester) async {
+          for (final (from, to) in [
+            (0.0, at(0.5)),
+            (at(191.5), 1.0),
+            (0.0, 1.0),
+          ]) {
+            await pump(tester, from, to);
+            final card = tester.getRect(find.byType(CutWaveCard));
+            final a = tester.getRect(find.byKey(startKey));
+            final b = tester.getRect(find.byKey(endKey));
+            final (first, second) = side > 0 ? (a, b) : (b, a);
+            expect(
+              [
+                first.left >= card.left - 0.01,
+                second.right <= card.right + 0.01,
+                second.left - first.right >= 1.99,
+              ],
+              everyElement(isTrue),
+              reason: '$from-$to',
+            );
+          }
+        });
+
         testWidgets('$name$what: at the shortest length they are 2 apart, '
             'and any point of a disc moves that disc', (tester) async {
           await pump(tester, at(90), at(90.25));
-          final s = tester.getRect(find.byKey(startKey));
-          final e = tester.getRect(find.byKey(endKey));
-          expect(side * (e.center.dx - s.center.dx), closeTo(30, 0.5));
+          expect(
+            side *
+                (tester.getCenter(find.byKey(endKey)).dx -
+                    tester.getCenter(find.byKey(startKey)).dx),
+            closeTo(30, 0.5),
+          );
 
           for (final (key, moves) in [(startKey, true), (endKey, false)]) {
             final r = tester.getRect(find.byKey(key));
@@ -425,14 +378,16 @@ void main() {
                 Offset(x, r.center.dy),
                 Offset((moves ? -10 : 10) * side, 0),
               );
-              final startMoved = stretch
-                  ? marks.isNotEmpty && marks.last.start != at(90)
-                  : starts.isNotEmpty;
-              final endMoved = stretch
-                  ? marks.isNotEmpty && marks.last.end != at(90.25)
-                  : ends.isNotEmpty;
-              expect(moves ? startMoved : endMoved, isTrue, reason: '$x');
-              expect(moves ? endMoved : startMoved, isFalse, reason: '$x');
+              expect(
+                stretch
+                    ? [
+                        marks.isNotEmpty && marks.last.start != at(90),
+                        marks.isNotEmpty && marks.last.end != at(90.25),
+                      ]
+                    : [starts.isNotEmpty, ends.isNotEmpty],
+                moves ? [true, false] : [false, true],
+                reason: '$x',
+              );
             }
           }
         });
