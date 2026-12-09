@@ -40,6 +40,7 @@ import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
 import 'package:oral_collector/shared/widgets/app_selector.dart';
+import 'package:oral_collector/shared/widgets/still_rows.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -88,8 +89,19 @@ class _FakeLocal implements LocalRecordingRepository {
 }
 
 class _FakeProjectNotifier extends ProjectNotifier {
+  _FakeProjectNotifier([
+    this._initial = const ProjectState(activeProject: _project),
+  ]);
+
+  final ProjectState _initial;
+
   @override
-  ProjectState build() => const ProjectState(activeProject: _project);
+  ProjectState build() => _initial;
+
+  @override
+  Future<void> fetchProjects() async {
+    state = state.copyWith(isLoading: true, clearError: true);
+  }
 }
 
 class _FakeGenreNotifier extends GenreNotifier {
@@ -106,7 +118,7 @@ class _SyncNotifierAt extends SyncNotifier {
   final bool _online;
 
   @override
-  SyncState build() => SyncState(isOnline: _online);
+  SyncState build() => SyncState(isOnline: _online, connectivityKnown: true);
 
   @override
   Future<void> processQueue() async {}
@@ -147,10 +159,14 @@ LocalRecordingEntity _entity(String id) => LocalRecordingEntity(
   uploadedBytes: 0,
 );
 
-List<Override> _overrides({bool online = false}) => [
+List<Override> _overrides({bool online = false, ProjectState? projects}) => [
   recordingApiRepositoryProvider.overrideWithValue(_FakeApi()),
   localRecordingRepositoryProvider.overrideWithValue(_FakeLocal()),
-  projectNotifierProvider.overrideWith(_FakeProjectNotifier.new),
+  projectNotifierProvider.overrideWith(
+    () => projects == null
+        ? _FakeProjectNotifier()
+        : _FakeProjectNotifier(projects),
+  ),
   genreNotifierProvider.overrideWith(_FakeGenreNotifier.new),
   syncNotifierProvider.overrideWith(() => _SyncNotifierAt(online: online)),
 ];
@@ -167,6 +183,7 @@ Future<void> pumpList(
   bool web = false,
   Size size = kPhoneSize,
   List<Override> extra = const [],
+  ProjectState? projects,
 }) async {
   await pumpAtTextScale(
     tester,
@@ -174,7 +191,7 @@ Future<void> pumpList(
     locale: locale,
     scale: scale,
     overrides: [
-      ..._overrides(online: online),
+      ..._overrides(online: online, projects: projects),
       roleNotifierProvider.overrideWith(() => _RoleAt(manager: manager)),
       isWebPlatformProvider.overrideWithValue(web),
       if (listState != null)
@@ -297,6 +314,54 @@ void main() {
     });
   });
 
+  group('with no active project', () {
+    Future<void> openWithout(
+      WidgetTester tester,
+      ProjectState projects, {
+      bool online = true,
+    }) => pumpList(
+      tester,
+      flag: null,
+      online: online,
+      projects: projects,
+      listState: _settledEmpty,
+    );
+
+    for (final (name, projects, online) in [
+      (
+        'the fetch failed',
+        const ProjectState(cacheRead: true, error: 'down'),
+        true,
+      ),
+      ('there is no internet', const ProjectState(cacheRead: true), false),
+    ]) {
+      testWidgets('when $name it says the project did not load, and «Tentar '
+          'de novo» asks again', (tester) async {
+        await openWithout(tester, projects, online: online);
+
+        expect(find.text(_l10n.home_loadFailed), findsOneWidget);
+        expect(find.text(_l10n.recordings_selectProject), findsNothing);
+
+        await tester.tap(find.text(_l10n.common_retry));
+        await tester.pump();
+
+        expect(find.byType(StillRows), findsOneWidget);
+        expect(find.text(_l10n.home_loadFailed), findsNothing);
+        expect(find.text(_l10n.recordings_selectProject), findsNothing);
+      });
+    }
+
+    testWidgets('a person in no project is told so', (tester) async {
+      await openWithout(
+        tester,
+        ProjectState(cacheRead: true, lastFetched: DateTime(2026)),
+      );
+
+      expect(find.text(_l10n.recordings_selectProject), findsOneWidget);
+      expect(find.text(_l10n.home_loadFailed), findsNothing);
+    });
+  });
+
   group('the empty list', () {
     Future<void> openEmpty(
       WidgetTester tester,
@@ -365,15 +430,38 @@ void main() {
       expect(find.byType(AppSelector), findsNothing);
     });
 
-    testWidgets('a search that finds nothing offers no «Gravar»', (
-      tester,
-    ) async {
-      await openEmpty(tester, _settledEmpty.copyWith(searchQuery: 'xyz'));
+    for (final web in [false, true]) {
+      for (final (name, narrowed) in [
+        ('search', _settledEmpty.copyWith(searchQuery: 'xyz')),
+        ('filter', _settledEmpty.copyWith(selectedGenreId: 'g2')),
+        if (!web)
+          ('view', _settledEmpty.copyWith(view: RecordingsView.waiting)),
+      ]) {
+        testWidgets('a $name that finds nothing says so, with no microphone '
+            'hint (web: $web)', (tester) async {
+          await pumpList(
+            tester,
+            flag: null,
+            online: true,
+            web: web,
+            size: web ? const Size(1000, 844) : kPhoneSize,
+            listState: narrowed.copyWith(recordings: [_entity('r1')]),
+          );
 
-      expect(find.text(_l10n.recordings_noRecordings), findsOneWidget);
-      expect(find.text(_l10n.nav_record), findsNothing);
-      expect(find.byType(AppSelector), findsOneWidget);
-    });
+          expect(find.text(_l10n.recordings_count(0)), findsOneWidget);
+          expect(find.text(_l10n.recordings_noRecordings), findsNothing);
+          expect(
+            find.text(_l10n.recordings_noRecordingsSubtitle),
+            findsNothing,
+          );
+          expect(find.text(_l10n.nav_record), findsNothing);
+          expect(
+            find.text(_l10n.common_clear),
+            name == 'filter' ? findsOneWidget : findsNothing,
+          );
+        });
+      }
+    }
 
     testWidgets('offline, an empty answer offers no «Gravar» and keeps the '
         'selector', (tester) async {

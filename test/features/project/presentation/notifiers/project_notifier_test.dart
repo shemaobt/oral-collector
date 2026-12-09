@@ -352,25 +352,15 @@ void main() {
       },
     );
 
-    testWidgets('fails when the list cannot be read in 30 s either', (
-      tester,
-    ) async {
+    test('fails when the list cannot be read either', () async {
       final container = makeContainer(FakeProjectCache());
       final notifier = await listedBefore(container, [_project('a')]);
-      when(
-        () => repo.listProjects(),
-      ).thenAnswer((_) => Completer<List<Project>>().future);
+      when(() => repo.listProjects()).thenThrow(const app.TimeoutException());
 
-      Object? failure;
-      unawaited(
-        notifier
-            .createProject(name: 'Terena', languageId: 'ter')
-            .then((outcome) => failure = outcome),
+      final failure = await notifier.createProject(
+        name: 'Terena',
+        languageId: 'ter',
       );
-      await tester.pump(const Duration(seconds: 29));
-      expect(container.read(projectNotifierProvider).isLoading, isTrue);
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pump();
 
       final state = container.read(projectNotifierProvider);
       expect(state.isLoading, isFalse);

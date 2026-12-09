@@ -21,8 +21,6 @@ final projectNotifierProvider = NotifierProvider<ProjectNotifier, ProjectState>(
 );
 
 class ProjectNotifier extends Notifier<ProjectState> {
-  static const _lookTimeout = Duration(seconds: 30);
-
   ({String name, String languageId, Set<String> listedBefore})? _unanswered;
   Future<void> _cacheLoaded = Future.value();
   int _owner = 0;
@@ -217,9 +215,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
     required String languageId,
     required Set<String> listedBefore,
   }) async {
-    final onServer = await guard(
-      () => _repo.listProjects().timeout(_lookTimeout),
-    );
+    final onServer = await guard(_repo.listProjects);
     return onServer
         .where(
           (p) =>
