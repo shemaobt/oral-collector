@@ -21,9 +21,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_recordings => '录音列表';
 
   @override
-  String get nav_projects => '项目';
-
-  @override
   String get nav_profile => '个人资料';
 
   @override
@@ -49,9 +46,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get common_delete => '删除';
-
-  @override
-  String get common_remove => '移除';
 
   @override
   String get common_continue => '继续';
@@ -267,9 +261,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_deadLinkSign => '没有成功';
 
   @override
-  String get home_switchProject => '切换项目';
-
-  @override
   String home_switchProjectNamed(String name) {
     return '项目 $name。切换项目';
   }
@@ -412,16 +403,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_viewProjectHint => '讲述者、团队和数据';
 
   @override
-  String get project_subtitle => '管理您的收藏';
-
-  @override
   String get project_newProject => '新建项目';
 
   @override
   String get project_projectNameRequired => '请填写项目名称。';
-
-  @override
-  String get project_description => '描述';
 
   @override
   String get project_descriptionHint => '这个项目讲什么';
@@ -548,25 +533,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_selectGenre => '选择体裁';
 
   @override
-  String get recording_selectRegisterSubtitle => '选择语言语域';
-
-  @override
-  String get recording_recordingStepSubtitle => '记录您的故事';
-
-  @override
-  String get recording_reviewStep => '审听录音';
-
-  @override
-  String get recording_reviewStepSubtitle => '试听并保存';
-
-  @override
-  String get recording_noSubcategories => '暂无可用子类别';
-
-  @override
   String get recording_titleHint => '录音标题';
-
-  @override
-  String get recording_descriptionHint => '描述这段录音';
 
   @override
   String recording_descriptionTooShort(int count) {
@@ -813,13 +780,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_audioNotAvailable => '音频文件不可用';
 
   @override
-  String get recording_deleteTitle => '删除录音';
-
-  @override
-  String get recording_deleteMessage =>
-      '此操作将永久删除设备上的录音。如果已上传，服务器上的录音也将被删除。此操作无法撤消。';
-
-  @override
   String get recording_deleteNoPermission => '您没有权限删除此录音';
 
   @override
@@ -947,20 +907,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recordings_emptyProjectHint => '录音，或将音频拖到此屏幕。';
 
   @override
-  String get recordings_offlineFilterTitle => '离线时不可用';
-
-  @override
-  String get recordings_offlineFilterDescription =>
-      '哪些录音还缺少信息是由服务器判定的。请重新联网查看，或清除筛选以浏览本设备上的全部录音。';
-
-  @override
-  String get recordings_filterErrorTitle => '暂时无法查询';
-
-  @override
-  String get recordings_filterErrorDescription =>
-      '服务器没有响应，因此无法说明哪些录音还缺少信息。请重试，或清除筛选以浏览本设备上的全部录音。';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1027,14 +973,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_uploadStoppedProjectRefused => '项目不允许发送。';
-
-  @override
-  String recording_duplicateTitleMessage(String title) {
-    return '此项目中已存在名为“$title”的音频。请另选一个名称。';
-  }
-
-  @override
-  String get recordings_retryFailedUploads => '重试上传';
 
   @override
   String recordings_retryQueuedCount(int count) {
@@ -1501,9 +1439,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_selectSubcategory => '选择子类别';
-
-  @override
-  String get import_analyzing => '正在分析音频文件...';
 
   @override
   String get import_selectFile => '选择要导入的音频文件';

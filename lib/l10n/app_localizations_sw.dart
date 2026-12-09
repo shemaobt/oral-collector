@@ -21,9 +21,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get nav_recordings => 'Rekodi';
 
   @override
-  String get nav_projects => 'Miradi';
-
-  @override
   String get nav_profile => 'Wasifu';
 
   @override
@@ -49,9 +46,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get common_delete => 'Futa';
-
-  @override
-  String get common_remove => 'Ondoa';
 
   @override
   String get common_continue => 'Endelea';
@@ -275,9 +269,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get auth_deadLinkSign => 'Haikufanikiwa';
 
   @override
-  String get home_switchProject => 'Badilisha mradi';
-
-  @override
   String home_switchProjectNamed(String name) {
     return 'Mradi $name. Badilisha mradi';
   }
@@ -433,16 +424,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get project_viewProjectHint => 'Wasimulizi, timu na namba';
 
   @override
-  String get project_subtitle => 'Simamia makusanyo yako';
-
-  @override
   String get project_newProject => 'Mradi Mpya';
 
   @override
   String get project_projectNameRequired => 'Andika jina la mradi.';
-
-  @override
-  String get project_description => 'Maelezo';
 
   @override
   String get project_descriptionHint => 'Mradi huu unahusu nini';
@@ -572,25 +557,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_selectGenre => 'Chagua Aina';
 
   @override
-  String get recording_selectRegisterSubtitle => 'Chagua rejista ya usemi';
-
-  @override
-  String get recording_recordingStepSubtitle => 'Nasa hadithi yako';
-
-  @override
-  String get recording_reviewStep => 'Kagua Rekodi';
-
-  @override
-  String get recording_reviewStepSubtitle => 'Sikiliza na uhifadhi';
-
-  @override
-  String get recording_noSubcategories => 'Hakuna aina ndogo zinazopatikana';
-
-  @override
   String get recording_titleHint => 'Kichwa cha rekodi';
-
-  @override
-  String get recording_descriptionHint => 'Eleza rekodi hii';
 
   @override
   String recording_descriptionTooShort(int count) {
@@ -848,13 +815,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_audioNotAvailable => 'Faili ya sauti haipatikani';
 
   @override
-  String get recording_deleteTitle => 'Futa Rekodi';
-
-  @override
-  String get recording_deleteMessage =>
-      'Hii itafuta rekodi hii kabisa kutoka kifaa chako. Ikiwa imepakiwa, pia itaondolewa kwenye seva. Kitendo hiki hakiwezi kutenduliwa.';
-
-  @override
   String get recording_deleteNoPermission => 'Huna ruhusa ya kufuta rekodi hii';
 
   @override
@@ -996,20 +956,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Rekodi au buruta sauti kwenye skrini hii.';
 
   @override
-  String get recordings_offlineFilterTitle => 'Haipatikani nje ya mtandao';
-
-  @override
-  String get recordings_offlineFilterDescription =>
-      'Seva ndiyo inayobaini rekodi zipi bado zinahitaji maelezo. Unganisha tena ili kuziona, au ondoa kichujio ili kuvinjari kila kitu kilichopo kwenye kifaa hiki.';
-
-  @override
-  String get recordings_filterErrorTitle => 'Imeshindikana kuangalia sasa';
-
-  @override
-  String get recordings_filterErrorDescription =>
-      'Seva haikujibu, kwa hivyo hatuwezi kusema ni rekodi zipi bado zinahitaji maelezo. Jaribu tena, au ondoa kichujio ili kuvinjari kila kitu kilichopo kwenye kifaa hiki.';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1089,14 +1035,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_uploadStoppedProjectRefused =>
       'Mradi haukuruhusu kutumwa.';
-
-  @override
-  String recording_duplicateTitleMessage(String title) {
-    return 'Sauti yenye jina \"$title\" tayari ipo katika mradi huu. Chagua jina lingine.';
-  }
-
-  @override
-  String get recordings_retryFailedUploads => 'Jaribu kupakia tena';
 
   @override
   String recordings_retryQueuedCount(int count) {
@@ -1583,9 +1521,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get import_selectSubcategory => 'Chagua Aina Ndogo';
-
-  @override
-  String get import_analyzing => 'Inachambua faili ya sauti...';
 
   @override
   String get import_selectFile => 'Chagua faili ya sauti ya kuingiza';

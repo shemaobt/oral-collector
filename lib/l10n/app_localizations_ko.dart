@@ -21,9 +21,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nav_recordings => '녹음 목록';
 
   @override
-  String get nav_projects => '프로젝트';
-
-  @override
   String get nav_profile => '프로필';
 
   @override
@@ -49,9 +46,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get common_delete => '삭제';
-
-  @override
-  String get common_remove => '제거';
 
   @override
   String get common_continue => '계속';
@@ -267,9 +261,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_deadLinkSign => '잘 되지 않았어요';
 
   @override
-  String get home_switchProject => '프로젝트 전환';
-
-  @override
   String home_switchProjectNamed(String name) {
     return '프로젝트 $name. 프로젝트 전환';
   }
@@ -412,16 +403,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_viewProjectHint => '화자, 팀, 숫자';
 
   @override
-  String get project_subtitle => '컬렉션 관리';
-
-  @override
   String get project_newProject => '새 프로젝트';
 
   @override
   String get project_projectNameRequired => '프로젝트 이름을 입력하세요.';
-
-  @override
-  String get project_description => '설명';
 
   @override
   String get project_descriptionHint => '이 프로젝트의 내용';
@@ -548,25 +533,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_selectGenre => '장르 선택';
 
   @override
-  String get recording_selectRegisterSubtitle => '언어 사용역을 선택하세요';
-
-  @override
-  String get recording_recordingStepSubtitle => '이야기를 녹음하세요';
-
-  @override
-  String get recording_reviewStep => '녹음 검토';
-
-  @override
-  String get recording_reviewStepSubtitle => '듣고 저장하세요';
-
-  @override
-  String get recording_noSubcategories => '사용 가능한 하위 분류가 없습니다';
-
-  @override
   String get recording_titleHint => '녹음 제목';
-
-  @override
-  String get recording_descriptionHint => '이 녹음을 설명해 주세요';
 
   @override
   String recording_descriptionTooShort(int count) {
@@ -814,13 +781,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_audioNotAvailable => '오디오 파일을 사용할 수 없습니다';
 
   @override
-  String get recording_deleteTitle => '녹음 삭제';
-
-  @override
-  String get recording_deleteMessage =>
-      '이 녹음은 기기에서 영구적으로 삭제됩니다. 업로드된 경우 서버에서도 제거됩니다. 이 작업은 취소할 수 없습니다.';
-
-  @override
   String get recording_deleteNoPermission => '이 녹음을 삭제할 권한이 없습니다';
 
   @override
@@ -951,20 +911,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recordings_emptyProjectHint => '녹음하거나 오디오를 이 화면으로 끌어 놓으세요.';
 
   @override
-  String get recordings_offlineFilterTitle => '오프라인에서는 볼 수 없음';
-
-  @override
-  String get recordings_offlineFilterDescription =>
-      '어떤 녹음에 아직 정보가 빠져 있는지는 서버가 판단합니다. 다시 연결해 확인하거나, 필터를 지우고 이 기기의 모든 녹음을 살펴보세요.';
-
-  @override
-  String get recordings_filterErrorTitle => '지금은 확인할 수 없음';
-
-  @override
-  String get recordings_filterErrorDescription =>
-      '서버가 응답하지 않아 어떤 녹음에 정보가 빠져 있는지 알 수 없습니다. 다시 시도하거나, 필터를 지우고 이 기기의 모든 녹음을 살펴보세요.';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1031,14 +977,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_uploadStoppedProjectRefused => '프로젝트에서 보내기를 허용하지 않았습니다.';
-
-  @override
-  String recording_duplicateTitleMessage(String title) {
-    return '이 프로젝트에 \"$title\" 이름의 오디오가 이미 있습니다. 다른 이름을 선택하세요.';
-  }
-
-  @override
-  String get recordings_retryFailedUploads => '업로드 다시 시도';
 
   @override
   String recordings_retryQueuedCount(int count) {
@@ -1506,9 +1444,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get import_selectSubcategory => '하위 분류 선택';
-
-  @override
-  String get import_analyzing => '오디오 파일 분석 중...';
 
   @override
   String get import_selectFile => '가져올 오디오 파일을 선택하세요';

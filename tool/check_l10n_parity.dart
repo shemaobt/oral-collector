@@ -145,10 +145,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr'],
     reason: '"Administration" é a grafia francesa.',
   ),
-  'project_description': (
-    locales: ['fr'],
-    reason: '"Description" é a grafia francesa.',
-  ),
   'recording_description': (
     locales: ['fr'],
     reason: '"Description" é a grafia francesa.',

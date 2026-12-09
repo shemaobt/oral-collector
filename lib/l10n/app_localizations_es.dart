@@ -21,9 +21,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nav_recordings => 'Grabaciones';
 
   @override
-  String get nav_projects => 'Proyectos';
-
-  @override
   String get nav_profile => 'Perfil';
 
   @override
@@ -49,9 +46,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get common_delete => 'Eliminar';
-
-  @override
-  String get common_remove => 'Quitar';
 
   @override
   String get common_continue => 'Continuar';
@@ -279,9 +273,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auth_deadLinkSign => 'No funcionó';
 
   @override
-  String get home_switchProject => 'Cambiar proyecto';
-
-  @override
   String home_switchProjectNamed(String name) {
     return 'Proyecto $name. Cambiar de proyecto';
   }
@@ -442,16 +433,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get project_viewProjectHint => 'Narradores, equipo y cifras';
 
   @override
-  String get project_subtitle => 'Gestiona tus colecciones';
-
-  @override
   String get project_newProject => 'Nuevo Proyecto';
 
   @override
   String get project_projectNameRequired => 'Escribe el nombre del proyecto.';
-
-  @override
-  String get project_description => 'Descripción';
 
   @override
   String get project_descriptionHint => 'De qué trata este proyecto';
@@ -582,25 +567,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_selectGenre => 'Seleccionar Género';
 
   @override
-  String get recording_selectRegisterSubtitle => 'Elige el registro de habla';
-
-  @override
-  String get recording_recordingStepSubtitle => 'Captura tu historia';
-
-  @override
-  String get recording_reviewStep => 'Revisar Grabación';
-
-  @override
-  String get recording_reviewStepSubtitle => 'Escucha y guarda';
-
-  @override
-  String get recording_noSubcategories => 'No hay subcategorías disponibles';
-
-  @override
   String get recording_titleHint => 'Título de la grabación';
-
-  @override
-  String get recording_descriptionHint => 'Describe esta grabación';
 
   @override
   String recording_descriptionTooShort(int count) {
@@ -859,13 +826,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_audioNotAvailable => 'Archivo de audio no disponible';
 
   @override
-  String get recording_deleteTitle => 'Eliminar Grabación';
-
-  @override
-  String get recording_deleteMessage =>
-      'Esto eliminará permanentemente esta grabación de tu dispositivo. Si ya fue subida, también se eliminará del servidor. Esta acción no se puede deshacer.';
-
-  @override
   String get recording_deleteNoPermission =>
       'No tienes permiso para eliminar esta grabación';
 
@@ -1009,20 +969,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Graba o arrastra un audio a esta pantalla.';
 
   @override
-  String get recordings_offlineFilterTitle => 'No disponible sin conexión';
-
-  @override
-  String get recordings_offlineFilterDescription =>
-      'El servidor es quien determina qué grabaciones todavía necesitan detalles. Vuelve a conectarte para verlas o quita el filtro para ver todo lo que hay en este dispositivo.';
-
-  @override
-  String get recordings_filterErrorTitle => 'No se pudo comprobar ahora';
-
-  @override
-  String get recordings_filterErrorDescription =>
-      'El servidor no respondió, así que no podemos decir qué grabaciones todavía necesitan detalles. Inténtalo de nuevo o quita el filtro para ver todo lo que hay en este dispositivo.';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1090,14 +1036,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recording_uploadStoppedProjectRefused =>
       'El proyecto no dejó enviarla.';
-
-  @override
-  String recording_duplicateTitleMessage(String title) {
-    return 'Ya existe un audio llamado \"$title\" en este proyecto. Elige otro nombre.';
-  }
-
-  @override
-  String get recordings_retryFailedUploads => 'Reintentar subidas';
 
   @override
   String recordings_retryQueuedCount(int count) {
@@ -1586,9 +1524,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get import_selectSubcategory => 'Seleccionar Subcategoría';
-
-  @override
-  String get import_analyzing => 'Analizando archivo de audio...';
 
   @override
   String get import_selectFile =>

@@ -4,7 +4,6 @@
   "nav_home": "Home",
   "nav_record": "Record",
   "nav_recordings": "Recordings",
-  "nav_projects": "Projects",
   "nav_profile": "Profile",
   "common_cancel": "Cancel",
   "common_undo": "Undo",
@@ -14,7 +13,6 @@
   "common_discard": "Discard",
   "common_save": "Save",
   "common_delete": "Delete",
-  "common_remove": "Remove",
   "common_continue": "Continue",
   "common_retry": "Retry",
   "projectHours_noInternetDescription": "The hours appear when the internet is back.",
@@ -96,7 +94,6 @@
   "auth_invalidResetLinkMessage": "It expired or was already used.",
   "auth_requestNewLink": "Ask for another link",
   "auth_deadLinkSign": "That didn't work",
-  "home_switchProject": "Switch project",
   "home_switchProjectNamed": "Project {name}. Switch project",
   "@home_switchProjectNamed": {
     "placeholders": {
@@ -176,10 +173,8 @@
   "project_switchTitle": "Switch Project",
   "project_viewProject": "View project",
   "project_viewProjectHint": "Storytellers, team and numbers",
-  "project_subtitle": "Manage your collections",
   "project_newProject": "New Project",
   "project_projectNameRequired": "Write the project name.",
-  "project_description": "Description",
   "project_descriptionHint": "What this project is about",
   "project_language": "Language",
   "project_selectLanguage": "Choose the language",
@@ -253,13 +248,7 @@
   },
   "projectSettings_inviteSent": "Invite sent successfully",
   "recording_selectGenre": "Select Genre",
-  "recording_selectRegisterSubtitle": "Choose the speech register",
-  "recording_recordingStepSubtitle": "Capture your story",
-  "recording_reviewStep": "Review Recording",
-  "recording_reviewStepSubtitle": "Listen and save",
-  "recording_noSubcategories": "No subcategories available",
   "recording_titleHint": "Recording title",
-  "recording_descriptionHint": "Describe this recording",
   "recording_descriptionTooShort": "Please describe this recording in at least {count} characters",
   "@recording_descriptionTooShort": {
     "placeholders": {
@@ -423,8 +412,6 @@
   "recording_notOnThisDevice": "This recording is not on this device.",
   "common_notNow": "Not now",
   "recording_audioNotAvailable": "Audio file not available",
-  "recording_deleteTitle": "Delete Recording",
-  "recording_deleteMessage": "This will permanently delete this recording from your device. If it has been uploaded, it will also be removed from the server. This action cannot be undone.",
   "recording_deleteNoPermission": "You do not have permission to delete this recording",
   "recording_deleteFailed": "Failed to delete recording",
   "recording_deleteEverywhereTitle": "Delete from everywhere?",
@@ -490,16 +477,6 @@
   "recordings_import": "Import",
   "recordings_emptyProjectTitle": "No recordings in this project yet.",
   "recordings_emptyProjectHint": "Record or drag an audio file onto this screen.",
-  "recordings_offlineFilterTitle": "Not available offline",
-  "@recordings_offlineFilterTitle": {
-    "description": "Empty-state title when a review-flag filter is applied but the device is offline; the filter is server-computed and has no local equivalent (ENG-381)."
-  },
-  "recordings_offlineFilterDescription": "The server works out which recordings still need details. Reconnect to see them, or remove the filter to browse everything on this device.",
-  "recordings_filterErrorTitle": "Couldn't check right now",
-  "@recordings_filterErrorTitle": {
-    "description": "Empty-state title when a review-flag filter is applied and the last fetch failed; an empty list here would otherwise read as 'nothing left to do' (ENG-381)."
-  },
-  "recordings_filterErrorDescription": "The server didn't answer, so we can't say which recordings still need details. Try again, or remove the filter to browse everything on this device.",
   "recordings_count": "{count, plural, =1{1 recording} other{{count} recordings}}",
   "@recordings_count": {
     "placeholders": {
@@ -546,15 +523,6 @@
   },
   "recording_uploadStoppedNoNetwork": "There was no internet.",
   "recording_uploadStoppedProjectRefused": "The project did not let it be sent.",
-  "recording_duplicateTitleMessage": "An audio named \"{title}\" already exists in this project. Choose another name.",
-  "@recording_duplicateTitleMessage": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "recordings_retryFailedUploads": "Retry uploads",
   "recordings_retryQueuedCount": "{count, plural, =0{No uploads to retry} =1{1 recording back in the upload queue} other{{count} recordings back in the upload queue}}",
   "@recordings_retryQueuedCount": {
     "placeholders": {
@@ -891,7 +859,6 @@
   },
   "import_readingLabel": "Reading the audios",
   "import_selectSubcategory": "Select Subcategory",
-  "import_analyzing": "Analyzing audio file...",
   "import_selectFile": "Select an audio file to import",
   "import_chooseFile": "Choose File",
   "import_importedCount": "{count, plural, =1{1 audio imported} other{{count} audios imported}}",

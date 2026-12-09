@@ -21,9 +21,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_recordings => 'التسجيلات';
 
   @override
-  String get nav_projects => 'المشاريع';
-
-  @override
   String get nav_profile => 'الملف الشخصي';
 
   @override
@@ -49,9 +46,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get common_delete => 'حذف';
-
-  @override
-  String get common_remove => 'إزالة';
 
   @override
   String get common_continue => 'متابعة';
@@ -279,9 +273,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_deadLinkSign => 'لم ينجح الأمر';
 
   @override
-  String get home_switchProject => 'تبديل المشروع';
-
-  @override
   String home_switchProjectNamed(String name) {
     return 'المشروع $name. تبديل المشروع';
   }
@@ -434,16 +425,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get project_viewProjectHint => 'الرواة والفريق والأرقام';
 
   @override
-  String get project_subtitle => 'إدارة مجموعاتك';
-
-  @override
   String get project_newProject => 'مشروع جديد';
 
   @override
   String get project_projectNameRequired => 'اكتب اسم المشروع.';
-
-  @override
-  String get project_description => 'الوصف';
 
   @override
   String get project_descriptionHint => 'عمّ يدور هذا المشروع';
@@ -571,25 +556,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_selectGenre => 'اختيار النوع';
 
   @override
-  String get recording_selectRegisterSubtitle => 'اختر سجل الكلام';
-
-  @override
-  String get recording_recordingStepSubtitle => 'سجّل قصتك';
-
-  @override
-  String get recording_reviewStep => 'مراجعة التسجيل';
-
-  @override
-  String get recording_reviewStepSubtitle => 'استمع واحفظ';
-
-  @override
-  String get recording_noSubcategories => 'لا توجد فئات فرعية متاحة';
-
-  @override
   String get recording_titleHint => 'عنوان التسجيل';
-
-  @override
-  String get recording_descriptionHint => 'صف هذا التسجيل';
 
   @override
   String recording_descriptionTooShort(int count) {
@@ -846,13 +813,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_audioNotAvailable => 'ملف الصوت غير متاح';
 
   @override
-  String get recording_deleteTitle => 'حذف التسجيل';
-
-  @override
-  String get recording_deleteMessage =>
-      'سيؤدي هذا إلى حذف هذا التسجيل نهائياً من جهازك. إذا تم رفعه، فسيتم حذفه من الخادم أيضاً. لا يمكن التراجع عن هذا الإجراء.';
-
-  @override
   String get recording_deleteNoPermission => 'ليس لديك صلاحية لحذف هذا التسجيل';
 
   @override
@@ -993,20 +953,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'سجّل أو اسحب ملفًا صوتيًا إلى هذه الشاشة.';
 
   @override
-  String get recordings_offlineFilterTitle => 'غير متاح دون اتصال';
-
-  @override
-  String get recordings_offlineFilterDescription =>
-      'الخادم هو الذي يحدد التسجيلات التي ما زالت تنقصها تفاصيل. أعد الاتصال لعرضها، أو أزل عامل التصفية لتصفح كل ما على هذا الجهاز.';
-
-  @override
-  String get recordings_filterErrorTitle => 'تعذّر التحقق الآن';
-
-  @override
-  String get recordings_filterErrorDescription =>
-      'لم يستجب الخادم، لذا لا يمكن تحديد التسجيلات التي ما زالت تنقصها تفاصيل. أعد المحاولة، أو أزل عامل التصفية لتصفح كل ما على هذا الجهاز.';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1074,14 +1020,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recording_uploadStoppedProjectRefused =>
       'لم يسمح المشروع بإرساله.';
-
-  @override
-  String recording_duplicateTitleMessage(String title) {
-    return 'يوجد بالفعل تسجيل صوتي باسم \"$title\" في هذا المشروع. اختر اسماً آخر.';
-  }
-
-  @override
-  String get recordings_retryFailedUploads => 'إعادة محاولة الرفع';
 
   @override
   String recordings_retryQueuedCount(int count) {
@@ -1617,9 +1555,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get import_selectSubcategory => 'اختيار الفئة الفرعية';
-
-  @override
-  String get import_analyzing => 'جارٍ تحليل ملف الصوت...';
 
   @override
   String get import_selectFile => 'اختر ملفاً صوتياً للاستيراد';
