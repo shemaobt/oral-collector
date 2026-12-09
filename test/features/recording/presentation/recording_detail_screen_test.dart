@@ -389,9 +389,11 @@ void main() {
     String uploadStatus = 'uploaded',
     String? secondaryGenreId,
     String? serverId = 'srv-1',
+    String? description,
     Size size = kPhoneSize,
   }) async {
     await seedRecording(
+      description: description,
       uploadStatus: uploadStatus,
       secondaryGenreId: secondaryGenreId,
       serverId: serverId,
@@ -718,7 +720,11 @@ void main() {
 
   testWidgets('«Escrever descrição» opens the details saying the description '
       'is short', (tester) async {
-    await pumpLoaded(tester, uploadStatus: 'failed_description');
+    await pumpLoaded(
+      tester,
+      uploadStatus: 'failed_description',
+      description: 'Short',
+    );
 
     await tester.tap(find.text(l10n.recording_needWriteDescription));
     await tester.pump();
