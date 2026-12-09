@@ -426,6 +426,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
         minLines: 4,
         maxLines: 6,
         lineHeight: 22 / 17,
+        scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 80),
         keyboardType: TextInputType.multiline,
         textCapitalization: TextCapitalization.sentences,
         errorText: _tooShort ? l10n.recording_descriptionTooShortToSend : null,

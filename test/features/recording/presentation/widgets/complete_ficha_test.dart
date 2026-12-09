@@ -870,6 +870,23 @@ void _steps({required bool wide}) {
         lessThanOrEqualTo(keyboardTop),
       );
     });
+
+    testWidgets('on a small phone the field stays above the keyboard', (
+      tester,
+    ) async {
+      await openLast(tester);
+      final ratio = tester.view.devicePixelRatio;
+      tester.view.physicalSize = const Size(360, 640) * ratio;
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField));
+      tester.view.viewInsets = FakeViewPadding(bottom: 300 * ratio);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+
+      final field = tester.getRect(find.byType(TextField));
+      expect(field.top, greaterThanOrEqualTo(0));
+      expect(field.bottom, lessThanOrEqualTo(640 - 300));
+    });
   });
 
   group('imported with others', () {
