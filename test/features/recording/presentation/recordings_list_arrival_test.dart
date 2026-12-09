@@ -303,6 +303,7 @@ void main() {
 
     expect(find.text('Story 1'), findsOneWidget);
     expect(find.text('Recording'), findsNothing);
+    expect(find.text('Needs you'), findsNothing);
   });
 
   testWidgets('under 1024 px a stopped send sits under search and the tabs', (
@@ -343,15 +344,6 @@ void main() {
     final table = _top(tester, find.text('Recording'));
     expect(search, lessThan(block));
     expect(block, lessThan(table));
-  });
-
-  testWidgets('with no stopped send the narrow page has no such block', (
-    tester,
-  ) async {
-    await _pumpList(tester, _GatedApi(2), width: 390, web: true);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Needs you'), findsNothing);
   });
 
   testWidgets('off the web, a 1280 px window keeps the phone list', (
