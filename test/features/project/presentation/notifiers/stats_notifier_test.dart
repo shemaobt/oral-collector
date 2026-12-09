@@ -39,8 +39,8 @@ void main() {
     );
   }
 
-  Future<void> fetch() =>
-      container.read(statsNotifierProvider.notifier).fetchGenreStats('p-1');
+  Future<void> fetch([String projectId = 'p-1']) =>
+      container.read(statsNotifierProvider.notifier).fetchGenreStats(projectId);
 
   test('a 500 keeps the hours already held', () async {
     serverAnswers(200, [
@@ -64,6 +64,20 @@ void main() {
     final state = container.read(statsNotifierProvider);
     expect(state.answeredFor, isNull);
     expect(state.isLoading, isFalse);
+  });
+
+  test('a 500 for another project does not keep the previous one', () async {
+    serverAnswers(200, [
+      {'genre_id': 'g-1', 'duration_seconds': 90.0, 'recording_count': 2},
+    ]);
+    await fetch();
+
+    serverAnswers(500);
+    await fetch('p-2');
+
+    final state = container.read(statsNotifierProvider);
+    expect(state.genreStats, isEmpty);
+    expect(state.answeredFor, isNull);
   });
 
   test('a 200 with no recordings is an answer of no hours', () async {
