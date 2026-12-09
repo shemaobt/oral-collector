@@ -33,6 +33,7 @@ import '../../../shared/widgets/pressable.dart';
 import '../../../shared/widgets/quick_notice.dart';
 import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/screen_header.dart';
+import '../../../shared/widgets/sliver_wide_page.dart';
 import '../../../shared/widgets/status_banner.dart';
 import '../../../shared/widgets/still_rows.dart';
 import '../../../shared/widgets/updating_line.dart';
@@ -725,137 +726,147 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       child: CustomScrollView(
         controller: _scrollController,
         slivers: [
-          SliverPadding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              SpacingScale.s28,
-              MediaQuery.paddingOf(context).top + SpacingScale.s20,
-              SpacingScale.s12,
-              18,
-            ),
-            sliver: SliverList.list(
-              children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.recordings_title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.displayMedium
-                              ?.copyWith(
-                                color: AppColors.of(context).foreground,
-                              ),
+          SliverWidePage(
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  SpacingScale.s28,
+                  MediaQuery.paddingOf(context).top + SpacingScale.s20,
+                  SpacingScale.s12,
+                  18,
+                ),
+                sliver: SliverList.list(
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.recordings_title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.displayMedium
+                                  ?.copyWith(
+                                    color: AppColors.of(context).foreground,
+                                  ),
+                            ),
+                          ),
+                          AppButton(
+                            label: l10n.recordings_import,
+                            sign: Sign.import,
+                            tone: HandCutButtonTone.quiet,
+                            size: HandCutButtonSize.small,
+                            onPressed: () => _import(context, ref),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    Row(
+                      spacing: 14,
+                      children: [
+                        Expanded(
+                          child: _SearchField(
+                            controller: _searchController,
+                            focusNode: ref.watch(recordingsSearchFocusProvider),
+                            hasQuery: state.searchQuery.isNotEmpty,
+                            onChanged: notifier.setSearchQuery,
+                            onClear: _clearSearch,
+                            padding: EdgeInsets.zero,
+                          ),
+                        ),
+                        SizedBox(
+                          width: 320,
+                          child: _ViewSelector(
+                            state: state,
+                            padding: EdgeInsets.zero,
+                          ),
+                        ),
+                        AppButton(
+                          label: l10n.filters_sheetTitle,
+                          sign: Sign.filter,
+                          tone: filtered
+                              ? HandCutButtonTone.ink
+                              : HandCutButtonTone.quiet,
+                          size: HandCutButtonSize.small,
+                          onPressed: () =>
+                              _openFilters(context, ref, projectId),
+                        ),
+                      ],
+                    ),
+                    if (filtered)
+                      Padding(
+                        padding: const EdgeInsets.only(top: SpacingScale.s12),
+                        child: ActiveFilterLine(
+                          onOpen: () => _openFilters(context, ref, projectId),
+                          onClear: _clearFilters,
                         ),
                       ),
-                      AppButton(
-                        label: l10n.recordings_import,
-                        sign: Sign.import,
-                        tone: HandCutButtonTone.quiet,
-                        size: HandCutButtonSize.small,
-                        onPressed: () => _import(context, ref),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-                Row(
-                  spacing: 14,
-                  children: [
-                    Expanded(
-                      child: _SearchField(
-                        controller: _searchController,
-                        focusNode: ref.watch(recordingsSearchFocusProvider),
-                        hasQuery: state.searchQuery.isNotEmpty,
-                        onChanged: notifier.setSearchQuery,
-                        onClear: _clearSearch,
-                        padding: EdgeInsets.zero,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 320,
-                      child: _ViewSelector(
-                        state: state,
-                        padding: EdgeInsets.zero,
-                      ),
-                    ),
-                    AppButton(
-                      label: l10n.filters_sheetTitle,
-                      sign: Sign.filter,
-                      tone: filtered
-                          ? HandCutButtonTone.ink
-                          : HandCutButtonTone.quiet,
-                      size: HandCutButtonSize.small,
-                      onPressed: () => _openFilters(context, ref, projectId),
+                    if (offline) StatusBanner.offline(l10n),
+                    const PendingWebUploadsBanner(
+                      padding: EdgeInsets.only(top: SpacingScale.s16),
                     ),
                   ],
                 ),
-                if (filtered)
-                  Padding(
-                    padding: const EdgeInsets.only(top: SpacingScale.s12),
-                    child: ActiveFilterLine(
-                      onOpen: () => _openFilters(context, ref, projectId),
-                      onClear: _clearFilters,
-                    ),
-                  ),
-                if (offline) StatusBanner.offline(l10n),
-                const PendingWebUploadsBanner(
-                  padding: EdgeInsets.only(top: SpacingScale.s16),
-                ),
-              ],
-            ),
-          ),
-          SliverTabFade(
-            tab: state.view,
-            fade: _opened,
-            sliver: SliverPadding(
-              padding: sides,
-              sliver: state.loading
-                  ? const SliverToBoxAdapter(child: StillRows())
-                  : shown.isEmpty
-                  ? SliverFillRemaining(
-                      child: unanswered
-                          ? _Unanswered(
-                              offline: offline,
-                              missing: state.view == RecordingsView.missing,
-                            )
-                          : projectIsEmpty
-                          ? Align(
-                              alignment: Alignment.topCenter,
-                              child: EmptyProjectCard(onRecord: _record),
-                            )
-                          : EmptyState.sign(
-                              sign: Sign.mic,
-                              title: state.narrowed
-                                  ? l10n.recordings_count(0)
-                                  : l10n.recordings_noRecordings,
-                            ),
-                    )
-                  : SliverToBoxAdapter(
-                      child: RecordingsTable(recordings: shown, onOpen: _open),
-                    ),
-            ),
-          ),
-          if (!state.loading && shown.isNotEmpty)
-            SliverPadding(
-              padding: sides.add(
-                const EdgeInsets.only(
-                  top: SpacingScale.s16,
-                  bottom: SpacingScale.s40,
+              ),
+              SliverTabFade(
+                tab: state.view,
+                fade: _opened,
+                sliver: SliverPadding(
+                  padding: sides,
+                  sliver: state.loading
+                      ? const SliverToBoxAdapter(child: StillRows())
+                      : shown.isEmpty
+                      ? SliverFillRemaining(
+                          child: unanswered
+                              ? _Unanswered(
+                                  offline: offline,
+                                  missing: state.view == RecordingsView.missing,
+                                )
+                              : projectIsEmpty
+                              ? Align(
+                                  alignment: Alignment.topCenter,
+                                  child: EmptyProjectCard(onRecord: _record),
+                                )
+                              : EmptyState.sign(
+                                  sign: Sign.mic,
+                                  title: state.narrowed
+                                      ? l10n.recordings_count(0)
+                                      : l10n.recordings_noRecordings,
+                                ),
+                        )
+                      : SliverToBoxAdapter(
+                          child: RecordingsTable(
+                            recordings: shown,
+                            onOpen: _open,
+                          ),
+                        ),
                 ),
               ),
-              sliver: SliverToBoxAdapter(
-                child: Text(
-                  state.checking ? '' : _endLine(l10n, state, offline: offline),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontSize: 13,
-                    color: AppColors.of(context).secondary,
+              if (!state.loading && shown.isNotEmpty)
+                SliverPadding(
+                  padding: sides.add(
+                    const EdgeInsets.only(
+                      top: SpacingScale.s16,
+                      bottom: SpacingScale.s40,
+                    ),
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Text(
+                      state.checking
+                          ? ''
+                          : _endLine(l10n, state, offline: offline),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: 13,
+                        color: AppColors.of(context).secondary,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
+            ],
+          ),
         ],
       ),
     );

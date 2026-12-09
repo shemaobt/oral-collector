@@ -328,6 +328,33 @@ void main() {
     });
   });
 
+  group('on a wide web window', () {
+    Future<double> importRight(WidgetTester tester, double width) async {
+      await pumpList(
+        tester,
+        flag: null,
+        web: true,
+        size: Size(width, 900),
+        listState: const RecordingsListState(),
+      );
+      return tester.getTopRight(find.text(_l10n.recordings_import)).dx;
+    }
+
+    testWidgets('the page grows to 1100 px and sits centred', (tester) async {
+      final right = await importRight(tester, 1920);
+
+      final left = tester.getTopLeft(find.text(_l10n.recordings_title)).dx;
+      expect(left - 28, 1920 - right - 26);
+      expect(right + 14 - left, 1100);
+    });
+
+    testWidgets('below 1140 px nothing is held in', (tester) async {
+      final right = await importRight(tester, 1048);
+
+      expect(right, 1048 - 26);
+    });
+  });
+
   group('with no active project', () {
     Future<void> openWithout(
       WidgetTester tester,
