@@ -33,7 +33,6 @@ import '../notifiers/recordings_list_notifier.dart';
 typedef SaveRecordingTarget = RecordingResult;
 
 const _automaticTitleCreates = 3;
-const _changeTimeout = Duration(seconds: 30);
 const _changeRefused = ValidationException(code: 'recording_change_refused');
 
 final recordingClockProvider = Provider<DateTime Function()>(
@@ -466,8 +465,7 @@ class SaveRecordingNotifier
                 clearRegister: meta.registerId == null,
                 storytellerId: meta.storytellerId,
               ),
-            )
-            .timeout(_changeTimeout),
+            ),
       );
     } on ConflictException {
       throw const ConflictException(code: kDuplicateRecordingTitleCode);

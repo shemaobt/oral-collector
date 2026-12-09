@@ -139,7 +139,10 @@ Path: @/lib/features/recording/presentation/notifiers
     if that heal call 404s for a row that `serverHasRecording`
     ([../../domain/server_deletion_policy.dart](../../domain/server_deletion_policy.dart))
     accepts, the row and its audio file are erased and the server-fallback
-    fetch above is skipped for this load — asking again would only re-confirm
+    fetch above is skipped for this load. The erase is one conditional delete
+    (`deleteRecordingIfSent`, ENG-3552): a row changed on this phone since it
+    was read (a cut saved meanwhile) is kept with its audio and shown as
+    local. Skipping the fallback matters because asking again would only re-confirm
     what the 404 already proved. The heal branch is reachable even for a row
     that never finished uploading, because `_needsUserRefresh` (unlike
     `_needsGcsRefresh`) does not check `uploadStatus`: there is a real window
@@ -408,7 +411,10 @@ Path: @/lib/features/recording/presentation/notifiers
   through `serverHasRecording` (see
   [../../domain/docs.md](../../domain/docs.md)) and then confirmed with a
   direct `getRecording(serverId)`, and only a 404 — read with the shared
-  `isRecordingNotFound` — erases the row and its audio file. Anything else the
+  `isRecordingNotFound` — erases the row and its audio file, through the same
+  `deleteRecordingIfSent` the detail page uses: a row changed on this phone
+  since the sweep read it is kept, with its file, and not counted as erased
+  (ENG-3552). Anything else the
   server says, including an unreachable one, leaves the row alone. The union
   decides *who gets asked about*, which is why the sweep still refuses to
   close mid-pagination, under a filter, on another project's pages, or on an

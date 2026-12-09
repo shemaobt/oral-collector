@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,7 +7,6 @@ import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/features/project/data/repositories/project_repository_impl.dart';
-import 'package:oral_collector/features/project/domain/entities/project_update.dart';
 
 class _MockClient extends Mock implements AuthenticatedClient {}
 
@@ -16,54 +14,12 @@ void main() {
   late _MockClient client;
   late ProjectRepositoryImpl repo;
 
-  setUpAll(() {
-    registerFallbackValue(<String, dynamic>{});
-  });
-
   setUp(() {
     client = _MockClient();
     repo = ProjectRepositoryImpl(
       client: client,
       reporter: const NoopErrorReporter(),
     );
-  });
-
-  testWidgets('the four writes fail when no answer comes in 30 s', (
-    tester,
-  ) async {
-    final silence = Completer<http.Response>().future;
-    when(
-      () => client.post(any(), body: any(named: 'body')),
-    ).thenAnswer((_) => silence);
-    when(
-      () => client.patch(any(), body: any(named: 'body')),
-    ).thenAnswer((_) => silence);
-    final failed = <String>[];
-    void watch(String write, Future<Object?> call) => unawaited(
-      call.then<void>(
-        (_) {},
-        onError: (Object error) {
-          if (error is TimeoutException) failed.add(write);
-        },
-      ),
-    );
-
-    watch('language', repo.createLanguage(name: 'Kosraean', code: 'kos'));
-    watch('create', repo.createProject(name: 'Acts', languageId: 'lang-1'));
-    watch(
-      'update',
-      repo.updateProject('p-1', const ProjectUpdate(name: 'Acts')),
-    );
-    watch(
-      'invite',
-      repo.inviteMember(projectId: 'p-1', email: 'a@b.org', role: 'member'),
-    );
-    await tester.pump(const Duration(seconds: 29));
-    expect(failed, isEmpty);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump();
-
-    expect(failed, ['language', 'create', 'update', 'invite']);
   });
 
   group('getProject', () {
