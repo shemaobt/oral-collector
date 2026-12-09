@@ -83,18 +83,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     });
   }
 
-  Future<bool> _fetchRemoteData() {
-    if (!ref.read(syncNotifierProvider).isOnline) return Future.value(false);
-    return _askServer();
+  void _fetchRemoteData() {
+    if (!ref.read(syncNotifierProvider).isOnline) return;
+    unawaited(_askServer());
   }
 
-  Future<bool> _askServer() {
+  Future<void> _askServer() {
     ref.read(inviteNotifierProvider.notifier).fetchInvites();
     return ref.read(projectNotifierProvider.notifier).fetchProjects().then((_) {
-      if (!mounted) return false;
+      if (!mounted) return;
       ref.read(genreNotifierProvider.notifier).fetchGenres();
       _fetchStatsIfNeeded();
-      return true;
     });
   }
 

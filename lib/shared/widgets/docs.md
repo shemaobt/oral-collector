@@ -408,7 +408,7 @@ Path: @/lib/shared/widgets
   off (40%). The state changes at once, with no slide. `ProjectSwitcherSheet`
   and `LocalePickerSheet` use it.
 
-- **`LocalePickerSheet`** ([locale_picker_sheet.dart](locale_picker_sheet.dart)) is «Idioma»: the eleven languages in `supportedLocales` order, each row an `AppChoice` and the language's own name (read in that language), 600 for the one in use; a tap sets the language and closes. `closable: false` (first sign-in) drops the close disc.
+- **`LocalePickerSheet`** ([locale_picker_sheet.dart](locale_picker_sheet.dart)) is «Idioma»: the eleven languages in `supportedLocales` order, each row an `AppChoice` and the language's own name (read in that language), 600 for the one in use; a tap sets the language and closes.
 
 - **`AppFilterChoice` and `AppActiveFilter`**
   ([app_filter_choice.dart](app_filter_choice.dart),
