@@ -3255,6 +3255,8 @@ void main() {
       id: 'srv-1',
       projectId: 'proj',
       genreId: 'genre-1',
+      subcategoryId: 'sub-1',
+      registerId: 'reg-1',
       title: 'Story',
       description: 'initial',
       durationSeconds: 30,
@@ -3332,6 +3334,45 @@ void main() {
 
       expect(result, RecordingMutationResult.failed);
       expect(await repo.getRecordingById(recordingId), isNull);
+    });
+
+    const moved = ClassifyResult(genreId: 'genre-2', registerId: 'reg-1');
+
+    test('a changed classification fails, and the page keeps the '
+        'recording', () async {
+      final api = _FakeApiRepo(getRecordingResult: server);
+      final c = makeContainer(isOnline: true, api: api);
+      addTearDown(
+        c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+      );
+      await notifierOf(c).load();
+      api
+        ..updateError = const NetworkException()
+        ..getRecordingResult = null
+        ..getRecordingError = const NetworkException();
+
+      final result = await notifierOf(
+        c,
+      ).saveClassification(moved, reclassify: true);
+
+      expect(result, RecordingMutationResult.failed);
+      expect(stateOf(c).recording?.genreId, 'genre-1');
+    });
+
+    test('in reach, a changed classification is saved', () async {
+      final api = _FakeApiRepo(getRecordingResult: server);
+      final c = makeContainer(isOnline: true, api: api);
+      addTearDown(
+        c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+      );
+      await notifierOf(c).load();
+
+      final result = await notifierOf(
+        c,
+      ).saveClassification(moved, reclassify: true);
+
+      expect(result, RecordingMutationResult.success);
+      expect(api.lastUpdate['genreId'], 'genre-2');
     });
 
     test('a name the server took stays on the page when the description does '
