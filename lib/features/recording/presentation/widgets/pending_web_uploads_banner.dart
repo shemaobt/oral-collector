@@ -190,7 +190,7 @@ class _PendingWebUploadsBannerState
     }
   }
 
-  void _discard(LocalRecordingEntity row) {
+  Future<void> _discard(LocalRecordingEntity row) async {
     final l10n = AppLocalizations.of(context);
     final notice = quickNoticeOf(context);
     final busy = ref.read(webSendsBusyProvider.notifier)..hold(row.id);
@@ -201,8 +201,17 @@ class _PendingWebUploadsBannerState
     final sessions = ref.read(recordingSessionRepositoryProvider);
     final list = ref.read(recordingsListNotifierProvider.notifier);
     final coordinator = ref.read(recoveryCoordinatorProvider);
+    final interrupted = ref.read(interruptedSessionsNotifierProvider.notifier);
     setState(() => _leaving[row.id] = row);
     var givenBack = false;
+    final key = row.localFilePath;
+    final keptIds = [
+      if (key.isNotEmpty)
+        for (final kept in await sessions.findKeptByAudio(key)) kept.id,
+    ];
+    for (final id in keptIds) {
+      await interrupted.putInTrash(id);
+    }
 
     Future<void> forget() async {
       var gone = false;
@@ -213,6 +222,9 @@ class _PendingWebUploadsBannerState
         ];
         gone = await discardStoppedWebSends(api, rows, still);
         if (!gone) {
+          for (final id in keptIds) {
+            await interrupted.keepForLater(id);
+          }
           notice.show(
             l10n.recording_deleteFailed,
             tone: QuickNoticeTone.failed,
@@ -220,7 +232,6 @@ class _PendingWebUploadsBannerState
         } else {
           unawaited(list.fetchRecordings());
           unawaited(coordinator.refresh());
-          final key = row.localFilePath;
           final kept = await sessions.getLiveAudioAnchors();
           if (key.isNotEmpty && !kept.contains(key)) await deleteFile(key);
         }
@@ -232,10 +243,13 @@ class _PendingWebUploadsBannerState
     }
 
     notice.show(
-      l10n.saveForm_sendDiscarded,
+      l10n.saveForm_discarded,
       sign: Sign.trash,
       action: QuickNoticeAction.undo(() {
         givenBack = true;
+        for (final id in keptIds) {
+          unawaited(interrupted.giveBack(id));
+        }
         busy.release(row.id);
         leaving.remove(row.id);
         if (mounted) setState(() => _leaving.remove(row.id));
@@ -272,7 +286,7 @@ class _PendingWebUploadsBannerState
               onContinue: _continuing.containsKey(send.id)
                   ? null
                   : () => _continue(send),
-              onDiscard: () => _discard(send),
+              onDiscard: () => unawaited(_discard(send)),
             ),
           ),
       ],
