@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/app_sheet.dart';
+import '../../../../shared/widgets/app_window.dart';
 import '../../domain/entities/storyteller.dart';
+import '../storyteller_form.dart';
 import 'storyteller_picker_sheet.dart';
 
 Future<Storyteller?> showStorytellerPickerSheet(
@@ -36,9 +38,11 @@ Future<Storyteller?> chooseStorytellerOrAdd(
     if (result is! NewStorytellerRequest || !context.mounted) {
       return result as Storyteller?;
     }
-    final created = await context.push<Storyteller>(
-      '/project/$projectId/storytellers/new',
-    );
+    final created = AppWindow.contains(context)
+        ? await showStorytellerWindow(context, projectId: projectId)
+        : await context.push<Storyteller>(
+            '/project/$projectId/storytellers/new',
+          );
     if (created != null || !context.mounted) return created;
   }
 }
