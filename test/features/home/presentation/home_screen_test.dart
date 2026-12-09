@@ -915,6 +915,46 @@ void main() {
       expect(find.text(serverRecording.title!), findsOneWidget);
     });
 
+    testWidgets('rows shown and a refresh the server fails: the rows stay, '
+        'no piece', (tester) async {
+      final latest = _Latest();
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: _Checks(),
+        latest: latest,
+      );
+      await scrollToEnd(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(serverRecording.title!), findsOneWidget);
+
+      latest.down = true;
+      await tester.fling(find.text(project.name), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+      await scrollToEnd(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text(serverRecording.title!), findsOneWidget);
+      expect(find.text(_notLoaded), findsNothing);
+    });
+
+    testWidgets('a failure shown, then the connection drops: the piece '
+        'leaves', (tester) async {
+      final home = await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: _Checks()..statsDown = true,
+      );
+      expect(find.text(_notLoaded), findsOneWidget);
+
+      (home.read(syncNotifierProvider.notifier) as _Connection).goOffline();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_notLoaded), findsNothing);
+    });
+
     testWidgets('a project with no recordings whose reads answered: no '
         'piece', (tester) async {
       await _homeWith(

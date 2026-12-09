@@ -338,6 +338,19 @@ void main() {
       },
     );
 
+    test('a first read the server fails leaves the device\'s recordings, no '
+        'failure', () async {
+      final container = makeContainer();
+      server.pages
+          .putIfAbsent('proj-1', Completer.new)
+          .completeError(const ServerException(statusCode: 500));
+
+      final ids = [for (final (id, _) in await settled(container)) id];
+
+      expect(ids, ['sent', 'device-a', 'device-b']);
+      expect(container.read(latestRecordingsProvider).hasError, isFalse);
+    });
+
     for (final failure in <Object>[
       const ServerException(statusCode: 500),
       http.ClientException('Connection refused'),
