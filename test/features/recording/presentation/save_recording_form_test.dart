@@ -814,9 +814,7 @@ void main() {
       expect(find.text('Gravações'), findsOneWidget);
     });
 
-    testWidgets('step 4 asks for the subcategory of the genre', (
-      tester,
-    ) async {
+    testWidgets('step 4 asks for the subcategory of the genre', (tester) async {
       await openForm(tester);
       await saveThroughStepTwo(tester);
 
