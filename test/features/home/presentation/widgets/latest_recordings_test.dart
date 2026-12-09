@@ -8,8 +8,6 @@ import 'package:oral_collector/features/recording/presentation/notifiers/stopped
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
-import 'package:oral_collector/shared/utils/format.dart';
-import 'package:oral_collector/shared/widgets/upload_status_badge.dart';
 
 import '../../../../support/geist.dart';
 import '../../../../support/text_scale.dart';
