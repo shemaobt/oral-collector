@@ -1508,12 +1508,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get import_selectSubcategory => 'Makim Sabkategori';
 
   @override
-  String get import_selectFile => 'Makim wanpela audio fail bilong importim';
-
-  @override
-  String get import_chooseFile => 'Makim Fail';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1568,9 +1562,6 @@ class AppLocalizationsTpi extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle => 'Statim gen aplotim i no pinis';
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -1715,9 +1706,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => 'Sabkategori';
-
-  @override
-  String get moveCategory_selectSubcategory => 'Makim sabkategori';
 
   @override
   String get cleaning_needsCleaning => 'I Nidim Klining';
@@ -2388,55 +2376,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get register_religiousWorship => 'Bilong Lotu';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => 'Tokples';
-
-  @override
-  String get filter_all => 'Olgeta';
-
-  @override
-  String get filter_pending => 'I wet';
-
-  @override
-  String get filter_uploaded => 'Go antap pinis';
-
-  @override
-  String get filter_needsCleaning => 'I Nidim Klining';
-
-  @override
-  String get filter_unclassified => 'I no makim kain yet';
 
   @override
   String get filter_missingDescription => 'I no gat stori';

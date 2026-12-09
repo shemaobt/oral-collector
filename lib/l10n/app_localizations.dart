@@ -2456,18 +2456,6 @@ abstract class AppLocalizations {
   /// **'Select Subcategory'**
   String get import_selectSubcategory;
 
-  /// No description provided for @import_selectFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Select an audio file to import'**
-  String get import_selectFile;
-
-  /// No description provided for @import_chooseFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose File'**
-  String get import_chooseFile;
-
   /// No description provided for @import_importedCount.
   ///
   /// In en, this message translates to:
@@ -2509,12 +2497,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 file was over 2 GB: {names}.} other{{count} files were over 2 GB: {names}.}}'**
   String import_tooLarge(int count, String names);
-
-  /// No description provided for @recording_resumePromptTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Resume interrupted upload'**
-  String get recording_resumePromptTitle;
 
   /// No description provided for @recording_resumeSizeMismatch.
   ///
@@ -2695,12 +2677,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subcategory'**
   String get moveCategory_subcategory;
-
-  /// No description provided for @moveCategory_selectSubcategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Select subcategory'**
-  String get moveCategory_selectSubcategory;
 
   /// No description provided for @cleaning_needsCleaning.
   ///
@@ -3794,107 +3770,11 @@ abstract class AppLocalizations {
   /// **'Religious / Worship'**
   String get register_religiousWorship;
 
-  /// No description provided for @locale_english.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get locale_english;
-
-  /// No description provided for @locale_portuguese.
-  ///
-  /// In en, this message translates to:
-  /// **'Português'**
-  String get locale_portuguese;
-
-  /// No description provided for @locale_hindi.
-  ///
-  /// In en, this message translates to:
-  /// **'हिन्दी'**
-  String get locale_hindi;
-
-  /// No description provided for @locale_korean.
-  ///
-  /// In en, this message translates to:
-  /// **'한국어'**
-  String get locale_korean;
-
-  /// No description provided for @locale_spanish.
-  ///
-  /// In en, this message translates to:
-  /// **'Español'**
-  String get locale_spanish;
-
-  /// No description provided for @locale_bahasa.
-  ///
-  /// In en, this message translates to:
-  /// **'Bahasa Indonesia'**
-  String get locale_bahasa;
-
-  /// No description provided for @locale_french.
-  ///
-  /// In en, this message translates to:
-  /// **'Français'**
-  String get locale_french;
-
-  /// No description provided for @locale_tokPisin.
-  ///
-  /// In en, this message translates to:
-  /// **'Tok Pisin'**
-  String get locale_tokPisin;
-
-  /// No description provided for @locale_swahili.
-  ///
-  /// In en, this message translates to:
-  /// **'Kiswahili'**
-  String get locale_swahili;
-
-  /// No description provided for @locale_arabic.
-  ///
-  /// In en, this message translates to:
-  /// **'العربية'**
-  String get locale_arabic;
-
-  /// No description provided for @locale_chinese.
-  ///
-  /// In en, this message translates to:
-  /// **'中文'**
-  String get locale_chinese;
-
   /// No description provided for @locale_selectLanguage.
   ///
   /// In en, this message translates to:
   /// **'Language'**
   String get locale_selectLanguage;
-
-  /// No description provided for @filter_all.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get filter_all;
-
-  /// No description provided for @filter_pending.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending'**
-  String get filter_pending;
-
-  /// No description provided for @filter_uploaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploaded'**
-  String get filter_uploaded;
-
-  /// No description provided for @filter_needsCleaning.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs Cleaning'**
-  String get filter_needsCleaning;
-
-  /// No description provided for @filter_unclassified.
-  ///
-  /// In en, this message translates to:
-  /// **'Unclassified'**
-  String get filter_unclassified;
 
   /// No description provided for @filter_missingDescription.
   ///

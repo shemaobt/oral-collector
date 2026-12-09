@@ -68,53 +68,6 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     reason: 'Indonésio escreve "Email" como o inglês.',
   ),
 
-  // Endônimos: o seletor mostra cada idioma escrito na própria língua, então o
-  // valor é por definição o mesmo em todos os arquivos.
-  'locale_arabic': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (العربية).',
-  ),
-  'locale_bahasa': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua.',
-  ),
-  'locale_chinese': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (中文).',
-  ),
-  'locale_english': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua.',
-  ),
-  'locale_french': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (Français).',
-  ),
-  'locale_hindi': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (हिन्दी).',
-  ),
-  'locale_korean': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (한국어).',
-  ),
-  'locale_portuguese': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (Português).',
-  ),
-  'locale_spanish': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (Español).',
-  ),
-  'locale_swahili': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (Kiswahili).',
-  ),
-  'locale_tokPisin': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua.',
-  ),
-
   // Cognatos e empréstimos.
   'admin_title': (
     locales: ['fr'],

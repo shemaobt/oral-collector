@@ -1446,12 +1446,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_selectSubcategory => '하위 분류 선택';
 
   @override
-  String get import_selectFile => '가져올 오디오 파일을 선택하세요';
-
-  @override
-  String get import_chooseFile => '파일 선택';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1505,9 +1499,6 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle => '중단된 업로드 재개';
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -1648,9 +1639,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => '하위 분류';
-
-  @override
-  String get moveCategory_selectSubcategory => '하위 분류 선택';
 
   @override
   String get cleaning_needsCleaning => '클리닝 필요';
@@ -2293,55 +2281,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get register_religiousWorship => '종교적 / 예배';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => '언어';
-
-  @override
-  String get filter_all => '전체';
-
-  @override
-  String get filter_pending => '대기 중';
-
-  @override
-  String get filter_uploaded => '업로드됨';
-
-  @override
-  String get filter_needsCleaning => '클리닝 필요';
-
-  @override
-  String get filter_unclassified => '미분류';
 
   @override
   String get filter_missingDescription => '설명 없음';

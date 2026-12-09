@@ -1523,12 +1523,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get import_selectSubcategory => 'Chagua Aina Ndogo';
 
   @override
-  String get import_selectFile => 'Chagua faili ya sauti ya kuingiza';
-
-  @override
-  String get import_chooseFile => 'Chagua Faili';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1583,9 +1577,6 @@ class AppLocalizationsSw extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle => 'Endelea upakiaji uliokatizwa';
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -1730,9 +1721,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => 'Aina Ndogo';
-
-  @override
-  String get moveCategory_selectSubcategory => 'Chagua aina ndogo';
 
   @override
   String get cleaning_needsCleaning => 'Inahitaji Usafishaji';
@@ -2411,55 +2399,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get register_religiousWorship => 'Ya Kidini / Ibada';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => 'Lugha';
-
-  @override
-  String get filter_all => 'Zote';
-
-  @override
-  String get filter_pending => 'Zinasubiri';
-
-  @override
-  String get filter_uploaded => 'Zimepakiwa';
-
-  @override
-  String get filter_needsCleaning => 'Zinahitaji Usafishaji';
-
-  @override
-  String get filter_unclassified => 'Haijainishwa';
 
   @override
   String get filter_missingDescription => 'Hakuna maelezo';

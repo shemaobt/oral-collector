@@ -1557,12 +1557,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get import_selectSubcategory => 'اختيار الفئة الفرعية';
 
   @override
-  String get import_selectFile => 'اختر ملفاً صوتياً للاستيراد';
-
-  @override
-  String get import_chooseFile => 'اختيار ملف';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1628,9 +1622,6 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle => 'استئناف الرفع المتوقف';
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -1791,9 +1782,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => 'الفئة الفرعية';
-
-  @override
-  String get moveCategory_selectSubcategory => 'اختيار الفئة الفرعية';
 
   @override
   String get cleaning_needsCleaning => 'يحتاج تنظيف';
@@ -2501,55 +2489,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get register_religiousWorship => 'ديني / عبادي';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => 'اللغة';
-
-  @override
-  String get filter_all => 'الكل';
-
-  @override
-  String get filter_pending => 'قيد الانتظار';
-
-  @override
-  String get filter_uploaded => 'تم الرفع';
-
-  @override
-  String get filter_needsCleaning => 'يحتاج تنظيف';
-
-  @override
-  String get filter_unclassified => 'غير مصنف';
 
   @override
   String get filter_missingDescription => 'بدون وصف';

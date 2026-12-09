@@ -1509,12 +1509,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get import_selectSubcategory => 'उपश्रेणी चुनें';
 
   @override
-  String get import_selectFile => 'आयात करने के लिए एक ऑडियो फ़ाइल चुनें';
-
-  @override
-  String get import_chooseFile => 'फ़ाइल चुनें';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1570,9 +1564,6 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle => 'रुका हुआ अपलोड फिर से शुरू करें';
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -1717,9 +1708,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => 'उपश्रेणी';
-
-  @override
-  String get moveCategory_selectSubcategory => 'उपश्रेणी चुनें';
 
   @override
   String get cleaning_needsCleaning => 'सफ़ाई आवश्यक';
@@ -2396,55 +2384,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get register_religiousWorship => 'धार्मिक/पूजा';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => 'भाषा';
-
-  @override
-  String get filter_all => 'सभी';
-
-  @override
-  String get filter_pending => 'लंबित';
-
-  @override
-  String get filter_uploaded => 'अपलोड हो गया';
-
-  @override
-  String get filter_needsCleaning => 'सफ़ाई आवश्यक';
-
-  @override
-  String get filter_unclassified => 'अवर्गीकृत';
 
   @override
   String get filter_missingDescription => 'विवरण नहीं है';
