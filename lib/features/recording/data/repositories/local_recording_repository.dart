@@ -1144,9 +1144,7 @@ class LocalRecordingRepository {
     LocalRecordingEntity parent,
   ) => _effective(
     segment.subcategoryOverride,
-    _effective(segment.genreOverride, null) == null
-        ? parent.subcategoryId
-        : null,
+    (segment.genreOverride ?? '').isEmpty ? parent.subcategoryId : null,
   );
 
   /// Atomically replaces [parent] with its split children: inserts one child

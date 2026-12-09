@@ -355,6 +355,7 @@ void main() {
           genreOverride: 'narrative',
           subcategoryOverride: 'legend',
         ),
+        spec(id: 'same-genre', genreOverride: 'narrative'),
       ],
     );
 
@@ -367,6 +368,8 @@ void main() {
     final ownSubcategory = await repo.getRecordingById('own-subcategory');
     expect(ownSubcategory!.genreId, 'narrative');
     expect(ownSubcategory.subcategoryId, 'legend');
+    final sameGenre = await repo.getRecordingById('same-genre');
+    expect(sameGenre!.subcategoryId, isNull);
   });
 
   test('a part with its own genre and no subcategory does not collide with a '
