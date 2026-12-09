@@ -20,6 +20,7 @@ import 'package:oral_collector/features/invite/presentation/notifiers/invite_not
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_state.dart';
 import 'package:oral_collector/features/profile/presentation/profile_screen.dart';
 import 'package:oral_collector/features/profile/presentation/widgets/account_group.dart';
+import 'package:oral_collector/features/profile/presentation/widgets/profile_header.dart';
 import 'package:oral_collector/features/profile/presentation/widgets/send_group.dart';
 import 'package:oral_collector/features/profile/presentation/widgets/sign_out_warning.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
@@ -33,6 +34,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_switch.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 
 import '../../../support/router_app.dart';
 import '../../../support/upload_progress.dart';
@@ -282,6 +284,8 @@ void main() {
     tester.view.physicalSize = const Size(360, 640) * 3.0;
     await _quiet(tester);
     final restingTop = top(tester, 'Envio');
+    expect(tester.getTopLeft(find.byType(RoundButton).first).dy, 30);
+    expect(tester.getTopLeft(find.byType(ProfileHeader)).dy, 96);
 
     await tester.drag(
       find.byType(SingleChildScrollView),
