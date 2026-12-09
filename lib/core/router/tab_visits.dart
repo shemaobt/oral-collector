@@ -11,6 +11,11 @@ ShellTab? rootSectionAt(String path) => switch (path) {
   _ => null,
 };
 
+bool barPlaceAt(String path) => switch (rootSectionAt(path)) {
+  ShellTab.home || ShellTab.record || ShellTab.recordings => true,
+  _ => false,
+};
+
 ShellTab defaultSectionAt(String path) =>
     path.startsWith('/project/') ? ShellTab.home : ShellTab.recordings;
 

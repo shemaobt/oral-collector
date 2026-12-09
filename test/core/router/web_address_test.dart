@@ -298,11 +298,25 @@ void main() {
       await settle(tester);
     }
 
-    await tapTab(Sign.home);
+    app.read(routerProvider).go('/home');
+    await settle(tester);
+    expect(addressOf(app), '/home');
     await tapTab(Sign.layers);
     expect(addressOf(app), '/recording/r1');
 
-    await tapTab(Sign.layers);
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    await settle(tester);
+    await tester.tap(
+      find.ancestor(
+        of: find.descendant(
+          of: find.byType(WebSidebar),
+          matching: find.text('Recordings'),
+        ),
+        matching: find.byType(Pressable),
+      ),
+    );
+    await settle(tester);
     expect(addressOf(app), '/recordings');
   });
 
@@ -595,15 +609,9 @@ void main() {
       await settle(tester);
     }
 
-    testWidgets('under 1024 the bottom bar is gone, and back with the page', (
-      tester,
-    ) async {
+    testWidgets('under 1024 the bottom bar is gone', (tester) async {
       await pump(tester, width: 600);
       expect(find.byType(FloatingNavBar), findsNothing);
-
-      await tester.tap(find.bySemanticsLabel('Back'));
-      await settle(tester);
-      expect(find.byType(FloatingNavBar), findsOneWidget);
     });
 
     testWidgets('from 1024 the menu stays', (tester) async {

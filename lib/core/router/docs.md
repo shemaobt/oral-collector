@@ -58,7 +58,9 @@ Path: @/lib/core/router
   returns to the branch's last screen, or to its first when the tab is already
   in use. On a device the Record tab is the exception: it pushes `/record`
   outside the shell; on the web it is `goBranch`, and the shell hides the bar
-  on `/record`, and while a `PinnedFoot` screen is shown. On the web a take
+  on `/record`, and while a `PinnedFoot` screen is shown. Below 1024 px the
+  web hides it on every page that is not Início, Gravar or Gravações, as the
+  phone does, without moving a route (ENG-3615). On the web a take
   starts only from the person's tap: the shell's record action asks for it, and
   `/record` reached any other way (reload, address, sign-in, browser Back or
   Forward) waits ready (ENG-2813). On a phone the screen starts at once.
