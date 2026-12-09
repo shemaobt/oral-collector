@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/core/theme/genre_colors.dart';
 import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/home/presentation/widgets/genres_hours_card.dart';
@@ -8,6 +9,7 @@ import 'package:oral_collector/features/project/domain/entities/stats.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/shared/widgets/app_share_bar.dart';
 
+import '../../../../support/geist.dart';
 import '../../../../support/text_scale.dart';
 
 const _genres = [
@@ -32,10 +34,15 @@ Future<void> _pump(
   Map<String, double> seconds, {
   List<Genre> genres = _genres,
   double scale = 1,
+  Size size = kPhoneSize,
+  Locale locale = const Locale('pt'),
+  ThemeData? theme,
 }) => pumpAtTextScale(
   tester,
+  theme: theme,
   scale: scale,
-  locale: const Locale('pt'),
+  size: size,
+  locale: locale,
   child: SingleChildScrollView(
     child: GenresHoursCard(
       genres: genres,
@@ -89,7 +96,7 @@ void main() {
     await _pump(tester, {'n': 18600, 'p': 7200, 'i': 11400});
 
     expect(find.text('0 min'), findsOneWidget);
-    expect(find.bySemanticsLabel('Discurso Oral, 0 minutos'), findsOneWidget);
+    expect(find.bySemanticsLabel('Discurso, 0 minutos'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Narrativa, 5 horas e 10 minutos'),
       findsOneWidget,
@@ -122,6 +129,63 @@ void main() {
     expect(
       tester.getSize(find.text('5 h 10 min')).width,
       greaterThanOrEqualTo(200),
+    );
+  });
+
+  testWidgets('each seeded genre reads its short name, capitalised, whole at '
+      '360 dp', (tester) async {
+    await loadGeist();
+    await _pump(
+      tester,
+      _project,
+      size: const Size(360, 640),
+      theme: AppTheme.lightTheme,
+    );
+
+    for (final name in ['Narrativa', 'Poético', 'Instrucional', 'Discurso']) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(name));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: name);
+    }
+    for (final hours in ['5 h 10 min', '2 h', '3 h 10 min', '50 min']) {
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text(hours))
+            .didExceedMaxLines,
+        isFalse,
+      );
+    }
+    expect(find.text('Instrucional / Regulatório'), findsNothing);
+  });
+
+  testWidgets('in English the four read their English short names', (
+    tester,
+  ) async {
+    await _pump(tester, _project, locale: const Locale('en'));
+
+    for (final name in ['Narrative', 'Poetry', 'Instruction', 'Discourse']) {
+      expect(find.text(name), findsOneWidget);
+    }
+  });
+
+  testWidgets('a project-made genre keeps its own name, cut with «…» and its '
+      'hours whole', (tester) async {
+    const long = 'Histórias contadas pelos anciãos da aldeia ao entardecer';
+    await loadGeist();
+    await _pump(
+      tester,
+      {'x': 3000},
+      theme: AppTheme.lightTheme,
+      genres: const [Genre(id: 'x', name: long)],
+      size: const Size(360, 640),
+    );
+
+    final name = tester.renderObject<RenderParagraph>(find.text(long));
+    expect(name.didExceedMaxLines, isTrue);
+    expect(
+      tester
+          .renderObject<RenderParagraph>(find.text('50 min'))
+          .didExceedMaxLines,
+      isFalse,
     );
   });
 }
