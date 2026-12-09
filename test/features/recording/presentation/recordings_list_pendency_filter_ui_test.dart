@@ -20,6 +20,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
@@ -258,6 +259,17 @@ void main() {
       expect(find.text('Story r1'), findsOneWidget);
       expect(find.text('Story r2'), findsOneWidget);
       expect(find.text('Story r3'), findsOneWidget);
+    });
+
+    testWidgets('is absent for three takes parked for a description nobody '
+        'wrote', (tester) async {
+      await openAll(tester, [
+        for (final id in ['r1', 'r2', 'r3'])
+          _entity(id).copyWith(uploadStatus: 'failed_description'),
+      ]);
+
+      expect(find.text(_l10n.sendState_needsYou), findsNothing);
+      expect(find.text('Story r1'), findsOneWidget);
     });
 
     testWidgets('is absent when nothing needs the person', (tester) async {
@@ -804,6 +816,36 @@ void main() {
         );
       });
     }
+
+    testWidgets('a take parked for a description nobody wrote names it, and a '
+        'missing genre in the same row', (tester) async {
+      final parked = onDevice.copyWith(uploadStatus: 'failed_description');
+      await pumpList(
+        tester,
+        online: true,
+        listState: _settledEmpty.copyWith(
+          recordings: [
+            parked,
+            parked.copyWith(id: 'd2', genreId: kUnclassifiedGenreId),
+          ],
+        ),
+      );
+
+      expect(find.text(missingLine), findsOneWidget);
+      expect(
+        find.text(
+          _l10n.recordings_missingLine(
+            [
+              _l10n.recordings_missingGenre,
+              _l10n.recordings_missingRegister,
+              _l10n.recordings_missingStoryteller,
+              _l10n.recordings_missingDescription,
+            ].join(', '),
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('offline with only this device\'s rows, the list says the rest '
         'needs internet', (tester) async {

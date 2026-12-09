@@ -402,6 +402,11 @@ class LocalRecordingRepository {
     );
   }
 
+  Expression<bool> get _parkedForMissingDescription =>
+      _db.localRecordings.uploadStatus.equals('failed_description') &
+      (_db.localRecordings.description.isNull() |
+          _db.localRecordings.description.trim().equals(''));
+
   Future<List<String>> getStoppedUploadIds(
     String projectId,
     String userId,
@@ -414,7 +419,8 @@ class LocalRecordingRepository {
                     _db.localRecordings.userId.equals(userId) &
                     _db.localRecordings.uploadStatus.isIn(
                       stoppedUploadStatuses,
-                    ),
+                    ) &
+                    _parkedForMissingDescription.not(),
               ))
             .get();
     return [for (final row in rows) row.read(_db.localRecordings.id)!];
@@ -429,7 +435,8 @@ class LocalRecordingRepository {
             _db.localRecordings.userId.equals(userId) &
             (_db.localRecordings.genreId.equals(kUnclassifiedGenreId) |
                 _db.localRecordings.registerId.isNull() |
-                _db.localRecordings.reviewFlagsJson.equals('[]').not()) &
+                _db.localRecordings.reviewFlagsJson.equals('[]').not() |
+                _parkedForMissingDescription) &
             _db.localRecordings.uploadStatus.equals('uploaded').not() &
             _db.localRecordings.uploadStatus.equals('verified').not(),
       );
