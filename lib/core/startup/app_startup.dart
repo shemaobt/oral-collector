@@ -85,3 +85,13 @@ Future<void> runAppWithSavedTheme(
   await container.read(themeModeProvider.notifier).restore();
   runApp(UncontrolledProviderScope(container: container, child: app));
 }
+
+Future<void> startApp(
+  ProviderContainer container,
+  Widget app, {
+  required Future<void> Function() afterFirstFrame,
+}) async {
+  await runAppWithSavedTheme(container, app);
+  await WidgetsBinding.instance.endOfFrame;
+  await afterFirstFrame();
+}
