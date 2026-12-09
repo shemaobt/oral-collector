@@ -292,19 +292,27 @@ void main() {
       );
     });
 
-    test('a recording with an answer waiting to be sent shows the device\'s '
-        'row, which owes it', () async {
+    test('an answer waiting to be sent shows the device\'s row, which owes '
+        'it; a refused one shows the server\'s copy', () async {
+      final storyteller = encodePendingMetadataFields({
+        PendingMetadataField.storyteller,
+      });
       await onDevice(
         'owes',
         7,
         serverId: 's-owes',
         metadataStatus: MetadataSyncStatus.pending,
-        owedJson: encodePendingMetadataFields({
-          PendingMetadataField.storyteller,
-        }),
+        owedJson: storyteller,
+      );
+      await onDevice(
+        'refused',
+        6,
+        serverId: 's-refused',
+        metadataStatus: MetadataSyncStatus.failedForbidden,
+        owedJson: storyteller,
       );
       final container = makeContainer();
-      answer('proj-1', [_onServer('s-owes', 7), _onServer('s-sent', 5)]);
+      answer('proj-1', [_onServer('s-owes', 7), _onServer('s-refused', 6)]);
       await settled(container);
 
       expect(
@@ -312,33 +320,9 @@ void main() {
           for (final r in container.read(latestRecordingsProvider).requireValue)
             (r.recording.id, r.recording.hasPendingMetadata),
         ].take(2),
-        [('owes', true), ('s-sent', false)],
+        [('owes', true), ('s-refused', false)],
       );
     });
-
-    test(
-      'a refused answer shows the server\'s copy, as the flags decide',
-      () async {
-        await onDevice(
-          'refused',
-          7,
-          serverId: 's-refused',
-          metadataStatus: MetadataSyncStatus.failedForbidden,
-          owedJson: encodePendingMetadataFields({
-            PendingMetadataField.storyteller,
-          }),
-        );
-        final container = makeContainer();
-        answer('proj-1', [_onServer('s-refused', 7)]);
-        await settled(container);
-
-        final first = container
-            .read(latestRecordingsProvider)
-            .requireValue
-            .first;
-        expect(first.recording.hasPendingMetadata, isFalse);
-      },
-    );
 
     test('a late answer of the previous project never shows', () async {
       await onDevice('other-device', 2, projectId: 'proj-2');

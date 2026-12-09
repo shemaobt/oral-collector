@@ -367,10 +367,10 @@ void main() {
       registerId: registerId,
     );
 
-    test('the owed storyteller is not listed', () {
+    test('the owed storyteller and description are not listed', () {
       final r = sent(
-        const [missingStoryteller],
-        {PendingMetadataField.storyteller},
+        const [missingStoryteller, insufficientDescription],
+        {PendingMetadataField.storyteller, PendingMetadataField.description},
       );
 
       expect(recordingPendencies(r), isEmpty);
@@ -415,14 +415,6 @@ void main() {
 
       expect(recordingPendencies(r), [PendencyKind.classification]);
       expect(whatIsMissing(r), [MissingDetail.register]);
-    });
-
-    test('the owed description is not listed', () {
-      final r = sent(
-        const [insufficientDescription],
-        {PendingMetadataField.description},
-      );
-      expect(recordingPendencies(r), isEmpty);
     });
 
     test('the same flags with nothing owed are listed as before', () {

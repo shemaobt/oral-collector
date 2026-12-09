@@ -151,10 +151,15 @@ LocalRecordingsCompanion _pendingRow() => LocalRecordingsCompanion.insert(
   ),
 );
 
-ServerRecording _serverCopy({String id = _serverId}) => ServerRecording(
+ServerRecording _serverCopy({
+  String id = _serverId,
+  String genreId = 'genre-1',
+  List<ReviewFlag> reviewFlags = const [],
+}) => ServerRecording(
   id: id,
   projectId: _project.id,
-  genreId: 'genre-1',
+  genreId: genreId,
+  reviewFlags: reviewFlags,
   // The server still holds the name from before the offline rename.
   title: 'Original name',
   durationSeconds: 30,
@@ -394,16 +399,9 @@ void main() {
         ),
       ).thenAnswer(
         (_) async => [
-          ServerRecording(
+          _serverCopy(
             id: 'srv-2',
-            projectId: _project.id,
             genreId: 'unclassified',
-            durationSeconds: 30,
-            fileSizeBytes: 1024,
-            format: 'm4a',
-            uploadStatus: 'uploaded',
-            cleaningStatus: 'none',
-            recordedAt: DateTime(2026, 1, 2),
             reviewFlags: const [
               ReviewFlag(code: 'missing_classification', origin: 'system'),
             ],
