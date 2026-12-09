@@ -8,6 +8,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/input_device_picker_sheet.dart';
 import 'package:oral_collector/shared/widgets/app_window.dart';
+import 'package:oral_collector/shared/widgets/theme_mode_picker_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../support/text_scale.dart';
@@ -134,28 +135,53 @@ void main() {
     );
   });
 
-  testWidgets('«Appearance» follows «Language»; «Dark» changes the app and '
-      'the row', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await pumpAtTextScale(
-      tester,
-      overrides: [inputDeviceNotifierProvider.overrideWith(_NoDevices.new)],
-      child: const Material(child: DeviceGroup()),
-    );
-    double top(String t) => tester.getTopLeft(find.text(t)).dy;
-    expect(top('Language'), lessThan(top('Appearance')));
-    expect(top('Appearance'), lessThan(top('Microphone')));
+  for (final size in [kPhoneSize, const Size(1280, 800)]) {
+    testWidgets('«Appearance» follows «Language»; each choice is marked and '
+        'shown on the row at ${size.width.toInt()}', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await pumpAtTextScale(
+        tester,
+        size: size,
+        overrides: [inputDeviceNotifierProvider.overrideWith(_NoDevices.new)],
+        child: const Material(child: DeviceGroup()),
+      );
+      double top(String t) => tester.getTopLeft(find.text(t)).dy;
+      expect(top('Language'), lessThan(top('Appearance')));
+      expect(top('Appearance'), lessThan(top('Microphone')));
+      final mode = ProviderScope.containerOf(
+        tester.element(find.byType(DeviceGroup)),
+      ).read;
 
-    await tester.tap(find.text('Appearance'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Dark'));
-    await tester.pumpAndSettle();
+      for (final (choice, label) in [
+        (ThemeMode.dark, 'Dark'),
+        (ThemeMode.light, 'Light'),
+        (ThemeMode.system, 'Same as device'),
+      ]) {
+        await tester.tap(find.text('Appearance'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        expect(mode(themeModeProvider), choice);
+        expect(find.text(label), findsOneWidget);
 
-    final group = tester.element(find.byType(DeviceGroup));
-    expect(
-      ProviderScope.containerOf(group).read(themeModeProvider),
-      ThemeMode.dark,
-    );
-    expect(find.text('Same as device'), findsNothing);
-  });
+        await tester.tap(find.text('Appearance'));
+        await tester.pumpAndSettle();
+        expect(
+          isSemantics(isSelected: true).matches(
+            tester.getSemantics(
+              find.descendant(
+                of: find.byType(ThemeModePickerSheet),
+                matching: find.bySemanticsLabel(label),
+              ),
+            ),
+            {},
+          ),
+          isTrue,
+          reason: label,
+        );
+        await tester.tap(find.text(label).last);
+        await tester.pumpAndSettle();
+      }
+    });
+  }
 }
