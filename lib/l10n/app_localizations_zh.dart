@@ -2276,9 +2276,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get locale_selectLanguage => '语言';
 
   @override
-  String get filter_missingDescription => '缺少描述';
-
-  @override
   String get detail_duration => '时长';
 
   @override
@@ -2335,9 +2332,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_sensitivityHigh => '高';
 
   @override
-  String get recording_stopRecording => '停止录音';
-
-  @override
   String get recording_stop => '停止并保存';
 
   @override
@@ -2356,31 +2350,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_pause => '暂停';
 
   @override
-  String get quickRecord_subtitle => '稍后分类';
-
-  @override
   String get classify_action => '分类';
 
   @override
-  String get classify_success => '录音已分类';
-
-  @override
   String get classify_selectRegister => '选择语域';
-
-  @override
-  String get classify_secondaryNote => '仅主要分类计入类型时间总计。';
-
-  @override
-  String get classify_secondaryGenre => '次要类型';
-
-  @override
-  String get classify_secondarySubcategory => '次要子类别';
-
-  @override
-  String get classify_secondaryRegister => '次要语域';
-
-  @override
-  String get classify_clearAlternative => '清除替代';
 
   @override
   String get recording_secondaryRemoved => '替代分类已移除';
@@ -2394,9 +2367,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_unclassifiedDesc => '等待分类的录音';
-
-  @override
-  String get recording_unclassifiedSubcategoryDesc => '存放仍在等待分类的录音';
 
   @override
   String get recording_selectMicrophone => '麦克风';
@@ -2463,11 +2433,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String recording_savedAt(String time) {
-    return '已保存于 $time';
-  }
-
-  @override
   String get recording_continuedInBackground => '录音已在后台继续。';
 
   @override
@@ -2481,18 +2446,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_inProgressNotificationBody => '点击返回应用';
-
-  @override
-  String get recording_finalizing => '正在完成录音…';
-
-  @override
-  String get recording_combiningSegments => '正在合并片段…';
-
-  @override
-  String get recording_compressingAudio => '正在压缩音频…';
-
-  @override
-  String get recording_finalizationDegradedHint => '音频质量可能会降低。';
 
   @override
   String get recording_notSavedTitle => '保存失败';
@@ -2522,26 +2475,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_browserCannotKeepBody => '请退出无痕窗口、清理设备空间或改用其他浏览器。';
 
   @override
-  String get recording_finalizationFailedBody => '我们尝试恢复音频，但没有可用的片段。';
-
-  @override
-  String get recording_finalizationFailedBodyPipeline =>
-      '我们无法完成此录音的处理。它保存在您的未保存录音中。';
-
-  @override
   String get recording_finalizationErrorBack => '返回';
 
   @override
   String get recording_savingRecording => '正在保存';
 
   @override
-  String get recording_processingYourAudio => '正在处理您的音频';
-
-  @override
   String get recording_dontCloseSaveNext => '请不要关闭应用，表单马上打开。';
-
-  @override
-  String get recording_stageShortFinalizing => '完成中';
 
   @override
   String get recording_stageShortCombining => '合并中';

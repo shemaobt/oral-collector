@@ -2423,9 +2423,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get locale_selectLanguage => 'Idioma';
 
   @override
-  String get filter_missingDescription => 'Sem descrição';
-
-  @override
   String get detail_duration => 'Duração';
 
   @override
@@ -2483,9 +2480,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_sensitivityHigh => 'Alta';
 
   @override
-  String get recording_stopRecording => 'Parar gravação';
-
-  @override
   String get recording_stop => 'Parar e salvar';
 
   @override
@@ -2505,32 +2499,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_pause => 'Pausar';
 
   @override
-  String get quickRecord_subtitle => 'Classificar depois';
-
-  @override
   String get classify_action => 'Classificar';
 
   @override
-  String get classify_success => 'Gravação classificada';
-
-  @override
   String get classify_selectRegister => 'Selecionar registro';
-
-  @override
-  String get classify_secondaryNote =>
-      'Apenas a classificação predominante conta para os totais de tempo por gênero.';
-
-  @override
-  String get classify_secondaryGenre => 'Gênero secundário';
-
-  @override
-  String get classify_secondarySubcategory => 'Subcategoria secundária';
-
-  @override
-  String get classify_secondaryRegister => 'Registro secundário';
-
-  @override
-  String get classify_clearAlternative => 'Limpar alternativa';
 
   @override
   String get recording_secondaryRemoved => 'Classificação alternativa removida';
@@ -2544,10 +2516,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_unclassifiedDesc => 'Gravações aguardando classificação';
-
-  @override
-  String get recording_unclassifiedSubcategoryDesc =>
-      'Guarda gravações ainda aguardando classificação';
 
   @override
   String get recording_selectMicrophone => 'Microfone';
@@ -2620,11 +2588,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String recording_savedAt(String time) {
-    return 'Salvo em $time';
-  }
-
-  @override
   String get recording_continuedInBackground =>
       'A gravação continuou em segundo plano.';
 
@@ -2639,19 +2602,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_inProgressNotificationBody => 'Toque para voltar ao app';
-
-  @override
-  String get recording_finalizing => 'Finalizando gravação…';
-
-  @override
-  String get recording_combiningSegments => 'Combinando segmentos…';
-
-  @override
-  String get recording_compressingAudio => 'Comprimindo áudio…';
-
-  @override
-  String get recording_finalizationDegradedHint =>
-      'A qualidade do áudio pode estar reduzida.';
 
   @override
   String get recording_notSavedTitle => 'Não deu para salvar';
@@ -2686,28 +2636,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Saia da janela anônima, libere espaço no aparelho ou use outro navegador.';
 
   @override
-  String get recording_finalizationFailedBody =>
-      'Tentamos recuperar o áudio, mas nenhum segmento estava disponível.';
-
-  @override
-  String get recording_finalizationFailedBodyPipeline =>
-      'Não foi possível terminar de processar esta gravação. Ela está guardada nas suas gravações não salvas.';
-
-  @override
   String get recording_finalizationErrorBack => 'Voltar';
 
   @override
   String get recording_savingRecording => 'Salvando';
 
   @override
-  String get recording_processingYourAudio => 'Processando seu áudio';
-
-  @override
   String get recording_dontCloseSaveNext =>
       'Não feche o app. A ficha abre em seguida.';
-
-  @override
-  String get recording_stageShortFinalizing => 'FINALIZANDO';
 
   @override
   String get recording_stageShortCombining => 'COMBINANDO';

@@ -2377,9 +2377,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get locale_selectLanguage => 'Bahasa';
 
   @override
-  String get filter_missingDescription => 'Tanpa deskripsi';
-
-  @override
   String get detail_duration => 'Durasi';
 
   @override
@@ -2437,9 +2434,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_sensitivityHigh => 'Tinggi';
 
   @override
-  String get recording_stopRecording => 'Hentikan perekaman';
-
-  @override
   String get recording_stop => 'Berhenti dan simpan';
 
   @override
@@ -2459,32 +2453,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_pause => 'Jeda';
 
   @override
-  String get quickRecord_subtitle => 'Klasifikasi nanti';
-
-  @override
   String get classify_action => 'Klasifikasi';
 
   @override
-  String get classify_success => 'Rekaman diklasifikasi';
-
-  @override
   String get classify_selectRegister => 'Pilih register';
-
-  @override
-  String get classify_secondaryNote =>
-      'Hanya klasifikasi dominan yang dihitung dalam total waktu genre.';
-
-  @override
-  String get classify_secondaryGenre => 'Genre sekunder';
-
-  @override
-  String get classify_secondarySubcategory => 'Subkategori sekunder';
-
-  @override
-  String get classify_secondaryRegister => 'Register sekunder';
-
-  @override
-  String get classify_clearAlternative => 'Bersihkan alternatif';
 
   @override
   String get recording_secondaryRemoved => 'Klasifikasi alternatif dihapus';
@@ -2498,10 +2470,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_unclassifiedDesc => 'Rekaman yang menunggu klasifikasi';
-
-  @override
-  String get recording_unclassifiedSubcategoryDesc =>
-      'Menyimpan rekaman yang masih menunggu klasifikasi';
 
   @override
   String get recording_selectMicrophone => 'Mikrofon';
@@ -2573,11 +2541,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String recording_savedAt(String time) {
-    return 'Disimpan pada $time';
-  }
-
-  @override
   String get recording_continuedInBackground =>
       'Rekaman berlanjut di latar belakang.';
 
@@ -2593,19 +2556,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recording_inProgressNotificationBody =>
       'Ketuk untuk kembali ke aplikasi';
-
-  @override
-  String get recording_finalizing => 'Menyelesaikan rekaman…';
-
-  @override
-  String get recording_combiningSegments => 'Menggabungkan segmen…';
-
-  @override
-  String get recording_compressingAudio => 'Mengompresi audio…';
-
-  @override
-  String get recording_finalizationDegradedHint =>
-      'Kualitas audio mungkin berkurang.';
 
   @override
   String get recording_notSavedTitle => 'Gagal menyimpan';
@@ -2640,28 +2590,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Keluar dari jendela samaran, kosongkan ruang di perangkat, atau gunakan browser lain.';
 
   @override
-  String get recording_finalizationFailedBody =>
-      'Kami mencoba memulihkan audio tetapi tidak ada segmen yang tersedia.';
-
-  @override
-  String get recording_finalizationFailedBodyPipeline =>
-      'Kami tidak dapat menyelesaikan pemrosesan rekaman ini. Rekaman disimpan di rekaman yang belum tersimpan.';
-
-  @override
   String get recording_finalizationErrorBack => 'Kembali';
 
   @override
   String get recording_savingRecording => 'Menyimpan';
 
   @override
-  String get recording_processingYourAudio => 'Memproses audio Anda';
-
-  @override
   String get recording_dontCloseSaveNext =>
       'Jangan tutup aplikasi. Formulir segera terbuka.';
-
-  @override
-  String get recording_stageShortFinalizing => 'MENYELESAIKAN';
 
   @override
   String get recording_stageShortCombining => 'MENGGABUNGKAN';

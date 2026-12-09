@@ -3776,12 +3776,6 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get locale_selectLanguage;
 
-  /// No description provided for @filter_missingDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Missing description'**
-  String get filter_missingDescription;
-
   /// No description provided for @detail_duration.
   ///
   /// In en, this message translates to:
@@ -3878,12 +3872,6 @@ abstract class AppLocalizations {
   /// **'High'**
   String get recording_sensitivityHigh;
 
-  /// No description provided for @recording_stopRecording.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop recording'**
-  String get recording_stopRecording;
-
   /// No description provided for @recording_stop.
   ///
   /// In en, this message translates to:
@@ -3920,59 +3908,17 @@ abstract class AppLocalizations {
   /// **'Pause'**
   String get recording_pause;
 
-  /// No description provided for @quickRecord_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Classify later'**
-  String get quickRecord_subtitle;
-
   /// No description provided for @classify_action.
   ///
   /// In en, this message translates to:
   /// **'Classify'**
   String get classify_action;
 
-  /// No description provided for @classify_success.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording classified'**
-  String get classify_success;
-
   /// No description provided for @classify_selectRegister.
   ///
   /// In en, this message translates to:
   /// **'Select register'**
   String get classify_selectRegister;
-
-  /// No description provided for @classify_secondaryNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Only the predominant classification counts toward genre time totals.'**
-  String get classify_secondaryNote;
-
-  /// No description provided for @classify_secondaryGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Secondary genre'**
-  String get classify_secondaryGenre;
-
-  /// No description provided for @classify_secondarySubcategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Secondary subcategory'**
-  String get classify_secondarySubcategory;
-
-  /// No description provided for @classify_secondaryRegister.
-  ///
-  /// In en, this message translates to:
-  /// **'Secondary register'**
-  String get classify_secondaryRegister;
-
-  /// No description provided for @classify_clearAlternative.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear alternative'**
-  String get classify_clearAlternative;
 
   /// No description provided for @recording_secondaryRemoved.
   ///
@@ -3997,12 +3943,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recordings pending classification'**
   String get recording_unclassifiedDesc;
-
-  /// No description provided for @recording_unclassifiedSubcategoryDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Holds recordings still waiting to be classified'**
-  String get recording_unclassifiedSubcategoryDesc;
 
   /// No description provided for @recording_selectMicrophone.
   ///
@@ -4112,12 +4052,6 @@ abstract class AppLocalizations {
   /// **'{minutes, plural, =0{Less than 1 minute fits.} =1{About 1 minute fits.} other{About {minutes} minutes fit.}}'**
   String recording_storageBandBody(int minutes);
 
-  /// No description provided for @recording_savedAt.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved at {time}'**
-  String recording_savedAt(String time);
-
   /// No description provided for @recording_continuedInBackground.
   ///
   /// In en, this message translates to:
@@ -4147,30 +4081,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to return to the app'**
   String get recording_inProgressNotificationBody;
-
-  /// No description provided for @recording_finalizing.
-  ///
-  /// In en, this message translates to:
-  /// **'Finalizing recording…'**
-  String get recording_finalizing;
-
-  /// No description provided for @recording_combiningSegments.
-  ///
-  /// In en, this message translates to:
-  /// **'Combining segments…'**
-  String get recording_combiningSegments;
-
-  /// No description provided for @recording_compressingAudio.
-  ///
-  /// In en, this message translates to:
-  /// **'Compressing audio…'**
-  String get recording_compressingAudio;
-
-  /// No description provided for @recording_finalizationDegradedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio quality may be reduced.'**
-  String get recording_finalizationDegradedHint;
 
   /// No description provided for @recording_notSavedTitle.
   ///
@@ -4226,18 +4136,6 @@ abstract class AppLocalizations {
   /// **'Leave the private window, free up space on the device or use another browser.'**
   String get recording_browserCannotKeepBody;
 
-  /// No description provided for @recording_finalizationFailedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'We tried to recover the audio but no segments were available.'**
-  String get recording_finalizationFailedBody;
-
-  /// No description provided for @recording_finalizationFailedBodyPipeline.
-  ///
-  /// In en, this message translates to:
-  /// **'We couldn\'t finish processing this recording. It is kept in your unsaved recordings.'**
-  String get recording_finalizationFailedBodyPipeline;
-
   /// No description provided for @recording_finalizationErrorBack.
   ///
   /// In en, this message translates to:
@@ -4250,23 +4148,11 @@ abstract class AppLocalizations {
   /// **'Saving'**
   String get recording_savingRecording;
 
-  /// Title of the inline status card shown in place of pause/stop controls during finalization
-  ///
-  /// In en, this message translates to:
-  /// **'Processing your audio'**
-  String get recording_processingYourAudio;
-
   /// Body copy reassuring the user that the save screen will appear automatically
   ///
   /// In en, this message translates to:
   /// **'Don\'t close the app. The form opens next.'**
   String get recording_dontCloseSaveNext;
-
-  /// Short uppercase tag shown on the right of the inline finalization card
-  ///
-  /// In en, this message translates to:
-  /// **'FINALIZING'**
-  String get recording_stageShortFinalizing;
 
   /// Short uppercase tag — combining segments stage
   ///

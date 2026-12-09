@@ -2402,9 +2402,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get locale_selectLanguage => 'Lugha';
 
   @override
-  String get filter_missingDescription => 'Hakuna maelezo';
-
-  @override
   String get detail_duration => 'Muda';
 
   @override
@@ -2462,9 +2459,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_sensitivityHigh => 'Juu';
 
   @override
-  String get recording_stopRecording => 'Simamisha kurekodi';
-
-  @override
   String get recording_stop => 'Simamisha na uhifadhi';
 
   @override
@@ -2484,32 +2478,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_pause => 'Simamisha';
 
   @override
-  String get quickRecord_subtitle => 'Ainisha baadaye';
-
-  @override
   String get classify_action => 'Ainisha';
 
   @override
-  String get classify_success => 'Rekodi imeainishwa';
-
-  @override
   String get classify_selectRegister => 'Chagua rejista';
-
-  @override
-  String get classify_secondaryNote =>
-      'Ni ainisho kuu pekee inayohesabiwa katika jumla ya muda wa aina.';
-
-  @override
-  String get classify_secondaryGenre => 'Aina ya pili';
-
-  @override
-  String get classify_secondarySubcategory => 'Kitengo kidogo cha pili';
-
-  @override
-  String get classify_secondaryRegister => 'Rejista ya pili';
-
-  @override
-  String get classify_clearAlternative => 'Futa mbadala';
 
   @override
   String get recording_secondaryRemoved => 'Ainisho mbadala imeondolewa';
@@ -2523,10 +2495,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_unclassifiedDesc => 'Rekodi zinazosubiri kuainishwa';
-
-  @override
-  String get recording_unclassifiedSubcategoryDesc =>
-      'Huhifadhi rekodi ambazo bado zinasubiri kuainishwa';
 
   @override
   String get recording_selectMicrophone => 'Maikrofoni';
@@ -2598,11 +2566,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String recording_savedAt(String time) {
-    return 'Imehifadhiwa saa $time';
-  }
-
-  @override
   String get recording_continuedInBackground =>
       'Rekodi iliendelea nyuma ya pazia.';
 
@@ -2618,19 +2581,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get recording_inProgressNotificationBody =>
       'Bofya kurudi kwenye programu';
-
-  @override
-  String get recording_finalizing => 'Inakamilisha kurekodi…';
-
-  @override
-  String get recording_combiningSegments => 'Inaunganisha sehemu…';
-
-  @override
-  String get recording_compressingAudio => 'Inabana sauti…';
-
-  @override
-  String get recording_finalizationDegradedHint =>
-      'Ubora wa sauti unaweza kupungua.';
 
   @override
   String get recording_notSavedTitle => 'Imeshindikana kuhifadhi';
@@ -2665,28 +2615,14 @@ class AppLocalizationsSw extends AppLocalizations {
       'Ondoka kwenye dirisha la faragha, futa nafasi kwenye kifaa au tumia kivinjari kingine.';
 
   @override
-  String get recording_finalizationFailedBody =>
-      'Tulijaribu kurejesha sauti lakini hakuna sehemu zilizopatikana.';
-
-  @override
-  String get recording_finalizationFailedBodyPipeline =>
-      'Hatukuweza kumaliza kuchakata rekodi hii. Imehifadhiwa katika rekodi zako ambazo hazijahifadhiwa.';
-
-  @override
   String get recording_finalizationErrorBack => 'Rudi';
 
   @override
   String get recording_savingRecording => 'Inahifadhi';
 
   @override
-  String get recording_processingYourAudio => 'Inachakata sauti yako';
-
-  @override
   String get recording_dontCloseSaveNext =>
       'Usifunge programu. Fomu itafunguka mara moja.';
-
-  @override
-  String get recording_stageShortFinalizing => 'KUKAMILISHA';
 
   @override
   String get recording_stageShortCombining => 'KUUNGANISHA';
