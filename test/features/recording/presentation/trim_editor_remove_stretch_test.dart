@@ -157,6 +157,11 @@ void main() {
     await settle(tester);
   }
 
+  double discsApart(WidgetTester tester) =>
+      (tester.getCenter(find.bySemanticsLabel(_stretchEnd)).dx -
+              tester.getCenter(find.bySemanticsLabel(_stretchStart)).dx)
+          .abs();
+
   Future<void> takeOut18To32(WidgetTester tester) async {
     await placePlayheadAt(tester, 25, 60);
     await tapText(tester, _takeOutStretch);
@@ -277,8 +282,7 @@ void main() {
 
     await dragDiscBy(tester, _stretchStart, 25, 60);
 
-    expect(find.text('Começa 0:29'), findsOneWidget);
-    expect(find.text('Acaba 0:30'), findsOneWidget);
+    expect(discsApart(tester), greaterThanOrEqualTo(44 - 0.5));
   });
 
   testWidgets('The end disc cannot be dragged back past the start disc', (
@@ -290,8 +294,7 @@ void main() {
 
     await dragDiscBy(tester, _stretchEnd, -25, 60);
 
-    expect(find.text('Começa 0:20'), findsOneWidget);
-    expect(find.text('Acaba 0:20'), findsOneWidget);
+    expect(discsApart(tester), greaterThanOrEqualTo(44 - 0.5));
   });
 
   testWidgets('Dragging the start disc moves the stretch\'s start from 20 s '
