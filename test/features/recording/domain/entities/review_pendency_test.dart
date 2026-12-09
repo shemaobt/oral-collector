@@ -399,23 +399,23 @@ void main() {
       });
     }
 
-    test('a field owed is only the field owed', () {
-      final r = sent(
-        [missingStoryteller, insufficientDescription],
-        {PendingMetadataField.storyteller},
-      );
+    for (final (owed, listed) in [
+      (
+        <PendingMetadataField>{},
+        [PendencyKind.description, PendencyKind.storyteller],
+      ),
+      (
+        {PendingMetadataField.title},
+        [PendencyKind.description, PendencyKind.storyteller],
+      ),
+      ({PendingMetadataField.storyteller}, [PendencyKind.description]),
+    ]) {
+      test('flags for the description and storyteller, owing $owed', () {
+        final r = sent([missingStoryteller, insufficientDescription], owed);
 
-      expect(recordingPendencies(r), [PendencyKind.description]);
-    });
-
-    test('the same flags with nothing owed are listed as before', () {
-      final r = sent([missingStoryteller, insufficientDescription], {});
-
-      expect(recordingPendencies(r), [
-        PendencyKind.description,
-        PendencyKind.storyteller,
-      ]);
-    });
+        expect(recordingPendencies(r), listed);
+      });
+    }
 
     for (final status in [
       MetadataSyncStatus.failedForbidden,

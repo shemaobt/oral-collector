@@ -162,33 +162,32 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
   /// What the person answered, on the server's copy that still holds the old
   /// answer: the page reads the device's genre and way of speaking for the
   /// fields the row owes, so the list has to as well.
+  static bool _owesClassification(LocalRecordingEntity r) =>
+      r.metadataSyncStatus == MetadataSyncStatus.pending &&
+      (r.pendingMetadataFields.contains(PendingMetadataField.genre) ||
+          r.pendingMetadataFields.contains(PendingMetadataField.register));
+
   LocalRecordingEntity _withOwedClassification(LocalRecordingEntity r) {
-    final owed = r.metadataSyncStatus == MetadataSyncStatus.pending
-        ? r.pendingMetadataFields
-        : const <PendingMetadataField>{};
+    if (!_owesClassification(r)) return r;
     final device = state.device
         .where((d) => d.id != r.id && d.serverId == r.serverId)
         .firstOrNull;
     if (device == null) return r;
-    final genre = owed.contains(PendingMetadataField.genre)
-        ? device.genreId
-        : r.genreId;
-    final register = owed.contains(PendingMetadataField.register)
-        ? device.registerId
-        : r.registerId;
-    return genre == r.genreId && register == r.registerId
-        ? r
-        : r.copyWith(genreId: genre, registerId: register);
+    final owed = r.pendingMetadataFields;
+    return r.copyWith(
+      genreId: owed.contains(PendingMetadataField.genre)
+          ? device.genreId
+          : r.genreId,
+      registerId: owed.contains(PendingMetadataField.register)
+          ? device.registerId
+          : r.registerId,
+    );
   }
 
   Future<void> _rereadDevice() async {
     final projectId = ref.read(projectNotifierProvider).activeProject?.id;
-    final owesClassification = state.recordings.any(
-      (r) =>
-          r.pendingMetadataFields.contains(PendingMetadataField.genre) ||
-          r.pendingMetadataFields.contains(PendingMetadataField.register),
-    );
-    if (projectId == null || _onWeb || !owesClassification) return;
+    if (projectId == null || _onWeb) return;
+    if (!state.recordings.any(_owesClassification)) return;
     await _readDevice(projectId, _fetchGeneration);
     _remarkDevice();
   }
