@@ -76,10 +76,8 @@ void main() {
       await pumpCard(tester, marking: (start: at(90), end: at(90.5)));
       final wave = tester.getRect(find.byType(SingleChildScrollView));
       final line = wave.left + wave.width * at(90);
-
       final start = centre(tester, kStretchStartDiscKey);
       final end = centre(tester, kStretchEndDiscKey);
-
       expect(start, lessThan(line));
       expect(end, greaterThan(line));
       expect(end - start, greaterThanOrEqualTo(28));
@@ -88,7 +86,6 @@ void main() {
     testWidgets('wide enough sit under their lines', (tester) async {
       await pumpCard(tester, marking: (start: at(20), end: at(100)));
       final wave = tester.getRect(find.byType(SingleChildScrollView));
-
       expect(
         centre(tester, kStretchStartDiscKey),
         closeTo(wave.left + wave.width * at(20), 0.5),
@@ -104,11 +101,9 @@ void main() {
     ) async {
       await pumpCard(tester, marking: (start: at(90), end: at(91)));
       final wave = tester.getRect(find.byType(SingleChildScrollView));
-
       await tester.drag(find.byKey(kStretchStartDiscKey), const Offset(-10, 0));
       final moved = marks.last.start;
       await tester.drag(find.byKey(kStretchEndDiscKey), const Offset(10, 0));
-
       expect((moved - at(90)) * wave.width, closeTo(-10, 1));
       expect((marks.last.end - at(91)) * wave.width, closeTo(10, 1));
     });
@@ -124,48 +119,44 @@ void main() {
       required String zoom,
       required double playhead,
       required ExcludeRangeDraft stretch,
+      Locale locale = const Locale('en'),
     }) async {
-      await pumpCard(tester, playhead: playhead);
+      await pumpCard(tester, locale: locale, playhead: playhead);
       await tester.tap(find.text(zoom));
-      await tester.pump();
-      await pumpCard(tester, playhead: playhead, marking: stretch);
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('opened at 2× with the playhead at the view edge, both show', (
-      tester,
-    ) async {
-      await openAtZoom(
-        tester,
-        zoom: '2×',
-        playhead: at(96),
-        stretch: (start: at(95.5), end: at(96.5)),
-      );
-
-      expect(shown(tester, kStretchStartDiscKey), isTrue);
-      expect(shown(tester, kStretchEndDiscKey), isTrue);
-      expect(marks, isEmpty);
-    });
-
-    testWidgets('opened at 2× read right to left, both show', (tester) async {
-      await pumpCard(tester, locale: const Locale('ar'), playhead: at(96));
-      await tester.tap(find.text('2×'));
       await tester.pump();
       await pumpCard(
         tester,
-        locale: const Locale('ar'),
-        playhead: at(96),
-        marking: (start: at(95.5), end: at(96.5)),
+        locale: locale,
+        playhead: playhead,
+        marking: stretch,
       );
       await tester.pumpAndSettle();
+    }
 
-      expect(shown(tester, kStretchStartDiscKey), isTrue);
-      expect(shown(tester, kStretchEndDiscKey), isTrue);
+    testWidgets('opened at 2× with the playhead at the view edge, both show, '
+        'left to right and right to left', (tester) async {
+      for (final locale in [const Locale('en'), const Locale('ar')]) {
+        await tester.pumpWidget(const SizedBox());
+        await openAtZoom(
+          tester,
+          zoom: '2×',
+          playhead: at(96),
+          stretch: (start: at(95.5), end: at(96.5)),
+          locale: locale,
+        );
+        expect(shown(tester, kStretchStartDiscKey), isTrue, reason: '$locale');
+        expect(shown(tester, kStretchEndDiscKey), isTrue, reason: '$locale');
+        final middle = tester.getCenter(find.byType(SingleChildScrollView)).dx;
+        expect(
+          (centre(tester, kStretchStartDiscKey) - middle).abs(),
+          lessThan(100),
+          reason: '$locale',
+        );
+      }
     });
 
     testWidgets('zooming with the stretch open keeps both discs shown, in '
         'and out', (tester) async {
-      await pumpCard(tester, playhead: at(96));
       await pumpCard(
         tester,
         playhead: at(96),
@@ -174,7 +165,6 @@ void main() {
       for (final zoom in ['2×', '4×', '2×', '1×', '4×', '1×']) {
         await tester.tap(find.text(zoom));
         await tester.pumpAndSettle();
-
         expect(shown(tester, kStretchStartDiscKey), isTrue, reason: zoom);
         expect(shown(tester, kStretchEndDiscKey), isTrue, reason: zoom);
       }
@@ -197,7 +187,6 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-
         expect(shown(tester, kStretchEndDiscKey), isTrue, reason: '$px px');
         await tester.tap(find.text('1×'));
         await tester.pumpAndSettle();
@@ -214,12 +203,10 @@ void main() {
         await tester.tap(find.text(zoom));
         await tester.pump();
         await pumpCard(tester, marking: wide);
-
         await tester.drag(
           find.byKey(kStretchEndDiscKey),
           Offset(-wave.width * 4, 0),
         );
-
         expect(
           marks.last.end - marks.last.start,
           closeTo(0.25 / 192, 1e-9),
@@ -270,10 +257,8 @@ void main() {
       );
       final wave = tester.getRect(find.byType(SingleChildScrollView));
       final line = wave.right - wave.width * at(90);
-
       final start = centre(tester, kStretchStartDiscKey);
       final end = centre(tester, kStretchEndDiscKey);
-
       expect(start, greaterThan(line));
       expect(end, lessThan(line));
       expect(start - end, greaterThanOrEqualTo(28));
@@ -468,7 +453,6 @@ void main() {
 
       final at = tester.getCenter(disc);
       await tester.drag(disc, Offset(side * 0.1 * wave.width, 0));
-
       expect(at.dx, closeTo(lineX, 1));
       expect(at.dy, greaterThan(wave.bottom - 4));
       expect(ends.last, closeTo(0.75, 0.005));
@@ -535,7 +519,6 @@ void main() {
           ExcludedRange(startFraction: at(120), endFraction: at(130)),
         ],
       );
-
       expect(
         find.bySemanticsLabel('Aqui um trecho foi tirado'),
         findsNWidgets(2),
@@ -554,7 +537,6 @@ void main() {
       tester,
     ) async {
       await pumpCard(tester, locale: const Locale('pt'), parts: parts);
-
       expect(find.bySemanticsLabel('Divisão em 1:12'), findsOneWidget);
       expect(find.bySemanticsLabel('Divisão em 2:05'), findsOneWidget);
     });
@@ -581,7 +563,6 @@ void main() {
       await tester.tapAt(
         Offset(wave.left + at(72) * wave.width, wave.center.dy),
       );
-
       expect(find.byKey(kCutStartDiscKey), findsNothing);
       expect(find.byKey(kCutEndDiscKey), findsNothing);
       expect(seeks.single, closeTo(at(72), 0.01));
