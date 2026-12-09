@@ -42,6 +42,7 @@ import 'package:http/testing.dart';
 import 'package:idb_shim/idb_client_memory.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/platform/web_file_store.dart';
@@ -54,6 +55,7 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
+import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
@@ -244,6 +246,7 @@ void main() {
       ProviderScope(
         overrides: [
           isWebPlatformProvider.overrideWithValue(true),
+          appDatabaseProvider.overrideWithValue(db),
           localRecordingRepositoryProvider.overrideWithValue(repo),
           recordingSessionRepositoryProvider.overrideWithValue(
             RecordingSessionRepository(db),
@@ -363,6 +366,45 @@ void main() {
 
       expect(pickerOpened, 0);
       expect(upload.uploaded, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    '«Continuar» to its end takes the take out of para salvar with its audio',
+    (tester) async {
+      final key = recordingKey(1);
+      await browserStorage.write(key, recordedBytes(4096));
+      await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
+      final sessions = RecordingSessionRepository(db);
+      await sessions.insertSession(
+        RecordingSessionsCompanion.insert(
+          id: 'sess-1',
+          userId: const Value('A'),
+          projectId: 'proj-1',
+          genreId: 'genre-1',
+          startedAt: DateTime.utc(2026, 8, 19),
+          status: const Value('crashed'),
+          finalizedAudioPath: Value(key),
+        ),
+      );
+      await pumpBanner(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PendingWebUploadsBanner)),
+      );
+      await tester.runAsync(
+        () => container.read(recoveryCoordinatorProvider).refresh(),
+      );
+      expect(container.read(interruptedSessionsProvider), isEmpty);
+
+      await tapContinue(tester);
+      await tester.runAsync(
+        () => container.read(recoveryCoordinatorProvider).refresh(),
+      );
+
+      expect(await repo.getPendingWebUploads(), isEmpty);
+      expect(await browserStorage.exists(key), isFalse);
+      expect(container.read(interruptedSessionsProvider), isEmpty);
+      expect((await sessions.getById('sess-1'))!.status, isNot('crashed'));
     },
   );
 

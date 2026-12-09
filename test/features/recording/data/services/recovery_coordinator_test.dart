@@ -251,6 +251,77 @@ void main() {
       );
     });
 
+    group('a take whose send stopped in the browser', () {
+      Future<void> keptAt(String key) async {
+        await repo.insertSession(
+          RecordingSessionsCompanion.insert(
+            id: 'sess-1',
+            userId: const Value('user-a'),
+            projectId: 'proj-1',
+            genreId: 'genre-1',
+            startedAt: DateTime(2026, 12, 9),
+            status: const Value('crashed'),
+            finalizedAudioPath: Value(key),
+          ),
+        );
+      }
+
+      Future<void> stoppedSend(String key) => db
+          .into(db.localRecordings)
+          .insert(
+            LocalRecordingsCompanion.insert(
+              id: 'row-1',
+              projectId: 'proj-1',
+              genreId: 'genre-1',
+              localFilePath: key,
+              uploadStatus: const Value('web_uploading'),
+              serverId: const Value('srv-1'),
+              userId: const Value('user-a'),
+              recordedAt: DateTime(2026, 12, 9),
+            ),
+          );
+
+      List<String> unsaved() => container
+          .read(interruptedSessionsProvider)
+          .map((s) => s.sessionId)
+          .toList();
+
+      test('is not offered as unsaved while its send waits', () async {
+        await keptAt('web_record_1.webm');
+        await stoppedSend('web_record_1.webm');
+
+        await container.read(recoveryCoordinatorProvider).refresh();
+
+        expect(unsaved(), isEmpty);
+      });
+
+      test('is offered when no send is waiting for it', () async {
+        await keptAt('web_record_1.webm');
+        await stoppedSend('web_record_2.webm');
+
+        await container.read(recoveryCoordinatorProvider).refresh();
+
+        expect(unsaved(), ['sess-1']);
+      });
+
+      test('moves between the lists as its send stops and goes, without a '
+          'refresh asked for', () async {
+        await keptAt('web_record_1.webm');
+        container.read(recoveryCoordinatorProvider);
+        await pumpEventQueue();
+        await container.read(recoveryCoordinatorProvider).refresh();
+        expect(unsaved(), ['sess-1']);
+
+        await stoppedSend('web_record_1.webm');
+        await pumpEventQueue();
+        expect(unsaved(), isEmpty);
+
+        await (db.delete(db.localRecordings)).go();
+        await pumpEventQueue();
+        expect(unsaved(), ['sess-1']);
+      });
+    });
+
     test('each person sees only their own unsaved recordings, and nobody '
         'signed in sees none', () async {
       await seedSession(

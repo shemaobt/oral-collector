@@ -818,6 +818,48 @@ void main() {
     );
   });
 
+  test('1 — a kept take whose send stopped is out of para salvar at once, '
+      'with its audio still stored', () async {
+    final result = await stopped();
+    await sessions.markCrashed('sess-1');
+    await container.read(recoveryCoordinatorProvider).refresh();
+    expect(unsaved(), ['sess-1']);
+    server.cutShort = 1;
+
+    await expectLater(filled(result).save(locale: 'pt'), throwsException);
+    await pumpEventQueue();
+
+    expect(unsaved(), isEmpty);
+    expect(File(result.filePath).existsSync(), isTrue);
+    expect(
+      await container
+          .read(localRecordingRepositoryProvider)
+          .getPendingWebUploads(),
+      hasLength(1),
+    );
+  });
+
+  test('3 — a kept take whose send failed before the server knew of it stays '
+      'in para salvar', () async {
+    final result = await stopped();
+    await sessions.markCrashed('sess-1');
+    server.titleTaken = true;
+
+    await expectLater(
+      (filled(result)..retitle('Chegada ao rio')).save(locale: 'pt'),
+      throwsException,
+    );
+    await container.read(recoveryCoordinatorProvider).refresh();
+
+    expect(unsaved(), ['sess-1']);
+    expect(
+      await container
+          .read(localRecordingRepositoryProvider)
+          .getPendingWebUploads(),
+      isEmpty,
+    );
+  });
+
   test('a send that fails while this browser cannot be read is no longer '
       'sending', () async {
     final notifier = filled(await stopped());
@@ -1582,7 +1624,7 @@ void main() {
       expect(File(result.filePath).existsSync(), isTrue);
       expect(await tester.runAsync(webSends), [result.filePath]);
       expect(server.held, hasLength(1));
-      expect(unsaved(), contains('sess-1'));
+      expect(unsaved(), isEmpty);
 
       final back = await tester.runAsync(
         () => container

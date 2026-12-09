@@ -42,6 +42,15 @@ class RecordingSessionRepository {
         .get();
   }
 
+  Future<List<RecordingSession>> findKeptByAudio(String audioKey) {
+    return (_db.select(_db.recordingSessions)..where(
+          (t) =>
+              t.status.equals('crashed') &
+              t.finalizedAudioPath.equals(audioKey),
+        ))
+        .get();
+  }
+
   /// Sessions that reached the end of a recording and may still owe the user
   /// something: stopped normally, or ended by being recovered. Both can hold
   /// finalized audio that was never saved (ENG-420).

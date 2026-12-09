@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 
 import '../../../../core/config/upload_retry_policy.dart';
 import '../../../../core/database/app_database.dart';
@@ -343,13 +344,14 @@ class LocalRecordingRepository {
   /// checks the whole store against the answer. Rows written before ENG-427,
   /// and web imports whose bytes were never in storage, carry an empty path
   /// and contribute nothing — there is no key to spare.
-  Future<Set<String>> getPendingWebUploadKeys() async {
-    final pending = await getPendingWebUploads();
-    return pending
-        .map((r) => r.localFilePath)
-        .where((path) => path.isNotEmpty)
-        .toSet();
-  }
+  Future<Set<String>> getPendingWebUploadKeys() async =>
+      _keysOf(await getPendingWebUploads());
+
+  Stream<Set<String>> watchPendingWebUploadKeys() =>
+      watchPendingWebUploads().map(_keysOf).distinct(setEquals);
+
+  Set<String> _keysOf(List<LocalRecording> rows) =>
+      rows.map((r) => r.localFilePath).where((path) => path.isNotEmpty).toSet();
 
   /// Recordings of [projectId] owned by [userId] that the server does not have
   /// yet, counted once each.

@@ -14,6 +14,7 @@ import '../../data/providers.dart';
 import '../../data/services/stopped_web_send.dart';
 import '../../data/supported_audio_formats.dart';
 import '../../domain/entities/local_recording_entity.dart';
+import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recordings_list_notifier.dart';
 import '../notifiers/stopped_web_sends_provider.dart';
@@ -147,6 +148,9 @@ class _PendingWebUploadsBannerState
       }
 
       await uploader.confirm(serverId, crc32c: result.clientCrc32c);
+      await ref
+          .read(interruptedSessionsNotifierProvider.notifier)
+          .settleSendOf(row.localFilePath);
       final storageKey = source.storageKey;
       if (storageKey != null) {
         await deleteFile(storageKey);
