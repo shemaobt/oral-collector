@@ -31,3 +31,10 @@ final stoppedWebSendsProvider = Provider<List<LocalRecordingEntity>>((ref) {
         localRecordingToEntity(row),
   ];
 });
+
+final stoppedSendServerIdsProvider = Provider<Set<String>>(
+  (ref) => {
+    for (final send in ref.watch(stoppedWebSendsProvider))
+      if (send.serverId != null) send.serverId!,
+  },
+);

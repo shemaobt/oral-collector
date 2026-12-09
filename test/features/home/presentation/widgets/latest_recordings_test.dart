@@ -4,6 +4,7 @@ import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/home/presentation/widgets/latest_recordings.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/stopped_web_sends_provider.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
@@ -81,6 +82,7 @@ void main() {
     List<ReviewFlag> flags,
     String? uploadingId, {
     String? teller,
+    Set<String> stopped = const {},
     double scale = 1,
   }) => pumpAtTextScale(
     tester,
@@ -89,6 +91,7 @@ void main() {
     theme: AppTheme.lightTheme,
     overrides: [
       syncNotifierProvider.overrideWith(() => _Uploading(uploadingId)),
+      stoppedSendServerIdsProvider.overrideWithValue(stopped),
     ],
     child: LatestRecordings(
       recordings: [(recording: _sent(flags), storytellerName: teller)],
@@ -107,6 +110,20 @@ void main() {
       semantics.dispose();
     });
   }
+
+  testWidgets('a send that stopped asks for the person, not «Enviando»', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, const [], null, stopped: {'s-1'});
+
+    expect(
+      find.bySemanticsLabel(RegExp(pt.sendState_needsYou)),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp(pt.sendState_sending)), findsNothing);
+    semantics.dispose();
+  });
 
   final five = [
     for (var i = 1; i <= 5; i++)

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/stopped_web_sends_provider.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_page_header.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
@@ -47,10 +48,14 @@ Future<void> _pump(
   LocalRecordingEntity recording, {
   String? register,
   DateTime Function() now = DateTime.now,
+  Set<String> stopped = const {},
 }) async {
   await pumpAtTextScale(
     tester,
-    overrides: [syncNotifierProvider.overrideWith(_Idle.new)],
+    overrides: [
+      syncNotifierProvider.overrideWith(_Idle.new),
+      stoppedSendServerIdsProvider.overrideWithValue(stopped),
+    ],
     child: RecordingPageHeader(
       recording: recording,
       resolvedStoryteller: null,
@@ -74,6 +79,16 @@ void main() {
     );
 
     expect(find.text(en.sendState_onDevice), findsOneWidget);
+  });
+
+  testWidgets('a send that stopped does not say it is sending', (tester) async {
+    await _pump(
+      tester,
+      _recording(DateTime(2026, 11, 23), uploadStatus: 'web_uploading'),
+      stopped: {'s-1'},
+    );
+
+    expect(find.text(en.sendState_sending), findsNothing);
   });
 
   group('a sent recording says when it was sent', () {

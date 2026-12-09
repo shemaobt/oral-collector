@@ -138,6 +138,7 @@ void main() {
     await settle();
 
     expect(listed(c), ['mine']);
+    expect(c.read(stoppedSendServerIdsProvider), {'srv-mine'});
   });
 
   test('a sending running in this tab is not listed, and shows without a '
