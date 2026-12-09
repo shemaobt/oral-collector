@@ -33,6 +33,7 @@ class AppField extends StatelessWidget {
     this.onCard = false,
     this.lineHeight,
     this.visualDensity,
+    this.scrollPadding = const EdgeInsets.all(20),
   });
 
   final TextEditingController? controller;
@@ -60,6 +61,7 @@ class AppField extends StatelessWidget {
   final bool onCard;
   final double? lineHeight;
   final VisualDensity? visualDensity;
+  final EdgeInsets scrollPadding;
 
   Widget _error(String message) => Padding(
     padding: EdgeInsets.only(top: errorGap),
@@ -96,6 +98,7 @@ class AppField extends StatelessWidget {
         enabled: enabled,
         minLines: minLines,
         maxLines: maxLines,
+        scrollPadding: scrollPadding,
         errorBuilder: (_, message) => _error(message),
         decoration: InputDecoration(
           labelText: label,

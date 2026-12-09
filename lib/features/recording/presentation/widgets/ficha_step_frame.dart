@@ -149,37 +149,35 @@ class _FichaStepFrameState extends State<FichaStepFrame>
           ? text.displayMedium?.copyWith(fontSize: 30, height: 1.1)
           : text.displayMedium,
     );
-    final content = Column(
+    final content = SingleChildScrollView(
       key: ValueKey(step),
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: gap,
-      children: [
-        if (alone)
-          Row(
-            children: [
-              Expanded(child: title),
-              close,
-            ],
-          )
-        else
-          title,
-        if (inWindow) _subtitle(context),
-        Flexible(
-          child: SingleChildScrollView(
-            child: AbsorbPointer(
-              absorbing: widget.busy,
-              child: ExcludeFocus(
-                excluding: widget.busy,
-                child: Opacity(
-                  opacity: widget.busy ? OpacityScale.o40 : 1,
-                  child: answers,
-                ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: gap,
+        children: [
+          if (alone)
+            Row(
+              children: [
+                Expanded(child: title),
+                close,
+              ],
+            )
+          else
+            title,
+          if (inWindow) _subtitle(context),
+          AbsorbPointer(
+            absorbing: widget.busy,
+            child: ExcludeFocus(
+              excluding: widget.busy,
+              child: Opacity(
+                opacity: widget.busy ? OpacityScale.o40 : 1,
+                child: answers,
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
     return ColoredBox(
       color: AppColors.of(context).card,
