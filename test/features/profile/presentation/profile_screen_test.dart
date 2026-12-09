@@ -64,6 +64,18 @@ class _SignedInAsA extends AuthNotifier {
   Future<void> logout() async => state = const AuthState();
 }
 
+class _SignedInAsBia extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(
+      id: 'A',
+      email: 'a@x.org',
+      displayName: 'Bia',
+      isPlatformAdmin: false,
+    ),
+  );
+}
+
 class _SignedInAsAdmin extends AuthNotifier {
   @override
   AuthState build() => const AuthState(
@@ -532,7 +544,7 @@ void main() {
       await pumpApp(
         tester,
         at: '/profile',
-        auth: _SignedInAsA.new,
+        auth: _SignedInAsBia.new,
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           authRepositoryProvider.overrideWithValue(_RenameServer(up: up)),
@@ -562,6 +574,7 @@ void main() {
         find.text('Não foi possível atualizar seu perfil. Tente novamente.'),
         findsOneWidget,
       );
+      expect(find.text('Bia'), findsOneWidget);
       expect(find.text('Ana'), findsNothing);
     });
   });
