@@ -6,6 +6,14 @@ import '../../l10n/app_localizations.dart';
 
 const _appName = 'Oral Collector';
 
+final _trim = RegExp(r'^/recording/[^/]+/trim$');
+final _hours = RegExp(r'^/project/[^/]+/hours$');
+final _storytellers = RegExp(r'^/project/[^/]+/storytellers$');
+final _newStoryteller = RegExp(
+  r'^(/project/[^/]+/storytellers/new|/new-storyteller/[^/]+)$',
+);
+final _editStoryteller = RegExp(r'^/project/[^/]+/storytellers/[^/]+/edit$');
+
 final _pageNameProvider = StateProvider.family<String?, String>((_, _) => null);
 
 class PageName extends ConsumerWidget {
@@ -90,6 +98,16 @@ class _ScreenTitleState extends ConsumerState<ScreenTitle> {
       '/record' => l10n.nav_record,
       '/profile' => l10n.nav_profile,
       '/admin' => l10n.profile_administration,
+      '/login' => l10n.auth_welcomeBack,
+      '/signup' => l10n.auth_createAccount,
+      '/forgot-password' => l10n.auth_forgotPassword,
+      '/reset-password' => l10n.auth_newPassword,
+      '/import-file' => l10n.import_title,
+      _ when _trim.hasMatch(location) => l10n.recording_editAudio,
+      _ when _hours.hasMatch(location) => l10n.projectHours_title,
+      _ when _storytellers.hasMatch(location) => l10n.storyteller_title,
+      _ when _newStoryteller.hasMatch(location) => l10n.storyteller_createTitle,
+      _ when _editStoryteller.hasMatch(location) => l10n.storyteller_editTitle,
       _ => ref.watch(_pageNameProvider(location)),
     };
   }

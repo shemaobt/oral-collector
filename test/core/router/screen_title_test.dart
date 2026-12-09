@@ -159,24 +159,52 @@ void main() {
       ('/record', 'Gravar · Oral Collector'),
       ('/profile', 'Perfil · Oral Collector'),
       ('/admin', 'Administração · Oral Collector'),
-      ('/project/p2/storytellers', 'Oral Collector'),
     ]) {
       await open(address);
       expect(titles.last, title, reason: address);
     }
   });
 
-  testWidgets('the sign-in screen is titled Oral Collector', (tester) async {
+  testWidgets('each other address names the tab after its screen', (
+    tester,
+  ) async {
+    final (titles, open) = await boot(tester, at: '/home');
+
+    for (final (address, title) in [
+      ('/recording/$recordingId/trim', 'Editar áudio · Oral Collector'),
+      ('/import-file', 'Importar · Oral Collector'),
+      ('/project/p2/hours', 'Horas por subcategoria · Oral Collector'),
+      ('/project/p2/storytellers', 'Narradores · Oral Collector'),
+      ('/project/p2/storytellers/new', 'Novo narrador · Oral Collector'),
+      ('/new-storyteller/p2', 'Novo narrador · Oral Collector'),
+      ('/project/p2/storytellers/s1/edit', 'Editar narrador · Oral Collector'),
+    ]) {
+      await open(address);
+      expect(titles.last, title, reason: address);
+    }
+  });
+
+  testWidgets('each screen of the entrance names the tab', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    tester.platformDispatcher.localesTestValue = const [Locale('pt')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     final titles = _titles(tester);
-    await pumpApp(
+    final app = await pumpApp(
       tester,
       at: '/login',
       auth: SignedOut.new,
       overrides: [isWebPlatformProvider.overrideWithValue(true)],
     );
+    expect(titles.last, 'Bem-vindo de volta · Oral Collector');
 
-    expect(titles.last, 'Oral Collector');
+    for (final (address, title) in [
+      ('/signup', 'Criar conta · Oral Collector'),
+      ('/forgot-password', 'Esqueci a senha · Oral Collector'),
+      ('/reset-password', 'Nova senha · Oral Collector'),
+    ]) {
+      await _opener(tester, app.read(routerProvider).go)(address);
+      expect(titles.last, title, reason: address);
+    }
   });
 
   testWidgets('a recording and a project name the tab, also on return', (
