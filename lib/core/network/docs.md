@@ -177,15 +177,13 @@ Path: @/lib/core/network
 - **The decoder applies the *full* status table; conservative sites must guard
   status before calling it.** Because `decodeObject` / `decodeList` route any
   non-2xx through `throwForResponse`, a site that needs a non-exceptional status
-  outcome (404 → `null`, non-200 → empty/`{}`) checks the status and
+  outcome (such as 404 → `null`) checks the status and
   returns/throws **before** calling the decoder, then uses the decoder only for
   the 2xx safe decode. The known conservative callers are `auth_repository_impl`
   (login and signup throw the status table's types, read by the entrance
   screens' band — and note this repository is also the one that runs on
   a **raw** `http.Client`, not `AuthenticatedClient`; see "How it fits"),
-  `user_lookup_provider` (404 → `null`), and the stats reads
-  (`StatsRepositoryImpl`, `ProjectRepositoryImpl.getProjectStats`) which return
-  `{}` on non-200.
+  and `user_lookup_provider` (404 → `null`).
 - **The 401 retry in `AuthenticatedClient` happens before `guardResponse`,
   and the `TokenRefresher` contract decides between three outcomes.**
   `_withRefresh` calls the refresher on every 401 and, on success, re-issues the
