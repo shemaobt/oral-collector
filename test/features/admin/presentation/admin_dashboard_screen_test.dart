@@ -14,6 +14,7 @@ import 'package:oral_collector/features/admin/presentation/widgets/cleaning_sect
 import 'package:oral_collector/features/admin/presentation/widgets/overview_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/projects_section.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
@@ -61,6 +62,30 @@ class _OneProject extends FakeAdminData {
   }
 }
 
+class _Queued extends FakeAdminData {
+  @override
+  Future<List<Recording>> fetchCleaningQueue() async {
+    await super.fetchCleaningQueue();
+    return [
+      for (final (id, title) in [('a', 'Creation'), ('b', 'Flood')])
+        Recording(
+          id: id,
+          projectId: 'p1',
+          genreId: 'g1',
+          subcategoryId: 's1',
+          userId: 'u1',
+          title: title,
+          durationSeconds: 192,
+          fileSizeBytes: 4404019,
+          format: 'm4a',
+          uploadStatus: 'verified',
+          cleaningStatus: 'needs_cleaning',
+          recordedAt: DateTime(2026),
+        ),
+    ];
+  }
+}
+
 Future<void> _open(
   WidgetTester tester,
   FakeAdminData data, {
@@ -103,6 +128,15 @@ Future<void> _pullWhileHeld(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
+
+double _shownOf(WidgetTester tester, Type section) => tester
+    .widgetList<FadeTransition>(
+      find.ancestor(
+        of: find.byType(section, skipOffstage: false),
+        matching: find.byType(FadeTransition),
+      ),
+    )
+    .fold(1, (shown, layer) => shown * layer.opacity.value);
 
 void main() {
   testWidgets('each part that did not load is said in its own sentence', (
@@ -648,5 +682,89 @@ void main() {
 
     data.hold!.complete();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('on the wide screen a tab change fades the old content out '
+      'and the new one in', (tester) async {
+    await _open(
+      tester,
+      FakeAdminData(),
+      size: const Size(1280, 800),
+      web: true,
+    );
+
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(_shownOf(tester, OverviewSection), inExclusiveRange(0, 1));
+
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(_shownOf(tester, CleaningSection), inExclusiveRange(0, 1));
+
+    await tester.pumpAndSettle();
+    expect(_shownOf(tester, CleaningSection), 1);
+    expect(find.byType(OverviewSection), findsNothing);
+  });
+
+  testWidgets('on the wide screen a tab change with reduced motion '
+      'swaps at once', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await _open(
+      tester,
+      FakeAdminData(),
+      size: const Size(1280, 800),
+      web: true,
+    );
+
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pump();
+
+    expect(find.byType(OverviewSection), findsNothing);
+    expect(_shownOf(tester, CleaningSection), 1);
+  });
+
+  testWidgets('a tap on another tab during a change ends on the last tab '
+      'tapped', (tester) async {
+    await _open(
+      tester,
+      FakeAdminData(),
+      size: const Size(1280, 800),
+      web: true,
+    );
+
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.widgetWithText(Tab, 'Overview'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OverviewSection), findsOneWidget);
+    expect(find.byType(CleaningSection), findsNothing);
+  });
+
+  testWidgets('a recording marked in Cleaning is still marked, and counted by '
+      'the button, after a change to Overview and back', (tester) async {
+    await _open(tester, _Queued(), size: const Size(1280, 800), web: true);
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Mark Flood'));
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(Tab, 'Overview'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Mark Flood')),
+      isSemantics(isChecked: true),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Mark Creation')),
+      isSemantics(isChecked: false),
+    );
+    expect(find.text('2 in the queue · 1 marked'), findsOneWidget);
+    expect(find.text('Clean Selected (1)'), findsOneWidget);
   });
 }
