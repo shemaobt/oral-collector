@@ -180,6 +180,7 @@ class _PendingWebUploadsBannerState
     final l10n = AppLocalizations.of(context);
     final notice = quickNoticeOf(context);
     final busy = ref.read(webSendsBusyProvider.notifier)..hold(row.id);
+    final leaving = ref.read(webSendsLeavingProvider.notifier)..add(row.id);
     final api = ref.read(recordingApiRepositoryProvider);
     final rows = ref.read(localRecordingRepositoryProvider);
     final deleteFile = ref.read(deleteFileProvider);
@@ -211,6 +212,7 @@ class _PendingWebUploadsBannerState
         }
       } finally {
         if (!gone) busy.release(row.id);
+        leaving.remove(row.id);
         if (mounted) setState(() => _leaving.remove(row.id));
       }
     }
@@ -221,6 +223,7 @@ class _PendingWebUploadsBannerState
       action: QuickNoticeAction.undo(() {
         givenBack = true;
         busy.release(row.id);
+        leaving.remove(row.id);
         if (mounted) setState(() => _leaving.remove(row.id));
       }),
       onGone: () {

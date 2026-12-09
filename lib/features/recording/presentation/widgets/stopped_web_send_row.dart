@@ -115,16 +115,18 @@ class StoppedWebSendRow extends ConsumerWidget {
       detailLead:
           send.storytellerName ??
           ref.watch(storytellerNamesProvider).valueOrNull?[send.storytellerId],
-      detail: [
-        length,
-        l10n.recording_sendStoppedAt(
-          size > 0 ? send.uploadedBytes * 100 ~/ size : 0,
-        ),
-      ].join(' · '),
+      detail: onContinue == null
+          ? length
+          : [
+              length,
+              l10n.recording_sendStoppedAt(
+                size > 0 ? send.uploadedBytes * 100 ~/ size : 0,
+              ),
+            ].join(' · '),
       state: onContinue == null
           ? UploadStatusBadge(
               status: 'uploading',
-              percent: sendingPercent,
+              percent: sendingPercent ?? 0,
               compact: true,
             )
           : wide
