@@ -4,8 +4,6 @@ import 'entities/pending_metadata_field.dart';
 import 'entities/server_recording.dart';
 import 'repositories/recording_api_repository.dart';
 
-const _lookupTimeout = Duration(seconds: 30);
-
 class OwnRecordingClaim {
   const OwnRecordingClaim({
     required this.projectId,
@@ -91,9 +89,7 @@ Future<ServerRecording?> findOwnFinishedRecording(
 ) async {
   try {
     final holders = await guard(
-      () => api
-          .listRecordings(claim.projectId, title: claim.title, limit: 1)
-          .timeout(_lookupTimeout),
+      () => api.listRecordings(claim.projectId, title: claim.title, limit: 1),
     );
     return holders.where((r) => isOwnFinishedRecording(r, claim)).firstOrNull;
   } on AppException {
@@ -107,14 +103,12 @@ Future<ServerRecording?> findOwnSentRecording(
 ) async {
   for (final status in [null, _unsentStatus, ..._cutShortStatuses]) {
     final holders = await guard(
-      () => api
-          .listRecordings(
-            claim.projectId,
-            title: claim.title,
-            uploadStatus: status,
-            limit: 1,
-          )
-          .timeout(_lookupTimeout),
+      () => api.listRecordings(
+        claim.projectId,
+        title: claim.title,
+        uploadStatus: status,
+        limit: 1,
+      ),
     );
     final own = holders
         .where(
@@ -136,14 +130,12 @@ Future<ServerRecording?> findOwnServerRecording(
   try {
     for (final status in [_unsentStatus, ..._cutShortStatuses]) {
       final holders = await guard(
-        () => api
-            .listRecordings(
-              claim.projectId,
-              title: claim.title,
-              uploadStatus: status,
-              limit: 1,
-            )
-            .timeout(_lookupTimeout),
+        () => api.listRecordings(
+          claim.projectId,
+          title: claim.title,
+          uploadStatus: status,
+          limit: 1,
+        ),
       );
       if (holders.isNotEmpty) {
         return holders.where((r) => isOwnServerRecording(r, claim)).firstOrNull;

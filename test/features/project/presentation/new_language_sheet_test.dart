@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
@@ -21,7 +23,7 @@ import 'package:oral_collector/shared/widgets/round_button.dart';
 
 class _MockProjectRepository extends Mock implements ProjectRepository {}
 
-class _MockClient extends Mock implements AuthenticatedClient {}
+class _MockStorage extends Mock implements FlutterSecureStorage {}
 
 final _l10n = AppLocalizationsEn();
 const _kosraean = Language(id: 'k1', name: 'Kosraean', code: 'kos');
@@ -137,10 +139,14 @@ void main() {
 
   testWidgets('no answer in 30 s: the sheet unlocks with what was typed and '
       'says so', (tester) async {
-    final client = _MockClient();
+    final storage = _MockStorage();
     when(
-      () => client.post(any(), body: any(named: 'body')),
-    ).thenAnswer((_) => Completer<http.Response>().future);
+      () => storage.read(key: any(named: 'key')),
+    ).thenAnswer((_) async => 't');
+    final client = AuthenticatedClient(
+      client: MockClient((_) => Completer<http.Response>().future),
+      storage: storage,
+    );
     await openSheet(
       tester,
       name: 'Kosraean',

@@ -1,6 +1,7 @@
-import 'dart:async';
+import 'dart:async' hide TimeoutException;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
@@ -18,7 +19,7 @@ class _SilentApi implements RecordingApiRepository {
     bool anyReviewFlag = false,
     RecordingFilter filter = noRecordingFilter,
     String search = '',
-  }) => Completer<List<ServerRecording>>().future;
+  }) => Future.error(const TimeoutException());
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -26,7 +27,7 @@ class _SilentApi implements RecordingApiRepository {
 }
 
 void main() {
-  testWidgets('a lookup that never answers counts as not mine', (tester) async {
+  testWidgets('a lookup that times out counts as not mine', (tester) async {
     var answered = false;
     ServerRecording? found;
     unawaited(

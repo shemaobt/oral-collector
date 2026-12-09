@@ -140,6 +140,9 @@ Path: @/lib/core/network
 
 ### Things to Know
 
+- **`get`/`post`/`patch`/`delete` wait 30 s for an answer (ENG-3543)**, each
+  try on its own, then throw the typed `TimeoutException` and never resend; the
+  server may still receive a write. `put` and `rawClient` (audio) are not limited.
 - **`guard` preserves the original stack trace.** It rethrows via
   `Error.throwWithStackTrace(leaf, st)` rather than a bare `throw`, so the
   domain exception surfaces with the stack of the underlying

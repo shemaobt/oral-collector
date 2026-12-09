@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +15,7 @@ class _Server implements RecordingApiRepository {
 
   @override
   Future<ServerRecording> getRecording(String serverId) async {
-    if (hangs) await Completer<void>().future;
+    if (hangs) throw const TimeoutException();
     final status = held[serverId];
     if (status == null) {
       throw const ValidationException(code: 'client_404', statusCode: 404);
@@ -72,13 +70,8 @@ void main() {
         );
   });
 
-  Future<bool> discard({Duration wait = const Duration(seconds: 30)}) async =>
-      discardStoppedWebSends(
-        server,
-        rows,
-        await rows.getPendingWebUploads(),
-        wait: wait,
-      );
+  Future<bool> discard() async =>
+      discardStoppedWebSends(server, rows, await rows.getPendingWebUploads());
 
   test('a send the server holds cut short leaves the server and the '
       'browser', () async {
@@ -107,11 +100,11 @@ void main() {
     expect(await rows.getPendingWebUploads(), isEmpty);
   });
 
-  test('a server that never answers counts as unreachable and nothing '
+  test('a call that times out counts as unreachable and nothing '
       'leaves', () async {
     server.hangs = true;
 
-    expect(await discard(wait: const Duration(milliseconds: 50)), isFalse);
+    expect(await discard(), isFalse);
 
     expect(server.deleted, isEmpty);
     expect(await rows.getPendingWebUploads(), hasLength(1));

@@ -12,8 +12,6 @@ import '../../domain/entities/project_update.dart';
 import '../../domain/repositories/project_repository.dart';
 
 class ProjectRepositoryImpl implements ProjectRepository {
-  static const Duration _apiTimeout = Duration(seconds: 30);
-
   final AuthenticatedClient _client;
   final ErrorReporter _reporter;
 
@@ -29,9 +27,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
     required String code,
   }) async {
     final response = await guard(
-      () => _client
-          .post('/api/languages', body: {'name': name, 'code': code})
-          .timeout(_apiTimeout),
+      () => _client.post('/api/languages', body: {'name': name, 'code': code}),
     );
     return Language.fromJson(decodeObject(response));
   }
@@ -80,7 +76,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
     if (description != null) body['description'] = description;
 
     final response = await guard(
-      () => _client.post('/api/projects', body: body).timeout(_apiTimeout),
+      () => _client.post('/api/projects', body: body),
     );
     return Project.fromJson(decodeObject(response));
   }
@@ -114,12 +110,10 @@ class ProjectRepositoryImpl implements ProjectRepository {
     required String role,
   }) async {
     final response = await guard(
-      () => _client
-          .post(
-            '/api/oc/projects/$projectId/invites',
-            body: {'email': email, 'role': role},
-          )
-          .timeout(_apiTimeout),
+      () => _client.post(
+        '/api/oc/projects/$projectId/invites',
+        body: {'email': email, 'role': role},
+      ),
     );
     guardResponse(response);
     if (response.statusCode != 200 && response.statusCode != 201) {
@@ -130,9 +124,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
   @override
   Future<Project> updateProject(String id, ProjectUpdate update) async {
     final response = await guard(
-      () => _client
-          .patch('/api/projects/$id', body: update.toJson())
-          .timeout(_apiTimeout),
+      () => _client.patch('/api/projects/$id', body: update.toJson()),
     );
     return Project.fromJson(decodeObject(response));
   }
