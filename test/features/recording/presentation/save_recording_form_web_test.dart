@@ -1156,7 +1156,7 @@ void main() {
     ) async {
       await openPage(tester);
 
-      expect(pageTop(tester), closeTo(40, 5));
+      expect(pageTop(tester), 36);
     });
 
     testWidgets('on a narrow window the page starts at the top as before', (
