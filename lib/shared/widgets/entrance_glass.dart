@@ -85,6 +85,19 @@ class EntranceGlass extends StatelessWidget {
                   alignment: photoAlignment,
                 ),
                 ColoredBox(color: colors.photoShade),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: [(top / photoHeight).clamp(0.0, 1.0), 1],
+                      colors: [
+                        colors.background.withValues(alpha: 0),
+                        colors.background,
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

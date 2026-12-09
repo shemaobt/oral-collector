@@ -1140,6 +1140,33 @@ void main() {
       );
     });
 
+    double pageTop(WidgetTester tester) => tester
+        .getTopLeft(
+          find
+              .descendant(
+                of: find.byType(SingleChildScrollView),
+                matching: find.byType(Column),
+              )
+              .first,
+        )
+        .dy;
+
+    testWidgets('on a wide window the page starts about 40 below the top', (
+      tester,
+    ) async {
+      await openPage(tester);
+
+      expect(pageTop(tester), 36);
+    });
+
+    testWidgets('on a narrow window the page starts at the top as before', (
+      tester,
+    ) async {
+      await openPage(tester, width: 390);
+
+      expect(pageTop(tester), 0);
+    });
+
     testWidgets('a window too narrow for two columns puts the recording '
         'under the description', (tester) async {
       await openPage(tester, width: 640);
