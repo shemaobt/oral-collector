@@ -1757,6 +1757,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_language => '语言';
 
   @override
+  String get profile_appearance => '外观';
+
+  @override
+  String get profile_appearanceDevice => '跟随设备';
+
+  @override
+  String get profile_appearanceLight => '浅色';
+
+  @override
+  String get profile_appearanceDark => '深色';
+
+  @override
   String profile_lastSync(String time) {
     return '上次同步：$time';
   }
