@@ -35,8 +35,7 @@ const Map<String, PendencyKind> _knownCodes = {
 ///
 /// Offline does have a case, since ENG-399: an edit the server never received
 /// is written locally anyway, so the stored flags describe a recording the
-/// server has not seen. An answer still waiting to be sent counts as given
-/// (ENG-3610); once that send ends, the server's flags decide again.
+/// server has not seen. An answer waiting to be sent counts as given (ENG-3610).
 List<PendencyKind> recordingPendencies(LocalRecordingEntity recording) {
   final serverId = recording.serverId;
   if (serverId == null || serverId.isEmpty) return _fromFields(recording);

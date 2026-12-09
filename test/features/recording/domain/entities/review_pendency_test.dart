@@ -369,18 +369,13 @@ void main() {
       expect(whatIsMissing(r), isEmpty);
     });
 
-    test(
-      'genre and way of speaking both given and owed: neither is listed',
-      () {
-        final r = sent(
-          [missingClassification],
-          {PendingMetadataField.genre, PendingMetadataField.register},
-        );
+    test('genre and way of speaking given and owed: neither is listed', () {
+      const owed = {PendingMetadataField.genre, PendingMetadataField.register};
+      final r = sent([missingClassification], owed);
 
-        expect(recordingPendencies(r), isEmpty);
-        expect(whatIsMissing(r), isEmpty);
-      },
-    );
+      expect(recordingPendencies(r), isEmpty);
+      expect(whatIsMissing(r), isEmpty);
+    });
 
     for (final owed in [
       {PendingMetadataField.genre},
