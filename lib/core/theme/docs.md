@@ -40,7 +40,7 @@ Path: @/lib/core/theme
   **text-scale ceiling**: its `builder` wraps the whole tree in `AppFrame`, which
   applies `MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5)` (ENG-171, foundation
   of the ENG-177 a11y program). This bounds the OS `textScaler` every screen
-  reads, so pathological system font settings (>1.5×) cannot break layouts
+  reads, so system font sizes above 1.5× are held at 1.5× and cannot break layouts
   app-wide. Per-screen responsive layout (e.g. the recording ready state
   in
   [/lib/features/recording/presentation/widgets/recording_step.dart](/lib/features/recording/presentation/widgets/recording_step.dart),
