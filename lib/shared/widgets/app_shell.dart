@@ -86,6 +86,9 @@ class _AppShellState extends ConsumerState<AppShell> {
   Map<ShellTab, int> _arrivals = const {};
   bool _tapping = false;
   ShellTab? _section;
+  final _sections = <ShellTab, ShellTab>{};
+  bool _enteredBranch = false;
+  bool _enteredByTap = false;
   final _pinned = PinnedFootRegistry();
 
   void _onPinnedFoot() => setState(() {});
@@ -126,9 +129,23 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (widget.navigationShell.currentIndex !=
         oldWidget.navigationShell.currentIndex) {
       _visits = _bump(_visits);
+      _enteredBranch = true;
+      _enteredByTap = _tapping;
       if (!_tapping) _arrivals = _bump(_arrivals);
       _tapping = false;
     }
+  }
+
+  ShellTab? _sectionAt(String path) {
+    final branch = _tabInUse;
+    final root = rootSectionAt(path);
+    final entered = _enteredBranch;
+    _enteredBranch = false;
+    if (root != null) return _sections[branch] = root;
+    if (entered && !_enteredByTap) {
+      return _sections[branch] = _section ?? defaultSectionAt(path);
+    }
+    return _sections[branch] ??= defaultSectionAt(path);
   }
 
   Map<ShellTab, int> _bump(Map<ShellTab, int> counts) => {
@@ -268,7 +285,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         !ref.watch(isWebPlatformProvider);
     final mobileTabs = AppShell._mobileTabs(l10n);
     final tabs = isWide ? _buildWebTabs(l10n) : mobileTabs;
-    _section = sectionAt(GoRouterState.of(context).uri.path, _section);
+    _section = _sectionAt(GoRouterState.of(context).uri.path);
     final selectedIndex = _indexOfSection(tabs, _section, isWide ? -1 : 0);
 
     final elapsed = ref.watch(

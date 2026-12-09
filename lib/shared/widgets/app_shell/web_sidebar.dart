@@ -226,6 +226,7 @@ class _SidebarUserRow extends StatelessWidget {
             child: Pressable(
               onTap: onOpenProfile,
               label: l10n.profile_openFor(name),
+              selected: selected,
               child: ExcludeSemantics(
                 child: TweenAnimationBuilder<Color?>(
                   tween: ColorTween(

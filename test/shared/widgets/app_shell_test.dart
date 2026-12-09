@@ -2638,6 +2638,7 @@ void main() {
                   page('/home'),
                   page('/project/:id/settings'),
                   page('/project/:id/hours'),
+                  page('/project/:id/storytellers'),
                 ],
               ),
               StatefulShellBranch(routes: [page('/record')]),
@@ -2748,6 +2749,38 @@ void main() {
           expect(marked(tester), ['Home']);
         });
 
+        testWidgets('a project page opened from Home, and its storytellers', (
+          tester,
+        ) async {
+          final router = await open(tester, '/home', size: size);
+          await go(tester, router, '/project/p1/hours');
+          expect(marked(tester), ['Home']);
+          await go(tester, router, '/project/p1/storytellers');
+          expect(marked(tester), ['Home']);
+        });
+
+        testWidgets('going back by tap to a recording keeps its origin', (
+          tester,
+        ) async {
+          final router = await open(tester, '/home', size: size);
+          await tapItem(tester, 'Recordings');
+          await go(tester, router, '/recording/r1');
+          await tapItem(tester, 'Home');
+          await tapItem(tester, 'Recordings');
+          expect(marked(tester), ['Recordings']);
+        });
+
+        testWidgets('going back by tap to a project keeps its origin', (
+          tester,
+        ) async {
+          final router = await open(tester, '/home', size: size);
+          await go(tester, router, '/project/p1/hours');
+          await tapItem(tester, 'Recordings');
+          await go(tester, router, '/recording/r1');
+          await tapItem(tester, 'Home');
+          expect(marked(tester), ['Home']);
+        });
+
         testWidgets('Home, Recordings and Administration are as today', (
           tester,
         ) async {
@@ -2801,6 +2834,10 @@ void main() {
       await go(tester, router, '/profile');
       expect(fill(), primary);
       expect(marked(tester), isEmpty);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Profile of Test User')),
+        isSemantics(isSelected: true, isButton: true),
+      );
     });
   });
 
