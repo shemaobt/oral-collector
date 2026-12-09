@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/recording_description.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_rule.dart';
+import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/needs_you_block.dart';
@@ -167,7 +168,12 @@ class SaveRecordingWebPage extends ConsumerWidget {
       ],
     );
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(32, 0, 32, 32),
+      padding: EdgeInsets.fromLTRB(
+        32,
+        MediaQuery.sizeOf(context).width < AppShell.wideBreakpoint ? 0 : 36,
+        32,
+        32,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
