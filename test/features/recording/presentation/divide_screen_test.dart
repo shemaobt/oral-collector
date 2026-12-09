@@ -475,11 +475,11 @@ void main() {
 
     await tapPart(tester, 2);
     expect(find.text('1:00 – 3:00'), findsOneWidget);
-    expect(find.text('120 segundos'), findsOneWidget);
+    expect(find.text('2 minutos'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Fechar').last);
     await tester.pumpAndSettle();
-    expect(find.text('120 segundos'), findsNothing);
+    expect(find.text('2 minutos'), findsNothing);
     expect(find.text('As partes'), findsOneWidget);
   });
 
@@ -511,7 +511,7 @@ void main() {
     await tapPart(tester, 2);
 
     await tapText(tester, 'Tirar esta parte');
-    expect(find.text('120 segundos'), findsNothing);
+    expect(find.text('2 minutos'), findsNothing);
     expect(find.text('Tirada: não vira gravação'), findsOneWidget);
 
     await tapPart(tester, 2);
@@ -707,7 +707,7 @@ void main() {
         .confirmExcludedRange(startFraction: 2 / 3, endFraction: 5 / 6);
     await tester.pumpAndSettle();
     await tapPart(tester, 2);
-    expect(find.text('90 segundos'), findsOneWidget);
+    expect(find.text('1 minuto'), findsOneWidget);
     clearInteractions(player);
 
     await tester.tap(find.bySemanticsLabel('Ouvir a parte 2'));

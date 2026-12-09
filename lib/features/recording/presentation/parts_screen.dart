@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/l10n/content_l10n.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/utils/error_helpers.dart';
@@ -19,10 +18,10 @@ import '../../../shared/widgets/round_button.dart';
 import '../../../shared/widgets/row_group.dart';
 import '../../../shared/widgets/screen_foot.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
-import '../domain/entities/register.dart';
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
 import 'notifiers/trim_player_provider.dart';
+import 'part_classification.dart';
 import 'widgets/part_row.dart';
 import 'widgets/part_sheet.dart';
 
@@ -146,17 +145,11 @@ class PartsScreen extends ConsumerWidget {
     if (!state.hasOwnClassification(part.index)) {
       return l10n.trim_partSameAsRecording;
     }
-    final genres = ref.read(genreNotifierProvider.notifier);
-    final genreId = state.effectiveGenre(part.index);
-    final subId = state.effectiveSubcategory(part.index);
-    final genre = genres.getGenreName(genreId);
-    final sub = subId == null ? null : genres.getSubcategoryName(subId);
-    final register = getRegisterName(state.effectiveRegister(part.index));
-    return [
-      if (genre != null) localizedGenreName(l10n, genre, id: genreId),
-      if (sub != null) localizedSubcategoryName(l10n, sub, id: subId!),
-      if (register != null) localizedRegisterName(l10n, register),
-    ].join(' · ');
+    return describePart(
+      l10n,
+      ref.read(genreNotifierProvider).genres,
+      state.part(part.index),
+    );
   }
 
   Future<void> _divide(
