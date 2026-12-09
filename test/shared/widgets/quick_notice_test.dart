@@ -65,6 +65,7 @@ Future<void> _pump(
   QuickNoticeTone tone = QuickNoticeTone.calm,
   Brightness? brightness,
   ValueChanged<int>? onGone,
+  double menu = 0,
 }) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: still);
@@ -73,23 +74,26 @@ Future<void> _pump(
   await tester.pumpWidget(
     _app(
       brightness: brightness,
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () {
-            final n = ++count;
-            showQuickNotice(
-              context,
-              'Saved $n',
-              tone: tone,
-              onGone: onGone == null ? null : () => onGone(n),
-              action: switch ((onUndo, word)) {
-                (null, _) => null,
-                (final f?, null) => QuickNoticeAction.undo(() => f(n)),
-                (final f?, final w?) => QuickNoticeAction(w, () => f(n)),
-              },
-            );
-          },
-          child: const Text('show'),
+      home: QuickNoticeFloor(
+        menuWidth: menu,
+        child: Builder(
+          builder: (context) => TextButton(
+            onPressed: () {
+              final n = ++count;
+              showQuickNotice(
+                context,
+                'Saved $n',
+                tone: tone,
+                onGone: onGone == null ? null : () => onGone(n),
+                action: switch ((onUndo, word)) {
+                  (null, _) => null,
+                  (final f?, null) => QuickNoticeAction.undo(() => f(n)),
+                  (final f?, final w?) => QuickNoticeAction(w, () => f(n)),
+                },
+              );
+            },
+            child: const Text('show'),
+          ),
         ),
       ),
     ),
@@ -549,6 +553,145 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
+
+  group('on a wide window the notice is a card beside the menu', () {
+    Rect cardOf(WidgetTester tester, String sentence) => tester.getRect(
+      find
+          .ancestor(of: find.text(sentence), matching: find.byType(CustomPaint))
+          .first,
+    );
+
+    void window(WidgetTester tester, double width) {
+      tester.view.physicalSize = Size(width, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    testWidgets('at 1280 it is at most 480 wide, centred past the menu', (
+      tester,
+    ) async {
+      window(tester, 1280);
+      await _pump(tester, word: 'Desfazer', onUndo: (_) {}, menu: 232);
+      await _show(tester);
+
+      final card = cardOf(tester, 'Saved 1');
+      expect(card.width, lessThanOrEqualTo(480));
+      expect(card.left, greaterThanOrEqualTo(232));
+      expect(card.center.dx, (232 + 1280) / 2);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('with no menu at 1280 it is centred in the whole window', (
+      tester,
+    ) async {
+      window(tester, 1280);
+      await _pump(tester);
+      await _show(tester);
+
+      expect(cardOf(tester, 'Saved 1').center.dx, 640);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('crossing 1024 both ways keeps the floor and the menu', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.reset);
+      Future<void> resize(double width) async {
+        tester.view.physicalSize = Size(width, 800);
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpWidget(
+        _app(
+          home: Builder(
+            builder: (context) {
+              final button = TextButton(
+                onPressed: () => showQuickNotice(context, 'Saved'),
+                child: const Text('show'),
+              );
+              return MediaQuery.sizeOf(context).width >= 1024
+                  ? Row(
+                      children: [
+                        const SizedBox(width: 232),
+                        Expanded(
+                          child: QuickNoticeFloor(
+                            menuWidth: 232,
+                            child: button,
+                          ),
+                        ),
+                      ],
+                    )
+                  : _shell(button);
+            },
+          ),
+        ),
+      );
+      await _show(tester);
+      expect(cardOf(tester, 'Saved').center.dx, (232 + 1280) / 2);
+
+      await resize(800);
+      expect(cardOf(tester, 'Saved').bottom, 800 - 88 - 10);
+      expect(cardOf(tester, 'Saved').left, 16);
+
+      await resize(1280);
+      expect(cardOf(tester, 'Saved').center.dx, (232 + 1280) / 2);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a long sentence wraps inside the card, «Desfazer» whole', (
+      tester,
+    ) async {
+      window(tester, 1280);
+      final sentence = List.filled(30, 'word').join(' ');
+      await tester.pumpWidget(
+        _app(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showQuickNotice(
+                context,
+                sentence,
+                action: QuickNoticeAction.undo(() {}),
+              ),
+              child: const Text('show'),
+            ),
+          ),
+        ),
+      );
+      await _show(tester);
+
+      final card = cardOf(tester, sentence);
+      expect(card.width, lessThanOrEqualTo(480));
+      expect(tester.getRect(find.text(sentence)).height, greaterThan(40));
+      expect(
+        card.contains(tester.getRect(find.text('Desfazer')).bottomRight),
+        isTrue,
+      );
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('below 1024 it spans the window with a 16 margin', (
+      tester,
+    ) async {
+      window(tester, 1000);
+      await _pump(tester);
+      await _show(tester);
+
+      final card = cardOf(tester, 'Saved 1');
+      expect(card.left, 16);
+      expect(card.right, 1000 - 16);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+  });
 
   testWidgets('a notice stands 10 above the keyboard', (tester) async {
     _phone(tester, inset: 300);

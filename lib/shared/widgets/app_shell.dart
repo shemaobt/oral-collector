@@ -297,22 +297,26 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (isWide) {
       return _hosted(
         Scaffold(
-          body: Row(
-            children: [
-              WebSidebar(
-                tabs: tabs,
-                selectedIndex: selectedIndex,
-                onTabTapped: (index) => _navigateToTab(tabs[index]),
-                onRecord: () => _navigateToTab(AppShell._recordTab(l10n)),
-                recordOff: recordOff,
-                elapsed: elapsed,
-                onOpenProfile: () => _navigateToTab(AppShell._profileTab(l10n)),
-                profileSelected: _section == ShellTab.profile,
-              ),
-              Expanded(
-                child: Semantics(container: true, child: _shellWithVisits()),
-              ),
-            ],
+          body: QuickNoticeFloor(
+            menuWidth: WebSidebar.width,
+            child: Row(
+              children: [
+                WebSidebar(
+                  tabs: tabs,
+                  selectedIndex: selectedIndex,
+                  onTabTapped: (index) => _navigateToTab(tabs[index]),
+                  onRecord: () => _navigateToTab(AppShell._recordTab(l10n)),
+                  recordOff: recordOff,
+                  elapsed: elapsed,
+                  onOpenProfile: () =>
+                      _navigateToTab(AppShell._profileTab(l10n)),
+                  profileSelected: _section == ShellTab.profile,
+                ),
+                Expanded(
+                  child: Semantics(container: true, child: _shellWithVisits()),
+                ),
+              ],
+            ),
           ),
         ),
       );
