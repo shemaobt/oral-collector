@@ -235,6 +235,7 @@ void main() {
         find.text('Cancelar'),
         find.text('Salvar'),
       ]) {
+        expect(t.getRect(f).top, greaterThanOrEqualTo(0));
         expect(t.getRect(f).bottom, lessThanOrEqualTo(340));
       }
     });
