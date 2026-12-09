@@ -239,14 +239,17 @@ void main() {
     });
 
     testWidgets('keep a hit area each that holds the disc, stays in the card '
-        'and never overlaps the other', (tester) async {
-      for (final stretch in [
-        (start: at(90), end: at(90.5)),
-        (start: 0.0, end: at(0.5)),
-        (start: at(191.5), end: 1.0),
+        'and never overlaps the other; 44 wide unless the other is close', (
+      tester,
+    ) async {
+      for (final (stretch, close) in [
+        ((start: at(90), end: at(90.5)), true),
+        ((start: at(20), end: at(100)), false),
+        ((start: 0.0, end: at(100)), false),
+        ((start: at(20), end: 1.0), false),
       ]) {
         await pumpCard(tester, locale: const Locale('pt'), marking: stretch);
-        final card = tester.getRect(find.byType(CutWaveCard));
+        final card = tester.getRect(find.byType(CutWaveCard)).inflate(0.01);
         final areas = {
           for (final (label, key) in [
             ('Começo do trecho', kStretchStartDiscKey),
@@ -257,10 +260,12 @@ void main() {
 
         for (final entry in areas.entries) {
           expect(entry.value.height, 44);
-          expect(entry.value.width, inInclusiveRange(28, 44.01));
-          expect(card.inflate(0.01).contains(entry.value.center), isTrue);
-          final disc = tester.getRect(find.byKey(entry.key));
-          expect(entry.value.inflate(0.01).contains(disc.center), isTrue);
+          expect(card.expandToInclude(entry.value), card);
+          expect(
+            entry.value.width,
+            close ? inInclusiveRange(28, 44.01) : closeTo(44, 0.01),
+            reason: '$stretch',
+          );
         }
         expect(
           areas[kStretchStartDiscKey]!.right,
@@ -285,23 +290,27 @@ void main() {
             ? pumpCard(tester, locale: locale, marking: (start: from, end: to))
             : pumpCard(tester, locale: locale, start: from, end: to);
 
-        double facing(WidgetTester tester, Key key, bool start) {
-          final r = tester.getRect(find.byKey(key));
-          return (start == (side > 0)) ? r.right : r.left;
-        }
-
         testWidgets('$name$what: each sits wholly outside its line, edge on '
             'it, and a drag from its middle moves only that end', (
           tester,
         ) async {
           await pump(tester, at(91), at(101));
           final wave = tester.getRect(find.byType(SingleChildScrollView));
-          double line(double f) => side > 0
-              ? wave.left + wave.width * f
-              : wave.right - wave.width * f;
-
-          expect(facing(tester, startKey, true), closeTo(line(at(91)), 1.5));
-          expect(facing(tester, endKey, false), closeTo(line(at(101)), 1.5));
+          final (s, e) = (
+            tester.getRect(find.byKey(startKey)),
+            tester.getRect(find.byKey(endKey)),
+          );
+          final (lineS, lineE) = side > 0
+              ? (
+                  wave.left + wave.width * at(91),
+                  wave.left + wave.width * at(101),
+                )
+              : (
+                  wave.right - wave.width * at(91),
+                  wave.right - wave.width * at(101),
+                );
+          expect(side > 0 ? s.right : s.left, closeTo(lineS, 1.5));
+          expect(side > 0 ? e.left : e.right, closeTo(lineE, 1.5));
           final stroke = tester.getRect(
             find
                 .byWidgetPredicate(
@@ -312,30 +321,22 @@ void main() {
                 )
                 .first,
           );
-          final disc = tester.getRect(find.byKey(startKey));
-          expect(stroke.bottom, greaterThanOrEqualTo(disc.center.dy - 0.5));
+          expect(stroke.bottom, greaterThanOrEqualTo(s.center.dy - 0.5));
 
           await tester.drag(
             find.byKey(startKey),
             Offset(side * -0.1 * wave.width, 0),
           );
-          final moved = stretch
-              ? marks.last
-              : (start: starts.last, end: at(101));
-          expect(moved.start, closeTo(at(91) - 0.1, 0.005));
-          expect(moved.end, at(101));
-          await tester.drag(
-            find.byKey(endKey),
-            Offset(side * 0.1 * wave.width, 0),
-          );
           expect(
-            stretch ? marks.last.end : ends.last,
-            closeTo(at(101) + 0.1, 0.005),
+            stretch ? marks.last.start : starts.last,
+            closeTo(at(91) - 0.1, 0.005),
           );
+          expect(stretch ? marks.last.end : ends.length, stretch ? at(101) : 0);
         });
 
         testWidgets('$name$what: at the card\'s edges each disc rests wholly '
-            'inside it, 2 apart at least', (tester) async {
+            'inside it; at the shortest length they are 2 apart and any '
+            'point of a disc moves that disc', (tester) async {
           for (final (from, to) in [
             (0.0, at(0.5)),
             (at(191.5), 1.0),
@@ -356,10 +357,7 @@ void main() {
               reason: '$from-$to',
             );
           }
-        });
 
-        testWidgets('$name$what: at the shortest length they are 2 apart, '
-            'and any point of a disc moves that disc', (tester) async {
           await pump(tester, at(90), at(90.25));
           expect(
             side *

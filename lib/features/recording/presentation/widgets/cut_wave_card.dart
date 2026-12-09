@@ -222,8 +222,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
     bool rtl,
   ) {
     final width = viewport + 2 * _inset;
-    final half = kRangeDiscSize / 2;
-    final reach = kRangeTouchSize / 2;
+    const half = kRangeDiscSize / 2;
     final offset = _scroll.hasClients ? _scroll.offset : 0.0;
     double lineAt(double f) => f * content - offset + _inset;
     var start = math.max(half, lineAt(startFraction) - half);
@@ -241,17 +240,17 @@ class _CutWaveCardState extends State<CutWaveCard> {
       left: rtl ? width - to : from,
       width: to - from,
     );
+    double boxAt(double centre) =>
+        (centre - kRangeTouchSize / 2).clamp(0.0, width - kRangeTouchSize);
+    final startBox = boxAt(start);
+    final endBox = boxAt(end);
     return (
       start: spot(
         start,
-        math.max(0, start - reach),
-        math.min(start + reach, middle),
+        startBox,
+        math.min(startBox + kRangeTouchSize, middle),
       ),
-      end: spot(
-        end,
-        math.max(end - reach, middle),
-        math.min(width, end + reach),
-      ),
+      end: spot(end, math.max(endBox, middle), endBox + kRangeTouchSize),
     );
   }
 
