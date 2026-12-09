@@ -579,7 +579,7 @@ void main() {
     await pumpUntil(tester, () => upload.uploaded.isNotEmpty);
     await tester.pump();
 
-    expect(find.textContaining('Enviando'), findsOneWidget);
+    expect(find.text('Enviando 0%'), findsOneWidget);
     expect(find.textContaining('parou'), findsNothing);
     expect(find.text('Continuar'), findsNothing);
     expect(find.text('Descartar'), findsNothing);
@@ -728,6 +728,19 @@ void main() {
       expect(await repo.getPendingWebUploads(), hasLength(1));
       expect(await browserStorage.exists(key), isTrue);
       expect(requests, isEmpty);
+
+      upload.held = Completer<void>();
+      await tester.tap(find.text('Continuar'));
+      await pumpUntil(tester, () => upload.uploaded.isNotEmpty);
+      await tester.pump();
+
+      expect(find.text('Enviando 0%'), findsOneWidget);
+      expect(tableSigns(tester), isEmpty);
+      upload.held!.complete();
+      await pumpUntil(
+        tester,
+        () => find.text('Precisa de você').evaluate().isEmpty,
+      );
     });
 
     testWidgets('3 — when the notice closes the server\'s recording, the row '
@@ -818,6 +831,19 @@ void main() {
       expect(find.text('Falha ao excluir gravação'), findsOneWidget);
       expect(await repo.getPendingWebUploads(), hasLength(1));
       expect(await browserStorage.exists(key), isTrue);
+
+      upload.held = Completer<void>();
+      await tester.tap(find.text('Continuar'));
+      await pumpUntil(tester, () => upload.uploaded.isNotEmpty);
+      await tester.pump();
+
+      expect(find.text('Enviando 0%'), findsOneWidget);
+      expect(tableSigns(tester), isEmpty);
+      upload.held!.complete();
+      await pumpUntil(
+        tester,
+        () => find.text('Precisa de você').evaluate().isEmpty,
+      );
     });
   });
 
