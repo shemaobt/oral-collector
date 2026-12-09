@@ -331,9 +331,13 @@ Path: @/lib/features/recording/data/repositories
   row delete, and the physical audio-file delete is orchestrated by
   `RecordingsListNotifier.deleteRecording` (ENG-120), not here — see
   [../../presentation/notifiers/docs.md](../../presentation/notifiers/docs.md).
-  The same row-delete is also the one `RecordingsListNotifier`'s
-  whole-project-sweep reconciliation and `RecordingDetailNotifier`'s
-  metadata-heal 404 branch call to erase a row the server hard-deleted
+  `deleteRecordingIfSent(id, serverId)` is its conditional twin: one
+  `DELETE` that removes the row only while it still has that `serverId` and
+  is `uploaded`/`verified`, and returns whether a row went. It is what
+  `RecordingsListNotifier`'s whole-project-sweep reconciliation and
+  `RecordingDetailNotifier`'s metadata-heal 404 branch call to erase a row
+  the server hard-deleted, so a cut saved after the row was read is never
+  erased (ENG-3552); both delete the audio file only when it returns true
   (ENG-45, gated by `serverHasRecording` — see
   [../../domain/docs.md](../../domain/docs.md)).
   `requeueFailedUploads(projectId, userId)` (ENG-404) is the separate
