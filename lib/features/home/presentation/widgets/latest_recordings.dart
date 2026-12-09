@@ -122,6 +122,7 @@ class _LatestRow extends ConsumerWidget {
           ),
         ].join(' · '),
         state: _LatestState(r),
+        stacksWideState: true,
       ),
     );
   }

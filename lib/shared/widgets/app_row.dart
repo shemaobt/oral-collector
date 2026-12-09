@@ -53,6 +53,7 @@ class AppRow extends StatelessWidget {
     this.state,
     this.below,
     this.detailWraps = false,
+    this.stacksWideState = false,
     this.destructive = false,
     this.muted = false,
   });
@@ -65,6 +66,7 @@ class AppRow extends StatelessWidget {
   final Widget? state;
   final Widget? below;
   final bool detailWraps;
+  final bool stacksWideState;
   final bool destructive;
   final bool muted;
 
@@ -86,6 +88,9 @@ class AppRow extends StatelessWidget {
           ),
         Expanded(
           child: NameAndState(
+            stackReserve: stacksWideState
+                ? (detailWraps ? 0 : _figuresWidth(context, text))
+                : null,
             name: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -148,6 +153,19 @@ class AppRow extends StatelessWidget {
   }
 }
 
+extension on AppRow {
+  double _figuresWidth(BuildContext context, TextTheme text) {
+    final painter = TextPainter(
+      text: TextSpan(text: detail ?? '', style: text.bodySmall),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+}
+
 class _Detail extends StatelessWidget {
   const _Detail({required this.lead, required this.rest});
 
@@ -167,8 +185,20 @@ class _Detail extends StatelessWidget {
           textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
         )..layout();
-        final fits = figures.width <= box.maxWidth;
+        final lead3 = TextPainter(
+          text: TextSpan(
+            text: lead.characters.length > 3
+                ? '${lead.characters.take(3)}…'
+                : lead,
+            style: style,
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        final fits = figures.width + lead3.width <= box.maxWidth;
         figures.dispose();
+        lead3.dispose();
         if (fits) {
           return NameAndState(
             adjacent: true,

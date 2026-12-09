@@ -14,14 +14,16 @@ class NameAndState extends StatelessWidget {
     required this.name,
     this.state,
     this.adjacent = false,
+    this.stackReserve,
   });
 
   final Widget name;
   final Widget? state;
   final bool adjacent;
+  final double? stackReserve;
 
   @override
-  Widget build(BuildContext context) => _Slots(adjacent, {
+  Widget build(BuildContext context) => _Slots(adjacent, stackReserve, {
     _Slot.name: DefaultTextStyle.merge(
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -40,9 +42,10 @@ class NameAndState extends StatelessWidget {
 enum _Slot { name, state }
 
 class _Slots extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
-  const _Slots(this.adjacent, this.children);
+  const _Slots(this.adjacent, this.stackReserve, this.children);
 
   final bool adjacent;
+  final double? stackReserve;
   final Map<_Slot, Widget> children;
 
   @override
@@ -53,19 +56,27 @@ class _Slots extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
 
   @override
   _RenderSlots createRenderObject(BuildContext context) =>
-      _RenderSlots(Directionality.of(context), adjacent);
+      _RenderSlots(Directionality.of(context), adjacent, stackReserve);
 
   @override
   void updateRenderObject(BuildContext context, _RenderSlots render) => render
     ..direction = Directionality.of(context)
-    ..adjacent = adjacent;
+    ..adjacent = adjacent
+    ..stackReserve = stackReserve;
 }
 
 class _RenderSlots extends RenderBox
     with SlottedContainerRenderObjectMixin<_Slot, RenderBox> {
-  _RenderSlots(this._direction, this._adjacent);
+  _RenderSlots(this._direction, this._adjacent, this._stackReserve);
   TextDirection _direction;
   bool _adjacent;
+  double? _stackReserve;
+  set stackReserve(double? value) {
+    if (value == _stackReserve) return;
+    _stackReserve = value;
+    markNeedsLayout();
+  }
+
   set adjacent(bool value) {
     if (value == _adjacent) return;
     _adjacent = value;
@@ -83,6 +94,13 @@ class _RenderSlots extends RenderBox
 
   RenderBox get _name => childForSlot(_Slot.name)!;
   RenderBox? get _state => childForSlot(_Slot.state);
+  bool _stacked(double width) {
+    final reserve = _stackReserve;
+    if (reserve == null || _state == null) return false;
+    final state = _state!.getMaxIntrinsicWidth(double.infinity);
+    return state + _gap + reserve > width;
+  }
+
   double _stateWidth(double width) => _state == null
       ? 0
       : math.min(
@@ -108,15 +126,23 @@ class _RenderSlots extends RenderBox
       computeMaxIntrinsicHeight(width);
 
   @override
-  double computeMaxIntrinsicHeight(double width) => math.max(
-    _name.getMaxIntrinsicHeight(_nameWidth(width)),
-    _state?.getMaxIntrinsicHeight(_stateWidth(width)) ?? 0,
-  );
+  double computeMaxIntrinsicHeight(double width) => _stacked(width)
+      ? _name.getMaxIntrinsicHeight(width) +
+            _state!.getMaxIntrinsicHeight(width)
+      : math.max(
+          _name.getMaxIntrinsicHeight(_nameWidth(width)),
+          _state?.getMaxIntrinsicHeight(_stateWidth(width)) ?? 0,
+        );
 
   Size _measure(BoxConstraints c, ChildLayouter layout) {
     final width = c.hasBoundedWidth
         ? c.maxWidth
         : c.constrainWidth(getMaxIntrinsicWidth(double.infinity));
+    if (_stacked(width)) {
+      final name = layout(_name, BoxConstraints.tightFor(width: width));
+      final state = layout(_state!, BoxConstraints(maxWidth: width));
+      return c.constrain(Size(width, name.height + state.height));
+    }
     final state = _state == null
         ? Size.zero
         : layout(_state!, BoxConstraints(maxWidth: _stateWidth(width)));
@@ -139,6 +165,18 @@ class _RenderSlots extends RenderBox
   @override
   void performLayout() {
     size = _measure(constraints, ChildLayoutHelper.layoutChild);
+    if (_stacked(size.width)) {
+      final ltr = _direction == TextDirection.ltr;
+      var top = 0.0;
+      for (final box in [_name, _state!]) {
+        (box.parentData! as BoxParentData).offset = Offset(
+          ltr ? 0 : size.width - box.size.width,
+          top,
+        );
+        top += box.size.height;
+      }
+      return;
+    }
     for (final box in children) {
       final ltr = _direction == TextDirection.ltr;
       final before = box == _name || !_adjacent ? 0.0 : _name.size.width;
