@@ -275,6 +275,18 @@ class LocalRecordingRepository {
     return rows > 0;
   }
 
+  Future<bool> deleteRecordingIfSent(String id, String serverId) async {
+    final rows =
+        await (_db.delete(_db.localRecordings)..where(
+              (t) =>
+                  t.id.equals(id) &
+                  t.serverId.equals(serverId) &
+                  t.uploadStatus.isIn(const ['uploaded', 'verified']),
+            ))
+            .go();
+    return rows > 0;
+  }
+
   Future<List<LocalRecording>> getPendingUploadsOf(String? userId) async {
     if (userId == null) return [];
     final rows =
