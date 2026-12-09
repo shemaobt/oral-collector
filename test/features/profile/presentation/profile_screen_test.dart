@@ -382,6 +382,35 @@ void main() {
       expect(find.text('Envio'), findsNothing);
     });
 
+    testWidgets('under 1024 px the web has the back disc and no title', (
+      tester,
+    ) async {
+      await adminProfile(tester, width: 390);
+
+      expect(find.byType(RoundButton), findsOneWidget);
+      expect(find.text('Perfil'), findsNothing);
+    });
+
+    testWidgets('from 1024 px the web has the title and no back disc', (
+      tester,
+    ) async {
+      await adminProfile(tester, width: 1024);
+
+      expect(find.byType(RoundButton), findsNothing);
+      expect(find.text('Perfil'), findsOneWidget);
+    });
+
+    testWidgets('the back disc of the narrow web goes to Início', (
+      tester,
+    ) async {
+      await adminProfile(tester, width: 390);
+
+      await tester.tap(find.byType(RoundButton));
+      await _quiet(tester);
+
+      expect(find.byType(ProfileScreen), findsNothing);
+    });
+
     testWidgets('on a wide window the column is 720 px in the middle', (
       tester,
     ) async {

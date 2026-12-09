@@ -2738,60 +2738,68 @@ void main() {
 
     for (final MapEntry(key: where, value: size) in sizes.entries) {
       group('the $where', () {
-        testWidgets('a recording opened by its address marks Recordings', (
-          tester,
-        ) async {
-          await open(tester, '/recording/r1', size: size);
-          expect(marked(tester), ['Recordings']);
-        });
+        if (size.width >= AppShell.wideBreakpoint) {
+          testWidgets('a recording opened by its address marks Recordings', (
+            tester,
+          ) async {
+            await open(tester, '/recording/r1', size: size);
+            expect(marked(tester), ['Recordings']);
+          });
 
-        testWidgets('from Recordings, a recording, its editor and the import', (
-          tester,
-        ) async {
-          final router = await open(tester, '/home', size: size);
-          await tapItem(tester, 'Recordings');
-          await go(tester, router, '/recording/r1');
-          expect(marked(tester), ['Recordings']);
-          await go(tester, router, '/recording/r1/trim');
-          expect(marked(tester), ['Recordings']);
-          await go(tester, router, '/recordings');
-          await go(tester, router, '/import-file');
-          expect(marked(tester), ['Recordings']);
-        });
+          testWidgets(
+            'from Recordings, a recording, its editor and the import',
+            (tester) async {
+              final router = await open(tester, '/home', size: size);
+              await tapItem(tester, 'Recordings');
+              await go(tester, router, '/recording/r1');
+              expect(marked(tester), ['Recordings']);
+              await go(tester, router, '/recording/r1/trim');
+              expect(marked(tester), ['Recordings']);
+              await go(tester, router, '/recordings');
+              await go(tester, router, '/import-file');
+              expect(marked(tester), ['Recordings']);
+            },
+          );
 
-        testWidgets('the project pages opened by address mark Home', (
-          tester,
-        ) async {
-          final router = await open(tester, '/project/p1/settings', size: size);
-          expect(marked(tester), ['Home']);
-          await go(tester, router, '/project/p1/hours');
-          expect(marked(tester), ['Home']);
-        });
+          testWidgets('the project pages opened by address mark Home', (
+            tester,
+          ) async {
+            final router = await open(
+              tester,
+              '/project/p1/settings',
+              size: size,
+            );
+            expect(marked(tester), ['Home']);
+            await go(tester, router, '/project/p1/hours');
+            expect(marked(tester), ['Home']);
+          });
 
-        testWidgets('from Home, a recording, a project and its storytellers', (
-          tester,
-        ) async {
-          final router = await open(tester, '/home', size: size);
-          await go(tester, router, '/recording/r1');
-          expect(marked(tester), ['Home']);
-          await go(tester, router, '/project/p1/hours');
-          expect(marked(tester), ['Home']);
-          await go(tester, router, '/project/p1/storytellers');
-          expect(marked(tester), ['Home']);
-        });
+          testWidgets(
+            'from Home, a recording, a project and its storytellers',
+            (tester) async {
+              final router = await open(tester, '/home', size: size);
+              await go(tester, router, '/recording/r1');
+              expect(marked(tester), ['Home']);
+              await go(tester, router, '/project/p1/hours');
+              expect(marked(tester), ['Home']);
+              await go(tester, router, '/project/p1/storytellers');
+              expect(marked(tester), ['Home']);
+            },
+          );
 
-        testWidgets('going back by tap keeps the origin of the page', (
-          tester,
-        ) async {
-          final router = await open(tester, '/home', size: size);
-          await go(tester, router, '/project/p1/hours');
-          await tapItem(tester, 'Recordings');
-          await go(tester, router, '/recording/r1');
-          await tapItem(tester, 'Home');
-          expect(marked(tester), ['Home']);
-          await tapItem(tester, 'Recordings');
-          expect(marked(tester), ['Recordings']);
-        });
+          testWidgets('going back by tap keeps the origin of the page', (
+            tester,
+          ) async {
+            final router = await open(tester, '/home', size: size);
+            await go(tester, router, '/project/p1/hours');
+            await tapItem(tester, 'Recordings');
+            await go(tester, router, '/recording/r1');
+            await tapItem(tester, 'Home');
+            expect(marked(tester), ['Home']);
+            await tapItem(tester, 'Recordings');
+            expect(marked(tester), ['Recordings']);
+          });
+        }
 
         testWidgets('Home, Recordings and Administration are as today', (
           tester,
@@ -2806,6 +2814,114 @@ void main() {
         });
       });
     }
+
+    group('the bar below 1024 px on the web (ENG-3615)', () {
+      const narrow = Size(390, 844);
+      const inner = [
+        '/recording/r1',
+        '/recording/r1/trim',
+        '/import-file',
+        '/project/p1/settings',
+        '/project/p1/hours',
+        '/profile',
+        '/admin',
+      ];
+
+      for (final path in inner) {
+        testWidgets('$path has no bar at 390', (tester) async {
+          await open(tester, path, user: admin, size: narrow);
+          expect(find.byType(FloatingNavBar), findsNothing);
+          expect(find.textContaining('at /'), findsOneWidget);
+        });
+
+        testWidgets('$path has the menu and no bar at 1280', (tester) async {
+          await open(tester, path, user: admin);
+          expect(find.byType(FloatingNavBar), findsNothing);
+          expect(find.byType(WebSidebar), findsOneWidget);
+        });
+      }
+
+      testWidgets('Home and Recordings keep the bar at 390', (tester) async {
+        final router = await open(tester, '/home', size: narrow);
+        expect(find.byType(FloatingNavBar), findsOneWidget);
+        await go(tester, router, '/recordings');
+        expect(find.byType(FloatingNavBar), findsOneWidget);
+      });
+
+      testWidgets('a page open at 1280 loses the menu and shows no bar when '
+          'narrowed, and is as before when widened', (tester) async {
+        await open(tester, '/recording/r1');
+        expect(find.byType(WebSidebar), findsOneWidget);
+
+        tester.view.physicalSize = narrow;
+        await tester.pumpAndSettle();
+        expect(find.byType(WebSidebar), findsNothing);
+        expect(find.byType(FloatingNavBar), findsNothing);
+        expect(find.textContaining('at /recording'), findsOneWidget);
+
+        tester.view.physicalSize = const Size(1280, 810);
+        await tester.pumpAndSettle();
+        expect(find.byType(WebSidebar), findsOneWidget);
+        expect(find.byType(FloatingNavBar), findsNothing);
+        expect(find.textContaining('at /recording'), findsOneWidget);
+      });
+
+      testWidgets('the foot of an inner page ends with its own padding', (
+        tester,
+      ) async {
+        late double foot;
+        final router = GoRouter(
+          initialLocation: '/import-file',
+          routes: [
+            StatefulShellRoute.indexedStack(
+              builder: (context, state, shell) =>
+                  AppShell(navigationShell: shell),
+              branches: [
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(path: '/home', builder: (_, _) => const Text('h')),
+                  ],
+                ),
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: '/record',
+                      builder: (_, _) => const Text('r'),
+                    ),
+                  ],
+                ),
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: '/recordings',
+                      builder: (_, _) => const Text('l'),
+                    ),
+                    GoRoute(
+                      path: '/import-file',
+                      builder: (context, _) {
+                        foot = AppShell.scrollPaddingFor(context);
+                        return const Text('page');
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        );
+        await _pumpShell(
+          tester,
+          rec: _FakeRecordingSessionNotifier(const RecordingState()),
+          auth: _FakeAuthNotifier(const AuthState(currentUser: _testUser)),
+          web: true,
+          router: router,
+        );
+        tester.view.physicalSize = narrow;
+        await tester.pumpAndSettle();
+
+        expect(foot, 40);
+      });
+    });
 
     testWidgets('the project pages opened from Administration mark it', (
       tester,

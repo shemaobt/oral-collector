@@ -48,7 +48,9 @@ class AppShell extends ConsumerStatefulWidget {
   static double scrollPaddingFor(BuildContext context) {
     if (MediaQuery.of(context).size.width >= wideBreakpoint) return 40.0;
     final pill = context.dependOnInheritedWidgetOfExactType<_PillGap>();
-    return pill == null ? scrollBottomPadding : 100 + pill.gap;
+    if (pill == null) return scrollBottomPadding;
+    final gap = pill.gap;
+    return gap == null ? 40.0 : 100 + gap;
   }
 
   static double fabBottomOffset(BuildContext context) {
@@ -329,13 +331,19 @@ class _AppShellState extends ConsumerState<AppShell> {
       );
     }
 
-    final barShown = !formUp && !_onRecordingScreen(context) && !_pinned.any;
+    final barless =
+        ref.watch(isWebPlatformProvider) &&
+        !barPlaceAt(GoRouterState.of(context).uri.path);
+    final barShown =
+        !barless && !formUp && !_onRecordingScreen(context) && !_pinned.any;
 
     return _hosted(
       Scaffold(
         extendBody: true,
         body: _PillGap(
-          gap: FloatingNavBar.bottomGap(MediaQuery.of(context)),
+          gap: barless
+              ? null
+              : FloatingNavBar.bottomGap(MediaQuery.of(context)),
           child: QuickNoticeFloor(
             child: Builder(
               builder: (context) => _underBand(
@@ -400,7 +408,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 class _PillGap extends InheritedWidget {
   const _PillGap({required this.gap, required super.child});
 
-  final double gap;
+  final double? gap;
 
   @override
   bool updateShouldNotify(_PillGap oldWidget) => oldWidget.gap != gap;
