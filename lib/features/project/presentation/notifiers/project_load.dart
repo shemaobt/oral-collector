@@ -1,4 +1,4 @@
-import '../../project/presentation/notifiers/project_state.dart';
+import 'project_state.dart';
 
 typedef ProjectLoad = ({bool waiting, bool failed, bool noProject});
 

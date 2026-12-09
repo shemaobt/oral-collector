@@ -40,6 +40,7 @@ import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
 import 'package:oral_collector/shared/widgets/app_selector.dart';
+import 'package:oral_collector/shared/widgets/still_rows.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -344,6 +345,7 @@ void main() {
         await tester.tap(find.text(_l10n.common_retry));
         await tester.pump();
 
+        expect(find.byType(StillRows), findsOneWidget);
         expect(find.text(_l10n.home_loadFailed), findsNothing);
         expect(find.text(_l10n.recordings_selectProject), findsNothing);
       });
