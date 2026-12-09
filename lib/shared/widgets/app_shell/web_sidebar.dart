@@ -9,6 +9,7 @@ import '../../../features/profile/presentation/widgets/sign_out_warning.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../utils/format.dart';
 import '../app_button.dart';
+import '../app_mark.dart';
 import '../brush_sign.dart';
 import '../hand_cut_rect.dart';
 import '../pressable.dart';
@@ -281,13 +282,7 @@ class _SidebarBrand extends StatelessWidget {
         height: _pillHeight,
         child: Row(
           children: [
-            Image.asset(
-              'assets/logo.png',
-              width: 28,
-              height: 22,
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
-            ),
+            const AppMark(size: MarkSize.menu),
             const SizedBox(width: 9),
             Expanded(
               child: Text(
