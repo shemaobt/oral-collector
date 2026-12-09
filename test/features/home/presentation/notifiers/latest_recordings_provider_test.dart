@@ -14,6 +14,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
@@ -104,6 +105,8 @@ void main() {
     String? tellerId,
     String? status,
     String owner = 'A',
+    String metadataStatus = MetadataSyncStatus.synced,
+    String? owedJson,
   }) => LocalRecordingRepository(db).insertRecording(
     LocalRecordingsCompanion(
       id: Value(id),
@@ -113,6 +116,8 @@ void main() {
       uploadStatus: Value(status ?? (serverId == null ? 'local' : 'uploaded')),
       serverId: Value(serverId),
       userId: Value(owner),
+      metadataSyncStatus: Value(metadataStatus),
+      pendingMetadataJson: Value(owedJson ?? '[]'),
       storytellerId: Value(tellerId),
       recordedAt: Value(DateTime(2026, 5, day)),
     ),
@@ -284,6 +289,30 @@ void main() {
           ('device-a', 'local'),
           ('device-b', 'local'),
         ],
+      );
+    });
+
+    test('a recording with an answer waiting to be sent shows the device\'s '
+        'row, which owes it', () async {
+      await onDevice(
+        'owes',
+        7,
+        serverId: 's-owes',
+        metadataStatus: MetadataSyncStatus.pending,
+        owedJson: encodePendingMetadataFields({
+          PendingMetadataField.storyteller,
+        }),
+      );
+      final container = makeContainer();
+      answer('proj-1', [_onServer('s-owes', 7), _onServer('s-sent', 5)]);
+      await settled(container);
+
+      expect(
+        [
+          for (final r in container.read(latestRecordingsProvider).requireValue)
+            (r.recording.id, r.recording.hasPendingMetadata),
+        ].take(2),
+        [('owes', true), ('s-sent', false)],
       );
     });
 

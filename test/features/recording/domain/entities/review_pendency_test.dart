@@ -377,16 +377,33 @@ void main() {
       expect(whatIsMissing(r), isEmpty);
     });
 
-    test('genre and way of speaking both owed: neither is listed', () {
+    test(
+      'genre and way of speaking both given and owed: neither is listed',
+      () {
+        final r = sent(
+          const [missingClassification],
+          {PendingMetadataField.genre, PendingMetadataField.register},
+        );
+
+        expect(recordingPendencies(r), isEmpty);
+        expect(whatIsMissing(r), isEmpty);
+      },
+    );
+
+    test('a way of speaking nobody gave is not answered by being owed', () {
       final r = sent(
         const [missingClassification],
-        {PendingMetadataField.genre, PendingMetadataField.register},
-        genreId: 'unclassified',
+        {
+          PendingMetadataField.genre,
+          PendingMetadataField.subcategory,
+          PendingMetadataField.register,
+          PendingMetadataField.secondary,
+        },
         registerId: null,
       );
 
-      expect(recordingPendencies(r), isEmpty);
-      expect(whatIsMissing(r), isEmpty);
+      expect(recordingPendencies(r), [PendencyKind.classification]);
+      expect(whatIsMissing(r), [MissingDetail.register]);
     });
 
     test('only the genre owed: the way of speaking is still listed', () {

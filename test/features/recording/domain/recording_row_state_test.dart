@@ -489,23 +489,23 @@ void main() {
           RecordingRowState.incomplete,
         );
       });
-    }
 
-    test('a missing answer waiting to be sent is not record incomplete', () {
-      expect(
-        _stateOf(
-          _recording(
-            status: 'uploaded',
-            serverId: 's-1',
-            flags: const [
-              ReviewFlag(code: 'missing_storyteller', origin: 'auto'),
-            ],
-            metadataSyncStatus: MetadataSyncStatus.pending,
-            owed: {PendingMetadataField.storyteller},
+      test('$status with its missing answer waiting to be sent is sent', () {
+        expect(
+          _stateOf(
+            _recording(
+              status: status,
+              serverId: 's-1',
+              flags: const [
+                ReviewFlag(code: 'missing_storyteller', origin: 'auto'),
+              ],
+              metadataSyncStatus: MetadataSyncStatus.pending,
+              owed: {PendingMetadataField.storyteller},
+            ),
           ),
-        ),
-        isNot(RecordingRowState.incomplete),
-      );
-    });
+          RecordingRowState.sent,
+        );
+      });
+    }
   });
 }

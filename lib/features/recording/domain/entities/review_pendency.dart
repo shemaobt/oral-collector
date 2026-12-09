@@ -50,14 +50,8 @@ Set<PendingMetadataField> _answeredOffline(LocalRecordingEntity recording) =>
 
 bool _classificationAnswered(LocalRecordingEntity recording) {
   final owed = _answeredOffline(recording);
-  final genre =
-      owed.contains(PendingMetadataField.genre) ||
-      recordingHasGenre(recording.genreId);
-  final register =
-      owed.contains(PendingMetadataField.register) ||
-      recordingHasRegister(recording.registerId);
-  return genre &&
-      register &&
+  return recordingHasGenre(recording.genreId) &&
+      recordingHasRegister(recording.registerId) &&
       (owed.contains(PendingMetadataField.genre) ||
           owed.contains(PendingMetadataField.register));
 }
@@ -119,13 +113,9 @@ List<MissingDetail> whatIsMissing(LocalRecordingEntity recording) {
   final hasRegister = recordingHasRegister(recording.registerId);
   final unclassified = pendencies.contains(PendencyKind.classification);
   final fieldsComplete = hasGenre && hasRegister;
-  final owed = _answeredOffline(recording);
-  final genreOwed = owed.contains(PendingMetadataField.genre);
-  final registerOwed = owed.contains(PendingMetadataField.register);
   return [
-    if (unclassified && !genreOwed && (!hasGenre || fieldsComplete))
-      MissingDetail.genre,
-    if (unclassified && !registerOwed && (!hasRegister || fieldsComplete))
+    if (unclassified && (!hasGenre || fieldsComplete)) MissingDetail.genre,
+    if (unclassified && (!hasRegister || fieldsComplete))
       MissingDetail.register,
     if (pendencies.contains(PendencyKind.storyteller))
       MissingDetail.storyteller,
