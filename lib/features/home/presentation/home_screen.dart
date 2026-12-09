@@ -415,7 +415,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
                   builder: (context, ref, _) {
                     final genres = GenresHoursCard(
                       genres: genreState.genres,
-                      stats: statsState.genreStats,
+                      stats: statsState.answeredFor == activeProject.id
+                          ? statsState.genreStats
+                          : null,
                       totalSeconds: homeState.totalDuration,
                       padding: wide ? EdgeInsets.zero : _sectionPadding,
                       fill: wide,
