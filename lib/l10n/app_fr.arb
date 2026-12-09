@@ -837,35 +837,7 @@
   "recording_audioFileNotFound": "Fichier audio introuvable",
   "recovery_save": "Enregistrer",
   "recovery_discard": "Supprimer",
-  "recovery_unsavedCount": "{count, plural, one{{count} enregistrement non sauvegardé} other{{count} enregistrements non sauvegardés}}",
-  "@recovery_unsavedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_latestSummary": "Dernier · {duration} · {time}",
-  "@recovery_latestSummary": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_review": "Vérifier",
-  "recovery_unsavedTitle": "Enregistrements non sauvegardés",
-  "recovery_unsavedSubtitle": "{count, plural, one{{count} enregistrement à vérifier} other{{count} enregistrements à vérifier}}",
-  "@recovery_unsavedSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recovery_discardAll": "Tout supprimer",
   "recovery_discardAllTitle": "Supprimer tous les enregistrements ?",
   "recovery_discardAllBody": "{count, plural, one{{count} enregistrement sera définitivement supprimé.} other{{count} enregistrements seront définitivement supprimés.}}",

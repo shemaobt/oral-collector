@@ -882,35 +882,7 @@
   "recording_audioFileNotFound": "未找到音频文件",
   "recovery_save": "保存",
   "recovery_discard": "丢弃",
-  "recovery_unsavedCount": "{count, plural, other{{count} 条录音未保存}}",
-  "@recovery_unsavedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_latestSummary": "最新 · {duration} · {time}",
-  "@recovery_latestSummary": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_review": "查看",
-  "recovery_unsavedTitle": "未保存的录音",
-  "recovery_unsavedSubtitle": "{count, plural, other{{count} 条录音待查看}}",
-  "@recovery_unsavedSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recovery_discardAll": "全部丢弃",
   "recovery_discardAllTitle": "丢弃所有录音？",
   "recovery_discardAllBody": "{count, plural, other{将永久删除 {count} 条录音。}}",

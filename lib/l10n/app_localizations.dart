@@ -4868,35 +4868,11 @@ abstract class AppLocalizations {
   /// **'Discard'**
   String get recovery_discard;
 
-  /// No description provided for @recovery_unsavedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 unsaved recording} other{{count} unsaved recordings}}'**
-  String recovery_unsavedCount(int count);
-
-  /// No description provided for @recovery_latestSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Latest · {duration} · {time}'**
-  String recovery_latestSummary(String duration, String time);
-
   /// No description provided for @recovery_review.
   ///
   /// In en, this message translates to:
   /// **'Review'**
   String get recovery_review;
-
-  /// No description provided for @recovery_unsavedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Unsaved recordings'**
-  String get recovery_unsavedTitle;
-
-  /// No description provided for @recovery_unsavedSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recording to review} other{{count} recordings to review}}'**
-  String recovery_unsavedSubtitle(int count);
 
   /// No description provided for @recovery_discardAll.
   ///

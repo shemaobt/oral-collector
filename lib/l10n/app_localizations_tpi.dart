@@ -3020,35 +3020,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recovery_discard => 'Rausim';
 
   @override
-  String recovery_unsavedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count rekoding i no sevim yet',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String recovery_latestSummary(String duration, String time) {
-    return 'Nupela tru · $duration · $time';
-  }
-
-  @override
   String get recovery_review => 'Skelim';
-
-  @override
-  String get recovery_unsavedTitle => 'Ol rekoding i no sevim yet';
-
-  @override
-  String recovery_unsavedSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count rekoding bilong skelim',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get recovery_discardAll => 'Rausim olgeta';

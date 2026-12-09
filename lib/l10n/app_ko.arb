@@ -837,35 +837,7 @@
   "recording_audioFileNotFound": "오디오 파일을 찾을 수 없음",
   "recovery_save": "저장",
   "recovery_discard": "삭제",
-  "recovery_unsavedCount": "{count, plural, other{저장되지 않은 녹음 {count}개}}",
-  "@recovery_unsavedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_latestSummary": "최근 · {duration} · {time}",
-  "@recovery_latestSummary": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_review": "검토",
-  "recovery_unsavedTitle": "저장되지 않은 녹음",
-  "recovery_unsavedSubtitle": "{count, plural, other{검토할 녹음 {count}개}}",
-  "@recovery_unsavedSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recovery_discardAll": "모두 삭제",
   "recovery_discardAllTitle": "모든 녹음을 삭제하시겠습니까?",
   "recovery_discardAllBody": "{count, plural, other{녹음 {count}개가 영구히 삭제됩니다.}}",

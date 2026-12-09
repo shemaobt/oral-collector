@@ -3096,37 +3096,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recovery_discard => 'Supprimer';
 
   @override
-  String recovery_unsavedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count enregistrements non sauvegardés',
-      one: '$count enregistrement non sauvegardé',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String recovery_latestSummary(String duration, String time) {
-    return 'Dernier · $duration · $time';
-  }
-
-  @override
   String get recovery_review => 'Vérifier';
-
-  @override
-  String get recovery_unsavedTitle => 'Enregistrements non sauvegardés';
-
-  @override
-  String recovery_unsavedSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count enregistrements à vérifier',
-      one: '$count enregistrement à vérifier',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get recovery_discardAll => 'Tout supprimer';

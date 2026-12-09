@@ -2889,35 +2889,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recovery_discard => '삭제';
 
   @override
-  String recovery_unsavedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '저장되지 않은 녹음 $count개',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String recovery_latestSummary(String duration, String time) {
-    return '최근 · $duration · $time';
-  }
-
-  @override
   String get recovery_review => '검토';
-
-  @override
-  String get recovery_unsavedTitle => '저장되지 않은 녹음';
-
-  @override
-  String recovery_unsavedSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '검토할 녹음 $count개',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get recovery_discardAll => '모두 삭제';

@@ -837,35 +837,7 @@
   "recording_audioFileNotFound": "Archivo de audio no encontrado",
   "recovery_save": "Guardar",
   "recovery_discard": "Descartar",
-  "recovery_unsavedCount": "{count, plural, =1{1 grabación sin guardar} other{{count} grabaciones sin guardar}}",
-  "@recovery_unsavedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_latestSummary": "Última · {duration} · {time}",
-  "@recovery_latestSummary": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_review": "Revisar",
-  "recovery_unsavedTitle": "Grabaciones sin guardar",
-  "recovery_unsavedSubtitle": "{count, plural, =1{1 grabación para revisar} other{{count} grabaciones para revisar}}",
-  "@recovery_unsavedSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recovery_discardAll": "Descartar todas",
   "recovery_discardAllTitle": "¿Descartar todas las grabaciones?",
   "recovery_discardAllBody": "{count, plural, =1{1 grabación se eliminará permanentemente.} other{{count} grabaciones se eliminarán permanentemente.}}",

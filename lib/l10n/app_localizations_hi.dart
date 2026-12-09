@@ -3030,37 +3030,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recovery_discard => 'हटाएँ';
 
   @override
-  String recovery_unsavedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count रिकॉर्डिंग्स सहेजी नहीं गईं',
-      one: '$count रिकॉर्डिंग सहेजी नहीं गई',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String recovery_latestSummary(String duration, String time) {
-    return 'नवीनतम · $duration · $time';
-  }
-
-  @override
   String get recovery_review => 'समीक्षा करें';
-
-  @override
-  String get recovery_unsavedTitle => 'बिना सहेजी रिकॉर्डिंग्स';
-
-  @override
-  String recovery_unsavedSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'समीक्षा के लिए $count रिकॉर्डिंग्स',
-      one: 'समीक्षा के लिए $count रिकॉर्डिंग',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get recovery_discardAll => 'सभी हटाएँ';
