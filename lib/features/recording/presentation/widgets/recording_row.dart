@@ -18,6 +18,7 @@ import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/review_pendency.dart';
 import '../../domain/recording_row_state.dart';
 import '../notifiers/recording_session_notifier.dart';
+import '../notifiers/stopped_web_sends_provider.dart';
 import '../notifiers/storyteller_names_provider.dart';
 import '../pendency_label.dart';
 
@@ -48,7 +49,7 @@ class RecordingRow extends ConsumerWidget {
     final storyteller =
         r.storytellerName ??
         ref.watch(storytellerNamesProvider).valueOrNull?[r.storytellerId];
-    final (state, percent) = _watchState(ref, r);
+    final (state, percent) = watchRecordingRowState(ref, r);
     final title = r.title?.trim() ?? '';
     final missing = showsMissing ? whatIsMissing(r) : const <MissingDetail>[];
     return Pressable(
@@ -91,7 +92,10 @@ class RecordingRow extends ConsumerWidget {
   }
 }
 
-(RecordingRowState, int?) _watchState(WidgetRef ref, LocalRecordingEntity r) {
+(RecordingRowState, int?) watchRecordingRowState(
+  WidgetRef ref,
+  LocalRecordingEntity r,
+) {
   final percent = ref.watch(
     syncNotifierProvider.select(
       (s) => s.uploadingId == (r.deviceId ?? r.id) ? s.syncProgress : null,
@@ -103,6 +107,9 @@ class RecordingRow extends ConsumerWidget {
       recordingSessionNotifierProvider.select((s) => s.isRecording),
     ),
     sendingPercent: percent,
+    sendStopped: ref.watch(
+      stoppedSendServerIdsProvider.select((ids) => ids.contains(r.serverId)),
+    ),
   );
   return (state, percent);
 }
@@ -114,7 +121,7 @@ class RecordingStateMark extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (state, percent) = _watchState(ref, recording);
+    final (state, percent) = watchRecordingRowState(ref, recording);
     return _State(state, percent);
   }
 }

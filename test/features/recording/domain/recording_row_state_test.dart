@@ -45,10 +45,12 @@ RecordingRowState _stateOf(
   LocalRecordingEntity r, {
   bool recordingActive = false,
   int? sendingPercent,
+  bool sendStopped = false,
 }) => recordingRowState(
   r,
   recordingActive: recordingActive,
   sendingPercent: sendingPercent,
+  sendStopped: sendStopped,
 );
 
 List<(RecordingNeed, RecordingNeedAction)> _needsOf(LocalRecordingEntity r) => [
@@ -311,6 +313,16 @@ void main() {
   });
 
   group('a send in flight', () {
+    test('a stopped web send is needsYou, not sending', () {
+      expect(
+        _stateOf(
+          _recording(status: 'web_uploading', serverId: 's-1'),
+          sendStopped: true,
+        ),
+        RecordingRowState.needsYou,
+      );
+    });
+
     test('uploading is sending', () {
       expect(
         _stateOf(

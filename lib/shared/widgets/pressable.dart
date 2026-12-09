@@ -135,6 +135,7 @@ class Pressable extends StatefulWidget {
     this.onLongPress,
     this.customBorder,
     this.label,
+    this.selected,
     this.still = false,
   });
 
@@ -143,6 +144,7 @@ class Pressable extends StatefulWidget {
   final VoidCallback? onLongPress;
   final ShapeBorder? customBorder;
   final String? label;
+  final bool? selected;
   final bool still;
 
   @override
@@ -158,6 +160,7 @@ class _PressableState extends State<Pressable> {
       builder: (context, down) => MergeSemantics(
         child: Semantics(
           label: widget.label,
+          selected: widget.selected,
           button: true,
           enabled: _enabled,
           child: Stack(

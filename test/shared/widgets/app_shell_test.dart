@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show Tristate;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -62,6 +63,7 @@ import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/hand_cut_rect.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/record_button.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
@@ -2608,6 +2610,211 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('profile page'), findsOneWidget);
+    });
+  });
+
+  group('the menu marks the section a page was opened from (ENG-3540)', () {
+    const admin = User(
+      id: 'u1',
+      email: 'test@example.com',
+      displayName: 'Test User',
+      isPlatformAdmin: true,
+    );
+
+    GoRouter webRouter(String initial) {
+      GoRoute page(String path) => GoRoute(
+        path: path,
+        builder: (_, _) => Scaffold(body: Center(child: Text('at $path'))),
+      );
+      return GoRouter(
+        initialLocation: initial,
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (context, state, shell) =>
+                AppShell(navigationShell: shell),
+            branches: [
+              StatefulShellBranch(
+                routes: [
+                  page('/home'),
+                  page('/project/:id/settings'),
+                  page('/project/:id/hours'),
+                  page('/project/:id/storytellers'),
+                ],
+              ),
+              StatefulShellBranch(routes: [page('/record')]),
+              StatefulShellBranch(
+                routes: [
+                  page('/recordings'),
+                  page('/recording/:id'),
+                  page('/recording/:id/trim'),
+                  page('/import-file'),
+                ],
+              ),
+              StatefulShellBranch(routes: [page('/profile')]),
+              StatefulShellBranch(routes: [page('/admin')]),
+            ],
+          ),
+        ],
+      );
+    }
+
+    Future<GoRouter> open(
+      WidgetTester tester,
+      String initial, {
+      User user = _testUser,
+      Size size = const Size(1280, 810),
+    }) async {
+      final router = webRouter(initial);
+      await _pumpShell(
+        tester,
+        rec: _FakeRecordingSessionNotifier(const RecordingState()),
+        auth: _FakeAuthNotifier(AuthState(currentUser: user)),
+        web: true,
+        router: router,
+      );
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    Future<void> go(WidgetTester tester, GoRouter router, String to) async {
+      router.go(to);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapItem(WidgetTester tester, String name) async {
+      await tester.tap(find.bySemanticsLabel('$name tab'));
+      await tester.pumpAndSettle();
+    }
+
+    List<String> marked(WidgetTester tester) => [
+      for (final name in ['Home', 'Recordings', 'Administration'])
+        if (tester.widgetList(find.bySemanticsLabel('$name tab')).isNotEmpty &&
+            tester
+                    .getSemantics(find.bySemanticsLabel('$name tab'))
+                    .flagsCollection
+                    .isSelected ==
+                Tristate.isTrue)
+          name,
+    ];
+
+    const sizes = {
+      'menu at 1280': Size(1280, 810),
+      'bar at 800': Size(800, 900),
+    };
+
+    for (final MapEntry(key: where, value: size) in sizes.entries) {
+      group('the $where', () {
+        testWidgets('a recording opened by its address marks Recordings', (
+          tester,
+        ) async {
+          await open(tester, '/recording/r1', size: size);
+          expect(marked(tester), ['Recordings']);
+        });
+
+        testWidgets('from Recordings, a recording, its editor and the import', (
+          tester,
+        ) async {
+          final router = await open(tester, '/home', size: size);
+          await tapItem(tester, 'Recordings');
+          await go(tester, router, '/recording/r1');
+          expect(marked(tester), ['Recordings']);
+          await go(tester, router, '/recording/r1/trim');
+          expect(marked(tester), ['Recordings']);
+          await go(tester, router, '/recordings');
+          await go(tester, router, '/import-file');
+          expect(marked(tester), ['Recordings']);
+        });
+
+        testWidgets('the project pages opened by address mark Home', (
+          tester,
+        ) async {
+          final router = await open(tester, '/project/p1/settings', size: size);
+          expect(marked(tester), ['Home']);
+          await go(tester, router, '/project/p1/hours');
+          expect(marked(tester), ['Home']);
+        });
+
+        testWidgets('from Home, a recording, a project and its storytellers', (
+          tester,
+        ) async {
+          final router = await open(tester, '/home', size: size);
+          await go(tester, router, '/recording/r1');
+          expect(marked(tester), ['Home']);
+          await go(tester, router, '/project/p1/hours');
+          expect(marked(tester), ['Home']);
+          await go(tester, router, '/project/p1/storytellers');
+          expect(marked(tester), ['Home']);
+        });
+
+        testWidgets('going back by tap keeps the origin of the page', (
+          tester,
+        ) async {
+          final router = await open(tester, '/home', size: size);
+          await go(tester, router, '/project/p1/hours');
+          await tapItem(tester, 'Recordings');
+          await go(tester, router, '/recording/r1');
+          await tapItem(tester, 'Home');
+          expect(marked(tester), ['Home']);
+          await tapItem(tester, 'Recordings');
+          expect(marked(tester), ['Recordings']);
+        });
+
+        testWidgets('Home, Recordings and Administration are as today', (
+          tester,
+        ) async {
+          final router = await open(tester, '/home', user: admin, size: size);
+          expect(marked(tester), ['Home']);
+          await go(tester, router, '/recordings');
+          expect(marked(tester), ['Recordings']);
+          if (size.width < AppShell.wideBreakpoint) return;
+          await go(tester, router, '/admin');
+          expect(marked(tester), ['Administration']);
+        });
+      });
+    }
+
+    testWidgets('the project pages opened from Administration mark it', (
+      tester,
+    ) async {
+      final router = await open(tester, '/home', user: admin);
+      await tapItem(tester, 'Administration');
+      await go(tester, router, '/project/p1/hours');
+      expect(marked(tester), ['Administration']);
+      await tapItem(tester, 'Home');
+      expect(marked(tester), ['Home']);
+    });
+
+    testWidgets('on Profile the person at the foot is filled, as a row is', (
+      tester,
+    ) async {
+      final router = await open(tester, '/home');
+      Color? fill() => tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: find.ancestor(
+                of: find.bySemanticsLabel('Profile of Test User'),
+                matching: find.byType(Pressable),
+              ),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .map((p) => p.painter)
+          .whereType<HandCutRectPainter>()
+          .map((p) => p.fill)
+          .firstOrNull;
+      final primary = AppColors.of(
+        tester.element(find.byType(WebSidebar)),
+      ).primary;
+
+      expect(fill(), isNot(primary));
+      await go(tester, router, '/profile');
+      expect(fill(), primary);
+      expect(marked(tester), isEmpty);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Profile of Test User')),
+        isSemantics(isSelected: true, isButton: true),
+      );
     });
   });
 

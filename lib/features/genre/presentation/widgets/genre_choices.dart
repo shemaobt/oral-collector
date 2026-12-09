@@ -48,21 +48,34 @@ class GenreChoices extends ConsumerWidget {
       for (final g in ref.watch(genreNotifierProvider).genres)
         if (!classifiedOnly || g.id != kUnclassifiedGenreId) g,
     ];
+    final choices = [
+      for (final g in genres)
+        genreChoice(
+          l10n,
+          g,
+          chosen: g.id == chosenId,
+          onTap: () => onChanged(g.id == chosenId ? null : g.id),
+        ),
+    ];
     return Column(
       spacing: _gap,
       children: [
-        for (var i = 0; i < genres.length; i += 4)
-          BigChoiceRow(
-            choices: [
-              for (final g in genres.skip(i).take(4))
-                genreChoice(
-                  l10n,
-                  g,
-                  chosen: g.id == chosenId,
-                  onTap: () => onChanged(g.id == chosenId ? null : g.id),
+        for (var i = 0; i < choices.length; i += 4)
+          if (choices.length - i == 1)
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: choices[i],
+                  ),
                 ),
-            ],
-          ),
+                const Spacer(flex: 2),
+              ],
+            )
+          else
+            BigChoiceRow(choices: choices.skip(i).take(4).toList()),
       ],
     );
   }
