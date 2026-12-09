@@ -15,7 +15,6 @@ void main() {
   late List<double> starts;
   late List<double> ends;
   late List<ExcludeRangeDraft> marks;
-  late List<double> aparts;
 
   double at(num seconds) => seconds / 192;
 
@@ -35,7 +34,6 @@ void main() {
     starts = [];
     ends = [];
     marks = [];
-    aparts = [];
     await pumpAtTextScale(
       tester,
       theme: AppTheme.lightTheme,
@@ -57,7 +55,6 @@ void main() {
           marking: marking,
           markedLength: const Duration(seconds: 22),
           onMarkingChanged: marks.add,
-          onDiscsApart: aparts.add,
           takenOut: takenOut,
           parts: parts,
         ),
@@ -69,46 +66,94 @@ void main() {
   ScrollPosition scrollPosition(WidgetTester tester) =>
       tester.state<ScrollableState>(find.byType(Scrollable)).position;
 
-  testWidgets('it says how much of the recording two discs apart cover, '
-      'narrower at each zoom', (tester) async {
-    await pumpCard(tester);
-    final wide = aparts.last;
-    await tester.tap(find.text('2×'));
-    await tester.pump();
-    final twice = aparts.last;
-    await tester.tap(find.text('4×'));
-    await tester.pump();
+  group('the two discs of a stretch', () {
+    double centre(WidgetTester tester, Key key) =>
+        tester.getCenter(find.byKey(key)).dx;
 
-    expect(wide, greaterThan(0.1));
-    expect(twice, closeTo(wide / 2, 0.001));
-    expect(aparts.last, closeTo(wide / 4, 0.001));
-  });
+    testWidgets('close together sit outside their lines, apart', (
+      tester,
+    ) async {
+      await pumpCard(tester, marking: (start: at(90), end: at(90.5)));
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
+      final line = wave.left + wave.width * at(90);
 
-  testWidgets('a stretch opened at 2× scrolls so both discs show', (
-    tester,
-  ) async {
-    await pumpCard(tester);
-    await tester.tap(find.text('2×'));
-    await tester.pump();
-    await pumpCard(tester, marking: (start: at(150), end: at(190)));
-    await tester.pumpAndSettle();
-    final wave = tester.getRect(find.byType(SingleChildScrollView));
+      final start = centre(tester, kStretchStartDiscKey);
+      final end = centre(tester, kStretchEndDiscKey);
 
-    for (final key in [kStretchStartDiscKey, kStretchEndDiscKey]) {
-      final x = tester.getCenter(find.byKey(key)).dx;
-      expect(x, inInclusiveRange(wave.left, wave.right));
-    }
-  });
+      expect(start, lessThan(line));
+      expect(end, greaterThan(line));
+      expect(end - start, greaterThanOrEqualTo(28));
+    });
 
-  testWidgets('discs already closer than a disc move freely, not by a jump', (
-    tester,
-  ) async {
-    await pumpCard(tester, marking: (start: at(90), end: at(91)));
-    final wave = tester.getRect(find.byType(SingleChildScrollView));
+    testWidgets('wide enough sit under their lines', (tester) async {
+      await pumpCard(tester, marking: (start: at(20), end: at(100)));
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
 
-    await tester.drag(find.byKey(kStretchEndDiscKey), const Offset(5, 0));
+      expect(
+        centre(tester, kStretchStartDiscKey),
+        closeTo(wave.left + wave.width * at(20), 0.5),
+      );
+      expect(
+        centre(tester, kStretchEndDiscKey),
+        closeTo(wave.left + wave.width * at(100), 0.5),
+      );
+    });
 
-    expect((marks.last.end - at(91)) * wave.width, closeTo(5, 1));
+    testWidgets('at the very start stay inside the card, apart', (
+      tester,
+    ) async {
+      await pumpCard(tester, marking: (start: 0, end: at(0.5)));
+      final card = tester.getRect(find.byType(CutWaveCard));
+
+      final start = centre(tester, kStretchStartDiscKey);
+      final end = centre(tester, kStretchEndDiscKey);
+
+      expect(start - 14, greaterThanOrEqualTo(card.left));
+      expect(end - start, greaterThanOrEqualTo(28));
+    });
+
+    testWidgets('at the very end stay inside the card, apart', (tester) async {
+      await pumpCard(tester, marking: (start: at(191.5), end: 1));
+      final card = tester.getRect(find.byType(CutWaveCard));
+
+      final start = centre(tester, kStretchStartDiscKey);
+      final end = centre(tester, kStretchEndDiscKey);
+
+      expect(end + 14, lessThanOrEqualTo(card.right));
+      expect(end - start, greaterThanOrEqualTo(28));
+    });
+
+    testWidgets('close together can each be dragged on its own', (
+      tester,
+    ) async {
+      await pumpCard(tester, marking: (start: at(90), end: at(91)));
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
+
+      await tester.drag(find.byKey(kStretchStartDiscKey), const Offset(-10, 0));
+      final moved = marks.last.start;
+      await tester.drag(find.byKey(kStretchEndDiscKey), const Offset(10, 0));
+
+      expect((moved - at(90)) * wave.width, closeTo(-10, 1));
+      expect((marks.last.end - at(91)) * wave.width, closeTo(10, 1));
+    });
+
+    testWidgets('can be brought as near as 250 ms, at each zoom', (
+      tester,
+    ) async {
+      await pumpCard(tester, marking: (start: at(20), end: at(100)));
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
+      for (final zoom in ['1×', '2×', '4×']) {
+        await tester.tap(find.text(zoom));
+        await tester.pump();
+
+        await tester.drag(
+          find.byKey(kStretchEndDiscKey),
+          Offset(-wave.width * 4, 0),
+        );
+
+        expect(marks.last.end - marks.last.start, closeTo(0.25 / 192, 1e-9));
+      }
+    });
   });
 
   testWidgets('a tap on the wave seeks to the tapped fraction', (tester) async {
@@ -353,27 +398,6 @@ void main() {
 
     expect(startStop, closeTo(12, 0.01));
     expect(marks.last.end * 192, closeTo(178, 0.01));
-  });
-
-  testWidgets('while marking, a disc stops before it lands on the other', (
-    tester,
-  ) async {
-    await pumpCard(
-      tester,
-      locale: const Locale('pt'),
-      marking: (start: at(20), end: at(100)),
-    );
-    final wave = tester.getRect(find.byType(SingleChildScrollView));
-
-    await tester.drag(
-      find.bySemanticsLabel('Começo do trecho'),
-      Offset(wave.width, 0),
-    );
-
-    expect(
-      (marks.last.end - marks.last.start) * wave.width,
-      greaterThanOrEqualTo(44 - 0.01),
-    );
   });
 
   testWidgets(

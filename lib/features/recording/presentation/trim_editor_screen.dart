@@ -77,7 +77,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   final Stopwatch _sinceLocalSeek = Stopwatch();
 
   ExcludeRangeDraft? _excludeDraft;
-  double _discsApart = 0;
 
   bool _saving = false;
   final Object _failedSave = Object();
@@ -875,14 +874,12 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
                     ? Duration.zero
                     : state.shownLength(_excludeDraft!),
                 onMarkingChanged: (d) => setState(() => _excludeDraft = d),
-                onDiscsApart: (apart) => _discsApart = apart,
                 takenOut: state.takenOut,
                 onTakeOut: state.isSaving
                     ? null
                     : () => setState(
                         () => _excludeDraft = state.offeredStretch(
                           _transportPosition,
-                          apart: _discsApart,
                         ),
                       ),
                 divided: state.countedSplits.isNotEmpty,

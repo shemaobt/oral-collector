@@ -68,7 +68,6 @@ class CutWaveCard extends StatefulWidget {
     this.marking,
     this.markedLength = Duration.zero,
     this.onMarkingChanged,
-    this.onDiscsApart,
     this.takenOut = const [],
     this.parts = const [],
   });
@@ -85,7 +84,6 @@ class CutWaveCard extends StatefulWidget {
   final ExcludeRangeDraft? marking;
   final Duration markedLength;
   final ValueChanged<ExcludeRangeDraft>? onMarkingChanged;
-  final ValueChanged<double>? onDiscsApart;
   final List<ExcludedRange> takenOut;
   final List<WavePart> parts;
 
@@ -98,8 +96,6 @@ class _CutWaveCardState extends State<CutWaveCard> {
   final _content = GlobalKey();
   int _zoomIndex = 0;
   double _grab = 0;
-  double _apart = 0;
-  bool _framed = false;
 
   @override
   void dispose() {
@@ -110,20 +106,6 @@ class _CutWaveCardState extends State<CutWaveCard> {
   void _keepPlayheadInView(double viewport) {
     if (!_scroll.hasClients) return;
     final content = viewport * waveZooms[_zoomIndex];
-    final marking = widget.marking;
-    if (marking == null) _framed = false;
-    if (marking != null && !_framed) {
-      _framed = true;
-      final from = marking.start * content;
-      final to = marking.end * content;
-      if (from < _scroll.offset || to > _scroll.offset + viewport) {
-        _scroll.jumpTo(
-          ((from + to) / 2 - viewport / 2).clamp(0.0, content - viewport),
-        );
-      }
-      return;
-    }
-    if (marking != null) return;
     final x = widget.playheadFraction * content;
     if (x >= _scroll.offset && x <= _scroll.offset + viewport) return;
     _scroll.jumpTo((x - viewport / 2).clamp(0.0, content - viewport));
@@ -142,12 +124,13 @@ class _CutWaveCardState extends State<CutWaveCard> {
     required bool isStart,
     required double content,
     required double viewport,
-    required bool rtl,
     required ValueChanged<double>? onChanged,
+    double? at,
   }) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final offset = _scroll.hasClients ? _scroll.offset : 0.0;
     final fromStart = fraction * content - offset;
-    final x = (rtl ? viewport - fromStart : fromStart) + _inset;
+    final x = at ?? (rtl ? viewport - fromStart : fromStart) + _inset;
     final inView = fromStart >= 0 && fromStart <= viewport;
     final box = (x - kRangeTouchSize / 2).clamp(
       0.0,
@@ -190,6 +173,35 @@ class _CutWaveCardState extends State<CutWaveCard> {
         ),
       ),
     );
+  }
+
+  ({double start, double end}) _discCentres(
+    ExcludeRangeDraft m,
+    double content,
+    double viewport,
+    bool rtl,
+  ) {
+    final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+    double lineX(double f) {
+      final from = f * content - offset;
+      return (rtl ? viewport - from : from) + _inset;
+    }
+
+    final a = lineX(m.start);
+    final b = lineX(m.end);
+    if ((a - b).abs() >= 2 * kRangeDiscSize) return (start: a, end: b);
+    final lo = kRangeDiscSize / 2;
+    final hi = viewport + 2 * _inset - kRangeDiscSize / 2;
+    var left = (math.min(a, b) - kRangeTouchSize / 2).clamp(lo, hi);
+    var right = (math.max(a, b) + kRangeTouchSize / 2).clamp(lo, hi);
+    if (right - left < kRangeTouchSize) {
+      if (left <= lo) {
+        right = left + kRangeTouchSize;
+      } else {
+        left = right - kRangeTouchSize;
+      }
+    }
+    return a <= b ? (start: left, end: right) : (start: right, end: left);
   }
 
   Widget _dashedLine({
@@ -263,10 +275,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
 
   void _moveMarking({double? start, double? end}) {
     final m = widget.marking!;
-    final gap = math.max(
-      minSplitGapFraction(widget.total),
-      math.min(_apart, m.end - m.start),
-    );
+    final gap = minSplitGapFraction(widget.total);
     widget.onMarkingChanged?.call((
       start: start == null
           ? m.start
@@ -304,8 +313,6 @@ class _CutWaveCardState extends State<CutWaveCard> {
               builder: (context, constraints) {
                 final viewport = constraints.maxWidth - 2 * _inset;
                 final content = viewport * waveZooms[_zoomIndex];
-                _apart = kRangeTouchSize / content;
-                widget.onDiscsApart?.call(_apart);
                 final peaks = peaksForWidth(widget.bars, content);
                 final shown = rtl ? peaks.reversed.toList() : peaks;
                 WidgetsBinding.instance.addPostFrameCallback(
@@ -487,7 +494,6 @@ class _CutWaveCardState extends State<CutWaveCard> {
                                 isStart: true,
                                 content: content,
                                 viewport: viewport,
-                                rtl: rtl,
                                 onChanged: widget.onStartChanged,
                               ),
                               _disc(
@@ -497,28 +503,37 @@ class _CutWaveCardState extends State<CutWaveCard> {
                                 isStart: false,
                                 content: content,
                                 viewport: viewport,
-                                rtl: rtl,
                                 onChanged: widget.onEndChanged,
                               ),
                             ] else ...[
                               _disc(
                                 key: kStretchStartDiscKey,
+                                at: _discCentres(
+                                  marking,
+                                  content,
+                                  viewport,
+                                  rtl,
+                                ).start,
                                 label: l10n.trim_stretchStartDisc,
                                 fraction: marking.start,
                                 isStart: true,
                                 content: content,
                                 viewport: viewport,
-                                rtl: rtl,
                                 onChanged: (f) => _moveMarking(start: f),
                               ),
                               _disc(
                                 key: kStretchEndDiscKey,
+                                at: _discCentres(
+                                  marking,
+                                  content,
+                                  viewport,
+                                  rtl,
+                                ).end,
                                 label: l10n.trim_stretchEndDisc,
                                 fraction: marking.end,
                                 isStart: false,
                                 content: content,
                                 viewport: viewport,
-                                rtl: rtl,
                                 onChanged: (f) => _moveMarking(end: f),
                               ),
                             ],
