@@ -550,6 +550,81 @@ void main() {
     },
   );
 
+  group('on a wide window the notice is a card beside the menu', () {
+    Rect cardOf(WidgetTester tester, String sentence) => tester.getRect(
+      find
+          .ancestor(of: find.text(sentence), matching: find.byType(CustomPaint))
+          .first,
+    );
+
+    void window(WidgetTester tester, double width) {
+      tester.view.physicalSize = Size(width, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    testWidgets('at 1280 it is at most 480 wide, centred past the menu', (
+      tester,
+    ) async {
+      window(tester, 1280);
+      await _pump(tester, word: 'Desfazer', onUndo: (_) {});
+      await _show(tester);
+
+      final card = cardOf(tester, 'Saved 1');
+      expect(card.width, lessThanOrEqualTo(480));
+      expect(card.left, greaterThanOrEqualTo(232));
+      expect(card.center.dx, (232 + 1280) / 2);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a long sentence wraps inside the card, «Desfazer» whole', (
+      tester,
+    ) async {
+      window(tester, 1280);
+      final sentence = List.filled(30, 'word').join(' ');
+      await tester.pumpWidget(
+        _app(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showQuickNotice(
+                context,
+                sentence,
+                action: QuickNoticeAction.undo(() {}),
+              ),
+              child: const Text('show'),
+            ),
+          ),
+        ),
+      );
+      await _show(tester);
+
+      final card = cardOf(tester, sentence);
+      expect(card.width, lessThanOrEqualTo(480));
+      expect(tester.getRect(find.text(sentence)).height, greaterThan(40));
+      expect(
+        card.contains(tester.getRect(find.text('Desfazer')).bottomRight),
+        isTrue,
+      );
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('below 1024 it spans the window with a 16 margin', (
+      tester,
+    ) async {
+      window(tester, 1000);
+      await _pump(tester);
+      await _show(tester);
+
+      final card = cardOf(tester, 'Saved 1');
+      expect(card.left, 16);
+      expect(card.right, 1000 - 16);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+  });
+
   testWidgets('a notice stands 10 above the keyboard', (tester) async {
     _phone(tester, inset: 300);
     await _pump(tester);

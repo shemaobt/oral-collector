@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import 'app_shell.dart';
+import 'app_shell/web_sidebar.dart';
 import 'brush_sign.dart';
 import 'hand_cut_rect.dart';
 import 'pressable.dart';
@@ -16,6 +18,7 @@ const double _minHeight = 52;
 const double _signGap = 10;
 const double _actionHeight = 44;
 const double _actionEnd = 6;
+const double _cardMaxWidth = 480;
 
 enum QuickNoticeTone { calm, failed }
 
@@ -345,11 +348,13 @@ class _QuickNoticeState extends State<_QuickNotice>
       context,
     ).textTheme.bodyMedium!.copyWith(fontSize: 15, color: widget.ink);
 
+    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+
     return ValueListenableBuilder(
       valueListenable: widget.floor,
       builder: (context, floor, child) => Positioned(
-        left: SpacingScale.s16,
-        right: SpacingScale.s16,
+        left: wide ? WebSidebar.width : 0,
+        right: 0,
         bottom:
             [
               floor,
@@ -357,7 +362,17 @@ class _QuickNoticeState extends State<_QuickNotice>
               MediaQuery.viewInsetsOf(context).bottom,
             ].reduce(math.max) +
             _lift,
-        child: child!,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s16),
+          child: wide
+              ? Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: _cardMaxWidth),
+                    child: IntrinsicWidth(child: child!),
+                  ),
+                )
+              : child,
+        ),
       ),
       child: AnimatedBuilder(
         animation: _controller,
