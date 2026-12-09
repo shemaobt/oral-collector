@@ -1,0 +1,32 @@
+#!/usr/bin/env sh
+# Walks the main journey on the connected device in profile mode and writes
+# build/journey_speed.json. Never against production: BACKEND_URL is required.
+# Optional DEVICE picks the device (`flutter devices`).
+set -eu
+
+if [ -z "${BACKEND_URL:-}" ]; then
+  echo "BACKEND_URL is required: without it the build talks to production." >&2
+  exit 1
+fi
+if [ -z "${JOURNEY_EMAIL:-}" ] || [ -z "${JOURNEY_PASSWORD:-}" ]; then
+  echo "JOURNEY_EMAIL and JOURNEY_PASSWORD are required: the test account signs in." >&2
+  exit 1
+fi
+
+if [ -d .fvm ] && command -v fvm >/dev/null 2>&1; then
+  flutter="fvm flutter"
+else
+  flutter="flutter"
+fi
+
+# Unquoted on purpose: $flutter is a command plus its optional prefix word.
+# shellcheck disable=SC2086
+$flutter drive --profile --no-dds \
+  ${DEVICE:+-d "$DEVICE"} \
+  --driver=test_driver/integration_test.dart \
+  --target=integration_test/main_journey_test.dart \
+  --dart-define=BACKEND_URL="$BACKEND_URL" \
+  --dart-define=JOURNEY_EMAIL="$JOURNEY_EMAIL" \
+  --dart-define=JOURNEY_PASSWORD="$JOURNEY_PASSWORD"
+
+echo "Summary: build/journey_speed.json"
