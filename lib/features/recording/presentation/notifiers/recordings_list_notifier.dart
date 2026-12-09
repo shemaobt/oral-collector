@@ -152,10 +152,35 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     return [
       for (final r in list)
         _withUnsettledUpload(
-          owed == null ? r : _withOutbox(r, owed),
+          _withOwedClassification(owed == null ? r : _withOutbox(r, owed)),
           unsettled,
         ),
     ];
+  }
+
+  /// What the person answered, on the server's copy that still holds the old
+  /// answer: the page reads the device's genre and way of speaking for the
+  /// fields the row owes, so the list has to as well.
+  LocalRecordingEntity _withOwedClassification(LocalRecordingEntity r) {
+    if (!r.hasPendingMetadata ||
+        r.metadataSyncStatus != MetadataSyncStatus.pending) {
+      return r;
+    }
+    final held = state.device.where(
+      (d) => d.id != r.id && d.serverId == r.serverId,
+    );
+    if (held.isEmpty) return r;
+    final device = held.first;
+    final genre = r.pendingMetadataFields.contains(PendingMetadataField.genre)
+        ? device.genreId
+        : r.genreId;
+    final register =
+        r.pendingMetadataFields.contains(PendingMetadataField.register)
+        ? device.registerId
+        : r.registerId;
+    return genre == r.genreId && register == r.registerId
+        ? r
+        : r.copyWith(genreId: genre, registerId: register);
   }
 
   void _remarkDevice() =>

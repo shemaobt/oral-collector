@@ -316,6 +316,30 @@ void main() {
       );
     });
 
+    test(
+      'a refused answer shows the server\'s copy, as the flags decide',
+      () async {
+        await onDevice(
+          'refused',
+          7,
+          serverId: 's-refused',
+          metadataStatus: MetadataSyncStatus.failedForbidden,
+          owedJson: encodePendingMetadataFields({
+            PendingMetadataField.storyteller,
+          }),
+        );
+        final container = makeContainer();
+        answer('proj-1', [_onServer('s-refused', 7)]);
+        await settled(container);
+
+        final first = container
+            .read(latestRecordingsProvider)
+            .requireValue
+            .first;
+        expect(first.recording.hasPendingMetadata, isFalse);
+      },
+    );
+
     test('a late answer of the previous project never shows', () async {
       await onDevice('other-device', 2, projectId: 'proj-2');
       final container = makeContainer();

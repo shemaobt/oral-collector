@@ -33,6 +33,8 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
@@ -366,4 +368,76 @@ void main() {
     expect(sync.syncProgress, 0);
     expect(sync.blockReason, SyncBlockReason.wifiOnly);
   });
+  test(
+    'a classification owed to the server reads as given, not missing',
+    () async {
+      await repo.insertRecording(
+        LocalRecordingsCompanion.insert(
+          id: 'rec-2',
+          projectId: _project.id,
+          genreId: 'genre-2',
+          registerId: const Value('reg-2'),
+          durationSeconds: const Value(30.0),
+          fileSizeBytes: const Value(1024),
+          format: const Value('m4a'),
+          localFilePath: '/tmp/rec-2.m4a',
+          recordedAt: DateTime(2026, 1, 2),
+          uploadStatus: const Value('uploaded'),
+          serverId: const Value('srv-2'),
+          cleaningStatus: const Value('none'),
+          userId: const Value('A'),
+          metadataEditedByUserId: const Value('A'),
+          metadataSyncStatus: const Value(MetadataSyncStatus.pending),
+          pendingMetadataJson: Value(
+            encodePendingMetadataFields(const {
+              PendingMetadataField.genre,
+              PendingMetadataField.register,
+            }),
+          ),
+        ),
+      );
+      when(
+        () => api.listRecordings(
+          any(),
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+          filter: any(named: 'filter'),
+        ),
+      ).thenAnswer(
+        (_) async => [
+          ServerRecording(
+            id: 'srv-2',
+            projectId: _project.id,
+            genreId: 'unclassified',
+            durationSeconds: 30,
+            fileSizeBytes: 1024,
+            format: 'm4a',
+            uploadStatus: 'uploaded',
+            cleaningStatus: 'none',
+            recordedAt: DateTime(2026, 1, 2),
+            reviewFlags: const [
+              ReviewFlag(code: 'missing_classification', origin: 'system'),
+            ],
+          ),
+        ],
+      );
+
+      await loadList();
+      await _pumpUntil(
+        () => container
+            .read(recordingsListNotifierProvider)
+            .device
+            .any((r) => r.id == 'rec-2'),
+      );
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+
+      final row = container
+          .read(recordingsListNotifierProvider)
+          .recordings
+          .firstWhere((r) => r.serverId == 'srv-2');
+      expect(whatIsMissing(row), isEmpty);
+    },
+  );
 }
