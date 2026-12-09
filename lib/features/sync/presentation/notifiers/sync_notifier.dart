@@ -229,7 +229,8 @@ class SyncNotifier extends Notifier<SyncState> {
     }
 
     final send = syncOne(recordingId, onNameAnswered: answer);
-    await Future.any([answered.future, send]);
+    unawaited(send.whenComplete(answer));
+    await answered.future;
   }
 
   /// Both flags are persisted: they were state-only, so a device parked on

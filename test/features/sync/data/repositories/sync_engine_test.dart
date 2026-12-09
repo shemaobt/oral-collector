@@ -1720,48 +1720,71 @@ void main() {
   });
 
   group('uploadSingle', () {
-    test('says the name is answered while the audio is still going', () async {
-      final testFile = File('${tempDir.path}/answered.m4a');
-      testFile.writeAsBytesSync(Uint8List(1024));
-      stubRepoForUpload(testFile.path);
-      when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      final audio = Completer<http.Response>();
-      final httpClient = MockClient((request) {
-        if (request.url.host == 'storage.googleapis.com') return audio.future;
-        return answerSuccess(request);
-      });
-      final engine = buildEngine(httpClient);
-      final answered = Completer<void>();
+    test(
+      'says the name is answered once the server took it, audio still going',
+      () async {
+        final testFile = File('${tempDir.path}/answered.m4a');
+        testFile.writeAsBytesSync(Uint8List(1024));
+        stubRepoForUpload(testFile.path);
+        when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
+        final audio = Completer<http.Response>();
+        final httpClient = MockClient((request) {
+          if (request.url.host == 'storage.googleapis.com') return audio.future;
+          return answerSuccess(request);
+        });
+        final engine = buildEngine(httpClient);
+        final answered = Completer<void>();
+        Set<String?> serverIdsThen = {};
 
-      final send = engine.uploadSingle(
-        'rec-1',
-        onNameAnswered: answered.complete,
-      );
+        final send = engine.uploadSingle(
+          'rec-1',
+          onNameAnswered: () {
+            serverIdsThen = {
+              for (final c
+                  in recordedUpdates['rec-1'] ?? <LocalRecordingsCompanion>[])
+                if (c.serverId.present) c.serverId.value,
+            };
+            answered.complete();
+          },
+        );
 
-      await answered.future.timeout(const Duration(seconds: 5));
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
-      audio.complete(http.Response('', 200));
-      await send;
-      verify(
-        () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
-      ).called(1);
-      httpClient.close();
-    });
+        await answered.future.timeout(const Duration(seconds: 5));
+        expect(serverIdsThen, {'srv-1'});
+        verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
+        audio.complete(http.Response('', 200));
+        await send;
+        verify(
+          () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+        ).called(1);
+        httpClient.close();
+      },
+    );
 
-    test('says the name is answered when the server refuses it', () async {
-      final testFile = File('${tempDir.path}/refused.m4a');
-      testFile.writeAsBytesSync(Uint8List(1024));
-      stubRepoForUpload(testFile.path);
-      when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      final httpClient = createStatusOnCreate(409);
-      final engine = buildEngine(httpClient);
-      var answers = 0;
+    test(
+      'says the name is answered only after a refused name is parked',
+      () async {
+        final testFile = File('${tempDir.path}/refused.m4a');
+        testFile.writeAsBytesSync(Uint8List(1024));
+        stubRepoForUpload(testFile.path);
+        when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
+        final httpClient = createStatusOnCreate(409);
+        final engine = buildEngine(httpClient);
+        final statusesThen = <List<String?>>[];
 
-      await engine.uploadSingle('rec-1', onNameAnswered: () => answers++);
+        await engine.uploadSingle(
+          'rec-1',
+          onNameAnswered: () => statusesThen.add([
+            for (final c
+                in recordedUpdates['rec-1'] ?? <LocalRecordingsCompanion>[])
+              if (c.uploadStatus.present) c.uploadStatus.value,
+          ]),
+        );
 
-      expect(answers, 1);
-      httpClient.close();
-    });
+        expect(statusesThen, hasLength(1));
+        expect(statusesThen.single, contains('failed_conflict'));
+        httpClient.close();
+      },
+    );
 
     test('uploads only the specified recording', () async {
       final testFile = File('${tempDir.path}/single.m4a');
