@@ -6,16 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/errors/app_exception.dart';
-import '../../../core/l10n/locale_provider.dart';
 import '../../../core/router/navigation.dart';
 import '../../../core/router/tab_visits.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
-import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/arrive.dart';
 import '../../../shared/widgets/clay_bar.dart';
-import '../../../shared/widgets/locale_picker_sheet.dart';
 import '../../../shared/widgets/updating_line.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
@@ -82,13 +79,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     super.initState();
     Future.microtask(() {
       ref.read(homeNotifierProvider.notifier).refreshAll();
-      _fetchAndAskLocale();
+      _fetchRemoteData();
     });
   }
-
-  void _fetchAndAskLocale() => _fetchRemoteData().then((fetched) {
-    if (fetched) _checkFirstLoginLocale();
-  });
 
   Future<bool> _fetchRemoteData() {
     if (!ref.read(syncNotifierProvider).isOnline) return Future.value(false);
@@ -103,25 +96,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
       _fetchStatsIfNeeded();
       return true;
     });
-  }
-
-  void _checkFirstLoginLocale() {
-    if (!mounted) return;
-    final hasPreference = ref.read(localeProvider) != null;
-    if (!hasPreference) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        showAppSheet(
-          context: context,
-          isDismissible: false,
-          isScrollControlled: true,
-          useSafeArea: true,
-          scrollable: false,
-          constraints: const BoxConstraints(maxWidth: 600),
-          builder: (_) => const LocalePickerSheet(closable: false),
-        );
-      });
-    }
   }
 
   void _fetchStatsIfNeeded() {
@@ -264,7 +238,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
   void _listen() {
     ref.listen(syncNotifierProvider.select((s) => s.isOnline), (prev, next) {
       if (next && prev == false) {
-        _fetchAndAskLocale();
+        _fetchRemoteData();
       }
     });
 
