@@ -358,7 +358,8 @@ Path: @/lib/features/recording/data
     `waveformLoaderProvider`) wraps `WaveformExtractor.extractPeaks`. The
     widget calls it during load so the ffmpeg-backed peak extraction can
     be faked in widget tests (which cannot run ffmpeg); an empty result
-    lets the caller fall back to a synthetic waveform.
+    lets the caller fall back to a synthetic waveform. The decoded file is
+    read and reduced to bars through `compute`, off the UI isolate.
   - `services/recording_split_persister.dart` additionally exposes a
     `RecordingSplitPersisterFactory` typedef + `recordingSplitPersisterProvider`
     so the notifier hands off to a fake persister in tests. The persister
