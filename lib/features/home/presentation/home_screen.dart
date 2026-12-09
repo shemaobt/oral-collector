@@ -31,6 +31,7 @@ import 'notifiers/home_state.dart';
 import 'notifiers/latest_recordings_provider.dart';
 import 'widgets/falta_fazer.dart';
 import 'widgets/genres_hours_card.dart';
+import 'widgets/home_blocks_not_read.dart';
 import 'widgets/home_not_loaded.dart';
 import 'widgets/home_still_shapes.dart';
 import 'widgets/home_top.dart';
@@ -96,6 +97,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
       ref.read(genreNotifierProvider.notifier).fetchGenres();
       _fetchStatsIfNeeded();
     });
+  }
+
+  void _retry() {
+    ref.invalidate(latestRecordingsOfProvider);
+    unawaited(_askServer());
   }
 
   void _fetchStatsIfNeeded() {
@@ -454,6 +460,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
           },
         ),
       ),
+      if (activeProject != null)
+        SliverToBoxAdapter(
+          child: HomeBlocksNotRead(
+            projectId: activeProject.id,
+            padding: section,
+            onRetry: _retry,
+          ),
+        ),
       if (!noProject)
         SliverToBoxAdapter(
           child: SizedBox(height: AppShell.scrollPaddingFor(context)),

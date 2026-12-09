@@ -29,6 +29,7 @@ class StatsNotifier extends Notifier<StatsState> {
         genreStats: genreStats,
         isLoading: false,
         answeredFor: projectId,
+        failed: false,
       );
     } on UnauthorizedException {
       state = state.copyWith(isLoading: false);
@@ -42,7 +43,10 @@ class StatsNotifier extends Notifier<StatsState> {
             .catchError((_) => false, test: (e) => e is Exception),
       );
     } on Exception {
-      state = state.copyWith(isLoading: false);
+      state = state.copyWith(
+        isLoading: false,
+        failed: state.answeredFor != projectId,
+      );
     }
   }
 }
