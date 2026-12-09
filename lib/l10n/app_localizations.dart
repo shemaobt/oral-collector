@@ -4154,12 +4154,6 @@ abstract class AppLocalizations {
   /// **'Don\'t close the app. The form opens next.'**
   String get recording_dontCloseSaveNext;
 
-  /// Short uppercase tag — combining segments stage
-  ///
-  /// In en, this message translates to:
-  /// **'COMBINING'**
-  String get recording_stageShortCombining;
-
   /// Quick notice when a stopped recording was saved with reduced sound quality
   ///
   /// In en, this message translates to:
@@ -4868,47 +4862,11 @@ abstract class AppLocalizations {
   /// **'Discard'**
   String get recovery_discard;
 
-  /// No description provided for @recovery_review.
-  ///
-  /// In en, this message translates to:
-  /// **'Review'**
-  String get recovery_review;
-
   /// No description provided for @recovery_discardAll.
   ///
   /// In en, this message translates to:
   /// **'Discard all'**
   String get recovery_discardAll;
-
-  /// No description provided for @recovery_discardAllTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard all recordings?'**
-  String get recovery_discardAllTitle;
-
-  /// No description provided for @recovery_discardAllBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recording will be permanently deleted.} other{{count} recordings will be permanently deleted.}}'**
-  String recovery_discardAllBody(int count);
-
-  /// No description provided for @recovery_newBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'NEW'**
-  String get recovery_newBadge;
-
-  /// No description provided for @recovery_mostRecent.
-  ///
-  /// In en, this message translates to:
-  /// **'Most recent'**
-  String get recovery_mostRecent;
-
-  /// No description provided for @recovery_recordingNumbered.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording {number}'**
-  String recovery_recordingNumbered(int number);
 
   /// No description provided for @format_yesterday.
   ///
@@ -4945,30 +4903,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete details'**
   String get recording_completeFicha;
-
-  /// Title of the guided completion sheet (ENG-374).
-  ///
-  /// In en, this message translates to:
-  /// **'Complete the details'**
-  String get recording_completeFichaTitle;
-
-  /// Subtitle of the guided completion sheet: how many steps it holds, plus the reassurance that the user may leave and return.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 detail is still open. Fill it in now, or come back to it later.} other{{count} details are still open. Fill them in now, or come back to them later.}}'**
-  String recording_completeFichaSubtitle(int count);
-
-  /// Primary action of the completion sheet when no step has been resolved yet.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get recording_completeFichaStart;
-
-  /// Primary action of the completion sheet once at least one step has been resolved.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get recording_completeFichaContinue;
 
   /// Step title: the recording has no genre/register yet. Names the gap, never blames the user.
   ///

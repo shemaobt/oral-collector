@@ -2715,9 +2715,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا تغلق التطبيق. ستُفتح البطاقة بعد ذلك.';
 
   @override
-  String get recording_stageShortCombining => 'الدمج';
-
-  @override
   String get recording_savedQualityReduced =>
       'تم الحفظ. ربما فقد الصوت بعض جودته.';
 
@@ -3135,39 +3132,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recovery_discard => 'تجاهل';
 
   @override
-  String get recovery_review => 'مراجعة';
-
-  @override
   String get recovery_discardAll => 'تجاهل الكل';
-
-  @override
-  String get recovery_discardAllTitle => 'تجاهل كل التسجيلات؟';
-
-  @override
-  String recovery_discardAllBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'سيتم حذف $count تسجيل نهائيًا.',
-      many: 'سيتم حذف $count تسجيلاً نهائيًا.',
-      few: 'سيتم حذف $count تسجيلات نهائيًا.',
-      two: 'سيتم حذف تسجيلين نهائيًا.',
-      one: 'سيتم حذف تسجيل واحد نهائيًا.',
-      zero: 'لن يتم حذف أي تسجيل.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recovery_newBadge => 'جديد';
-
-  @override
-  String get recovery_mostRecent => 'الأحدث';
-
-  @override
-  String recovery_recordingNumbered(int number) {
-    return 'التسجيل $number';
-  }
 
   @override
   String get format_yesterday => 'أمس';
@@ -3186,26 +3151,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_completeFicha => 'أكمل البيانات';
-
-  @override
-  String get recording_completeFichaTitle => 'أكمل البيانات';
-
-  @override
-  String recording_completeFichaSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count حقول ما زالت ناقصة. أكملها الآن أو عد إليها لاحقاً.',
-      one: 'حقل واحد ما زال ناقصاً. أكمله الآن أو عد إليه لاحقاً.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recording_completeFichaStart => 'ابدأ';
-
-  @override
-  String get recording_completeFichaContinue => 'متابعة';
 
   @override
   String get recording_pendencyClassification => 'غير مصنف';

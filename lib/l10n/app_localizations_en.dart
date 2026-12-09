@@ -2621,9 +2621,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Don\'t close the app. The form opens next.';
 
   @override
-  String get recording_stageShortCombining => 'COMBINING';
-
-  @override
   String get recording_savedQualityReduced =>
       'Saved. The sound may have lost quality.';
 
@@ -3038,35 +3035,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recovery_discard => 'Discard';
 
   @override
-  String get recovery_review => 'Review';
-
-  @override
   String get recovery_discardAll => 'Discard all';
-
-  @override
-  String get recovery_discardAllTitle => 'Discard all recordings?';
-
-  @override
-  String recovery_discardAllBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count recordings will be permanently deleted.',
-      one: '1 recording will be permanently deleted.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recovery_newBadge => 'NEW';
-
-  @override
-  String get recovery_mostRecent => 'Most recent';
-
-  @override
-  String recovery_recordingNumbered(int number) {
-    return 'Recording $number';
-  }
 
   @override
   String get format_yesterday => 'Yesterday';
@@ -3085,27 +3054,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_completeFicha => 'Complete details';
-
-  @override
-  String get recording_completeFichaTitle => 'Complete the details';
-
-  @override
-  String recording_completeFichaSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count details are still open. Fill them in now, or come back to them later.',
-      one: '1 detail is still open. Fill it in now, or come back to it later.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recording_completeFichaStart => 'Start';
-
-  @override
-  String get recording_completeFichaContinue => 'Continue';
 
   @override
   String get recording_pendencyClassification => 'No classification';

@@ -683,7 +683,6 @@
   "recording_finalizationErrorBack": "뒤로",
   "recording_savingRecording": "저장 중",
   "recording_dontCloseSaveNext": "앱을 닫지 마세요. 곧 기록지가 열려요.",
-  "recording_stageShortCombining": "결합 중",
   "recording_savedQualityReduced": "저장했어요. 음질이 떨어졌을 수 있어요.",
   "recording_savingPleaseWait": "녹음을 저장하는 중이에요. 잠시만 기다려 주세요.",
   "profile_defaultMicrophone": "마이크",
@@ -837,27 +836,7 @@
   "recording_audioFileNotFound": "오디오 파일을 찾을 수 없음",
   "recovery_save": "저장",
   "recovery_discard": "삭제",
-  "recovery_review": "검토",
   "recovery_discardAll": "모두 삭제",
-  "recovery_discardAllTitle": "모든 녹음을 삭제하시겠습니까?",
-  "recovery_discardAllBody": "{count, plural, other{녹음 {count}개가 영구히 삭제됩니다.}}",
-  "@recovery_discardAllBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_newBadge": "신규",
-  "recovery_mostRecent": "가장 최근",
-  "recovery_recordingNumbered": "녹음 {number}",
-  "@recovery_recordingNumbered": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "format_yesterday": "어제",
   "recovery_backToList": "나중에",
   "common_discard": "삭제",
@@ -903,10 +882,6 @@
   "liveActivity_recordingStatus": "녹음 중",
   "liveActivity_uploadingStatus": "업로드 중",
   "recording_completeFicha": "정보 완성하기",
-  "recording_completeFichaTitle": "정보 완성하기",
-  "recording_completeFichaSubtitle": "{count, plural, =1{항목 1개가 남아 있습니다. 지금 채우거나 나중에 이어서 하세요.} other{항목 {count}개가 남아 있습니다. 지금 채우거나 나중에 이어서 하세요.}}",
-  "recording_completeFichaStart": "시작",
-  "recording_completeFichaContinue": "계속",
   "recording_pendencyClassification": "미분류",
   "recording_pendencyClassificationContext": "장르와 사용역이 이 이야기의 종류를 알려 줍니다.",
   "recording_pendencyDescription": "설명이 너무 짧음",

@@ -2646,9 +2646,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não feche o app. A ficha abre em seguida.';
 
   @override
-  String get recording_stageShortCombining => 'COMBINANDO';
-
-  @override
   String get recording_savedQualityReduced =>
       'Salva. O som pode ter perdido qualidade.';
 
@@ -3069,35 +3066,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recovery_discard => 'Descartar';
 
   @override
-  String get recovery_review => 'Revisar';
-
-  @override
   String get recovery_discardAll => 'Descartar todas';
-
-  @override
-  String get recovery_discardAllTitle => 'Descartar todas as gravações?';
-
-  @override
-  String recovery_discardAllBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count gravações serão apagadas permanentemente.',
-      one: '1 gravação será apagada permanentemente.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recovery_newBadge => 'NOVO';
-
-  @override
-  String get recovery_mostRecent => 'Mais recente';
-
-  @override
-  String recovery_recordingNumbered(int number) {
-    return 'Gravação $number';
-  }
 
   @override
   String get format_yesterday => 'Ontem';
@@ -3116,26 +3085,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_completeFicha => 'Completar ficha';
-
-  @override
-  String get recording_completeFichaTitle => 'Complete a ficha';
-
-  @override
-  String recording_completeFichaSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count campos ainda em aberto. Preencha agora ou volte depois.',
-      one: '1 campo ainda em aberto. Preencha agora ou volte depois.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recording_completeFichaStart => 'Começar';
-
-  @override
-  String get recording_completeFichaContinue => 'Continuar';
 
   @override
   String get recording_pendencyClassification => 'Sem classificação';

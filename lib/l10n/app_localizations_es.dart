@@ -2648,9 +2648,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No cierres la app. La ficha se abre enseguida.';
 
   @override
-  String get recording_stageShortCombining => 'COMBINANDO';
-
-  @override
   String get recording_savedQualityReduced =>
       'Guardada. El sonido puede haber perdido calidad.';
 
@@ -3068,35 +3065,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recovery_discard => 'Descartar';
 
   @override
-  String get recovery_review => 'Revisar';
-
-  @override
   String get recovery_discardAll => 'Descartar todas';
-
-  @override
-  String get recovery_discardAllTitle => '¿Descartar todas las grabaciones?';
-
-  @override
-  String recovery_discardAllBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count grabaciones se eliminarán permanentemente.',
-      one: '1 grabación se eliminará permanentemente.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recovery_newBadge => 'NUEVO';
-
-  @override
-  String get recovery_mostRecent => 'Más reciente';
-
-  @override
-  String recovery_recordingNumbered(int number) {
-    return 'Grabación $number';
-  }
 
   @override
   String get format_yesterday => 'Ayer';
@@ -3115,28 +3084,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_completeFicha => 'Completar ficha';
-
-  @override
-  String get recording_completeFichaTitle => 'Completa la ficha';
-
-  @override
-  String recording_completeFichaSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Quedan $count campos por completar. Puedes llenarlos ahora o volver más tarde.',
-      one:
-          'Queda 1 campo por completar. Puedes llenarlo ahora o volver más tarde.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recording_completeFichaStart => 'Empezar';
-
-  @override
-  String get recording_completeFichaContinue => 'Continuar';
 
   @override
   String get recording_pendencyClassification => 'Sin clasificar';

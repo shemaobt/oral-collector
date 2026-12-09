@@ -683,7 +683,6 @@
   "recording_finalizationErrorBack": "Go bek",
   "recording_savingRecording": "I sevim",
   "recording_dontCloseSaveNext": "Noken pasim ep. Pom bai i op bihain liklik.",
-  "recording_stageShortCombining": "BUNGIM",
   "recording_savedQualityReduced": "Em i sevim pinis. Ating saun i no gutpela olsem bipo.",
   "recording_savingPleaseWait": "Mipela i sevim rekoding. Wet liklik.",
   "profile_defaultMicrophone": "Maikrofon",
@@ -837,27 +836,7 @@
   "recording_audioFileNotFound": "I no lukim sat fail",
   "recovery_save": "Sevim",
   "recovery_discard": "Rausim",
-  "recovery_review": "Skelim",
   "recovery_discardAll": "Rausim olgeta",
-  "recovery_discardAllTitle": "Rausim olgeta rekoding?",
-  "recovery_discardAllBody": "{count, plural, other{{count} rekoding bai lus olgeta.}}",
-  "@recovery_discardAllBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_newBadge": "NUPELA",
-  "recovery_mostRecent": "Nupela tru",
-  "recovery_recordingNumbered": "Rekoding {number}",
-  "@recovery_recordingNumbered": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "format_yesterday": "Asde",
   "recovery_backToList": "I no nau",
   "common_discard": "Rausim",
@@ -903,10 +882,6 @@
   "liveActivity_recordingStatus": "Rekodim",
   "liveActivity_uploadingStatus": "Aplotim",
   "recording_completeFicha": "Pinisim ol samting",
-  "recording_completeFichaTitle": "Pinisim ol samting",
-  "recording_completeFichaSubtitle": "{count, plural, =1{1 samting i no stap yet. Yu ken putim nau o kam bek bihain.} other{{count} samting i no stap yet. Yu ken putim nau o kam bek bihain.}}",
-  "recording_completeFichaStart": "Statim",
-  "recording_completeFichaContinue": "Go het",
   "recording_pendencyClassification": "I no makim kain yet",
   "recording_pendencyClassificationContext": "Kain na rejista i soim wanem kain stori dispela i stap.",
   "recording_pendencyDescription": "Stori i sotpela tumas",

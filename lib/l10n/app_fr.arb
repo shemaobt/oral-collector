@@ -683,7 +683,6 @@
   "recording_finalizationErrorBack": "Retour",
   "recording_savingRecording": "Sauvegarde",
   "recording_dontCloseSaveNext": "Ne fermez pas l'application. La fiche s'ouvre ensuite.",
-  "recording_stageShortCombining": "ASSEMBLAGE",
   "recording_savedQualityReduced": "Enregistré. Le son a peut-être perdu en qualité.",
   "recording_savingPleaseWait": "Sauvegarde de l'enregistrement. Patientez un peu.",
   "profile_defaultMicrophone": "Microphone",
@@ -837,27 +836,7 @@
   "recording_audioFileNotFound": "Fichier audio introuvable",
   "recovery_save": "Enregistrer",
   "recovery_discard": "Supprimer",
-  "recovery_review": "Vérifier",
   "recovery_discardAll": "Tout supprimer",
-  "recovery_discardAllTitle": "Supprimer tous les enregistrements ?",
-  "recovery_discardAllBody": "{count, plural, one{{count} enregistrement sera définitivement supprimé.} other{{count} enregistrements seront définitivement supprimés.}}",
-  "@recovery_discardAllBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_newBadge": "NOUVEAU",
-  "recovery_mostRecent": "Le plus récent",
-  "recovery_recordingNumbered": "Enregistrement {number}",
-  "@recovery_recordingNumbered": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "format_yesterday": "Hier",
   "recovery_backToList": "Pas maintenant",
   "common_discard": "Ignorer",
@@ -903,10 +882,6 @@
   "liveActivity_recordingStatus": "Enregistrement",
   "liveActivity_uploadingStatus": "Téléversement",
   "recording_completeFicha": "Compléter la fiche",
-  "recording_completeFichaTitle": "Complétez la fiche",
-  "recording_completeFichaSubtitle": "{count, plural, =1{1 champ reste à remplir. Remplissez-le maintenant ou revenez plus tard.} other{{count} champs restent à remplir. Remplissez-les maintenant ou revenez plus tard.}}",
-  "recording_completeFichaStart": "Commencer",
-  "recording_completeFichaContinue": "Continuer",
   "recording_pendencyClassification": "Pas de classification",
   "recording_pendencyClassificationContext": "Le genre et le registre indiquent de quel type de récit il s'agit.",
   "recording_pendencyDescription": "Description trop courte",

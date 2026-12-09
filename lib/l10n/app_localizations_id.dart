@@ -2600,9 +2600,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Jangan tutup aplikasi. Formulir segera terbuka.';
 
   @override
-  String get recording_stageShortCombining => 'MENGGABUNGKAN';
-
-  @override
   String get recording_savedQualityReduced =>
       'Tersimpan. Kualitas suara mungkin menurun.';
 
@@ -3020,34 +3017,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get recovery_discard => 'Buang';
 
   @override
-  String get recovery_review => 'Tinjau';
-
-  @override
   String get recovery_discardAll => 'Buang semua';
-
-  @override
-  String get recovery_discardAllTitle => 'Buang semua rekaman?';
-
-  @override
-  String recovery_discardAllBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count rekaman akan dihapus permanen.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recovery_newBadge => 'BARU';
-
-  @override
-  String get recovery_mostRecent => 'Terbaru';
-
-  @override
-  String recovery_recordingNumbered(int number) {
-    return 'Rekaman $number';
-  }
 
   @override
   String get format_yesterday => 'Kemarin';
@@ -3066,26 +3036,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_completeFicha => 'Lengkapi detail';
-
-  @override
-  String get recording_completeFichaTitle => 'Lengkapi detail';
-
-  @override
-  String recording_completeFichaSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count bidang masih kosong. Isi sekarang atau lanjutkan nanti.',
-      one: '1 bidang masih kosong. Isi sekarang atau lanjutkan nanti.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recording_completeFichaStart => 'Mulai';
-
-  @override
-  String get recording_completeFichaContinue => 'Lanjutkan';
 
   @override
   String get recording_pendencyClassification => 'Belum diklasifikasi';

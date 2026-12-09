@@ -2612,9 +2612,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।';
 
   @override
-  String get recording_stageShortCombining => 'संयोजन';
-
-  @override
   String get recording_savedQualityReduced =>
       'सहेज ली गई। हो सकता है आवाज़ की गुणवत्ता घट गई हो।';
 
@@ -3030,35 +3027,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recovery_discard => 'हटाएँ';
 
   @override
-  String get recovery_review => 'समीक्षा करें';
-
-  @override
   String get recovery_discardAll => 'सभी हटाएँ';
-
-  @override
-  String get recovery_discardAllTitle => 'सभी रिकॉर्डिंग्स हटाएँ?';
-
-  @override
-  String recovery_discardAllBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count रिकॉर्डिंग्स स्थायी रूप से हटा दी जाएँगी।',
-      one: '$count रिकॉर्डिंग स्थायी रूप से हटा दी जाएगी।',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recovery_newBadge => 'नया';
-
-  @override
-  String get recovery_mostRecent => 'सबसे नई';
-
-  @override
-  String recovery_recordingNumbered(int number) {
-    return 'रिकॉर्डिंग $number';
-  }
 
   @override
   String get format_yesterday => 'कल';
@@ -3077,27 +3046,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_completeFicha => 'विवरण पूरा करें';
-
-  @override
-  String get recording_completeFichaTitle => 'विवरण पूरा करें';
-
-  @override
-  String recording_completeFichaSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count फ़ील्ड अभी बाकी हैं। इन्हें अभी भरें या बाद में पूरा करें।',
-      one: '1 फ़ील्ड अभी बाकी है। इसे अभी भरें या बाद में पूरा करें।',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recording_completeFichaStart => 'शुरू करें';
-
-  @override
-  String get recording_completeFichaContinue => 'जारी रखें';
 
   @override
   String get recording_pendencyClassification => 'कोई वर्गीकरण नहीं';

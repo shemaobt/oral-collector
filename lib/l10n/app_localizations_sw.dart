@@ -2625,9 +2625,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Usifunge programu. Fomu itafunguka mara moja.';
 
   @override
-  String get recording_stageShortCombining => 'KUUNGANISHA';
-
-  @override
   String get recording_savedQualityReduced =>
       'Imehifadhiwa. Huenda sauti imepoteza ubora.';
 
@@ -3043,35 +3040,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recovery_discard => 'Tupa';
 
   @override
-  String get recovery_review => 'Kagua';
-
-  @override
   String get recovery_discardAll => 'Tupa zote';
-
-  @override
-  String get recovery_discardAllTitle => 'Tupa rekodi zote?';
-
-  @override
-  String recovery_discardAllBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Rekodi $count zitafutwa kabisa.',
-      one: 'Rekodi $count itafutwa kabisa.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recovery_newBadge => 'MPYA';
-
-  @override
-  String get recovery_mostRecent => 'Ya hivi punde';
-
-  @override
-  String recovery_recordingNumbered(int number) {
-    return 'Rekodi $number';
-  }
 
   @override
   String get format_yesterday => 'Jana';
@@ -3090,26 +3059,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_completeFicha => 'Kamilisha maelezo';
-
-  @override
-  String get recording_completeFichaTitle => 'Kamilisha maelezo';
-
-  @override
-  String recording_completeFichaSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Sehemu $count bado hazijajazwa. Jaza sasa au urudi baadaye.',
-      one: 'Sehemu 1 bado haijajazwa. Jaza sasa au urudi baadaye.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recording_completeFichaStart => 'Anza';
-
-  @override
-  String get recording_completeFichaContinue => 'Endelea';
 
   @override
   String get recording_pendencyClassification => 'Haijainishwa';
