@@ -1422,41 +1422,36 @@ void main() {
       expect(genreSquare(l10nEn.recording_unclassified), findsNothing);
     });
 
-    testWidgets('each field of a file has room for its value at 1280', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1280, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await dropOnWeb(tester, 1, menu: true);
-      await open(tester, l10nEn.import_genreField, 0);
-      await chooseNarrative(tester);
-
-      final genre = fieldOf(l10nEn.import_genreField, 0);
-      final speech = fieldOf(l10nEn.import_speechField, 0);
-      final told = fieldOf(l10nEn.import_toldByField, 0);
-      expect(tester.getSize(speech).height, 50);
-      expect(tester.getSize(told).height, 50);
-      expect(tester.getSize(speech).width, tester.getSize(told).width);
-      expect(
-        tester.getSize(genre).width,
-        tester.getSize(speech).width + tester.getSize(told).width + 12,
-      );
-      expect(
-        tester.getTopLeft(speech).dy,
-        greaterThan(tester.getTopLeft(genre).dy),
-      );
-      expect(tester.getTopLeft(speech).dy, tester.getTopLeft(told).dy);
-    });
-
-    for (final (width, beside) in [(1100.0, true), (1023.0, false)]) {
-      testWidgets('at $width wide the drop zone is '
+    for (final (width, beside) in [
+      (1440.0, true),
+      (1280.0, true),
+      (1100.0, false),
+      (1023.0, false),
+    ]) {
+      testWidgets('at $width wide the fields have room and the drop zone is '
           '${beside ? 'beside' : 'under'} the list', (tester) async {
         tester.view.physicalSize = Size(width, 900);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await dropOnWeb(tester, 1, menu: true);
+        await open(tester, l10nEn.import_genreField, 0);
+        await chooseNarrative(tester);
 
+        final genre = fieldOf(l10nEn.import_genreField, 0);
+        final speech = fieldOf(l10nEn.import_speechField, 0);
+        final told = fieldOf(l10nEn.import_toldByField, 0);
+        expect(tester.getSize(speech).height, 50);
+        expect(tester.getSize(told).height, 50);
+        expect(tester.getSize(speech).width, tester.getSize(told).width);
+        expect(
+          tester.getSize(genre).width,
+          tester.getSize(speech).width + tester.getSize(told).width + 12,
+        );
+        expect(tester.getTopLeft(speech).dy, tester.getTopLeft(told).dy);
+        expect(
+          tester.getTopLeft(speech).dy,
+          greaterThan(tester.getTopLeft(genre).dy),
+        );
         final list = tester.getRect(find.byType(WebImportEntry));
         final drop = tester.getRect(find.byType(WebImportDrop));
         expect(
