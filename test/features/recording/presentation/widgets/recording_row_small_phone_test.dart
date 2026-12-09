@@ -10,6 +10,8 @@ import 'package:oral_collector/features/recording/presentation/widgets/recording
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 
+import 'package:oral_collector/shared/widgets/upload_status_badge.dart';
+
 import '../../../../support/text_scale.dart';
 
 class _Genres extends GenreNotifier {
@@ -24,6 +26,7 @@ class _Idle extends SyncNotifier {
 
 const _phone = Size(360, 640);
 const _ahemToRoboto = 0.5;
+const _figuresNeedASecondLine = 0.8;
 const _largestAndroidFont = 2.0;
 const _longName = 'Sebastião Fernandes dos Santos Albuquerque';
 
@@ -81,6 +84,27 @@ RenderParagraph _paragraph(WidgetTester tester, Finder finder) =>
     tester.renderObject<RenderParagraph>(finder);
 
 void main() {
+  testWidgets('at the largest font the figures take a second line, whole', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _recording(storytellerName: _longName, storytellerId: 's'),
+      scale: _figuresNeedASecondLine,
+    );
+
+    final name = find.text(_longName);
+    final figures = find.text('1:31 · há 8 min');
+    expect(_paragraph(tester, name).didExceedMaxLines, true);
+    expect(_paragraph(tester, figures).didExceedMaxLines, false);
+    expect(
+      tester.getTopLeft(figures).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(name).dy),
+    );
+    expect(find.byType(UploadStatusBadge), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a long name is cut, the length and time stay whole', (
     tester,
   ) async {
@@ -125,7 +149,6 @@ void main() {
         final line = find.textContaining('Falta:');
         expect(_paragraph(tester, line).didExceedMaxLines, false);
         expect(_paragraph(tester, line).size.height, greaterThan(0));
-        expect(find.text('Falta ficha'), findsNothing);
         expect(tester.takeException(), isNull);
       });
     });

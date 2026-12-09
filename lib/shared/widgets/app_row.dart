@@ -155,10 +155,28 @@ class _Detail extends StatelessWidget {
     final rest = this.rest;
     final lead = this.lead;
     if (lead == null || rest == null) return Text(lead ?? rest!);
-    return NameAndState(
-      adjacent: true,
-      name: Text(lead),
-      state: Text(' · $rest'),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final style = DefaultTextStyle.of(context).style;
+        final figures = TextPainter(
+          text: TextSpan(text: ' · $rest', style: style),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final fits = figures.width <= box.maxWidth;
+        figures.dispose();
+        if (fits) {
+          return NameAndState(
+            adjacent: true,
+            name: Text(lead),
+            state: Text(' · $rest'),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [Text(lead), Text(rest)],
+        );
+      },
     );
   }
 }
