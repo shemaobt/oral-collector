@@ -878,6 +878,7 @@
   "sendState_notSent": "لم يُرسل",
   "import_notSentName": "لم يُرسل {name}.",
   "recording_resumeSizeMismatch": "هذا ملف مختلف. اختر الملف نفسه تمامًا الذي كنت ترفعه.",
+  "recording_continueFailed": "تعذّر الإرسال. حاول مرة أخرى.",
   "recording_sendStoppedAt": "توقف الإرسال عند {percent}%",
   "recording_stoppedPickFile": "{name} · {duration}. اختر الملف نفسه مرة أخرى للمتابعة.",
   "recording_pickFileAgain": "اختيار الملف",

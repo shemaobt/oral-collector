@@ -878,6 +878,7 @@
   "sendState_notSent": "नहीं भेजा गया",
   "import_notSentName": "{name} नहीं भेजा गया।",
   "recording_resumeSizeMismatch": "यह एक अलग फ़ाइल है। ठीक वही फ़ाइल चुनें जिसे आप अपलोड कर रहे थे।",
+  "recording_continueFailed": "भेजा नहीं जा सका। फिर से कोशिश करें।",
   "recording_sendStoppedAt": "भेजना {percent}% पर रुक गया",
   "recording_stoppedPickFile": "{name} · {duration}. जारी रखने के लिए वही फ़ाइल फिर से चुनें।",
   "recording_pickFileAgain": "फ़ाइल चुनें",

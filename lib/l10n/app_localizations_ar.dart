@@ -1625,6 +1625,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا ملف مختلف. اختر الملف نفسه تمامًا الذي كنت ترفعه.';
 
   @override
+  String get recording_continueFailed => 'تعذّر الإرسال. حاول مرة أخرى.';
+
+  @override
   String recording_sendStoppedAt(int percent) {
     return 'توقف الإرسال عند $percent%';
   }

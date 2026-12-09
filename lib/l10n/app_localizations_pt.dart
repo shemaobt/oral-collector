@@ -1582,6 +1582,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Esse não é o mesmo arquivo. Escolha o que você estava enviando.';
 
   @override
+  String get recording_continueFailed => 'Não deu para enviar. Tente de novo.';
+
+  @override
   String recording_sendStoppedAt(int percent) {
     return 'o envio parou em $percent%';
   }

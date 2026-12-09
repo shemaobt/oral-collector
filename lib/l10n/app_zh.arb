@@ -923,6 +923,7 @@
   "sendState_notSent": "未发送",
   "import_notSentName": "{name} 未发送。",
   "recording_resumeSizeMismatch": "这是另一个文件。请选择您正在上传的那个完全相同的文件。",
+  "recording_continueFailed": "发送失败。请重试。",
   "recording_sendStoppedAt": "发送停在了 {percent}%",
   "recording_stoppedPickFile": "{name} · {duration}。请重新选择同一个文件以继续。",
   "recording_pickFileAgain": "选择文件",

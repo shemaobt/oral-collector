@@ -1502,6 +1502,9 @@ class AppLocalizationsKo extends AppLocalizations {
       '다른 파일입니다. 업로드하던 것과 똑같은 파일을 선택하세요.';
 
   @override
+  String get recording_continueFailed => '보내지 못했습니다. 다시 시도해 주세요.';
+
+  @override
   String recording_sendStoppedAt(int percent) {
     return '$percent%에서 전송이 멈췄습니다';
   }

@@ -910,6 +910,7 @@
     }
   },
   "recording_resumeSizeMismatch": "That's a different file. Select the exact same file you were uploading.",
+  "recording_continueFailed": "Could not send. Try again.",
   "recording_sendStoppedAt": "the upload stopped at {percent}%",
   "@recording_sendStoppedAt": {
     "placeholders": {

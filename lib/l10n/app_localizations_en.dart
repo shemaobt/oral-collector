@@ -1573,6 +1573,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'That\'s a different file. Select the exact same file you were uploading.';
 
   @override
+  String get recording_continueFailed => 'Could not send. Try again.';
+
+  @override
   String recording_sendStoppedAt(int percent) {
     return 'the upload stopped at $percent%';
   }

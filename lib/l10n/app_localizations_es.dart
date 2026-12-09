@@ -1583,6 +1583,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ese es otro archivo. Selecciona exactamente el mismo archivo que estabas subiendo.';
 
   @override
+  String get recording_continueFailed =>
+      'No se pudo enviar. Inténtelo de nuevo.';
+
+  @override
   String recording_sendStoppedAt(int percent) {
     return 'el envío se detuvo en $percent%';
   }

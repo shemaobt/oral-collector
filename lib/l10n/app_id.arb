@@ -878,6 +878,7 @@
   "sendState_notSent": "Tidak terkirim",
   "import_notSentName": "{name} tidak terkirim.",
   "recording_resumeSizeMismatch": "Itu berkas yang berbeda. Pilih berkas yang sama persis dengan yang sedang Anda unggah.",
+  "recording_continueFailed": "Tidak bisa mengirim. Coba lagi.",
   "recording_sendStoppedAt": "pengiriman berhenti di {percent}%",
   "recording_stoppedPickFile": "{name} · {duration}. Pilih lagi berkas yang sama untuk melanjutkan.",
   "recording_pickFileAgain": "Pilih berkas",

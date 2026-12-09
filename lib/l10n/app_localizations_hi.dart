@@ -1567,6 +1567,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह एक अलग फ़ाइल है। ठीक वही फ़ाइल चुनें जिसे आप अपलोड कर रहे थे।';
 
   @override
+  String get recording_continueFailed => 'भेजा नहीं जा सका। फिर से कोशिश करें।';
+
+  @override
   String recording_sendStoppedAt(int percent) {
     return 'भेजना $percent% पर रुक गया';
   }
