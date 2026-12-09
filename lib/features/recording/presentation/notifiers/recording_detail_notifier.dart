@@ -302,23 +302,32 @@ class RecordingDetailNotifier
             uploadStatus: current.uploadStatus,
           );
       if (!erasable) return (recording: current, deletedOnServer: false);
-      await _eraseDeletedOnServer(current);
+      final erased = await _eraseDeletedOnServer(current);
       if (_disposed) return null;
-      return (recording: null, deletedOnServer: true);
+      if (erased) return (recording: null, deletedOnServer: true);
+      final reloaded = await _localRepo.getRecordingById(current.id);
+      if (_disposed) return null;
+      return (recording: reloaded, deletedOnServer: false);
     }
   }
 
   /// The server hard-deleted this recording, so the local row and its audio are
-  /// the leftovers of something that no longer exists anywhere.
-  Future<void> _eraseDeletedOnServer(LocalRecording recording) async {
-    await _localRepo.deleteRecording(recording.id);
-    if (recording.localFilePath.isEmpty) return;
+  /// the leftovers of something that no longer exists anywhere — unless the row
+  /// changed on this phone since it was read, which keeps both.
+  Future<bool> _eraseDeletedOnServer(LocalRecording recording) async {
+    final erased = await _localRepo.deleteRecordingIfSent(
+      recording.id,
+      recording.serverId!,
+    );
+    if (!erased) return false;
+    if (recording.localFilePath.isEmpty) return true;
     try {
       await file_ops.deleteFile(recording.localFilePath);
     } on Exception catch (e, st) {
       // Best-effort: a missing/locked file must not abort the row delete.
       ref.read(errorReporterProvider).reportError(e, st);
     }
+    return true;
   }
 
   bool _hasServerId(LocalRecording r) =>
