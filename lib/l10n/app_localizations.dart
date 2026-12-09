@@ -3350,7 +3350,7 @@ abstract class AppLocalizations {
   /// **'Speeches, teachings, prayers, and discursive oral forms'**
   String get genre_oralDiscourseDesc;
 
-  /// One lower-case word for the genre, read inside saveForm_subcategoryOf.
+  /// One lower-case word for the genre; the genre squares and the subcategory step title capitalise it.
   ///
   /// In en, this message translates to:
   /// **'narrative'**

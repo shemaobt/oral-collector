@@ -46,9 +46,10 @@ Path: @/lib/core/l10n
 ### Things to Know
 
 - **A genre has one short name** (`localizedGenreShortName`), the word that
-  fits mid-sentence. `localizedGenreHeadingName` capitalises it for the
-  «Subcategory of …» step titles and every genre square (`genreChoice`). A genre the catalogue
-  lacks falls back to its name in lower case.
+  names it on its own. `genreChoice` capitalises it for the genre squares, and
+  `localizedGenreHeadingName` does the same for the «Subcategory of …» step
+  titles. For a genre the catalogue lacks, the square shows its name in lower
+  case and the title shows `localizedGenreName` as is.
 
 - **`unclassified` is a real taxonomy row, not a client-side state.** One
   migration on the server seeds *two* of them — a genre and a subcategory, both

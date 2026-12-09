@@ -499,22 +499,23 @@ void _steps({required bool wide}) {
     expect(find.text(pt.saveForm_subcategoryOf('Narrativa')), findsOneWidget);
   });
 
-  testWidgets('the squares and the kind question use the genre short name', (
-    tester,
-  ) async {
-    await open(tester);
-    expect(
-      [
-        for (final c in tester.widgetList<BigChoice>(find.byType(BigChoice)))
-          c.label,
-      ],
-      ['Narrativa', 'Poético', 'Discurso'],
-    );
+  testWidgets(
+    'the squares and the subcategory title use the genre short name',
+    (tester) async {
+      await open(tester);
+      expect(
+        [
+          for (final c in tester.widgetList<BigChoice>(find.byType(BigChoice)))
+            c.label,
+        ],
+        ['Narrativa', 'Poético', 'Discurso'],
+      );
 
-    await answer(tester, 'Poético');
+      await answer(tester, 'Poético');
 
-    expect(find.text(pt.saveForm_subcategoryOf('Poético')), findsOneWidget);
-  });
+      expect(find.text(pt.saveForm_subcategoryOf('Poético')), findsOneWidget);
+    },
+  );
 
   testWidgets('back shows the previous question with its answer chosen', (
     tester,

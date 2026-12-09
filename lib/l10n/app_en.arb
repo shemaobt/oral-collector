@@ -1250,7 +1250,7 @@
   "genre_oralDiscourseDesc": "Speeches, teachings, prayers, and discursive oral forms",
   "genre_narrativeShort": "narrative",
   "@genre_narrativeShort": {
-    "description": "One lower-case word for the genre, read inside saveForm_subcategoryOf."
+    "description": "One lower-case word for the genre; the genre squares and the subcategory step title capitalise it."
   },
   "genre_poeticSongShort": "poetry",
   "genre_instructionalShort": "instruction",
