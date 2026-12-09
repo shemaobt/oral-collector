@@ -140,19 +140,62 @@ void main() {
     testWidgets('can be brought as near as 250 ms, at each zoom', (
       tester,
     ) async {
-      await pumpCard(tester, marking: (start: at(20), end: at(100)));
+      const wide = (start: 5 / 192, end: 20 / 192);
+      await pumpCard(tester, marking: wide);
       final wave = tester.getRect(find.byType(SingleChildScrollView));
       for (final zoom in ['1×', '2×', '4×']) {
         await tester.tap(find.text(zoom));
         await tester.pump();
+        await pumpCard(tester, marking: wide);
 
         await tester.drag(
           find.byKey(kStretchEndDiscKey),
           Offset(-wave.width * 4, 0),
         );
 
-        expect(marks.last.end - marks.last.start, closeTo(0.25 / 192, 1e-9));
+        expect(
+          marks.last.end - marks.last.start,
+          closeTo(0.25 / 192, 1e-9),
+          reason: zoom,
+        );
       }
+    });
+
+    testWidgets('keep a 44 dp hit area each, around their discs', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        locale: const Locale('pt'),
+        marking: (start: at(90), end: at(90.5)),
+      );
+
+      for (final (label, key) in [
+        ('Começo do trecho', kStretchStartDiscKey),
+        ('Fim do trecho', kStretchEndDiscKey),
+      ]) {
+        final area = tester.getRect(find.bySemanticsLabel(label));
+        expect(area.size, const Size.square(44), reason: label);
+        expect(area.contains(tester.getCenter(find.byKey(key))), isTrue);
+      }
+    });
+
+    testWidgets('close together, read right to left, mirror: the start disc '
+        'right of its line, the end disc left of its own', (tester) async {
+      await pumpCard(
+        tester,
+        locale: const Locale('ar'),
+        marking: (start: at(90), end: at(90.5)),
+      );
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
+      final line = wave.right - wave.width * at(90);
+
+      final start = centre(tester, kStretchStartDiscKey);
+      final end = centre(tester, kStretchEndDiscKey);
+
+      expect(start, greaterThan(line));
+      expect(end, lessThan(line));
+      expect(start - end, greaterThanOrEqualTo(28));
     });
   });
 
