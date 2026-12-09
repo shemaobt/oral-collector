@@ -53,6 +53,7 @@ class AppRow extends StatelessWidget {
     this.state,
     this.below,
     this.detailWraps = false,
+    this.stacksWideState = false,
     this.destructive = false,
     this.muted = false,
   });
@@ -65,6 +66,7 @@ class AppRow extends StatelessWidget {
   final Widget? state;
   final Widget? below;
   final bool detailWraps;
+  final bool stacksWideState;
   final bool destructive;
   final bool muted;
 
@@ -86,6 +88,7 @@ class AppRow extends StatelessWidget {
           ),
         Expanded(
           child: NameAndState(
+            stacksWideState: stacksWideState,
             name: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -167,8 +170,18 @@ class _Detail extends StatelessWidget {
           textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
         )..layout();
-        final fits = figures.width <= box.maxWidth;
+        final lead3 = TextPainter(
+          text: TextSpan(
+            text: lead.length > 3 ? '${lead.substring(0, 3)}…' : lead,
+            style: style,
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        final fits = figures.width + lead3.width <= box.maxWidth;
         figures.dispose();
+        lead3.dispose();
         if (fits) {
           return NameAndState(
             adjacent: true,

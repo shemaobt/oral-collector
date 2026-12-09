@@ -289,4 +289,43 @@ void main() {
     expectNoOverflow(tester);
     expect(_shows(tester, '3:12 · ${pt.when_now}'), isTrue);
   });
+
+  testWidgets('at 360 dp and 2.0x a written state goes under the figures, '
+      'whole', (tester) async {
+    await pump(
+      tester,
+      [_missingTeller],
+      null,
+      teller: 'Dona Iraci',
+      size: small,
+      scale: 2,
+    );
+
+    expectNoOverflow(tester);
+    final state = find.text(pt.sendState_missingDetails);
+    final when = find.textContaining('3:12 · ${pt.when_now}');
+    expect(_line(tester, '3:12').didExceedMaxLines, isFalse);
+    expect(
+      tester.getTopLeft(state).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(when).dy),
+    );
+  });
+
+  for (final scale in [1.5, 2.0]) {
+    testWidgets('at 360 dp and ${scale}x a long name keeps three letters '
+        'and the figures whole', (tester) async {
+      await pump(
+        tester,
+        const [],
+        null,
+        teller: 'Dona Iraci Albuquerque',
+        size: small,
+        scale: scale,
+      );
+
+      expectNoOverflow(tester);
+      expect(_shows(tester, 'Dona'), isTrue);
+      expect(_shows(tester, '3:12 · ${pt.when_now}'), isTrue);
+    });
+  }
 }
