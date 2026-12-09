@@ -46,7 +46,6 @@ void main() {
   test('a reported error posts the fields the route needs', () async {
     await h.report(StateError('boom'), StackTrace.fromString('#0 main'));
 
-    expect(h.posts, hasLength(1));
     expect(h.posts.single, {
       'app': 'oral-collector',
       'app_version': '1.6.0',
@@ -71,21 +70,14 @@ void main() {
     },
   );
 
-  test('a failing post throws nothing', () async {
-    h.sendFailure = TimeoutException('slow');
-
-    await h.report(StateError('boom'));
-
-    expect(h.posts, isEmpty);
-  });
-
-  final gates = <String, void Function(_Harness)>{
+  final drops = <String, void Function(_Harness)>{
     'nobody signed in': (h) => h.signedIn = false,
     'no internet': (h) => h.online = false,
     'a debug build': (h) => h.debugBuild = true,
+    'a post that times out': (h) => h.sendFailure = TimeoutException('slow'),
   };
-  gates.forEach((name, close) {
-    test('$name sends nothing', () async {
+  drops.forEach((name, close) {
+    test('$name sends nothing and throws nothing', () async {
       close(h);
 
       await h.report(StateError('boom'));

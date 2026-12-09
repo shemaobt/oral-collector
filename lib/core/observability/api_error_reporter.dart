@@ -8,7 +8,6 @@ typedef ErrorReportSender = Future<void> Function(Map<String, Object?> body);
 class ApiErrorReporter extends NoopErrorReporter {
   static const _messageLimit = 500;
   static const _stackLimit = 8000;
-  static const _bodyLimitBytes = 16384;
   static const _repeatWindow = Duration(minutes: 1);
 
   final ErrorReportSender send;
@@ -80,13 +79,7 @@ class ApiErrorReporter extends NoopErrorReporter {
     (RegExp(r'Bearer\s+\S+'), 'Bearer [token]'),
     (
       RegExp(
-        r'(\w*(?:token|password|secret)\w*["'
-        "'"
-        r']?\s*[:=]\s*["'
-        "'"
-        r']?)[^\s"'
-        "'"
-        r',}&]+',
+        '(\\w*(?:token|password|secret)\\w*["\']?\\s*[:=]\\s*["\']?)[^\\s"\',}&]+',
         caseSensitive: false,
       ),
       r'$1[redacted]',
@@ -96,10 +89,7 @@ class ApiErrorReporter extends NoopErrorReporter {
   ];
 
   String _clean(String text, int limit) {
-    final cleaned = _secrets.fold(
-      text,
-      (text, (RegExp, String) rule) => text.replaceAll(rule.$1, rule.$2),
-    );
+    final cleaned = _secrets.fold(text, (t, r) => t.replaceAll(r.$1, r.$2));
     return cleaned.length <= limit ? cleaned : cleaned.substring(0, limit);
   }
 
@@ -122,8 +112,7 @@ class ApiErrorReporter extends NoopErrorReporter {
     };
 
     var body = build(stack);
-    while (stack.isNotEmpty &&
-        utf8.encode(jsonEncode(body)).length > _bodyLimitBytes) {
+    while (stack.isNotEmpty && utf8.encode(jsonEncode(body)).length > 16384) {
       stack = stack.substring(0, stack.length ~/ 2);
       body = build(stack);
     }
