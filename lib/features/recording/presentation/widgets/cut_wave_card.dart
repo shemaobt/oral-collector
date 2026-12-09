@@ -35,9 +35,11 @@ const _lineReach = 4.0;
 const _discBelow = 18.0;
 const _dimOpacity = 0.72;
 const _areaHeight = _lineReach + _bandHeight + _discBelow;
+const _discGap = kRangeDiscSize + 2;
 const _dashWidth = 2.0;
 const _dash = 4.0;
 
+typedef _DiscSpot = ({double centre, double left, double width});
 typedef WavePart = ({double start, double end, bool out});
 
 List<double> peaksForWidth(List<double> bars, double width) {
@@ -166,22 +168,17 @@ class _CutWaveCardState extends State<CutWaveCard> {
     required bool isStart,
     required double content,
     required double viewport,
+    required _DiscSpot spot,
     required ValueChanged<double>? onChanged,
-    double? at,
   }) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final offset = _scroll.hasClients ? _scroll.offset : 0.0;
     final fromStart = fraction * content - offset;
-    final x = at ?? (rtl ? viewport - fromStart : fromStart) + _inset;
     final inView = fromStart >= 0 && fromStart <= viewport;
-    final box = (x - kRangeTouchSize / 2).clamp(
-      0.0,
-      viewport + 2 * _inset - kRangeTouchSize,
-    );
     return Positioned(
-      left: box,
+      left: spot.left,
       bottom: 0,
-      width: kRangeTouchSize,
+      width: spot.width,
       height: kRangeTouchSize,
       child: Visibility(
         visible: inView,
@@ -205,7 +202,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
               clipBehavior: Clip.none,
               children: [
                 Positioned(
-                  left: x - box - kRangeDiscSize / 2,
+                  left: spot.centre - spot.left - kRangeDiscSize / 2,
                   bottom: 0,
                   child: RangeDisc(key: key, turns: isStart != rtl ? 0.5 : 0),
                 ),
@@ -217,27 +214,45 @@ class _CutWaveCardState extends State<CutWaveCard> {
     );
   }
 
-  ({double start, double end}) _discCentres(
-    ExcludeRangeDraft m,
+  ({_DiscSpot start, _DiscSpot end}) _discSpots(
+    double startFraction,
+    double endFraction,
     double content,
     double viewport,
     bool rtl,
   ) {
-    final a = _lineX(m.start, content, viewport, rtl);
-    final b = _lineX(m.end, content, viewport, rtl);
-    if ((a - b).abs() >= 2 * kRangeDiscSize) return (start: a, end: b);
-    final lo = kRangeTouchSize / 2;
-    final hi = viewport + 2 * _inset - kRangeTouchSize / 2;
-    var left = (math.min(a, b) - kRangeTouchSize / 2).clamp(lo, hi);
-    var right = (math.max(a, b) + kRangeTouchSize / 2).clamp(lo, hi);
-    if (right - left < kRangeTouchSize) {
-      if (left <= lo) {
-        right = left + kRangeTouchSize;
-      } else {
-        left = right - kRangeTouchSize;
-      }
+    final width = viewport + 2 * _inset;
+    final half = kRangeDiscSize / 2;
+    final reach = kRangeTouchSize / 2;
+    final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+    double lineAt(double f) => f * content - offset + _inset;
+    var start = math.max(half, lineAt(startFraction) - half);
+    var end = math.min(width - half, lineAt(endFraction) + half);
+    if (end - start < _discGap) {
+      start = ((start + end) / 2 - _discGap / 2).clamp(
+        half,
+        width - half - _discGap,
+      );
+      end = start + _discGap;
     }
-    return a <= b ? (start: left, end: right) : (start: right, end: left);
+    final middle = (start + end) / 2;
+    _DiscSpot spot(double centre, double from, double to) => (
+      centre: rtl ? width - centre : centre,
+      left: rtl ? width - to : from,
+      width: to - from,
+    );
+    return (
+      start: spot(
+        start,
+        math.max(0, start - reach),
+        math.min(start + reach, middle),
+      ),
+      end: spot(
+        end,
+        math.max(end - reach, middle),
+        math.min(width, end + reach),
+      ),
+    );
   }
 
   Widget _dashedLine({
@@ -486,95 +501,87 @@ class _CutWaveCardState extends State<CutWaveCard> {
                     Positioned.fill(
                       child: ListenableBuilder(
                         listenable: _scroll,
-                        builder: (context, _) => Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            for (final r in widget.takenOut)
-                              _dashedLine(
-                                label: l10n.trim_stretchTakenHere,
-                                color: colors.foreground,
-                                fraction: r.startFraction,
-                                content: content,
-                                viewport: viewport,
-                                rtl: rtl,
-                              ),
-                            for (final (a, b) in [
-                              for (var i = 1; i < widget.parts.length; i++)
-                                (widget.parts[i - 1], widget.parts[i]),
-                            ])
-                              if (a.end == b.start)
+                        builder: (context, _) {
+                          final spots = _discSpots(
+                            marking?.start ?? widget.start,
+                            marking?.end ?? widget.end,
+                            content,
+                            viewport,
+                            rtl,
+                          );
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              for (final r in widget.takenOut)
                                 _dashedLine(
-                                  label: l10n.trim_divisionAt(
-                                    formatClock(at(b.start)),
-                                  ),
+                                  label: l10n.trim_stretchTakenHere,
                                   color: colors.foreground,
-                                  fraction: b.start,
+                                  fraction: r.startFraction,
                                   content: content,
                                   viewport: viewport,
                                   rtl: rtl,
                                 ),
-                            if (dividing)
-                              _partNames(
-                                style: meta.copyWith(
-                                  fontWeight: FontWeight.w600,
+                              for (final (a, b) in [
+                                for (var i = 1; i < widget.parts.length; i++)
+                                  (widget.parts[i - 1], widget.parts[i]),
+                              ])
+                                if (a.end == b.start)
+                                  _dashedLine(
+                                    label: l10n.trim_divisionAt(
+                                      formatClock(at(b.start)),
+                                    ),
+                                    color: colors.foreground,
+                                    fraction: b.start,
+                                    content: content,
+                                    viewport: viewport,
+                                    rtl: rtl,
+                                  ),
+                              if (dividing)
+                                _partNames(
+                                  style: meta.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  content: content,
+                                  viewport: viewport,
+                                  rtl: rtl,
+                                )
+                              else ...[
+                                _disc(
+                                  key: marking == null
+                                      ? kCutStartDiscKey
+                                      : kStretchStartDiscKey,
+                                  label: marking == null
+                                      ? l10n.trim_cutStartDisc
+                                      : l10n.trim_stretchStartDisc,
+                                  fraction: marking?.start ?? widget.start,
+                                  isStart: true,
+                                  content: content,
+                                  viewport: viewport,
+                                  spot: spots.start,
+                                  onChanged: marking == null
+                                      ? widget.onStartChanged
+                                      : (f) => _moveMarking(start: f),
                                 ),
-                                content: content,
-                                viewport: viewport,
-                                rtl: rtl,
-                              )
-                            else if (marking == null) ...[
-                              _disc(
-                                key: kCutStartDiscKey,
-                                label: l10n.trim_cutStartDisc,
-                                fraction: widget.start,
-                                isStart: true,
-                                content: content,
-                                viewport: viewport,
-                                onChanged: widget.onStartChanged,
-                              ),
-                              _disc(
-                                key: kCutEndDiscKey,
-                                label: l10n.trim_cutEndDisc,
-                                fraction: widget.end,
-                                isStart: false,
-                                content: content,
-                                viewport: viewport,
-                                onChanged: widget.onEndChanged,
-                              ),
-                            ] else ...[
-                              _disc(
-                                key: kStretchStartDiscKey,
-                                at: _discCentres(
-                                  marking,
-                                  content,
-                                  viewport,
-                                  rtl,
-                                ).start,
-                                label: l10n.trim_stretchStartDisc,
-                                fraction: marking.start,
-                                isStart: true,
-                                content: content,
-                                viewport: viewport,
-                                onChanged: (f) => _moveMarking(start: f),
-                              ),
-                              _disc(
-                                key: kStretchEndDiscKey,
-                                at: _discCentres(
-                                  marking,
-                                  content,
-                                  viewport,
-                                  rtl,
-                                ).end,
-                                label: l10n.trim_stretchEndDisc,
-                                fraction: marking.end,
-                                isStart: false,
-                                content: content,
-                                viewport: viewport,
-                                onChanged: (f) => _moveMarking(end: f),
-                              ),
+                                _disc(
+                                  key: marking == null
+                                      ? kCutEndDiscKey
+                                      : kStretchEndDiscKey,
+                                  label: marking == null
+                                      ? l10n.trim_cutEndDisc
+                                      : l10n.trim_stretchEndDisc,
+                                  fraction: marking?.end ?? widget.end,
+                                  isStart: false,
+                                  content: content,
+                                  viewport: viewport,
+                                  spot: spots.end,
+                                  onChanged: marking == null
+                                      ? widget.onEndChanged
+                                      : (f) => _moveMarking(end: f),
+                                ),
+                              ],
                             ],
-                          ],
-                        ),
+                          );
+                        },
                       ),
                     ),
                   ],

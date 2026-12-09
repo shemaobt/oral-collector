@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/recording/presentation/exclude_range_draft.dart';
 import 'package:oral_collector/features/recording/presentation/excluded_range.dart';
@@ -105,7 +106,7 @@ void main() {
                   centre(tester, kStretchStartDiscKey));
           expect(
             apart,
-            closeTo(wave.width * at(80), 0.5),
+            closeTo(wave.width * at(80) + 28, 0.5),
             reason: 'wide $locale',
           );
         }
@@ -173,7 +174,7 @@ void main() {
             final wave = tester.getRect(find.byType(SingleChildScrollView));
             final from = locale.languageCode == 'ar' ? wave.right : wave.left;
             final gap = (centre(tester, kStretchStartDiscKey) - from).abs();
-            expect(gap, closeTo(44, 0.5), reason: why);
+            expect(gap, closeTo(30, 0.5), reason: why);
           }
         }
       }
@@ -237,13 +238,13 @@ void main() {
       }
     });
 
-    testWidgets('keep a 44 dp hit area each, apart, around their discs', (
-      tester,
-    ) async {
+    testWidgets('keep a hit area each that holds the disc, stays in the card '
+        'and never overlaps the other', (tester) async {
       for (final stretch in [
         (start: at(90), end: at(90.5)),
         (start: 0.0, end: at(0.5)),
         (start: at(191.5), end: 1.0),
+        (start: at(20), end: at(100)),
       ]) {
         await pumpCard(tester, locale: const Locale('pt'), marking: stretch);
         final card = tester.getRect(find.byType(CutWaveCard));
@@ -256,12 +257,13 @@ void main() {
         };
 
         for (final entry in areas.entries) {
-          expect(entry.value.size, const Size.square(44));
+          expect(entry.value.height, 44);
+          expect(entry.value.width, inInclusiveRange(28, 44.01));
           expect(card.contains(entry.value.centerLeft), isTrue);
-          expect(
-            entry.value.contains(tester.getCenter(find.byKey(entry.key))),
-            isTrue,
-          );
+          expect(card.inflate(0.01).contains(entry.value.centerRight), isTrue);
+          final disc = tester.getRect(find.byKey(entry.key));
+          expect(entry.value.contains(disc.centerLeft), isTrue);
+          expect(entry.value.inflate(0.01).contains(disc.centerRight), isTrue);
         }
         expect(
           areas[kStretchStartDiscKey]!.right,
@@ -269,6 +271,173 @@ void main() {
         );
       }
     });
+  });
+
+  group('the discs of «Cortar» and of a stretch', () {
+    for (final locale in [const Locale('en'), const Locale('ar')]) {
+      testWidgets('${locale.languageCode}: at the card\'s edges each disc '
+          'rests wholly inside it, 2 apart at least, in a cut and a stretch', (
+        tester,
+      ) async {
+        final rtl = locale.languageCode == 'ar';
+        for (final (from, to) in [
+          (0.0, at(0.5)),
+          (at(191.5), 1.0),
+          (0.0, 1.0),
+        ]) {
+          for (final stretch in [false, true]) {
+            await tester.pumpWidget(const SizedBox());
+            await pumpCard(
+              tester,
+              locale: locale,
+              start: stretch ? 0 : from,
+              end: stretch ? 1 : to,
+              marking: stretch ? (start: from, end: to) : null,
+            );
+            final card = tester.getRect(find.byType(CutWaveCard));
+            final a = tester.getRect(
+              find.byKey(stretch ? kStretchStartDiscKey : kCutStartDiscKey),
+            );
+            final b = tester.getRect(
+              find.byKey(stretch ? kStretchEndDiscKey : kCutEndDiscKey),
+            );
+            final first = rtl ? b : a;
+            final second = rtl ? a : b;
+            final why = '$locale $from-$to $stretch';
+            expect(
+              first.left,
+              greaterThanOrEqualTo(card.left - 0.01),
+              reason: why,
+            );
+            expect(
+              second.right,
+              lessThanOrEqualTo(card.right + 0.01),
+              reason: why,
+            );
+            expect(
+              second.left - first.right,
+              greaterThanOrEqualTo(1.99),
+              reason: why,
+            );
+          }
+        }
+      });
+    }
+
+    testWidgets('each line runs down to the middle of its disc', (
+      tester,
+    ) async {
+      for (final stretch in [false, true]) {
+        await pumpCard(
+          tester,
+          start: stretch ? 0 : at(20),
+          end: stretch ? 1 : at(100),
+          marking: stretch ? (start: at(20), end: at(100)) : null,
+        );
+        final line = tester.getRect(
+          find
+              .byWidgetPredicate(
+                (w) =>
+                    w is ColoredBox &&
+                    w.color == AppColors.light.accent &&
+                    w.child == null,
+              )
+              .first,
+        );
+        final disc = tester.getRect(
+          find.byKey(stretch ? kStretchStartDiscKey : kCutStartDiscKey),
+        );
+        expect(line.bottom, greaterThanOrEqualTo(disc.center.dy - 0.5));
+      }
+    });
+
+    for (final (name, locale, side) in [
+      ('', const Locale('en'), 1.0),
+      ('in Arabic ', const Locale('ar'), -1.0),
+    ]) {
+      for (final stretch in [false, true]) {
+        final what = stretch ? 'stretch' : 'cut';
+        final startKey = stretch ? kStretchStartDiscKey : kCutStartDiscKey;
+        final endKey = stretch ? kStretchEndDiscKey : kCutEndDiscKey;
+
+        Future<void> pump(WidgetTester tester, double from, double to) =>
+            stretch
+            ? pumpCard(tester, locale: locale, marking: (start: from, end: to))
+            : pumpCard(tester, locale: locale, start: from, end: to);
+
+        double facing(WidgetTester tester, Key key, bool start) {
+          final r = tester.getRect(find.byKey(key));
+          return (start == (side > 0)) ? r.right : r.left;
+        }
+
+        testWidgets('$name$what: each sits wholly outside its line, edge on '
+            'it, and a drag from its middle moves only that end', (
+          tester,
+        ) async {
+          await pump(tester, at(91), at(101));
+          final wave = tester.getRect(find.byType(SingleChildScrollView));
+          double line(double f) => side > 0
+              ? wave.left + wave.width * f
+              : wave.right - wave.width * f;
+
+          expect(facing(tester, startKey, true), closeTo(line(at(91)), 1.5));
+          expect(facing(tester, endKey, false), closeTo(line(at(101)), 1.5));
+          expect(
+            side *
+                (tester.getCenter(find.byKey(endKey)).dx -
+                    tester.getCenter(find.byKey(startKey)).dx),
+            greaterThan(28),
+          );
+
+          await tester.drag(
+            find.byKey(startKey),
+            Offset(side * -0.1 * wave.width, 0),
+          );
+          final moved = stretch
+              ? marks.last
+              : (start: starts.last, end: at(101));
+          expect(moved.start, closeTo(at(91) - 0.1, 0.005));
+          expect(moved.end, at(101));
+          await tester.drag(
+            find.byKey(endKey),
+            Offset(side * 0.1 * wave.width, 0),
+          );
+          expect(
+            stretch ? marks.last.end : ends.last,
+            closeTo(at(101) + 0.1, 0.005),
+          );
+        });
+
+        testWidgets('$name$what: at the shortest length they are 2 apart, '
+            'and any point of a disc moves that disc', (tester) async {
+          await pump(tester, at(90), at(90.25));
+          final s = tester.getRect(find.byKey(startKey));
+          final e = tester.getRect(find.byKey(endKey));
+          expect(side * (e.center.dx - s.center.dx), closeTo(30, 0.5));
+
+          for (final (key, moves) in [(startKey, true), (endKey, false)]) {
+            final r = tester.getRect(find.byKey(key));
+            for (final x in [r.left + 1, r.right - 1]) {
+              starts.clear();
+              ends.clear();
+              marks.clear();
+              await tester.dragFrom(
+                Offset(x, r.center.dy),
+                Offset((moves ? -10 : 10) * side, 0),
+              );
+              final startMoved = stretch
+                  ? marks.isNotEmpty && marks.last.start != at(90)
+                  : starts.isNotEmpty;
+              final endMoved = stretch
+                  ? marks.isNotEmpty && marks.last.end != at(90.25)
+                  : ends.isNotEmpty;
+              expect(moves ? startMoved : endMoved, isTrue, reason: '$x');
+              expect(moves ? endMoved : startMoved, isFalse, reason: '$x');
+            }
+          }
+        });
+      }
+    }
   });
 
   testWidgets('a tap on the wave seeks to the tapped fraction', (tester) async {
@@ -429,7 +598,7 @@ void main() {
     final discAt = tester.getCenter(disc).dx;
     await tester.drag(disc, Offset(-wave.width / 4, 0));
 
-    expect(discAt, closeTo(wave.right, 1));
+    expect(discAt, closeTo(wave.right + 2, 1));
     expect(starts.last, closeTo(0.25, 0.01));
   });
 
@@ -437,7 +606,7 @@ void main() {
     ('', const Locale('pt'), 1.0, 'Começo: arraste para tirar o começo'),
     ('in Arabic ', const Locale('ar'), -1.0, 'البداية: اسحب لحذف البداية'),
   ]) {
-    testWidgets('${name}at 2× near the end the end disc stays under its line, '
+    testWidgets('${name}at 2× near the end the end disc stays after its line, '
         'below the wave, and drags; the start disc out of view is gone', (
       tester,
     ) async {
@@ -460,7 +629,7 @@ void main() {
       final at = tester.getCenter(disc);
       await tester.drag(disc, Offset(side * 0.1 * wave.width, 0));
 
-      expect(at.dx, closeTo(lineX, 1));
+      expect(at.dx, closeTo(lineX + side * 14, 1));
       expect(at.dy, greaterThan(wave.bottom - 4));
       expect(ends.last, closeTo(0.75, 0.005));
       expect(find.semantics.byLabel(startLabel), findsNothing);
