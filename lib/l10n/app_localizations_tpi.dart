@@ -561,9 +561,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_titleRequired => 'Nem i no inap stap emti';
 
   @override
-  String get recording_title => 'Nem';
-
-  @override
   String get recording_description => 'Stori';
 
   @override

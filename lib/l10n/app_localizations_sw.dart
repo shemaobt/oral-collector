@@ -568,9 +568,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_titleRequired => 'Kichwa hakiwezi kuwa tupu';
 
   @override
-  String get recording_title => 'Kichwa';
-
-  @override
   String get recording_description => 'Maelezo';
 
   @override

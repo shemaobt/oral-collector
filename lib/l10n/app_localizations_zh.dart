@@ -544,9 +544,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_titleRequired => '标题不能为空';
 
   @override
-  String get recording_title => '标题';
-
-  @override
   String get recording_description => '描述';
 
   @override

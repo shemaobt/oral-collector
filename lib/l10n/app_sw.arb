@@ -162,7 +162,6 @@
   "recording_titleHint": "Kichwa cha rekodi",
   "recording_descriptionTooShort": "Eleza rekodi hii kwa angalau herufi {count}",
   "recording_titleRequired": "Kichwa hakiwezi kuwa tupu",
-  "recording_title": "Kichwa",
   "recording_description": "Maelezo",
   "recording_editDetails": "Hariri maelezo",
   "recording_editAudio": "Hariri sauti",

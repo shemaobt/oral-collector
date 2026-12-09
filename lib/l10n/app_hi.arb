@@ -162,7 +162,6 @@
   "recording_titleHint": "रिकॉर्डिंग का शीर्षक",
   "recording_descriptionTooShort": "कृपया इस रिकॉर्डिंग का वर्णन कम से कम {count} अक्षरों में करें",
   "recording_titleRequired": "शीर्षक खाली नहीं हो सकता",
-  "recording_title": "शीर्षक",
   "recording_description": "विवरण",
   "recording_editDetails": "विवरण संपादित करें",
   "recording_editAudio": "ऑडियो संपादित करें",

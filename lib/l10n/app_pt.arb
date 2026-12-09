@@ -162,7 +162,6 @@
   "recording_titleHint": "Título da gravação",
   "recording_descriptionTooShort": "Descreva esta gravação com pelo menos {count} caracteres",
   "recording_titleRequired": "O título não pode ficar vazio",
-  "recording_title": "Título",
   "recording_description": "Descrição",
   "recording_editDetails": "Editar detalhes",
   "recording_editAudio": "Editar áudio",

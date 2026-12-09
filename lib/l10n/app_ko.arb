@@ -162,7 +162,6 @@
   "recording_titleHint": "녹음 제목",
   "recording_descriptionTooShort": "이 녹음을 최소 {count}자 이상으로 설명해 주세요",
   "recording_titleRequired": "제목은 비워둘 수 없습니다",
-  "recording_title": "제목",
   "recording_description": "설명",
   "recording_editDetails": "세부 정보 편집",
   "recording_editAudio": "오디오 편집",

@@ -567,9 +567,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_titleRequired => 'لا يمكن أن يكون العنوان فارغاً';
 
   @override
-  String get recording_title => 'العنوان';
-
-  @override
   String get recording_description => 'الوصف';
 
   @override

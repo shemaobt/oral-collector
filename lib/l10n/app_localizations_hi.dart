@@ -564,9 +564,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_titleRequired => 'शीर्षक खाली नहीं हो सकता';
 
   @override
-  String get recording_title => 'शीर्षक';
-
-  @override
   String get recording_description => 'विवरण';
 
   @override

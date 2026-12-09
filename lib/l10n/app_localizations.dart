@@ -1076,12 +1076,6 @@ abstract class AppLocalizations {
   /// **'Title cannot be empty'**
   String get recording_titleRequired;
 
-  /// No description provided for @recording_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Title'**
-  String get recording_title;
-
   /// No description provided for @recording_description.
   ///
   /// In en, this message translates to:

@@ -258,7 +258,6 @@
     }
   },
   "recording_titleRequired": "Title cannot be empty",
-  "recording_title": "Title",
   "recording_description": "Description",
   "recording_editDetails": "Edit details",
   "recording_editAudio": "Edit audio",

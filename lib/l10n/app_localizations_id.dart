@@ -560,9 +560,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_titleRequired => 'Judul tidak boleh kosong';
 
   @override
-  String get recording_title => 'Judul';
-
-  @override
   String get recording_description => 'Deskripsi';
 
   @override

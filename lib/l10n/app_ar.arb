@@ -162,7 +162,6 @@
   "recording_titleHint": "عنوان التسجيل",
   "recording_descriptionTooShort": "يرجى وصف هذا التسجيل بما لا يقل عن {count} حرفاً",
   "recording_titleRequired": "لا يمكن أن يكون العنوان فارغاً",
-  "recording_title": "العنوان",
   "recording_description": "الوصف",
   "recording_editDetails": "تعديل التفاصيل",
   "recording_editAudio": "تعديل الصوت",

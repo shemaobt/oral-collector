@@ -21,7 +21,7 @@ void main() {
         .join('\n');
 
     final unused =
-        keys.where((key) => !RegExp('\\b$key\\b').hasMatch(source)).toList()
+        keys.where((key) => !RegExp('\\.$key\\b').hasMatch(source)).toList()
           ..sort();
 
     expect(

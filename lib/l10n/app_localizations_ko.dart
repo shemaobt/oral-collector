@@ -544,9 +544,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_titleRequired => '제목은 비워둘 수 없습니다';
 
   @override
-  String get recording_title => '제목';
-
-  @override
   String get recording_description => '설명';
 
   @override

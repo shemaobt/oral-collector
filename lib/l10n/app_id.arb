@@ -162,7 +162,6 @@
   "recording_titleHint": "Judul rekaman",
   "recording_descriptionTooShort": "Jelaskan rekaman ini dengan minimal {count} karakter",
   "recording_titleRequired": "Judul tidak boleh kosong",
-  "recording_title": "Judul",
   "recording_description": "Deskripsi",
   "recording_editDetails": "Edit detail",
   "recording_editAudio": "Edit audio",

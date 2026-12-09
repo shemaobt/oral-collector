@@ -162,7 +162,6 @@
   "recording_titleHint": "Nem bilong rekoding",
   "recording_descriptionTooShort": "Raitim stori bilong dispela rekod, i mas gat {count} leta o moa",
   "recording_titleRequired": "Nem i no inap stap emti",
-  "recording_title": "Nem",
   "recording_description": "Stori",
   "recording_editDetails": "Senisim ol detail",
   "recording_editAudio": "Senisim audio",

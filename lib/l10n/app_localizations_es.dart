@@ -578,9 +578,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recording_titleRequired => 'El título no puede estar vacío';
 
   @override
-  String get recording_title => 'Título';
-
-  @override
   String get recording_description => 'Descripción';
 
   @override
