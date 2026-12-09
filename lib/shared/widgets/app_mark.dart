@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 
 enum MarkSize {
+  menu(28, 22),
   sheet(37, 30),
   panel(42, 34),
   opening(80, 64);

@@ -20,6 +20,7 @@ import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
+import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/home/presentation/home_screen.dart';
@@ -56,6 +57,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_mark.dart';
 import 'package:oral_collector/shared/widgets/app_shell.dart';
 import 'package:oral_collector/shared/widgets/app_shell/floating_nav_bar.dart';
 import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
@@ -367,6 +369,7 @@ Future<void> _pumpShell(
   int unsent = 0,
   bool web = false,
   GoRouter? router,
+  ThemeData? theme,
 }) async {
   tester.view.physicalSize = const Size(1280, 810);
   tester.view.devicePixelRatio = 1.0;
@@ -388,6 +391,7 @@ Future<void> _pumpShell(
         localRecordingRepositoryProvider.overrideWithValue(_Unsent(unsent)),
       ],
       child: MaterialApp.router(
+        theme: theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
@@ -623,6 +627,37 @@ void main() {
       );
 
       expect(tester.getRect(card.first).right, 1280 - 16);
+    });
+
+    group('the menu mark (ENG-3578)', () {
+      Future<void> pumpMenu(WidgetTester tester, ThemeData theme) => _pumpShell(
+        tester,
+        rec: _FakeRecordingSessionNotifier(const RecordingState()),
+        auth: _FakeAuthNotifier(const AuthState(currentUser: _testUser)),
+        theme: theme,
+      );
+
+      Finder markFilter() => find.descendant(
+        of: find.byType(AppMark),
+        matching: find.byType(ColorFiltered),
+      );
+
+      testWidgets('in dark it is the cream of the entrance', (tester) async {
+        await pumpMenu(tester, AppTheme.darkTheme);
+
+        final filter = tester.widget<ColorFiltered>(markFilter());
+        expect(
+          filter.colorFilter,
+          const ColorFilter.mode(AppColors.darkForeground, BlendMode.srcIn),
+        );
+      });
+
+      testWidgets('in light it is the coloured picture', (tester) async {
+        await pumpMenu(tester, AppTheme.lightTheme);
+
+        expect(find.byType(AppMark), findsOneWidget);
+        expect(markFilter(), findsNothing);
+      });
     });
 
     testWidgets('a web menu row under the mouse paints no grey', (
