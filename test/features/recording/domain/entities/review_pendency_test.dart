@@ -399,38 +399,24 @@ void main() {
       });
     }
 
-    for (final (owed, listed) in [
-      (
-        <PendingMetadataField>{},
-        [PendencyKind.description, PendencyKind.storyteller],
-      ),
-      (
-        {PendingMetadataField.title},
-        [PendencyKind.description, PendencyKind.storyteller],
-      ),
-      ({PendingMetadataField.storyteller}, [PendencyKind.description]),
+    const both = [PendencyKind.description, PendencyKind.storyteller];
+    const pending = MetadataSyncStatus.pending;
+    const storyteller = {PendingMetadataField.storyteller};
+    for (final (status, owed, listed) in [
+      (pending, <PendingMetadataField>{}, both),
+      (pending, {PendingMetadataField.title}, both),
+      (pending, storyteller, [PendencyKind.description]),
+      (MetadataSyncStatus.failedForbidden, storyteller, both),
+      (MetadataSyncStatus.failedConflict, storyteller, both),
+      (MetadataSyncStatus.failedExhausted, storyteller, both),
     ]) {
-      test('flags for the description and storyteller, owing $owed', () {
-        final r = sent([missingStoryteller, insufficientDescription], owed);
+      test('flags for description and storyteller, $status, owing $owed', () {
+        final r = sent([missingStoryteller, insufficientDescription], owed, status: status);
 
         expect(recordingPendencies(r), listed);
       });
     }
-
-    for (final status in [
-      MetadataSyncStatus.failedForbidden,
-      MetadataSyncStatus.failedConflict,
-      MetadataSyncStatus.failedExhausted,
-    ]) {
-      test('$status: the flags decide, as before', () {
-        final r = sent(
-          [missingStoryteller],
-          {PendingMetadataField.storyteller},
-          status: status,
-        );
-
-        expect(recordingPendencies(r), [PendencyKind.storyteller]);
-      });
+  });
     }
   });
 
