@@ -734,6 +734,20 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('a take parked for a description nobody wrote shows no alert', (
+    tester,
+  ) async {
+    await pumpLoaded(
+      tester,
+      uploadStatus: 'failed_description',
+      serverId: null,
+    );
+
+    expect(find.text(l10n.sendState_needsYou), findsNothing);
+    expect(find.text(l10n.recording_needWriteDescription), findsNothing);
+    await unmount(tester);
+  });
+
   testWidgets('«Tentar de novo» puts a stopped send back in the queue', (
     tester,
   ) async {

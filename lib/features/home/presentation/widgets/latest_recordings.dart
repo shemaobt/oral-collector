@@ -20,6 +20,7 @@ import '../../../../shared/widgets/upload_status_badge.dart';
 import '../../../genre/domain/entities/genre.dart';
 import '../../../recording/domain/entities/local_recording_entity.dart';
 import '../../../recording/domain/entities/review_pendency.dart';
+import '../../../recording/domain/recording_row_state.dart';
 import '../../../recording/domain/server_deletion_policy.dart';
 import '../../../recording/presentation/notifiers/stopped_web_sends_provider.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
@@ -158,6 +159,10 @@ class _LatestState extends ConsumerWidget {
       _ when sent && recordingPendencies(r).isNotEmpty => TodoMark(
         label: AppLocalizations.of(context).sendState_missingDetails,
       ),
+      _
+          when r.uploadStatus == 'failed_description' &&
+              recordingNeeds(r).isEmpty =>
+        TodoMark(label: AppLocalizations.of(context).sendState_missingDetails),
       _ => UploadStatusBadge(status: r.uploadStatus, compact: true),
     };
   }

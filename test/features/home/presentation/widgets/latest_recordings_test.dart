@@ -45,6 +45,24 @@ LocalRecordingEntity _sent(List<ReviewFlag> flags) => LocalRecordingEntity(
   reviewFlags: flags,
 );
 
+LocalRecordingEntity _parked({String? description}) => LocalRecordingEntity(
+  id: 'r-2',
+  projectId: 'p',
+  genreId: 'g',
+  title: 'Imported',
+  description: description,
+  durationSeconds: 192,
+  fileSizeBytes: 1,
+  format: 'm4a',
+  localFilePath: '/tmp/r-2.m4a',
+  uploadStatus: 'failed_description',
+  cleaningStatus: 'none',
+  recordedAt: DateTime.now(),
+  createdAt: DateTime.now(),
+  retryCount: 0,
+  uploadedBytes: 0,
+);
+
 RenderParagraph _line(WidgetTester tester, String fragment) =>
     tester.renderObject(find.textContaining(fragment));
 
@@ -107,6 +125,46 @@ void main() {
     testWidgets('the row\'s state: $name', (tester) async {
       final semantics = tester.ensureSemantics();
       await pump(tester, flags, uploadingId);
+
+      expect(find.bySemanticsLabel(RegExp(label)), findsOneWidget);
+      semantics.dispose();
+    });
+  }
+
+  for (final (name, description, label) in [
+    (
+      'with no description yet is «Falta ficha»',
+      null,
+      pt.sendState_missingDetails,
+    ),
+    (
+      'with a description too short asks the person',
+      'Short',
+      pt.sendState_needsYou,
+    ),
+  ]) {
+    testWidgets('a take parked for its description $name', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpAtTextScale(
+        tester,
+        locale: const Locale('pt'),
+        theme: AppTheme.lightTheme,
+        overrides: [
+          syncNotifierProvider.overrideWith(() => _Uploading(null)),
+          stoppedSendServerIdsProvider.overrideWithValue(const {}),
+        ],
+        child: LatestRecordings(
+          recordings: [
+            (
+              recording: _parked(description: description),
+              storytellerName: null,
+            ),
+          ],
+          genres: const [],
+          onOpen: (_) {},
+          onSeeAll: () {},
+        ),
+      );
 
       expect(find.bySemanticsLabel(RegExp(label)), findsOneWidget);
       semantics.dispose();
