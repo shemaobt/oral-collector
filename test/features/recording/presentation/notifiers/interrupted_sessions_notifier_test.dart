@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/providers/active_project_provider.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_finalization_service.dart';
@@ -19,7 +20,6 @@ import 'package:oral_collector/features/recording/data/services/segment_paths.da
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
-
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../support/refused_microphone.dart';
@@ -87,6 +87,7 @@ void main() {
       ProviderContainer(
         overrides: [
           signedInAs(signedIn),
+          activeProjectProvider.overrideWithValue(null),
           recordingSessionRepositoryProvider.overrideWithValue(repo),
           recordingFinalizationServiceProvider.overrideWithValue(service),
           recoveryCoordinatorProvider.overrideWithValue(coordinator),
@@ -295,6 +296,7 @@ void main() {
         ProviderContainer(
           overrides: [
             signedInAs('user-a'),
+            activeProjectProvider.overrideWithValue(null),
             appDatabaseProvider.overrideWithValue(db),
             recoveryCoordinatorProvider.overrideWith(
               (ref) => RecoveryCoordinator(

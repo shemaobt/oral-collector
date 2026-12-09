@@ -95,6 +95,14 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     await ref.read(recoveryCoordinatorProvider).refresh();
   }
 
+  Future<void> settleSendOf(String audioKey) async {
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    for (final kept in await sessions.findKeptByAudio(audioKey)) {
+      await sessions.markRecovered(kept.id);
+    }
+    await ref.read(recoveryCoordinatorProvider).refresh();
+  }
+
   Future<void> putInTrash(String sessionId) async {
     final sessions = ref.read(recordingSessionRepositoryProvider);
     if (ref.read(isWebPlatformProvider)) {

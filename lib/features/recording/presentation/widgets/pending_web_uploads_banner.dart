@@ -11,9 +11,11 @@ import '../../../../shared/widgets/leaving_row.dart';
 import '../../../../shared/widgets/needs_you_block.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../data/providers.dart';
+import '../../data/services/recovery_coordinator.dart';
 import '../../data/services/stopped_web_send.dart';
 import '../../data/supported_audio_formats.dart';
 import '../../domain/entities/local_recording_entity.dart';
+import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recordings_list_notifier.dart';
 import '../notifiers/stopped_web_sends_provider.dart';
@@ -93,6 +95,7 @@ class _PendingWebUploadsBannerState
     final uploader = ref.read(directRecordingUploaderProvider);
     final deleteFile = ref.read(deleteFileProvider);
     final list = ref.read(recordingsListNotifierProvider.notifier);
+    final coordinator = ref.read(recoveryCoordinatorProvider);
     setState(() => _continuing[row.id] = row);
     var gone = false;
     try {
@@ -121,6 +124,7 @@ class _PendingWebUploadsBannerState
         await rows.deleteRecording(row.id);
         gone = true;
         source.dispose();
+        await coordinator.refresh();
         return;
       }
 
@@ -147,6 +151,9 @@ class _PendingWebUploadsBannerState
       }
 
       await uploader.confirm(serverId, crc32c: result.clientCrc32c);
+      await ref
+          .read(interruptedSessionsNotifierProvider.notifier)
+          .settleSendOf(row.localFilePath);
       final storageKey = source.storageKey;
       if (storageKey != null) {
         await deleteFile(storageKey);
@@ -178,6 +185,7 @@ class _PendingWebUploadsBannerState
     final deleteFile = ref.read(deleteFileProvider);
     final sessions = ref.read(recordingSessionRepositoryProvider);
     final list = ref.read(recordingsListNotifierProvider.notifier);
+    final coordinator = ref.read(recoveryCoordinatorProvider);
     setState(() => _leaving[row.id] = row);
     var givenBack = false;
 
@@ -196,6 +204,7 @@ class _PendingWebUploadsBannerState
           );
         } else {
           unawaited(list.fetchRecordings());
+          unawaited(coordinator.refresh());
           final key = row.localFilePath;
           final kept = await sessions.getLiveAudioAnchors();
           if (key.isNotEmpty && !kept.contains(key)) await deleteFile(key);

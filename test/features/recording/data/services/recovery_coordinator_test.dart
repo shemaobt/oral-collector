@@ -11,6 +11,8 @@ import 'package:oral_collector/core/config/recording_config.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/platform/recording_active_flag.dart';
+import 'package:oral_collector/core/providers/active_project_provider.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
@@ -21,6 +23,10 @@ import 'package:oral_collector/features/sync/data/services/unowned_pending_claim
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../support/signed_in.dart';
+
+Project _project(String id) => Project(id: id, name: 'P', languageId: 'pt');
+
+final _activeProject = StateProvider<Project?>((_) => _project('proj-1'));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -37,6 +43,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         signedInAs('user-a'),
+        activeProjectProvider.overrideWith((ref) => ref.watch(_activeProject)),
       ],
     );
   });
@@ -249,6 +256,86 @@ void main() {
         'discarded',
         reason: 'zero-segment crashed sessions should be auto-discarded',
       );
+    });
+
+    group('a take whose send stopped in the browser', () {
+      tearDown(pumpEventQueue);
+
+      Future<void> keptAt(String key) async {
+        await repo.insertSession(
+          RecordingSessionsCompanion.insert(
+            id: 'sess-1',
+            userId: const Value('user-a'),
+            projectId: 'proj-1',
+            genreId: 'genre-1',
+            startedAt: DateTime(2026, 12, 9),
+            status: const Value('crashed'),
+            finalizedAudioPath: Value(key),
+          ),
+        );
+      }
+
+      Future<void> stoppedSend(String key, {String projectId = 'proj-1'}) => db
+          .into(db.localRecordings)
+          .insert(
+            LocalRecordingsCompanion.insert(
+              id: 'row-1',
+              projectId: projectId,
+              genreId: 'genre-1',
+              localFilePath: key,
+              uploadStatus: const Value('web_uploading'),
+              serverId: const Value('srv-1'),
+              userId: const Value('user-a'),
+              recordedAt: DateTime(2026, 12, 9),
+            ),
+          );
+
+      List<String> unsaved() => container
+          .read(interruptedSessionsProvider)
+          .map((s) => s.sessionId)
+          .toList();
+
+      test('is not offered as unsaved while its send waits', () async {
+        await keptAt('web_record_1.webm');
+        await stoppedSend('web_record_1.webm');
+
+        await container.read(recoveryCoordinatorProvider).refresh();
+
+        expect(unsaved(), isEmpty);
+      });
+
+      test('stays offered when its stopped send is in another project, where '
+          'nothing lists it', () async {
+        await keptAt('web_record_1.webm');
+        await stoppedSend('web_record_1.webm', projectId: 'proj-2');
+
+        await container.read(recoveryCoordinatorProvider).refresh();
+
+        expect(unsaved(), ['sess-1']);
+      });
+
+      test('moves to the other list, with no refresh asked for, when the '
+          'active project becomes the one of its stopped send', () async {
+        await keptAt('web_record_1.webm');
+        await stoppedSend('web_record_1.webm', projectId: 'proj-2');
+        await container.read(recoveryCoordinatorProvider).refresh();
+        expect(unsaved(), ['sess-1']);
+        await pumpEventQueue();
+
+        container.read(_activeProject.notifier).state = _project('proj-2');
+        await pumpEventQueue();
+
+        expect(unsaved(), isEmpty);
+      });
+
+      test('is offered when no send is waiting for it', () async {
+        await keptAt('web_record_1.webm');
+        await stoppedSend('web_record_2.webm');
+
+        await container.read(recoveryCoordinatorProvider).refresh();
+
+        expect(unsaved(), ['sess-1']);
+      });
     });
 
     test('each person sees only their own unsaved recordings, and nobody '
@@ -656,9 +743,12 @@ class _SlowForA extends RecordingSessionRepository {
   final Completer<void> gate = Completer<void>();
 
   @override
-  Future<List<RecordingSession>> findCrashedSessions(String userId) async {
+  Future<List<RecordingSession>> findCrashedSessions(
+    String userId, {
+    String? activeProjectId,
+  }) async {
     if (userId == 'user-a') await gate.future;
-    return super.findCrashedSessions(userId);
+    return super.findCrashedSessions(userId, activeProjectId: activeProjectId);
   }
 }
 
@@ -668,7 +758,10 @@ class _GatedRepo extends RecordingSessionRepository {
   final Completer<void> gate = Completer<void>();
 
   @override
-  Future<List<RecordingSession>> findCrashedSessions(String userId) async {
+  Future<List<RecordingSession>> findCrashedSessions(
+    String userId, {
+    String? activeProjectId,
+  }) async {
     await gate.future;
     return const [];
   }
