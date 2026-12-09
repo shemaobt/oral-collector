@@ -135,8 +135,9 @@ Path: @/lib/shared/widgets
 
 ### Things to Know
 
-- `WaveformVisualizer.progress` (0..1) draws the bars up to it in full `primary`; null draws none as heard.
-
+- **The wave shows what was heard (ENG-3537)**: `WaveformVisualizer.progress`
+  (0..1) draws the bars up to it in full `primary`, from the right in RTL;
+  null draws none as heard.
 - **The phone bar is Início, the record disc and Gravações (ENG-3035)**: equal
   sides that always show sign and word, a 68 disc with no word lifted 17 inside
   the bar's box so all of it takes taps, nothing moves on a choice. Projects and

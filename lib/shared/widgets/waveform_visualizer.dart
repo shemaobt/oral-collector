@@ -115,6 +115,7 @@ class _WaveformVisualizerState extends State<WaveformVisualizer>
     final heardColor = widget.progress == null
         ? null
         : AppColors.of(context).primary;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final bars = _isLive ? _bars : (widget.amplitudes ?? []);
 
     if (widget.fillWidth) {
@@ -138,6 +139,7 @@ class _WaveformVisualizerState extends State<WaveformVisualizer>
                     color: color,
                     heardColor: heardColor,
                     progress: widget.progress,
+                    rtl: rtl,
                     barWidth: barW,
                     barSpacing: barS,
                   ),
@@ -164,6 +166,7 @@ class _WaveformVisualizerState extends State<WaveformVisualizer>
               color: color,
               heardColor: heardColor,
               progress: widget.progress,
+              rtl: rtl,
               barWidth: widget.barWidth,
               barSpacing: widget.barSpacing,
             ),
@@ -180,6 +183,7 @@ class _WaveformPainter extends CustomPainter {
     required this.color,
     required this.heardColor,
     required this.progress,
+    required this.rtl,
     required this.barWidth,
     required this.barSpacing,
   });
@@ -188,6 +192,7 @@ class _WaveformPainter extends CustomPainter {
   final Color color;
   final Color? heardColor;
   final double? progress;
+  final bool rtl;
   final double barWidth;
   final double barSpacing;
 
@@ -204,7 +209,10 @@ class _WaveformPainter extends CustomPainter {
       final barHeight = minBarHeight + amplitude * (size.height - minBarHeight);
       final x = i * (barWidth + barSpacing);
       final top = centerY - barHeight / 2;
-      paint.color = x < heardUntil ? heardColor! : color;
+      paint.color =
+          (rtl ? bars.length - 1 - i : i) * (barWidth + barSpacing) < heardUntil
+          ? heardColor!
+          : color;
 
       final rect = RRect.fromRectAndRadius(
         Rect.fromLTWH(x, top, barWidth, barHeight),
@@ -220,6 +228,7 @@ class _WaveformPainter extends CustomPainter {
         oldDelegate.color != color ||
         oldDelegate.heardColor != heardColor ||
         oldDelegate.progress != progress ||
+        oldDelegate.rtl != rtl ||
         oldDelegate.barWidth != barWidth ||
         oldDelegate.barSpacing != barSpacing;
   }

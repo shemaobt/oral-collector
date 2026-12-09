@@ -46,11 +46,16 @@ Offset _at(WidgetTester tester, double fraction, {double top = 32}) {
 SemanticsData _semantics(WidgetTester tester) =>
     tester.getSemantics(find.byType(SeekWave)).getSemanticsData();
 
-PaintPattern _bars(int heard, int total) {
+PaintPattern _bars(int heard, int total, {bool rtl = false}) {
   final pale = AppColors.light.primary.withValues(alpha: 0.5);
   var pattern = paints;
   for (var i = 0; i < total; i++) {
-    pattern = pattern..rrect(color: i < heard ? AppColors.light.primary : pale);
+    pattern = pattern
+      ..rrect(
+        color: (rtl ? total - 1 - i : i) < heard
+            ? AppColors.light.primary
+            : pale,
+      );
   }
   return pattern;
 }
@@ -66,6 +71,15 @@ void main() {
       expect(find.byType(SeekWave), _bars(heard, 58));
     });
   }
+
+  testWidgets('in RTL the heard part grows from the right', (tester) async {
+    await _pump(
+      tester,
+      position: const Duration(minutes: 3),
+      direction: TextDirection.rtl,
+    );
+    expect(find.byType(SeekWave), _bars(15, 58, rtl: true));
+  });
 
   testWidgets('a new position moves the heard part', (tester) async {
     await _pump(tester);
