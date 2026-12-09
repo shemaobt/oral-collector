@@ -51,6 +51,29 @@ void main() {
     });
   });
 
+  group('editing before the send', () {
+    test('a row that failed to send takes the edit', () async {
+      await repo.insertLocal(makeStoryteller(id: 'stl_1', age: 30));
+      await repo.markFailed('stl_1');
+
+      expect(await repo.updateUnsent('stl_1', name: 'Rosa'), isTrue);
+
+      final row = (await repo.getPendingSyncs()).single;
+      expect(row.name, 'Rosa');
+      expect(row.age, 30);
+      expect(row.syncStatus, 'failed');
+    });
+
+    test('a send cut short by the app closing can be edited again', () async {
+      await repo.insertLocal(makeStoryteller(id: 'stl_1'));
+      await repo.markUploading('stl_1');
+
+      await repo.resetStuckUploading();
+
+      expect(await repo.updateUnsent('stl_1', name: 'Rosa'), isTrue);
+    });
+  });
+
   group('insertLocal + getPendingSyncs', () {
     test(
       'storyteller inserted with syncStatus=local appears in getPendingSyncs',

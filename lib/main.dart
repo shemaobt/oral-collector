@@ -30,6 +30,7 @@ import 'features/recording/data/services/recording_trash.dart';
 import 'features/recording/data/services/recovery_coordinator.dart';
 import 'features/recording/data/services/web_audio_sweeper.dart';
 import 'features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'features/storyteller/data/providers.dart';
 import 'features/sync/data/providers.dart';
 import 'features/sync/data/services/background_upload_coordinator.dart';
 import 'features/sync/data/services/unowned_pending_claim.dart';
@@ -126,6 +127,7 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
       // Reclaim recordings orphaned in `uploading` by a mid-upload crash so the
       // queue drains them again; must run before sync/listeners go live.
       await ref.read(localRecordingRepositoryProvider).resetStuckUploading();
+      await ref.read(localStorytellerRepositoryProvider).resetStuckUploading();
 
       // Retire rows that spent their retry budget under the old generic
       // `failed` status (ENG-377). Fixing the writers only helps recordings

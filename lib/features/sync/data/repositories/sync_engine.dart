@@ -779,20 +779,25 @@ class SyncEngineImpl implements SyncEngine {
 
       try {
         if (!await _storytellerRepo.markUploading(row.id)) continue;
+        final current = await _storytellerRepo.getRowById(row.id);
+        if (current == null) continue;
 
         final body = <String, dynamic>{
-          'name': row.name,
-          'sex': row.sex,
-          'external_acceptance_confirmed': row.externalAcceptanceConfirmed,
-          if (row.age != null) 'age': row.age,
-          if (row.location != null && row.location!.isNotEmpty)
-            'location': row.location,
-          if (row.dialect != null && row.dialect!.isNotEmpty)
-            'dialect': row.dialect,
+          'name': current.name,
+          'sex': current.sex,
+          'external_acceptance_confirmed': current.externalAcceptanceConfirmed,
+          if (current.age != null) 'age': current.age,
+          if (current.location != null && current.location!.isNotEmpty)
+            'location': current.location,
+          if (current.dialect != null && current.dialect!.isNotEmpty)
+            'dialect': current.dialect,
         };
 
         final response = await _client
-            .post('/api/oc/projects/${row.projectId}/storytellers', body: body)
+            .post(
+              '/api/oc/projects/${current.projectId}/storytellers',
+              body: body,
+            )
             .timeout(_apiTimeout);
 
         if (response.statusCode != 201 && response.statusCode != 200) {

@@ -108,6 +108,37 @@ class LocalStorytellerRepository {
     return rows > 0;
   }
 
+  Future<bool> updateUnsent(
+    String id, {
+    String? name,
+    StorytellerSex? sex,
+    int? age,
+    String? location,
+    String? dialect,
+  }) async {
+    final rows =
+        await (_db.update(_db.localStorytellers)..where(
+              (tbl) =>
+                  tbl.id.equals(id) & tbl.syncStatus.isIn(['local', 'failed']),
+            ))
+            .write(
+              LocalStorytellersCompanion(
+                name: Value.absentIfNull(name),
+                sex: Value.absentIfNull(sex?.toWire()),
+                age: Value.absentIfNull(age),
+                location: Value.absentIfNull(location),
+                dialect: Value.absentIfNull(dialect),
+              ),
+            );
+    return rows > 0;
+  }
+
+  Future<void> resetStuckUploading() async {
+    await (_db.update(_db.localStorytellers)
+          ..where((tbl) => tbl.syncStatus.equals('uploading')))
+        .write(const LocalStorytellersCompanion(syncStatus: Value('local')));
+  }
+
   Future<void> insertLocal(
     Storyteller storyteller, {
     String syncStatus = 'local',

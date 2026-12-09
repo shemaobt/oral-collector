@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
-import '../../../../core/errors/api_exception.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../recording/data/providers.dart';
 import '../../../recording/presentation/notifiers/recording_session_notifier.dart'
@@ -167,20 +167,41 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   }) async {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
-      final updated = await _api.update(
-        id,
-        name: name,
-        sex: sex,
-        age: age,
-        location: location,
-        dialect: dialect,
-      );
+      final row = await _local.getRowById(id);
+      final Storyteller updated;
+      if (row != null && row.syncStatus != 'synced') {
+        final kept = await _local.updateUnsent(
+          id,
+          name: name,
+          sex: sex,
+          age: age,
+          location: location,
+          dialect: dialect,
+        );
+        if (!kept) {
+          state = state.copyWith(
+            isMutating: false,
+            error: const ConflictException(),
+          );
+          return null;
+        }
+        updated = (await _local.getById(id))!;
+      } else {
+        updated = await _api.update(
+          id,
+          name: name,
+          sex: sex,
+          age: age,
+          location: location,
+          dialect: dialect,
+        );
+        await _local.insertLocal(updated, syncStatus: 'synced');
+      }
       final next =
           state.storytellers.map((s) => s.id == id ? updated : s).toList()
             ..sort(
               (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
             );
-      await _local.insertLocal(updated, syncStatus: 'synced');
       state = state.copyWith(storytellers: _counted(next), isMutating: false);
       return updated;
     } on Exception catch (e, st) {

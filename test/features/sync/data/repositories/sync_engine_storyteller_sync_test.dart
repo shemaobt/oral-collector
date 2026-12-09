@@ -160,6 +160,34 @@ void main() {
       httpClient.close();
     });
 
+    test('a storyteller edited before its turn is sent once, with the new '
+        'name', () async {
+      await storytellerRepo.insertLocal(
+        makeStoryteller(id: 'stl_a', name: 'A'),
+      );
+      await storytellerRepo.insertLocal(
+        makeStoryteller(id: 'stl_b', name: 'B'),
+      );
+      final sent = <String>[];
+      final httpClient = MockClient((request) async {
+        final name = (jsonDecode(request.body) as Map)['name'] as String;
+        sent.add(name);
+        await storytellerRepo.updateUnsent(
+          name == 'A' ? 'stl_b' : 'stl_a',
+          name: 'Renamed',
+        );
+        return http.Response(jsonEncode({'id': 'srv-$name'}), 201);
+      });
+
+      final engine = buildEngine(httpClient);
+      await engine.processQueue();
+      await engine.processQueue();
+
+      expect(sent, hasLength(2));
+      expect(sent.last, 'Renamed');
+      httpClient.close();
+    });
+
     test('storyteller sync runs BEFORE recording uploads', () async {
       await storytellerRepo.insertLocal(
         makeStoryteller(id: 'stl_first', name: 'First'),

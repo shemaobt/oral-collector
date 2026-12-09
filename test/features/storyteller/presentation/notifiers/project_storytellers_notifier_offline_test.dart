@@ -115,6 +115,56 @@ void main() {
     },
   );
 
+  group('edit a storyteller not yet sent', () {
+    Future<Storyteller> createMaria() async {
+      final created = await container
+          .read(projectStorytellersNotifierProvider.notifier)
+          .create(
+            projectId: 'proj-1',
+            name: 'Maria',
+            sex: StorytellerSex.female,
+            age: 42,
+            externalAcceptanceConfirmed: true,
+          );
+      return created!;
+    }
+
+    test('the new name is kept on the phone and waits to be sent', () async {
+      final maria = await createMaria();
+
+      await container
+          .read(projectStorytellersNotifierProvider.notifier)
+          .update(maria.id, name: 'Maria Rosa');
+
+      final state = container.read(projectStorytellersNotifierProvider);
+      expect(state.error, isNull);
+      expect(state.storytellers.single.name, 'Maria Rosa');
+      final waiting = await container
+          .read(localStorytellerRepositoryProvider)
+          .getPendingSyncs();
+      expect(waiting.single.name, 'Maria Rosa');
+      expect(waiting.single.age, 42);
+      verifyZeroInteractions(mockApi);
+    });
+
+    test('an edit while it is being sent fails and changes nothing', () async {
+      final maria = await createMaria();
+      final local = container.read(localStorytellerRepositoryProvider);
+      await local.markUploading(maria.id);
+
+      final updated = await container
+          .read(projectStorytellersNotifierProvider.notifier)
+          .update(maria.id, name: 'Maria Rosa');
+
+      expect(updated, isNull);
+      final state = container.read(projectStorytellersNotifierProvider);
+      expect(state.error, isNotNull);
+      expect(state.storytellers.single.name, 'Maria');
+      expect((await local.getById(maria.id))!.name, 'Maria');
+      verifyZeroInteractions(mockApi);
+    });
+  });
+
   group('create offline (local-first)', () {
     test(
       'create() inserts storyteller locally without calling the API',
