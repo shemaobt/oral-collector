@@ -50,7 +50,11 @@ Path: @/lib/core/startup
   `restoreSession` has already seeded `currentUser` by then, the **first**
   redirect decision is made on settled auth state.
 - `StartupSplash` builds its own `MediaQuery`/`Directionality`/`Theme`
-  (`AppTheme`, [../theme/](../theme/)) because the router's
+  (`AppTheme`, [../theme/](../theme/)), light or dark by the person's saved
+  choice (`themeModeProvider`) and else by the system. `runAppWithSavedTheme`
+  reads that choice before `runApp`, so the first frame is already right; a
+  store that refuses the read leaves the system's theme and the boot goes on.
+  The splash has its own tree because the router's
   `MaterialApp.router` does not exist yet during the gate. It is deliberately
   **not** a `MaterialApp`: that app's root Navigator reports its `/` route to
   the engine, which on web rewrites the address bar before the router reads it,

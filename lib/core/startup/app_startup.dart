@@ -6,6 +6,7 @@ import '../../shared/widgets/entrance_glass.dart';
 import '../auth/auth_notifier.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../theme/theme_mode_provider.dart';
 
 /// Awaits the must-finish-before-first-frame work — currently the local session
 /// restore — so the router redirects on settled auth state instead of flashing
@@ -24,17 +25,20 @@ final appStartupProvider = FutureProvider<void>((ref) async {
 /// It must not be a [MaterialApp]: that app's root Navigator reports its `/`
 /// route to the engine, which on web rewrites the address bar before the router
 /// reads it, so every opened link (the password-reset link first) became `/`.
-class StartupSplash extends StatelessWidget {
+class StartupSplash extends ConsumerWidget {
   const StartupSplash({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider);
     return MediaQuery.fromView(
       view: View.of(context),
       child: Builder(
         builder: (context) {
           final dark =
-              MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+              mode == ThemeMode.dark ||
+              mode == ThemeMode.system &&
+                  MediaQuery.platformBrightnessOf(context) == Brightness.dark;
           final theme = dark ? AppTheme.darkTheme : AppTheme.lightTheme;
           return Directionality(
             textDirection: TextDirection.ltr,
@@ -72,4 +76,12 @@ class _OpeningMark extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> runAppWithSavedTheme(
+  ProviderContainer container,
+  Widget app,
+) async {
+  await container.read(themeModeProvider.notifier).restore();
+  runApp(UncontrolledProviderScope(container: container, child: app));
 }
