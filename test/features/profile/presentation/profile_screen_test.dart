@@ -35,6 +35,7 @@ import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/app_switch.dart';
 
 import '../../../support/router_app.dart';
+import '../../../support/upload_progress.dart';
 
 const _title = 'Ainda há gravações neste aparelho';
 
@@ -237,6 +238,31 @@ void main() {
         ),
       )
       .dy;
+
+  testWidgets('progress moves only «Envio», a setting changes Perfil', (
+    tester,
+  ) async {
+    final sync = UploadingSync();
+    await pumpApp(
+      tester,
+      at: '/profile',
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        syncNotifierProvider.overrideWith(() => sync),
+      ],
+      settled: false,
+    );
+    await _quiet(tester);
+
+    expect(await buildsOf<ProfileScreen>(tester, sync.advance), 0);
+    expect(find.text('40%'), findsOneWidget);
+
+    expect(await buildsOf<ProfileScreen>(tester, sync.holdForWifi), 1);
+    expect(
+      tester.widgetList<AppSwitch>(find.byType(AppSwitch)).first.on,
+      isTrue,
+    );
+  });
 
   group('the admin\'s door by platform and width', () {
     const adminLine = 'Administra a plataforma';

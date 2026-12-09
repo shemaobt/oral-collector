@@ -69,10 +69,7 @@ class RecordingPlayerNotifier
     if (filePath != null && filePath == _playingFile && state.hasAudio) return;
     final key = '${filePath ?? ''}|${url ?? ''}';
 
-    if (_lastKey == key) {
-      if (_inFlight != null) return _inFlight;
-      if (state.hasAudio || state.errorKind != null) return;
-    }
+    if (_lastKey == key) return _inFlight;
     _lastKey = key;
 
     final future = _doLoad(filePath: filePath, url: url);

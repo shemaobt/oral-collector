@@ -21,9 +21,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_recordings => '录音列表';
 
   @override
-  String get nav_projects => '项目';
-
-  @override
   String get nav_profile => '个人资料';
 
   @override
@@ -49,9 +46,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get common_delete => '删除';
-
-  @override
-  String get common_remove => '移除';
 
   @override
   String get common_continue => '继续';
@@ -267,9 +261,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get auth_deadLinkSign => '没有成功';
 
   @override
-  String get home_switchProject => '切换项目';
-
-  @override
   String home_switchProjectNamed(String name) {
     return '项目 $name。切换项目';
   }
@@ -412,16 +403,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get project_viewProjectHint => '讲述者、团队和数据';
 
   @override
-  String get project_subtitle => '管理您的收藏';
-
-  @override
   String get project_newProject => '新建项目';
 
   @override
   String get project_projectNameRequired => '请填写项目名称。';
-
-  @override
-  String get project_description => '描述';
 
   @override
   String get project_descriptionHint => '这个项目讲什么';
@@ -548,25 +533,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_selectGenre => '选择体裁';
 
   @override
-  String get recording_selectRegisterSubtitle => '选择语言语域';
-
-  @override
-  String get recording_recordingStepSubtitle => '记录您的故事';
-
-  @override
-  String get recording_reviewStep => '审听录音';
-
-  @override
-  String get recording_reviewStepSubtitle => '试听并保存';
-
-  @override
-  String get recording_noSubcategories => '暂无可用子类别';
-
-  @override
   String get recording_titleHint => '录音标题';
-
-  @override
-  String get recording_descriptionHint => '描述这段录音';
 
   @override
   String recording_descriptionTooShort(int count) {
@@ -813,13 +780,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_audioNotAvailable => '音频文件不可用';
 
   @override
-  String get recording_deleteTitle => '删除录音';
-
-  @override
-  String get recording_deleteMessage =>
-      '此操作将永久删除设备上的录音。如果已上传，服务器上的录音也将被删除。此操作无法撤消。';
-
-  @override
   String get recording_deleteNoPermission => '您没有权限删除此录音';
 
   @override
@@ -947,20 +907,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recordings_emptyProjectHint => '录音，或将音频拖到此屏幕。';
 
   @override
-  String get recordings_offlineFilterTitle => '离线时不可用';
-
-  @override
-  String get recordings_offlineFilterDescription =>
-      '哪些录音还缺少信息是由服务器判定的。请重新联网查看，或清除筛选以浏览本设备上的全部录音。';
-
-  @override
-  String get recordings_filterErrorTitle => '暂时无法查询';
-
-  @override
-  String get recordings_filterErrorDescription =>
-      '服务器没有响应，因此无法说明哪些录音还缺少信息。请重试，或清除筛选以浏览本设备上的全部录音。';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1027,14 +973,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_uploadStoppedProjectRefused => '项目不允许发送。';
-
-  @override
-  String recording_duplicateTitleMessage(String title) {
-    return '此项目中已存在名为“$title”的音频。请另选一个名称。';
-  }
-
-  @override
-  String get recordings_retryFailedUploads => '重试上传';
 
   @override
   String recordings_retryQueuedCount(int count) {
@@ -1503,15 +1441,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_selectSubcategory => '选择子类别';
 
   @override
-  String get import_analyzing => '正在分析音频文件...';
-
-  @override
-  String get import_selectFile => '选择要导入的音频文件';
-
-  @override
-  String get import_chooseFile => '选择文件';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1565,9 +1494,6 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle => '继续中断的上传';
 
   @override
   String get recording_resumeSizeMismatch => '这是另一个文件。请选择您正在上传的那个完全相同的文件。';
@@ -1707,9 +1633,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => '子类别';
-
-  @override
-  String get moveCategory_selectSubcategory => '选择子类别';
 
   @override
   String get cleaning_needsCleaning => '需要清理';
@@ -2350,58 +2273,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get register_religiousWorship => '宗教 / 敬拜';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => '语言';
-
-  @override
-  String get filter_all => '全部';
-
-  @override
-  String get filter_pending => '待处理';
-
-  @override
-  String get filter_uploaded => '已上传';
-
-  @override
-  String get filter_needsCleaning => '需要清理';
-
-  @override
-  String get filter_unclassified => '未分类';
-
-  @override
-  String get filter_missingDescription => '缺少描述';
 
   @override
   String get detail_duration => '时长';
@@ -2460,9 +2332,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_sensitivityHigh => '高';
 
   @override
-  String get recording_stopRecording => '停止录音';
-
-  @override
   String get recording_stop => '停止并保存';
 
   @override
@@ -2481,31 +2350,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_pause => '暂停';
 
   @override
-  String get quickRecord_subtitle => '稍后分类';
-
-  @override
   String get classify_action => '分类';
 
   @override
-  String get classify_success => '录音已分类';
-
-  @override
   String get classify_selectRegister => '选择语域';
-
-  @override
-  String get classify_secondaryNote => '仅主要分类计入类型时间总计。';
-
-  @override
-  String get classify_secondaryGenre => '次要类型';
-
-  @override
-  String get classify_secondarySubcategory => '次要子类别';
-
-  @override
-  String get classify_secondaryRegister => '次要语域';
-
-  @override
-  String get classify_clearAlternative => '清除替代';
 
   @override
   String get recording_secondaryRemoved => '替代分类已移除';
@@ -2519,9 +2367,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_unclassifiedDesc => '等待分类的录音';
-
-  @override
-  String get recording_unclassifiedSubcategoryDesc => '存放仍在等待分类的录音';
 
   @override
   String get recording_selectMicrophone => '麦克风';
@@ -2588,11 +2433,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String recording_savedAt(String time) {
-    return '已保存于 $time';
-  }
-
-  @override
   String get recording_continuedInBackground => '录音已在后台继续。';
 
   @override
@@ -2606,18 +2446,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_inProgressNotificationBody => '点击返回应用';
-
-  @override
-  String get recording_finalizing => '正在完成录音…';
-
-  @override
-  String get recording_combiningSegments => '正在合并片段…';
-
-  @override
-  String get recording_compressingAudio => '正在压缩音频…';
-
-  @override
-  String get recording_finalizationDegradedHint => '音频质量可能会降低。';
 
   @override
   String get recording_notSavedTitle => '保存失败';
@@ -2647,26 +2475,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_browserCannotKeepBody => '请退出无痕窗口、清理设备空间或改用其他浏览器。';
 
   @override
-  String get recording_finalizationFailedBody => '我们尝试恢复音频，但没有可用的片段。';
-
-  @override
-  String get recording_finalizationFailedBodyPipeline =>
-      '我们无法完成此录音的处理。它保存在您的未保存录音中。';
-
-  @override
   String get recording_finalizationErrorBack => '返回';
 
   @override
   String get recording_savingRecording => '正在保存';
 
   @override
-  String get recording_processingYourAudio => '正在处理您的音频';
-
-  @override
   String get recording_dontCloseSaveNext => '请不要关闭应用，表单马上打开。';
-
-  @override
-  String get recording_stageShortFinalizing => '完成中';
 
   @override
   String get recording_stageShortCombining => '合并中';

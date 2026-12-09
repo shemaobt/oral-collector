@@ -45,7 +45,7 @@ Two implementations write child rows independently — the Flutter client (`_sav
 | `id` | new value per child | UUID generated for the child |
 | `projectId` / `project_id` | inherit | parent.projectId |
 | `genreId` / `genre_id` | segment override OR inherit | spec.genreId (if non-empty) else parent.genreId |
-| `subcategoryId` / `subcategory_id` | segment override OR inherit | spec.subcategoryId (if non-empty) else parent.subcategoryId |
+| `subcategoryId` / `subcategory_id` | segment override OR inherit | spec.subcategoryId (if non-empty). Else, on the client, none when the spec names a genre, and parent.subcategoryId when it does not (ENG-3553); the server still inherits (ENG-3570) |
 | `registerId` / `register_id` | segment override OR inherit | spec.registerId (if non-empty) else parent.registerId |
 | `secondaryGenreId` / `secondary_genre_id` | **inherit** | parent.secondaryGenreId |
 | `secondarySubcategoryId` / `secondary_subcategory_id` | **inherit** | parent.secondarySubcategoryId |

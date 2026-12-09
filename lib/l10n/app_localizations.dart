@@ -140,12 +140,6 @@ abstract class AppLocalizations {
   /// **'Recordings'**
   String get nav_recordings;
 
-  /// No description provided for @nav_projects.
-  ///
-  /// In en, this message translates to:
-  /// **'Projects'**
-  String get nav_projects;
-
   /// No description provided for @nav_profile.
   ///
   /// In en, this message translates to:
@@ -199,12 +193,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get common_delete;
-
-  /// No description provided for @common_remove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get common_remove;
 
   /// No description provided for @common_continue.
   ///
@@ -614,12 +602,6 @@ abstract class AppLocalizations {
   /// **'That didn\'t work'**
   String get auth_deadLinkSign;
 
-  /// No description provided for @home_switchProject.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch project'**
-  String get home_switchProject;
-
   /// No description provided for @home_switchProjectNamed.
   ///
   /// In en, this message translates to:
@@ -836,12 +818,6 @@ abstract class AppLocalizations {
   /// **'Storytellers, team and numbers'**
   String get project_viewProjectHint;
 
-  /// No description provided for @project_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage your collections'**
-  String get project_subtitle;
-
   /// No description provided for @project_newProject.
   ///
   /// In en, this message translates to:
@@ -853,12 +829,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write the project name.'**
   String get project_projectNameRequired;
-
-  /// No description provided for @project_description.
-  ///
-  /// In en, this message translates to:
-  /// **'Description'**
-  String get project_description;
 
   /// No description provided for @project_descriptionHint.
   ///
@@ -1088,47 +1058,11 @@ abstract class AppLocalizations {
   /// **'Select Genre'**
   String get recording_selectGenre;
 
-  /// No description provided for @recording_selectRegisterSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the speech register'**
-  String get recording_selectRegisterSubtitle;
-
-  /// No description provided for @recording_recordingStepSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Capture your story'**
-  String get recording_recordingStepSubtitle;
-
-  /// No description provided for @recording_reviewStep.
-  ///
-  /// In en, this message translates to:
-  /// **'Review Recording'**
-  String get recording_reviewStep;
-
-  /// No description provided for @recording_reviewStepSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Listen and save'**
-  String get recording_reviewStepSubtitle;
-
-  /// No description provided for @recording_noSubcategories.
-  ///
-  /// In en, this message translates to:
-  /// **'No subcategories available'**
-  String get recording_noSubcategories;
-
   /// No description provided for @recording_titleHint.
   ///
   /// In en, this message translates to:
   /// **'Recording title'**
   String get recording_titleHint;
-
-  /// No description provided for @recording_descriptionHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Describe this recording'**
-  String get recording_descriptionHint;
 
   /// No description provided for @recording_descriptionTooShort.
   ///
@@ -1532,18 +1466,6 @@ abstract class AppLocalizations {
   /// **'Audio file not available'**
   String get recording_audioNotAvailable;
 
-  /// No description provided for @recording_deleteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Recording'**
-  String get recording_deleteTitle;
-
-  /// No description provided for @recording_deleteMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'This will permanently delete this recording from your device. If it has been uploaded, it will also be removed from the server. This action cannot be undone.'**
-  String get recording_deleteMessage;
-
   /// No description provided for @recording_deleteNoPermission.
   ///
   /// In en, this message translates to:
@@ -1778,30 +1700,6 @@ abstract class AppLocalizations {
   /// **'Record or drag an audio file onto this screen.'**
   String get recordings_emptyProjectHint;
 
-  /// Empty-state title when a review-flag filter is applied but the device is offline; the filter is server-computed and has no local equivalent (ENG-381).
-  ///
-  /// In en, this message translates to:
-  /// **'Not available offline'**
-  String get recordings_offlineFilterTitle;
-
-  /// No description provided for @recordings_offlineFilterDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The server works out which recordings still need details. Reconnect to see them, or remove the filter to browse everything on this device.'**
-  String get recordings_offlineFilterDescription;
-
-  /// Empty-state title when a review-flag filter is applied and the last fetch failed; an empty list here would otherwise read as 'nothing left to do' (ENG-381).
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t check right now'**
-  String get recordings_filterErrorTitle;
-
-  /// No description provided for @recordings_filterErrorDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The server didn\'t answer, so we can\'t say which recordings still need details. Try again, or remove the filter to browse everything on this device.'**
-  String get recordings_filterErrorDescription;
-
   /// No description provided for @recordings_count.
   ///
   /// In en, this message translates to:
@@ -1909,18 +1807,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The project did not let it be sent.'**
   String get recording_uploadStoppedProjectRefused;
-
-  /// No description provided for @recording_duplicateTitleMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'An audio named \"{title}\" already exists in this project. Choose another name.'**
-  String recording_duplicateTitleMessage(String title);
-
-  /// No description provided for @recordings_retryFailedUploads.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry uploads'**
-  String get recordings_retryFailedUploads;
 
   /// No description provided for @recordings_retryQueuedCount.
   ///
@@ -2570,24 +2456,6 @@ abstract class AppLocalizations {
   /// **'Select Subcategory'**
   String get import_selectSubcategory;
 
-  /// No description provided for @import_analyzing.
-  ///
-  /// In en, this message translates to:
-  /// **'Analyzing audio file...'**
-  String get import_analyzing;
-
-  /// No description provided for @import_selectFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Select an audio file to import'**
-  String get import_selectFile;
-
-  /// No description provided for @import_chooseFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose File'**
-  String get import_chooseFile;
-
   /// No description provided for @import_importedCount.
   ///
   /// In en, this message translates to:
@@ -2629,12 +2497,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 file was over 2 GB: {names}.} other{{count} files were over 2 GB: {names}.}}'**
   String import_tooLarge(int count, String names);
-
-  /// No description provided for @recording_resumePromptTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Resume interrupted upload'**
-  String get recording_resumePromptTitle;
 
   /// No description provided for @recording_resumeSizeMismatch.
   ///
@@ -2815,12 +2677,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subcategory'**
   String get moveCategory_subcategory;
-
-  /// No description provided for @moveCategory_selectSubcategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Select subcategory'**
-  String get moveCategory_selectSubcategory;
 
   /// No description provided for @cleaning_needsCleaning.
   ///
@@ -3914,113 +3770,11 @@ abstract class AppLocalizations {
   /// **'Religious / Worship'**
   String get register_religiousWorship;
 
-  /// No description provided for @locale_english.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get locale_english;
-
-  /// No description provided for @locale_portuguese.
-  ///
-  /// In en, this message translates to:
-  /// **'Português'**
-  String get locale_portuguese;
-
-  /// No description provided for @locale_hindi.
-  ///
-  /// In en, this message translates to:
-  /// **'हिन्दी'**
-  String get locale_hindi;
-
-  /// No description provided for @locale_korean.
-  ///
-  /// In en, this message translates to:
-  /// **'한국어'**
-  String get locale_korean;
-
-  /// No description provided for @locale_spanish.
-  ///
-  /// In en, this message translates to:
-  /// **'Español'**
-  String get locale_spanish;
-
-  /// No description provided for @locale_bahasa.
-  ///
-  /// In en, this message translates to:
-  /// **'Bahasa Indonesia'**
-  String get locale_bahasa;
-
-  /// No description provided for @locale_french.
-  ///
-  /// In en, this message translates to:
-  /// **'Français'**
-  String get locale_french;
-
-  /// No description provided for @locale_tokPisin.
-  ///
-  /// In en, this message translates to:
-  /// **'Tok Pisin'**
-  String get locale_tokPisin;
-
-  /// No description provided for @locale_swahili.
-  ///
-  /// In en, this message translates to:
-  /// **'Kiswahili'**
-  String get locale_swahili;
-
-  /// No description provided for @locale_arabic.
-  ///
-  /// In en, this message translates to:
-  /// **'العربية'**
-  String get locale_arabic;
-
-  /// No description provided for @locale_chinese.
-  ///
-  /// In en, this message translates to:
-  /// **'中文'**
-  String get locale_chinese;
-
   /// No description provided for @locale_selectLanguage.
   ///
   /// In en, this message translates to:
   /// **'Language'**
   String get locale_selectLanguage;
-
-  /// No description provided for @filter_all.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get filter_all;
-
-  /// No description provided for @filter_pending.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending'**
-  String get filter_pending;
-
-  /// No description provided for @filter_uploaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploaded'**
-  String get filter_uploaded;
-
-  /// No description provided for @filter_needsCleaning.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs Cleaning'**
-  String get filter_needsCleaning;
-
-  /// No description provided for @filter_unclassified.
-  ///
-  /// In en, this message translates to:
-  /// **'Unclassified'**
-  String get filter_unclassified;
-
-  /// No description provided for @filter_missingDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Missing description'**
-  String get filter_missingDescription;
 
   /// No description provided for @detail_duration.
   ///
@@ -4118,12 +3872,6 @@ abstract class AppLocalizations {
   /// **'High'**
   String get recording_sensitivityHigh;
 
-  /// No description provided for @recording_stopRecording.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop recording'**
-  String get recording_stopRecording;
-
   /// No description provided for @recording_stop.
   ///
   /// In en, this message translates to:
@@ -4160,59 +3908,17 @@ abstract class AppLocalizations {
   /// **'Pause'**
   String get recording_pause;
 
-  /// No description provided for @quickRecord_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Classify later'**
-  String get quickRecord_subtitle;
-
   /// No description provided for @classify_action.
   ///
   /// In en, this message translates to:
   /// **'Classify'**
   String get classify_action;
 
-  /// No description provided for @classify_success.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording classified'**
-  String get classify_success;
-
   /// No description provided for @classify_selectRegister.
   ///
   /// In en, this message translates to:
   /// **'Select register'**
   String get classify_selectRegister;
-
-  /// No description provided for @classify_secondaryNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Only the predominant classification counts toward genre time totals.'**
-  String get classify_secondaryNote;
-
-  /// No description provided for @classify_secondaryGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Secondary genre'**
-  String get classify_secondaryGenre;
-
-  /// No description provided for @classify_secondarySubcategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Secondary subcategory'**
-  String get classify_secondarySubcategory;
-
-  /// No description provided for @classify_secondaryRegister.
-  ///
-  /// In en, this message translates to:
-  /// **'Secondary register'**
-  String get classify_secondaryRegister;
-
-  /// No description provided for @classify_clearAlternative.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear alternative'**
-  String get classify_clearAlternative;
 
   /// No description provided for @recording_secondaryRemoved.
   ///
@@ -4237,12 +3943,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recordings pending classification'**
   String get recording_unclassifiedDesc;
-
-  /// No description provided for @recording_unclassifiedSubcategoryDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Holds recordings still waiting to be classified'**
-  String get recording_unclassifiedSubcategoryDesc;
 
   /// No description provided for @recording_selectMicrophone.
   ///
@@ -4352,12 +4052,6 @@ abstract class AppLocalizations {
   /// **'{minutes, plural, =0{Less than 1 minute fits.} =1{About 1 minute fits.} other{About {minutes} minutes fit.}}'**
   String recording_storageBandBody(int minutes);
 
-  /// No description provided for @recording_savedAt.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved at {time}'**
-  String recording_savedAt(String time);
-
   /// No description provided for @recording_continuedInBackground.
   ///
   /// In en, this message translates to:
@@ -4387,30 +4081,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to return to the app'**
   String get recording_inProgressNotificationBody;
-
-  /// No description provided for @recording_finalizing.
-  ///
-  /// In en, this message translates to:
-  /// **'Finalizing recording…'**
-  String get recording_finalizing;
-
-  /// No description provided for @recording_combiningSegments.
-  ///
-  /// In en, this message translates to:
-  /// **'Combining segments…'**
-  String get recording_combiningSegments;
-
-  /// No description provided for @recording_compressingAudio.
-  ///
-  /// In en, this message translates to:
-  /// **'Compressing audio…'**
-  String get recording_compressingAudio;
-
-  /// No description provided for @recording_finalizationDegradedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio quality may be reduced.'**
-  String get recording_finalizationDegradedHint;
 
   /// No description provided for @recording_notSavedTitle.
   ///
@@ -4466,18 +4136,6 @@ abstract class AppLocalizations {
   /// **'Leave the private window, free up space on the device or use another browser.'**
   String get recording_browserCannotKeepBody;
 
-  /// No description provided for @recording_finalizationFailedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'We tried to recover the audio but no segments were available.'**
-  String get recording_finalizationFailedBody;
-
-  /// No description provided for @recording_finalizationFailedBodyPipeline.
-  ///
-  /// In en, this message translates to:
-  /// **'We couldn\'t finish processing this recording. It is kept in your unsaved recordings.'**
-  String get recording_finalizationFailedBodyPipeline;
-
   /// No description provided for @recording_finalizationErrorBack.
   ///
   /// In en, this message translates to:
@@ -4490,23 +4148,11 @@ abstract class AppLocalizations {
   /// **'Saving'**
   String get recording_savingRecording;
 
-  /// Title of the inline status card shown in place of pause/stop controls during finalization
-  ///
-  /// In en, this message translates to:
-  /// **'Processing your audio'**
-  String get recording_processingYourAudio;
-
   /// Body copy reassuring the user that the save screen will appear automatically
   ///
   /// In en, this message translates to:
   /// **'Don\'t close the app. The form opens next.'**
   String get recording_dontCloseSaveNext;
-
-  /// Short uppercase tag shown on the right of the inline finalization card
-  ///
-  /// In en, this message translates to:
-  /// **'FINALIZING'**
-  String get recording_stageShortFinalizing;
 
   /// Short uppercase tag — combining segments stage
   ///

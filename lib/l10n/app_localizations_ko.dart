@@ -21,9 +21,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nav_recordings => '녹음 목록';
 
   @override
-  String get nav_projects => '프로젝트';
-
-  @override
   String get nav_profile => '프로필';
 
   @override
@@ -49,9 +46,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get common_delete => '삭제';
-
-  @override
-  String get common_remove => '제거';
 
   @override
   String get common_continue => '계속';
@@ -267,9 +261,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get auth_deadLinkSign => '잘 되지 않았어요';
 
   @override
-  String get home_switchProject => '프로젝트 전환';
-
-  @override
   String home_switchProjectNamed(String name) {
     return '프로젝트 $name. 프로젝트 전환';
   }
@@ -412,16 +403,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get project_viewProjectHint => '화자, 팀, 숫자';
 
   @override
-  String get project_subtitle => '컬렉션 관리';
-
-  @override
   String get project_newProject => '새 프로젝트';
 
   @override
   String get project_projectNameRequired => '프로젝트 이름을 입력하세요.';
-
-  @override
-  String get project_description => '설명';
 
   @override
   String get project_descriptionHint => '이 프로젝트의 내용';
@@ -548,25 +533,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_selectGenre => '장르 선택';
 
   @override
-  String get recording_selectRegisterSubtitle => '언어 사용역을 선택하세요';
-
-  @override
-  String get recording_recordingStepSubtitle => '이야기를 녹음하세요';
-
-  @override
-  String get recording_reviewStep => '녹음 검토';
-
-  @override
-  String get recording_reviewStepSubtitle => '듣고 저장하세요';
-
-  @override
-  String get recording_noSubcategories => '사용 가능한 하위 분류가 없습니다';
-
-  @override
   String get recording_titleHint => '녹음 제목';
-
-  @override
-  String get recording_descriptionHint => '이 녹음을 설명해 주세요';
 
   @override
   String recording_descriptionTooShort(int count) {
@@ -814,13 +781,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_audioNotAvailable => '오디오 파일을 사용할 수 없습니다';
 
   @override
-  String get recording_deleteTitle => '녹음 삭제';
-
-  @override
-  String get recording_deleteMessage =>
-      '이 녹음은 기기에서 영구적으로 삭제됩니다. 업로드된 경우 서버에서도 제거됩니다. 이 작업은 취소할 수 없습니다.';
-
-  @override
   String get recording_deleteNoPermission => '이 녹음을 삭제할 권한이 없습니다';
 
   @override
@@ -951,20 +911,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recordings_emptyProjectHint => '녹음하거나 오디오를 이 화면으로 끌어 놓으세요.';
 
   @override
-  String get recordings_offlineFilterTitle => '오프라인에서는 볼 수 없음';
-
-  @override
-  String get recordings_offlineFilterDescription =>
-      '어떤 녹음에 아직 정보가 빠져 있는지는 서버가 판단합니다. 다시 연결해 확인하거나, 필터를 지우고 이 기기의 모든 녹음을 살펴보세요.';
-
-  @override
-  String get recordings_filterErrorTitle => '지금은 확인할 수 없음';
-
-  @override
-  String get recordings_filterErrorDescription =>
-      '서버가 응답하지 않아 어떤 녹음에 정보가 빠져 있는지 알 수 없습니다. 다시 시도하거나, 필터를 지우고 이 기기의 모든 녹음을 살펴보세요.';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1031,14 +977,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_uploadStoppedProjectRefused => '프로젝트에서 보내기를 허용하지 않았습니다.';
-
-  @override
-  String recording_duplicateTitleMessage(String title) {
-    return '이 프로젝트에 \"$title\" 이름의 오디오가 이미 있습니다. 다른 이름을 선택하세요.';
-  }
-
-  @override
-  String get recordings_retryFailedUploads => '업로드 다시 시도';
 
   @override
   String recordings_retryQueuedCount(int count) {
@@ -1508,15 +1446,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get import_selectSubcategory => '하위 분류 선택';
 
   @override
-  String get import_analyzing => '오디오 파일 분석 중...';
-
-  @override
-  String get import_selectFile => '가져올 오디오 파일을 선택하세요';
-
-  @override
-  String get import_chooseFile => '파일 선택';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1570,9 +1499,6 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle => '중단된 업로드 재개';
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -1713,9 +1639,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => '하위 분류';
-
-  @override
-  String get moveCategory_selectSubcategory => '하위 분류 선택';
 
   @override
   String get cleaning_needsCleaning => '클리닝 필요';
@@ -2358,58 +2281,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get register_religiousWorship => '종교적 / 예배';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => '언어';
-
-  @override
-  String get filter_all => '전체';
-
-  @override
-  String get filter_pending => '대기 중';
-
-  @override
-  String get filter_uploaded => '업로드됨';
-
-  @override
-  String get filter_needsCleaning => '클리닝 필요';
-
-  @override
-  String get filter_unclassified => '미분류';
-
-  @override
-  String get filter_missingDescription => '설명 없음';
 
   @override
   String get detail_duration => '길이';
@@ -2469,9 +2341,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_sensitivityHigh => '높음';
 
   @override
-  String get recording_stopRecording => '녹음 중지';
-
-  @override
   String get recording_stop => '중지하고 저장';
 
   @override
@@ -2490,31 +2359,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_pause => '일시정지';
 
   @override
-  String get quickRecord_subtitle => '나중에 분류';
-
-  @override
   String get classify_action => '분류';
 
   @override
-  String get classify_success => '녹음이 분류되었습니다';
-
-  @override
   String get classify_selectRegister => '사용역 선택';
-
-  @override
-  String get classify_secondaryNote => '장르별 시간 합계에는 주요 분류만 포함됩니다.';
-
-  @override
-  String get classify_secondaryGenre => '보조 장르';
-
-  @override
-  String get classify_secondarySubcategory => '보조 하위 카테고리';
-
-  @override
-  String get classify_secondaryRegister => '보조 사용역';
-
-  @override
-  String get classify_clearAlternative => '대체 지우기';
 
   @override
   String get recording_secondaryRemoved => '대체 분류가 제거되었습니다';
@@ -2528,9 +2376,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_unclassifiedDesc => '분류 대기 중인 녹음';
-
-  @override
-  String get recording_unclassifiedSubcategoryDesc => '아직 분류를 기다리는 녹음을 담고 있습니다';
 
   @override
   String get recording_selectMicrophone => '마이크';
@@ -2597,11 +2442,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String recording_savedAt(String time) {
-    return '$time에 저장됨';
-  }
-
-  @override
   String get recording_continuedInBackground => '녹음이 백그라운드에서 계속되었습니다.';
 
   @override
@@ -2615,18 +2455,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_inProgressNotificationBody => '탭하여 앱으로 돌아가기';
-
-  @override
-  String get recording_finalizing => '녹음 마무리 중…';
-
-  @override
-  String get recording_combiningSegments => '구간 결합 중…';
-
-  @override
-  String get recording_compressingAudio => '오디오 압축 중…';
-
-  @override
-  String get recording_finalizationDegradedHint => '오디오 품질이 저하될 수 있습니다.';
 
   @override
   String get recording_notSavedTitle => '저장하지 못했어요';
@@ -2657,27 +2485,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '시크릿 창에서 나가거나, 기기의 저장 공간을 비우거나, 다른 브라우저를 사용하세요.';
 
   @override
-  String get recording_finalizationFailedBody =>
-      '오디오 복구를 시도했지만 사용 가능한 구간이 없었습니다.';
-
-  @override
-  String get recording_finalizationFailedBodyPipeline =>
-      '이 녹음의 처리를 끝내지 못했습니다. 저장되지 않은 녹음에 보관되어 있습니다.';
-
-  @override
   String get recording_finalizationErrorBack => '뒤로';
 
   @override
   String get recording_savingRecording => '저장 중';
 
   @override
-  String get recording_processingYourAudio => '오디오 처리 중';
-
-  @override
   String get recording_dontCloseSaveNext => '앱을 닫지 마세요. 곧 기록지가 열려요.';
-
-  @override
-  String get recording_stageShortFinalizing => '마무리 중';
 
   @override
   String get recording_stageShortCombining => '결합 중';

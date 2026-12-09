@@ -21,9 +21,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nav_recordings => 'Gravações';
 
   @override
-  String get nav_projects => 'Projetos';
-
-  @override
   String get nav_profile => 'Perfil';
 
   @override
@@ -49,9 +46,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get common_delete => 'Excluir';
-
-  @override
-  String get common_remove => 'Remover';
 
   @override
   String get common_continue => 'Continuar';
@@ -274,9 +268,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get auth_deadLinkSign => 'Não deu certo';
 
   @override
-  String get home_switchProject => 'Trocar projeto';
-
-  @override
   String home_switchProjectNamed(String name) {
     return 'Projeto $name. Trocar de projeto';
   }
@@ -441,16 +432,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get project_viewProjectHint => 'Narradores, equipe e números';
 
   @override
-  String get project_subtitle => 'Gerencie suas coleções';
-
-  @override
   String get project_newProject => 'Novo projeto';
 
   @override
   String get project_projectNameRequired => 'Escreva o nome do projeto.';
-
-  @override
-  String get project_description => 'Descrição';
 
   @override
   String get project_descriptionHint => 'Do que trata este projeto';
@@ -582,25 +567,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_selectGenre => 'Selecionar Gênero';
 
   @override
-  String get recording_selectRegisterSubtitle => 'Escolha o registro de fala';
-
-  @override
-  String get recording_recordingStepSubtitle => 'Capture sua história';
-
-  @override
-  String get recording_reviewStep => 'Revisar Gravação';
-
-  @override
-  String get recording_reviewStepSubtitle => 'Ouça e salve';
-
-  @override
-  String get recording_noSubcategories => 'Nenhuma subcategoria disponível';
-
-  @override
   String get recording_titleHint => 'Título da gravação';
-
-  @override
-  String get recording_descriptionHint => 'Descreva esta gravação';
 
   @override
   String recording_descriptionTooShort(int count) {
@@ -859,13 +826,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_audioNotAvailable => 'Arquivo de áudio não disponível';
 
   @override
-  String get recording_deleteTitle => 'Excluir Gravação';
-
-  @override
-  String get recording_deleteMessage =>
-      'Isso excluirá permanentemente esta gravação do seu dispositivo. Se ela já foi enviada, também será removida do servidor. Esta ação não pode ser desfeita.';
-
-  @override
   String get recording_deleteNoPermission =>
       'Você não tem permissão para excluir esta gravação';
 
@@ -1008,20 +968,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Grave ou arraste um áudio para esta tela.';
 
   @override
-  String get recordings_offlineFilterTitle => 'Indisponível offline';
-
-  @override
-  String get recordings_offlineFilterDescription =>
-      'O servidor é quem define quais gravações ainda precisam de detalhes. Reconecte-se para vê-las ou remova o filtro para ver tudo o que está neste aparelho.';
-
-  @override
-  String get recordings_filterErrorTitle => 'Não deu para verificar agora';
-
-  @override
-  String get recordings_filterErrorDescription =>
-      'O servidor não respondeu, então não dá para dizer quais gravações ainda precisam de detalhes. Tente de novo ou remova o filtro para ver tudo o que está neste aparelho.';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1090,14 +1036,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get recording_uploadStoppedProjectRefused =>
       'O projeto não deixou enviar.';
-
-  @override
-  String recording_duplicateTitleMessage(String title) {
-    return 'Já existe um áudio chamado \"$title\" neste projeto. Escolha outro nome.';
-  }
-
-  @override
-  String get recordings_retryFailedUploads => 'Tentar de novo';
 
   @override
   String recordings_retryQueuedCount(int count) {
@@ -1587,15 +1525,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_selectSubcategory => 'Selecionar Subcategoria';
 
   @override
-  String get import_analyzing => 'Analisando arquivo de áudio...';
-
-  @override
-  String get import_selectFile => 'Selecione um arquivo de áudio para importar';
-
-  @override
-  String get import_chooseFile => 'Escolher Arquivo';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1650,9 +1579,6 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle => 'Retomar envio interrompido';
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -1797,9 +1723,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => 'Subcategoria';
-
-  @override
-  String get moveCategory_selectSubcategory => 'Selecionar subcategoria';
 
   @override
   String get cleaning_needsCleaning => 'Na fila';
@@ -2497,58 +2420,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get register_religiousWorship => 'Religioso / Culto';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => 'Idioma';
-
-  @override
-  String get filter_all => 'Todos';
-
-  @override
-  String get filter_pending => 'Pendentes';
-
-  @override
-  String get filter_uploaded => 'Enviados';
-
-  @override
-  String get filter_needsCleaning => 'Precisa de Limpeza';
-
-  @override
-  String get filter_unclassified => 'Não Classificado';
-
-  @override
-  String get filter_missingDescription => 'Sem descrição';
 
   @override
   String get detail_duration => 'Duração';
@@ -2608,9 +2480,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_sensitivityHigh => 'Alta';
 
   @override
-  String get recording_stopRecording => 'Parar gravação';
-
-  @override
   String get recording_stop => 'Parar e salvar';
 
   @override
@@ -2630,32 +2499,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_pause => 'Pausar';
 
   @override
-  String get quickRecord_subtitle => 'Classificar depois';
-
-  @override
   String get classify_action => 'Classificar';
 
   @override
-  String get classify_success => 'Gravação classificada';
-
-  @override
   String get classify_selectRegister => 'Selecionar registro';
-
-  @override
-  String get classify_secondaryNote =>
-      'Apenas a classificação predominante conta para os totais de tempo por gênero.';
-
-  @override
-  String get classify_secondaryGenre => 'Gênero secundário';
-
-  @override
-  String get classify_secondarySubcategory => 'Subcategoria secundária';
-
-  @override
-  String get classify_secondaryRegister => 'Registro secundário';
-
-  @override
-  String get classify_clearAlternative => 'Limpar alternativa';
 
   @override
   String get recording_secondaryRemoved => 'Classificação alternativa removida';
@@ -2669,10 +2516,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_unclassifiedDesc => 'Gravações aguardando classificação';
-
-  @override
-  String get recording_unclassifiedSubcategoryDesc =>
-      'Guarda gravações ainda aguardando classificação';
 
   @override
   String get recording_selectMicrophone => 'Microfone';
@@ -2745,11 +2588,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String recording_savedAt(String time) {
-    return 'Salvo em $time';
-  }
-
-  @override
   String get recording_continuedInBackground =>
       'A gravação continuou em segundo plano.';
 
@@ -2764,19 +2602,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recording_inProgressNotificationBody => 'Toque para voltar ao app';
-
-  @override
-  String get recording_finalizing => 'Finalizando gravação…';
-
-  @override
-  String get recording_combiningSegments => 'Combinando segmentos…';
-
-  @override
-  String get recording_compressingAudio => 'Comprimindo áudio…';
-
-  @override
-  String get recording_finalizationDegradedHint =>
-      'A qualidade do áudio pode estar reduzida.';
 
   @override
   String get recording_notSavedTitle => 'Não deu para salvar';
@@ -2811,28 +2636,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Saia da janela anônima, libere espaço no aparelho ou use outro navegador.';
 
   @override
-  String get recording_finalizationFailedBody =>
-      'Tentamos recuperar o áudio, mas nenhum segmento estava disponível.';
-
-  @override
-  String get recording_finalizationFailedBodyPipeline =>
-      'Não foi possível terminar de processar esta gravação. Ela está guardada nas suas gravações não salvas.';
-
-  @override
   String get recording_finalizationErrorBack => 'Voltar';
 
   @override
   String get recording_savingRecording => 'Salvando';
 
   @override
-  String get recording_processingYourAudio => 'Processando seu áudio';
-
-  @override
   String get recording_dontCloseSaveNext =>
       'Não feche o app. A ficha abre em seguida.';
-
-  @override
-  String get recording_stageShortFinalizing => 'FINALIZANDO';
 
   @override
   String get recording_stageShortCombining => 'COMBINANDO';

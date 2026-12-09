@@ -646,9 +646,9 @@ Path: @/lib/features/recording/presentation/notifiers
   could call `setFilePath` / `setUrl` on the already-disposed player.
 - **`load` is idempotent for the same source.**
   `RecordingPlayerNotifier.load` caches the last `filePath|url` key
-  and skips re-running `setFilePath` / `setUrl` if the same source is
-  requested again while `hasAudio` is true. This is what makes a
-  re-call after a heal, edit, or rotation cheap.
+  and does not load the same source again, whether it ended with audio,
+  an error or no audio at all; a new file or address loads. This is what
+  makes a re-call after a heal, edit, or rotation cheap.
 - **The trim load is deliberately split between notifier and widget
   (ENG-193).** `TrimEditorNotifier.load` resolves the recording and, on
   success, leaves `isLoading` true; the screen then wires the

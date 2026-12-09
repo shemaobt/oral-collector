@@ -286,26 +286,49 @@ void main() {
       expect(state.isLoading, isFalse);
     });
 
-    test(
-      'with neither filePath nor url, reports no audio without error',
-      () async {
-        final mockPlayer = _MockAudioPlayer();
-        _stubBasicPlayerStubs(mockPlayer);
+    test('with neither filePath nor url, says no audio once and does not load '
+        'again', () async {
+      final mockPlayer = _MockAudioPlayer();
+      _stubBasicPlayerStubs(mockPlayer);
 
-        final container = _container(mockPlayer: mockPlayer);
-        final notifier = container.read(
-          recordingPlayerProvider(_recordingId).notifier,
-        );
-        await notifier.load();
+      final container = _container(mockPlayer: mockPlayer);
+      final seen = <RecordingPlayerState>[];
+      container.listen(
+        recordingPlayerProvider(_recordingId),
+        (_, next) => seen.add(next),
+      );
+      final notifier = container.read(
+        recordingPlayerProvider(_recordingId).notifier,
+      );
+      await notifier.load();
+      await notifier.load();
 
-        verifyNever(() => mockPlayer.setFilePath(any()));
-        verifyNever(() => mockPlayer.setUrl(any()));
-        final state = container.read(recordingPlayerProvider(_recordingId));
-        expect(state.hasAudio, isFalse);
-        expect(state.errorKind, isNull);
-        expect(state.isLoading, isFalse);
-      },
-    );
+      verifyNever(() => mockPlayer.setFilePath(any()));
+      verifyNever(() => mockPlayer.setUrl(any()));
+      expect(seen, const [
+        RecordingPlayerState(isLoading: false, hasAudio: false),
+      ]);
+    });
+
+    test('loads the audio that arrives after there was none', () async {
+      final mockPlayer = _MockAudioPlayer();
+      _stubBasicPlayerStubs(mockPlayer);
+      when(() => mockPlayer.setUrl(any())).thenAnswer((_) async => null);
+      final container = _container(mockPlayer: mockPlayer);
+      container.listen(recordingPlayerProvider(_recordingId), (_, _) {});
+      final notifier = container.read(
+        recordingPlayerProvider(_recordingId).notifier,
+      );
+      await notifier.load();
+
+      await notifier.load(url: 'https://gcs/in.m4a');
+
+      verify(() => mockPlayer.setUrl('https://gcs/in.m4a')).called(1);
+      expect(
+        container.read(recordingPlayerProvider(_recordingId)).hasAudio,
+        isTrue,
+      );
+    });
 
     test(
       'reloading with the same filePath does not re-call setFilePath',

@@ -4,7 +4,6 @@
   "nav_home": "Home",
   "nav_record": "Record",
   "nav_recordings": "Recordings",
-  "nav_projects": "Projects",
   "nav_profile": "Profile",
   "common_cancel": "Cancel",
   "common_undo": "Undo",
@@ -14,7 +13,6 @@
   "common_discard": "Discard",
   "common_save": "Save",
   "common_delete": "Delete",
-  "common_remove": "Remove",
   "common_continue": "Continue",
   "common_retry": "Retry",
   "projectHours_noInternetDescription": "The hours appear when the internet is back.",
@@ -96,7 +94,6 @@
   "auth_invalidResetLinkMessage": "It expired or was already used.",
   "auth_requestNewLink": "Ask for another link",
   "auth_deadLinkSign": "That didn't work",
-  "home_switchProject": "Switch project",
   "home_switchProjectNamed": "Project {name}. Switch project",
   "@home_switchProjectNamed": {
     "placeholders": {
@@ -176,10 +173,8 @@
   "project_switchTitle": "Switch Project",
   "project_viewProject": "View project",
   "project_viewProjectHint": "Storytellers, team and numbers",
-  "project_subtitle": "Manage your collections",
   "project_newProject": "New Project",
   "project_projectNameRequired": "Write the project name.",
-  "project_description": "Description",
   "project_descriptionHint": "What this project is about",
   "project_language": "Language",
   "project_selectLanguage": "Choose the language",
@@ -253,13 +248,7 @@
   },
   "projectSettings_inviteSent": "Invite sent successfully",
   "recording_selectGenre": "Select Genre",
-  "recording_selectRegisterSubtitle": "Choose the speech register",
-  "recording_recordingStepSubtitle": "Capture your story",
-  "recording_reviewStep": "Review Recording",
-  "recording_reviewStepSubtitle": "Listen and save",
-  "recording_noSubcategories": "No subcategories available",
   "recording_titleHint": "Recording title",
-  "recording_descriptionHint": "Describe this recording",
   "recording_descriptionTooShort": "Please describe this recording in at least {count} characters",
   "@recording_descriptionTooShort": {
     "placeholders": {
@@ -423,8 +412,6 @@
   "recording_notOnThisDevice": "This recording is not on this device.",
   "common_notNow": "Not now",
   "recording_audioNotAvailable": "Audio file not available",
-  "recording_deleteTitle": "Delete Recording",
-  "recording_deleteMessage": "This will permanently delete this recording from your device. If it has been uploaded, it will also be removed from the server. This action cannot be undone.",
   "recording_deleteNoPermission": "You do not have permission to delete this recording",
   "recording_deleteFailed": "Failed to delete recording",
   "recording_deleteEverywhereTitle": "Delete from everywhere?",
@@ -490,16 +477,6 @@
   "recordings_import": "Import",
   "recordings_emptyProjectTitle": "No recordings in this project yet.",
   "recordings_emptyProjectHint": "Record or drag an audio file onto this screen.",
-  "recordings_offlineFilterTitle": "Not available offline",
-  "@recordings_offlineFilterTitle": {
-    "description": "Empty-state title when a review-flag filter is applied but the device is offline; the filter is server-computed and has no local equivalent (ENG-381)."
-  },
-  "recordings_offlineFilterDescription": "The server works out which recordings still need details. Reconnect to see them, or remove the filter to browse everything on this device.",
-  "recordings_filterErrorTitle": "Couldn't check right now",
-  "@recordings_filterErrorTitle": {
-    "description": "Empty-state title when a review-flag filter is applied and the last fetch failed; an empty list here would otherwise read as 'nothing left to do' (ENG-381)."
-  },
-  "recordings_filterErrorDescription": "The server didn't answer, so we can't say which recordings still need details. Try again, or remove the filter to browse everything on this device.",
   "recordings_count": "{count, plural, =1{1 recording} other{{count} recordings}}",
   "@recordings_count": {
     "placeholders": {
@@ -546,15 +523,6 @@
   },
   "recording_uploadStoppedNoNetwork": "There was no internet.",
   "recording_uploadStoppedProjectRefused": "The project did not let it be sent.",
-  "recording_duplicateTitleMessage": "An audio named \"{title}\" already exists in this project. Choose another name.",
-  "@recording_duplicateTitleMessage": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "recordings_retryFailedUploads": "Retry uploads",
   "recordings_retryQueuedCount": "{count, plural, =0{No uploads to retry} =1{1 recording back in the upload queue} other{{count} recordings back in the upload queue}}",
   "@recordings_retryQueuedCount": {
     "placeholders": {
@@ -891,9 +859,6 @@
   },
   "import_readingLabel": "Reading the audios",
   "import_selectSubcategory": "Select Subcategory",
-  "import_analyzing": "Analyzing audio file...",
-  "import_selectFile": "Select an audio file to import",
-  "import_chooseFile": "Choose File",
   "import_importedCount": "{count, plural, =1{1 audio imported} other{{count} audios imported}}",
   "@import_importedCount": {
     "placeholders": {
@@ -945,7 +910,6 @@
       }
     }
   },
-  "recording_resumePromptTitle": "Resume interrupted upload",
   "recording_resumeSizeMismatch": "That's a different file. Select the exact same file you were uploading.",
   "recording_sendStoppedAt": "the upload stopped at {percent}%",
   "@recording_sendStoppedAt": {
@@ -1042,7 +1006,6 @@
   },
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",
-  "moveCategory_selectSubcategory": "Select subcategory",
   "cleaning_needsCleaning": "Needs Cleaning",
   "cleaning_cleaning": "Cleaning...",
   "cleaning_cleaned": "Cleaned",
@@ -1365,24 +1328,7 @@
   "register_ceremonial": "Ceremonial",
   "register_elderAuthority": "Elder / Authority",
   "register_religiousWorship": "Religious / Worship",
-  "locale_english": "English",
-  "locale_portuguese": "Português",
-  "locale_hindi": "हिन्दी",
-  "locale_korean": "한국어",
-  "locale_spanish": "Español",
-  "locale_bahasa": "Bahasa Indonesia",
-  "locale_french": "Français",
-  "locale_tokPisin": "Tok Pisin",
-  "locale_swahili": "Kiswahili",
-  "locale_arabic": "العربية",
-  "locale_chinese": "中文",
   "locale_selectLanguage": "Language",
-  "filter_all": "All",
-  "filter_pending": "Pending",
-  "filter_uploaded": "Uploaded",
-  "filter_needsCleaning": "Needs Cleaning",
-  "filter_unclassified": "Unclassified",
-  "filter_missingDescription": "Missing description",
   "detail_duration": "Duration",
   "detail_size": "Size",
   "detail_cleaning": "Cleaning",
@@ -1405,27 +1351,18 @@
   "recording_sensitivityLow": "Low",
   "recording_sensitivityMed": "Med",
   "recording_sensitivityHigh": "High",
-  "recording_stopRecording": "Stop recording",
   "recording_stop": "Stop and save",
   "recording_resume": "Continue",
   "recording_resumeSpoken": "Continue recording",
   "recording_minimize": "Minimize",
   "recording_minimizeSpoken": "Minimize. The recording keeps going while you use the app",
   "recording_pause": "Pause",
-  "quickRecord_subtitle": "Classify later",
   "classify_action": "Classify",
-  "classify_success": "Recording classified",
   "classify_selectRegister": "Select register",
-  "classify_secondaryNote": "Only the predominant classification counts toward genre time totals.",
-  "classify_secondaryGenre": "Secondary genre",
-  "classify_secondarySubcategory": "Secondary subcategory",
-  "classify_secondaryRegister": "Secondary register",
-  "classify_clearAlternative": "Clear alternative",
   "recording_secondaryRemoved": "Alternative classification removed",
   "recording_secondaryCollisionBanner": "This recording's primary and secondary classifications are the same. Clear the secondary or change the primary to sync.",
   "recording_unclassified": "Unclassified",
   "recording_unclassifiedDesc": "Recordings pending classification",
-  "recording_unclassifiedSubcategoryDesc": "Holds recordings still waiting to be classified",
   "recording_selectMicrophone": "Microphone",
   "recording_builtInMicrophone": "Device default",
   "recording_micPermissionNeeded": "Allow the microphone to see the list.",
@@ -1458,14 +1395,6 @@
       }
     }
   },
-  "recording_savedAt": "Saved at {time}",
-  "@recording_savedAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recording_continuedInBackground": "The recording continued in the background.",
   "recording_cancel": "Cancel",
   "recording_finishFirst": "You're recording. Finish first.",
@@ -1474,10 +1403,6 @@
   },
   "recording_inProgressNotificationTitle": "Recording in progress",
   "recording_inProgressNotificationBody": "Tap to return to the app",
-  "recording_finalizing": "Finalizing recording…",
-  "recording_combiningSegments": "Combining segments…",
-  "recording_compressingAudio": "Compressing audio…",
-  "recording_finalizationDegradedHint": "Audio quality may be reduced.",
   "recording_notSavedTitle": "Couldn't save",
   "recording_notSavedKept": "The audio was kept in «To save». You can save it from there.",
   "recording_seeKept": "See To save",
@@ -1487,24 +1412,14 @@
   "recording_micRefusedWebHint": "Allow the microphone in the padlock next to the address.",
   "recording_browserCannotKeepTitle": "This browser can't keep the recording",
   "recording_browserCannotKeepBody": "Leave the private window, free up space on the device or use another browser.",
-  "recording_finalizationFailedBody": "We tried to recover the audio but no segments were available.",
-  "recording_finalizationFailedBodyPipeline": "We couldn't finish processing this recording. It is kept in your unsaved recordings.",
   "recording_finalizationErrorBack": "Back",
   "recording_savingRecording": "Saving",
   "@recording_savingRecording": {
     "description": "Headline shown under the timer while audio is being finalized after stop"
   },
-  "recording_processingYourAudio": "Processing your audio",
-  "@recording_processingYourAudio": {
-    "description": "Title of the inline status card shown in place of pause/stop controls during finalization"
-  },
   "recording_dontCloseSaveNext": "Don't close the app. The form opens next.",
   "@recording_dontCloseSaveNext": {
     "description": "Body copy reassuring the user that the save screen will appear automatically"
-  },
-  "recording_stageShortFinalizing": "FINALIZING",
-  "@recording_stageShortFinalizing": {
-    "description": "Short uppercase tag shown on the right of the inline finalization card"
   },
   "recording_stageShortCombining": "COMBINING",
   "@recording_stageShortCombining": {
