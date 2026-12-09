@@ -346,9 +346,9 @@ Path: @/lib/features/recording/domain
   unreachable path is `_storeReviewFlags`: it is a no-op when there are no
   server flags to store, and an unreachable write's `reviewFlags` is always
   `null`, so the stale flags the reload reads are untouched —
-  `recordingPendencies` for a server-known recording reads only
-  `reviewFlags`, never the entity's own classification fields, so the step
-  still cannot be checked off without connectivity.
+  `recordingPendencies` for a server-known recording reads
+  `reviewFlags`, minus the fields the row owes while its send is pending
+  (ENG-3610), never the entity's own classification fields.
 - **The entity deliberately drops the persistence internals `lastRetryAt`
   and `md5Hash`.** They are not fields the UI reads, and omitting them means
   a write touching only those produces an *equal* entity, which `.distinct()`

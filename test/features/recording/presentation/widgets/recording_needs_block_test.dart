@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
 import 'package:oral_collector/features/recording/domain/recording_row_state.dart';
 import 'package:oral_collector/features/recording/domain/upload_stop_cause.dart';
 import 'package:oral_collector/features/recording/presentation/recording_need_words.dart';
@@ -19,6 +20,9 @@ LocalRecordingEntity _recording({
   String? description = 'Uma história contada à beira do rio.',
   String metadataSyncStatus = MetadataSyncStatus.synced,
   UploadStopCause? uploadStopCause,
+  String? serverId,
+  List<ReviewFlag> reviewFlags = const [],
+  Set<PendingMetadataField> owed = const {},
 }) => LocalRecordingEntity(
   id: 'r-1',
   projectId: 'p',
@@ -41,6 +45,9 @@ LocalRecordingEntity _recording({
   retryCount: 0,
   uploadedBytes: 0,
   uploadStopCause: uploadStopCause,
+  serverId: serverId,
+  reviewFlags: reviewFlags,
+  pendingMetadataFields: owed,
 );
 
 void main() {
@@ -170,6 +177,24 @@ void main() {
 
     await tester.tap(find.text(l10n.recording_completeFicha));
     expect(fichaOpened, 1);
+  });
+
+  testWidgets('every missing answer waiting to be sent: no «Completar ficha»', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      _recording(
+        serverId: 's-1',
+        reviewFlags: const [
+          ReviewFlag(code: 'missing_storyteller', origin: 'system'),
+        ],
+        metadataSyncStatus: MetadataSyncStatus.pending,
+        owed: {PendingMetadataField.storyteller},
+      ),
+    );
+
+    expect(find.text(l10n.recording_completeFicha), findsNothing);
   });
 
   testWidgets('a person who may not edit sees each button off, except retry', (
