@@ -21,9 +21,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get nav_recordings => 'रिकॉर्डिंग्स';
 
   @override
-  String get nav_projects => 'प्रोजेक्ट्स';
-
-  @override
   String get nav_profile => 'प्रोफ़ाइल';
 
   @override
@@ -50,9 +47,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get common_delete => 'हटाएँ';
-
-  @override
-  String get common_remove => 'निकालें';
 
   @override
   String get common_continue => 'जारी रखें';
@@ -277,9 +271,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get auth_deadLinkSign => 'यह काम नहीं किया';
 
   @override
-  String get home_switchProject => 'प्रोजेक्ट बदलें';
-
-  @override
   String home_switchProjectNamed(String name) {
     return 'प्रोजेक्ट $name। प्रोजेक्ट बदलें';
   }
@@ -429,16 +420,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get project_viewProjectHint => 'कथावाचक, टीम और आँकड़े';
 
   @override
-  String get project_subtitle => 'अपने संग्रह प्रबंधित करें';
-
-  @override
   String get project_newProject => 'नया प्रोजेक्ट';
 
   @override
   String get project_projectNameRequired => 'प्रोजेक्ट का नाम लिखें।';
-
-  @override
-  String get project_description => 'विवरण';
 
   @override
   String get project_descriptionHint => 'यह प्रोजेक्ट किस बारे में है';
@@ -568,25 +553,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_selectGenre => 'विधा चुनें';
 
   @override
-  String get recording_selectRegisterSubtitle => 'बोलने की शैली चुनें';
-
-  @override
-  String get recording_recordingStepSubtitle => 'अपनी कहानी रिकॉर्ड करें';
-
-  @override
-  String get recording_reviewStep => 'रिकॉर्डिंग की समीक्षा';
-
-  @override
-  String get recording_reviewStepSubtitle => 'सुनें और सहेजें';
-
-  @override
-  String get recording_noSubcategories => 'कोई उपश्रेणी उपलब्ध नहीं';
-
-  @override
   String get recording_titleHint => 'रिकॉर्डिंग का शीर्षक';
-
-  @override
-  String get recording_descriptionHint => 'इस रिकॉर्डिंग का वर्णन करें';
 
   @override
   String recording_descriptionTooShort(int count) {
@@ -846,13 +813,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_audioNotAvailable => 'ऑडियो फ़ाइल उपलब्ध नहीं है';
 
   @override
-  String get recording_deleteTitle => 'रिकॉर्डिंग हटाएँ';
-
-  @override
-  String get recording_deleteMessage =>
-      'यह रिकॉर्डिंग आपके डिवाइस से स्थायी रूप से हटा दी जाएगी। यदि यह अपलोड की गई है, तो इसे सर्वर से भी हटा दिया जाएगा। यह क्रिया पूर्ववत नहीं की जा सकती।';
-
-  @override
   String get recording_deleteNoPermission =>
       'आपको यह रिकॉर्डिंग हटाने की अनुमति नहीं है';
 
@@ -994,20 +954,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'रिकॉर्ड करें या कोई ऑडियो इस स्क्रीन पर खींचें।';
 
   @override
-  String get recordings_offlineFilterTitle => 'ऑफ़लाइन उपलब्ध नहीं';
-
-  @override
-  String get recordings_offlineFilterDescription =>
-      'कौन-सी रिकॉर्डिंग में अब भी विवरण बाकी हैं, यह सर्वर तय करता है। उन्हें देखने के लिए फिर से कनेक्ट करें, या इस डिवाइस की सारी रिकॉर्डिंग देखने के लिए फ़िल्टर हटाएँ।';
-
-  @override
-  String get recordings_filterErrorTitle => 'अभी जाँच नहीं हो सकी';
-
-  @override
-  String get recordings_filterErrorDescription =>
-      'सर्वर से जवाब नहीं मिला, इसलिए यह नहीं बताया जा सकता कि किन रिकॉर्डिंग में अब भी विवरण बाकी हैं। फिर से कोशिश करें, या इस डिवाइस की सारी रिकॉर्डिंग देखने के लिए फ़िल्टर हटाएँ।';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1076,14 +1022,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recording_uploadStoppedProjectRefused =>
       'प्रोजेक्ट ने इसे भेजने नहीं दिया।';
-
-  @override
-  String recording_duplicateTitleMessage(String title) {
-    return 'इस प्रोजेक्ट में \"$title\" नाम का ऑडियो पहले से मौजूद है। दूसरा नाम चुनें।';
-  }
-
-  @override
-  String get recordings_retryFailedUploads => 'अपलोड फिर से आज़माएँ';
 
   @override
   String recordings_retryQueuedCount(int count) {
@@ -1569,9 +1507,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get import_selectSubcategory => 'उपश्रेणी चुनें';
-
-  @override
-  String get import_analyzing => 'ऑडियो फ़ाइल का विश्लेषण हो रहा है...';
 
   @override
   String get import_selectFile => 'आयात करने के लिए एक ऑडियो फ़ाइल चुनें';

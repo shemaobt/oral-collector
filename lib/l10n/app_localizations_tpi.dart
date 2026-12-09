@@ -21,9 +21,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get nav_recordings => 'Ol Rekoding';
 
   @override
-  String get nav_projects => 'Ol Projek';
-
-  @override
   String get nav_profile => 'Profail';
 
   @override
@@ -50,9 +47,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get common_delete => 'Rausim';
-
-  @override
-  String get common_remove => 'Rausim';
 
   @override
   String get common_continue => 'Go het';
@@ -277,9 +271,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get auth_deadLinkSign => 'I no kamap';
 
   @override
-  String get home_switchProject => 'Senisim projek';
-
-  @override
   String home_switchProjectNamed(String name) {
     return 'Projek $name. Senisim projek';
   }
@@ -426,16 +417,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get project_viewProjectHint => 'Ol stori man, tim na namba';
 
   @override
-  String get project_subtitle => 'Lukautim ol koleksen bilong yu';
-
-  @override
   String get project_newProject => 'Nupela Projek';
 
   @override
   String get project_projectNameRequired => 'Raitim nem bilong projek.';
-
-  @override
-  String get project_description => 'Tok piksa';
 
   @override
   String get project_descriptionHint => 'Projek ia i toktok long wanem samting';
@@ -565,25 +550,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_selectGenre => 'Makim Kain';
 
   @override
-  String get recording_selectRegisterSubtitle => 'Makim pasin bilong toktok';
-
-  @override
-  String get recording_recordingStepSubtitle => 'Rekodim stori bilong yu';
-
-  @override
-  String get recording_reviewStep => 'Lukim Rekoding';
-
-  @override
-  String get recording_reviewStepSubtitle => 'Harim na sevim';
-
-  @override
-  String get recording_noSubcategories => 'I no gat sabkategori i stap';
-
-  @override
   String get recording_titleHint => 'Nem bilong rekoding';
-
-  @override
-  String get recording_descriptionHint => 'Raitim stori bilong dispela rekod';
 
   @override
   String recording_descriptionTooShort(int count) {
@@ -843,13 +810,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_audioNotAvailable => 'Audio fail i no stap';
 
   @override
-  String get recording_deleteTitle => 'Rausim Rekoding';
-
-  @override
-  String get recording_deleteMessage =>
-      'Dispela bai rausim dispela rekoding olgeta long divais bilong yu. Sapos em i go antap pinis, em bai lus long seva tu. Dispela aksen i no inap senisim bek.';
-
-  @override
   String get recording_deleteNoPermission =>
       'Yu no gat pemisin bilong rausim dispela rekoding';
 
@@ -991,20 +951,6 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Rekodim o pulim wanpela audio i kam long dispela skrin.';
 
   @override
-  String get recordings_offlineFilterTitle => 'I no stap taim yu no gat net';
-
-  @override
-  String get recordings_offlineFilterDescription =>
-      'Sever i save makim wanem ol rekoding i sot yet long ol tok. Konektim gen bilong lukim ol, o rausim filta bilong lukim olgeta samting i stap long dispela masin.';
-
-  @override
-  String get recordings_filterErrorTitle => 'I no inap sekim nau';
-
-  @override
-  String get recordings_filterErrorDescription =>
-      'Sever i no bekim, olsem na mipela i no inap tokim yu wanem ol rekoding i sot yet long ol tok. Traim gen, o rausim filta bilong lukim olgeta samting i stap long dispela masin.';
-
-  @override
   String recordings_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1072,14 +1018,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get recording_uploadStoppedProjectRefused =>
       'Projek i no larim yu salim.';
-
-  @override
-  String recording_duplicateTitleMessage(String title) {
-    return 'Wanpela odio wantaim nem \"$title\" i stap pinis long dispela projek. Makim narapela nem.';
-  }
-
-  @override
-  String get recordings_retryFailedUploads => 'Traim salim gen';
 
   @override
   String recordings_retryQueuedCount(int count) {
@@ -1568,9 +1506,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get import_selectSubcategory => 'Makim Sabkategori';
-
-  @override
-  String get import_analyzing => 'Lukluk gut long audio fail...';
 
   @override
   String get import_selectFile => 'Makim wanpela audio fail bilong importim';
