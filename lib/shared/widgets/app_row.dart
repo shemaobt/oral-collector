@@ -88,7 +88,10 @@ class AppRow extends StatelessWidget {
           ),
         Expanded(
           child: NameAndState(
-            stacksWideState: stacksWideState,
+            stackReserve:
+                stacksWideState && MediaQuery.textScalerOf(context).scale(1) > 1
+                ? (detailWraps ? 0 : _figuresWidth(context, text))
+                : null,
             name: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -151,6 +154,19 @@ class AppRow extends StatelessWidget {
   }
 }
 
+extension on AppRow {
+  double _figuresWidth(BuildContext context, TextTheme text) {
+    final painter = TextPainter(
+      text: TextSpan(text: detail ?? '', style: text.bodySmall),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+}
+
 class _Detail extends StatelessWidget {
   const _Detail({required this.lead, required this.rest});
 
@@ -172,7 +188,9 @@ class _Detail extends StatelessWidget {
         )..layout();
         final lead3 = TextPainter(
           text: TextSpan(
-            text: lead.length > 3 ? '${lead.substring(0, 3)}…' : lead,
+            text: lead.characters.length > 3
+                ? '${lead.characters.take(3)}…'
+                : lead,
             style: style,
           ),
           textDirection: Directionality.of(context),

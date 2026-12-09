@@ -14,16 +14,16 @@ class NameAndState extends StatelessWidget {
     required this.name,
     this.state,
     this.adjacent = false,
-    this.stacksWideState = false,
+    this.stackReserve,
   });
 
   final Widget name;
   final Widget? state;
   final bool adjacent;
-  final bool stacksWideState;
+  final double? stackReserve;
 
   @override
-  Widget build(BuildContext context) => _Slots(adjacent, stacksWideState, {
+  Widget build(BuildContext context) => _Slots(adjacent, stackReserve, {
     _Slot.name: DefaultTextStyle.merge(
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -42,10 +42,10 @@ class NameAndState extends StatelessWidget {
 enum _Slot { name, state }
 
 class _Slots extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
-  const _Slots(this.adjacent, this.stacks, this.children);
+  const _Slots(this.adjacent, this.stackReserve, this.children);
 
   final bool adjacent;
-  final bool stacks;
+  final double? stackReserve;
   final Map<_Slot, Widget> children;
 
   @override
@@ -56,24 +56,24 @@ class _Slots extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
 
   @override
   _RenderSlots createRenderObject(BuildContext context) =>
-      _RenderSlots(Directionality.of(context), adjacent, stacks);
+      _RenderSlots(Directionality.of(context), adjacent, stackReserve);
 
   @override
   void updateRenderObject(BuildContext context, _RenderSlots render) => render
     ..direction = Directionality.of(context)
     ..adjacent = adjacent
-    ..stacks = stacks;
+    ..stackReserve = stackReserve;
 }
 
 class _RenderSlots extends RenderBox
     with SlottedContainerRenderObjectMixin<_Slot, RenderBox> {
-  _RenderSlots(this._direction, this._adjacent, this._stacks);
+  _RenderSlots(this._direction, this._adjacent, this._stackReserve);
   TextDirection _direction;
   bool _adjacent;
-  bool _stacks;
-  set stacks(bool value) {
-    if (value == _stacks) return;
-    _stacks = value;
+  double? _stackReserve;
+  set stackReserve(double? value) {
+    if (value == _stackReserve) return;
+    _stackReserve = value;
     markNeedsLayout();
   }
 
@@ -94,10 +94,12 @@ class _RenderSlots extends RenderBox
 
   RenderBox get _name => childForSlot(_Slot.name)!;
   RenderBox? get _state => childForSlot(_Slot.state);
-  bool _stacked(double width) =>
-      _stacks &&
-      _state != null &&
-      _state!.getMaxIntrinsicWidth(double.infinity) > width / 2 - _gap;
+  bool _stacked(double width) {
+    final reserve = _stackReserve;
+    if (reserve == null || _state == null) return false;
+    final state = _state!.getMaxIntrinsicWidth(double.infinity);
+    return state > width / 2 - _gap || state + _gap + reserve > width;
+  }
 
   double _stateWidth(double width) => _state == null
       ? 0

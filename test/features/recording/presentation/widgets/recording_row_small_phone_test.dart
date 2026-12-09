@@ -172,23 +172,4 @@ void main() {
     expect(box.getMinIntrinsicHeight(double.infinity), box.size.height);
     expect(box.didExceedMaxLines, false);
   });
-
-  testWidgets('at the largest font a written state goes under the figures', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      _recording(storytellerName: 'Ana', storytellerId: 's', whole: false),
-      scale: _largestAndroidFont,
-    );
-
-    final figures = find.textContaining('1:31 · há 8 min');
-    final state = find.text('Falta ficha');
-    expect(_paragraph(tester, figures).didExceedMaxLines, false);
-    expect(
-      tester.getTopLeft(state).dy,
-      greaterThanOrEqualTo(tester.getBottomLeft(figures).dy),
-    );
-    expect(tester.takeException(), isNull);
-  });
 }

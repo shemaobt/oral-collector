@@ -8,6 +8,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/stopped
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
+import 'package:oral_collector/shared/utils/format.dart';
+import 'package:oral_collector/shared/widgets/upload_status_badge.dart';
 
 import '../../../../support/geist.dart';
 import '../../../../support/text_scale.dart';
@@ -26,19 +28,23 @@ const _teller = 'Dona Iraci Albuquerque da Conceição Ferreira';
 
 const _missingTeller = ReviewFlag(code: 'missing_storyteller', origin: 'auto');
 
-LocalRecordingEntity _sent(List<ReviewFlag> flags) => LocalRecordingEntity(
+LocalRecordingEntity _sent(
+  List<ReviewFlag> flags, {
+  double seconds = 192,
+  Duration age = Duration.zero,
+}) => LocalRecordingEntity(
   id: 'r-1',
   projectId: 'p',
   genreId: 'g',
   title: 'Story',
-  durationSeconds: 192,
+  durationSeconds: seconds,
   fileSizeBytes: 1,
   format: 'm4a',
   localFilePath: '/tmp/r-1.m4a',
   uploadStatus: 'uploaded',
   serverId: 's-1',
   cleaningStatus: 'none',
-  recordedAt: DateTime.now(),
+  recordedAt: DateTime.now().subtract(age),
   createdAt: DateTime.now(),
   retryCount: 0,
   uploadedBytes: 0,
@@ -103,6 +109,8 @@ void main() {
     Set<String> stopped = const {},
     double scale = 1,
     Size size = kPhoneSize,
+    double seconds = 192,
+    Duration age = Duration.zero,
   }) => pumpAtTextScale(
     tester,
     scale: scale,
@@ -114,7 +122,12 @@ void main() {
       stoppedSendServerIdsProvider.overrideWithValue(stopped),
     ],
     child: LatestRecordings(
-      recordings: [(recording: _sent(flags), storytellerName: teller)],
+      recordings: [
+        (
+          recording: _sent(flags, seconds: seconds, age: age),
+          storytellerName: teller,
+        ),
+      ],
       genres: const [],
       onOpen: (_) {},
       onSeeAll: () {},
@@ -290,42 +303,100 @@ void main() {
     expect(_shows(tester, '3:12 · ${pt.when_now}'), isTrue);
   });
 
-  testWidgets('at 360 dp and 2.0x a written state goes under the figures, '
-      'whole', (tester) async {
-    await pump(
-      tester,
-      [_missingTeller],
-      null,
-      teller: 'Dona Iraci',
-      size: small,
-      scale: 2,
+  bool oneLine(WidgetTester tester, String fragment) {
+    final line = _line(tester, fragment);
+    final length = line.text.toPlainText().length;
+    final boxes = line.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: length),
     );
+    return boxes.map((box) => box.top).toSet().length == 1;
+  }
 
-    expectNoOverflow(tester);
-    final state = find.text(pt.sendState_missingDetails);
-    final when = find.textContaining('3:12 · ${pt.when_now}');
-    expect(_line(tester, '3:12').didExceedMaxLines, isFalse);
-    expect(
-      tester.getTopLeft(state).dy,
-      greaterThanOrEqualTo(tester.getBottomLeft(when).dy),
-    );
-  });
+  final longFigures = [
+    ('0:07 recorded 18 min ago', 7.0, const Duration(minutes: 18), 2.0),
+    ('1:02:05 recorded long ago', 3725.0, const Duration(days: 60), 1.5),
+  ];
 
-  for (final scale in [1.5, 2.0]) {
-    testWidgets('at 360 dp and ${scale}x a long name keeps three letters '
-        'and the figures whole', (tester) async {
+  for (final (name, seconds, age, scale) in longFigures) {
+    testWidgets('at 360 dp and ${scale}x with a tick, $name: the name keeps '
+        'three letters and the figures are on one line', (tester) async {
       await pump(
         tester,
         const [],
         null,
-        teller: 'Dona Iraci Albuquerque',
+        teller: _teller,
         size: small,
         scale: scale,
+        seconds: seconds,
+        age: age,
       );
 
       expectNoOverflow(tester);
-      expect(_shows(tester, 'Dona'), isTrue);
-      expect(_shows(tester, '3:12 · ${pt.when_now}'), isTrue);
+      expect(_shows(tester, 'Don'), isTrue);
+      final figures = formatLength(seconds);
+      expect(oneLine(tester, figures), isTrue);
+      expect(_shows(tester, figures), isTrue);
+      expect(
+        tester.getTopRight(find.byType(UploadStatusBadge)).dx,
+        greaterThan(300),
+      );
     });
+  }
+
+  final written = [
+    ('Falta ficha', [_missingTeller], null, pt.sendState_missingDetails),
+    (
+      'Enviando 42%',
+      const <ReviewFlag>[],
+      'r-1',
+      pt.sendState_sendingPercent(42),
+    ),
+  ];
+
+  for (final (name, flags, uploadingId, label) in written) {
+    for (final scale in [1.5, 2.0]) {
+      testWidgets('at 360 dp and ${scale}x «$name» goes under the figures, '
+          'which stay on one line', (tester) async {
+        await pump(
+          tester,
+          flags,
+          uploadingId,
+          teller: 'Dona Iraci',
+          size: small,
+          scale: scale,
+          seconds: 3725,
+          age: const Duration(days: 60),
+        );
+
+        expectNoOverflow(tester);
+        final figures = formatLength(3725);
+        expect(oneLine(tester, figures), isTrue);
+        expect(
+          tester.getTopLeft(find.text(label)).dy,
+          greaterThanOrEqualTo(
+            tester.getBottomLeft(find.textContaining(figures)).dy,
+          ),
+        );
+      });
+    }
+
+    for (final width in [360.0, 390.0]) {
+      testWidgets('at 1.0 and $width dp «$name» stays beside the text', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          flags,
+          uploadingId,
+          teller: 'Dona Iraci',
+          size: Size(width, 640),
+        );
+
+        expect(
+          tester.getTopLeft(find.text(label)).dy,
+          lessThan(tester.getBottomLeft(find.text('Dona Iraci')).dy),
+        );
+      });
+    }
   }
 }
