@@ -145,13 +145,25 @@ class _AppQuestionRoute<T> extends PopupRoute<T> with LeavesWithItsPage<T> {
                     child: const ColoredBox(color: MotionScale.scrim),
                   ),
                 ),
-                SafeArea(
-                  child: Center(
-                    child: Opacity(
-                      opacity: v,
-                      child: Transform.translate(
-                        offset: Offset(0, entering ? motion.rise * (1 - v) : 0),
-                        child: child,
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.viewInsetsOf(context).bottom,
+                  ),
+                  child: MediaQuery.removeViewInsets(
+                    context: context,
+                    removeBottom: true,
+                    child: SafeArea(
+                      child: Center(
+                        child: Opacity(
+                          opacity: v,
+                          child: Transform.translate(
+                            offset: Offset(
+                              0,
+                              entering ? motion.rise * (1 - v) : 0,
+                            ),
+                            child: child,
+                          ),
+                        ),
                       ),
                     ),
                   ),

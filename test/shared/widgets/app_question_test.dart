@@ -92,6 +92,7 @@ void main() {
     t.view.physicalSize = const Size(960, 1920);
     t.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await open(
       t,
       title: 'Leave without saving?',
@@ -192,5 +193,63 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('page /b'), findsOneWidget);
     expect(find.text('Sair?'), findsNothing);
+  });
+
+  group('with the keyboard up on 360x640', () {
+    Future<void> ask(
+      WidgetTester t, {
+      required double keyboard,
+      Widget? body,
+    }) async {
+      t.view.physicalSize = const Size(360, 640);
+      t.view.devicePixelRatio = 1;
+      t.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) => TextButton(
+              onPressed: () => showAppQuestion<void>(
+                context: c,
+                title: 'Seu nome',
+                body: body ?? const TextField(),
+                actionsBuilder: (ctx) => [
+                  TextButton(onPressed: () {}, child: const Text('Cancelar')),
+                  TextButton(onPressed: () {}, child: const Text('Salvar')),
+                ],
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.text('open'));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('title, field and both buttons stay above it', (t) async {
+      await ask(t, keyboard: 300);
+      for (final f in [
+        find.text('Seu nome'),
+        find.byType(TextField),
+        find.text('Cancelar'),
+        find.text('Salvar'),
+      ]) {
+        expect(t.getRect(f).bottom, lessThanOrEqualTo(340));
+      }
+    });
+
+    testWidgets('a taller question scrolls and keeps the buttons reachable', (
+      t,
+    ) async {
+      await ask(t, keyboard: 300, body: const SizedBox(height: 400));
+      await t.ensureVisible(find.text('Salvar'));
+      expect(t.getRect(find.text('Salvar')).bottom, lessThanOrEqualTo(340));
+    });
+
+    testWidgets('with the keyboard down it stays centred', (t) async {
+      await ask(t, keyboard: 0);
+      expect(t.getCenter(find.byType(TextField)).dy, closeTo(320, 80));
+    });
   });
 }
