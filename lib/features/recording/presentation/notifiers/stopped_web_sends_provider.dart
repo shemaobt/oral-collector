@@ -12,7 +12,7 @@ final webSendRowsProvider = StreamProvider<List<LocalRecording>>(
   (ref) => ref.watch(localRecordingRepositoryProvider).watchPendingWebUploads(),
 );
 
-final stoppedWebSendsProvider = Provider<List<LocalRecordingEntity>>((ref) {
+final _ownStoppedRowsProvider = Provider<List<LocalRecording>>((ref) {
   if (!ref.watch(isWebPlatformProvider)) return const [];
   final userId = ref.watch(
     authNotifierProvider.select((s) => s.currentUser?.id),
@@ -20,21 +20,42 @@ final stoppedWebSendsProvider = Provider<List<LocalRecordingEntity>>((ref) {
   final projectId = ref.watch(
     projectNotifierProvider.select((s) => s.activeProject?.id),
   );
-  final busy = ref.watch(webSendsBusyProvider);
   final rows = ref.watch(webSendRowsProvider).valueOrNull ?? const [];
   return [
     for (final row in rows)
-      if (userId != null &&
-          row.userId == userId &&
-          row.projectId == projectId &&
-          !busy.contains(row.id))
-        localRecordingToEntity(row),
+      if (userId != null && row.userId == userId && row.projectId == projectId)
+        row,
   ];
 });
 
-final stoppedSendServerIdsProvider = Provider<Set<String>>(
-  (ref) => {
-    for (final send in ref.watch(stoppedWebSendsProvider))
-      if (send.serverId != null) send.serverId!,
-  },
+final webSendsLeavingProvider = NotifierProvider<WebSendsLeaving, Set<String>>(
+  WebSendsLeaving.new,
 );
+
+class WebSendsLeaving extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void add(String id) => state = {...state, id};
+
+  void remove(String id) => state = {...state}..remove(id);
+}
+
+final stoppedWebSendsProvider = Provider<List<LocalRecordingEntity>>((ref) {
+  final busy = ref.watch(webSendsBusyProvider);
+  return [
+    for (final row in ref.watch(_ownStoppedRowsProvider))
+      if (!busy.contains(row.id)) localRecordingToEntity(row),
+  ];
+});
+
+final stoppedSendServerIdsProvider = Provider<Set<String>>((ref) {
+  final busy = ref.watch(webSendsBusyProvider);
+  final leaving = ref.watch(webSendsLeavingProvider);
+  return {
+    for (final row in ref.watch(_ownStoppedRowsProvider))
+      if (row.serverId != null &&
+          (!busy.contains(row.id) || leaving.contains(row.id)))
+        row.serverId!,
+  };
+});
