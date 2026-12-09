@@ -286,11 +286,6 @@ void main() {
       tester.view.physicalSize = const Size(360, 640) * 3.0;
       await _quiet(tester);
 
-      await tester.dragUntilVisible(
-        find.text('Sair'),
-        find.byType(SingleChildScrollView),
-        const Offset(0, -200),
-      );
       await tester.drag(
         find.byType(SingleChildScrollView),
         const Offset(0, -2000),

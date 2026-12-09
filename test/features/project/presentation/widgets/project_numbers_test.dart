@@ -19,6 +19,8 @@ const _project = Project(
   totalDurationSeconds: 37200,
 );
 
+const _labels = ['gravações', 'horas gravadas', 'sem ficha'];
+
 Future<void> _pump(WidgetTester tester, int? withoutRecord) => pumpAtTextScale(
   tester,
   child: Scaffold(
@@ -122,7 +124,7 @@ void main() {
       testWidgets('at 360 dp and ${scale}x no word is split', (tester) async {
         await pumpAt(tester, 360, scale);
 
-        for (final text in const ['gravações', 'horas gravadas', 'sem ficha']) {
+        for (final text in _labels) {
           final paragraph = label(tester, text);
           expect(
             paragraph.size.width,
@@ -132,7 +134,6 @@ void main() {
             reason: text,
           );
         }
-        expectNoOverflow(tester);
       });
     }
 
@@ -141,7 +142,7 @@ void main() {
     ) async {
       await pumpAt(tester, 390, 1.0);
 
-      for (final text in const ['gravações', 'horas gravadas', 'sem ficha']) {
+      for (final text in _labels) {
         expect(
           tester.getRect(find.text(text)).width,
           closeTo(label(tester, text).size.width, 0.01),

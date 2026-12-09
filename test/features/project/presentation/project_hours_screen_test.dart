@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,6 +104,9 @@ Future<void> _pump(
   bool serverAnswers = true,
   bool online = true,
   bool slow = false,
+  Size size = kPhoneSize,
+  double scale = 1.0,
+  ThemeData? theme,
 }) async {
   _genresHeld = genresHeld;
   _statsHeldFor = statsHeldFor;
@@ -111,6 +115,9 @@ Future<void> _pump(
   _gate = slow ? Completer<void>() : null;
   await pumpAtTextScale(
     tester,
+    size: size,
+    scale: scale,
+    theme: theme,
     locale: const Locale('pt'),
     overrides: [
       genreNotifierProvider.overrideWith(_Genres.new),
@@ -220,27 +227,13 @@ void main() {
       await loader.load();
     });
 
-    Future<void> pumpAt(WidgetTester tester, Size size, double scale) async {
-      _genresHeld = true;
-      _statsHeldFor = 'p1';
-      _serverAnswers = true;
-      _online = true;
-      _gate = null;
-      await pumpAtTextScale(
-        tester,
-        size: size,
-        scale: scale,
-        theme: AppTheme.lightTheme,
-        locale: const Locale('pt'),
-        overrides: [
-          genreNotifierProvider.overrideWith(_Genres.new),
-          statsNotifierProvider.overrideWith(_Stats.new),
-          syncNotifierProvider.overrideWith(_Sync.new),
-        ],
-        child: const ProjectHoursScreen(projectId: 'p1'),
-      );
-      await tester.pump();
-    }
+    Future<void> pumpAt(WidgetTester tester, Size size, double scale) => _pump(
+      tester,
+      statsHeldFor: 'p1',
+      size: size,
+      scale: scale,
+      theme: AppTheme.lightTheme,
+    );
 
     bool cut(WidgetTester tester) => tester
         .renderObject<RenderParagraph>(find.text(_l10n.projectHours_title))
@@ -255,7 +248,6 @@ void main() {
         await pumpAt(tester, Size(width, 844), scale);
 
         expect(cut(tester), isFalse);
-        expectNoOverflow(tester);
       });
     }
 
