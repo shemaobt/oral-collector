@@ -14,6 +14,7 @@ import 'package:oral_collector/features/admin/presentation/widgets/cleaning_sect
 import 'package:oral_collector/features/admin/presentation/widgets/overview_section.dart';
 import 'package:oral_collector/features/admin/presentation/widgets/projects_section.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
@@ -58,6 +59,30 @@ class _OneProject extends FakeAdminData {
   Future<List<Project>> fetchAllProjects() async {
     await super.fetchAllProjects();
     return const [Project(id: 'p1', name: 'Atos', languageId: 'l1')];
+  }
+}
+
+class _Queued extends FakeAdminData {
+  @override
+  Future<List<Recording>> fetchCleaningQueue() async {
+    await super.fetchCleaningQueue();
+    return [
+      for (final (id, title) in [('a', 'Creation'), ('b', 'Flood')])
+        Recording(
+          id: id,
+          projectId: 'p1',
+          genreId: 'g1',
+          subcategoryId: 's1',
+          userId: 'u1',
+          title: title,
+          durationSeconds: 192,
+          fileSizeBytes: 4404019,
+          format: 'm4a',
+          uploadStatus: 'verified',
+          cleaningStatus: 'needs_cleaning',
+          recordedAt: DateTime(2026),
+        ),
+    ];
   }
 }
 
@@ -716,5 +741,30 @@ void main() {
 
     expect(find.byType(OverviewSection), findsOneWidget);
     expect(find.byType(CleaningSection), findsNothing);
+  });
+
+  testWidgets('a recording marked in Cleaning is still marked, and counted by '
+      'the button, after a change to Overview and back', (tester) async {
+    await _open(tester, _Queued(), size: const Size(1280, 800), web: true);
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Mark Flood'));
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(Tab, 'Overview'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(Tab, 'Cleaning'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Mark Flood')),
+      isSemantics(isChecked: true),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Mark Creation')),
+      isSemantics(isChecked: false),
+    );
+    expect(find.text('2 in the queue · 1 marked'), findsOneWidget);
+    expect(find.text('Clean Selected (1)'), findsOneWidget);
   });
 }
