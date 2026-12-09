@@ -74,6 +74,11 @@ class _Genres extends GenreNotifier {
   Future<void> fetchGenres() async {}
 }
 
+Future<void> _openGenre(WidgetTester tester) async {
+  await tester.tap(find.text('Narrative'));
+  await tester.pump();
+}
+
 Future<void> _pump(WidgetTester tester) async {
   await pumpAtTextScale(
     tester,
@@ -98,6 +103,7 @@ void main() {
 
   testWidgets('it asks for this project hours and shows them', (tester) async {
     await _pump(tester);
+    await _openGenre(tester);
 
     expect(find.text(_l10n.projectHours_recordings(18)), findsOneWidget);
   });
@@ -124,6 +130,7 @@ void main() {
     (app.read(syncNotifierProvider.notifier) as _Sync).comeBack();
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    await _openGenre(tester);
 
     expect(find.text(_l10n.projectHours_recordings(18)), findsOneWidget);
   });
@@ -138,6 +145,7 @@ void main() {
     await tester.tap(find.text(_l10n.common_retry));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    await _openGenre(tester);
 
     expect(find.text(_l10n.projectHours_recordings(18)), findsOneWidget);
   });

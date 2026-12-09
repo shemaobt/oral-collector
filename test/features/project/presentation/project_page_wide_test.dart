@@ -1,10 +1,19 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
+import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
+import 'package:oral_collector/features/project/domain/entities/stats.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/stats_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/stats_state.dart';
 import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
@@ -14,6 +23,7 @@ import 'package:oral_collector/features/storyteller/presentation/storyteller_for
 import 'package:oral_collector/features/storyteller/presentation/storyteller_form_screen.dart';
 import 'package:oral_collector/features/storyteller/presentation/widgets/storytellers_section.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/utils/format.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/router_app.dart';
@@ -43,6 +53,45 @@ class _Storytellers extends ProjectStorytellersNotifier {
       );
 }
 
+const _genres = [
+  Genre(
+    id: 'g1',
+    name: 'Narrative',
+    subcategories: [Subcategory(id: 's1', genreId: 'g1', name: 'Origin')],
+  ),
+  Genre(
+    id: 'g2',
+    name: 'Song',
+    subcategories: [Subcategory(id: 's2', genreId: 'g2', name: 'Lullaby')],
+  ),
+];
+
+class _Genres extends GenreNotifier {
+  @override
+  GenreState build() => const GenreState(genres: _genres);
+
+  @override
+  Future<void> fetchGenres() async {}
+}
+
+class _Stats extends StatsNotifier {
+  @override
+  StatsState build() => const StatsState();
+
+  @override
+  Future<void> fetchGenreStats(String projectId) async => state = StatsState(
+    genreStats: const {
+      'g1': GenreStat(
+        genreId: 'g1',
+        totalDurationSeconds: 7500,
+        recordingCount: 1,
+        subcategories: {},
+      ),
+    },
+    answeredFor: projectId,
+  );
+}
+
 class _SilentRepo implements ProjectRepository {
   @override
   Future<Never> getProject(String id) => Completer<Never>().future;
@@ -58,14 +107,14 @@ Future<void> _frames(WidgetTester tester) async {
   }
 }
 
-Future<void> _pump(
+Future<ProviderContainer> _pump(
   WidgetTester tester, {
   double width = 1024,
   bool web = false,
   bool manager = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
-  await pumpApp(
+  final app = await pumpApp(
     tester,
     at: '/project/p1/settings',
     size: Size(width, 998),
@@ -75,9 +124,12 @@ Future<void> _pump(
       canManageProjectProvider('p1').overrideWithValue(manager),
       projectRepositoryProvider.overrideWithValue(_SilentRepo()),
       projectStorytellersNotifierProvider.overrideWith(_Storytellers.new),
+      genreNotifierProvider.overrideWith(_Genres.new),
+      statsNotifierProvider.overrideWith(_Stats.new),
     ],
   );
   await _frames(tester);
+  return app;
 }
 
 void main() {
@@ -162,4 +214,68 @@ void main() {
     expect(find.text(_l10n.storyteller_title), findsOneWidget);
     expect(find.text(_l10n.projectHours_title), findsOneWidget);
   });
+
+  testWidgets(
+    'each genre of the hours opens on a click and closes on another',
+    (tester) async {
+      await _pump(tester, width: 1280);
+
+      expect(find.text('Narrative'), findsOneWidget);
+      expect(find.text('Song'), findsOneWidget);
+      expect(find.text('Origin'), findsNothing);
+      expect(find.text('Lullaby'), findsNothing);
+
+      await tester.tap(find.text('Narrative'));
+      await _frames(tester);
+      expect(find.text('Origin'), findsOneWidget);
+      expect(find.text('Lullaby'), findsNothing);
+
+      await tester.tap(find.text('Song'));
+      await _frames(tester);
+      expect(find.text('Origin'), findsOneWidget);
+      expect(find.text('Lullaby'), findsOneWidget);
+
+      await tester.tap(find.text('Narrative'));
+      await _frames(tester);
+      expect(find.text('Origin'), findsNothing);
+      expect(find.text('Lullaby'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a genre of the hours is a button that says if it is open', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, width: 1280);
+
+    SemanticsNode genre() =>
+        tester.getSemantics(find.bySemanticsLabel(RegExp('^Narrative')));
+    expect(genre().flagsCollection.isExpanded, Tristate.isFalse);
+    await tester.tap(find.text('Narrative'));
+    await _frames(tester);
+    expect(genre().flagsCollection.isExpanded, Tristate.isTrue);
+    expect(genre().flagsCollection.isButton, isTrue);
+    expect(genre().value, spokenHoursMinutes(_l10n, 7500));
+    semantics.dispose();
+  });
+
+  testWidgets(
+    'a genre added before an open one leaves it open and the other closed',
+    (tester) async {
+      final app = await _pump(tester, width: 1280);
+      await tester.tap(find.text('Song'));
+      await _frames(tester);
+
+      app.read(genreNotifierProvider.notifier).state = const GenreState(
+        genres: [
+          Genre(id: 'g0', name: 'Proverb', subcategories: []),
+          ..._genres,
+        ],
+      );
+      await _frames(tester);
+
+      expect(find.text('Lullaby'), findsOneWidget);
+      expect(find.text('Origin'), findsNothing);
+    },
+  );
 }

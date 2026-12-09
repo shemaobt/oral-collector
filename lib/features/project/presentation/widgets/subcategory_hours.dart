@@ -13,16 +13,10 @@ import '../../../genre/domain/entities/genre.dart';
 import '../../domain/entities/stats.dart';
 
 class SubcategoryHours extends StatelessWidget {
-  const SubcategoryHours({
-    super.key,
-    required this.genre,
-    this.stat,
-    this.genreInCard = false,
-  });
+  const SubcategoryHours({super.key, required this.genre, this.stat});
 
   final Genre genre;
   final GenreStat? stat;
-  final bool genreInCard;
 
   @override
   Widget build(BuildContext context) {
@@ -38,39 +32,10 @@ class SubcategoryHours extends StatelessWidget {
         _SubcategoryRow(
           name: localizedSubcategoryName(l10n, sub.name, id: sub.id),
           stat: stat?.subcategories[sub.id],
-          minHeight: genreInCard ? 58 : 60,
-          air: genreInCard ? 8 : 9,
+          minHeight: 60,
+          air: 9,
         ),
     ];
-    if (genreInCard) {
-      return RowGroup(
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 50),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                spacing: 10,
-                children: [
-                  BrushSign(genreSign(genre.icon), size: 18),
-                  Expanded(
-                    child: Text(
-                      name,
-                      style: text.bodyLarge?.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  hours,
-                ],
-              ),
-            ),
-          ),
-          ...rows,
-        ],
-      );
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
@@ -101,6 +66,83 @@ class SubcategoryHours extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 18),
           children: rows,
         ),
+      ],
+    );
+  }
+}
+
+class GenreHoursCard extends StatefulWidget {
+  const GenreHoursCard({super.key, required this.genre, this.stat});
+
+  final Genre genre;
+  final GenreStat? stat;
+
+  @override
+  State<GenreHoursCard> createState() => _GenreHoursCardState();
+}
+
+class _GenreHoursCardState extends State<GenreHoursCard> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final genre = widget.genre;
+    final stat = widget.stat;
+    final name = localizedGenreName(l10n, genre.name, id: genre.id);
+    return RowGroup(
+      children: [
+        Semantics(
+          button: true,
+          expanded: _open,
+          label: name,
+          value: spokenHoursMinutes(l10n, stat?.totalDurationSeconds ?? 0),
+          excludeSemantics: true,
+          onTap: () => setState(() => _open = !_open),
+          child: InkWell(
+            onTap: () => setState(() => _open = !_open),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 50),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    BrushSign(genreSign(genre.icon), size: 18),
+                    Expanded(
+                      child: Text(
+                        name,
+                        style: text.bodyLarge?.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      formatHoursMinutes(stat?.totalDurationSeconds ?? 0),
+                      style: _hoursStyle(context),
+                    ),
+                    BrushSign(
+                      Sign.up,
+                      size: 14,
+                      color: AppColors.of(context).secondary,
+                      turns: _open ? 0 : 0.5,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (_open)
+          for (final sub in genre.subcategories)
+            _SubcategoryRow(
+              name: localizedSubcategoryName(l10n, sub.name, id: sub.id),
+              stat: stat?.subcategories[sub.id],
+              minHeight: 58,
+              air: 8,
+            ),
       ],
     );
   }
