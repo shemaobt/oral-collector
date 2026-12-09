@@ -57,7 +57,7 @@ dependencies:
   flutter_local_notifications: ^18.0.1
   flutter_foreground_task: ^9.2.2
   live_activities: ^2.4.7
-  ffmpeg_kit_flutter_new_min: ^3.1.0
+  ffmpeg_kit_flutter_new_min: 3.3.2
   file_picker: ^8.1.6
   share_plus: ^10.1.4
   desktop_drop: ^0.6.0
