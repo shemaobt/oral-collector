@@ -64,22 +64,22 @@ class ApiErrorReporter extends NoopErrorReporter {
     return _lastSent.putIfAbsent(key, () => at) != at;
   }
 
-  static final _secrets = <(RegExp, String)>[
-    (RegExp(r'Bearer\s+\S+'), 'Bearer [token]'),
-    (
-      RegExp(
-        '(?<!\\w)(\\w*(?:token|password|secret)\\w*["\']?\\s*[:=]\\s*["\']?)[^\\s"\',}&]+',
-        caseSensitive: false,
-      ),
-      r'$1[redacted]',
+  static final _secrets = <RegExp>[
+    RegExp(
+      '(?<!\\w)(\\w*(?:token|password|secret)\\w*["\']?\\s*[:=]\\s*["\']?)[^\\s"\',}&]+',
+      caseSensitive: false,
     ),
-    (RegExp(r'(?<![\w-])eyJ[\w-]+(?:\.[\w-]+){0,2}'), '[token]'),
-    (RegExp(r'(?<![\w.+-])[\w.+-]+@[\w.-]*'), '[email]'),
+    RegExp(r'Bearer\s+\S+|(?<![\w-])eyJ[\w-]+(?:\.[\w-]+){0,2}'),
+    RegExp(r'(?<![\w.+-])[\w.+-]+@[\w.-]*'),
   ];
+
+  static String _mask(Match m) => '${m.groupCount == 0 ? '' : m[1]}[redacted]';
 
   String _clean(String text, int limit) {
     String cut(String t) => t.length <= limit ? t : t.substring(0, limit);
-    return cut(_secrets.fold(cut(text), (t, r) => t.replaceAll(r.$1, r.$2)));
+    return cut(
+      _secrets.fold(cut(text), (t, r) => t.replaceAllMapped(r, _mask)),
+    );
   }
 
   Map<String, Object?> _body(

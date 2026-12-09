@@ -116,6 +116,7 @@ void main() {
         expect(body, isNot(contains(leak)));
       }
       expect(h.posts.single['message'], contains('failed near'));
+      expect(body, isNot(contains(r'$1')));
     });
   });
 
