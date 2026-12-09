@@ -19,9 +19,9 @@ import 'package:oral_collector/features/recording/data/services/segment_paths.da
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../../support/in_project.dart';
 import '../../../../support/refused_microphone.dart';
 import '../../../../support/signed_in.dart';
 
@@ -87,7 +87,6 @@ void main() {
       ProviderContainer(
         overrides: [
           signedInAs(signedIn),
-          inProject('proj-1'),
           recordingSessionRepositoryProvider.overrideWithValue(repo),
           recordingFinalizationServiceProvider.overrideWithValue(service),
           recoveryCoordinatorProvider.overrideWithValue(coordinator),
@@ -296,7 +295,6 @@ void main() {
         ProviderContainer(
           overrides: [
             signedInAs('user-a'),
-            inProject('proj-1'),
             appDatabaseProvider.overrideWithValue(db),
             recoveryCoordinatorProvider.overrideWith(
               (ref) => RecoveryCoordinator(

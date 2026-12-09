@@ -20,8 +20,9 @@ import 'package:oral_collector/features/recording/data/services/wav_header_repai
 import 'package:oral_collector/features/sync/data/services/unowned_pending_claim.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../../support/in_project.dart';
 import '../../../../support/signed_in.dart';
+
+final _activeProject = StateProvider<String?>((_) => 'proj-1');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -38,7 +39,9 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         signedInAs('user-a'),
-        inProject('proj-1'),
+        recoveryProjectIdProvider.overrideWith(
+          (ref) => ref.watch(_activeProject),
+        ),
       ],
     );
   });
@@ -307,6 +310,20 @@ void main() {
         await container.read(recoveryCoordinatorProvider).refresh();
 
         expect(unsaved(), ['sess-1']);
+      });
+
+      test('moves to the other list, with no refresh asked for, when the '
+          'active project becomes the one of its stopped send', () async {
+        await keptAt('web_record_1.webm');
+        await stoppedSend('web_record_1.webm', projectId: 'proj-2');
+        await container.read(recoveryCoordinatorProvider).refresh();
+        expect(unsaved(), ['sess-1']);
+        await pumpEventQueue();
+
+        container.read(_activeProject.notifier).state = 'proj-2';
+        await pumpEventQueue();
+
+        expect(unsaved(), isEmpty);
       });
 
       test('is offered when no send is waiting for it', () async {
