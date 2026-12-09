@@ -227,8 +227,17 @@ void main() {
   });
 
   testWidgets('a search typed stays, and the keyboard stays shut, after '
-      'something opened over the list closes', (tester) async {
-    await openList(tester, null);
+      'something opened over the whole app closes', (tester) async {
+    await pumpChild(
+      tester,
+      Navigator(
+        onGenerateRoute: (_) => MaterialPageRoute<void>(
+          builder: (_) => const RecordingsListScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
     await tester.enterText(find.byType(TextField), 'hunter');
     await tester.pump();
 
@@ -236,28 +245,24 @@ void main() {
     unawaited(
       Navigator.of(
         context,
+        rootNavigator: true,
       ).push<void>(MaterialPageRoute<void>(builder: (_) => const Scaffold())),
     );
-    await tester.pumpAndSettle();
-    Navigator.of(context).pop();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    Navigator.of(context, rootNavigator: true).pop();
+    await tester.pump(const Duration(seconds: 1));
 
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, 'hunter');
-    expect(
-      tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
-      isFalse,
-    );
+    expect(field.focusNode!.hasFocus, isFalse);
 
-    await tester.tap(find.byType(TextField));
-    await tester.pump();
-    expect(
-      tester
-          .widget<TextField>(find.byType(TextField))
-          .focusNode!
-          .hasPrimaryFocus,
-      isTrue,
+    final touch = await tester.startGesture(
+      tester.getCenter(find.byType(TextField)),
     );
+    await tester.pump(const Duration(milliseconds: 50));
+    await touch.up();
+    await tester.pump();
+    expect(field.focusNode!.hasPrimaryFocus, isTrue);
   });
 
   testWidgets('«Clear» turns every filter off and empties the search', (

@@ -99,6 +99,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
   bool _answeredEmpty = false;
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
+  bool _searchLocked = false;
+  bool _hadSearchFocus = false;
 
   static bool _opensMissing(RecordingsListScreen screen) =>
       screen.initialMissing || screen.initialReviewFlag != null;
@@ -108,7 +110,6 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (ModalRoute.of(context)?.isCurrent == false) _searchFocus.unfocus();
     final others = ShellTab.values
         .where((tab) => tab != ShellTab.recordings)
         .fold(0, (sum, tab) => sum + TabVisits.of(context, tab));
@@ -125,6 +126,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
+    _searchFocus.addListener(_forgetLostSearchFocus);
     final missing = _opensMissing(widget);
     Future.microtask(() {
       if (!mounted) return;
@@ -192,6 +194,16 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     _searchFocus.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _forgetLostSearchFocus() {
+    final lost = _hadSearchFocus && !_searchFocus.hasFocus;
+    _hadSearchFocus = _searchFocus.hasFocus;
+    if (lost && mounted) setState(() => _searchLocked = true);
+  }
+
+  void _unlockSearch() {
+    if (_searchLocked) setState(() => _searchLocked = false);
   }
 
   void _onScroll() {
@@ -469,6 +481,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       child: _SearchField(
                         controller: _searchController,
                         focusNode: _searchFocus,
+                        locked: _searchLocked,
+                        onTouch: _unlockSearch,
                         hasQuery: listState.searchQuery.isNotEmpty,
                         onChanged: (value) => ref
                             .read(recordingsListNotifierProvider.notifier)
@@ -765,6 +779,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       child: _SearchField(
                         controller: _searchController,
                         focusNode: _searchFocus,
+                        locked: _searchLocked,
+                        onTouch: _unlockSearch,
                         hasQuery: state.searchQuery.isNotEmpty,
                         onChanged: notifier.setSearchQuery,
                         onClear: _clearSearch,
@@ -995,6 +1011,8 @@ class _SearchField extends StatelessWidget {
   const _SearchField({
     required this.controller,
     required this.focusNode,
+    required this.locked,
+    required this.onTouch,
     required this.hasQuery,
     required this.onChanged,
     required this.onClear,
@@ -1003,6 +1021,8 @@ class _SearchField extends StatelessWidget {
 
   final TextEditingController controller;
   final FocusNode focusNode;
+  final bool locked;
+  final VoidCallback onTouch;
   final bool hasQuery;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
@@ -1014,39 +1034,43 @@ class _SearchField extends StatelessWidget {
     final colors = AppColors.of(context);
     return Padding(
       padding: padding,
-      child: AppField(
-        controller: controller,
-        focusNode: focusNode,
-        onChanged: onChanged,
-        textInputAction: TextInputAction.search,
-        hint: l10n.recordings_searchHint,
-        prefixIcon: Center(
-          widthFactor: 1,
-          child: BrushSign(Sign.search, size: 18, color: colors.secondary),
-        ),
-        suffixIcon: hasQuery
-            ? Semantics(
-                button: true,
-                label: l10n.common_clear,
-                excludeSemantics: true,
-                onTap: onClear,
-                child: SizedBox.square(
-                  dimension: 44,
-                  child: Pressable(
-                    onTap: onClear,
-                    customBorder: const CircleBorder(),
-                    child: Center(
-                      child: BrushSign(
-                        Sign.plus,
-                        size: 18,
-                        turns: 0.125,
-                        color: colors.secondary,
+      child: Listener(
+        onPointerDown: (_) => onTouch(),
+        child: AppField(
+          controller: controller,
+          focusNode: focusNode,
+          canRequestFocus: !locked,
+          onChanged: onChanged,
+          textInputAction: TextInputAction.search,
+          hint: l10n.recordings_searchHint,
+          prefixIcon: Center(
+            widthFactor: 1,
+            child: BrushSign(Sign.search, size: 18, color: colors.secondary),
+          ),
+          suffixIcon: hasQuery
+              ? Semantics(
+                  button: true,
+                  label: l10n.common_clear,
+                  excludeSemantics: true,
+                  onTap: onClear,
+                  child: SizedBox.square(
+                    dimension: 44,
+                    child: Pressable(
+                      onTap: onClear,
+                      customBorder: const CircleBorder(),
+                      child: Center(
+                        child: BrushSign(
+                          Sign.plus,
+                          size: 18,
+                          turns: 0.125,
+                          color: colors.secondary,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              )
-            : null,
+                )
+              : null,
+        ),
       ),
     );
   }
