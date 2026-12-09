@@ -1565,6 +1565,9 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Em narapela fail. Makim stret wankain fail yu bin aplotim.';
 
   @override
+  String get recording_continueFailed => 'I no inap salim. Traim gen.';
+
+  @override
   String recording_sendStoppedAt(int percent) {
     return 'salim i bin pas long $percent%';
   }

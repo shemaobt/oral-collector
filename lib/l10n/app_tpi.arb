@@ -878,6 +878,7 @@
   "sendState_notSent": "I no go",
   "import_notSentName": "{name} i no go.",
   "recording_resumeSizeMismatch": "Em narapela fail. Makim stret wankain fail yu bin aplotim.",
+  "recording_continueFailed": "I no inap salim. Traim gen.",
   "recording_sendStoppedAt": "salim i bin pas long {percent}%",
   "recording_stoppedPickFile": "{name} · {duration}. Makim wankain fail gen bilong go het.",
   "recording_pickFileAgain": "Makim fail",

@@ -1,8 +1,9 @@
-import 'dart:async';
+import 'dart:async' show unawaited;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/platform/file_source.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/brush_sign.dart';
@@ -163,7 +164,19 @@ class _PendingWebUploadsBannerState
       unawaited(list.fetchRecordings());
     } on Exception catch (e) {
       if (mounted) {
-        showErrorNotice(context, e);
+        switch (e) {
+          case NetworkException() ||
+              TimeoutException() ||
+              UnauthorizedException() ||
+              ForbiddenException():
+            showErrorNotice(context, e);
+          default:
+            showQuickNotice(
+              context,
+              l10n.recording_continueFailed,
+              tone: QuickNoticeTone.failed,
+            );
+        }
       }
     } finally {
       if (!gone) busy.release(row.id);

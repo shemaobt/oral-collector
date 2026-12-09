@@ -1604,6 +1604,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'C\'est un autre fichier. Sélectionnez exactement le même fichier que celui en cours de téléversement.';
 
   @override
+  String get recording_continueFailed => 'Envoi impossible. Réessayez.';
+
+  @override
   String recording_sendStoppedAt(int percent) {
     return 'l\'envoi s\'est arrêté à $percent %';
   }

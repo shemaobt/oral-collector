@@ -434,6 +434,7 @@
   "import_cannotPlay": "{count, plural, =1{{names} não abriu. Salve de novo como WAV comum ou M4A.} other{{count} arquivos não abriram: {names}. Salve de novo como WAV comum ou M4A.}}",
   "import_tooLarge": "{count, plural, =1{1 arquivo passou de 2 GB: {names}.} other{{count} arquivos passaram de 2 GB: {names}.}}",
   "recording_resumeSizeMismatch": "Esse não é o mesmo arquivo. Escolha o que você estava enviando.",
+  "recording_continueFailed": "Não deu para enviar. Tente de novo.",
   "recording_sendStoppedAt": "o envio parou em {percent}%",
   "recording_stoppedPickFile": "{name} · {duration}. Escolha de novo o mesmo arquivo para continuar.",
   "recording_pickFileAgain": "Escolher o arquivo",

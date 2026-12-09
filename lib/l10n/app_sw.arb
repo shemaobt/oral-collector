@@ -878,6 +878,7 @@
   "sendState_notSent": "Haijatumwa",
   "import_notSentName": "{name} haikutumwa.",
   "recording_resumeSizeMismatch": "Hiyo ni faili tofauti. Chagua faili ileile kabisa uliyokuwa ukipakia.",
+  "recording_continueFailed": "Imeshindwa kutuma. Jaribu tena.",
   "recording_sendStoppedAt": "kutuma kulisimama kwenye {percent}%",
   "recording_stoppedPickFile": "{name} · {duration}. Chagua tena faili ileile ili kuendelea.",
   "recording_pickFileAgain": "Chagua faili",

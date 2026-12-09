@@ -43,6 +43,7 @@ import 'package:idb_shim/idb_client_memory.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/errors/app_exception.dart' as errors;
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/platform/web_file_store.dart';
@@ -75,6 +76,7 @@ class _SpyUploadService extends Fake implements ResumableUploadService {
   final uploaded = <FileSource>[];
   Completer<void>? held;
   bool fails = false;
+  Exception? throws;
 
   @override
   Future<ResumableUploadResult> uploadFromSource({
@@ -86,6 +88,7 @@ class _SpyUploadService extends Fake implements ResumableUploadService {
   }) async {
     uploaded.add(source);
     await held?.future;
+    if (throws != null) throw throws!;
     if (fails) {
       return const ResumableUploadResult(success: false, error: 'offline');
     }
@@ -609,6 +612,47 @@ void main() {
     expect(find.textContaining('o envio parou em 0%'), findsOneWidget);
     expect(tableSigns(tester), {'srv-1'});
   });
+
+  final continueFailures = <String, (Exception, String)>{
+    'a failure with no sentence of its own': (
+      const errors.ValidationException(),
+      'Não deu para enviar. Tente de novo.',
+    ),
+    'a server failure': (
+      const errors.ServerException(statusCode: 500),
+      'Não deu para enviar. Tente de novo.',
+    ),
+    'no connection': (
+      const errors.NetworkException(),
+      'Não foi possível acessar o servidor. Verifique sua conexão com a '
+          'internet e tente novamente.',
+    ),
+  };
+  for (final entry in continueFailures.entries) {
+    testWidgets('«Continuar» failing with ${entry.key} says '
+        '«${entry.value.$2}», the send stays stopped and can be continued '
+        'again', (tester) async {
+      final key = recordingKey(8);
+      await browserStorage.write(key, recordedBytes(4096));
+      await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
+      upload.throws = entry.value.$1;
+
+      await pumpBanner(tester);
+      await tester.tap(find.text('Continuar'));
+      await pumpUntil(
+        tester,
+        () => find.text(entry.value.$2).evaluate().isNotEmpty,
+      );
+
+      expect(find.text(entry.value.$2), findsOneWidget);
+      await pumpUntil(
+        tester,
+        () => find.text('Continuar').evaluate().isNotEmpty,
+      );
+      expect(find.textContaining('o envio parou em 0%'), findsOneWidget);
+      expect(tableSigns(tester), {'srv-1'});
+    });
+  }
 
   for (final width in [320.0, 390.0, 1280.0]) {
     testWidgets('at $width px and 2.0x text every action of a stopped send '

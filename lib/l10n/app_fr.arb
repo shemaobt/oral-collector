@@ -878,6 +878,7 @@
   "sendState_notSent": "Non envoyée",
   "import_notSentName": "{name} n'a pas été envoyé.",
   "recording_resumeSizeMismatch": "C'est un autre fichier. Sélectionnez exactement le même fichier que celui en cours de téléversement.",
+  "recording_continueFailed": "Envoi impossible. Réessayez.",
   "recording_sendStoppedAt": "l'envoi s'est arrêté à {percent} %",
   "recording_stoppedPickFile": "{name} · {duration}. Choisissez à nouveau le même fichier pour continuer.",
   "recording_pickFileAgain": "Choisir le fichier",

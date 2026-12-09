@@ -1496,6 +1496,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_resumeSizeMismatch => '这是另一个文件。请选择您正在上传的那个完全相同的文件。';
 
   @override
+  String get recording_continueFailed => '发送失败。请重试。';
+
+  @override
   String recording_sendStoppedAt(int percent) {
     return '发送停在了 $percent%';
   }

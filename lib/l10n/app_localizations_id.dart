@@ -1554,6 +1554,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Itu berkas yang berbeda. Pilih berkas yang sama persis dengan yang sedang Anda unggah.';
 
   @override
+  String get recording_continueFailed => 'Tidak bisa mengirim. Coba lagi.';
+
+  @override
   String recording_sendStoppedAt(int percent) {
     return 'pengiriman berhenti di $percent%';
   }

@@ -2498,6 +2498,12 @@ abstract class AppLocalizations {
   /// **'That\'s a different file. Select the exact same file you were uploading.'**
   String get recording_resumeSizeMismatch;
 
+  /// No description provided for @recording_continueFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send. Try again.'**
+  String get recording_continueFailed;
+
   /// No description provided for @recording_sendStoppedAt.
   ///
   /// In en, this message translates to:

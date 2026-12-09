@@ -1580,6 +1580,9 @@ class AppLocalizationsSw extends AppLocalizations {
       'Hiyo ni faili tofauti. Chagua faili ileile kabisa uliyokuwa ukipakia.';
 
   @override
+  String get recording_continueFailed => 'Imeshindwa kutuma. Jaribu tena.';
+
+  @override
   String recording_sendStoppedAt(int percent) {
     return 'kutuma kulisimama kwenye $percent%';
   }
