@@ -3,7 +3,13 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/sync/data/repositories/connectivity_service.dart';
+import '../auth/auth_notifier.dart';
+import '../config/env.dart';
+import '../network/authenticated_client.dart';
+import '../platform/file_ops.dart' as platform;
 import '../serialization/parse_list.dart';
+import 'api_error_reporter.dart';
 
 /// Severity for reported errors/breadcrumbs. Vendor-neutral; maps cleanly onto
 /// SentryLevel when a real adapter replaces the Noop default (ADR-0006).
@@ -80,7 +86,18 @@ class NoopErrorReporter implements ErrorReporter {
 }
 
 final errorReporterProvider = Provider<ErrorReporter>(
-  (_) => const NoopErrorReporter(),
+  (ref) => ApiErrorReporter(
+    send: (body) => ref
+        .read(authenticatedClientProvider)
+        .post('/api/error-reports', body: body),
+    isSignedIn: () => ref.read(authNotifierProvider).isAuthenticated,
+    isOnline: () => ConnectivityServiceImpl().isOnline,
+    now: DateTime.now,
+    isDebugBuild: () => kDebugMode,
+    appVersion: Env.appVersion,
+    platform: kIsWeb ? 'web' : defaultTargetPlatform.name,
+    platformVersion: platform.operatingSystemVersion,
+  ),
 );
 
 /// Routes Flutter's two global error hooks through [reporter], preserving the
@@ -96,11 +113,7 @@ void installGlobalErrorHandlers(ErrorReporter reporter) {
       error: details.exception,
       stackTrace: details.stack,
     );
-    reporter.reportError(
-      details.exception,
-      details.stack,
-      level: ErrorLevel.fatal,
-    );
+    reporter.reportError(details.exception, details.stack);
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {
