@@ -30,11 +30,14 @@ void main() {
     }
   });
 
-  test('unreadable preferences leave the device\'s theme', () async {
-    FailingPreferences.install(unreadable: true);
-    SharedPreferences.resetStatic();
-    addTearDown(SharedPreferences.resetStatic);
+  test(
+    'unreadable preferences leave the device\'s theme and let the app open',
+    () async {
+      FailingPreferences.install(unreadable: true);
+      SharedPreferences.resetStatic();
+      addTearDown(SharedPreferences.resetStatic);
 
-    expect((await opened()).read(themeModeProvider), ThemeMode.system);
-  });
+      expect((await opened()).read(themeModeProvider), ThemeMode.system);
+    },
+  );
 }

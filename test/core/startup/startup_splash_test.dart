@@ -8,6 +8,8 @@
 /// to the login screen instead of the page the link names.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,7 @@ import 'package:oral_collector/core/startup/app_startup.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/core/theme/theme_mode_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 void main() {
   testWidgets('the splash reports nothing to the address bar', (tester) async {
@@ -67,13 +70,18 @@ void main() {
     });
   }
 
-  testWidgets('a saved «dark» is read before the first frame', (tester) async {
-    SharedPreferences.setMockInitialValues({'app_theme_mode': 'dark'});
+  testWidgets('nothing is drawn until the saved «dark» is read', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    SharedPreferencesStorePlatform.instance = _LateStore(gate);
+    SharedPreferences.resetStatic();
+    addTearDown(SharedPreferences.resetStatic);
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final first = <ThemeMode>[];
 
-    await runAppWithSavedTheme(
+    final launch = runAppWithSavedTheme(
       container,
       Consumer(
         builder: (context, ref, _) {
@@ -82,7 +90,24 @@ void main() {
         },
       ),
     );
+    await tester.pump();
+    expect(first, isEmpty);
+    gate.complete();
+    await launch;
+    await tester.pump();
 
     expect(first.first, ThemeMode.dark);
   });
+}
+
+class _LateStore extends InMemorySharedPreferencesStore {
+  _LateStore(this._gate) : super.withData({'flutter.app_theme_mode': 'dark'});
+
+  final Completer<void> _gate;
+
+  @override
+  Future<Map<String, Object>> getAll() async {
+    await _gate.future;
+    return super.getAll();
+  }
 }
