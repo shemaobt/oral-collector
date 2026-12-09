@@ -414,7 +414,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       syncNotifierProvider.select((s) => s.isOnline),
     );
 
-    // An empty list under a pendency filter is only an answer when the server
+    // An empty «Falta algo» or «Tudo» is only an answer when the server
     // gave one. Offline, or after a fetch that failed, it is the absence of an
     // answer — and "no recordings yet" would tell the user the work is done
     // seconds after the project screen said three recordings still need
@@ -422,10 +422,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     // search sieve emptying the list is this device's doing, and blaming the
     // connection for it sends the user looking for a signal they do not need.
     final missingView = listState.view == RecordingsView.missing;
-    final pendencyUnanswered =
-        missingView &&
-        listState.viewIsEmpty &&
-        (isOffline || listState.fetchFailed);
+    final unanswered = _unanswered(listState, offline: isOffline);
     final waiting = listState.view == RecordingsView.waiting;
     if (!listState.loading) _answeredEmpty = listState.projectIsEmpty;
     final projectIsEmpty =
@@ -449,7 +446,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                 listState,
                 activeProject.id,
                 offline: isOffline,
-                unanswered: pendencyUnanswered,
+                unanswered: unanswered,
                 projectIsEmpty: projectIsEmpty,
               )
             : CustomScrollView(
@@ -591,8 +588,11 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       ? const SliverToBoxAdapter(child: SizedBox.shrink())
                       : filtered.isEmpty
                       ? SliverFillRemaining(
-                          child: pendencyUnanswered
-                              ? _MissingUnanswered(offline: isOffline)
+                          child: unanswered
+                              ? _Unanswered(
+                                  offline: isOffline,
+                                  missing: missingView,
+                                )
                               : _emptyList(
                                   context,
                                   narrowed: listState.narrowed,
@@ -805,7 +805,10 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                 : shown.isEmpty
                 ? SliverFillRemaining(
                     child: unanswered
-                        ? _MissingUnanswered(offline: offline)
+                        ? _Unanswered(
+                            offline: offline,
+                            missing: state.view == RecordingsView.missing,
+                          )
                         : projectIsEmpty
                         ? Align(
                             alignment: Alignment.topCenter,
@@ -1040,18 +1043,36 @@ class _SearchField extends StatelessWidget {
   }
 }
 
+bool _unanswered(RecordingsListState state, {required bool offline}) =>
+    (offline || state.fetchFailed) &&
+    (state.view == RecordingsView.missing
+        ? state.viewIsEmpty
+        : state.view == RecordingsView.all && state.recordings.isEmpty);
+
 EdgeInsets _emptyPadding(BuildContext context) =>
     EdgeInsets.fromLTRB(26, 0, 26, 60 + AppShell.scrollPaddingFor(context));
 
-class _MissingUnanswered extends ConsumerWidget {
-  const _MissingUnanswered({required this.offline});
+class _Unanswered extends ConsumerWidget {
+  const _Unanswered({required this.offline, required this.missing});
 
   final bool offline;
+  final bool missing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(recordingsListNotifierProvider.notifier);
+    if (!missing) {
+      return Center(
+        child: SingleChildScrollView(
+          padding: _emptyPadding(context),
+          child: HomeNotLoaded(
+            message: offline ? l10n.home_offline : null,
+            onRetry: notifier.fetchRecordings,
+          ),
+        ),
+      );
+    }
     return EmptyState.sign(
       sign: offline ? Sign.offline : Sign.info,
       tone: EmptyTone.failed,

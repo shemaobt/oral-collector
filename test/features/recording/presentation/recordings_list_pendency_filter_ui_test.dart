@@ -137,8 +137,10 @@ class _SettledListNotifier extends RecordingsListNotifier {
   void show(RecordingsListState next) => state = next;
 
   @override
-  Future<void> fetchRecordings() async {}
+  Future<void> fetchRecordings() async => fetchCount++;
 }
+
+var fetchCount = 0;
 
 const _settledEmpty = RecordingsListState(isLoading: false, hasMore: false);
 
@@ -469,6 +471,67 @@ void main() {
 
       expect(find.text(_l10n.nav_record), findsNothing);
       expect(find.byType(AppSelector), findsOneWidget);
+    });
+
+    for (final (name, online, failed, said) in [
+      ('a failed read', true, true, _l10n.home_loadFailed),
+      ('no internet', false, false, _l10n.home_offline),
+    ]) {
+      testWidgets('$name with nothing held says it could not read, never '
+          '«no recordings», and «Try again» reads again', (tester) async {
+        await openEmpty(
+          tester,
+          _settledEmpty.copyWith(fetchFailed: failed),
+          online: online,
+        );
+
+        expect(find.text(said), findsOneWidget);
+        expect(find.text(_l10n.recordings_noRecordings), findsNothing);
+        expect(find.text(_l10n.recordings_noRecordingsSubtitle), findsNothing);
+
+        final before = fetchCount;
+        await tester.tap(find.text(_l10n.common_retry));
+        expect(fetchCount, before + 1);
+      });
+    }
+
+    testWidgets('a failed read with rows held shows the rows', (tester) async {
+      await openEmpty(
+        tester,
+        _settledEmpty.copyWith(fetchFailed: true, recordings: [_entity('r1')]),
+      );
+
+      expect(find.text('Story r1'), findsOneWidget);
+      expect(find.text(_l10n.home_loadFailed), findsNothing);
+    });
+
+    for (final online in [true, false]) {
+      testWidgets('a search that finds nothing among held rows says 0, not '
+          'that the read failed (online: $online)', (tester) async {
+        await openEmpty(
+          tester,
+          _settledEmpty.copyWith(
+            fetchFailed: online ? true : false,
+            searchQuery: 'xyz',
+            recordings: [_entity('r1')],
+          ),
+          online: online,
+        );
+
+        expect(find.text(_l10n.recordings_count(0)), findsOneWidget);
+        expect(find.text(_l10n.home_loadFailed), findsNothing);
+        expect(find.text(_l10n.home_offline), findsNothing);
+      });
+    }
+
+    testWidgets('«Waiting» with nothing held and no answer keeps its own '
+        'empty line, not the not-loaded block', (tester) async {
+      await openEmpty(
+        tester,
+        _settledEmpty.copyWith(fetchFailed: true, view: RecordingsView.waiting),
+      );
+
+      expect(find.text(_l10n.home_loadFailed), findsNothing);
     });
 
     testWidgets('a failed fetch offers no «Gravar» and keeps the selector', (
