@@ -1052,6 +1052,12 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get trim_leaveAction => 'Lusim na i no sevim';
 
   @override
+  String get trim_saveWithoutPartsQuestion => 'Sevim i no gat ol hap?';
+
+  @override
+  String get trim_saveWithoutPartsBody => 'Ol hap yu bin katim bai lus.';
+
+  @override
   String get trim_saving => 'Sevim i go';
 
   @override

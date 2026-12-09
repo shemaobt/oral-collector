@@ -305,6 +305,8 @@
   "trim_leaveQuestion": "Lusim na i no sevim?",
   "trim_leaveBody": "Katim yu bin mekim bai lus.",
   "trim_leaveAction": "Lusim na i no sevim",
+  "trim_saveWithoutPartsQuestion": "Sevim i no gat ol hap?",
+  "trim_saveWithoutPartsBody": "Ol hap yu bin katim bai lus.",
   "trim_saving": "Sevim i go",
   "trim_savingCut": "Sevim katim i go",
   "trim_audioUrlNotAvailable": "Odio bilong dispela rekoding i no redi yet.",

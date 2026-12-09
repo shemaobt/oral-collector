@@ -209,7 +209,7 @@ void main() {
     for (final r in await db.select(db.localRecordings).get()) r.id,
   ];
 
-  Future<void> adminProfile(
+  Future<ProviderContainer> adminProfile(
     WidgetTester tester, {
     required double width,
     bool admin = true,
@@ -217,7 +217,7 @@ void main() {
   }) async {
     tester.platformDispatcher.localesTestValue = const [Locale('pt')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await pumpApp(
+    final app = await pumpApp(
       tester,
       at: '/profile',
       auth: admin ? _SignedInAsAdmin.new : _SignedInAsA.new,
@@ -230,6 +230,7 @@ void main() {
     );
     tester.view.physicalSize = Size(width, 900) * 3.0;
     await _quiet(tester);
+    return app;
   }
 
   double top(WidgetTester tester, String text) => tester
@@ -380,6 +381,38 @@ void main() {
       expect(find.text(adminLine), findsNothing);
       expect(find.text(adminRow), findsNothing);
       expect(find.text('Envio'), findsNothing);
+    });
+
+    testWidgets('under 1024 px the web has the back disc and no title', (
+      tester,
+    ) async {
+      await adminProfile(tester, width: 390);
+
+      expect(find.bySemanticsLabel('Voltar'), findsOneWidget);
+      expect(find.text('Perfil'), findsNothing);
+    });
+
+    testWidgets('from 1024 px the web has the title and no back disc', (
+      tester,
+    ) async {
+      await adminProfile(tester, width: 1024);
+
+      expect(find.bySemanticsLabel('Voltar'), findsNothing);
+      expect(find.text('Perfil'), findsOneWidget);
+    });
+
+    testWidgets('the back disc of the narrow web goes to Início', (
+      tester,
+    ) async {
+      final app = await adminProfile(tester, width: 390);
+
+      await tester.tap(find.bySemanticsLabel('Voltar'));
+      await _quiet(tester);
+
+      expect(
+        app.read(routerProvider).routeInformationProvider.value.uri.path,
+        '/home',
+      );
     });
 
     testWidgets('on a wide window the column is 720 px in the middle', (

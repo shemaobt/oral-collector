@@ -33,6 +33,7 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 
@@ -379,6 +380,52 @@ void main() {
     expect(find.text('1 divisão · 2 partes'), findsOneWidget);
     expect(find.text('Parte 2'), findsOneWidget);
     expect(find.text('Parte 3'), findsNothing);
+  });
+
+  testWidgets('with a division and a stretch out, «Salvar» asks before the '
+      'parts are lost: «Cancelar» keeps it all, «Salvar» goes on to the '
+      'choice', (tester) async {
+    await openCut(tester);
+    await tapWaveAt(tester, const Duration(minutes: 1));
+    await tapText(tester, 'Dividir em partes');
+    await tapText(tester, 'Dividir aqui · 1:00');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TrimEditorScreen)),
+    );
+    container
+        .read(trimEditorProvider(_recordingId).notifier)
+        .confirmExcludedRange(startFraction: 0.1, endFraction: 0.2);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(AppButton, 'Salvar').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Salvar sem as partes?'), findsOneWidget);
+    expect(
+      find.text('A divisão em partes que você fez se perde.'),
+      findsOneWidget,
+    );
+    expect(find.text('Salvar o corte'), findsNothing);
+
+    await tester.tap(find.widgetWithText(AppButton, 'Cancelar'));
+    await tester.pumpAndSettle();
+
+    final kept = container.read(trimEditorProvider(_recordingId));
+    expect(find.text('Salvar sem as partes?'), findsNothing);
+    expect(find.byType(TrimEditorScreen), findsOneWidget);
+    expect(kept.countedSplits, hasLength(1));
+    expect(kept.excludedRanges, hasLength(1));
+    expect(kept.isSaving, isFalse);
+
+    await tester.tap(find.widgetWithText(AppButton, 'Salvar').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(AppWordButton, 'Salvar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Salvar o corte'), findsOneWidget);
+    expect(find.text('Salvar por cima'), findsOneWidget);
   });
 
   testWidgets('while «Dividir» saves, back leaves nothing; once saved, '

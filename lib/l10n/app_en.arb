@@ -537,6 +537,8 @@
   "trim_leaveQuestion": "Leave without saving?",
   "trim_leaveBody": "The cut you made will be lost.",
   "trim_leaveAction": "Leave without saving",
+  "trim_saveWithoutPartsQuestion": "Save without the parts?",
+  "trim_saveWithoutPartsBody": "The division into parts you made will be lost.",
   "trim_saving": "Saving",
   "trim_savingCut": "Saving the cut",
   "trim_audioUrlNotAvailable": "This recording's audio is not available yet.",

@@ -305,6 +305,8 @@
   "trim_leaveQuestion": "Keluar tanpa menyimpan?",
   "trim_leaveBody": "Potongan yang Anda buat akan hilang.",
   "trim_leaveAction": "Keluar tanpa menyimpan",
+  "trim_saveWithoutPartsQuestion": "Simpan tanpa bagian-bagiannya?",
+  "trim_saveWithoutPartsBody": "Pembagian menjadi bagian yang Anda buat akan hilang.",
   "trim_saving": "Menyimpan",
   "trim_savingCut": "Menyimpan potongan",
   "trim_audioUrlNotAvailable": "Audio rekaman ini belum tersedia.",

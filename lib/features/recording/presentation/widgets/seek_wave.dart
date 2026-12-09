@@ -121,6 +121,7 @@ class SeekWave extends StatelessWidget {
                         barWidth: _barWidth,
                         barSpacing: _barGap,
                         height: _waveHeight,
+                        progress: _fraction,
                       ),
                     ),
                   ),

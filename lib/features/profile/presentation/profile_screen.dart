@@ -330,15 +330,18 @@ class _WebPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: _webGap,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: SpacingScale.s4,
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context).nav_profile,
-                    style: Theme.of(context).textTheme.displayMedium,
-                  ),
-                ),
+                if (besideMenu)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: SpacingScale.s4,
+                    ),
+                    child: Text(
+                      AppLocalizations.of(context).nav_profile,
+                      style: Theme.of(context).textTheme.displayMedium,
+                    ),
+                  )
+                else
+                  const _BackRow(),
                 header,
                 if (administers && !besideMenu) const _AdminSection(),
                 const DeviceGroup(),

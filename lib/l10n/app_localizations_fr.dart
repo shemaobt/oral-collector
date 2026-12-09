@@ -1080,6 +1080,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_leaveAction => 'Quitter sans enregistrer';
 
   @override
+  String get trim_saveWithoutPartsQuestion => 'Enregistrer sans les parties ?';
+
+  @override
+  String get trim_saveWithoutPartsBody =>
+      'La division en parties que vous avez faite sera perdue.';
+
+  @override
   String get trim_saving => 'Enregistrement';
 
   @override

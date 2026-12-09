@@ -305,6 +305,8 @@
   "trim_leaveQuestion": "저장하지 않고 나갈까요?",
   "trim_leaveBody": "자른 내용이 사라집니다.",
   "trim_leaveAction": "저장하지 않고 나가기",
+  "trim_saveWithoutPartsQuestion": "부분 없이 저장할까요?",
+  "trim_saveWithoutPartsBody": "나눈 부분 구분이 사라집니다.",
   "trim_saving": "저장 중",
   "trim_savingCut": "자른 내용 저장 중",
   "trim_audioUrlNotAvailable": "이 녹음의 오디오는 아직 사용할 수 없어요.",

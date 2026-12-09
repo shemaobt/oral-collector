@@ -1068,6 +1068,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get trim_leaveAction => 'Ondoka bila kuhifadhi';
 
   @override
+  String get trim_saveWithoutPartsQuestion => 'Uhifadhi bila sehemu?';
+
+  @override
+  String get trim_saveWithoutPartsBody =>
+      'Mgawanyo wa sehemu ulioufanya utapotea.';
+
+  @override
   String get trim_saving => 'Inahifadhi';
 
   @override

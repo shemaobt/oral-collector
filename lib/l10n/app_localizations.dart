@@ -1850,6 +1850,18 @@ abstract class AppLocalizations {
   /// **'Leave without saving'**
   String get trim_leaveAction;
 
+  /// No description provided for @trim_saveWithoutPartsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Save without the parts?'**
+  String get trim_saveWithoutPartsQuestion;
+
+  /// No description provided for @trim_saveWithoutPartsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The division into parts you made will be lost.'**
+  String get trim_saveWithoutPartsBody;
+
   /// No description provided for @trim_saving.
   ///
   /// In en, this message translates to:

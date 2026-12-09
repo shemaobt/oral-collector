@@ -1069,6 +1069,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_leaveAction => 'Sair sem salvar';
 
   @override
+  String get trim_saveWithoutPartsQuestion => 'Salvar sem as partes?';
+
+  @override
+  String get trim_saveWithoutPartsBody =>
+      'A divisão em partes que você fez se perde.';
+
+  @override
   String get trim_saving => 'Salvando';
 
   @override

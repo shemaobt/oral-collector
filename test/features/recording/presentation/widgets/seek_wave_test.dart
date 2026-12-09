@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/seek_wave.dart';
 
 const _twelveMinutes = Duration(minutes: 12);
@@ -45,7 +46,47 @@ Offset _at(WidgetTester tester, double fraction, {double top = 32}) {
 SemanticsData _semantics(WidgetTester tester) =>
     tester.getSemantics(find.byType(SeekWave)).getSemanticsData();
 
+PaintPattern _bars(int heard, int total, {bool rtl = false}) {
+  final pale = AppColors.light.primary.withValues(alpha: 0.5);
+  var pattern = paints;
+  for (var i = 0; i < total; i++) {
+    pattern = pattern
+      ..rrect(
+        color: (rtl ? total - 1 - i : i) < heard
+            ? AppColors.light.primary
+            : pale,
+      );
+  }
+  return pattern;
+}
+
 void main() {
+  for (final (name, minutes, heard) in [
+    ('0:00', 0, 0),
+    ('half', 6, 29),
+    ('the end', 12, 58),
+  ]) {
+    testWidgets('at $name $heard of 58 bars are heard', (tester) async {
+      await _pump(tester, position: Duration(minutes: minutes));
+      expect(find.byType(SeekWave), _bars(heard, 58));
+    });
+  }
+
+  testWidgets('in RTL the heard part grows from the right', (tester) async {
+    await _pump(
+      tester,
+      position: const Duration(minutes: 3),
+      direction: TextDirection.rtl,
+    );
+    expect(find.byType(SeekWave), _bars(15, 58, rtl: true));
+  });
+
+  testWidgets('a new position moves the heard part', (tester) async {
+    await _pump(tester);
+    await _pump(tester, position: const Duration(minutes: 6));
+    expect(find.byType(SeekWave), _bars(29, 58));
+  });
+
   for (final (name, direction, fraction, top, expected) in [
     ('middle', TextDirection.ltr, 0.5, 32.0, const Duration(minutes: 6)),
     ('quarter', TextDirection.ltr, 0.25, 32.0, const Duration(minutes: 3)),

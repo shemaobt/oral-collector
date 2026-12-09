@@ -40,6 +40,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/trim_ed
 import 'package:oral_collector/features/recording/presentation/parts_screen.dart';
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/cut_wave_card.dart'
+    show kCutEndDiscKey, kCutStartDiscKey;
 import 'package:oral_collector/features/recording/presentation/widgets/trim_waveform.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/volume_section.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/web_part_row.dart';
@@ -882,11 +884,13 @@ void main() {
     final fake = _FakeTrimEditorNotifier(
       recording: recording,
       outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
-      splitPoints: const [],
+      splitPoints: const [0.3],
       gainDb: VolumeStep.louder.gainDb,
     );
     await pumpRouted(tester, fake, isWeb: false);
     await tester.tap(find.widgetWithText(AppButton, l10n.common_save));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(AppWordButton, l10n.common_save));
     await settle(tester);
 
     fake.confirmExcludedRange(startFraction: 0.4, endFraction: 0.5);
@@ -894,20 +898,23 @@ void main() {
     await tester.tap(find.text(l10n.common_retry));
     await settle(tester);
 
+    expect(find.text(l10n.trim_saveWithoutPartsQuestion), findsNothing);
     expect(find.text(l10n.trim_saveCutTitle), findsOneWidget);
     expect(fake._modes, [TrimSaveMode.boostOnly]);
   });
 
-  _FakeTrimEditorNotifier failingCut({bool cut = true}) =>
-      _FakeTrimEditorNotifier(
-        recording: recording,
-        outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
-        splitPoints: const [],
-        gainDb: VolumeStep.louder.gainDb,
-        excludedRanges: [
-          if (cut) const ExcludedRange(startFraction: 0.4, endFraction: 0.5),
-        ],
-      );
+  _FakeTrimEditorNotifier failingCut({
+    bool cut = true,
+    List<double> splitPoints = const [],
+  }) => _FakeTrimEditorNotifier(
+    recording: recording,
+    outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
+    splitPoints: splitPoints,
+    gainDb: VolumeStep.louder.gainDb,
+    excludedRanges: [
+      if (cut) const ExcludedRange(startFraction: 0.4, endFraction: 0.5),
+    ],
+  );
 
   Future<void> tapSave(WidgetTester tester) async {
     tester
@@ -955,9 +962,55 @@ void main() {
       await settle(tester);
 
       expect(find.text(l10n.trim_saveCutTitle), findsNothing);
+      expect(find.text(l10n.trim_saveWithoutPartsQuestion), findsNothing);
       expect(fake._modes, [mode, mode]);
     });
   }
+
+  testWidgets('on the phone, with a division, «Salvar» asks once: «Tentar de '
+      'novo» after a failed save does not ask again', (tester) async {
+    final fake = failingCut(splitPoints: const [0.3]);
+    await pumpRouted(tester, fake, isWeb: false);
+    await tapSave(tester);
+
+    expect(find.text(l10n.trim_saveWithoutPartsQuestion), findsOneWidget);
+    expect(find.text(l10n.trim_saveOver), findsNothing);
+    expect(fake._saveCalls, 0);
+
+    await tester.tap(find.widgetWithText(AppWordButton, l10n.common_save));
+    await settle(tester);
+    await tester.tap(find.text(l10n.trim_saveOver));
+    await settle(tester);
+    await tester.tap(find.text(l10n.common_retry));
+    await settle(tester);
+
+    expect(find.text(l10n.trim_saveWithoutPartsQuestion), findsNothing);
+    expect(fake._modes, [
+      TrimSaveMode.removeStretch,
+      TrimSaveMode.removeStretch,
+    ]);
+  });
+
+  testWidgets('on the phone, «Salvar» on the question saves and leaves as '
+      'without it', (tester) async {
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveSucceeded(
+        mode: TrimSaveMode.boostOnly,
+        keptCount: 1,
+        excludedCount: 0,
+      ),
+      splitPoints: const [0.3],
+      gainDb: VolumeStep.louder.gainDb,
+    );
+    final router = await pumpRouted(tester, fake, isWeb: false);
+    await tapSave(tester);
+    await tester.tap(find.widgetWithText(AppWordButton, l10n.common_save));
+    await settle(tester);
+
+    expect(fake._modes, [TrimSaveMode.boostOnly]);
+    expect(location(router), '/recording/$_recordingId');
+  });
 
   testWidgets('on the phone, leaving the editor after a failed save takes '
       '«Tentar de novo» away with it', (tester) async {
@@ -1297,6 +1350,82 @@ void main() {
       }
     });
   }
+
+  testWidgets('while «Salvar» waits for the player to stop, «Dividir em '
+      'partes», «Tirar um trecho» and the handles change nothing', (
+    tester,
+  ) async {
+    final stopped = Completer<void>();
+    when(() => player.stop()).thenAnswer((_) => stopped.future);
+    final (router, _) = await openOnPhone(
+      tester,
+      gainDb: VolumeStep.louder.gainDb,
+      outcome: const TrimSaveSucceeded(
+        mode: TrimSaveMode.boostOnly,
+        keptCount: 1,
+        excludedCount: 0,
+      ),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TrimEditorScreen)),
+    );
+    await tapSave(tester);
+
+    await tester.tap(find.text(l10n.trim_divideIntoParts));
+    await settle(tester);
+    await tester.tap(find.text(l10n.trim_takeOutStretch));
+    await settle(tester);
+    await tester.drag(find.byKey(kCutStartDiscKey), const Offset(40, 0));
+    await settle(tester);
+    await tester.drag(find.byKey(kCutEndDiscKey), const Offset(-40, 0));
+    await settle(tester);
+    await tester.tap(find.text(l10n.trim_volumeQuieter));
+    await settle(tester);
+
+    expect(find.text('divide'), findsNothing);
+    expect(location(router), '/recording/$_recordingId/trim');
+    expect(find.text(l10n.trim_markStretchHint), findsNothing);
+    final state = container.read(trimEditorProvider(_recordingId));
+    expect(state.startFraction, 0);
+    expect(state.endFraction, 1);
+    expect(state.gainDb, VolumeStep.louder.gainDb);
+
+    stopped.complete();
+    await settle(tester);
+    expect(location(router), '/recording/$_recordingId');
+  });
+
+  testWidgets('while «Salvar» waits for the player to stop, «Desfazer» on a '
+      'stretch taken out brings nothing back', (tester) async {
+    final stopped = Completer<void>();
+    when(() => player.stop()).thenAnswer((_) => stopped.future);
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveAborted(),
+      splitPoints: const [],
+      gainDb: VolumeStep.louder.gainDb,
+      excludedRanges: const [
+        ExcludedRange(startFraction: 0.4, endFraction: 0.5),
+      ],
+    );
+    await pumpRouted(tester, fake, isWeb: false);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TrimEditorScreen)),
+    );
+    await tapSave(tester);
+    await tester.tap(find.text(l10n.trim_saveOver));
+    await settle(tester);
+
+    await tester.tap(find.text(l10n.common_undo));
+    await settle(tester);
+
+    expect(
+      container.read(trimEditorProvider(_recordingId)).excludedRanges,
+      hasLength(1),
+    );
+    stopped.complete();
+    await settle(tester);
+  });
 
   testWidgets('on the web, «Cancel» after a change leaves with no question', (
     tester,
