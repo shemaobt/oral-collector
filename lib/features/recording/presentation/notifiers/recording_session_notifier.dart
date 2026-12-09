@@ -1200,7 +1200,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
           );
     } on FileSystemException catch (e, st) {
       _platformReporter.reportError(e, st);
-    } on FinishedJoinFailed catch (e, st) {
+    } on JoinFailed catch (e, st) {
       _platformReporter.reportError(e, st);
     }
     if (outcome == null) {
