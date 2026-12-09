@@ -96,6 +96,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
   final _content = GlobalKey();
   int _zoomIndex = 0;
   double _grab = 0;
+  bool _framed = false;
 
   @override
   void dispose() {
@@ -106,9 +107,50 @@ class _CutWaveCardState extends State<CutWaveCard> {
   void _keepPlayheadInView(double viewport) {
     if (!_scroll.hasClients) return;
     final content = viewport * waveZooms[_zoomIndex];
+    final marking = widget.marking;
+    if (marking == null) _framed = false;
+    if (marking != null && !_framed) {
+      _framed = true;
+      _frame(marking, content, viewport);
+    }
+    if (marking != null) return;
     final x = widget.playheadFraction * content;
     if (x >= _scroll.offset && x <= _scroll.offset + viewport) return;
     _scroll.jumpTo((x - viewport / 2).clamp(0.0, content - viewport));
+  }
+
+  void _frame(ExcludeRangeDraft m, double content, double viewport) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final offset = _scroll.offset;
+    final a = _lineX(m.start, content, viewport, rtl, offset);
+    final b = _lineX(m.end, content, viewport, rtl, offset);
+    final near = _inset + kRangeTouchSize;
+    final far = _inset + viewport - kRangeTouchSize;
+    final double shift;
+    if ((a - b).abs() > far - near) {
+      shift = (rtl ? far : near) - a;
+    } else if (math.min(a, b) >= near && math.max(a, b) <= far) {
+      shift = 0;
+    } else {
+      shift = _inset + viewport / 2 - (a + b) / 2;
+    }
+    _scroll.jumpTo(
+      (offset + (rtl ? shift : -shift)).clamp(0.0, content - viewport),
+    );
+    setState(() {});
+  }
+
+  double _lineX(
+    double fraction,
+    double content,
+    double viewport,
+    bool rtl, [
+    double? offset,
+  ]) {
+    final fromStart =
+        fraction * content -
+        (offset ?? (_scroll.hasClients ? _scroll.offset : 0.0));
+    return (rtl ? viewport - fromStart : fromStart) + _inset;
   }
 
   double _fractionAt(Offset global, bool rtl) {
@@ -124,12 +166,13 @@ class _CutWaveCardState extends State<CutWaveCard> {
     required bool isStart,
     required double content,
     required double viewport,
-    required bool rtl,
     required ValueChanged<double>? onChanged,
+    double? at,
   }) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final offset = _scroll.hasClients ? _scroll.offset : 0.0;
     final fromStart = fraction * content - offset;
-    final x = (rtl ? viewport - fromStart : fromStart) + _inset;
+    final x = at ?? (rtl ? viewport - fromStart : fromStart) + _inset;
     final inView = fromStart >= 0 && fromStart <= viewport;
     final box = (x - kRangeTouchSize / 2).clamp(
       0.0,
@@ -172,6 +215,29 @@ class _CutWaveCardState extends State<CutWaveCard> {
         ),
       ),
     );
+  }
+
+  ({double start, double end}) _discCentres(
+    ExcludeRangeDraft m,
+    double content,
+    double viewport,
+    bool rtl,
+  ) {
+    final a = _lineX(m.start, content, viewport, rtl);
+    final b = _lineX(m.end, content, viewport, rtl);
+    if ((a - b).abs() >= 2 * kRangeDiscSize) return (start: a, end: b);
+    final lo = kRangeTouchSize / 2;
+    final hi = viewport + 2 * _inset - kRangeTouchSize / 2;
+    var left = (math.min(a, b) - kRangeTouchSize / 2).clamp(lo, hi);
+    var right = (math.max(a, b) + kRangeTouchSize / 2).clamp(lo, hi);
+    if (right - left < kRangeTouchSize) {
+      if (left <= lo) {
+        right = left + kRangeTouchSize;
+      } else {
+        left = right - kRangeTouchSize;
+      }
+    }
+    return a <= b ? (start: left, end: right) : (start: right, end: left);
   }
 
   Widget _dashedLine({
@@ -464,7 +530,6 @@ class _CutWaveCardState extends State<CutWaveCard> {
                                 isStart: true,
                                 content: content,
                                 viewport: viewport,
-                                rtl: rtl,
                                 onChanged: widget.onStartChanged,
                               ),
                               _disc(
@@ -474,28 +539,37 @@ class _CutWaveCardState extends State<CutWaveCard> {
                                 isStart: false,
                                 content: content,
                                 viewport: viewport,
-                                rtl: rtl,
                                 onChanged: widget.onEndChanged,
                               ),
                             ] else ...[
                               _disc(
                                 key: kStretchStartDiscKey,
+                                at: _discCentres(
+                                  marking,
+                                  content,
+                                  viewport,
+                                  rtl,
+                                ).start,
                                 label: l10n.trim_stretchStartDisc,
                                 fraction: marking.start,
                                 isStart: true,
                                 content: content,
                                 viewport: viewport,
-                                rtl: rtl,
                                 onChanged: (f) => _moveMarking(start: f),
                               ),
                               _disc(
                                 key: kStretchEndDiscKey,
+                                at: _discCentres(
+                                  marking,
+                                  content,
+                                  viewport,
+                                  rtl,
+                                ).end,
                                 label: l10n.trim_stretchEndDisc,
                                 fraction: marking.end,
                                 isStart: false,
                                 content: content,
                                 viewport: viewport,
-                                rtl: rtl,
                                 onChanged: (f) => _moveMarking(end: f),
                               ),
                             ],
@@ -524,7 +598,10 @@ class _CutWaveCardState extends State<CutWaveCard> {
             padding: const EdgeInsets.fromLTRB(_inset, 2, _inset, 0),
             child: LookCloser(
               selected: _zoomIndex,
-              onChanged: (index) => setState(() => _zoomIndex = index),
+              onChanged: (index) => setState(() {
+                _zoomIndex = index;
+                _framed = false;
+              }),
             ),
           ),
         ],

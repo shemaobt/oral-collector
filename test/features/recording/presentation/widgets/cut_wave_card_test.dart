@@ -16,6 +16,8 @@ void main() {
   late List<double> ends;
   late List<ExcludeRangeDraft> marks;
 
+  double at(num seconds) => seconds / 192;
+
   Future<List<double>> pumpCard(
     WidgetTester tester, {
     double playhead = 0,
@@ -63,6 +65,211 @@ void main() {
 
   ScrollPosition scrollPosition(WidgetTester tester) =>
       tester.state<ScrollableState>(find.byType(Scrollable)).position;
+
+  group('the two discs of a stretch', () {
+    double centre(WidgetTester tester, Key key) =>
+        tester.getCenter(find.byKey(key)).dx;
+
+    testWidgets(
+      'close together sit outside their lines, wide ones under, mirrored '
+      'right to left',
+      (tester) async {
+        for (final (locale, side) in [
+          (const Locale('en'), 1),
+          (const Locale('ar'), -1),
+        ]) {
+          await pumpCard(
+            tester,
+            locale: locale,
+            marking: (start: at(90), end: at(90.5)),
+          );
+          final wave = tester.getRect(find.byType(SingleChildScrollView));
+          final line = side > 0
+              ? wave.left + wave.width * at(90)
+              : wave.right - wave.width * at(90);
+          final start = side * (centre(tester, kStretchStartDiscKey) - line);
+          final end = side * (centre(tester, kStretchEndDiscKey) - line);
+
+          expect(start, lessThan(0), reason: '$locale');
+          expect(end, greaterThan(0), reason: '$locale');
+          expect(end - start, greaterThanOrEqualTo(28), reason: '$locale');
+
+          await pumpCard(
+            tester,
+            locale: locale,
+            marking: (start: at(20), end: at(100)),
+          );
+          final apart =
+              side *
+              (centre(tester, kStretchEndDiscKey) -
+                  centre(tester, kStretchStartDiscKey));
+          expect(
+            apart,
+            closeTo(wave.width * at(80), 0.5),
+            reason: 'wide $locale',
+          );
+        }
+      },
+    );
+
+    testWidgets('close together can each be dragged on its own', (
+      tester,
+    ) async {
+      await pumpCard(tester, marking: (start: at(90), end: at(91)));
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
+      await tester.drag(find.byKey(kStretchStartDiscKey), const Offset(-10, 0));
+      final moved = marks.last.start;
+      await tester.drag(find.byKey(kStretchEndDiscKey), const Offset(10, 0));
+      expect((moved - at(90)) * wave.width, closeTo(-10, 1));
+      expect((marks.last.end - at(91)) * wave.width, closeTo(10, 1));
+    });
+
+    bool shown(WidgetTester tester, Key key) => tester
+        .widget<Visibility>(
+          find.ancestor(of: find.byKey(key), matching: find.byType(Visibility)),
+        )
+        .visible;
+
+    Future<void> openAtZoom(
+      WidgetTester tester, {
+      required String zoom,
+      required double playhead,
+      required ExcludeRangeDraft stretch,
+      Locale locale = const Locale('en'),
+    }) async {
+      await pumpCard(tester, locale: locale, playhead: playhead);
+      await tester.tap(find.text(zoom));
+      await pumpCard(
+        tester,
+        locale: locale,
+        playhead: playhead,
+        marking: stretch,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opened at 2×, the wave moves only when a line is within 44 dp '
+        'of the view edge, and a stretch wider than the view keeps its start '
+        'disc in, left to right and right to left', (tester) async {
+      for (final locale in [const Locale('en'), const Locale('ar')]) {
+        for (final (start, end, moves) in [
+          (68.5, 69.5, false),
+          (85.2, 85.8, true),
+          (95.5, 96.5, true),
+          (30.0, 140.0, true),
+        ]) {
+          await tester.pumpWidget(const SizedBox());
+          await openAtZoom(
+            tester,
+            zoom: '2×',
+            playhead: at(start),
+            stretch: (start: at(start), end: at(end)),
+            locale: locale,
+          );
+          final why = '$locale $start';
+          expect(scrollPosition(tester).pixels > 0, moves, reason: why);
+          expect(shown(tester, kStretchStartDiscKey), isTrue, reason: why);
+          if (end > 100) {
+            final wave = tester.getRect(find.byType(SingleChildScrollView));
+            final from = locale.languageCode == 'ar' ? wave.right : wave.left;
+            final gap = (centre(tester, kStretchStartDiscKey) - from).abs();
+            expect(gap, closeTo(44, 0.5), reason: why);
+          }
+        }
+      }
+    });
+
+    testWidgets('zooming with the stretch open keeps both discs shown, in '
+        'and out', (tester) async {
+      await pumpCard(
+        tester,
+        playhead: at(96),
+        marking: (start: at(95.5), end: at(96.5)),
+      );
+      for (final zoom in ['2×', '4×', '2×', '1×', '4×', '1×']) {
+        await tester.tap(find.text(zoom));
+        await tester.pumpAndSettle();
+        expect(shown(tester, kStretchStartDiscKey), isTrue, reason: zoom);
+        expect(shown(tester, kStretchEndDiscKey), isTrue, reason: zoom);
+      }
+    });
+
+    testWidgets('zoomed to 4× with a stretch open, a disc dragged outward '
+        'stays in view', (tester) async {
+      for (final px in [3.0, 20.0]) {
+        await tester.pumpWidget(const SizedBox());
+        final stretch = (start: at(55), end: at(65));
+        await pumpCard(tester, playhead: at(60), marking: stretch);
+        await tester.tap(find.text('4×'));
+        await tester.pumpAndSettle();
+        final wave = tester.getRect(find.byType(SingleChildScrollView));
+        await pumpCard(
+          tester,
+          playhead: at(60),
+          marking: (
+            start: stretch.start,
+            end: stretch.end + px / (wave.width * 4),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(shown(tester, kStretchEndDiscKey), isTrue, reason: '$px px');
+      }
+    });
+
+    testWidgets('can be brought as near as 250 ms, at each zoom', (
+      tester,
+    ) async {
+      const wide = (start: 5 / 192, end: 20 / 192);
+      await pumpCard(tester, marking: wide);
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
+      for (final zoom in ['1×', '2×', '4×']) {
+        await tester.tap(find.text(zoom));
+        await pumpCard(tester, marking: wide);
+        await tester.drag(
+          find.byKey(kStretchEndDiscKey),
+          Offset(-wave.width * 4, 0),
+        );
+        expect(
+          marks.last.end - marks.last.start,
+          closeTo(0.25 / 192, 1e-9),
+          reason: zoom,
+        );
+      }
+    });
+
+    testWidgets('keep a 44 dp hit area each, apart, around their discs', (
+      tester,
+    ) async {
+      for (final stretch in [
+        (start: at(90), end: at(90.5)),
+        (start: 0.0, end: at(0.5)),
+        (start: at(191.5), end: 1.0),
+      ]) {
+        await pumpCard(tester, locale: const Locale('pt'), marking: stretch);
+        final card = tester.getRect(find.byType(CutWaveCard));
+        final areas = {
+          for (final (label, key) in [
+            ('Começo do trecho', kStretchStartDiscKey),
+            ('Fim do trecho', kStretchEndDiscKey),
+          ])
+            key: tester.getRect(find.bySemanticsLabel(label)),
+        };
+
+        for (final entry in areas.entries) {
+          expect(entry.value.size, const Size.square(44));
+          expect(card.contains(entry.value.centerLeft), isTrue);
+          expect(
+            entry.value.contains(tester.getCenter(find.byKey(entry.key))),
+            isTrue,
+          );
+        }
+        expect(
+          areas[kStretchStartDiscKey]!.right,
+          lessThanOrEqualTo(areas[kStretchEndDiscKey]!.left + 0.01),
+        );
+      }
+    });
+  });
 
   testWidgets('a tap on the wave seeks to the tapped fraction', (tester) async {
     final seeks = await pumpCard(tester);
@@ -259,8 +466,6 @@ void main() {
       expect(find.semantics.byLabel(startLabel), findsNothing);
     });
   }
-
-  double at(num seconds) => seconds / 192;
 
   testWidgets('marking 70-92 s shows «Começa 1:10», «Trecho de 0:22» and '
       '«Acaba 1:32», and the two discs of the stretch instead of the ends', (
