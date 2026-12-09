@@ -5,11 +5,15 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_repository.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
+import 'package:oral_collector/core/auth/providers.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/invite/presentation/notifiers/invite_notifier.dart';
@@ -60,6 +64,18 @@ class _SignedInAsA extends AuthNotifier {
   Future<void> logout() async => state = const AuthState();
 }
 
+class _SignedInAsBia extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(
+      id: 'A',
+      email: 'a@x.org',
+      displayName: 'Bia',
+      isPlatformAdmin: false,
+    ),
+  );
+}
+
 class _SignedInAsAdmin extends AuthNotifier {
   @override
   AuthState build() => const AuthState(
@@ -73,6 +89,31 @@ class _NoInvites extends InviteNotifier {
 
   @override
   Future<void> fetchInvites() async {}
+}
+
+class _RenameServer implements AuthRepository {
+  _RenameServer({required this.up});
+
+  final bool up;
+
+  @override
+  Future<User> updateMe(
+    String accessToken, {
+    String? displayName,
+    String? avatarUrl,
+  }) async {
+    if (!up) throw const NetworkException();
+    return User(
+      id: 'A',
+      email: 'a@x.org',
+      displayName: displayName,
+      isPlatformAdmin: false,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected in test');
 }
 
 class _CountOnCue extends LocalRecordingRepository {
@@ -492,6 +533,49 @@ void main() {
       expect(audio.existsSync(), isFalse);
       expect(app.read(pendingRecordingDecisionProvider), isNull);
       expect(app.read(authNotifierProvider).isAuthenticated, isFalse);
+    });
+  });
+
+  group('saving a new name', () {
+    Future<void> rename(WidgetTester tester, {required bool up}) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('pt')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      FlutterSecureStorage.setMockInitialValues({'access_token': 'a1'});
+      await pumpApp(
+        tester,
+        at: '/profile',
+        auth: _SignedInAsBia.new,
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          authRepositoryProvider.overrideWithValue(_RenameServer(up: up)),
+        ],
+        settled: false,
+      );
+      await _quiet(tester);
+      await tester.tap(find.text('Editar'));
+      await _quiet(tester);
+      await tester.enterText(find.byType(EditableText), 'Ana');
+      await tester.tap(find.text('Salvar'));
+      await _quiet(tester);
+    }
+
+    testWidgets('says «Nome atualizado» when it was saved', (tester) async {
+      await rename(tester, up: true);
+
+      expect(find.text('Nome atualizado'), findsOneWidget);
+      expect(find.text('Ana'), findsOneWidget);
+    });
+
+    testWidgets('says it failed and keeps the name it had', (tester) async {
+      await rename(tester, up: false);
+
+      expect(find.text('Nome atualizado'), findsNothing);
+      expect(
+        find.text('Não foi possível atualizar seu perfil. Tente novamente.'),
+        findsOneWidget,
+      );
+      expect(find.text('Bia'), findsOneWidget);
+      expect(find.text('Ana'), findsNothing);
     });
   });
 
