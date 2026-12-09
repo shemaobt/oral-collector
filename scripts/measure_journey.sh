@@ -8,6 +8,20 @@ if [ -z "${BACKEND_URL:-}" ]; then
   echo "BACKEND_URL is required: without it the build talks to production." >&2
   exit 1
 fi
+host=${BACKEND_URL#*://}
+host=${host%%/*}
+host=${host##*@}
+host=${host%%:*}
+case "$host" in
+  localhost) ;;
+  *[!0-9.]*) local_api=no ;;
+  127.* | 10.* | 192.168.* | 172.1[6-9].* | 172.2[0-9].* | 172.3[01].*) ;;
+  *) local_api=no ;;
+esac
+if [ "${local_api:-yes}" = no ]; then
+  echo "BACKEND_URL must be a local API (localhost, 127.x, 10.x, 172.16-31.x or 192.168.x): $BACKEND_URL is not." >&2
+  exit 1
+fi
 if [ -z "${JOURNEY_EMAIL:-}" ] || [ -z "${JOURNEY_PASSWORD:-}" ]; then
   echo "JOURNEY_EMAIL and JOURNEY_PASSWORD are required: the test account signs in." >&2
   exit 1

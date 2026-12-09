@@ -25,6 +25,19 @@ void main() {
     );
   });
 
+  test('refuses to run against production', () async {
+    final result = await measure({
+      'BACKEND_URL': 'https://tripod-backend.shemaywam.com',
+      ...account,
+    });
+
+    expect(result.exitCode, 1);
+    expect(
+      result.stderr,
+      'BACKEND_URL must be a local API (localhost, 127.x, 10.x, 172.16-31.x or 192.168.x): https://tripod-backend.shemaywam.com is not.\n',
+    );
+  });
+
   test('refuses to run without the test account', () async {
     final result = await measure({'BACKEND_URL': 'http://10.0.2.2:8036'});
 
