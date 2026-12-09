@@ -54,27 +54,29 @@ class StoppedWebSendRow extends ConsumerWidget {
         size: HandCutButtonSize.small,
         onPressed: onContinue,
       );
+      final sentence = Text(
+        l10n.recording_stoppedPickFile(name, length),
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          fontSize: 13,
+          color: AppColors.of(context).foreground,
+        ),
+      );
+      if (wide) {
+        return Row(
+          spacing: SpacingScale.s16,
+          children: [
+            Expanded(child: sentence),
+            discard,
+            pick,
+          ],
+        );
+      }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: SpacingScale.s12,
         children: [
-          Text(
-            l10n.recording_stoppedPickFile(name, length),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: 13,
-              color: AppColors.of(context).foreground,
-            ),
-          ),
-          if (wide)
-            Row(
-              spacing: SpacingScale.s8,
-              children: [
-                discard,
-                Expanded(child: pick),
-              ],
-            )
-          else
-            _Actions([discard, pick]),
+          sentence,
+          _Actions([discard, pick]),
         ],
       );
     }
