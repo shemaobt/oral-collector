@@ -76,24 +76,19 @@ class AppShell extends ConsumerStatefulWidget {
 bool _onRecordingScreen(BuildContext context) =>
     GoRouterState.of(context).uri.path == '/record';
 
-int _currentIndexFrom(
-  BuildContext context,
-  List<TabItem> tabs, {
-  int fallback = 0,
-}) {
-  final location = GoRouterState.of(context).uri.path;
-  for (var i = 0; i < tabs.length; i++) {
-    if (location == tabs[i].path || location.startsWith('${tabs[i].path}/')) {
-      return i;
-    }
-  }
-  return fallback;
+int _indexOfSection(List<TabItem> tabs, ShellTab? section, int fallback) {
+  final index = tabs.indexWhere((tab) => tab.tab == section);
+  return index < 0 ? fallback : index;
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
   late Map<ShellTab, int> _visits = {_tabInUse: 1};
   Map<ShellTab, int> _arrivals = const {};
   bool _tapping = false;
+  ShellTab? _section;
+  final _sections = <ShellTab, ShellTab>{};
+  bool _enteredBranch = false;
+  bool _enteredByTap = false;
   final _pinned = PinnedFootRegistry();
 
   void _onPinnedFoot() => setState(() {});
@@ -134,9 +129,23 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (widget.navigationShell.currentIndex !=
         oldWidget.navigationShell.currentIndex) {
       _visits = _bump(_visits);
+      _enteredBranch = true;
+      _enteredByTap = _tapping;
       if (!_tapping) _arrivals = _bump(_arrivals);
       _tapping = false;
     }
+  }
+
+  ShellTab? _sectionAt(String path) {
+    final branch = _tabInUse;
+    final root = rootSectionAt(path);
+    final entered = _enteredBranch;
+    _enteredBranch = false;
+    if (root != null) return _sections[branch] = root;
+    if (entered && !_enteredByTap) {
+      return _sections[branch] = _section ?? defaultSectionAt(path);
+    }
+    return _sections[branch] ??= defaultSectionAt(path);
   }
 
   Map<ShellTab, int> _bump(Map<ShellTab, int> counts) => {
@@ -276,11 +285,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         !ref.watch(isWebPlatformProvider);
     final mobileTabs = AppShell._mobileTabs(l10n);
     final tabs = isWide ? _buildWebTabs(l10n) : mobileTabs;
-    final selectedIndex = _currentIndexFrom(
-      context,
-      tabs,
-      fallback: isWide ? -1 : 0,
-    );
+    _section = _sectionAt(GoRouterState.of(context).uri.path);
+    final selectedIndex = _indexOfSection(tabs, _section, isWide ? -1 : 0);
 
     final elapsed = ref.watch(
       recordingSessionNotifierProvider.select(
@@ -301,6 +307,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 recordOff: recordOff,
                 elapsed: elapsed,
                 onOpenProfile: () => _navigateToTab(AppShell._profileTab(l10n)),
+                profileSelected: _section == ShellTab.profile,
               ),
               Expanded(
                 child: Semantics(container: true, child: _shellWithVisits()),
@@ -331,7 +338,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         bottomNavigationBar: barShown
             ? FloatingNavBar(
                 tabs: mobileTabs,
-                selectedIndex: _currentIndexFrom(context, mobileTabs),
+                selectedIndex: _indexOfSection(mobileTabs, _section, 0),
                 onTabTapped: (index) => _navigateToTab(mobileTabs[index]),
                 colors: colors,
                 recordOff: recordOff,

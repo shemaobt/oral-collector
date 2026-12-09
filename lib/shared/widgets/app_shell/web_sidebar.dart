@@ -26,6 +26,7 @@ class WebSidebar extends ConsumerWidget {
     required this.recordOff,
     required this.elapsed,
     required this.onOpenProfile,
+    required this.profileSelected,
   });
 
   static const double width = 232;
@@ -38,6 +39,7 @@ class WebSidebar extends ConsumerWidget {
   final bool recordOff;
   final Duration? elapsed;
   final VoidCallback onOpenProfile;
+  final bool profileSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -107,6 +109,7 @@ class WebSidebar extends ConsumerWidget {
                 colors: colors,
                 theme: theme,
                 onOpenProfile: onOpenProfile,
+                selected: profileSelected,
                 onLogout: () => signOut(context, ref),
               ),
           ],
@@ -196,6 +199,7 @@ class _SidebarUserRow extends StatelessWidget {
     required this.colors,
     required this.theme,
     required this.onOpenProfile,
+    required this.selected,
     required this.onLogout,
   });
 
@@ -205,6 +209,7 @@ class _SidebarUserRow extends StatelessWidget {
   final AppColorSet colors;
   final ThemeData theme;
   final VoidCallback onOpenProfile;
+  final bool selected;
   final VoidCallback onLogout;
 
   @override
@@ -221,30 +226,46 @@ class _SidebarUserRow extends StatelessWidget {
             child: Pressable(
               onTap: onOpenProfile,
               label: l10n.profile_openFor(name),
+              selected: selected,
               child: ExcludeSemantics(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 14),
-                  child: Row(
-                    children: [
-                      UserAvatar(
-                        radius: 16,
-                        avatarUrl: avatarUrl,
-                        displayName: displayName,
-                        email: email,
-                      ),
-                      const SizedBox(width: SpacingScale.s12),
-                      Expanded(
-                        child: Text(
-                          name,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontSize: 15,
-                            color: colors.secondary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(
+                    end: selected
+                        ? colors.primary
+                        : colors.primary.withAlpha(0),
+                  ),
+                  duration: context.motion.fast,
+                  builder: (context, fill, child) => CustomPaint(
+                    painter: HandCutRectPainter(
+                      fill: fill!,
+                      radius: _rowRadius,
+                    ),
+                    child: child,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 14),
+                    child: Row(
+                      children: [
+                        UserAvatar(
+                          radius: 16,
+                          avatarUrl: avatarUrl,
+                          displayName: displayName,
+                          email: email,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: SpacingScale.s12),
+                        Expanded(
+                          child: Text(
+                            name,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontSize: 15,
+                              color: selected ? colors.card : colors.secondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

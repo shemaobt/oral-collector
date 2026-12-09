@@ -2,6 +2,18 @@ import 'package:flutter/widgets.dart';
 
 enum ShellTab { home, record, recordings, profile, admin }
 
+ShellTab? rootSectionAt(String path) => switch (path) {
+  '/home' => ShellTab.home,
+  '/record' || '/recovery-confirm' => ShellTab.record,
+  '/recordings' => ShellTab.recordings,
+  '/profile' => ShellTab.profile,
+  '/admin' => ShellTab.admin,
+  _ => null,
+};
+
+ShellTab defaultSectionAt(String path) =>
+    path.startsWith('/project/') ? ShellTab.home : ShellTab.recordings;
+
 class TabVisits extends InheritedWidget {
   const TabVisits({
     super.key,
