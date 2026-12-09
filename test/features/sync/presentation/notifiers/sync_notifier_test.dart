@@ -1068,6 +1068,7 @@ void main() {
           any(),
           deleteAfterUpload: any(named: 'deleteAfterUpload'),
           onProgress: any(named: 'onProgress'),
+          onNameAnswered: any(named: 'onNameAnswered'),
         ),
       ).thenAnswer((_) async {});
 
@@ -1084,9 +1085,47 @@ void main() {
           'rec-1',
           deleteAfterUpload: any(named: 'deleteAfterUpload'),
           onProgress: any(named: 'onProgress'),
+          onNameAnswered: any(named: 'onNameAnswered'),
         ),
       ).called(1);
     });
+
+    test(
+      'returns once the name is answered, not when the audio ends',
+      () async {
+        final audio = Completer<void>();
+        when(
+          () => mockRecordingRepo.resetRetryCount('rec-1'),
+        ).thenAnswer((_) async => true);
+        when(
+          () => mockRecordingRepo.getRecordingById('rec-1'),
+        ).thenAnswer((_) async => makeRecording(id: 'rec-1'));
+        when(
+          () => mockSyncEngine.uploadSingle(
+            any(),
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            onProgress: any(named: 'onProgress'),
+            onNameAnswered: any(named: 'onNameAnswered'),
+          ),
+        ).thenAnswer((call) async {
+          (call.namedArguments[#onNameAnswered] as void Function())();
+          await audio.future;
+        });
+
+        container.read(syncNotifierProvider);
+        await Future<void>.delayed(Duration.zero);
+
+        await container
+            .read(syncNotifierProvider.notifier)
+            .resetAndRetry('rec-1')
+            .timeout(const Duration(seconds: 5));
+
+        expect(container.read(syncNotifierProvider).uploadingId, 'rec-1');
+        audio.complete();
+        await Future<void>.delayed(Duration.zero);
+        expect(container.read(syncNotifierProvider).uploadingId, isNull);
+      },
+    );
 
     test('refreshes pending count before syncing', () async {
       final recording = makeRecording(id: 'rec-5', retryCount: 3);
@@ -1104,6 +1143,7 @@ void main() {
           any(),
           deleteAfterUpload: any(named: 'deleteAfterUpload'),
           onProgress: any(named: 'onProgress'),
+          onNameAnswered: any(named: 'onNameAnswered'),
         ),
       ).thenAnswer((_) async {});
 

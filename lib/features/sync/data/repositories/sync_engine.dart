@@ -311,6 +311,7 @@ class SyncEngineImpl implements SyncEngine {
     bool deleteAfterUpload = false,
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
+    void Function()? onNameAnswered,
   }) async {
     final recording = await _recordingRepo.getRecordingById(recordingId);
     if (recording == null) return;
@@ -323,8 +324,11 @@ class SyncEngineImpl implements SyncEngine {
       senderOf: uploadSenderOf,
       deleteAfterUpload: deleteAfterUpload,
       onProgress: onProgress,
+      onNameAnswered: onNameAnswered ?? _noOp,
     );
   }
+
+  static void _noOp() {}
 
   @override
   void stopUpload(String recordingId) => _attempts.remove(recordingId);
@@ -350,6 +354,7 @@ class SyncEngineImpl implements SyncEngine {
     bool deleteAfterUpload = false,
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
+    void Function() onNameAnswered = _noOp,
   }) async {
     final id = queued.id;
     final attempt = _attempts[id] = Object();
@@ -360,6 +365,7 @@ class SyncEngineImpl implements SyncEngine {
         senderOf: senderOf,
         deleteAfterUpload: deleteAfterUpload,
         onProgress: onProgress,
+        onNameAnswered: onNameAnswered,
       );
     } on _UploadStopped {
       return _UploadOutcome.skipped;
@@ -375,6 +381,7 @@ class SyncEngineImpl implements SyncEngine {
     required bool deleteAfterUpload,
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
+    required void Function() onNameAnswered,
   }) async {
     final id = queued.id;
     final toSend = await _pathToSend(id, senderOf);
@@ -466,7 +473,10 @@ class SyncEngineImpl implements SyncEngine {
           sender,
           attempt,
         );
-        if (created == null) return _UploadOutcome.failed;
+        if (created == null) {
+          onNameAnswered();
+          return _UploadOutcome.failed;
+        }
         _throwIfStopped(id, attempt);
         serverId = created.id;
         final createdFlags = created.flags;
@@ -499,6 +509,7 @@ class SyncEngineImpl implements SyncEngine {
           await _putBack(queued);
           return _UploadOutcome.skipped;
         }
+        onNameAnswered();
       }
 
       if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
