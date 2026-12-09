@@ -18,6 +18,8 @@ import '../../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/storyteller_names_provider.dart';
 
+const _besideWidth = 640.0;
+
 class StoppedWebSendRow extends ConsumerWidget {
   const StoppedWebSendRow({
     super.key,
@@ -62,22 +64,30 @@ class StoppedWebSendRow extends ConsumerWidget {
           color: AppColors.of(context).foreground,
         ),
       );
-      if (wide) {
-        return NameAndState(
-          name: DefaultTextStyle(
-            style: DefaultTextStyle.of(context).style,
-            child: sentence,
-          ),
-          state: _Actions([discard, pick]),
-        );
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: SpacingScale.s12,
-        children: [
-          sentence,
-          _Actions([discard, pick]),
-        ],
+      return LayoutBuilder(
+        builder: (context, box) {
+          final fits =
+              wide &&
+              box.maxWidth >=
+                  MediaQuery.textScalerOf(context).scale(_besideWidth);
+          if (fits) {
+            return NameAndState(
+              name: DefaultTextStyle(
+                style: DefaultTextStyle.of(context).style,
+                child: sentence,
+              ),
+              state: _Actions([discard, pick]),
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: SpacingScale.s12,
+            children: [
+              sentence,
+              _Actions([discard, pick]),
+            ],
+          );
+        },
       );
     }
     final genre = ref.watch(

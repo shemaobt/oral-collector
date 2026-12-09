@@ -124,8 +124,26 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(
-      tester.getTopRight(_button(_pt.recording_pickFileAgain)).dx,
-      lessThanOrEqualTo(712),
+      tester.getTopLeft(_button(_pt.recording_pickFileAgain)).dy,
+      greaterThanOrEqualTo(
+        tester.getBottomLeft(find.textContaining('Escolha de novo')).dy,
+      ),
+    );
+  });
+
+  testWidgets('wide with a sidebar and 1.5× text: the sentence keeps its '
+      'width', (tester) async {
+    await _pump(
+      tester,
+      size: const Size(1024, 800),
+      scale: 1.5,
+      boxWidth: 712,
+      hasStoredAudio: false,
+    );
+
+    expect(
+      tester.getSize(find.textContaining('Escolha de novo')).width,
+      greaterThan(300),
     );
   });
 }
