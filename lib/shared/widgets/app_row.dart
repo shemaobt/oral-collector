@@ -88,8 +88,7 @@ class AppRow extends StatelessWidget {
           ),
         Expanded(
           child: NameAndState(
-            stackReserve:
-                stacksWideState && MediaQuery.textScalerOf(context).scale(1) > 1
+            stackReserve: stacksWideState
                 ? (detailWraps ? 0 : _figuresWidth(context, text))
                 : null,
             name: Column(

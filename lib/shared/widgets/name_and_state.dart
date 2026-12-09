@@ -98,7 +98,7 @@ class _RenderSlots extends RenderBox
     final reserve = _stackReserve;
     if (reserve == null || _state == null) return false;
     final state = _state!.getMaxIntrinsicWidth(double.infinity);
-    return state > width / 2 - _gap || state + _gap + reserve > width;
+    return state + _gap + reserve > width;
   }
 
   double _stateWidth(double width) => _state == null
