@@ -47,6 +47,7 @@ import 'package:oral_collector/core/errors/app_exception.dart' as errors;
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/platform/file_source.dart';
 import 'package:oral_collector/core/platform/web_file_store.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
@@ -65,6 +66,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/storyte
 import 'package:oral_collector/features/recording/presentation/widgets/pending_web_uploads_banner.dart';
 import 'package:oral_collector/features/sync/data/services/resumable_upload_service.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
+import 'package:oral_collector/shared/widgets/hand_cut_rect.dart';
 
 import '../../../../support/signed_in.dart';
 import '../../../../support/sync_engine_api.dart';
@@ -609,9 +611,24 @@ void main() {
     await pumpUntil(tester, () => upload.uploaded.isNotEmpty);
     await pumpUntil(tester, () => find.text('Continuar').evaluate().isNotEmpty);
 
+    expect(find.text('Não deu para enviar. Tente de novo.'), findsOneWidget);
     expect(find.textContaining('o envio parou em 0%'), findsOneWidget);
     expect(tableSigns(tester), {'srv-1'});
   });
+
+  Color noticeFill(WidgetTester tester, String sentence) {
+    final paint = tester.widget<CustomPaint>(
+      find
+          .ancestor(
+            of: find.text(sentence),
+            matching: find.byWidgetPredicate(
+              (w) => w is CustomPaint && w.painter is HandCutRectPainter,
+            ),
+          )
+          .first,
+    );
+    return (paint.painter! as HandCutRectPainter).fill;
+  }
 
   final continueFailures = <String, (Exception, String)>{
     'a failure with no sentence of its own': (
@@ -621,6 +638,10 @@ void main() {
     'a server failure': (
       const errors.ServerException(statusCode: 500),
       'Não deu para enviar. Tente de novo.',
+    ),
+    'a timeout of dart:async': (
+      TimeoutException('x'),
+      'A solicitação expirou. Verifique sua conexão e tente novamente.',
     ),
     'no connection': (
       const errors.NetworkException(),
@@ -645,6 +666,9 @@ void main() {
       );
 
       expect(find.text(entry.value.$2), findsOneWidget);
+      if (entry.value.$2.startsWith('Não deu')) {
+        expect(noticeFill(tester, entry.value.$2), AppColors.light.error);
+      }
       await pumpUntil(
         tester,
         () => find.text('Continuar').evaluate().isNotEmpty,

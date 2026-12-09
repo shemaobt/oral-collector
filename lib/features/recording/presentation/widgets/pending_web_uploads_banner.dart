@@ -1,9 +1,9 @@
-import 'dart:async' show unawaited;
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/app_exception.dart' as errors;
 import '../../../../core/platform/file_source.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/brush_sign.dart';
@@ -142,10 +142,10 @@ class _PendingWebUploadsBannerState
 
       if (!result.success) {
         if (mounted) {
-          showErrorNotice(
+          showQuickNotice(
             context,
-            result.error ?? 'unknown',
-            template: l10n.recording_uploadFailed,
+            l10n.recording_continueFailed,
+            tone: QuickNoticeTone.failed,
           );
         }
         return;
@@ -165,10 +165,11 @@ class _PendingWebUploadsBannerState
     } on Exception catch (e) {
       if (mounted) {
         switch (e) {
-          case NetworkException() ||
+          case errors.NetworkException() ||
+              errors.TimeoutException() ||
               TimeoutException() ||
-              UnauthorizedException() ||
-              ForbiddenException():
+              errors.UnauthorizedException() ||
+              errors.ForbiddenException():
             showErrorNotice(context, e);
           default:
             showQuickNotice(
