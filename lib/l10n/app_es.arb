@@ -683,7 +683,6 @@
   "recording_finalizationErrorBack": "Volver",
   "recording_savingRecording": "Guardando",
   "recording_dontCloseSaveNext": "No cierres la app. La ficha se abre enseguida.",
-  "recording_stageShortCombining": "COMBINANDO",
   "recording_savedQualityReduced": "Guardada. El sonido puede haber perdido calidad.",
   "recording_savingPleaseWait": "Guardando la grabación. Espera un poco.",
   "profile_defaultMicrophone": "Micrófono",
@@ -837,27 +836,7 @@
   "recording_audioFileNotFound": "Archivo de audio no encontrado",
   "recovery_save": "Guardar",
   "recovery_discard": "Descartar",
-  "recovery_review": "Revisar",
   "recovery_discardAll": "Descartar todas",
-  "recovery_discardAllTitle": "¿Descartar todas las grabaciones?",
-  "recovery_discardAllBody": "{count, plural, =1{1 grabación se eliminará permanentemente.} other{{count} grabaciones se eliminarán permanentemente.}}",
-  "@recovery_discardAllBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_newBadge": "NUEVO",
-  "recovery_mostRecent": "Más reciente",
-  "recovery_recordingNumbered": "Grabación {number}",
-  "@recovery_recordingNumbered": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "format_yesterday": "Ayer",
   "recovery_backToList": "Ahora no",
   "common_discard": "Descartar",
@@ -903,10 +882,6 @@
   "liveActivity_recordingStatus": "Grabando",
   "liveActivity_uploadingStatus": "Subiendo",
   "recording_completeFicha": "Completar ficha",
-  "recording_completeFichaTitle": "Completa la ficha",
-  "recording_completeFichaSubtitle": "{count, plural, =1{Queda 1 campo por completar. Puedes llenarlo ahora o volver más tarde.} other{Quedan {count} campos por completar. Puedes llenarlos ahora o volver más tarde.}}",
-  "recording_completeFichaStart": "Empezar",
-  "recording_completeFichaContinue": "Continuar",
   "recording_pendencyClassification": "Sin clasificar",
   "recording_pendencyClassificationContext": "El género y el registro indican qué tipo de historia es esta.",
   "recording_pendencyDescription": "Descripción demasiado corta",

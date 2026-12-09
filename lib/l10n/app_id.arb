@@ -683,7 +683,6 @@
   "recording_finalizationErrorBack": "Kembali",
   "recording_savingRecording": "Menyimpan",
   "recording_dontCloseSaveNext": "Jangan tutup aplikasi. Formulir segera terbuka.",
-  "recording_stageShortCombining": "MENGGABUNGKAN",
   "recording_savedQualityReduced": "Tersimpan. Kualitas suara mungkin menurun.",
   "recording_savingPleaseWait": "Menyimpan rekaman. Tunggu sebentar.",
   "profile_defaultMicrophone": "Mikrofon",
@@ -837,27 +836,7 @@
   "recording_audioFileNotFound": "File audio tidak ditemukan",
   "recovery_save": "Simpan",
   "recovery_discard": "Buang",
-  "recovery_review": "Tinjau",
   "recovery_discardAll": "Buang semua",
-  "recovery_discardAllTitle": "Buang semua rekaman?",
-  "recovery_discardAllBody": "{count, plural, other{{count} rekaman akan dihapus permanen.}}",
-  "@recovery_discardAllBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_newBadge": "BARU",
-  "recovery_mostRecent": "Terbaru",
-  "recovery_recordingNumbered": "Rekaman {number}",
-  "@recovery_recordingNumbered": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "format_yesterday": "Kemarin",
   "recovery_backToList": "Nanti saja",
   "common_discard": "Buang",
@@ -903,10 +882,6 @@
   "liveActivity_recordingStatus": "Merekam",
   "liveActivity_uploadingStatus": "Mengunggah",
   "recording_completeFicha": "Lengkapi detail",
-  "recording_completeFichaTitle": "Lengkapi detail",
-  "recording_completeFichaSubtitle": "{count, plural, =1{1 bidang masih kosong. Isi sekarang atau lanjutkan nanti.} other{{count} bidang masih kosong. Isi sekarang atau lanjutkan nanti.}}",
-  "recording_completeFichaStart": "Mulai",
-  "recording_completeFichaContinue": "Lanjutkan",
   "recording_pendencyClassification": "Belum diklasifikasi",
   "recording_pendencyClassificationContext": "Genre dan register menunjukkan jenis cerita ini.",
   "recording_pendencyDescription": "Deskripsi terlalu singkat",

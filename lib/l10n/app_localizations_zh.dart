@@ -2484,9 +2484,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_dontCloseSaveNext => '请不要关闭应用，表单马上打开。';
 
   @override
-  String get recording_stageShortCombining => '合并中';
-
-  @override
   String get recording_savedQualityReduced => '已保存。音质可能有所下降。';
 
   @override
@@ -2877,34 +2874,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recovery_discard => '丢弃';
 
   @override
-  String get recovery_review => '查看';
-
-  @override
   String get recovery_discardAll => '全部丢弃';
-
-  @override
-  String get recovery_discardAllTitle => '丢弃所有录音？';
-
-  @override
-  String recovery_discardAllBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '将永久删除 $count 条录音。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recovery_newBadge => '新';
-
-  @override
-  String get recovery_mostRecent => '最新';
-
-  @override
-  String recovery_recordingNumbered(int number) {
-    return '录音 $number';
-  }
 
   @override
   String get format_yesterday => '昨天';
@@ -2923,26 +2893,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_completeFicha => '完善信息';
-
-  @override
-  String get recording_completeFichaTitle => '完善信息';
-
-  @override
-  String recording_completeFichaSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '还有 $count 项未填写。可以现在填写，也可以稍后再来。',
-      one: '还有 1 项未填写。可以现在填写，也可以稍后再来。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recording_completeFichaStart => '开始';
-
-  @override
-  String get recording_completeFichaContinue => '继续';
 
   @override
   String get recording_pendencyClassification => '未分类';

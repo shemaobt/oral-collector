@@ -2674,9 +2674,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ne fermez pas l\'application. La fiche s\'ouvre ensuite.';
 
   @override
-  String get recording_stageShortCombining => 'ASSEMBLAGE';
-
-  @override
   String get recording_savedQualityReduced =>
       'Enregistré. Le son a peut-être perdu en qualité.';
 
@@ -3096,35 +3093,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recovery_discard => 'Supprimer';
 
   @override
-  String get recovery_review => 'Vérifier';
-
-  @override
   String get recovery_discardAll => 'Tout supprimer';
-
-  @override
-  String get recovery_discardAllTitle => 'Supprimer tous les enregistrements ?';
-
-  @override
-  String recovery_discardAllBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count enregistrements seront définitivement supprimés.',
-      one: '$count enregistrement sera définitivement supprimé.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recovery_newBadge => 'NOUVEAU';
-
-  @override
-  String get recovery_mostRecent => 'Le plus récent';
-
-  @override
-  String recovery_recordingNumbered(int number) {
-    return 'Enregistrement $number';
-  }
 
   @override
   String get format_yesterday => 'Hier';
@@ -3144,28 +3113,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_completeFicha => 'Compléter la fiche';
-
-  @override
-  String get recording_completeFichaTitle => 'Complétez la fiche';
-
-  @override
-  String recording_completeFichaSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count champs restent à remplir. Remplissez-les maintenant ou revenez plus tard.',
-      one:
-          '1 champ reste à remplir. Remplissez-le maintenant ou revenez plus tard.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recording_completeFichaStart => 'Commencer';
-
-  @override
-  String get recording_completeFichaContinue => 'Continuer';
 
   @override
   String get recording_pendencyClassification => 'Pas de classification';

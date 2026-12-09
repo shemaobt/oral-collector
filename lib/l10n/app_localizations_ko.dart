@@ -2494,9 +2494,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_dontCloseSaveNext => '앱을 닫지 마세요. 곧 기록지가 열려요.';
 
   @override
-  String get recording_stageShortCombining => '결합 중';
-
-  @override
   String get recording_savedQualityReduced => '저장했어요. 음질이 떨어졌을 수 있어요.';
 
   @override
@@ -2889,34 +2886,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recovery_discard => '삭제';
 
   @override
-  String get recovery_review => '검토';
-
-  @override
   String get recovery_discardAll => '모두 삭제';
-
-  @override
-  String get recovery_discardAllTitle => '모든 녹음을 삭제하시겠습니까?';
-
-  @override
-  String recovery_discardAllBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '녹음 $count개가 영구히 삭제됩니다.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recovery_newBadge => '신규';
-
-  @override
-  String get recovery_mostRecent => '가장 최근';
-
-  @override
-  String recovery_recordingNumbered(int number) {
-    return '녹음 $number';
-  }
 
   @override
   String get format_yesterday => '어제';
@@ -2935,26 +2905,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_completeFicha => '정보 완성하기';
-
-  @override
-  String get recording_completeFichaTitle => '정보 완성하기';
-
-  @override
-  String recording_completeFichaSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '항목 $count개가 남아 있습니다. 지금 채우거나 나중에 이어서 하세요.',
-      one: '항목 1개가 남아 있습니다. 지금 채우거나 나중에 이어서 하세요.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recording_completeFichaStart => '시작';
-
-  @override
-  String get recording_completeFichaContinue => '계속';
 
   @override
   String get recording_pendencyClassification => '미분류';

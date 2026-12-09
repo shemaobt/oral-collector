@@ -728,7 +728,6 @@
   "recording_finalizationErrorBack": "返回",
   "recording_savingRecording": "正在保存",
   "recording_dontCloseSaveNext": "请不要关闭应用，表单马上打开。",
-  "recording_stageShortCombining": "合并中",
   "recording_savedQualityReduced": "已保存。音质可能有所下降。",
   "recording_savingPleaseWait": "正在保存录音，请稍等。",
   "profile_defaultMicrophone": "麦克风",
@@ -882,27 +881,7 @@
   "recording_audioFileNotFound": "未找到音频文件",
   "recovery_save": "保存",
   "recovery_discard": "丢弃",
-  "recovery_review": "查看",
   "recovery_discardAll": "全部丢弃",
-  "recovery_discardAllTitle": "丢弃所有录音？",
-  "recovery_discardAllBody": "{count, plural, other{将永久删除 {count} 条录音。}}",
-  "@recovery_discardAllBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_newBadge": "新",
-  "recovery_mostRecent": "最新",
-  "recovery_recordingNumbered": "录音 {number}",
-  "@recovery_recordingNumbered": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "format_yesterday": "昨天",
   "recovery_backToList": "暂不",
   "common_discard": "丢弃",
@@ -948,10 +927,6 @@
   "liveActivity_recordingStatus": "录音中",
   "liveActivity_uploadingStatus": "上传中",
   "recording_completeFicha": "完善信息",
-  "recording_completeFichaTitle": "完善信息",
-  "recording_completeFichaSubtitle": "{count, plural, =1{还有 1 项未填写。可以现在填写，也可以稍后再来。} other{还有 {count} 项未填写。可以现在填写，也可以稍后再来。}}",
-  "recording_completeFichaStart": "开始",
-  "recording_completeFichaContinue": "继续",
   "recording_pendencyClassification": "未分类",
   "recording_pendencyClassificationContext": "体裁和语域说明这是哪一类故事。",
   "recording_pendencyDescription": "描述过短",

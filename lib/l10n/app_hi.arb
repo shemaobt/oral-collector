@@ -683,7 +683,6 @@
   "recording_finalizationErrorBack": "वापस",
   "recording_savingRecording": "सहेजा जा रहा है",
   "recording_dontCloseSaveNext": "ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।",
-  "recording_stageShortCombining": "संयोजन",
   "recording_savedQualityReduced": "सहेज ली गई। हो सकता है आवाज़ की गुणवत्ता घट गई हो।",
   "recording_savingPleaseWait": "रिकॉर्डिंग सहेजी जा रही है। थोड़ा रुकें।",
   "profile_defaultMicrophone": "माइक्रोफ़ोन",
@@ -837,27 +836,7 @@
   "recording_audioFileNotFound": "ऑडियो फ़ाइल नहीं मिली",
   "recovery_save": "सहेजें",
   "recovery_discard": "हटाएँ",
-  "recovery_review": "समीक्षा करें",
   "recovery_discardAll": "सभी हटाएँ",
-  "recovery_discardAllTitle": "सभी रिकॉर्डिंग्स हटाएँ?",
-  "recovery_discardAllBody": "{count, plural, one{{count} रिकॉर्डिंग स्थायी रूप से हटा दी जाएगी।} other{{count} रिकॉर्डिंग्स स्थायी रूप से हटा दी जाएँगी।}}",
-  "@recovery_discardAllBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_newBadge": "नया",
-  "recovery_mostRecent": "सबसे नई",
-  "recovery_recordingNumbered": "रिकॉर्डिंग {number}",
-  "@recovery_recordingNumbered": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "format_yesterday": "कल",
   "recovery_backToList": "अभी नहीं",
   "common_discard": "हटाएँ",
@@ -903,10 +882,6 @@
   "liveActivity_recordingStatus": "रिकॉर्डिंग",
   "liveActivity_uploadingStatus": "अपलोड हो रहा है",
   "recording_completeFicha": "विवरण पूरा करें",
-  "recording_completeFichaTitle": "विवरण पूरा करें",
-  "recording_completeFichaSubtitle": "{count, plural, =1{1 फ़ील्ड अभी बाकी है। इसे अभी भरें या बाद में पूरा करें।} other{{count} फ़ील्ड अभी बाकी हैं। इन्हें अभी भरें या बाद में पूरा करें।}}",
-  "recording_completeFichaStart": "शुरू करें",
-  "recording_completeFichaContinue": "जारी रखें",
   "recording_pendencyClassification": "कोई वर्गीकरण नहीं",
   "recording_pendencyClassificationContext": "विधा और भाषा शैली बताती हैं कि यह किस तरह की कहानी है।",
   "recording_pendencyDescription": "विवरण बहुत छोटा है",

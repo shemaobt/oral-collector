@@ -1421,10 +1421,6 @@
   "@recording_dontCloseSaveNext": {
     "description": "Body copy reassuring the user that the save screen will appear automatically"
   },
-  "recording_stageShortCombining": "COMBINING",
-  "@recording_stageShortCombining": {
-    "description": "Short uppercase tag — combining segments stage"
-  },
   "recording_savedQualityReduced": "Saved. The sound may have lost quality.",
   "@recording_savedQualityReduced": {
     "description": "Quick notice when a stopped recording was saved with reduced sound quality"
@@ -1610,27 +1606,7 @@
   "recording_audioFileNotFound": "Audio file not found",
   "recovery_save": "Save",
   "recovery_discard": "Discard",
-  "recovery_review": "Review",
   "recovery_discardAll": "Discard all",
-  "recovery_discardAllTitle": "Discard all recordings?",
-  "recovery_discardAllBody": "{count, plural, =1{1 recording will be permanently deleted.} other{{count} recordings will be permanently deleted.}}",
-  "@recovery_discardAllBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_newBadge": "NEW",
-  "recovery_mostRecent": "Most recent",
-  "recovery_recordingNumbered": "Recording {number}",
-  "@recovery_recordingNumbered": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "format_yesterday": "Yesterday",
   "recovery_backToList": "Not now",
   "upload_inProgressNotificationTitle": "Uploading recording",
@@ -1645,27 +1621,6 @@
   "recording_completeFicha": "Complete details",
   "@recording_completeFicha": {
     "description": "Label on the pill that opens the guided completion flow for a recording's ficha (ENG-374)."
-  },
-  "recording_completeFichaTitle": "Complete the details",
-  "@recording_completeFichaTitle": {
-    "description": "Title of the guided completion sheet (ENG-374)."
-  },
-  "recording_completeFichaSubtitle": "{count, plural, =1{1 detail is still open. Fill it in now, or come back to it later.} other{{count} details are still open. Fill them in now, or come back to them later.}}",
-  "@recording_completeFichaSubtitle": {
-    "description": "Subtitle of the guided completion sheet: how many steps it holds, plus the reassurance that the user may leave and return.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recording_completeFichaStart": "Start",
-  "@recording_completeFichaStart": {
-    "description": "Primary action of the completion sheet when no step has been resolved yet."
-  },
-  "recording_completeFichaContinue": "Continue",
-  "@recording_completeFichaContinue": {
-    "description": "Primary action of the completion sheet once at least one step has been resolved."
   },
   "recording_pendencyClassification": "No classification",
   "@recording_pendencyClassification": {

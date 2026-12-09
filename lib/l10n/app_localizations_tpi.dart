@@ -2602,9 +2602,6 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Noken pasim ep. Pom bai i op bihain liklik.';
 
   @override
-  String get recording_stageShortCombining => 'BUNGIM';
-
-  @override
   String get recording_savedQualityReduced =>
       'Em i sevim pinis. Ating saun i no gutpela olsem bipo.';
 
@@ -3020,34 +3017,7 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recovery_discard => 'Rausim';
 
   @override
-  String get recovery_review => 'Skelim';
-
-  @override
   String get recovery_discardAll => 'Rausim olgeta';
-
-  @override
-  String get recovery_discardAllTitle => 'Rausim olgeta rekoding?';
-
-  @override
-  String recovery_discardAllBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count rekoding bai lus olgeta.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recovery_newBadge => 'NUPELA';
-
-  @override
-  String get recovery_mostRecent => 'Nupela tru';
-
-  @override
-  String recovery_recordingNumbered(int number) {
-    return 'Rekoding $number';
-  }
 
   @override
   String get format_yesterday => 'Asde';
@@ -3066,26 +3036,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_completeFicha => 'Pinisim ol samting';
-
-  @override
-  String get recording_completeFichaTitle => 'Pinisim ol samting';
-
-  @override
-  String recording_completeFichaSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count samting i no stap yet. Yu ken putim nau o kam bek bihain.',
-      one: '1 samting i no stap yet. Yu ken putim nau o kam bek bihain.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get recording_completeFichaStart => 'Statim';
-
-  @override
-  String get recording_completeFichaContinue => 'Go het';
 
   @override
   String get recording_pendencyClassification => 'I no makim kain yet';
