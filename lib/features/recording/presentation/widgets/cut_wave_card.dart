@@ -99,6 +99,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
   int _zoomIndex = 0;
   double _grab = 0;
   double _apart = 0;
+  bool _framed = false;
 
   @override
   void dispose() {
@@ -109,6 +110,20 @@ class _CutWaveCardState extends State<CutWaveCard> {
   void _keepPlayheadInView(double viewport) {
     if (!_scroll.hasClients) return;
     final content = viewport * waveZooms[_zoomIndex];
+    final marking = widget.marking;
+    if (marking == null) _framed = false;
+    if (marking != null && !_framed) {
+      _framed = true;
+      final from = marking.start * content;
+      final to = marking.end * content;
+      if (from < _scroll.offset || to > _scroll.offset + viewport) {
+        _scroll.jumpTo(
+          ((from + to) / 2 - viewport / 2).clamp(0.0, content - viewport),
+        );
+      }
+      return;
+    }
+    if (marking != null) return;
     final x = widget.playheadFraction * content;
     if (x >= _scroll.offset && x <= _scroll.offset + viewport) return;
     _scroll.jumpTo((x - viewport / 2).clamp(0.0, content - viewport));
@@ -248,7 +263,10 @@ class _CutWaveCardState extends State<CutWaveCard> {
 
   void _moveMarking({double? start, double? end}) {
     final m = widget.marking!;
-    final gap = math.max(minSplitGapFraction(widget.total), _apart);
+    final gap = math.max(
+      minSplitGapFraction(widget.total),
+      math.min(_apart, m.end - m.start),
+    );
     widget.onMarkingChanged?.call((
       start: start == null
           ? m.start

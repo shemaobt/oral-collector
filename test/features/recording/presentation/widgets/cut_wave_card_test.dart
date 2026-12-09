@@ -17,6 +17,8 @@ void main() {
   late List<ExcludeRangeDraft> marks;
   late List<double> aparts;
 
+  double at(num seconds) => seconds / 192;
+
   Future<List<double>> pumpCard(
     WidgetTester tester, {
     double playhead = 0,
@@ -80,6 +82,33 @@ void main() {
     expect(wide, greaterThan(0.1));
     expect(twice, closeTo(wide / 2, 0.001));
     expect(aparts.last, closeTo(wide / 4, 0.001));
+  });
+
+  testWidgets('a stretch opened at 2× scrolls so both discs show', (
+    tester,
+  ) async {
+    await pumpCard(tester);
+    await tester.tap(find.text('2×'));
+    await tester.pump();
+    await pumpCard(tester, marking: (start: at(150), end: at(190)));
+    await tester.pumpAndSettle();
+    final wave = tester.getRect(find.byType(SingleChildScrollView));
+
+    for (final key in [kStretchStartDiscKey, kStretchEndDiscKey]) {
+      final x = tester.getCenter(find.byKey(key)).dx;
+      expect(x, inInclusiveRange(wave.left, wave.right));
+    }
+  });
+
+  testWidgets('discs already closer than a disc move freely, not by a jump', (
+    tester,
+  ) async {
+    await pumpCard(tester, marking: (start: at(90), end: at(91)));
+    final wave = tester.getRect(find.byType(SingleChildScrollView));
+
+    await tester.drag(find.byKey(kStretchEndDiscKey), const Offset(5, 0));
+
+    expect((marks.last.end - at(91)) * wave.width, closeTo(5, 1));
   });
 
   testWidgets('a tap on the wave seeks to the tapped fraction', (tester) async {
@@ -278,8 +307,6 @@ void main() {
     });
   }
 
-  double at(num seconds) => seconds / 192;
-
   testWidgets('marking 70-92 s shows «Começa 1:10», «Trecho de 0:22» and '
       '«Acaba 1:32», and the two discs of the stretch instead of the ends', (
     tester,
@@ -334,7 +361,7 @@ void main() {
     await pumpCard(
       tester,
       locale: const Locale('pt'),
-      marking: (start: at(20), end: at(40)),
+      marking: (start: at(20), end: at(100)),
     );
     final wave = tester.getRect(find.byType(SingleChildScrollView));
 

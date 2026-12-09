@@ -158,9 +158,8 @@ void main() {
   }
 
   double discsApart(WidgetTester tester) =>
-      (tester.getCenter(find.bySemanticsLabel(_stretchEnd)).dx -
-              tester.getCenter(find.bySemanticsLabel(_stretchStart)).dx)
-          .abs();
+      tester.getCenter(find.bySemanticsLabel(_stretchEnd)).dx -
+      tester.getCenter(find.bySemanticsLabel(_stretchStart)).dx;
 
   Future<void> takeOut18To32(WidgetTester tester) async {
     await placePlayheadAt(tester, 25, 60);
