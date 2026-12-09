@@ -16,6 +16,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
@@ -266,6 +267,46 @@ void main() {
           .hasPrimaryFocus,
       isTrue,
     );
+  });
+
+  testWidgets('a search typed stays, and the keyboard stays shut, after '
+      '«Importar» opens its page and it closes', (tester) async {
+    final router = GoRouter(
+      initialLocation: '/recordings',
+      routes: [
+        ShellRoute(
+          builder: (_, _, child) => child,
+          routes: [
+            GoRoute(
+              path: '/recordings',
+              builder: (_, _) => const RecordingsListScreen(),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/import-file',
+          builder: (_, _) => const Scaffold(body: Text('import page')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await pumpAtTextScale(tester, overrides: overrides, routerConfig: router);
+    await tester.pump();
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'hunter');
+    await tester.pump();
+
+    await tester.tap(find.bySemanticsLabel('Import audio'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('import page'), findsOneWidget);
+    router.pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, 'hunter');
+    expect(field.focusNode.hasFocus, isFalse);
   });
 
   testWidgets('«Clear» turns every filter off and empties the search', (
