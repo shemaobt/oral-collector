@@ -341,7 +341,9 @@ Path: @/lib/features/recording/presentation/notifiers
     out. On the phone «Cortar» saves `cutDecision`, which leaves the
     divisions out until the parts are saved on their own screen, so a
     division never makes «Cortar» savable or changes how it saves
-    (`saveSplit(withDivisions: false)`).
+    (`saveSplit(withDivisions: false)`). The screen asks «Salvar sem as partes?» first when the edit holds a
+    division, once per tap on «Salvar» (a retry does not ask), and from the
+    tap until the save ends nothing on «Cortar» changes the edit.
   - **A part under a second becomes no recording.** With a division that
     counts, a part of `divisionParts` with under `kShortestPart` (1 s) of
     audio left is `out`, like one taken out, so it is listed «Tirada» and

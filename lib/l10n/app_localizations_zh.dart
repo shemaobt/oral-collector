@@ -1005,6 +1005,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_leaveAction => '不保存就退出';
 
   @override
+  String get trim_saveWithoutPartsQuestion => '不带分段保存？';
+
+  @override
+  String get trim_saveWithoutPartsBody => '您所做的分段将会丢失。';
+
+  @override
   String get trim_saving => '正在保存';
 
   @override

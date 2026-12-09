@@ -1055,6 +1055,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trim_leaveAction => 'बिना सहेजे बाहर निकलें';
 
   @override
+  String get trim_saveWithoutPartsQuestion => 'हिस्सों के बिना सहेजें?';
+
+  @override
+  String get trim_saveWithoutPartsBody =>
+      'आपका किया गया हिस्सों में विभाजन खो जाएगा।';
+
+  @override
   String get trim_saving => 'सहेजा जा रहा है';
 
   @override

@@ -1056,6 +1056,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_leaveAction => 'الخروج بدون حفظ';
 
   @override
+  String get trim_saveWithoutPartsQuestion => 'الحفظ بدون الأجزاء؟';
+
+  @override
+  String get trim_saveWithoutPartsBody =>
+      'سيضيع التقسيم إلى أجزاء الذي أجريته.';
+
+  @override
   String get trim_saving => 'جارٍ الحفظ';
 
   @override

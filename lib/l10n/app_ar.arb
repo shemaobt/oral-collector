@@ -305,6 +305,8 @@
   "trim_leaveQuestion": "الخروج بدون حفظ؟",
   "trim_leaveBody": "سيضيع القص الذي أجريته.",
   "trim_leaveAction": "الخروج بدون حفظ",
+  "trim_saveWithoutPartsQuestion": "الحفظ بدون الأجزاء؟",
+  "trim_saveWithoutPartsBody": "سيضيع التقسيم إلى أجزاء الذي أجريته.",
   "trim_saving": "جارٍ الحفظ",
   "trim_savingCut": "جارٍ حفظ القص",
   "trim_audioUrlNotAvailable": "صوت هذا التسجيل غير متاح بعد.",

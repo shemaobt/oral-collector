@@ -1060,6 +1060,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_leaveAction => 'Leave without saving';
 
   @override
+  String get trim_saveWithoutPartsQuestion => 'Save without the parts?';
+
+  @override
+  String get trim_saveWithoutPartsBody =>
+      'The division into parts you made will be lost.';
+
+  @override
   String get trim_saving => 'Saving';
 
   @override
