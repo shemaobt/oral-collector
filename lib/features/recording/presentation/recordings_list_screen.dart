@@ -23,6 +23,7 @@ import '../../../shared/widgets/app_rule.dart';
 import '../../../shared/widgets/app_selector.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_shell.dart';
+import '../../../shared/widgets/app_shell/sliver_tab_fade.dart';
 import '../../../shared/widgets/arrive.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
@@ -96,6 +97,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
 
   final _scrollController = ScrollController();
   bool _arriving = false;
+  bool _opened = false;
   bool _answeredEmpty = false;
   final _searchController = TextEditingController();
 
@@ -134,6 +136,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
         unawaited(notifier.setView(RecordingsView.missing, refresh: false));
       }
       _refreshAll();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _opened = true);
     });
   }
 
@@ -595,89 +598,82 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       ),
                     ),
                   ),
-                  listState.loading || (listed.isEmpty && filtered.isNotEmpty)
-                      ? const SliverToBoxAdapter(child: SizedBox.shrink())
-                      : filtered.isEmpty
-                      ? SliverFillRemaining(
-                          child: unanswered
-                              ? _Unanswered(
-                                  offline: isOffline,
-                                  missing: missingView,
-                                )
-                              : _emptyList(
-                                  context,
-                                  narrowed: listState.narrowed,
-                                  projectIsEmpty: projectIsEmpty,
+                  SliverTabFade(
+                    tab: listState.view,
+                    fade: _opened,
+                    sliver:
+                        listState.loading ||
+                            (listed.isEmpty && filtered.isNotEmpty)
+                        ? const SliverToBoxAdapter(child: SizedBox.shrink())
+                        : filtered.isEmpty
+                        ? SliverFillRemaining(
+                            child: unanswered
+                                ? _Unanswered(
+                                    offline: isOffline,
+                                    missing: missingView,
+                                  )
+                                : _emptyList(
+                                    context,
+                                    narrowed: listState.narrowed,
+                                    projectIsEmpty: projectIsEmpty,
+                                  ),
+                          )
+                        : SliverPadding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SpacingScale.s16,
+                            ),
+                            sliver: DecoratedSliver(
+                              decoration: BoxDecoration(
+                                color: colors.card,
+                                borderRadius: BorderRadius.circular(22),
+                                boxShadow: ShadowTints.of(context).edge,
+                              ),
+                              sliver: SliverPadding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 2,
                                 ),
-                        )
-                      : SliverPadding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: SpacingScale.s16,
-                          ),
-                          sliver: DecoratedSliver(
-                            decoration: BoxDecoration(
-                              color: colors.card,
-                              borderRadius: BorderRadius.circular(22),
-                              boxShadow: ShadowTints.of(context).edge,
-                            ),
-                            sliver: SliverPadding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 2,
-                              ),
-                              sliver: SliverList.builder(
-                                itemCount: listed.length,
-                                itemBuilder: (context, index) {
-                                  final recording = listed[index];
-                                  final row = Arrive(
-                                    turn: _arriving ? index : null,
-                                    child: Dismissible(
-                                      key: ValueKey(recording.id),
-                                      direction: DismissDirection.endToStart,
-                                      confirmDismiss: (_) async {
-                                        await _deleteRecording(recording);
-                                        return false;
-                                      },
-                                      background: const _SwipeToDelete(),
-                                      child: RecordingRow(
-                                        recording: recording,
-                                        showsMissing: missingView,
-                                        onTap: () => _open(recording),
+                                sliver: SliverList.builder(
+                                  itemCount: listed.length,
+                                  itemBuilder: (context, index) {
+                                    final recording = listed[index];
+                                    final row = Arrive(
+                                      turn: _arriving ? index : null,
+                                      child: Dismissible(
+                                        key: ValueKey(recording.id),
+                                        direction: DismissDirection.endToStart,
+                                        confirmDismiss: (_) async {
+                                          await _deleteRecording(recording);
+                                          return false;
+                                        },
+                                        background: const _SwipeToDelete(),
+                                        child: RecordingRow(
+                                          recording: recording,
+                                          showsMissing: missingView,
+                                          onTap: () => _open(recording),
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                  return LeavingRow(
-                                    key: ValueKey(recording.id),
-                                    gone: listState.isLeaving(recording),
-                                    child: Column(
-                                      children: [
-                                        row,
-                                        if (index < listed.length - 1)
-                                          const AppRule(),
-                                      ],
-                                    ),
-                                  );
-                                },
+                                    );
+                                    return LeavingRow(
+                                      key: ValueKey(recording.id),
+                                      gone: listState.isLeaving(recording),
+                                      child: Column(
+                                        children: [
+                                          row,
+                                          if (index < listed.length - 1)
+                                            const AppRule(),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                  ),
 
                   if (!listState.loading && listState.isLoadingMore)
-                    const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: SpacingScale.s24,
-                        ),
-                        child: Center(
-                          child: SizedBox(
-                            width: SpacingScale.s24,
-                            height: SpacingScale.s24,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        ),
-                      ),
-                    ),
+                    const _LoadingMore(),
 
                   if (!listState.loading && filtered.isNotEmpty)
                     SliverPadding(
@@ -810,32 +806,36 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
               ],
             ),
           ),
-          SliverPadding(
-            padding: sides,
-            sliver: state.loading
-                ? const SliverToBoxAdapter(child: StillRows())
-                : shown.isEmpty
-                ? SliverFillRemaining(
-                    child: unanswered
-                        ? _Unanswered(
-                            offline: offline,
-                            missing: state.view == RecordingsView.missing,
-                          )
-                        : projectIsEmpty
-                        ? Align(
-                            alignment: Alignment.topCenter,
-                            child: EmptyProjectCard(onRecord: _record),
-                          )
-                        : EmptyState.sign(
-                            sign: Sign.mic,
-                            title: state.narrowed
-                                ? l10n.recordings_count(0)
-                                : l10n.recordings_noRecordings,
-                          ),
-                  )
-                : SliverToBoxAdapter(
-                    child: RecordingsTable(recordings: shown, onOpen: _open),
-                  ),
+          SliverTabFade(
+            tab: state.view,
+            fade: _opened,
+            sliver: SliverPadding(
+              padding: sides,
+              sliver: state.loading
+                  ? const SliverToBoxAdapter(child: StillRows())
+                  : shown.isEmpty
+                  ? SliverFillRemaining(
+                      child: unanswered
+                          ? _Unanswered(
+                              offline: offline,
+                              missing: state.view == RecordingsView.missing,
+                            )
+                          : projectIsEmpty
+                          ? Align(
+                              alignment: Alignment.topCenter,
+                              child: EmptyProjectCard(onRecord: _record),
+                            )
+                          : EmptyState.sign(
+                              sign: Sign.mic,
+                              title: state.narrowed
+                                  ? l10n.recordings_count(0)
+                                  : l10n.recordings_noRecordings,
+                            ),
+                    )
+                  : SliverToBoxAdapter(
+                      child: RecordingsTable(recordings: shown, onOpen: _open),
+                    ),
+            ),
           ),
           if (!state.loading && shown.isNotEmpty)
             SliverPadding(
@@ -1002,6 +1002,24 @@ class _ViewSelector extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _LoadingMore extends StatelessWidget {
+  const _LoadingMore();
+
+  @override
+  Widget build(BuildContext context) => const SliverToBoxAdapter(
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: SpacingScale.s24),
+      child: Center(
+        child: SizedBox(
+          width: SpacingScale.s24,
+          height: SpacingScale.s24,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+    ),
+  );
 }
 
 class _SearchField extends StatelessWidget {
