@@ -645,10 +645,7 @@ void main() {
         final filter = tester.widget<ColorFiltered>(markFilter());
         expect(
           filter.colorFilter,
-          ColorFilter.mode(
-            AppColors.of(tester.element(find.byType(AppMark))).foreground,
-            BlendMode.srcIn,
-          ),
+          ColorFilter.mode(AppColors.darkForeground, BlendMode.srcIn),
         );
       });
 
