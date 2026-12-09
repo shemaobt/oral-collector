@@ -52,6 +52,9 @@ Path: @/lib/shared/widgets
   content is its own semantics container, so its route barrier does not hide
   the menu from a screen reader.
 - The kit catalogue ([/lib/features/kit_catalogue](/lib/features/kit_catalogue)) lays out every piece beside its kit board, light and dark, in development builds only. It opens only with a session: sign in first. On the web, type `/kit` in the address bar after signing in. On a phone, `flutter run --route=/kit` goes to login and then Home when logged out, so sign in and restart with the route, or navigate to `/kit` once signed in. A release build has no such route. A new piece adds its section there.
+- `SliverWidePage` holds a wide page's slivers to 1100 px of content, centred
+  beside the menu; the scroll view keeps the whole width, so the wheel works
+  over the gutters. Under 1140 px it changes nothing.
 - `ScreenHeader(onClose:)` is the top of a screen one closes: nothing at the
   row's start, the close disc at its end, the title below.
 - `ScreenHeader` / `ScreenHeaderSliver` are a screen's top bar.

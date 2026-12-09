@@ -13,6 +13,7 @@ import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/arrive.dart';
 import '../../../shared/widgets/clay_bar.dart';
+import '../../../shared/widgets/sliver_wide_page.dart';
 import '../../../shared/widgets/updating_line.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../invite/presentation/notifiers/invite_notifier.dart';
@@ -168,7 +169,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
   }) {
     const still = HomeStillCard(padding: EdgeInsets.zero);
     return _wideRow(
-      falta.isEmpty ? (waiting ? still : null) : falta,
+      falta.isEmpty
+          ? (waiting ? still : null)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [falta],
+            ),
       waiting ? still : genres,
     );
   }
@@ -276,204 +282,191 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
     final section = wide ? _wideSection : _sectionPadding;
     final wideHeld = wide && activeProject != null;
 
+    final parts = [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            wide ? 28 : SpacingScale.s20,
+            wide ? 20 : 6,
+            wide ? 12 : SpacingScale.s20,
+            0,
+          ),
+          child: HomeTop(
+            showPerson: !wide,
+            projectName: activeProject?.name,
+            displayName: user?.displayName,
+            email: user?.email,
+            avatarUrl: user?.avatarUrl,
+            onSwitchProject: () => showProjectSwitcher(context, ref),
+            onOpenProfile: () => openScreen(context, ref, '/profile'),
+            standIn: waiting
+                ? const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: ClayBar(width: 190, height: 26),
+                  )
+                : failed
+                ? const SizedBox.shrink()
+                : null,
+          ),
+        ),
+      ),
+
+      SliverPadding(
+        padding: wide
+            ? const EdgeInsetsDirectional.only(start: 28, end: 12)
+            : const EdgeInsets.symmetric(horizontal: SpacingScale.s20),
+        sliver: const SliverToBoxAdapter(child: InvitationCards()),
+      ),
+
+      if (activeProject != null && !wide)
+        SliverToBoxAdapter(
+          child: Consumer(
+            builder: (context, ref, _) {
+              final falta = _falta(
+                context,
+                ref,
+                homeState,
+                const EdgeInsets.fromLTRB(
+                  SpacingScale.s20,
+                  _sectionGap,
+                  SpacingScale.s20,
+                  0,
+                ),
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  falta,
+                  if (!ref.watch(isWebPlatformProvider))
+                    InternetLine(
+                      padding: EdgeInsets.fromLTRB(
+                        SpacingScale.s20,
+                        falta.isEmpty ? _sectionGap : 2,
+                        SpacingScale.s20,
+                        0,
+                      ),
+                      onOpen: _openRecordings,
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+
+      if (noProject)
+        SliverFillRemaining(
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: AppShell.scrollPaddingFor(context),
+            ),
+            child: NoProjectHome(
+              onNewProject: () =>
+                  unawaited(createProjectAndRefresh(context, ref)),
+            ),
+          ),
+        ),
+
+      if (failed)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: section,
+            child: HomeNotLoaded(onRetry: () => unawaited(_askServer())),
+          ),
+        ),
+      SliverToBoxAdapter(
+        key: const ValueKey('genres-shapes'),
+        child: ArriveSwap(
+          waiting: genresWaiting && !wideHeld,
+          shapes: wide
+              ? _wideRow(
+                  const HomeStillCard(padding: EdgeInsets.zero),
+                  const HomeStillCard(padding: EdgeInsets.zero),
+                )
+              : const HomeStillCard(padding: _sectionPadding),
+        ),
+      ),
+      if (activeProject != null && (wide || !genresWaiting))
+        SliverToBoxAdapter(
+          child: Consumer(
+            builder: (context, ref, _) {
+              final genres = GenresHoursCard(
+                genres: genreState.genres,
+                stats: statsState.answeredFor == activeProject.id
+                    ? statsState.genreStats
+                    : null,
+                totalSeconds: homeState.totalDuration,
+                padding: wide ? EdgeInsets.zero : _sectionPadding,
+                fill: wide,
+              );
+              final arrived = Arrive(
+                turn: _genresWaited ? 0 : null,
+                child: genres,
+              );
+              if (!wide) return arrived;
+              final falta = _falta(context, ref, homeState, EdgeInsets.zero);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _wideGenresRow(falta, arrived, waiting: genresWaiting),
+                  if (!ref.watch(isWebPlatformProvider))
+                    InternetLine(
+                      padding: _wideSection,
+                      onOpen: _openRecordings,
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      SliverToBoxAdapter(
+        key: const ValueKey('latest'),
+        child: Consumer(
+          builder: (context, ref, _) {
+            final latest = ref.watch(latestRecordingsProvider);
+            final latestWaiting =
+                waiting || (latest.isLoading && !latest.hasValue);
+            _latestWaited |= latestWaiting;
+            final shown = latest.valueOrNull ?? const [];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ArriveSwap(
+                  waiting: latestWaiting,
+                  shapes: HomeStillList(padding: section),
+                ),
+                if (!latestWaiting && shown.isNotEmpty)
+                  Arrive(
+                    turn: _latestWaited ? 1 : null,
+                    child: LatestRecordings(
+                      recordings: shown,
+                      genres: genreState.genres,
+                      padding: section,
+                      onSeeAll: _openAllRecordings,
+                      onOpen: (id) async {
+                        await openScreen<void>(context, ref, '/recording/$id');
+                        if (!context.mounted) return;
+                        ref.invalidate(latestRecordingsOfProvider);
+                      },
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+      if (!noProject)
+        SliverToBoxAdapter(
+          child: SizedBox(height: AppShell.scrollPaddingFor(context)),
+        ),
+    ];
+
     return Scaffold(
       body: Padding(
         padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
         child: RefreshIndicator.noSpinner(
           onRefresh: _pull,
           child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    wide ? 28 : SpacingScale.s20,
-                    wide ? 20 : 6,
-                    wide ? 12 : SpacingScale.s20,
-                    0,
-                  ),
-                  child: HomeTop(
-                    showPerson: !wide,
-                    projectName: activeProject?.name,
-                    displayName: user?.displayName,
-                    email: user?.email,
-                    avatarUrl: user?.avatarUrl,
-                    onSwitchProject: () => showProjectSwitcher(context, ref),
-                    onOpenProfile: () => openScreen(context, ref, '/profile'),
-                    standIn: waiting
-                        ? const Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: ClayBar(width: 190, height: 26),
-                          )
-                        : failed
-                        ? const SizedBox.shrink()
-                        : null,
-                  ),
-                ),
-              ),
-
-              SliverPadding(
-                padding: wide
-                    ? const EdgeInsetsDirectional.only(start: 28, end: 12)
-                    : const EdgeInsets.symmetric(horizontal: SpacingScale.s20),
-                sliver: const SliverToBoxAdapter(child: InvitationCards()),
-              ),
-
-              if (activeProject != null && !wide)
-                SliverToBoxAdapter(
-                  child: Consumer(
-                    builder: (context, ref, _) {
-                      final falta = _falta(
-                        context,
-                        ref,
-                        homeState,
-                        const EdgeInsets.fromLTRB(
-                          SpacingScale.s20,
-                          _sectionGap,
-                          SpacingScale.s20,
-                          0,
-                        ),
-                      );
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          falta,
-                          if (!ref.watch(isWebPlatformProvider))
-                            InternetLine(
-                              padding: EdgeInsets.fromLTRB(
-                                SpacingScale.s20,
-                                falta.isEmpty ? _sectionGap : 2,
-                                SpacingScale.s20,
-                                0,
-                              ),
-                              onOpen: _openRecordings,
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-
-              if (noProject)
-                SliverFillRemaining(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      bottom: AppShell.scrollPaddingFor(context),
-                    ),
-                    child: NoProjectHome(
-                      onNewProject: () =>
-                          unawaited(createProjectAndRefresh(context, ref)),
-                    ),
-                  ),
-                ),
-
-              if (failed)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: section,
-                    child: HomeNotLoaded(
-                      onRetry: () => unawaited(_askServer()),
-                    ),
-                  ),
-                ),
-              SliverToBoxAdapter(
-                key: const ValueKey('genres-shapes'),
-                child: ArriveSwap(
-                  waiting: genresWaiting && !wideHeld,
-                  shapes: wide
-                      ? _wideRow(
-                          const HomeStillCard(padding: EdgeInsets.zero),
-                          const HomeStillCard(padding: EdgeInsets.zero),
-                        )
-                      : const HomeStillCard(padding: _sectionPadding),
-                ),
-              ),
-              if (activeProject != null && (wide || !genresWaiting))
-                SliverToBoxAdapter(
-                  child: Consumer(
-                    builder: (context, ref, _) {
-                      final genres = GenresHoursCard(
-                        genres: genreState.genres,
-                        stats: statsState.answeredFor == activeProject.id
-                            ? statsState.genreStats
-                            : null,
-                        totalSeconds: homeState.totalDuration,
-                        padding: wide ? EdgeInsets.zero : _sectionPadding,
-                        fill: wide,
-                      );
-                      final arrived = Arrive(
-                        turn: _genresWaited ? 0 : null,
-                        child: genres,
-                      );
-                      if (!wide) return arrived;
-                      final falta = _falta(
-                        context,
-                        ref,
-                        homeState,
-                        EdgeInsets.zero,
-                      );
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _wideGenresRow(
-                            falta,
-                            arrived,
-                            waiting: genresWaiting,
-                          ),
-                          if (!ref.watch(isWebPlatformProvider))
-                            InternetLine(
-                              padding: _wideSection,
-                              onOpen: _openRecordings,
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              SliverToBoxAdapter(
-                key: const ValueKey('latest'),
-                child: Consumer(
-                  builder: (context, ref, _) {
-                    final latest = ref.watch(latestRecordingsProvider);
-                    final latestWaiting =
-                        waiting || (latest.isLoading && !latest.hasValue);
-                    _latestWaited |= latestWaiting;
-                    final shown = latest.valueOrNull ?? const [];
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ArriveSwap(
-                          waiting: latestWaiting,
-                          shapes: HomeStillList(padding: section),
-                        ),
-                        if (!latestWaiting && shown.isNotEmpty)
-                          Arrive(
-                            turn: _latestWaited ? 1 : null,
-                            child: LatestRecordings(
-                              recordings: shown,
-                              genres: genreState.genres,
-                              padding: section,
-                              onSeeAll: _openAllRecordings,
-                              onOpen: (id) async {
-                                await openScreen<void>(
-                                  context,
-                                  ref,
-                                  '/recording/$id',
-                                );
-                                if (!context.mounted) return;
-                                ref.invalidate(latestRecordingsOfProvider);
-                              },
-                            ),
-                          ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-              if (!noProject)
-                SliverToBoxAdapter(
-                  child: SizedBox(height: AppShell.scrollPaddingFor(context)),
-                ),
-            ],
+            slivers: wide ? [SliverWidePage(slivers: parts)] : parts,
           ),
         ),
       ),

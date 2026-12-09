@@ -25,6 +25,7 @@ import 'package:oral_collector/features/genre/presentation/notifiers/genre_state
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/features/home/presentation/widgets/falta_fazer.dart';
+import 'package:oral_collector/features/home/presentation/widgets/genres_hours_card.dart';
 import 'package:oral_collector/features/home/presentation/widgets/home_still_shapes.dart';
 import 'package:oral_collector/features/home/presentation/widgets/internet_line.dart';
 import 'package:oral_collector/features/invite/data/providers.dart';
@@ -356,6 +357,7 @@ Future<ProviderContainer> _homeWith(
   bool connectivityKnown = true,
   bool web = false,
   bool saved = true,
+  Size size = const Size(390, 844),
   StatsNotifier Function() stats = _NoStats.new,
 }) {
   SharedPreferences.setMockInitialValues({});
@@ -363,6 +365,7 @@ Future<ProviderContainer> _homeWith(
     tester,
     at: '/home',
     settled: settled,
+    size: size,
     overrides: [
       if (genresLoading) genreNotifierProvider.overrideWith(_GenresLoading.new),
       canCreateProjectProvider.overrideWithValue(canCreate),
@@ -1043,6 +1046,53 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_notFinished), findsOneWidget);
+    });
+
+    Future<void> wideHome(WidgetTester tester, double width) => _homeWith(
+      tester,
+      _Server(joined: [project], invited: false),
+      home: const HomeState(notFinishedCount: 1),
+      web: true,
+      size: Size(width, 900),
+    );
+
+    double cardsSpan(WidgetTester tester) =>
+        tester.getTopRight(find.byType(GenresHoursCard)).dx -
+        tester.getTopLeft(find.byType(FaltaFazer)).dx;
+
+    testWidgets(
+      'at 1280 px the cards span what the page beside the menu gives, 992 px',
+      (tester) async {
+        await wideHome(tester, 1280);
+        await tester.pumpAndSettle();
+
+        expect(cardsSpan(tester), 992);
+      },
+    );
+
+    testWidgets('at 1920 px the cards span 1100 px, centred beside the menu', (
+      tester,
+    ) async {
+      await wideHome(tester, 1920);
+      await tester.pumpAndSettle();
+
+      expect(cardsSpan(tester), 1100);
+      final left = tester.getTopLeft(find.byType(FaltaFazer)).dx - 248 - 28;
+      final right =
+          1920 - tester.getTopRight(find.byType(GenresHoursCard)).dx - 12;
+      expect(left, right);
+    });
+
+    testWidgets('«Falta fazer» with one line is not as tall as «Gêneros»', (
+      tester,
+    ) async {
+      await wideHome(tester, 1280);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSize(find.byType(FaltaFazer)).height,
+        lessThan(tester.getSize(find.byType(GenresHoursCard)).height),
+      );
     });
 
     testWidgets('on a short wide window «Switch Project» keeps its title '
