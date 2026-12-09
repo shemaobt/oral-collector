@@ -1516,12 +1516,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_selectSubcategory => 'Select Subcategory';
 
   @override
-  String get import_selectFile => 'Select an audio file to import';
-
-  @override
-  String get import_chooseFile => 'Choose File';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1576,9 +1570,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle => 'Resume interrupted upload';
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -1723,9 +1714,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => 'Subcategory';
-
-  @override
-  String get moveCategory_selectSubcategory => 'Select subcategory';
 
   @override
   String get cleaning_needsCleaning => 'Needs Cleaning';
@@ -2407,55 +2395,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get register_religiousWorship => 'Religious / Worship';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => 'Language';
-
-  @override
-  String get filter_all => 'All';
-
-  @override
-  String get filter_pending => 'Pending';
-
-  @override
-  String get filter_uploaded => 'Uploaded';
-
-  @override
-  String get filter_needsCleaning => 'Needs Cleaning';
-
-  @override
-  String get filter_unclassified => 'Unclassified';
 
   @override
   String get filter_missingDescription => 'Missing description';

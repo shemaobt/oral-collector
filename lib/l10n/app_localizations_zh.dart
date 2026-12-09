@@ -1441,12 +1441,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_selectSubcategory => '选择子类别';
 
   @override
-  String get import_selectFile => '选择要导入的音频文件';
-
-  @override
-  String get import_chooseFile => '选择文件';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1500,9 +1494,6 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle => '继续中断的上传';
 
   @override
   String get recording_resumeSizeMismatch => '这是另一个文件。请选择您正在上传的那个完全相同的文件。';
@@ -1642,9 +1633,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => '子类别';
-
-  @override
-  String get moveCategory_selectSubcategory => '选择子类别';
 
   @override
   String get cleaning_needsCleaning => '需要清理';
@@ -2285,55 +2273,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get register_religiousWorship => '宗教 / 敬拜';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => '语言';
-
-  @override
-  String get filter_all => '全部';
-
-  @override
-  String get filter_pending => '待处理';
-
-  @override
-  String get filter_uploaded => '已上传';
-
-  @override
-  String get filter_needsCleaning => '需要清理';
-
-  @override
-  String get filter_unclassified => '未分类';
 
   @override
   String get filter_missingDescription => '缺少描述';

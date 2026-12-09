@@ -859,8 +859,6 @@
   },
   "import_readingLabel": "Reading the audios",
   "import_selectSubcategory": "Select Subcategory",
-  "import_selectFile": "Select an audio file to import",
-  "import_chooseFile": "Choose File",
   "import_importedCount": "{count, plural, =1{1 audio imported} other{{count} audios imported}}",
   "@import_importedCount": {
     "placeholders": {
@@ -912,7 +910,6 @@
       }
     }
   },
-  "recording_resumePromptTitle": "Resume interrupted upload",
   "recording_resumeSizeMismatch": "That's a different file. Select the exact same file you were uploading.",
   "recording_sendStoppedAt": "the upload stopped at {percent}%",
   "@recording_sendStoppedAt": {
@@ -1009,7 +1006,6 @@
   },
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",
-  "moveCategory_selectSubcategory": "Select subcategory",
   "cleaning_needsCleaning": "Needs Cleaning",
   "cleaning_cleaning": "Cleaning...",
   "cleaning_cleaned": "Cleaned",
@@ -1332,23 +1328,7 @@
   "register_ceremonial": "Ceremonial",
   "register_elderAuthority": "Elder / Authority",
   "register_religiousWorship": "Religious / Worship",
-  "locale_english": "English",
-  "locale_portuguese": "Português",
-  "locale_hindi": "हिन्दी",
-  "locale_korean": "한국어",
-  "locale_spanish": "Español",
-  "locale_bahasa": "Bahasa Indonesia",
-  "locale_french": "Français",
-  "locale_tokPisin": "Tok Pisin",
-  "locale_swahili": "Kiswahili",
-  "locale_arabic": "العربية",
-  "locale_chinese": "中文",
   "locale_selectLanguage": "Language",
-  "filter_all": "All",
-  "filter_pending": "Pending",
-  "filter_uploaded": "Uploaded",
-  "filter_needsCleaning": "Needs Cleaning",
-  "filter_unclassified": "Unclassified",
   "filter_missingDescription": "Missing description",
   "detail_duration": "Duration",
   "detail_size": "Size",

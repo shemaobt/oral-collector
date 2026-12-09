@@ -1496,12 +1496,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get import_selectSubcategory => 'Pilih Subkategori';
 
   @override
-  String get import_selectFile => 'Pilih file audio untuk diimpor';
-
-  @override
-  String get import_chooseFile => 'Pilih File';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1557,9 +1551,6 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle => 'Lanjutkan unggahan yang terhenti';
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -1704,9 +1695,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => 'Subkategori';
-
-  @override
-  String get moveCategory_selectSubcategory => 'Pilih subkategori';
 
   @override
   String get cleaning_needsCleaning => 'Perlu Pembersihan';
@@ -2386,55 +2374,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get register_religiousWorship => 'Religius / Ibadah';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => 'Bahasa';
-
-  @override
-  String get filter_all => 'Semua';
-
-  @override
-  String get filter_pending => 'Tertunda';
-
-  @override
-  String get filter_uploaded => 'Diunggah';
-
-  @override
-  String get filter_needsCleaning => 'Perlu Pembersihan';
-
-  @override
-  String get filter_unclassified => 'Belum diklasifikasi';
 
   @override
   String get filter_missingDescription => 'Tanpa deskripsi';

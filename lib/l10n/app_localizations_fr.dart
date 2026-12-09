@@ -1544,12 +1544,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get import_selectSubcategory => 'Sélectionner la Sous-catégorie';
 
   @override
-  String get import_selectFile => 'Sélectionnez un fichier audio à importer';
-
-  @override
-  String get import_chooseFile => 'Choisir un Fichier';
-
-  @override
   String import_importedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1607,10 +1601,6 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get recording_resumePromptTitle =>
-      'Reprendre le téléversement interrompu';
 
   @override
   String get recording_resumeSizeMismatch =>
@@ -1755,9 +1745,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get moveCategory_subcategory => 'Sous-catégorie';
-
-  @override
-  String get moveCategory_selectSubcategory => 'Sélectionner la sous-catégorie';
 
   @override
   String get cleaning_needsCleaning => 'Nécessite un Nettoyage';
@@ -2457,55 +2444,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get register_religiousWorship => 'Religieux / Culte';
 
   @override
-  String get locale_english => 'English';
-
-  @override
-  String get locale_portuguese => 'Português';
-
-  @override
-  String get locale_hindi => 'हिन्दी';
-
-  @override
-  String get locale_korean => '한국어';
-
-  @override
-  String get locale_spanish => 'Español';
-
-  @override
-  String get locale_bahasa => 'Bahasa Indonesia';
-
-  @override
-  String get locale_french => 'Français';
-
-  @override
-  String get locale_tokPisin => 'Tok Pisin';
-
-  @override
-  String get locale_swahili => 'Kiswahili';
-
-  @override
-  String get locale_arabic => 'العربية';
-
-  @override
-  String get locale_chinese => '中文';
-
-  @override
   String get locale_selectLanguage => 'Langue';
-
-  @override
-  String get filter_all => 'Tous';
-
-  @override
-  String get filter_pending => 'En attente';
-
-  @override
-  String get filter_uploaded => 'Téléversés';
-
-  @override
-  String get filter_needsCleaning => 'Nécessite un Nettoyage';
-
-  @override
-  String get filter_unclassified => 'Non classifié';
 
   @override
   String get filter_missingDescription => 'Sans description';
