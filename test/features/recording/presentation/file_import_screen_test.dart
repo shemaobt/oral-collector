@@ -34,6 +34,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/importe
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/import_drop_zone.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/web_import_drop.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/web_import_entry.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
@@ -282,6 +284,7 @@ void main() {
     _Uploader? uploader,
     ProjectStorytellersNotifier Function()? tellers,
     bool online = false,
+    bool menu = false,
   }) async {
     FilePicker.platform = picker ?? _Picker(chosen);
     final router = GoRouter(
@@ -348,6 +351,14 @@ void main() {
         container: container,
         child: MaterialApp.router(
           routerConfig: router,
+          builder: menu
+              ? (context, child) => Row(
+                  children: [
+                    const SizedBox(width: 232),
+                    Expanded(child: child!),
+                  ],
+                )
+              : null,
           locale: const Locale('en'),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
@@ -634,6 +645,7 @@ void main() {
       String? detailsFail,
       ProjectStorytellersNotifier Function()? tellers,
       bool online = false,
+      bool menu = false,
     }) async {
       final uploader = _Uploader(
         hold: hold,
@@ -648,6 +660,7 @@ void main() {
         uploader: uploader,
         tellers: tellers,
         online: online,
+        menu: menu,
       );
       final names = ['relato-aldeia', 'cantiga', 'conversa'];
       final dropped = [
@@ -1409,30 +1422,44 @@ void main() {
       expect(genreSquare(l10nEn.recording_unclassified), findsNothing);
     });
 
-    testWidgets('a value that wraps leaves the field names level', (
-      tester,
-    ) async {
-      await dropOnWeb(tester, 1);
-      await open(tester, l10nEn.import_genreField, 0);
-      await chooseNarrative(tester);
+    for (final (width, beside) in [
+      (1440.0, true),
+      (1280.0, true),
+      (1100.0, false),
+      (1023.0, false),
+    ]) {
+      testWidgets('at $width wide the fields have room and the drop zone is '
+          '${beside ? 'beside' : 'under'} the list', (tester) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await dropOnWeb(tester, 1, menu: true);
+        await open(tester, l10nEn.import_genreField, 0);
+        await chooseNarrative(tester);
 
-      final fields = [
-        l10nEn.import_genreField,
-        l10nEn.import_speechField,
-        l10nEn.import_toldByField,
-      ].map((label) => fieldOf(label, 0)).toList();
-      expect(
-        tester.getSize(fields.first).height,
-        greaterThan(tester.getSize(fields.last).height),
-      );
-      final names = find.byWidgetPredicate(
-        (w) => w is AppLabelled && w.label != l10nEn.recording_description,
-      );
-      expect(names, findsNWidgets(3));
-      expect({
-        for (var i = 0; i < 3; i++) tester.getTopLeft(names.at(i)).dy,
-      }, hasLength(1));
-    });
+        final genre = fieldOf(l10nEn.import_genreField, 0);
+        final speech = fieldOf(l10nEn.import_speechField, 0);
+        final told = fieldOf(l10nEn.import_toldByField, 0);
+        expect(tester.getSize(speech).height, 50);
+        expect(tester.getSize(told).height, 50);
+        expect(tester.getSize(speech).width, tester.getSize(told).width);
+        expect(
+          tester.getSize(genre).width,
+          tester.getSize(speech).width + tester.getSize(told).width + 12,
+        );
+        expect(tester.getTopLeft(speech).dy, tester.getTopLeft(told).dy);
+        expect(
+          tester.getTopLeft(speech).dy,
+          greaterThan(tester.getTopLeft(genre).dy),
+        );
+        final list = tester.getRect(find.byType(WebImportEntry));
+        final drop = tester.getRect(find.byType(WebImportDrop));
+        expect(
+          beside ? drop.left >= list.right : drop.top >= list.bottom,
+          true,
+        );
+      });
+    }
 
     testWidgets('while sending, each file says how it stands, one at a time', (
       tester,

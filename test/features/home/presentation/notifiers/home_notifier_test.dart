@@ -249,6 +249,50 @@ void main() {
     expect(container.read(homeNotifierProvider).totalRecordings, 1);
   });
 
+  group('the seconds only this device holds, by genre', () {
+    test('adds up to the device part of the total', () async {
+      await seed(id: 'p1', genreId: 'p', durationSeconds: 600);
+      await seed(id: 'p2', genreId: 'p', uploadStatus: 'failed_exhausted');
+      await seed(id: 'n1', genreId: 'n', registerId: null);
+      await seed(id: 'u1', genreId: kUnclassifiedGenreId, registerId: null);
+      await seed(id: 'sent', genreId: 'p', uploadStatus: 'uploaded');
+      await seed(id: 'theirs', genreId: 'p', userId: 'b');
+      await seed(id: 'elsewhere', genreId: 'p', projectId: 'proj-2');
+
+      final container = makeContainer(
+        genreStats: const {
+          'n': GenreStat(
+            genreId: 'n',
+            totalDurationSeconds: 1800,
+            recordingCount: 1,
+          ),
+        },
+      );
+      await container.read(homeNotifierProvider.notifier).refreshAll();
+
+      final state = container.read(homeNotifierProvider);
+      expect(state.unsentSecondsByGenre, {
+        'p': 660.0,
+        'n': 60.0,
+        kUnclassifiedGenreId: 60.0,
+      });
+      expect(state.totalDuration, 2580);
+    });
+
+    test('is empty on the web and with nobody signed in', () async {
+      await seed(id: 'p1', genreId: 'p', uploadStatus: 'web_uploading');
+      final web = makeContainer(web: true);
+      await web.read(homeNotifierProvider.notifier).refreshAll();
+      expect(web.read(homeNotifierProvider).unsentSecondsByGenre, isEmpty);
+
+      final device = makeContainer();
+      await device.read(homeNotifierProvider.notifier).refreshAll();
+      (device.read(authNotifierProvider.notifier) as _SignedInAs).signOut();
+      await pumpEventQueue();
+      expect(device.read(homeNotifierProvider).unsentSecondsByGenre, isEmpty);
+    });
+  });
+
   group('unclassifiedCount badge is a separate number and must not change', () {
     test('counts the local unclassified recording', () async {
       await seed(

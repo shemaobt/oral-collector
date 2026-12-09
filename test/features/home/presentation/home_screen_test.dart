@@ -807,7 +807,10 @@ void main() {
         _Server(joined: [project], invited: false),
         cache: _Held(),
         checks: checks,
-        home: const HomeState(totalDuration: 600),
+        home: const HomeState(
+          totalDuration: 600,
+          unsentSecondsByGenre: {'p': 600},
+        ),
       );
       expectNoHours(tester);
       expect(find.text(_notLoaded), findsOneWidget);
@@ -816,8 +819,8 @@ void main() {
       await pull(tester);
 
       expect(find.text(_notLoaded), findsNothing);
-      expect(find.text('10 min'), findsOneWidget);
-      expect(find.text('0 min'), findsNWidgets(_genreNames.length));
+      expect(find.text('10 min'), findsNWidgets(2));
+      expect(find.text('0 min'), findsNWidgets(_genreNames.length - 1));
       semantics.dispose();
     });
 

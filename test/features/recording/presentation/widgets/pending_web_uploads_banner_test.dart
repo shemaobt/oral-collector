@@ -334,13 +334,13 @@ void main() {
 
   Future<void> closeNotice(WidgetTester tester) async {
     await tester.fling(
-      find.text('Envio descartado'),
+      find.text('Gravação descartada'),
       const Offset(0, 300),
       1000,
     );
     await pumpUntil(
       tester,
-      () => find.text('Envio descartado').evaluate().isEmpty,
+      () => find.text('Gravação descartada').evaluate().isEmpty,
     );
   }
 
@@ -766,7 +766,7 @@ void main() {
         'in the browser while the notice shows', (tester) async {
       await discardOne(tester);
 
-      expect(find.text('Envio descartado'), findsOneWidget);
+      expect(find.text('Gravação descartada'), findsOneWidget);
       expect(find.text('Desfazer'), findsOneWidget);
       expect(stillStopped(tester), isEmpty);
       expect(tableSigns(tester), {'srv-1'});
@@ -784,7 +784,7 @@ void main() {
       await pumpUntil(tester, () => rowCount(tester) == 1);
       await pumpUntil(
         tester,
-        () => find.text('Envio descartado').evaluate().isEmpty,
+        () => find.text('Gravação descartada').evaluate().isEmpty,
       );
       await tester.pump(const Duration(milliseconds: 200));
 
@@ -828,6 +828,87 @@ void main() {
       ]);
       expect(await repo.getPendingWebUploads(), isEmpty);
       expect(await browserStorage.exists(key), isFalse);
+    });
+
+    Future<void> keptSession(String status) => db
+        .into(db.recordingSessions)
+        .insert(
+          RecordingSessionsCompanion.insert(
+            id: 'sess-1',
+            projectId: 'proj-1',
+            genreId: 'genre-1',
+            startedAt: DateTime.utc(2026, 8, 19, 10),
+            userId: const Value('A'),
+            status: Value(status),
+            finalizedAudioPath: Value(key),
+          ),
+        );
+
+    Future<List<String>> toSave() async => [
+      for (final s in await RecordingSessionRepository(
+        db,
+      ).findCrashedSessions('A', activeProjectId: 'proj-1'))
+        s.id,
+    ];
+
+    Future<String?> statusOfKept() async =>
+        (await RecordingSessionRepository(db).getById('sess-1'))?.status;
+
+    testWidgets('a kept session of the audio leaves «Para salvar» with the '
+        'send, and its audio goes when the notice closes', (tester) async {
+      await keptSession('crashed');
+      await discardOne(tester);
+
+      expect(stillStopped(tester), isEmpty);
+      expect(await toSave(), isEmpty);
+      expect(await statusOfKept(), 'discarded');
+      expect(await browserStorage.exists(key), isTrue);
+
+      await closeNotice(tester);
+      await pumpUntil(
+        tester,
+        () => find.text('Precisa de você').evaluate().isEmpty,
+      );
+      await pumpUntil(tester, () => requests.length > 1);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(await repo.getPendingWebUploads(), isEmpty);
+      expect(await toSave(), isEmpty);
+      expect(await browserStorage.exists(key), isFalse);
+    });
+
+    testWidgets('Desfazer gives the kept session back with the send, '
+        'and nothing is deleted', (tester) async {
+      await keptSession('crashed');
+      await discardOne(tester);
+
+      await tester.tap(find.text('Desfazer'), warnIfMissed: false);
+      await pumpUntil(tester, () => rowCount(tester) == 1);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Continuar'), findsOneWidget);
+      expect(await statusOfKept(), 'crashed');
+      expect(await toSave(), isEmpty);
+      expect(await repo.getPendingWebUploads(), hasLength(1));
+      expect(await browserStorage.exists(key), isTrue);
+      expect(requests, isEmpty);
+    });
+
+    testWidgets('when the server cannot be reached the kept session stays '
+        'and the audio too', (tester) async {
+      deletesFail = true;
+      await keptSession('crashed');
+      await discardOne(tester);
+
+      await closeNotice(tester);
+      await pumpUntil(tester, () => rowCount(tester) == 1);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Falha ao excluir gravação'), findsOneWidget);
+      expect(find.text('Continuar'), findsOneWidget);
+      expect(await toSave(), isEmpty);
+      expect(await statusOfKept(), 'crashed');
+      expect(await browserStorage.exists(key), isTrue);
     });
 
     testWidgets('a second Descartar while the first notice shows still lets '

@@ -25,6 +25,7 @@ class GenresHoursCard extends StatelessWidget {
     super.key,
     required this.genres,
     required this.stats,
+    required this.unsentSeconds,
     required this.totalSeconds,
     this.padding = EdgeInsets.zero,
     this.fill = false,
@@ -32,6 +33,7 @@ class GenresHoursCard extends StatelessWidget {
 
   final List<Genre> genres;
   final Map<String, GenreStat>? stats;
+  final Map<String, double> unsentSeconds;
   final double totalSeconds;
   final EdgeInsetsGeometry padding;
   final bool fill;
@@ -47,9 +49,28 @@ class GenresHoursCard extends StatelessWidget {
         if (g.id != kUnclassifiedGenreId) g,
     ];
     final known = stats;
-    final seconds = [
-      for (final g in shown)
-        known == null ? null : known[g.id]?.totalDurationSeconds ?? 0.0,
+    double? secondsOf(String genreId) => known == null
+        ? null
+        : (known[genreId]?.totalDurationSeconds ?? 0) +
+              (unsentSeconds[genreId] ?? 0);
+    final unclassified = secondsOf(kUnclassifiedGenreId) ?? 0;
+    final rows = [
+      for (final (i, g) in shown.indexed)
+        (
+          name: localizedGenreHeadingName(l10n, g.name, id: g.id),
+          sign: genreSign(g.icon),
+          tone: _discTones[i % _discTones.length],
+          color: tones[i % _discTones.length].disc,
+          seconds: secondsOf(g.id),
+        ),
+      if (unclassified > 0)
+        (
+          name: l10n.recording_unclassified,
+          sign: Sign.tag,
+          tone: DiscTone.onCard,
+          color: colors.pale,
+          seconds: unclassified,
+        ),
     ];
     final hoursStyle = text.bodyLarge?.copyWith(
       fontSize: 15,
@@ -89,28 +110,20 @@ class GenresHoursCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         AppShareBar(
-                          parts: known == null
-                              ? [AppSharePart(0, colors.border)]
-                              : [
-                                  for (final (i, value)
-                                      in seconds.nonNulls.indexed)
-                                    AppSharePart(
-                                      value,
-                                      tones[i % _discTones.length].disc,
-                                    ),
-                                ],
+                          parts: rows.any((row) => (row.seconds ?? 0) > 0)
+                              ? [
+                                  for (final row in rows)
+                                    AppSharePart(row.seconds!, row.color),
+                                ]
+                              : [AppSharePart(0, colors.border)],
                         ),
                         const SizedBox(height: SpacingScale.s8),
-                        for (var i = 0; i < shown.length; i++)
+                        for (final row in rows)
                           _GenreHoursRow(
-                            name: localizedGenreHeadingName(
-                              l10n,
-                              shown[i].name,
-                              id: shown[i].id,
-                            ),
-                            sign: genreSign(shown[i].icon),
-                            tone: _discTones[i % _discTones.length],
-                            seconds: seconds[i],
+                            name: row.name,
+                            sign: row.sign,
+                            tone: row.tone,
+                            seconds: row.seconds,
                             hoursStyle: hoursStyle,
                           ),
                       ],

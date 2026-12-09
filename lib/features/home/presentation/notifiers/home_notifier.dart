@@ -20,6 +20,7 @@ final homeNotifierProvider = NotifierProvider<HomeNotifier, HomeState>(
 class HomeNotifier extends Notifier<HomeState> {
   int _localOnlyCount = 0;
   double _localOnlyDuration = 0;
+  Map<String, double> _unsentSecondsByGenre = const {};
   int _localUnclassifiedCount = 0;
   int _localIncompleteCount = 0;
   List<String> _notSentIds = const [];
@@ -78,6 +79,7 @@ class HomeNotifier extends Notifier<HomeState> {
     final generation = ++_fetchGeneration;
     _localOnlyCount = 0;
     _localOnlyDuration = 0;
+    _unsentSecondsByGenre = const {};
     _localUnclassifiedCount = 0;
     _localIncompleteCount = 0;
     _notSentIds = const [];
@@ -95,8 +97,9 @@ class HomeNotifier extends Notifier<HomeState> {
       if (generation != _fetchGeneration) return;
       _notFinishedCount = ref.read(stoppedWebSendsProvider).length;
     } else {
-      final (localOnly, unclassified, incomplete, notSent) = await (
+      final (localOnly, byGenre, unclassified, incomplete, notSent) = await (
         repo.getLocalOnlyStats(projectId, userId),
+        repo.getLocalOnlySecondsByGenre(projectId, userId),
         repo.getLocalUnclassifiedStats(projectId, userId),
         repo.countLocalNeedingDetails(projectId, userId),
         repo.getStoppedUploadIds(projectId, userId),
@@ -104,6 +107,7 @@ class HomeNotifier extends Notifier<HomeState> {
       if (generation != _fetchGeneration) return;
       _localOnlyCount = localOnly.count;
       _localOnlyDuration = localOnly.durationSeconds;
+      _unsentSecondsByGenre = byGenre;
       _localUnclassifiedCount = unclassified.count;
       _localIncompleteCount = incomplete;
       _notSentIds = notSent;
@@ -138,6 +142,7 @@ class HomeNotifier extends Notifier<HomeState> {
       notFinishedCount: _notFinishedCount,
       totalRecordings: recordings,
       totalDuration: duration,
+      unsentSecondsByGenre: _unsentSecondsByGenre,
       unclassifiedCount: _localUnclassifiedCount + serverUnclassified,
     );
   }

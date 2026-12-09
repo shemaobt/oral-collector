@@ -119,24 +119,30 @@ class WebImportEntry extends StatelessWidget {
               onCard: true,
             ),
           ),
+          _Pick(
+            l10n.import_genreField,
+            _genreLabel(l10n),
+            pick(ImportField.genre),
+          ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
             children: [
-              _Pick(
-                l10n.import_genreField,
-                _genreLabel(l10n),
-                pick(ImportField.genre),
+              Expanded(
+                child: _Pick(
+                  l10n.import_speechField,
+                  register == null
+                      ? null
+                      : localizedRegisterName(l10n, register),
+                  pick(ImportField.speech),
+                ),
               ),
-              _Pick(
-                l10n.import_speechField,
-                register == null ? null : localizedRegisterName(l10n, register),
-                pick(ImportField.speech),
-              ),
-              _Pick(
-                l10n.import_toldByField,
-                entry.storyteller?.name,
-                pick(ImportField.storyteller),
+              Expanded(
+                child: _Pick(
+                  l10n.import_toldByField,
+                  entry.storyteller?.name,
+                  pick(ImportField.storyteller),
+                ),
               ),
             ],
           ),
@@ -154,16 +160,14 @@ class _Pick extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Expanded(
-    child: AppLabelled(
-      label: label,
-      child: AppPickField(
-        placeholder: AppLocalizations.of(context).import_chooseLater,
-        value: value,
-        onTap: onTap,
-        onCard: true,
-        wraps: true,
-      ),
+  Widget build(BuildContext context) => AppLabelled(
+    label: label,
+    child: AppPickField(
+      placeholder: AppLocalizations.of(context).import_chooseLater,
+      value: value,
+      onTap: onTap,
+      onCard: true,
+      wraps: true,
     ),
   );
 }

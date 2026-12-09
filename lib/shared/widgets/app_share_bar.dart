@@ -19,24 +19,29 @@ class AppShareBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final filled = [
+      for (final p in parts)
+        if (p.value > 0) p,
+    ];
+    final shown = filled.isEmpty ? parts : filled;
     return ExcludeSemantics(
       child: SizedBox(
         height: _height,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final widths = _widths([
-              for (final p in parts) p.value,
-            ], constraints.maxWidth - _gap * (parts.length - 1));
+              for (final p in shown) p.value,
+            ], constraints.maxWidth - _gap * (shown.length - 1));
             return Row(
               spacing: _gap,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = 0; i < parts.length; i++)
+                for (var i = 0; i < shown.length; i++)
                   SizedBox(
                     width: widths[i],
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: parts[i].color,
+                        color: shown[i].color,
                         borderRadius: BorderRadius.circular(_radius),
                       ),
                     ),

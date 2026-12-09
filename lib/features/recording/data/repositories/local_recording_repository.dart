@@ -366,18 +366,35 @@ class LocalRecordingRepository {
     final durationExpr = _db.localRecordings.durationSeconds.sum();
     final query = _db.selectOnly(_db.localRecordings)
       ..addColumns([countExpr, durationExpr])
-      ..where(
-        _db.localRecordings.projectId.equals(projectId) &
-            _db.localRecordings.userId.equals(userId) &
-            _db.localRecordings.uploadStatus.equals('uploaded').not() &
-            _db.localRecordings.uploadStatus.equals('verified').not(),
-      );
+      ..where(_onlyOnDevice(projectId, userId));
     final row = await query.getSingle();
     return (
       count: row.read(countExpr) ?? 0,
       durationSeconds: row.read(durationExpr) ?? 0.0,
     );
   }
+
+  Future<Map<String, double>> getLocalOnlySecondsByGenre(
+    String projectId,
+    String userId,
+  ) async {
+    final genreId = _db.localRecordings.genreId;
+    final durationExpr = _db.localRecordings.durationSeconds.sum();
+    final query = _db.selectOnly(_db.localRecordings)
+      ..addColumns([genreId, durationExpr])
+      ..where(_onlyOnDevice(projectId, userId))
+      ..groupBy([genreId]);
+    return {
+      for (final row in await query.get())
+        row.read(genreId)!: row.read(durationExpr) ?? 0.0,
+    };
+  }
+
+  Expression<bool> _onlyOnDevice(String projectId, String userId) =>
+      _db.localRecordings.projectId.equals(projectId) &
+      _db.localRecordings.userId.equals(userId) &
+      _db.localRecordings.uploadStatus.equals('uploaded').not() &
+      _db.localRecordings.uploadStatus.equals('verified').not();
 
   Future<({int count, double durationSeconds})> getLocalUnclassifiedStats(
     String projectId,
