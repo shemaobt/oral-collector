@@ -65,6 +65,7 @@ Future<void> _pump(
   QuickNoticeTone tone = QuickNoticeTone.calm,
   Brightness? brightness,
   ValueChanged<int>? onGone,
+  double menu = 0,
 }) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: still);
@@ -73,23 +74,26 @@ Future<void> _pump(
   await tester.pumpWidget(
     _app(
       brightness: brightness,
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () {
-            final n = ++count;
-            showQuickNotice(
-              context,
-              'Saved $n',
-              tone: tone,
-              onGone: onGone == null ? null : () => onGone(n),
-              action: switch ((onUndo, word)) {
-                (null, _) => null,
-                (final f?, null) => QuickNoticeAction.undo(() => f(n)),
-                (final f?, final w?) => QuickNoticeAction(w, () => f(n)),
-              },
-            );
-          },
-          child: const Text('show'),
+      home: QuickNoticeFloor(
+        menuWidth: menu,
+        child: Builder(
+          builder: (context) => TextButton(
+            onPressed: () {
+              final n = ++count;
+              showQuickNotice(
+                context,
+                'Saved $n',
+                tone: tone,
+                onGone: onGone == null ? null : () => onGone(n),
+                action: switch ((onUndo, word)) {
+                  (null, _) => null,
+                  (final f?, null) => QuickNoticeAction.undo(() => f(n)),
+                  (final f?, final w?) => QuickNoticeAction(w, () => f(n)),
+                },
+              );
+            },
+            child: const Text('show'),
+          ),
         ),
       ),
     ),
@@ -567,13 +571,25 @@ void main() {
       tester,
     ) async {
       window(tester, 1280);
-      await _pump(tester, word: 'Desfazer', onUndo: (_) {});
+      await _pump(tester, word: 'Desfazer', onUndo: (_) {}, menu: 232);
       await _show(tester);
 
       final card = cardOf(tester, 'Saved 1');
       expect(card.width, lessThanOrEqualTo(480));
       expect(card.left, greaterThanOrEqualTo(232));
       expect(card.center.dx, (232 + 1280) / 2);
+      await tester.pump(MotionScale.noticeStay);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('with no menu at 1280 it is centred in the whole window', (
+      tester,
+    ) async {
+      window(tester, 1280);
+      await _pump(tester);
+      await _show(tester);
+
+      expect(cardOf(tester, 'Saved 1').center.dx, 640);
       await tester.pump(MotionScale.noticeStay);
       await tester.pumpAndSettle();
     });

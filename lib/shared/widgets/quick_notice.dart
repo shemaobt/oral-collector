@@ -8,7 +8,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_shell.dart';
-import 'app_shell/web_sidebar.dart';
 import 'brush_sign.dart';
 import 'hand_cut_rect.dart';
 import 'pressable.dart';
@@ -33,8 +32,13 @@ class QuickNoticeAction {
 final _stages = Expando<_Stage>('quickNotice');
 final _floors = Expando<ValueNotifier<double>>('quickNoticeFloor');
 
+final _menus = Expando<ValueNotifier<double>>('quickNoticeMenu');
+
 ValueNotifier<double> _floorOf(OverlayState overlay) =>
     _floors[overlay] ??= ValueNotifier(0);
+
+ValueNotifier<double> _menuOf(OverlayState overlay) =>
+    _menus[overlay] ??= ValueNotifier(0);
 
 void showQuickNotice(
   BuildContext context,
@@ -189,6 +193,7 @@ void _present(OverlayState overlay, _Stage stage, _Request ask) {
       onAct: action?.onTap,
       motion: motion,
       floor: _floorOf(overlay),
+      menu: _menuOf(overlay),
       onLeaving: () {
         if (stage.entry == entry) stage.leaving = true;
       },
@@ -213,9 +218,10 @@ void _present(OverlayState overlay, _Stage stage, _Request ask) {
 }
 
 class QuickNoticeFloor extends StatefulWidget {
-  const QuickNoticeFloor({super.key, required this.child});
+  const QuickNoticeFloor({super.key, required this.child, this.menuWidth = 0});
 
   final Widget child;
+  final double menuWidth;
 
   @override
   State<QuickNoticeFloor> createState() => _QuickNoticeFloorState();
@@ -223,25 +229,30 @@ class QuickNoticeFloor extends StatefulWidget {
 
 class _QuickNoticeFloorState extends State<QuickNoticeFloor> {
   late ValueNotifier<double> _floor;
+  late ValueNotifier<double> _menu;
 
-  void _set(double height) => WidgetsBinding.instance.addPostFrameCallback(
-    (_) => _floor.value = height,
-  );
+  void _set(double height, double menu) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _floor.value = height;
+        _menu.value = menu;
+      });
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _floor = _floorOf(Overlay.of(context, rootOverlay: true));
+    final overlay = Overlay.of(context, rootOverlay: true);
+    _floor = _floorOf(overlay);
+    _menu = _menuOf(overlay);
+    final current = ModalRoute.isCurrentOf(context) ?? true;
     _set(
-      ModalRoute.isCurrentOf(context) ?? true
-          ? MediaQuery.paddingOf(context).bottom
-          : 0,
+      current ? MediaQuery.paddingOf(context).bottom : 0,
+      current ? widget.menuWidth : 0,
     );
   }
 
   @override
   void dispose() {
-    _set(0);
+    _set(0, 0);
     super.dispose();
   }
 
@@ -275,6 +286,7 @@ class _QuickNotice extends StatefulWidget {
     required this.onAct,
     required this.motion,
     required this.floor,
+    required this.menu,
     required this.onLeaving,
     required this.onGone,
   });
@@ -288,6 +300,7 @@ class _QuickNotice extends StatefulWidget {
   final VoidCallback? onAct;
   final AppMotion motion;
   final ValueListenable<double> floor;
+  final ValueListenable<double> menu;
   final VoidCallback onLeaving;
   final VoidCallback onGone;
 
@@ -350,14 +363,14 @@ class _QuickNoticeState extends State<_QuickNotice>
 
     final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
 
-    return ValueListenableBuilder(
-      valueListenable: widget.floor,
-      builder: (context, floor, child) => Positioned(
-        left: wide ? WebSidebar.width : 0,
+    return ListenableBuilder(
+      listenable: Listenable.merge([widget.floor, widget.menu]),
+      builder: (context, child) => Positioned(
+        left: wide ? widget.menu.value : 0,
         right: 0,
         bottom:
             [
-              floor,
+              widget.floor.value,
               MediaQuery.paddingOf(context).bottom,
               MediaQuery.viewInsetsOf(context).bottom,
             ].reduce(math.max) +

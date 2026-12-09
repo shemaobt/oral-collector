@@ -331,7 +331,7 @@ Path: @/lib/shared/widgets
   least `noticeStayAction` and runs once, on a tap. A downward swipe sends it away.
   `onGone` runs once it is off screen, whether it left or a new one replaced it.
   It stands 10 above the safe area, the keyboard and the bar of a visible
-  `QuickNoticeFloor` (the shell's body), read live; `quickNoticeOf(context)`
+  `QuickNoticeFloor` (the shell's body), read live; from 1024 px it is a card up to 480 wide, centred past the `menuWidth` the floor reports; `quickNoticeOf(context)`
   takes a handle before an `await` to show one after the caller is gone;
   `quickNoticeOn(overlay)` takes one where only the overlay is at hand.
 
