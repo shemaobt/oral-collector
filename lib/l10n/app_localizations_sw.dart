@@ -2628,9 +2628,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_stageShortCombining => 'KUUNGANISHA';
 
   @override
-  String get recording_stageShortCompressing => 'KUBANA';
-
-  @override
   String get recording_savedQualityReduced =>
       'Imehifadhiwa. Huenda sauti imepoteza ubora.';
 
@@ -2710,9 +2707,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_title => 'Wasimulizi';
 
   @override
-  String get storyteller_addNew => 'Ongeza msimulizi';
-
-  @override
   String get storyteller_createTitle => 'Msimulizi mpya';
 
   @override
@@ -2786,9 +2780,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get storyteller_deleteFailed => 'Imeshindwa kufuta. Jaribu tena.';
 
   @override
-  String get storyteller_searchPlaceholder => 'Tafuta wasimulizi';
-
-  @override
   String get storyteller_empty => 'Hakuna wasimulizi bado';
 
   @override
@@ -2849,13 +2840,6 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get filters_sectionStatus => 'Hali kwenye kifaa hiki';
-
-  @override
-  String get filters_sectionStatusHint =>
-      'Huchuja rekodi zilizo tayari kwenye skrini. Hufanya kazi bila mtandao.';
-
-  @override
   String get filters_sectionGenre => 'Aina';
 
   @override
@@ -2863,22 +2847,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get filters_sectionUser => 'Imerekodiwa na';
-
-  @override
-  String get filters_sectionPendency => 'Yanayokosekana kwa mujibu wa seva';
-
-  @override
-  String get filters_sectionPendencyHint =>
-      'Huuliza seva ni rekodi zipi bado zinahitaji maelezo. Inahitaji mtandao.';
-
-  @override
-  String get filter_apply => 'Tumia';
-
-  @override
-  String get filter_reset => 'Weka upya';
-
-  @override
-  String get filter_clearAll => 'Futa zote';
 
   @override
   String get filter_userAll => 'Mtumiaji yeyote';
@@ -2890,15 +2858,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String filter_userYou(String email) {
     return 'Wewe · $email';
   }
-
-  @override
-  String get filter_storytellerAll => 'Msimulizi yeyote';
-
-  @override
-  String get filter_genreAll => 'Aina yoyote';
-
-  @override
-  String get filter_pendencyAll => 'Sehemu yoyote';
 
   @override
   String filters_subcategoryOf(String genre) {
@@ -2990,23 +2949,13 @@ class AppLocalizationsSw extends AppLocalizations {
       'Wanaoonekana ni wenye akaunti kwenye programu tu. Andika angalau herufi 2.';
 
   @override
-  String get recording_recoveryFailed => 'Urejeshaji umeshindikana';
-
-  @override
   String get a11y_startRecording => 'Anza kurekodi';
-
-  @override
-  String get a11y_createProject => 'Unda mradi';
 
   @override
   String get a11y_playAudio => 'Cheza sauti';
 
   @override
   String get a11y_pauseAudio => 'Simamisha sauti';
-
-  @override
-  String get a11y_minimapScrubber =>
-      'Muhtasari wa sauti. Gusa au buruta ili kwenda mahali fulani.';
 
   @override
   String a11y_tabLabel(String label) {
@@ -3088,21 +3037,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recording_audioFileNotFound => 'Faili ya sauti haijapatikana';
 
   @override
-  String get recovery_resume => 'Endelea';
-
-  @override
   String get recovery_save => 'Hifadhi';
 
   @override
   String get recovery_discard => 'Tupa';
-
-  @override
-  String get recovery_confirmDiscardTitle => 'Tupa rekodi?';
-
-  @override
-  String recovery_confirmDiscardBody(String duration) {
-    return 'Sauti ya $duration itafutwa kabisa.';
-  }
 
   @override
   String recovery_unsavedCount(int count) {

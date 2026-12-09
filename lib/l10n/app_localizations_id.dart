@@ -2603,9 +2603,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_stageShortCombining => 'MENGGABUNGKAN';
 
   @override
-  String get recording_stageShortCompressing => 'MENGOMPRES';
-
-  @override
   String get recording_savedQualityReduced =>
       'Tersimpan. Kualitas suara mungkin menurun.';
 
@@ -2685,9 +2682,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_title => 'Pencerita';
 
   @override
-  String get storyteller_addNew => 'Tambah pencerita';
-
-  @override
   String get storyteller_createTitle => 'Pencerita baru';
 
   @override
@@ -2761,9 +2755,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyteller_deleteFailed => 'Tidak bisa menghapus. Coba lagi.';
 
   @override
-  String get storyteller_searchPlaceholder => 'Cari pencerita';
-
-  @override
   String get storyteller_empty => 'Belum ada pencerita';
 
   @override
@@ -2825,13 +2816,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get filters_sectionStatus => 'Status di perangkat ini';
-
-  @override
-  String get filters_sectionStatusHint =>
-      'Menyaring rekaman yang sudah tampil di layar. Berfungsi tanpa koneksi.';
-
-  @override
   String get filters_sectionGenre => 'Genre';
 
   @override
@@ -2839,22 +2823,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get filters_sectionUser => 'Direkam oleh';
-
-  @override
-  String get filters_sectionPendency => 'Yang menurut server masih kurang';
-
-  @override
-  String get filters_sectionPendencyHint =>
-      'Menanyakan ke server rekaman mana yang masih memerlukan detail. Perlu koneksi.';
-
-  @override
-  String get filter_apply => 'Terapkan';
-
-  @override
-  String get filter_reset => 'Atur ulang';
-
-  @override
-  String get filter_clearAll => 'Hapus semua';
 
   @override
   String get filter_userAll => 'Semua pengguna';
@@ -2866,15 +2834,6 @@ class AppLocalizationsId extends AppLocalizations {
   String filter_userYou(String email) {
     return 'Anda · $email';
   }
-
-  @override
-  String get filter_storytellerAll => 'Semua pencerita';
-
-  @override
-  String get filter_genreAll => 'Semua genre';
-
-  @override
-  String get filter_pendencyAll => 'Semua bidang';
 
   @override
   String filters_subcategoryOf(String genre) {
@@ -2967,23 +2926,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Hanya yang sudah punya akun di aplikasi yang muncul. Ketik minimal 2 huruf.';
 
   @override
-  String get recording_recoveryFailed => 'Pemulihan gagal';
-
-  @override
   String get a11y_startRecording => 'Mulai rekaman';
-
-  @override
-  String get a11y_createProject => 'Buat proyek';
 
   @override
   String get a11y_playAudio => 'Putar audio';
 
   @override
   String get a11y_pauseAudio => 'Jeda audio';
-
-  @override
-  String get a11y_minimapScrubber =>
-      'Ikhtisar audio. Ketuk atau seret untuk menuju suatu posisi.';
 
   @override
   String a11y_tabLabel(String label) {
@@ -3065,21 +3014,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_audioFileNotFound => 'File audio tidak ditemukan';
 
   @override
-  String get recovery_resume => 'Lanjutkan';
-
-  @override
   String get recovery_save => 'Simpan';
 
   @override
   String get recovery_discard => 'Buang';
-
-  @override
-  String get recovery_confirmDiscardTitle => 'Buang rekaman?';
-
-  @override
-  String recovery_confirmDiscardBody(String duration) {
-    return 'Audio $duration akan dihapus permanen.';
-  }
 
   @override
   String recovery_unsavedCount(int count) {

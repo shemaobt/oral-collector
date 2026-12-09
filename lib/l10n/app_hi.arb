@@ -684,7 +684,6 @@
   "recording_savingRecording": "सहेजा जा रहा है",
   "recording_dontCloseSaveNext": "ऐप बंद न करें। इसके बाद फ़ॉर्म खुलेगा।",
   "recording_stageShortCombining": "संयोजन",
-  "recording_stageShortCompressing": "संपीड़न",
   "recording_savedQualityReduced": "सहेज ली गई। हो सकता है आवाज़ की गुणवत्ता घट गई हो।",
   "recording_savingPleaseWait": "रिकॉर्डिंग सहेजी जा रही है। थोड़ा रुकें।",
   "profile_defaultMicrophone": "माइक्रोफ़ोन",
@@ -706,7 +705,6 @@
   "error_noPermission": "आपको यह कार्य करने की अनुमति नहीं है।",
   "error_generic": "कुछ गड़बड़ हो गई। कृपया बाद में पुनः प्रयास करें।",
   "storyteller_title": "कथाकार",
-  "storyteller_addNew": "कथाकार जोड़ें",
   "storyteller_createTitle": "नया कथाकार",
   "storyteller_editTitle": "कथाकार संपादित करें",
   "storyteller_speakerName": "नाम",
@@ -726,7 +724,6 @@
   "storyteller_delete": "कथाकार हटाएं",
   "storyteller_deleted": "कथाकार हटा दिया गया",
   "storyteller_deleteFailed": "हटाया नहीं जा सका। फिर से कोशिश करें।",
-  "storyteller_searchPlaceholder": "कथाकार खोजें",
   "storyteller_empty": "अभी तक कोई कथाकार नहीं",
   "storyteller_emptyDescription": "रिकॉर्डिंग को सौंपने के लिए प्रोजेक्ट हेतु एक कथाकार बनाएं।",
   "storyteller_offlineNoCache": "इंटरनेट नहीं है। जुड़ने पर कथावाचक दिखेंगे।",
@@ -759,16 +756,9 @@
       }
     }
   },
-  "filters_sectionStatus": "इस डिवाइस पर स्थिति",
-  "filters_sectionStatusHint": "स्क्रीन पर पहले से मौजूद रिकॉर्डिंग को छाँटता है। ऑफ़लाइन भी काम करता है।",
   "filters_sectionGenre": "शैली",
   "filters_sectionStoryteller": "कथाकार",
   "filters_sectionUser": "द्वारा रिकॉर्ड",
-  "filters_sectionPendency": "सर्वर के अनुसार क्या बाकी है",
-  "filters_sectionPendencyHint": "सर्वर से पूछता है कि किन रिकॉर्डिंग में अब भी विवरण बाकी हैं। इसके लिए कनेक्शन चाहिए।",
-  "filter_apply": "लागू करें",
-  "filter_reset": "रीसेट करें",
-  "filter_clearAll": "सभी साफ़ करें",
   "filter_userAll": "कोई भी उपयोगकर्ता",
   "filter_userSearchHint": "नाम या ईमेल से खोजें",
   "filter_userYou": "आप · {email}",
@@ -779,9 +769,6 @@
       }
     }
   },
-  "filter_storytellerAll": "कोई भी कथाकार",
-  "filter_genreAll": "कोई भी शैली",
-  "filter_pendencyAll": "कोई भी विवरण",
   "filters_subcategoryOf": "{genre} की उपश्रेणी",
   "filters_anySubcategory": "कोई भी",
   "filters_otherStoryteller": "अन्य",
@@ -808,9 +795,7 @@
   "invite_managerCan": "प्रबंधक आमंत्रित भी कर सकता है, टीम से हटा सकता है और परियोजना बदल सकता है।",
   "invite_failed": "आमंत्रित नहीं हो सका। फिर से कोशिश करें।",
   "invite_onlyAccounts": "केवल वही दिखते हैं जिनका ऐप में पहले से खाता है। कम से कम 2 अक्षर लिखें।",
-  "recording_recoveryFailed": "पुनर्प्राप्ति विफल",
   "a11y_startRecording": "रिकॉर्डिंग शुरू करें",
-  "a11y_createProject": "प्रोजेक्ट बनाएं",
   "a11y_playAudio": "ऑडियो चलाएं",
   "a11y_pauseAudio": "ऑडियो रोकें",
   "a11y_tabLabel": "{label} टैब",
@@ -840,7 +825,6 @@
       }
     }
   },
-  "a11y_minimapScrubber": "ऑडियो का अवलोकन। किसी स्थान पर जाने के लिए टैप करें या खींचें।",
   "projectSettings_noInternet": "इंटरनेट नहीं है",
   "projectSettings_noInternetDescription": "इंटरनेट वापस आने पर प्रोजेक्ट खुलेगा।",
   "recording_noAudioAvailable": "कोई ऑडियो उपलब्ध नहीं है",
@@ -851,18 +835,8 @@
   "a11y_recordingInProgress": "रिकॉर्डिंग जारी है, रोकने के लिए टैप करें",
   "a11y_recordingPaused": "रिकॉर्डिंग रोकी गई है, जारी रखने के लिए टैप करें",
   "recording_audioFileNotFound": "ऑडियो फ़ाइल नहीं मिली",
-  "recovery_resume": "जारी रखें",
   "recovery_save": "सहेजें",
   "recovery_discard": "हटाएँ",
-  "recovery_confirmDiscardTitle": "रिकॉर्डिंग हटाएँ?",
-  "recovery_confirmDiscardBody": "{duration} का ऑडियो स्थायी रूप से हटा दिया जाएगा।",
-  "@recovery_confirmDiscardBody": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_unsavedCount": "{count, plural, one{{count} रिकॉर्डिंग सहेजी नहीं गई} other{{count} रिकॉर्डिंग्स सहेजी नहीं गईं}}",
   "@recovery_unsavedCount": {
     "placeholders": {

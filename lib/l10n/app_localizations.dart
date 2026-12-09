@@ -4160,12 +4160,6 @@ abstract class AppLocalizations {
   /// **'COMBINING'**
   String get recording_stageShortCombining;
 
-  /// Short uppercase tag — compressing audio stage
-  ///
-  /// In en, this message translates to:
-  /// **'COMPRESSING'**
-  String get recording_stageShortCompressing;
-
   /// Quick notice when a stopped recording was saved with reduced sound quality
   ///
   /// In en, this message translates to:
@@ -4298,12 +4292,6 @@ abstract class AppLocalizations {
   /// **'Storytellers'**
   String get storyteller_title;
 
-  /// No description provided for @storyteller_addNew.
-  ///
-  /// In en, this message translates to:
-  /// **'Add storyteller'**
-  String get storyteller_addNew;
-
   /// No description provided for @storyteller_createTitle.
   ///
   /// In en, this message translates to:
@@ -4418,12 +4406,6 @@ abstract class AppLocalizations {
   /// **'Could not delete. Try again.'**
   String get storyteller_deleteFailed;
 
-  /// No description provided for @storyteller_searchPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Search storytellers'**
-  String get storyteller_searchPlaceholder;
-
   /// No description provided for @storyteller_empty.
   ///
   /// In en, this message translates to:
@@ -4532,18 +4514,6 @@ abstract class AppLocalizations {
   /// **'Remove the filter {name}'**
   String filters_removeFilter(String name);
 
-  /// Section header in the recordings filter sheet for the on-device status chips. Names the device because two of its chips (unclassified, missing description) read almost identically to the pendency chips below, and where the answer comes from is the only difference (ENG-383).
-  ///
-  /// In en, this message translates to:
-  /// **'Status on this device'**
-  String get filters_sectionStatus;
-
-  /// Supporting line under the status section header in the recordings filter sheet (ENG-383).
-  ///
-  /// In en, this message translates to:
-  /// **'Narrows the recordings already on screen. Works offline.'**
-  String get filters_sectionStatusHint;
-
   /// No description provided for @filters_sectionGenre.
   ///
   /// In en, this message translates to:
@@ -4562,36 +4532,6 @@ abstract class AppLocalizations {
   /// **'Recorded by'**
   String get filters_sectionUser;
 
-  /// Section header in the recordings filter sheet for the review-pendency filter. Names the server because the chips below repeat the wording of the status chips above in several languages (ENG-383).
-  ///
-  /// In en, this message translates to:
-  /// **'What the server says is missing'**
-  String get filters_sectionPendency;
-
-  /// Supporting line under the pendency section header in the recordings filter sheet (ENG-383).
-  ///
-  /// In en, this message translates to:
-  /// **'Asks the server which recordings still need details. Needs a connection.'**
-  String get filters_sectionPendencyHint;
-
-  /// No description provided for @filter_apply.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply'**
-  String get filter_apply;
-
-  /// No description provided for @filter_reset.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get filter_reset;
-
-  /// No description provided for @filter_clearAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear all'**
-  String get filter_clearAll;
-
   /// No description provided for @filter_userAll.
   ///
   /// In en, this message translates to:
@@ -4609,24 +4549,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You · {email}'**
   String filter_userYou(String email);
-
-  /// No description provided for @filter_storytellerAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Any storyteller'**
-  String get filter_storytellerAll;
-
-  /// No description provided for @filter_genreAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Any genre'**
-  String get filter_genreAll;
-
-  /// No description provided for @filter_pendencyAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Any field'**
-  String get filter_pendencyAll;
 
   /// No description provided for @filters_subcategoryOf.
   ///
@@ -4778,23 +4700,11 @@ abstract class AppLocalizations {
   /// **'Only people who already have an account in the app appear. Type at least 2 letters.'**
   String get invite_onlyAccounts;
 
-  /// No description provided for @recording_recoveryFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Recovery failed'**
-  String get recording_recoveryFailed;
-
   /// No description provided for @a11y_startRecording.
   ///
   /// In en, this message translates to:
   /// **'Start recording'**
   String get a11y_startRecording;
-
-  /// No description provided for @a11y_createProject.
-  ///
-  /// In en, this message translates to:
-  /// **'Create project'**
-  String get a11y_createProject;
 
   /// No description provided for @a11y_playAudio.
   ///
@@ -4807,12 +4717,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause audio'**
   String get a11y_pauseAudio;
-
-  /// No description provided for @a11y_minimapScrubber.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio overview. Tap or drag to navigate to a position.'**
-  String get a11y_minimapScrubber;
 
   /// No description provided for @a11y_tabLabel.
   ///
@@ -4952,12 +4856,6 @@ abstract class AppLocalizations {
   /// **'Audio file not found'**
   String get recording_audioFileNotFound;
 
-  /// No description provided for @recovery_resume.
-  ///
-  /// In en, this message translates to:
-  /// **'Resume'**
-  String get recovery_resume;
-
   /// No description provided for @recovery_save.
   ///
   /// In en, this message translates to:
@@ -4969,18 +4867,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get recovery_discard;
-
-  /// No description provided for @recovery_confirmDiscardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard recording?'**
-  String get recovery_confirmDiscardTitle;
-
-  /// No description provided for @recovery_confirmDiscardBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{duration} of audio will be permanently deleted.'**
-  String recovery_confirmDiscardBody(String duration);
 
   /// No description provided for @recovery_unsavedCount.
   ///

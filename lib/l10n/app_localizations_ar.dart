@@ -2718,9 +2718,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_stageShortCombining => 'الدمج';
 
   @override
-  String get recording_stageShortCompressing => 'الضغط';
-
-  @override
   String get recording_savedQualityReduced =>
       'تم الحفظ. ربما فقد الصوت بعض جودته.';
 
@@ -2796,9 +2793,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyteller_title => 'الرواة';
-
-  @override
-  String get storyteller_addNew => 'إضافة راوٍ';
 
   @override
   String get storyteller_createTitle => 'راوٍ جديد';
@@ -2877,9 +2871,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyteller_deleteFailed => 'تعذّر الحذف. حاول مرة أخرى.';
 
   @override
-  String get storyteller_searchPlaceholder => 'ابحث عن الرواة';
-
-  @override
   String get storyteller_empty => 'لا يوجد رواة بعد';
 
   @override
@@ -2940,13 +2931,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get filters_sectionStatus => 'الحالة على هذا الجهاز';
-
-  @override
-  String get filters_sectionStatusHint =>
-      'يصفّي التسجيلات الظاهرة على الشاشة. يعمل دون اتصال.';
-
-  @override
   String get filters_sectionGenre => 'النوع';
 
   @override
@@ -2954,22 +2938,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filters_sectionUser => 'مسجل بواسطة';
-
-  @override
-  String get filters_sectionPendency => 'ما ينقص بحسب الخادم';
-
-  @override
-  String get filters_sectionPendencyHint =>
-      'يسأل الخادم عن التسجيلات التي ما زالت تنقصها تفاصيل. يتطلب اتصالاً.';
-
-  @override
-  String get filter_apply => 'تطبيق';
-
-  @override
-  String get filter_reset => 'إعادة تعيين';
-
-  @override
-  String get filter_clearAll => 'مسح الكل';
 
   @override
   String get filter_userAll => 'أي مستخدم';
@@ -2981,15 +2949,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String filter_userYou(String email) {
     return 'أنت · $email';
   }
-
-  @override
-  String get filter_storytellerAll => 'أي راوٍ';
-
-  @override
-  String get filter_genreAll => 'أي نوع';
-
-  @override
-  String get filter_pendencyAll => 'أي حقل';
 
   @override
   String filters_subcategoryOf(String genre) {
@@ -3083,23 +3042,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يظهر إلا من لديه حساب في التطبيق. اكتب حرفين على الأقل.';
 
   @override
-  String get recording_recoveryFailed => 'فشل الاسترداد';
-
-  @override
   String get a11y_startRecording => 'بدء التسجيل';
-
-  @override
-  String get a11y_createProject => 'إنشاء مشروع';
 
   @override
   String get a11y_playAudio => 'تشغيل الصوت';
 
   @override
   String get a11y_pauseAudio => 'إيقاف الصوت مؤقتًا';
-
-  @override
-  String get a11y_minimapScrubber =>
-      'نظرة عامة على الصوت. انقر أو اسحب للانتقال إلى موضع.';
 
   @override
   String a11y_tabLabel(String label) {
@@ -3180,21 +3129,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_audioFileNotFound => 'لم يتم العثور على الملف الصوتي';
 
   @override
-  String get recovery_resume => 'استئناف';
-
-  @override
   String get recovery_save => 'حفظ';
 
   @override
   String get recovery_discard => 'تجاهل';
-
-  @override
-  String get recovery_confirmDiscardTitle => 'تجاهل التسجيل؟';
-
-  @override
-  String recovery_confirmDiscardBody(String duration) {
-    return 'سيتم حذف $duration من الصوت نهائيًا.';
-  }
 
   @override
   String recovery_unsavedCount(int count) {

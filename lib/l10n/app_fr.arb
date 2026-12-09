@@ -684,7 +684,6 @@
   "recording_savingRecording": "Sauvegarde",
   "recording_dontCloseSaveNext": "Ne fermez pas l'application. La fiche s'ouvre ensuite.",
   "recording_stageShortCombining": "ASSEMBLAGE",
-  "recording_stageShortCompressing": "COMPRESSION",
   "recording_savedQualityReduced": "Enregistré. Le son a peut-être perdu en qualité.",
   "recording_savingPleaseWait": "Sauvegarde de l'enregistrement. Patientez un peu.",
   "profile_defaultMicrophone": "Microphone",
@@ -706,7 +705,6 @@
   "error_noPermission": "Vous n'avez pas la permission d'effectuer cette action.",
   "error_generic": "Une erreur est survenue. Veuillez réessayer plus tard.",
   "storyteller_title": "Narrateurs",
-  "storyteller_addNew": "Ajouter un narrateur",
   "storyteller_createTitle": "Nouveau narrateur",
   "storyteller_editTitle": "Modifier le narrateur",
   "storyteller_speakerName": "Nom",
@@ -726,7 +724,6 @@
   "storyteller_delete": "Supprimer le narrateur",
   "storyteller_deleted": "Narrateur supprimé",
   "storyteller_deleteFailed": "Suppression impossible. Réessayez.",
-  "storyteller_searchPlaceholder": "Rechercher des narrateurs",
   "storyteller_empty": "Aucun narrateur pour le moment",
   "storyteller_emptyDescription": "Créez un narrateur pour ce projet afin de l’attribuer à des enregistrements.",
   "storyteller_offlineNoCache": "Pas d’internet. Les narrateurs apparaissent dès que vous êtes connecté.",
@@ -759,16 +756,9 @@
       }
     }
   },
-  "filters_sectionStatus": "État sur cet appareil",
-  "filters_sectionStatusHint": "Filtre les enregistrements déjà affichés. Fonctionne hors ligne.",
   "filters_sectionGenre": "Genre",
   "filters_sectionStoryteller": "Narrateur",
   "filters_sectionUser": "Enregistré par",
-  "filters_sectionPendency": "Ce qui manque, selon le serveur",
-  "filters_sectionPendencyHint": "Demande au serveur quels enregistrements manquent encore de détails. Nécessite une connexion.",
-  "filter_apply": "Appliquer",
-  "filter_reset": "Réinitialiser",
-  "filter_clearAll": "Tout effacer",
   "filter_userAll": "N'importe quel utilisateur",
   "filter_userSearchHint": "Rechercher par nom ou e-mail",
   "filter_userYou": "Vous · {email}",
@@ -779,9 +769,6 @@
       }
     }
   },
-  "filter_storytellerAll": "N'importe quel narrateur",
-  "filter_genreAll": "N'importe quel genre",
-  "filter_pendencyAll": "N'importe quel champ",
   "filters_subcategoryOf": "Sous-catégorie de {genre}",
   "filters_anySubcategory": "N'importe laquelle",
   "filters_otherStoryteller": "Autre",
@@ -808,9 +795,7 @@
   "invite_managerCan": "Le gestionnaire peut aussi inviter, retirer de l’équipe et modifier le projet.",
   "invite_failed": "Impossible d’inviter. Réessayez.",
   "invite_onlyAccounts": "Seules les personnes ayant déjà un compte apparaissent. Écrivez au moins 2 lettres.",
-  "recording_recoveryFailed": "Échec de la récupération",
   "a11y_startRecording": "Démarrer l'enregistrement",
-  "a11y_createProject": "Créer un projet",
   "a11y_playAudio": "Lire l'audio",
   "a11y_pauseAudio": "Mettre l'audio en pause",
   "a11y_tabLabel": "Onglet {label}",
@@ -840,7 +825,6 @@
       }
     }
   },
-  "a11y_minimapScrubber": "Aperçu de l'audio. Appuyez ou faites glisser pour aller à une position.",
   "projectSettings_noInternet": "Pas d'internet",
   "projectSettings_noInternetDescription": "Le projet s'ouvrira quand internet reviendra.",
   "recording_noAudioAvailable": "Aucun audio disponible",
@@ -851,18 +835,8 @@
   "a11y_recordingInProgress": "Enregistrement en cours, appuyez pour mettre en pause",
   "a11y_recordingPaused": "Enregistrement en pause, appuyez pour reprendre",
   "recording_audioFileNotFound": "Fichier audio introuvable",
-  "recovery_resume": "Reprendre",
   "recovery_save": "Enregistrer",
   "recovery_discard": "Supprimer",
-  "recovery_confirmDiscardTitle": "Supprimer l'enregistrement ?",
-  "recovery_confirmDiscardBody": "{duration} d'audio seront définitivement supprimés.",
-  "@recovery_confirmDiscardBody": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_unsavedCount": "{count, plural, one{{count} enregistrement non sauvegardé} other{{count} enregistrements non sauvegardés}}",
   "@recovery_unsavedCount": {
     "placeholders": {

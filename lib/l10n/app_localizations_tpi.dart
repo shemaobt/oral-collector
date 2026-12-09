@@ -2605,9 +2605,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_stageShortCombining => 'BUNGIM';
 
   @override
-  String get recording_stageShortCompressing => 'PRESIM';
-
-  @override
   String get recording_savedQualityReduced =>
       'Em i sevim pinis. Ating saun i no gutpela olsem bipo.';
 
@@ -2686,9 +2683,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_title => 'Ol stori man';
 
   @override
-  String get storyteller_addNew => 'Putim stori man';
-
-  @override
   String get storyteller_createTitle => 'Nupela stori man';
 
   @override
@@ -2762,9 +2756,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get storyteller_deleteFailed => 'I no inap rausim. Traim gen.';
 
   @override
-  String get storyteller_searchPlaceholder => 'Painim ol stori man';
-
-  @override
   String get storyteller_empty => 'I no gat stori man yet';
 
   @override
@@ -2826,13 +2817,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get filters_sectionStatus => 'Stetas long dispela masin';
-
-  @override
-  String get filters_sectionStatusHint =>
-      'Em i filtaim ol rekoding i stap pinis long skrin. Em i wok tu taim i no gat net.';
-
-  @override
   String get filters_sectionGenre => 'Kain stori';
 
   @override
@@ -2840,22 +2824,6 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get filters_sectionUser => 'Husat i rekodim';
-
-  @override
-  String get filters_sectionPendency => 'Wanem samting Sever i tok i sot yet';
-
-  @override
-  String get filters_sectionPendencyHint =>
-      'Em i askim Sever long wanem ol rekoding i sot yet long ol tok. Yu mas gat net.';
-
-  @override
-  String get filter_apply => 'Wokim';
-
-  @override
-  String get filter_reset => 'Stretim gen';
-
-  @override
-  String get filter_clearAll => 'Klinim olgeta';
 
   @override
   String get filter_userAll => 'Wanem yusa';
@@ -2867,15 +2835,6 @@ class AppLocalizationsTpi extends AppLocalizations {
   String filter_userYou(String email) {
     return 'Yu · $email';
   }
-
-  @override
-  String get filter_storytellerAll => 'Wanem stori man';
-
-  @override
-  String get filter_genreAll => 'Wanem kain stori';
-
-  @override
-  String get filter_pendencyAll => 'Wanem samting';
 
   @override
   String filters_subcategoryOf(String genre) {
@@ -2967,23 +2926,13 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Ol man i gat akaun long app pinis tasol bai kamap. Raitim 2 leta o moa.';
 
   @override
-  String get recording_recoveryFailed => 'Kamap bek i bagarap';
-
-  @override
   String get a11y_startRecording => 'Kirapim rekoding';
-
-  @override
-  String get a11y_createProject => 'Wokim projek';
 
   @override
   String get a11y_playAudio => 'Plei sat';
 
   @override
   String get a11y_pauseAudio => 'Holim sat';
-
-  @override
-  String get a11y_minimapScrubber =>
-      'Piksa bilong olgeta sat. Klikim o pulim bilong go long wanpela hap.';
 
   @override
   String a11y_tabLabel(String label) {
@@ -3065,21 +3014,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get recording_audioFileNotFound => 'I no lukim sat fail';
 
   @override
-  String get recovery_resume => 'Statim gen';
-
-  @override
   String get recovery_save => 'Sevim';
 
   @override
   String get recovery_discard => 'Rausim';
-
-  @override
-  String get recovery_confirmDiscardTitle => 'Rausim rekoding?';
-
-  @override
-  String recovery_confirmDiscardBody(String duration) {
-    return '$duration bilong audio bai lus olgeta.';
-  }
 
   @override
   String recovery_unsavedCount(int count) {

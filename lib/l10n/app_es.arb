@@ -684,7 +684,6 @@
   "recording_savingRecording": "Guardando",
   "recording_dontCloseSaveNext": "No cierres la app. La ficha se abre enseguida.",
   "recording_stageShortCombining": "COMBINANDO",
-  "recording_stageShortCompressing": "COMPRIMIENDO",
   "recording_savedQualityReduced": "Guardada. El sonido puede haber perdido calidad.",
   "recording_savingPleaseWait": "Guardando la grabación. Espera un poco.",
   "profile_defaultMicrophone": "Micrófono",
@@ -706,7 +705,6 @@
   "error_noPermission": "No tienes permiso para realizar esta acción.",
   "error_generic": "Algo salió mal. Inténtalo más tarde.",
   "storyteller_title": "Narradores",
-  "storyteller_addNew": "Añadir narrador",
   "storyteller_createTitle": "Nuevo narrador",
   "storyteller_editTitle": "Editar narrador",
   "storyteller_speakerName": "Nombre",
@@ -726,7 +724,6 @@
   "storyteller_delete": "Eliminar narrador",
   "storyteller_deleted": "Narrador eliminado",
   "storyteller_deleteFailed": "No se pudo eliminar. Inténtelo de nuevo.",
-  "storyteller_searchPlaceholder": "Buscar narradores",
   "storyteller_empty": "Aún no hay narradores",
   "storyteller_emptyDescription": "Crea un narrador para el proyecto y asígnalo a las grabaciones.",
   "storyteller_offlineNoCache": "Sin internet. Los narradores aparecen cuando te conectes.",
@@ -759,16 +756,9 @@
       }
     }
   },
-  "filters_sectionStatus": "Estado en este dispositivo",
-  "filters_sectionStatusHint": "Filtra las grabaciones que ya están en pantalla. Funciona sin conexión.",
   "filters_sectionGenre": "Género",
   "filters_sectionStoryteller": "Narrador",
   "filters_sectionUser": "Grabado por",
-  "filters_sectionPendency": "Lo que el servidor dice que falta",
-  "filters_sectionPendencyHint": "Pregunta al servidor qué grabaciones todavía necesitan detalles. Requiere conexión.",
-  "filter_apply": "Aplicar",
-  "filter_reset": "Restablecer",
-  "filter_clearAll": "Borrar todo",
   "filter_userAll": "Cualquier usuario",
   "filter_userSearchHint": "Buscar por nombre o correo",
   "filter_userYou": "Tú · {email}",
@@ -779,9 +769,6 @@
       }
     }
   },
-  "filter_storytellerAll": "Cualquier narrador",
-  "filter_genreAll": "Cualquier género",
-  "filter_pendencyAll": "Cualquier campo",
   "filters_subcategoryOf": "Subcategoría de {genre}",
   "filters_anySubcategory": "Cualquiera",
   "filters_otherStoryteller": "Otro",
@@ -808,9 +795,7 @@
   "invite_managerCan": "El gestor también invita, saca del equipo y edita el proyecto.",
   "invite_failed": "No se pudo invitar. Inténtalo de nuevo.",
   "invite_onlyAccounts": "Solo aparece quien ya tiene cuenta en la app. Escribe al menos 2 letras.",
-  "recording_recoveryFailed": "Error en la recuperación",
   "a11y_startRecording": "Iniciar grabación",
-  "a11y_createProject": "Crear proyecto",
   "a11y_playAudio": "Reproducir audio",
   "a11y_pauseAudio": "Pausar audio",
   "a11y_tabLabel": "Pestaña {label}",
@@ -840,7 +825,6 @@
       }
     }
   },
-  "a11y_minimapScrubber": "Vista general del audio. Toca o arrastra para ir a una posición.",
   "projectSettings_noInternet": "Sin internet",
   "projectSettings_noInternetDescription": "El proyecto se abre cuando vuelva internet.",
   "recording_noAudioAvailable": "No hay audio disponible",
@@ -851,18 +835,8 @@
   "a11y_recordingInProgress": "Grabación en curso, toca para pausar",
   "a11y_recordingPaused": "Grabación en pausa, toca para reanudar",
   "recording_audioFileNotFound": "Archivo de audio no encontrado",
-  "recovery_resume": "Continuar",
   "recovery_save": "Guardar",
   "recovery_discard": "Descartar",
-  "recovery_confirmDiscardTitle": "¿Descartar grabación?",
-  "recovery_confirmDiscardBody": "Se eliminarán permanentemente {duration} de audio.",
-  "@recovery_confirmDiscardBody": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_unsavedCount": "{count, plural, =1{1 grabación sin guardar} other{{count} grabaciones sin guardar}}",
   "@recovery_unsavedCount": {
     "placeholders": {

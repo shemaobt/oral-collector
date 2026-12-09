@@ -2487,9 +2487,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_stageShortCombining => '合并中';
 
   @override
-  String get recording_stageShortCompressing => '压缩中';
-
-  @override
   String get recording_savedQualityReduced => '已保存。音质可能有所下降。';
 
   @override
@@ -2554,9 +2551,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyteller_title => '讲述者';
-
-  @override
-  String get storyteller_addNew => '添加讲述者';
 
   @override
   String get storyteller_createTitle => '新讲述者';
@@ -2631,9 +2625,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyteller_deleteFailed => '删除失败。请重试。';
 
   @override
-  String get storyteller_searchPlaceholder => '搜索讲述者';
-
-  @override
   String get storyteller_empty => '暂无讲述者';
 
   @override
@@ -2692,12 +2683,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get filters_sectionStatus => '本机状态';
-
-  @override
-  String get filters_sectionStatusHint => '筛选屏幕上已有的录音。离线也能用。';
-
-  @override
   String get filters_sectionGenre => '类型';
 
   @override
@@ -2705,21 +2690,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filters_sectionUser => '录制者';
-
-  @override
-  String get filters_sectionPendency => '服务器提示还缺什么';
-
-  @override
-  String get filters_sectionPendencyHint => '向服务器查询哪些录音还缺少信息。需要联网。';
-
-  @override
-  String get filter_apply => '应用';
-
-  @override
-  String get filter_reset => '重置';
-
-  @override
-  String get filter_clearAll => '清除全部';
 
   @override
   String get filter_userAll => '任意用户';
@@ -2731,15 +2701,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String filter_userYou(String email) {
     return '你 · $email';
   }
-
-  @override
-  String get filter_storytellerAll => '任意讲述者';
-
-  @override
-  String get filter_genreAll => '任意类型';
-
-  @override
-  String get filter_pendencyAll => '任意字段';
 
   @override
   String filters_subcategoryOf(String genre) {
@@ -2828,22 +2789,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invite_onlyAccounts => '这里只显示已有应用账户的人。请至少输入 2 个字。';
 
   @override
-  String get recording_recoveryFailed => '恢复失败';
-
-  @override
   String get a11y_startRecording => '开始录音';
-
-  @override
-  String get a11y_createProject => '创建项目';
 
   @override
   String get a11y_playAudio => '播放音频';
 
   @override
   String get a11y_pauseAudio => '暂停音频';
-
-  @override
-  String get a11y_minimapScrubber => '音频概览。点击或拖动以跳转到某个位置。';
 
   @override
   String a11y_tabLabel(String label) {
@@ -2919,21 +2871,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_audioFileNotFound => '未找到音频文件';
 
   @override
-  String get recovery_resume => '继续';
-
-  @override
   String get recovery_save => '保存';
 
   @override
   String get recovery_discard => '丢弃';
-
-  @override
-  String get recovery_confirmDiscardTitle => '丢弃录音？';
-
-  @override
-  String recovery_confirmDiscardBody(String duration) {
-    return '$duration 的音频将被永久删除。';
-  }
 
   @override
   String recovery_unsavedCount(int count) {

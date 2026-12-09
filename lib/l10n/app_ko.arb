@@ -684,7 +684,6 @@
   "recording_savingRecording": "저장 중",
   "recording_dontCloseSaveNext": "앱을 닫지 마세요. 곧 기록지가 열려요.",
   "recording_stageShortCombining": "결합 중",
-  "recording_stageShortCompressing": "압축 중",
   "recording_savedQualityReduced": "저장했어요. 음질이 떨어졌을 수 있어요.",
   "recording_savingPleaseWait": "녹음을 저장하는 중이에요. 잠시만 기다려 주세요.",
   "profile_defaultMicrophone": "마이크",
@@ -706,7 +705,6 @@
   "error_noPermission": "이 작업을 수행할 권한이 없습니다.",
   "error_generic": "문제가 발생했습니다. 나중에 다시 시도해 주세요.",
   "storyteller_title": "화자",
-  "storyteller_addNew": "화자 추가",
   "storyteller_createTitle": "새 화자",
   "storyteller_editTitle": "화자 편집",
   "storyteller_speakerName": "이름",
@@ -726,7 +724,6 @@
   "storyteller_delete": "화자 삭제",
   "storyteller_deleted": "화자를 삭제했습니다",
   "storyteller_deleteFailed": "삭제하지 못했습니다. 다시 시도해 주세요.",
-  "storyteller_searchPlaceholder": "화자 검색",
   "storyteller_empty": "아직 화자가 없습니다",
   "storyteller_emptyDescription": "프로젝트에 화자를 생성하여 녹음에 할당하세요.",
   "storyteller_offlineNoCache": "인터넷이 없습니다. 연결하면 화자가 나타납니다.",
@@ -759,16 +756,9 @@
       }
     }
   },
-  "filters_sectionStatus": "이 기기의 상태",
-  "filters_sectionStatusHint": "화면에 이미 있는 녹음을 걸러 냅니다. 오프라인에서도 됩니다.",
   "filters_sectionGenre": "장르",
   "filters_sectionStoryteller": "화자",
   "filters_sectionUser": "녹음자",
-  "filters_sectionPendency": "서버가 알려주는 미완성 항목",
-  "filters_sectionPendencyHint": "어떤 녹음에 아직 정보가 빠져 있는지 서버에 물어봅니다. 연결이 필요합니다.",
-  "filter_apply": "적용",
-  "filter_reset": "재설정",
-  "filter_clearAll": "모두 지우기",
   "filter_userAll": "모든 사용자",
   "filter_userSearchHint": "이름 또는 이메일로 검색",
   "filter_userYou": "나 · {email}",
@@ -779,9 +769,6 @@
       }
     }
   },
-  "filter_storytellerAll": "모든 화자",
-  "filter_genreAll": "모든 장르",
-  "filter_pendencyAll": "모든 항목",
   "filters_subcategoryOf": "{genre} 하위 분류",
   "filters_anySubcategory": "전체",
   "filters_otherStoryteller": "다른 화자",
@@ -808,9 +795,7 @@
   "invite_managerCan": "관리자는 초대하고, 팀에서 내보내고, 프로젝트를 수정할 수도 있습니다.",
   "invite_failed": "초대하지 못했습니다. 다시 시도하세요.",
   "invite_onlyAccounts": "앱에 이미 계정이 있는 사람만 표시됩니다. 2글자 이상 입력하세요.",
-  "recording_recoveryFailed": "복구 실패",
   "a11y_startRecording": "녹음 시작",
-  "a11y_createProject": "프로젝트 만들기",
   "a11y_playAudio": "오디오 재생",
   "a11y_pauseAudio": "오디오 일시정지",
   "a11y_tabLabel": "{label} 탭",
@@ -840,7 +825,6 @@
       }
     }
   },
-  "a11y_minimapScrubber": "오디오 개요. 탭하거나 드래그하여 원하는 위치로 이동합니다.",
   "projectSettings_noInternet": "인터넷 없음",
   "projectSettings_noInternetDescription": "인터넷이 다시 연결되면 프로젝트가 열립니다.",
   "recording_noAudioAvailable": "사용 가능한 오디오가 없습니다",
@@ -851,18 +835,8 @@
   "a11y_recordingInProgress": "녹음 중, 일시정지하려면 탭하세요",
   "a11y_recordingPaused": "녹음 일시정지됨, 다시 시작하려면 탭하세요",
   "recording_audioFileNotFound": "오디오 파일을 찾을 수 없음",
-  "recovery_resume": "계속",
   "recovery_save": "저장",
   "recovery_discard": "삭제",
-  "recovery_confirmDiscardTitle": "녹음을 삭제하시겠습니까?",
-  "recovery_confirmDiscardBody": "{duration} 분량의 오디오가 영구히 삭제됩니다.",
-  "@recovery_confirmDiscardBody": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_unsavedCount": "{count, plural, other{저장되지 않은 녹음 {count}개}}",
   "@recovery_unsavedCount": {
     "placeholders": {

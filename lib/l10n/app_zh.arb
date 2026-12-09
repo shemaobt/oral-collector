@@ -729,7 +729,6 @@
   "recording_savingRecording": "正在保存",
   "recording_dontCloseSaveNext": "请不要关闭应用，表单马上打开。",
   "recording_stageShortCombining": "合并中",
-  "recording_stageShortCompressing": "压缩中",
   "recording_savedQualityReduced": "已保存。音质可能有所下降。",
   "recording_savingPleaseWait": "正在保存录音，请稍等。",
   "profile_defaultMicrophone": "麦克风",
@@ -751,7 +750,6 @@
   "error_noPermission": "您没有执行此操作的权限。",
   "error_generic": "出了点问题。请稍后重试。",
   "storyteller_title": "讲述者",
-  "storyteller_addNew": "添加讲述者",
   "storyteller_createTitle": "新讲述者",
   "storyteller_editTitle": "编辑讲述者",
   "storyteller_speakerName": "姓名",
@@ -771,7 +769,6 @@
   "storyteller_delete": "删除讲述者",
   "storyteller_deleted": "讲述者已删除",
   "storyteller_deleteFailed": "删除失败。请重试。",
-  "storyteller_searchPlaceholder": "搜索讲述者",
   "storyteller_empty": "暂无讲述者",
   "storyteller_emptyDescription": "为项目创建讲述者以分配到录音。",
   "storyteller_offlineNoCache": "没有网络。连接后会显示讲述人。",
@@ -804,16 +801,9 @@
       }
     }
   },
-  "filters_sectionStatus": "本机状态",
-  "filters_sectionStatusHint": "筛选屏幕上已有的录音。离线也能用。",
   "filters_sectionGenre": "类型",
   "filters_sectionStoryteller": "讲述者",
   "filters_sectionUser": "录制者",
-  "filters_sectionPendency": "服务器提示还缺什么",
-  "filters_sectionPendencyHint": "向服务器查询哪些录音还缺少信息。需要联网。",
-  "filter_apply": "应用",
-  "filter_reset": "重置",
-  "filter_clearAll": "清除全部",
   "filter_userAll": "任意用户",
   "filter_userSearchHint": "按姓名或邮箱搜索",
   "filter_userYou": "你 · {email}",
@@ -824,9 +814,6 @@
       }
     }
   },
-  "filter_storytellerAll": "任意讲述者",
-  "filter_genreAll": "任意类型",
-  "filter_pendencyAll": "任意字段",
   "filters_subcategoryOf": "{genre}子类别",
   "filters_anySubcategory": "任意",
   "filters_otherStoryteller": "其他",
@@ -853,9 +840,7 @@
   "invite_managerCan": "管理员还可以邀请成员、将人移出团队并编辑项目。",
   "invite_failed": "无法邀请。请重试。",
   "invite_onlyAccounts": "这里只显示已有应用账户的人。请至少输入 2 个字。",
-  "recording_recoveryFailed": "恢复失败",
   "a11y_startRecording": "开始录音",
-  "a11y_createProject": "创建项目",
   "a11y_playAudio": "播放音频",
   "a11y_pauseAudio": "暂停音频",
   "a11y_tabLabel": "{label} 选项卡",
@@ -885,7 +870,6 @@
       }
     }
   },
-  "a11y_minimapScrubber": "音频概览。点击或拖动以跳转到某个位置。",
   "projectSettings_noInternet": "没有网络",
   "projectSettings_noInternetDescription": "网络恢复后项目就会打开。",
   "recording_noAudioAvailable": "没有可用的音频",
@@ -896,18 +880,8 @@
   "a11y_recordingInProgress": "正在录音，点击暂停",
   "a11y_recordingPaused": "录音已暂停，点击继续",
   "recording_audioFileNotFound": "未找到音频文件",
-  "recovery_resume": "继续",
   "recovery_save": "保存",
   "recovery_discard": "丢弃",
-  "recovery_confirmDiscardTitle": "丢弃录音？",
-  "recovery_confirmDiscardBody": "{duration} 的音频将被永久删除。",
-  "@recovery_confirmDiscardBody": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_unsavedCount": "{count, plural, other{{count} 条录音未保存}}",
   "@recovery_unsavedCount": {
     "placeholders": {
