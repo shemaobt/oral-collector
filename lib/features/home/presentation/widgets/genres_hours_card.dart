@@ -31,7 +31,7 @@ class GenresHoursCard extends StatelessWidget {
   });
 
   final List<Genre> genres;
-  final Map<String, GenreStat> stats;
+  final Map<String, GenreStat>? stats;
   final double totalSeconds;
   final EdgeInsetsGeometry padding;
   final bool fill;
@@ -46,8 +46,10 @@ class GenresHoursCard extends StatelessWidget {
       for (final g in genres)
         if (g.id != kUnclassifiedGenreId) g,
     ];
+    final known = stats;
     final seconds = [
-      for (final g in shown) stats[g.id]?.totalDurationSeconds ?? 0.0,
+      for (final g in shown)
+        known == null ? null : known[g.id]?.totalDurationSeconds ?? 0.0,
     ];
     final hoursStyle = text.bodyLarge?.copyWith(
       fontSize: 15,
@@ -61,7 +63,7 @@ class GenresHoursCard extends StatelessWidget {
         children: [
           SectionHeader(
             title: l10n.home_genres,
-            trailing: shown.isEmpty
+            trailing: shown.isEmpty || known == null
                 ? null
                 : Text(formatHoursMinutes(totalSeconds), style: hoursStyle),
           ),
@@ -87,13 +89,15 @@ class GenresHoursCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         AppShareBar(
-                          parts: [
-                            for (var i = 0; i < shown.length; i++)
-                              AppSharePart(
-                                seconds[i],
-                                tones[i % _discTones.length].disc,
-                              ),
-                          ],
+                          parts: known == null
+                              ? [AppSharePart(0, colors.border)]
+                              : [
+                                  for (var i = 0; i < shown.length; i++)
+                                    AppSharePart(
+                                      seconds[i]!,
+                                      tones[i % _discTones.length].disc,
+                                    ),
+                                ],
                         ),
                         const SizedBox(height: SpacingScale.s8),
                         for (var i = 0; i < shown.length; i++)
@@ -130,7 +134,7 @@ class _GenreHoursRow extends StatelessWidget {
   final String name;
   final Sign sign;
   final DiscTone tone;
-  final double seconds;
+  final double? seconds;
   final TextStyle? hoursStyle;
 
   @override
@@ -139,8 +143,11 @@ class _GenreHoursRow extends StatelessWidget {
     final nameStyle = Theme.of(
       context,
     ).textTheme.bodyLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w500);
+    final seconds = this.seconds;
     return Semantics(
-      label: '$name, ${spokenHoursMinutes(l10n, seconds)}',
+      label: seconds == null
+          ? name
+          : '$name, ${spokenHoursMinutes(l10n, seconds)}',
       excludeSemantics: true,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: SpacingScale.s40),
@@ -153,7 +160,9 @@ class _GenreHoursRow extends StatelessWidget {
               Expanded(
                 child: NameAndState(
                   name: Text(name, style: nameStyle),
-                  state: Text(formatHoursMinutes(seconds), style: hoursStyle),
+                  state: seconds == null
+                      ? null
+                      : Text(formatHoursMinutes(seconds), style: hoursStyle),
                 ),
               ),
             ],

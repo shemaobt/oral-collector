@@ -13,6 +13,7 @@ import 'package:oral_collector/core/l10n/locale_provider.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/router/app_router.dart';
+import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/genre/data/genre_cache.dart';
 import 'package:oral_collector/features/genre/data/providers.dart';
@@ -48,6 +49,7 @@ import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+import 'package:oral_collector/shared/widgets/app_share_bar.dart';
 import 'package:oral_collector/shared/widgets/quiet_line.dart';
 import 'package:oral_collector/shared/widgets/status_banner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -90,6 +92,7 @@ class _GenresLoading extends GenreNotifier {
 class _ServerHours extends StatsNotifier {
   @override
   StatsState build() => StatsState(
+    answeredFor: project.id,
     genreStats: {
       for (final (id, seconds) in _serverHours)
         id: GenreStat(
@@ -255,6 +258,8 @@ class _Checks implements GenreRepository, GenreCache, StatsRepository {
   Completer<void>? slowGenres;
   Completer<void>? slowStats;
   bool down = false;
+  bool statsDown = false;
+  Map<String, GenreStat> hours = const {};
 
   Future<void> _answer(Completer<void>? slow) async {
     if (slow case final held?) await held.future;
@@ -270,7 +275,8 @@ class _Checks implements GenreRepository, GenreCache, StatsRepository {
   @override
   Future<Map<String, GenreStat>> fetchGenreStats(String projectId) async {
     await _answer(slowStats);
-    return const {};
+    if (statsDown) throw const ServerException(statusCode: 503);
+    return hours;
   }
 
   @override
@@ -342,6 +348,7 @@ Future<ProviderContainer> _homeWith(
   _Wire? wire,
   bool connectivityKnown = true,
   bool web = false,
+  StatsNotifier Function() stats = _NoStats.new,
 }) {
   SharedPreferences.setMockInitialValues({});
   return pumpApp(
@@ -367,7 +374,7 @@ Future<ProviderContainer> _homeWith(
         statsRepositoryProvider.overrideWithValue(checks),
       ] else ...[
         if (cache != null) genreNotifierProvider.overrideWith(_Genres.new),
-        statsNotifierProvider.overrideWith(_NoStats.new),
+        statsNotifierProvider.overrideWith(stats),
       ],
       localeProvider.overrideWith(_English.new),
       projectNotifierProvider.overrideWith(ProjectNotifier.new),
@@ -658,6 +665,7 @@ void main() {
         _Server(joined: [project], invited: false)..down = true,
         cache: _Held(),
         home: const HomeState(totalDuration: 41400),
+        stats: _ServerHours.new,
       );
       await tester.scrollUntilVisible(find.text('11 h 30 min'), 200);
 
@@ -677,6 +685,7 @@ void main() {
       server,
       cache: _Held(),
       home: const HomeState(totalDuration: 41400),
+      stats: _ServerHours.new,
       settled: false,
     );
     await tester.pump(const Duration(milliseconds: 300));
@@ -707,6 +716,84 @@ void main() {
     expect(find.byType(HomeStillCard), findsNothing);
     expect(find.text('Narrative'), findsOneWidget);
     expect(find.text('0 min'), findsWidgets);
+  });
+
+  group('hours not known', () {
+    void expectNoHours(WidgetTester tester) {
+      expect(find.text('Narrative'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'\d+ (h|min)')), findsNothing);
+      expect(find.bySemanticsLabel('Narrative'), findsOneWidget);
+      final bar = find.descendant(
+        of: find.byType(AppShareBar),
+        matching: find.byType(DecoratedBox),
+      );
+      expect(
+        (tester.widget<DecoratedBox>(bar).decoration as BoxDecoration).color,
+        AppColors.light.border,
+      );
+    }
+
+    Future<void> pull(WidgetTester tester) async {
+      await tester.fling(find.text(project.name), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a failed load shows no figure, and a later one brings them', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final checks = _Checks()..statsDown = true;
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: checks,
+        home: const HomeState(totalDuration: 600),
+      );
+      expectNoHours(tester);
+
+      checks.statsDown = false;
+      await pull(tester);
+
+      expect(find.text('10 min'), findsOneWidget);
+      expect(find.text('0 min'), findsNWidgets(_genreNames.length));
+      semantics.dispose();
+    });
+
+    testWidgets('no internet and no hours held: no figure', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        online: false,
+      );
+
+      expectNoHours(tester);
+      semantics.dispose();
+    });
+
+    testWidgets('hours held stay when a later load fails', (tester) async {
+      final checks = _Checks()
+        ..hours = const {
+          'n': GenreStat(
+            genreId: 'n',
+            totalDurationSeconds: 7200,
+            recordingCount: 1,
+          ),
+        };
+      await _homeWith(
+        tester,
+        _Server(joined: [project], invited: false),
+        cache: _Held(),
+        checks: checks,
+      );
+
+      checks.statsDown = true;
+      await pull(tester);
+
+      expect(find.text('2 h'), findsOneWidget);
+    });
   });
 
   group('puxar', () {
