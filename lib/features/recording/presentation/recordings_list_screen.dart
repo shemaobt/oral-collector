@@ -422,10 +422,12 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     // search sieve emptying the list is this device's doing, and blaming the
     // connection for it sends the user looking for a signal they do not need.
     final missingView = listState.view == RecordingsView.missing;
-    final pendencyUnanswered =
-        missingView &&
-        listState.viewIsEmpty &&
-        (isOffline || listState.fetchFailed);
+    final unanswered =
+        (isOffline || listState.fetchFailed) &&
+        (missingView
+            ? listState.viewIsEmpty
+            : listState.view == RecordingsView.all &&
+                  listState.recordings.isEmpty);
     final waiting = listState.view == RecordingsView.waiting;
     if (!listState.loading) _answeredEmpty = listState.projectIsEmpty;
     final projectIsEmpty =
@@ -449,7 +451,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                 listState,
                 activeProject.id,
                 offline: isOffline,
-                unanswered: pendencyUnanswered,
+                unanswered: unanswered,
                 projectIsEmpty: projectIsEmpty,
               )
             : CustomScrollView(
@@ -591,8 +593,11 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                       ? const SliverToBoxAdapter(child: SizedBox.shrink())
                       : filtered.isEmpty
                       ? SliverFillRemaining(
-                          child: pendencyUnanswered
-                              ? _MissingUnanswered(offline: isOffline)
+                          child: unanswered
+                              ? _Unanswered(
+                                  offline: isOffline,
+                                  missing: missingView,
+                                )
                               : _emptyList(
                                   context,
                                   narrowed: listState.narrowed,
@@ -805,7 +810,10 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                 : shown.isEmpty
                 ? SliverFillRemaining(
                     child: unanswered
-                        ? _MissingUnanswered(offline: offline)
+                        ? _Unanswered(
+                            offline: offline,
+                            missing: state.view == RecordingsView.missing,
+                          )
                         : projectIsEmpty
                         ? Align(
                             alignment: Alignment.topCenter,
@@ -1043,15 +1051,27 @@ class _SearchField extends StatelessWidget {
 EdgeInsets _emptyPadding(BuildContext context) =>
     EdgeInsets.fromLTRB(26, 0, 26, 60 + AppShell.scrollPaddingFor(context));
 
-class _MissingUnanswered extends ConsumerWidget {
-  const _MissingUnanswered({required this.offline});
+class _Unanswered extends ConsumerWidget {
+  const _Unanswered({required this.offline, required this.missing});
 
   final bool offline;
+  final bool missing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final notifier = ref.read(recordingsListNotifierProvider.notifier);
+    if (!missing) {
+      return Center(
+        child: SingleChildScrollView(
+          padding: _emptyPadding(context),
+          child: HomeNotLoaded(
+            message: offline ? l10n.home_offline : null,
+            onRetry: notifier.fetchRecordings,
+          ),
+        ),
+      );
+    }
     return EmptyState.sign(
       sign: offline ? Sign.offline : Sign.info,
       tone: EmptyTone.failed,
