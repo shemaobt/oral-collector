@@ -905,6 +905,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.text('Falha ao excluir gravação'), findsOneWidget);
+      expect(find.text('Continuar'), findsOneWidget);
+      expect(await toSave(), isEmpty);
       expect(await statusOfKept(), 'crashed');
       expect(await browserStorage.exists(key), isTrue);
     });
