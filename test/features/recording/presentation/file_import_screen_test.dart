@@ -284,6 +284,7 @@ void main() {
     _Uploader? uploader,
     ProjectStorytellersNotifier Function()? tellers,
     bool online = false,
+    bool menu = false,
   }) async {
     FilePicker.platform = picker ?? _Picker(chosen);
     final router = GoRouter(
@@ -350,6 +351,14 @@ void main() {
         container: container,
         child: MaterialApp.router(
           routerConfig: router,
+          builder: menu
+              ? (context, child) => Row(
+                  children: [
+                    const SizedBox(width: 232),
+                    Expanded(child: child!),
+                  ],
+                )
+              : null,
           locale: const Locale('en'),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
@@ -636,6 +645,7 @@ void main() {
       String? detailsFail,
       ProjectStorytellersNotifier Function()? tellers,
       bool online = false,
+      bool menu = false,
     }) async {
       final uploader = _Uploader(
         hold: hold,
@@ -650,6 +660,7 @@ void main() {
         uploader: uploader,
         tellers: tellers,
         online: online,
+        menu: menu,
       );
       final names = ['relato-aldeia', 'cantiga', 'conversa'];
       final dropped = [
@@ -1417,20 +1428,19 @@ void main() {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await dropOnWeb(tester, 1);
+      await dropOnWeb(tester, 1, menu: true);
       await open(tester, l10nEn.import_genreField, 0);
       await chooseNarrative(tester);
 
       final genre = fieldOf(l10nEn.import_genreField, 0);
       final speech = fieldOf(l10nEn.import_speechField, 0);
       final told = fieldOf(l10nEn.import_toldByField, 0);
-      final line = tester.getSize(told).height;
-      expect(tester.getSize(genre).height, line);
-      expect(tester.getSize(speech).height, line);
+      expect(tester.getSize(speech).height, 50);
+      expect(tester.getSize(told).height, 50);
       expect(tester.getSize(speech).width, tester.getSize(told).width);
       expect(
         tester.getSize(genre).width,
-        greaterThan(tester.getSize(speech).width),
+        tester.getSize(speech).width + tester.getSize(told).width + 12,
       );
       expect(
         tester.getTopLeft(speech).dy,
@@ -1445,7 +1455,7 @@ void main() {
         tester.view.physicalSize = Size(width, 900);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        await dropOnWeb(tester, 1);
+        await dropOnWeb(tester, 1, menu: true);
 
         final list = tester.getRect(find.byType(WebImportEntry));
         final drop = tester.getRect(find.byType(WebImportDrop));
