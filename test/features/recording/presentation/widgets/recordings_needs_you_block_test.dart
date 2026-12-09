@@ -14,6 +14,7 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifie
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
+import 'package:oral_collector/shared/widgets/app_row.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/hand_cut_disc.dart';
 import 'package:oral_collector/shared/widgets/needs_you_block.dart';
@@ -132,7 +133,9 @@ void main() {
     expect(_contrast(sign, fill), greaterThanOrEqualTo(4.0));
   });
 
-  testWidgets('an entry sits where cv01 draws it', (tester) async {
+  testWidgets('an entry with a one-line reason sits where cv01 draws it', (
+    tester,
+  ) async {
     await _pump(tester, AppTheme.lightTheme, size: const Size(1000, 800));
 
     final block = tester.getRect(find.byType(NeedsYouBlock));
@@ -146,6 +149,27 @@ void main() {
     expect(square.top - block.top, closeTo(53, 3));
     expect(button.top - square.bottom, closeTo(14, 3));
   });
+
+  for (final (width, top, gap) in [(390.0, 60, 22), (360.0, 69, 31)]) {
+    testWidgets('at $width dp a wrapped reason centres the disc on its row', (
+      tester,
+    ) async {
+      await _pump(tester, AppTheme.lightTheme, size: Size(width, 640));
+
+      final block = tester.getRect(find.byType(NeedsYouBlock));
+      final row = tester.getRect(find.byType(AppRow));
+      final square = tester.getRect(find.byType(AppDisc));
+      final button = tester.getRect(
+        find.descendant(
+          of: find.byType(FilledButton),
+          matching: find.byType(Material),
+        ),
+      );
+      expect(square.center.dy, closeTo(row.center.dy, 1));
+      expect(square.top - block.top, closeTo(top, 3));
+      expect(button.top - square.bottom, closeTo(gap, 3));
+    });
+  }
 
   int linesOf(WidgetTester tester) {
     final line = tester.renderObject<RenderParagraph>(
