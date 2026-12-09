@@ -3250,7 +3250,7 @@ void main() {
     });
   }
 
-  group('a recording only on the server, with the server out of reach', () {
+  group('a recording only on the server', () {
     final server = ServerRecording(
       id: 'srv-1',
       projectId: 'proj',
@@ -3282,7 +3282,7 @@ void main() {
       ('description', 'Story', 'a new note', null),
       ('storyteller', 'Story', 'initial', ana),
     ]) {
-      test('a new $name fails, and the page keeps the recording', () async {
+      test('out of reach, a new $name fails and the page keeps it', () async {
         final api = _FakeApiRepo(getRecordingResult: server);
         final list = _ListSpy();
         final c = makeContainer(isOnline: true, api: api, listSpy: list);
@@ -3338,8 +3338,8 @@ void main() {
 
     const moved = ClassifyResult(genreId: 'genre-2', registerId: 'reg-1');
 
-    test('a changed classification fails, and the page keeps the '
-        'recording', () async {
+    test('out of reach, a changed classification fails and the page keeps '
+        'it', () async {
       final api = _FakeApiRepo(getRecordingResult: server);
       final c = makeContainer(isOnline: true, api: api);
       addTearDown(
