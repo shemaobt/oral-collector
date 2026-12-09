@@ -58,7 +58,7 @@ Path: @/lib/features/recording/presentation/widgets
   audio available", or `RecordingPlayerControls`. `RecordingEditButtons`
   is the pair under it; a null callback switches a button off.
 - `RecordingPlayerControls` renders one bar: the play/pause disc, the
-  `SeekWave` and a "position / duration" label that shrinks before the
+  `SeekWave` (its bars up to the position are drawn in full `primary`) and a "position / duration" label that shrinks before the
   wave loses width. It reads the long-lived `AudioPlayer` via
   `notifier.audioPlayer()` and wires the wave's `onSeek` to
   `notifier.seek`; the disc calls `notifier.togglePlay`.

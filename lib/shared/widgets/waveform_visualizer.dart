@@ -16,6 +16,7 @@ class WaveformVisualizer extends StatefulWidget {
     this.height = 80.0,
     this.barCount = 30,
     this.fillWidth = false,
+    this.progress,
   });
 
   final Stream<double>? amplitudeStream;
@@ -26,6 +27,7 @@ class WaveformVisualizer extends StatefulWidget {
   final double height;
   final int barCount;
   final bool fillWidth;
+  final double? progress;
 
   @override
   State<WaveformVisualizer> createState() => _WaveformVisualizerState();
@@ -110,6 +112,9 @@ class _WaveformVisualizerState extends State<WaveformVisualizer>
   Widget build(BuildContext context) {
     final color =
         widget.barColor ?? AppColors.of(context).primary.withValues(alpha: 0.5);
+    final heardColor = widget.progress == null
+        ? null
+        : AppColors.of(context).primary;
     final bars = _isLive ? _bars : (widget.amplitudes ?? []);
 
     if (widget.fillWidth) {
@@ -131,6 +136,8 @@ class _WaveformVisualizerState extends State<WaveformVisualizer>
                   painter: _WaveformPainter(
                     bars: bars,
                     color: color,
+                    heardColor: heardColor,
+                    progress: widget.progress,
                     barWidth: barW,
                     barSpacing: barS,
                   ),
@@ -155,6 +162,8 @@ class _WaveformVisualizerState extends State<WaveformVisualizer>
             painter: _WaveformPainter(
               bars: bars,
               color: color,
+              heardColor: heardColor,
+              progress: widget.progress,
               barWidth: widget.barWidth,
               barSpacing: widget.barSpacing,
             ),
@@ -169,20 +178,23 @@ class _WaveformPainter extends CustomPainter {
   _WaveformPainter({
     required this.bars,
     required this.color,
+    required this.heardColor,
+    required this.progress,
     required this.barWidth,
     required this.barSpacing,
   });
 
   final List<double> bars;
   final Color color;
+  final Color? heardColor;
+  final double? progress;
   final double barWidth;
   final double barSpacing;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
+    final paint = Paint()..style = PaintingStyle.fill;
+    final heardUntil = progress == null ? 0.0 : progress! * size.width;
 
     final minBarHeight = 2.0;
     final centerY = size.height / 2;
@@ -192,6 +204,7 @@ class _WaveformPainter extends CustomPainter {
       final barHeight = minBarHeight + amplitude * (size.height - minBarHeight);
       final x = i * (barWidth + barSpacing);
       final top = centerY - barHeight / 2;
+      paint.color = x < heardUntil ? heardColor! : color;
 
       final rect = RRect.fromRectAndRadius(
         Rect.fromLTWH(x, top, barWidth, barHeight),
@@ -205,6 +218,8 @@ class _WaveformPainter extends CustomPainter {
   bool shouldRepaint(covariant _WaveformPainter oldDelegate) {
     return oldDelegate.bars != bars ||
         oldDelegate.color != color ||
+        oldDelegate.heardColor != heardColor ||
+        oldDelegate.progress != progress ||
         oldDelegate.barWidth != barWidth ||
         oldDelegate.barSpacing != barSpacing;
   }
