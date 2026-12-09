@@ -65,8 +65,10 @@ int headerTitleLines(BuildContext context, String title) {
     ).clamp(maxScaleFactor: _maxHeaderTextScale),
     textDirection: Directionality.of(context),
   )..layout();
+  final width = painter.width;
+  painter.dispose();
   final room = MediaQuery.sizeOf(context).width - 2 * _edge;
-  return painter.width > room ? 2 : 1;
+  return width > room ? 2 : 1;
 }
 
 class ScreenHeaderSliver extends StatelessWidget {

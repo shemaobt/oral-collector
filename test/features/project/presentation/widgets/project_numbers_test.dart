@@ -104,10 +104,13 @@ void main() {
           theme: AppTheme.lightTheme,
           locale: const Locale('pt'),
           child: Scaffold(
-            body: ProjectNumbers(
-              project: _project,
-              withoutRecord: 3,
-              onIncomplete: () {},
+            body: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ProjectNumbers(
+                project: _project,
+                withoutRecord: 3,
+                onIncomplete: () {},
+              ),
             ),
           ),
         );
@@ -140,8 +143,8 @@ void main() {
 
       for (final text in const ['gravações', 'horas gravadas', 'sem ficha']) {
         expect(
-          tester.getSize(find.text(text)).width,
-          label(tester, text).size.width,
+          tester.getRect(find.text(text)).width,
+          closeTo(label(tester, text).size.width, 0.01),
           reason: text,
         );
       }

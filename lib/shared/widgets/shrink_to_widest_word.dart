@@ -14,7 +14,7 @@ class _RenderShrinkToWidestWord extends RenderProxyBox {
 
   double _scaleFor(double width) {
     final widest = child!.getMinIntrinsicWidth(double.infinity);
-    return widest > width ? width / widest : 1;
+    return width > 0 && widest > width ? width / widest : 1;
   }
 
   @override
@@ -26,10 +26,7 @@ class _RenderShrinkToWidestWord extends RenderProxyBox {
   @override
   Size computeDryLayout(BoxConstraints constraints) {
     final scale = _scaleFor(constraints.maxWidth);
-    return child!.getDryLayout(
-          constraints.copyWith(maxWidth: constraints.maxWidth / scale),
-        ) *
-        scale;
+    return child!.getDryLayout(constraints / scale) * scale;
   }
 
   @override
