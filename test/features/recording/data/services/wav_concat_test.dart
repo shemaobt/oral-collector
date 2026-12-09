@@ -124,19 +124,21 @@ void main() {
     expect(outBytes.length, 44 + expectedDataSize);
   });
 
-  test('skips later pieces that hold no audio: missing or shorter than a '
-      'header', () async {
+  test('skips later pieces that hold no audio: missing, shorter than a '
+      'header, or a bare header of another format', () async {
     final samples1 = [1, 2, 3];
     final f1 = '${tmp.path}/s1.wav';
     final tiny = '${tmp.path}/tiny.wav';
+    final bare = '${tmp.path}/bare.wav';
     final f3 = '${tmp.path}/s3.wav';
     await File(f1).writeAsBytes(_buildWavFile(samples1));
     await File(tiny).writeAsBytes(Uint8List(10));
+    await File(bare).writeAsBytes(_buildWavFile([], sampleRate: 44100));
     await File(f3).writeAsBytes(_buildWavFile([7, 8]));
 
     final output = '${tmp.path}/out.wav';
     final ok = await concatWavFilesInDart(
-      segments: [f1, '${tmp.path}/missing.wav', tiny, f3],
+      segments: [f1, '${tmp.path}/missing.wav', tiny, bare, f3],
       outputPath: output,
     );
     expect(ok, isTrue);

@@ -9,8 +9,8 @@ import 'dart:typed_data';
 /// produces files matching this layout. This concatenator is a last-resort
 /// fallback for when FFmpeg-based concat is unavailable.
 ///
-/// A later segment that holds no audio (missing, or shorter than a header) is
-/// skipped. A later segment that holds audio but cannot be joined (not a
+/// A later segment that holds no audio (missing, or 44 bytes or less: a
+/// header at most, whatever format it names) is skipped. A later segment that holds audio but cannot be joined (not a
 /// canonical WAV, or a `fmt` chunk that differs from the first segment's)
 /// fails the join: it returns false and writes nothing, so no audio is
 /// silently left out and the output never switches format mid-stream.
@@ -35,7 +35,7 @@ Future<bool> concatWavFilesInDart({
     final file = File(segments[i]);
     if (!await file.exists()) continue;
     final bytes = await file.readAsBytes();
-    if (bytes.length < 44) continue;
+    if (bytes.length <= 44) continue;
     if (!_looksLikeWav(bytes)) return false;
     if (!_listEquals(_fmtChunkBytes(bytes), referenceFmt)) return false;
     pcm.add(bytes.sublist(44));
