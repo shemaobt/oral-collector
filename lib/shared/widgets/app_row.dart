@@ -52,6 +52,7 @@ class AppRow extends StatelessWidget {
     this.detail,
     this.state,
     this.below,
+    this.detailLines,
     this.destructive = false,
     this.muted = false,
   });
@@ -63,6 +64,7 @@ class AppRow extends StatelessWidget {
   final String? detail;
   final Widget? state;
   final Widget? below;
+  final int? detailLines;
   final bool destructive;
   final bool muted;
 
@@ -101,7 +103,7 @@ class AppRow extends StatelessWidget {
                 if (detail != null || detailLead != null)
                   DefaultTextStyle.merge(
                     style: text.bodySmall?.copyWith(color: colors.secondary),
-                    maxLines: kind.detailLines,
+                    maxLines: detailLines ?? kind.detailLines,
                     child: _Detail(lead: detailLead, rest: detail),
                   ),
               ],
@@ -155,8 +157,8 @@ class _Detail extends StatelessWidget {
     if (lead == null || rest == null) return Text(lead ?? rest!);
     return NameAndState(
       adjacent: true,
-      name: Text('$lead · '),
-      state: Text(rest),
+      name: Text(lead),
+      state: Text(' · $rest'),
     );
   }
 }
