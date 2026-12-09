@@ -305,6 +305,8 @@
   "trim_leaveQuestion": "बिना सहेजे बाहर निकलें?",
   "trim_leaveBody": "आपका किया गया कट खो जाएगा।",
   "trim_leaveAction": "बिना सहेजे बाहर निकलें",
+  "trim_saveWithoutPartsQuestion": "हिस्सों के बिना सहेजें?",
+  "trim_saveWithoutPartsBody": "आपका किया गया हिस्सों में विभाजन खो जाएगा।",
   "trim_saving": "सहेजा जा रहा है",
   "trim_savingCut": "कट सहेजा जा रहा है",
   "trim_audioUrlNotAvailable": "इस रिकॉर्डिंग का ऑडियो अभी उपलब्ध नहीं है।",

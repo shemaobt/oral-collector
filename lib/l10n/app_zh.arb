@@ -319,6 +319,8 @@
   "trim_leaveQuestion": "不保存就退出？",
   "trim_leaveBody": "您所做的剪切将会丢失。",
   "trim_leaveAction": "不保存就退出",
+  "trim_saveWithoutPartsQuestion": "不带分段保存？",
+  "trim_saveWithoutPartsBody": "您所做的分段将会丢失。",
   "trim_saving": "正在保存",
   "trim_savingCut": "正在保存剪切",
   "trim_audioUrlNotAvailable": "此录音的音频暂时不可用。",

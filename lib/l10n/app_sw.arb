@@ -305,6 +305,8 @@
   "trim_leaveQuestion": "Uondoke bila kuhifadhi?",
   "trim_leaveBody": "Mkato uliofanya utapotea.",
   "trim_leaveAction": "Ondoka bila kuhifadhi",
+  "trim_saveWithoutPartsQuestion": "Uhifadhi bila sehemu?",
+  "trim_saveWithoutPartsBody": "Mgawanyo wa sehemu ulioufanya utapotea.",
   "trim_saving": "Inahifadhi",
   "trim_savingCut": "Inahifadhi mkato",
   "trim_audioUrlNotAvailable": "Sauti ya rekodi hii bado haipatikani.",

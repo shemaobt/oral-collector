@@ -305,6 +305,8 @@
   "trim_leaveQuestion": "Quitter sans enregistrer ?",
   "trim_leaveBody": "La coupe que vous avez faite sera perdue.",
   "trim_leaveAction": "Quitter sans enregistrer",
+  "trim_saveWithoutPartsQuestion": "Enregistrer sans les parties ?",
+  "trim_saveWithoutPartsBody": "La division en parties que vous avez faite sera perdue.",
   "trim_saving": "Enregistrement",
   "trim_savingCut": "Enregistrement de la coupe",
   "trim_audioUrlNotAvailable": "L'audio de cet enregistrement n'est pas encore disponible.",

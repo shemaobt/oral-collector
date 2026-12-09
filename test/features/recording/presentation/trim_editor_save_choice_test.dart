@@ -20,6 +20,7 @@ import 'package:oral_collector/features/recording/presentation/trim_edit_decisio
 import 'package:oral_collector/features/recording/presentation/trim_editor_screen.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_word_button.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -176,6 +177,8 @@ void main() {
 
     for (final label in [...picks.keys, 'Voltar']) {
       await tester.tap(find.widgetWithText(AppButton, 'Salvar'));
+      await settle(tester);
+      await tester.tap(find.widgetWithText(AppWordButton, 'Salvar'));
       await settle(tester);
       expect(find.text('Salvar o corte'), findsOneWidget);
       await tester.tap(find.text(label));

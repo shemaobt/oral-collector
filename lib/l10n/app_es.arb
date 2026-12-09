@@ -305,6 +305,8 @@
   "trim_leaveQuestion": "¿Salir sin guardar?",
   "trim_leaveBody": "El corte que hiciste se pierde.",
   "trim_leaveAction": "Salir sin guardar",
+  "trim_saveWithoutPartsQuestion": "¿Guardar sin las partes?",
+  "trim_saveWithoutPartsBody": "La división en partes que hiciste se pierde.",
   "trim_saving": "Guardando",
   "trim_savingCut": "Guardando el corte",
   "trim_audioUrlNotAvailable": "El audio de esta grabación aún no está disponible.",

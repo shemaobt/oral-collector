@@ -1046,6 +1046,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get trim_leaveAction => 'Keluar tanpa menyimpan';
 
   @override
+  String get trim_saveWithoutPartsQuestion => 'Simpan tanpa bagian-bagiannya?';
+
+  @override
+  String get trim_saveWithoutPartsBody =>
+      'Pembagian menjadi bagian yang Anda buat akan hilang.';
+
+  @override
   String get trim_saving => 'Menyimpan';
 
   @override

@@ -1009,6 +1009,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trim_leaveAction => '저장하지 않고 나가기';
 
   @override
+  String get trim_saveWithoutPartsQuestion => '부분 없이 저장할까요?';
+
+  @override
+  String get trim_saveWithoutPartsBody => '나눈 부분 구분이 사라집니다.';
+
+  @override
   String get trim_saving => '저장 중';
 
   @override
