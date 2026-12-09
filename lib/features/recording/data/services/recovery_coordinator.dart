@@ -10,6 +10,7 @@ import '../../../../core/config/recording_config.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/recording_active_flag.dart';
+import '../../../../core/providers/active_project_provider.dart';
 import '../../../sync/data/services/unowned_pending_claim.dart';
 import '../providers.dart';
 import '../repositories/recording_session_repository.dart' show isContinued;
@@ -36,8 +37,6 @@ class InterruptedSession {
   final bool finished;
 }
 
-final recoveryProjectIdProvider = Provider<String?>((_) => null);
-
 final interruptedSessionsProvider = StateProvider<List<InterruptedSession>>(
   (_) => const [],
 );
@@ -50,7 +49,10 @@ class RecoveryCoordinator {
       authNotifierProvider.select((s) => s.currentUser?.id),
       (_, _) => unawaited(refresh()),
     );
-    _ref.listen(recoveryProjectIdProvider, (_, _) => unawaited(refresh()));
+    _ref.listen(
+      activeProjectProvider.select((p) => p?.id),
+      (_, _) => unawaited(refresh()),
+    );
     _ref.listen(unownedPendingClaimProvider, (_, claim) {
       if (!claim.isLoading) unawaited(refresh());
     });
@@ -228,7 +230,7 @@ class RecoveryCoordinator {
     // via _disposed if the provider is torn down mid-refresh (ENG-140 F22).
     final interrupted = _ref.read(interruptedSessionsProvider.notifier);
     final userId = _ref.read(authNotifierProvider).currentUser?.id;
-    final activeProjectId = _ref.read(recoveryProjectIdProvider);
+    final activeProjectId = _ref.read(activeProjectProvider)?.id;
     if (userId == null) {
       interrupted.state = const [];
       return;

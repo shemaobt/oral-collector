@@ -247,7 +247,6 @@ void main() {
         overrides: [
           isWebPlatformProvider.overrideWithValue(true),
           appDatabaseProvider.overrideWithValue(db),
-          recoveryProjectIdProvider.overrideWithValue('proj-1'),
           localRecordingRepositoryProvider.overrideWithValue(repo),
           recordingSessionRepositoryProvider.overrideWithValue(
             RecordingSessionRepository(db),

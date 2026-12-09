@@ -11,6 +11,8 @@ import 'package:oral_collector/core/config/recording_config.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/core/platform/recording_active_flag.dart';
+import 'package:oral_collector/core/providers/active_project_provider.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
@@ -22,7 +24,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../support/signed_in.dart';
 
-final _activeProject = StateProvider<String?>((_) => 'proj-1');
+Project _project(String id) => Project(id: id, name: 'P', languageId: 'pt');
+
+final _activeProject = StateProvider<Project?>((_) => _project('proj-1'));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -39,9 +43,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         signedInAs('user-a'),
-        recoveryProjectIdProvider.overrideWith(
-          (ref) => ref.watch(_activeProject),
-        ),
+        activeProjectProvider.overrideWith((ref) => ref.watch(_activeProject)),
       ],
     );
   });
@@ -320,7 +322,7 @@ void main() {
         expect(unsaved(), ['sess-1']);
         await pumpEventQueue();
 
-        container.read(_activeProject.notifier).state = 'proj-2';
+        container.read(_activeProject.notifier).state = _project('proj-2');
         await pumpEventQueue();
 
         expect(unsaved(), isEmpty);

@@ -23,7 +23,6 @@ import 'core/startup/app_startup.dart';
 import 'core/startup/font_licenses.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/screen_transition.dart';
-import 'features/project/presentation/notifiers/project_notifier.dart';
 import 'features/recording/data/providers.dart';
 import 'features/recording/data/services/recording_live_activity.dart';
 import 'features/recording/data/services/recording_notification.dart';
@@ -46,15 +45,7 @@ void main() {
   // The container is created outside the guarded zone (it does not touch the
   // binding) and handed to the tree via UncontrolledProviderScope so the global
   // handlers and the widget tree share one reporter.
-  final container = ProviderContainer(
-    overrides: [
-      recoveryProjectIdProvider.overrideWith(
-        (ref) => ref.watch(
-          projectNotifierProvider.select((s) => s.activeProject?.id),
-        ),
-      ),
-    ],
-  );
+  final container = ProviderContainer();
   final reporter = container.read(errorReporterProvider);
 
   runZonedGuarded(

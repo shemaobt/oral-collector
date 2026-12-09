@@ -407,7 +407,6 @@ void main() {
         localRecordingRepositoryProvider.overrideWith((_) => _Rows(db)),
         authNotifierProvider.overrideWith(_SignedIn.new),
         projectNotifierProvider.overrideWith(_ActiveProject.new),
-        recoveryProjectIdProvider.overrideWithValue(_projectId),
         syncNotifierProvider.overrideWith(_IdleSync.new),
         genreNotifierProvider.overrideWith(_Genres.new),
         directRecordingUploaderProvider.overrideWithValue(server),
