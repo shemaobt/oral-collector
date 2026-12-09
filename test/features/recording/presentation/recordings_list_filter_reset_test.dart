@@ -226,6 +226,40 @@ void main() {
     expect(filterOf(tester), RecordingsView.missing);
   });
 
+  testWidgets('a search typed stays, and the keyboard stays shut, after '
+      'something opened over the list closes', (tester) async {
+    await openList(tester, null);
+    await tester.enterText(find.byType(TextField), 'hunter');
+    await tester.pump();
+
+    final context = tester.element(find.byType(RecordingsListScreen));
+    unawaited(
+      Navigator.of(
+        context,
+      ).push<void>(MaterialPageRoute<void>(builder: (_) => const Scaffold())),
+    );
+    await tester.pumpAndSettle();
+    Navigator.of(context).pop();
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'hunter');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
+      isFalse,
+    );
+
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(
+      tester
+          .widget<TextField>(find.byType(TextField))
+          .focusNode!
+          .hasPrimaryFocus,
+      isTrue,
+    );
+  });
+
   testWidgets('«Clear» turns every filter off and empties the search', (
     tester,
   ) async {
