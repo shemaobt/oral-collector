@@ -906,6 +906,47 @@ void main() {
       );
     });
 
+    test('a cut saved while the server answers 404 keeps the row and its '
+        'audio file', () async {
+      final tmpDir = Directory.systemTemp.createTempSync('eng3552_detail_');
+      addTearDown(() {
+        if (tmpDir.existsSync()) tmpDir.deleteSync(recursive: true);
+      });
+      final file = File('${tmpDir.path}/in.m4a')..writeAsStringSync('audio');
+      await seed(
+        serverId: 'srv-1',
+        gcsUrl: '',
+        uploadStatus: 'uploaded',
+        localFilePath: file.path,
+      );
+      final api = _FakeApiRepo(
+        getRecordingError: const ValidationException(
+          code: 'client_404',
+          statusCode: 404,
+        ),
+      )..holdGet = Completer<void>();
+      final c = makeContainer(isOnline: true, api: api);
+      addTearDown(
+        c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+      );
+
+      final loading = notifierOf(c).load();
+      await waitUntil(() => api.getRecordingCalls == 1);
+      await repo.replaceAudio(
+        recordingId: recordingId,
+        newFilePath: file.path,
+        newDurationSeconds: 10,
+        newFileSizeBytes: 5,
+      );
+      api.holdGet!.complete();
+      await loading;
+
+      expect((await repo.getRecordingById(recordingId))?.uploadStatus, 'local');
+      expect(file.existsSync(), isTrue);
+      expect(stateOf(c).isGone, isFalse);
+      expect(stateOf(c).recording?.uploadStatus, 'local');
+    });
+
     test('a 404 does not remove a row that never finished uploading', () async {
       // userId is what sends this row to the server, so the heal runs even
       // though the audio may exist nowhere else (PR #193).
