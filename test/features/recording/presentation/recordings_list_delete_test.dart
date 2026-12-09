@@ -181,4 +181,20 @@ void main() {
     expect(await tester.runAsync(() => repo.getRecordingById('r1')), isNull);
     await leave(tester);
   });
+
+  testWidgets('«Cancelar» on the question leaves the typed search in place '
+      'and the keyboard shut', (tester) async {
+    await showList(tester, serverId: 'srv-1');
+    await tester.enterText(find.byType(TextField), 'Ruth');
+    await tester.pump();
+
+    await swipe(tester);
+    await tester.tap(find.text(_l10n.common_cancel));
+    await tester.pump(const Duration(seconds: 1));
+
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, 'Ruth');
+    expect(field.focusNode.hasFocus, isFalse);
+    await leave(tester);
+  });
 }

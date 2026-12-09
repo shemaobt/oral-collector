@@ -582,15 +582,19 @@ void main() {
     expect(find.text(_l10n.recordings_count(1)), findsNothing);
   });
 
-  testWidgets('with nothing waiting the line says 0', (tester) async {
+  testWidgets('with nothing waiting there is no count line and no retry', (
+    tester,
+  ) async {
     await pumpList(
       tester,
       flag: null,
+      manager: true,
       locale: const Locale('pt'),
       listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
     );
 
-    expect(find.text('0 esperando envio'), findsOneWidget);
+    expect(find.text('0 esperando envio'), findsNothing);
+    expect(find.text('Tentar todos de novo'), findsNothing);
   });
 
   for (final manager in [false, true]) {
@@ -600,7 +604,10 @@ void main() {
         tester,
         flag: null,
         manager: manager,
-        listState: _settledEmpty.copyWith(view: RecordingsView.waiting),
+        listState: _settledEmpty.copyWith(
+          view: RecordingsView.waiting,
+          device: [_entity('a').copyWith(uploadStatus: 'local')],
+        ),
       );
 
       expect(

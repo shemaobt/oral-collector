@@ -770,6 +770,39 @@ void main() {
     },
   );
 
+  testWidgets('the Record tab drops the search focus, so the keyboard stays '
+      'shut when the recording screen closes', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final router = _buildRouter(
+      screens: {
+        '/home': (_) => Scaffold(
+          body: Consumer(
+            builder: (_, ref, _) =>
+                TextField(focusNode: ref.watch(recordingsSearchFocusProvider)),
+          ),
+        ),
+      },
+    );
+    await tester.pumpWidget(
+      _harness(recordingState: const RecordingState(), router: router),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.focusNode.hasPrimaryFocus, isTrue);
+
+    await tester.tap(find.bySemanticsLabel('Record tab'));
+    await tester.pumpAndSettle();
+    router.pop();
+    await tester.pumpAndSettle();
+
+    expect(field.focusNode.hasFocus, isFalse);
+  });
+
   for (final (kind, says, action) in [
     (FinalizationErrorKind.finalizationFailed, "Couldn't save", 'See To save'),
     (FinalizationErrorKind.noSegments, 'No audio was kept.', 'Record again'),

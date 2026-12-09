@@ -31,6 +31,12 @@ final recordTabActionProvider = StateProvider<Future<void> Function()?>(
   (_) => null,
 );
 
+final recordingsSearchFocusProvider = Provider<FocusNode>((ref) {
+  final node = FocusNode();
+  ref.onDispose(node.dispose);
+  return node;
+});
+
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -154,6 +160,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   };
 
   Future<void> _navigateToTab(TabItem tab) async {
+    ref.read(recordingsSearchFocusProvider).unfocus();
     final state = ref.read(recordingSessionNotifierProvider);
     final l10n = AppLocalizations.of(context);
     final web = ref.read(isWebPlatformProvider);

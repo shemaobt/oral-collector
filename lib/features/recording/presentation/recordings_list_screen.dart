@@ -207,13 +207,16 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     }
   }
 
-  Future<void> _deleteRecording(LocalRecordingEntity recording) =>
-      deleteRecording(context, ref, recording);
+  Future<void> _deleteRecording(LocalRecordingEntity recording) {
+    ref.read(recordingsSearchFocusProvider).unfocus();
+    return deleteRecording(context, ref, recording);
+  }
 
   Future<void> _runNeed(
     LocalRecordingEntity recording,
     RecordingNeedAction action,
   ) async {
+    ref.read(recordingsSearchFocusProvider).unfocus();
     await runNeedAction(
       context,
       ref,
@@ -237,6 +240,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
   );
 
   Future<void> _open(LocalRecordingEntity recording) async {
+    ref.read(recordingsSearchFocusProvider).unfocus();
     await openScreen<void>(context, ref, '/recording/${recording.id}');
     unawaited(
       ref.read(recordingsListNotifierProvider.notifier).fetchRecordings(),
@@ -244,13 +248,17 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
   }
 
   void _importDropped(List<XFile> files) {
+    ref.read(recordingsSearchFocusProvider).unfocus();
     if (!mounted || refusedWhileRecording(context, ref)) return;
     context.push<void>('/import-file', extra: files);
   }
 
-  void _record() => unawaited(
-    ref.read(recordTabActionProvider)?.call() ?? Future<void>.value(),
-  );
+  void _record() {
+    ref.read(recordingsSearchFocusProvider).unfocus();
+    unawaited(
+      ref.read(recordTabActionProvider)?.call() ?? Future<void>.value(),
+    );
+  }
 
   void _clearSearch() {
     _searchController.clear();
@@ -424,6 +432,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     final missingView = listState.view == RecordingsView.missing;
     final unanswered = _unanswered(listState, offline: isOffline);
     final waiting = listState.view == RecordingsView.waiting;
+    final waitingLine = waiting && listState.waitingCount > 0;
     if (!listState.loading) _answeredEmpty = listState.projectIsEmpty;
     final projectIsEmpty =
         listState.projectIsEmpty && _answeredEmpty && !isOffline;
@@ -464,6 +473,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     SliverToBoxAdapter(
                       child: _SearchField(
                         controller: _searchController,
+                        focusNode: ref.watch(recordingsSearchFocusProvider),
                         hasQuery: listState.searchQuery.isNotEmpty,
                         onChanged: (value) => ref
                             .read(recordingsListNotifierProvider.notifier)
@@ -485,13 +495,14 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                           0,
                         ),
                         child: ActiveFilterLine(
-                          onOpen: () => _openFilters(context, activeProject.id),
+                          onOpen: () =>
+                              _openFilters(context, ref, activeProject.id),
                           onClear: _clearFilters,
                         ),
                       ),
                     ),
 
-                  if (waiting)
+                  if (waitingLine)
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
@@ -567,7 +578,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
 
                   SliverToBoxAdapter(
                     child: SizedBox(
-                      height: filterOn || waiting
+                      height: filterOn || waitingLine
                           ? SpacingScale.s12
                           : SpacingScale.s16,
                     ),
@@ -759,6 +770,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     Expanded(
                       child: _SearchField(
                         controller: _searchController,
+                        focusNode: ref.watch(recordingsSearchFocusProvider),
                         hasQuery: state.searchQuery.isNotEmpty,
                         onChanged: notifier.setSearchQuery,
                         onClear: _clearSearch,
@@ -779,7 +791,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                           ? HandCutButtonTone.ink
                           : HandCutButtonTone.quiet,
                       size: HandCutButtonSize.small,
-                      onPressed: () => _openFilters(context, projectId),
+                      onPressed: () => _openFilters(context, ref, projectId),
                     ),
                   ],
                 ),
@@ -787,7 +799,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                   Padding(
                     padding: const EdgeInsets.only(top: SpacingScale.s12),
                     child: ActiveFilterLine(
-                      onOpen: () => _openFilters(context, projectId),
+                      onOpen: () => _openFilters(context, ref, projectId),
                       onClear: _clearFilters,
                     ),
                   ),
@@ -877,18 +889,25 @@ String _tally(AppLocalizations l10n, RecordingsListState state) {
 }
 
 void _import(BuildContext context, WidgetRef ref) {
+  ref.read(recordingsSearchFocusProvider).unfocus();
   if (refusedWhileRecording(context, ref)) return;
   openScreen<void>(context, ref, '/import-file');
 }
 
-Future<void> _openFilters(BuildContext context, String projectId) =>
-    showAppSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      scrollable: false,
-      useSafeArea: true,
-      builder: (_) => RecordingsFilterSheet(projectId: projectId),
-    );
+Future<void> _openFilters(
+  BuildContext context,
+  WidgetRef ref,
+  String projectId,
+) {
+  ref.read(recordingsSearchFocusProvider).unfocus();
+  return showAppSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    scrollable: false,
+    useSafeArea: true,
+    builder: (_) => RecordingsFilterSheet(projectId: projectId),
+  );
+}
 
 class _SwipeToDelete extends StatelessWidget {
   const _SwipeToDelete();
@@ -935,7 +954,7 @@ class _Header extends ConsumerWidget {
               : l10n.recordings_filterIdle,
           size: RoundButtonSize.small,
           tone: filtered ? RoundButtonTone.action : RoundButtonTone.resting,
-          onPressed: () => _openFilters(context, projectId),
+          onPressed: () => _openFilters(context, ref, projectId),
         ),
       ],
     );
@@ -988,6 +1007,7 @@ class _ViewSelector extends ConsumerWidget {
 class _SearchField extends StatelessWidget {
   const _SearchField({
     required this.controller,
+    required this.focusNode,
     required this.hasQuery,
     required this.onChanged,
     required this.onClear,
@@ -995,6 +1015,7 @@ class _SearchField extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final bool hasQuery;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
@@ -1008,6 +1029,7 @@ class _SearchField extends StatelessWidget {
       padding: padding,
       child: AppField(
         controller: controller,
+        focusNode: focusNode,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
         hint: l10n.recordings_searchHint,
