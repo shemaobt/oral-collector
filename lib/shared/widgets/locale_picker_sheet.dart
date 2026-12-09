@@ -20,7 +20,9 @@ class LocalePickerSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentCode = ref.watch(localeProvider)?.languageCode ?? 'en';
+    final currentCode =
+        ref.watch(localeProvider)?.languageCode ??
+        AppLocalizations.of(context).localeName;
     final window = AppWindow.contains(context);
     return SafeArea(
       top: false,
