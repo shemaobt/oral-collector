@@ -97,6 +97,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
 
   final _scrollController = ScrollController();
   bool _arriving = false;
+  bool _opened = false;
   bool _answeredEmpty = false;
   final _searchController = TextEditingController();
 
@@ -135,6 +136,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
         unawaited(notifier.setView(RecordingsView.missing, refresh: false));
       }
       _refreshAll();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _opened = true);
     });
   }
 
@@ -598,6 +600,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                   ),
                   SliverTabFade(
                     tab: listState.view,
+                    fade: _opened,
                     sliver:
                         listState.loading ||
                             (listed.isEmpty && filtered.isNotEmpty)
@@ -670,20 +673,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                   ),
 
                   if (!listState.loading && listState.isLoadingMore)
-                    const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: SpacingScale.s24,
-                        ),
-                        child: Center(
-                          child: SizedBox(
-                            width: SpacingScale.s24,
-                            height: SpacingScale.s24,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        ),
-                      ),
-                    ),
+                    const _LoadingMore(),
 
                   if (!listState.loading && filtered.isNotEmpty)
                     SliverPadding(
@@ -818,6 +808,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
           ),
           SliverTabFade(
             tab: state.view,
+            fade: _opened,
             sliver: SliverPadding(
               padding: sides,
               sliver: state.loading
@@ -1011,6 +1002,24 @@ class _ViewSelector extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _LoadingMore extends StatelessWidget {
+  const _LoadingMore();
+
+  @override
+  Widget build(BuildContext context) => const SliverToBoxAdapter(
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: SpacingScale.s24),
+      child: Center(
+        child: SizedBox(
+          width: SpacingScale.s24,
+          height: SpacingScale.s24,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+    ),
+  );
 }
 
 class _SearchField extends StatelessWidget {

@@ -433,22 +433,29 @@ void main() {
 
       _choose(tester, RecordingsView.missing);
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
       expect(_shownOf(tester, 'Story 0'), 1);
     });
   }
 
-  testWidgets('a tap on another view during a change ends on the last view '
-      'tapped', (tester) async {
+  testWidgets('a tap on another view while the rows arrive never lifts them '
+      'and ends on the last view tapped', (tester) async {
     await _pumpList(tester, _GatedApi(2), width: 1280, web: true);
     await tester.pumpAndSettle();
 
     _choose(tester, RecordingsView.missing);
-    await tester.pump(const Duration(milliseconds: 100));
-    _choose(tester, RecordingsView.all);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final arriving = _shownOf(tester, 'Story 0');
+    expect(arriving, inExclusiveRange(0, 1));
 
+    _choose(tester, RecordingsView.all);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(_shownOf(tester, 'Story 0'), lessThanOrEqualTo(arriving));
+
+    await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(RecordingsListScreen)),
     );
@@ -457,5 +464,26 @@ void main() {
       RecordingsView.all,
     );
     expect(_shownOf(tester, 'Story 0'), 1);
+  });
+
+  testWidgets('a change of view keeps the scroll place and the rows', (
+    tester,
+  ) async {
+    await _pumpList(tester, _GatedApi(40), width: 390);
+    await tester.pumpAndSettle();
+    final scrollable = find.byType(Scrollable).first;
+    await tester.drag(scrollable, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    final place = tester.state<ScrollableState>(scrollable).position.pixels;
+    expect(place, greaterThan(0));
+
+    _choose(tester, RecordingsView.missing);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.state<ScrollableState>(scrollable).position.pixels, place);
+
+    await tester.pumpAndSettle();
+    expect(tester.state<ScrollableState>(scrollable).position.pixels, place);
+    expect(_shownOf(tester, 'Story 20'), 1);
   });
 }
