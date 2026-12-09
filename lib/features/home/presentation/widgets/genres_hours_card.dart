@@ -92,9 +92,10 @@ class GenresHoursCard extends StatelessWidget {
                           parts: known == null
                               ? [AppSharePart(0, colors.border)]
                               : [
-                                  for (var i = 0; i < shown.length; i++)
+                                  for (final (i, value)
+                                      in seconds.nonNulls.indexed)
                                     AppSharePart(
-                                      seconds[i]!,
+                                      value,
                                       tones[i % _discTones.length].disc,
                                     ),
                                 ],

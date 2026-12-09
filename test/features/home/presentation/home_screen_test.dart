@@ -260,6 +260,7 @@ class _Checks implements GenreRepository, GenreCache, StatsRepository {
   bool down = false;
   bool statsDown = false;
   Map<String, GenreStat> hours = const {};
+  List<Genre>? cached;
 
   Future<void> _answer(Completer<void>? slow) async {
     if (slow case final held?) await held.future;
@@ -280,7 +281,7 @@ class _Checks implements GenreRepository, GenreCache, StatsRepository {
   }
 
   @override
-  Future<List<Genre>?> read() async => null;
+  Future<List<Genre>?> read() async => cached;
 
   @override
   Future<void> write(List<Genre> genres) async {}
@@ -766,6 +767,10 @@ void main() {
         tester,
         _Server(joined: [project], invited: false),
         cache: _Held(),
+        checks: _Checks()
+          ..cached = [
+            for (final (id, name) in _genreNames) Genre(id: id, name: name),
+          ],
         online: false,
       );
 
