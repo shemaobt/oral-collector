@@ -20,6 +20,7 @@ import '../../../../shared/widgets/error_notice.dart';
 import '../../../../shared/widgets/leaving_row.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/round_button.dart';
+import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
@@ -78,6 +79,13 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
     final result = await _sessions.save(session.sessionId);
     if (!mounted || result == null || _gone.contains(session.sessionId)) {
       return;
+    }
+    final project = ref.read(keptProjectProvider(session.projectId));
+    if (project != null) {
+      await ref
+          .read(projectNotifierProvider.notifier)
+          .setActiveProject(project);
+      if (!mounted) return;
     }
     ref.read(pendingRecoveryProvider.notifier).state = PendingRecovery(
       result: result,

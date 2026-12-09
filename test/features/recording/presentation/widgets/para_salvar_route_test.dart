@@ -2,10 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oral_collector/core/providers/active_project_provider.dart';
 import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_notifier.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/home_state.dart';
 import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/presentation/microphone_blocked_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
@@ -37,6 +41,18 @@ class _Kept extends InterruptedSessionsNotifier {
     durationSeconds: 45,
     sessionId: sessionId,
   );
+}
+
+const _tupi = Project(id: 'p2', name: 'Tupi', languageId: 'l1');
+
+class _TwoProjects extends FakeProjectNotifier {
+  @override
+  ProjectState build() =>
+      const ProjectState(projects: [project, _tupi], activeProject: project);
+
+  @override
+  Future<void> setActiveProject(Project next) async =>
+      state = state.copyWith(activeProject: next);
 }
 
 class _Recorder extends RecordingSessionNotifier {
@@ -76,16 +92,19 @@ class _RefusedOnResume extends _Recorder {
 Future<ProviderContainer> _home(
   WidgetTester tester, {
   RecordingSessionNotifier Function() recorder = _Recorder.new,
+  String madeIn = '',
 }) {
   final player = _Player();
   when(() => player.playerStateStream).thenAnswer((_) => const Stream.empty());
   when(() => player.setAudioSource(any())).thenAnswer((_) async => null);
   when(player.dispose).thenAnswer((_) async {});
+  when(player.pause).thenAnswer((_) async {});
   return pumpApp(
     tester,
     at: '/home',
     overrides: [
       homeNotifierProvider.overrideWith(_QuietHome.new),
+      projectNotifierProvider.overrideWith(_TwoProjects.new),
       latestRecordingsProvider.overrideWith((ref) => const AsyncData([])),
       audioPlayerFactoryProvider.overrideWithValue(() => player),
       interruptedSessionsNotifierProvider.overrideWith(_Kept.new),
@@ -95,6 +114,7 @@ Future<ProviderContainer> _home(
         (_) => [
           InterruptedSession(
             sessionId: 'today',
+            projectId: madeIn,
             genreId: 'g1',
             subcategoryId: null,
             totalDuration: const Duration(minutes: 3, seconds: 12),
@@ -172,5 +192,36 @@ void main() {
           .matchedLocation,
       '/recovery-confirm',
     );
+  });
+
+  for (final (name, made, lands) in [
+    ('another project', 'p2', 'p2'),
+    ('no project', '', 'p1'),
+    ('a project the person no longer has', 'gone', 'p1'),
+    ('the active project', 'p1', 'p1'),
+  ]) {
+    testWidgets('«Salvar» on a take made in $name lands in $lands', (
+      tester,
+    ) async {
+      final app = await _home(tester, madeIn: made);
+      await _openSheet(tester);
+
+      await tester.tap(find.text('Save').last);
+      await settle(tester);
+
+      expect(app.read(activeProjectProvider)?.id, lands);
+      expect(app.read(pendingRecoveryProvider)?.sessionId, 'today');
+    });
+  }
+
+  testWidgets('«Descartar» on a take made in another project keeps the '
+      'active one', (tester) async {
+    final app = await _home(tester, madeIn: 'p2');
+    await _openSheet(tester);
+
+    await tester.tap(find.text('Discard').last);
+    await settle(tester);
+
+    expect(app.read(activeProjectProvider)?.id, 'p1');
   });
 }

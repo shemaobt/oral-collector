@@ -7,6 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
+import 'package:oral_collector/core/providers/active_project_provider.dart';
+import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
+import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_player_notifier.dart';
@@ -45,6 +49,19 @@ class _Player extends Fake implements AudioPlayer {
 
   @override
   Future<void> dispose() async {}
+}
+
+const _inA = Project(id: 'a', name: 'Kwanga', languageId: 'l');
+const _inB = Project(id: 'b', name: 'Tupi', languageId: 'l');
+
+class _TwoProjects extends ProjectNotifier {
+  @override
+  ProjectState build() =>
+      const ProjectState(activeProject: _inB, projects: [_inA, _inB]);
+
+  @override
+  Future<void> setActiveProject(Project project) async =>
+      state = state.copyWith(activeProject: project);
 }
 
 final _saving = Completer<void>();
@@ -96,8 +113,10 @@ InterruptedSession _kept(
   int seconds,
   DateTime startedAt, {
   bool finished = false,
+  String projectId = '',
 }) => InterruptedSession(
   sessionId: id,
+  projectId: projectId,
   genreId: 'g',
   subcategoryId: null,
   totalDuration: Duration(seconds: seconds),
@@ -111,6 +130,7 @@ Future<_Player> _open(
   bool web = false,
   double scale = 1,
   bool onlyOne = false,
+  String madeIn = '',
   Size? screen,
   ErrorReporter reporter = const NoopErrorReporter(),
 }) async {
@@ -126,11 +146,17 @@ Future<_Player> _open(
         audioPlayerFactoryProvider.overrideWithValue(() => player),
         interruptedSessionsNotifierProvider.overrideWith(_Phone.new),
         isWebPlatformProvider.overrideWithValue(web),
+        projectNotifierProvider.overrideWith(_TwoProjects.new),
         errorReporterProvider.overrideWithValue(reporter),
         recoveryCoordinatorProvider.overrideWith((_) => _Listing()),
         interruptedSessionsProvider.overrideWith(
           (_) => [
-            _kept('today', 192, DateTime(now.year, now.month, now.day, 14, 32)),
+            _kept(
+              'today',
+              192,
+              DateTime(now.year, now.month, now.day, 14, 32),
+              projectId: madeIn,
+            ),
             if (!onlyOne)
               _kept(
                 'yesterday',
@@ -369,6 +395,32 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_app(tester).read(pendingRecoveryProvider), isNull);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  for (final (name, made, row) in [
+    ('another project', 'a', 'hoje, 14:32 · a mais recente · Kwanga'),
+    ('no project', '', 'hoje, 14:32 · a mais recente'),
+    (
+      'a project the person no longer has',
+      'gone',
+      'hoje, 14:32 · a mais recente',
+    ),
+    ('the active project', 'b', 'hoje, 14:32 · a mais recente'),
+  ]) {
+    testWidgets('a take made in $name reads «$row»', (tester) async {
+      await _open(tester, madeIn: made);
+
+      expect(find.text(row), findsOneWidget);
+    });
+  }
+
+  testWidgets('«Descartar» never changes the project', (tester) async {
+    await _open(tester, madeIn: 'a');
+
+    await _discard(tester, '3:12');
+
+    expect(_app(tester).read(activeProjectProvider)?.id, 'b');
     await tester.pump(const Duration(seconds: 10));
   });
 
