@@ -82,7 +82,7 @@ class RecordingRow extends ConsumerWidget {
             : missing.isEmpty || state == RecordingRowState.needsYou
             ? _State(state, percent)
             : null,
-        detailLines: missing.isEmpty ? null : 2,
+        detailWraps: missing.isNotEmpty,
         below: switch (state) {
           RecordingRowState.sending || RecordingRowState.paused =>
             ProgressBeads(percent: percent ?? sentPercent(r)),

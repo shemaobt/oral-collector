@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/stopped_web_sends_provider.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
@@ -26,7 +27,6 @@ class _Idle extends SyncNotifier {
 
 const _phone = Size(360, 640);
 const _ahemToRoboto = 0.5;
-const _figuresNeedASecondLine = 0.8;
 const _largestAndroidFont = 2.0;
 const _longName = 'Sebastião Fernandes dos Santos Albuquerque';
 
@@ -35,13 +35,16 @@ LocalRecordingEntity _recording({
   String? storytellerId,
   double seconds = 91,
   String status = 'local',
+  bool whole = true,
 }) => LocalRecordingEntity(
   id: 'r-1',
   projectId: 'p',
-  genreId: 'g',
-  registerId: 'r',
+  genreId: whole ? 'g' : kUnclassifiedGenreId,
+  registerId: whole ? 'r' : '',
   title: 'Story',
-  description: 'A description long enough to count as one for the row.',
+  description: whole
+      ? 'A description long enough to count as one for the row.'
+      : null,
   storytellerName: storytellerName,
   storytellerId: storytellerId,
   durationSeconds: seconds,
@@ -90,7 +93,7 @@ void main() {
     await _pump(
       tester,
       _recording(storytellerName: _longName, storytellerId: 's'),
-      scale: _figuresNeedASecondLine,
+      scale: _largestAndroidFont,
     );
 
     final name = find.text(_longName);
@@ -131,7 +134,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final scale in [_ahemToRoboto, _ahemToRoboto * _largestAndroidFont]) {
+  for (final scale in [_ahemToRoboto, 1.8, _largestAndroidFont]) {
     group('at font scale $scale', () {
       testWidgets('«Falta:» goes on to a second line and names all three', (
         tester,
@@ -141,14 +144,18 @@ void main() {
           _recording(
             storytellerId: 's',
             status: 'failed_exhausted',
-          ).copyWith(genreId: null, registerId: null, description: null),
+            whole: false,
+          ),
           showsMissing: true,
           scale: scale,
         );
 
         final line = find.textContaining('Falta:');
         expect(_paragraph(tester, line).didExceedMaxLines, false);
-        expect(_paragraph(tester, line).size.height, greaterThan(0));
+        expect(
+          _paragraph(tester, line).text.toPlainText(),
+          allOf(contains('gênero'), contains('descrição')),
+        );
         expect(tester.takeException(), isNull);
       });
     });

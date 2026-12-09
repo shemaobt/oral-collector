@@ -52,7 +52,7 @@ class AppRow extends StatelessWidget {
     this.detail,
     this.state,
     this.below,
-    this.detailLines,
+    this.detailWraps = false,
     this.destructive = false,
     this.muted = false,
   });
@@ -64,7 +64,7 @@ class AppRow extends StatelessWidget {
   final String? detail;
   final Widget? state;
   final Widget? below;
-  final int? detailLines;
+  final bool detailWraps;
   final bool destructive;
   final bool muted;
 
@@ -103,8 +103,12 @@ class AppRow extends StatelessWidget {
                 if (detail != null || detailLead != null)
                   DefaultTextStyle.merge(
                     style: text.bodySmall?.copyWith(color: colors.secondary),
-                    maxLines: detailLines ?? kind.detailLines,
-                    child: _Detail(lead: detailLead, rest: detail),
+                    maxLines: kind.detailLines,
+                    child: detailWraps
+                        ? _Unlimited(
+                            child: _Detail(lead: detailLead, rest: detail),
+                          )
+                        : _Detail(lead: detailLead, rest: detail),
                   ),
               ],
             ),
@@ -174,9 +178,28 @@ class _Detail extends StatelessWidget {
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(lead), Text(rest)],
+          children: [
+            Text(lead, maxLines: 1, overflow: TextOverflow.ellipsis),
+            _Unlimited(child: Text(rest)),
+          ],
         );
       },
+    );
+  }
+}
+
+class _Unlimited extends StatelessWidget {
+  const _Unlimited({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context);
+    return DefaultTextStyle(
+      style: style.style,
+      textAlign: style.textAlign,
+      child: child,
     );
   }
 }
