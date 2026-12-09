@@ -47,5 +47,4 @@ Future<Uint8List> readFileChunk(String path, int offset, int length) async =>
 bool get isAndroidPlatform => false;
 
 bool get isIOSPlatform => false;
-
 String get operatingSystemVersion => '';

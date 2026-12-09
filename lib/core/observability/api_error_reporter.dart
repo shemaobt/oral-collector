@@ -3,11 +3,9 @@ import 'dart:convert';
 
 import 'error_reporter.dart';
 
-typedef ErrorReportSender = Future<void> Function(Map<String, Object?> body);
+typedef ErrorReportSender = Future<Object?> Function(Map<String, Object?> body);
 
 class ApiErrorReporter extends NoopErrorReporter {
-  static const _messageLimit = 500;
-  static const _stackLimit = 8000;
   static const _repeatWindow = Duration(minutes: 1);
 
   final ErrorReportSender send;
@@ -50,29 +48,20 @@ class ApiErrorReporter extends NoopErrorReporter {
   ) async {
     try {
       if (isDebugBuild() || !isSignedIn()) return;
-      final type = error.runtimeType.toString();
-      final message = _clean(error.toString(), _messageLimit);
+      final type = '${error.runtimeType}';
+      final message = _clean(error.toString(), 500);
       if (!await isOnline()) return;
       if (_repeatedRecently('$type|$message')) return;
       await send(
-        _body(
-          type: type,
-          message: message,
-          stack: _clean(stackTrace?.toString() ?? '', _stackLimit),
-          fatal: fatal,
-        ),
+        _body(type, message, _clean('${stackTrace ?? ''}', 8000), fatal),
       );
-    } catch (_) {
-      return;
-    }
+    } catch (_) {}
   }
 
   bool _repeatedRecently(String key) {
     final at = now();
     _lastSent.removeWhere((_, sent) => at.difference(sent) >= _repeatWindow);
-    if (_lastSent.containsKey(key)) return true;
-    _lastSent[key] = at;
-    return false;
+    return _lastSent.putIfAbsent(key, () => at) != at;
   }
 
   static final _secrets = <(RegExp, String)>[
@@ -93,12 +82,12 @@ class ApiErrorReporter extends NoopErrorReporter {
     return cleaned.length <= limit ? cleaned : cleaned.substring(0, limit);
   }
 
-  Map<String, Object?> _body({
-    required String type,
-    required String message,
-    required String stack,
-    required bool fatal,
-  }) {
+  Map<String, Object?> _body(
+    String type,
+    String message,
+    String stack,
+    bool fatal,
+  ) {
     Map<String, Object?> build(String stack) => {
       'app': 'oral-collector',
       'app_version': appVersion,

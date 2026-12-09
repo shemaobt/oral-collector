@@ -87,11 +87,9 @@ class NoopErrorReporter implements ErrorReporter {
 
 final errorReporterProvider = Provider<ErrorReporter>(
   (ref) => ApiErrorReporter(
-    send: (body) async {
-      await ref
-          .read(authenticatedClientProvider)
-          .post('/api/error-reports', body: body);
-    },
+    send: (body) => ref
+        .read(authenticatedClientProvider)
+        .post('/api/error-reports', body: body),
     isSignedIn: () => ref.read(authNotifierProvider).isAuthenticated,
     isOnline: () => ConnectivityServiceImpl().isOnline,
     now: DateTime.now,

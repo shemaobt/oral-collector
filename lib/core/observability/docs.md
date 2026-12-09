@@ -107,11 +107,12 @@ Path: @/lib/core/observability
 - `NoopErrorReporter` is a `const` implementation whose methods all no-op. It is
   no longer the default; it stays for tests and overrides.
 - `ApiErrorReporter` ([./api_error_reporter.dart](api_error_reporter.dart)) is the
-  value behind `errorReporterProvider` (ENG-3547): `error` and `fatal` reports go
-  to `POST /api/error-reports`, never throwing and never awaited by the screen.
-  Nothing is sent from a debug build, signed out, or offline; the same error goes
-  once a minute. Message cut at 500, stack at 8 000, then halved until the body
-  fits 16 384 bytes. Any e-mail, token or password in either is masked.
+  value behind `errorReporterProvider` (ENG-3547): `error` and `fatal` reports
+  (not warning, info or debug: the route logs each as an error) go to
+  `POST /api/error-reports`, never throwing. Nothing is sent from a debug build,
+  signed out, or offline; the same error goes once a minute. Message cut at 500,
+  stack at 8 000, then halved until the body fits 16 384 bytes; e-mails, tokens
+  and passwords are masked.
 - `installGlobalErrorHandlers(reporter)` wires both global hooks. Their console
   echo is `dart:developer log()` (self-silencing in AOT/release), **not**
   `debugPrint` — `debugPrint` prints in release too, so the prior code leaked

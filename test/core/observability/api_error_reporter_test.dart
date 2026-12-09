@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +18,7 @@ class _Harness {
     send: (body) async {
       if (sendFailure != null) throw sendFailure!;
       posts.add(body);
+      return null;
     },
     isSignedIn: () => signedIn,
     isOnline: () async => online,
@@ -59,22 +59,22 @@ void main() {
     });
   });
 
-  test(
-    'a fatal error with no stack posts fatal, cut message, empty stack',
-    () async {
-      await h.report(Exception('a' * 900), null, ErrorLevel.fatal);
+  for (final level in ErrorLevel.values) {
+    final stopped = {ErrorLevel.error: false, ErrorLevel.fatal: true}[level];
+    test('a report at ${level.name} posts [fatal, stack]: $stopped', () async {
+      await h.report(StateError('boom'), null, level);
 
-      expect(h.posts.single['fatal'], isTrue);
-      expect((h.posts.single['message'] as String).length, 500);
-      expect(h.posts.single['stack'], '');
-    },
-  );
+      expect(h.posts.map((p) => [p['fatal'], p['stack']]), [
+        if (stopped != null) [stopped, ''],
+      ]);
+    });
+  }
 
   final drops = <String, void Function(_Harness)>{
     'nobody signed in': (h) => h.signedIn = false,
     'no internet': (h) => h.online = false,
     'a debug build': (h) => h.debugBuild = true,
-    'a post that times out': (h) => h.sendFailure = TimeoutException('slow'),
+    'a post that times out': (h) => h.sendFailure = StateError('slow'),
   };
   drops.forEach((name, close) {
     test('$name sends nothing and throws nothing', () async {
@@ -122,20 +122,23 @@ void main() {
     });
   });
 
-  test('a 40 000 character stack posts a body under 16 384 bytes', () async {
-    final stack = StackTrace.fromString(
-      List.generate(
-        2000,
-        (i) => '#$i frame_$i €€€€€€€€€€€€€€€€€€€€',
-      ).join('\n'),
-    );
-    expect(stack.toString().length, greaterThan(40000));
+  test(
+    'a 40 000 character stack and 900 character message fit 16 384 bytes',
+    () async {
+      final stack = StackTrace.fromString(
+        List.generate(
+          2000,
+          (i) => '#$i frame_$i €€€€€€€€€€€€€€€€€€€€',
+        ).join('\n'),
+      );
 
-    await h.report(StateError('boom'), stack);
+      await h.report(Exception('a' * 900), stack);
 
-    final body = h.posts.single;
-    expect(utf8.encode(jsonEncode(body)).length, lessThan(16384));
-    expect(body['stack'], startsWith('#0 frame_0'));
-    expect((body['stack'] as String).length, greaterThan(500));
-  });
+      final body = h.posts.single;
+      expect(utf8.encode(jsonEncode(body)).length, lessThan(16384));
+      expect(body['stack'], startsWith('#0 frame_0'));
+      expect((body['message'] as String).length, 500);
+      expect((body['stack'] as String).length, greaterThan(500));
+    },
+  );
 }
