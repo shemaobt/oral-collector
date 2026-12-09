@@ -414,7 +414,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
       syncNotifierProvider.select((s) => s.isOnline),
     );
 
-    // An empty list under a pendency filter is only an answer when the server
+    // An empty «Falta algo» or «Tudo» is only an answer when the server
     // gave one. Offline, or after a fetch that failed, it is the absence of an
     // answer — and "no recordings yet" would tell the user the work is done
     // seconds after the project screen said three recordings still need

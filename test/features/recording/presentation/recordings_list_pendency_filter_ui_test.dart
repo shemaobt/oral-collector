@@ -505,6 +505,35 @@ void main() {
       expect(find.text(_l10n.home_loadFailed), findsNothing);
     });
 
+    for (final online in [true, false]) {
+      testWidgets('a search that finds nothing among held rows says 0, not '
+          'that the read failed (online: $online)', (tester) async {
+        await openEmpty(
+          tester,
+          _settledEmpty.copyWith(
+            fetchFailed: online ? true : false,
+            searchQuery: 'xyz',
+            recordings: [_entity('r1')],
+          ),
+          online: online,
+        );
+
+        expect(find.text(_l10n.recordings_count(0)), findsOneWidget);
+        expect(find.text(_l10n.home_loadFailed), findsNothing);
+        expect(find.text(_l10n.home_offline), findsNothing);
+      });
+    }
+
+    testWidgets('«Waiting» with nothing held and no answer keeps its own '
+        'empty line, not the not-loaded block', (tester) async {
+      await openEmpty(
+        tester,
+        _settledEmpty.copyWith(fetchFailed: true, view: RecordingsView.waiting),
+      );
+
+      expect(find.text(_l10n.home_loadFailed), findsNothing);
+    });
+
     testWidgets('a failed fetch offers no «Gravar» and keeps the selector', (
       tester,
     ) async {
