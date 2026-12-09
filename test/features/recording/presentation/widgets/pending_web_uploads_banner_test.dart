@@ -74,6 +74,7 @@ import '../../../../support/sync_engine_api.dart';
 class _SpyUploadService extends Fake implements ResumableUploadService {
   final uploaded = <FileSource>[];
   Completer<void>? held;
+  bool fails = false;
 
   @override
   Future<ResumableUploadResult> uploadFromSource({
@@ -85,6 +86,9 @@ class _SpyUploadService extends Fake implements ResumableUploadService {
   }) async {
     uploaded.add(source);
     await held?.future;
+    if (fails) {
+      return const ResumableUploadResult(success: false, error: 'offline');
+    }
     return const ResumableUploadResult(success: true);
   }
 }
@@ -130,6 +134,10 @@ Future<void> pumpUntil(
 List<Object> stillStopped(WidgetTester tester) => ProviderScope.containerOf(
   tester.element(find.byType(PendingWebUploadsBanner)),
 ).read(stoppedWebSendsProvider);
+
+Set<String> tableSigns(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(PendingWebUploadsBanner)),
+).read(stoppedSendServerIdsProvider);
 
 int rowCount(WidgetTester tester) =>
     find.text('Descartar').hitTestable().evaluate().length;
@@ -571,10 +579,12 @@ void main() {
     await pumpUntil(tester, () => upload.uploaded.isNotEmpty);
     await tester.pump();
 
-    expect(find.textContaining('Enviando'), findsOneWidget);
+    expect(find.text('Enviando 0%'), findsOneWidget);
+    expect(find.textContaining('parou'), findsNothing);
     expect(find.text('Continuar'), findsNothing);
     expect(find.text('Descartar'), findsNothing);
     expect(stillStopped(tester), isEmpty);
+    expect(tableSigns(tester), isEmpty);
 
     upload.held!.complete();
     await pumpUntil(
@@ -582,6 +592,22 @@ void main() {
       () => find.text('Precisa de você').evaluate().isEmpty,
     );
     expect(upload.uploaded, hasLength(1));
+  });
+
+  testWidgets('a send redone that fails says it stopped again, and the table '
+      'has the sign again', (tester) async {
+    final key = recordingKey(8);
+    await browserStorage.write(key, recordedBytes(4096));
+    await pendingRow(id: 'rec-1', localFilePath: key, fileSizeBytes: 4096);
+    upload.fails = true;
+
+    await pumpBanner(tester);
+    await tester.tap(find.text('Continuar'));
+    await pumpUntil(tester, () => upload.uploaded.isNotEmpty);
+    await pumpUntil(tester, () => find.text('Continuar').evaluate().isNotEmpty);
+
+    expect(find.textContaining('o envio parou em 0%'), findsOneWidget);
+    expect(tableSigns(tester), {'srv-1'});
   });
 
   for (final width in [320.0, 390.0, 1280.0]) {
@@ -675,6 +701,7 @@ void main() {
       expect(find.text('Envio descartado'), findsOneWidget);
       expect(find.text('Desfazer'), findsOneWidget);
       expect(stillStopped(tester), isEmpty);
+      expect(tableSigns(tester), {'srv-1'});
       expect(await repo.getPendingWebUploads(), hasLength(1));
       expect(await browserStorage.exists(key), isTrue);
       expect(requests, isEmpty);
@@ -697,9 +724,23 @@ void main() {
       expect(find.text('Uma gravação longa'), findsOneWidget);
       expect(find.textContaining('o envio parou em 42%'), findsOneWidget);
       expect(find.text('Continuar'), findsOneWidget);
+      expect(tableSigns(tester), {'srv-1'});
       expect(await repo.getPendingWebUploads(), hasLength(1));
       expect(await browserStorage.exists(key), isTrue);
       expect(requests, isEmpty);
+
+      upload.held = Completer<void>();
+      await tester.tap(find.text('Continuar'));
+      await pumpUntil(tester, () => upload.uploaded.isNotEmpty);
+      await tester.pump();
+
+      expect(find.text('Enviando 0%'), findsOneWidget);
+      expect(tableSigns(tester), isEmpty);
+      upload.held!.complete();
+      await pumpUntil(
+        tester,
+        () => find.text('Precisa de você').evaluate().isEmpty,
+      );
     });
 
     testWidgets('3 — when the notice closes the server\'s recording, the row '
@@ -790,6 +831,19 @@ void main() {
       expect(find.text('Falha ao excluir gravação'), findsOneWidget);
       expect(await repo.getPendingWebUploads(), hasLength(1));
       expect(await browserStorage.exists(key), isTrue);
+
+      upload.held = Completer<void>();
+      await tester.tap(find.text('Continuar'));
+      await pumpUntil(tester, () => upload.uploaded.isNotEmpty);
+      await tester.pump();
+
+      expect(find.text('Enviando 0%'), findsOneWidget);
+      expect(tableSigns(tester), isEmpty);
+      upload.held!.complete();
+      await pumpUntil(
+        tester,
+        () => find.text('Precisa de você').evaluate().isEmpty,
+      );
     });
   });
 

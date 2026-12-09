@@ -155,7 +155,7 @@ Path: @/lib/shared/widgets
   menu.
 - **Text-scale resilience is a contract here.** Because these widgets render on
   nearly every screen, they must survive the system `TextScaler` up to the
-  app-wide **2.0× ceiling** (the global clamp in
+  app-wide **1.5× ceiling** (the global clamp in
   [/lib/main.dart](/lib/main.dart); invariant documented in
   [/lib/core/theme/docs.md](/lib/core/theme/docs.md)) without `RenderFlex`
   overflow or hidden controls. The clamp is only a ceiling — staying laid-out
@@ -408,7 +408,7 @@ Path: @/lib/shared/widgets
   off (40%). The state changes at once, with no slide. `ProjectSwitcherSheet`
   and `LocalePickerSheet` use it.
 
-- **`LocalePickerSheet`** ([locale_picker_sheet.dart](locale_picker_sheet.dart)) is «Idioma»: the eleven languages in `supportedLocales` order, each row an `AppChoice` and the language's own name (read in that language), 600 for the one in use; a tap sets the language and closes. `closable: false` (first sign-in) drops the close disc.
+- **`LocalePickerSheet`** ([locale_picker_sheet.dart](locale_picker_sheet.dart)) is «Idioma»: the eleven languages in `supportedLocales` order, each row an `AppChoice` and the language's own name (read in that language), 600 for the one in use; a tap sets the language and closes.
 
 - **`ThemeModePickerSheet`** is «Aparência»: the device's, light or dark, built from `PickerTitle` and `PickerRow` (shared with `LocalePickerSheet`); a tap saves the choice on the device and closes.
 

@@ -730,7 +730,7 @@ Path: @/lib/features/recording/presentation
   [./widgets/recording_step.dart](widgets/recording_step.dart)) reflows under a
   large OS `textScaler` rather than clamping it down — see
   [./widgets/docs.md](widgets/docs.md). The complementary app-wide *high*
-  ceiling (2× max) lives at the `MaterialApp` builder; that invariant is owned
+  ceiling (1.5× max) lives at the `MaterialApp` builder; that invariant is owned
   by [/lib/core/theme/docs.md](/lib/core/theme/docs.md). This screen is the
   first slice of the staged app-wide a11y program (ENG-177).
 - **The `AudioPlayer` lives outside the widget tree.** ENG-69 was the

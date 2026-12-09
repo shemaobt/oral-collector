@@ -21,7 +21,7 @@ class AppFrame extends StatefulWidget {
 }
 
 class _AppFrameState extends State<AppFrame> with WidgetsBindingObserver {
-  static const double _maxTextScale = 2.0;
+  static const double _maxTextScale = 1.5;
 
   StreamSubscription<bool>? _browser;
   late bool _browserReduces;
