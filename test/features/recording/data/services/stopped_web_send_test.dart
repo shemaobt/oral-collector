@@ -100,7 +100,7 @@ void main() {
     expect(await rows.getPendingWebUploads(), isEmpty);
   });
 
-  test('a server that never answers counts as unreachable and nothing '
+  test('a call that times out counts as unreachable and nothing '
       'leaves', () async {
     server.hangs = true;
 

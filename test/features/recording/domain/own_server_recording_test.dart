@@ -27,7 +27,7 @@ class _SilentApi implements RecordingApiRepository {
 }
 
 void main() {
-  testWidgets('a lookup that never answers counts as not mine', (tester) async {
+  testWidgets('a lookup that times out counts as not mine', (tester) async {
     var answered = false;
     ServerRecording? found;
     unawaited(

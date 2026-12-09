@@ -77,8 +77,6 @@ Path: @/lib/features/project/data
   `Exception`. All differ from the cache above, which drops the whole snapshot
   on any bad record. The repositories do not cache; caching is the notifier's
   decision after a successful fetch.
-- A write that gets no answer fails by the client's limit
-  ([core network](../../../core/network/docs.md)).
 - The mutation/stats surface is **typed at the repository boundary** (ENG-94):
   `updateProject`/`createProject` take a `ProjectUpdate`
   ([../domain/entities/project_update.dart](../domain/entities/project_update.dart))
