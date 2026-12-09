@@ -762,7 +762,7 @@ void main() {
       expect(find.text('3:12 · Dona Iraci'), findsOneWidget);
       expect(find.text('Narrativa'), findsOneWidget);
       expect(find.text('Discurso'), findsOneWidget);
-      expect(find.text('Não Classificado'), findsNothing);
+      expect(find.text('Não classificado'), findsNothing);
       expect((await savedRow(tester)).genreId, 'unclassified');
     });
 

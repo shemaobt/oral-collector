@@ -223,7 +223,8 @@ class _PartSheetState extends ConsumerState<PartSheet> {
                         ),
                       ),
                       Text(
-                        l10n.trim_partSeconds(
+                        describeLength(
+                          l10n,
                           part.kept
                               .fold(
                                 Duration.zero,

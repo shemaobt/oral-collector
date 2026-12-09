@@ -2531,7 +2531,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Esta gravação tem as classificações primária e secundária iguais. Limpe a secundária ou altere a primária para sincronizar.';
 
   @override
-  String get recording_unclassified => 'Não Classificado';
+  String get recording_unclassified => 'Não classificado';
 
   @override
   String get recording_unclassifiedDesc => 'Gravações aguardando classificação';

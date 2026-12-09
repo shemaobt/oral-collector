@@ -72,7 +72,7 @@ void main() {
     for (final hours in ['5 h 10 min', '2 h', '3 h 10 min', '50 min']) {
       expect(find.text(hours), findsOneWidget);
     }
-    expect(find.text('Não Classificado'), findsNothing);
+    expect(find.text('Não classificado'), findsNothing);
     final parts = _parts(tester);
     expect(parts.map((p) => p.height), everyElement(12));
     expect(
