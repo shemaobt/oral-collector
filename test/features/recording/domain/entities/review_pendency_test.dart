@@ -339,18 +339,10 @@ void main() {
   });
 
   group('an answer waiting to be sent', () {
-    const missingStoryteller = ReviewFlag(
-      code: 'missing_storyteller',
-      origin: 'x',
-    );
-    const missingClassification = ReviewFlag(
-      code: 'missing_classification',
-      origin: 'x',
-    );
-    const insufficientDescription = ReviewFlag(
-      code: 'insufficient_description',
-      origin: 'x',
-    );
+    ReviewFlag flag(String code) => ReviewFlag(code: code, origin: 'system');
+    final missingStoryteller = flag('missing_storyteller');
+    final missingClassification = flag('missing_classification');
+    final insufficientDescription = flag('insufficient_description');
 
     LocalRecordingEntity sent(
       List<ReviewFlag> flags,
@@ -369,7 +361,7 @@ void main() {
 
     test('the owed storyteller and description are not listed', () {
       final r = sent(
-        const [missingStoryteller, insufficientDescription],
+        [missingStoryteller, insufficientDescription],
         {PendingMetadataField.storyteller, PendingMetadataField.description},
       );
 
@@ -381,7 +373,7 @@ void main() {
       'genre and way of speaking both given and owed: neither is listed',
       () {
         final r = sent(
-          const [missingClassification],
+          [missingClassification],
           {PendingMetadataField.genre, PendingMetadataField.register},
         );
 
@@ -400,15 +392,24 @@ void main() {
       },
     ]) {
       test('a way of speaking nobody gave is not answered: $owed', () {
-        final r = sent(const [missingClassification], owed, registerId: null);
+        final r = sent([missingClassification], owed, registerId: null);
 
         expect(recordingPendencies(r), [PendencyKind.classification]);
         expect(whatIsMissing(r), [MissingDetail.register]);
       });
     }
 
+    test('a field owed is only the field owed', () {
+      final r = sent(
+        [missingStoryteller, insufficientDescription],
+        {PendingMetadataField.storyteller},
+      );
+
+      expect(recordingPendencies(r), [PendencyKind.description]);
+    });
+
     test('the same flags with nothing owed are listed as before', () {
-      final r = sent(const [missingStoryteller, insufficientDescription], {});
+      final r = sent([missingStoryteller, insufficientDescription], {});
 
       expect(recordingPendencies(r), [
         PendencyKind.description,
@@ -423,7 +424,7 @@ void main() {
     ]) {
       test('$status: the flags decide, as before', () {
         final r = sent(
-          const [missingStoryteller],
+          [missingStoryteller],
           {PendingMetadataField.storyteller},
           status: status,
         );

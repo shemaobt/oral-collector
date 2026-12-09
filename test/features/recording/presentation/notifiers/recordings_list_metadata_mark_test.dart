@@ -376,20 +376,6 @@ void main() {
   test(
     'a classification owed to the server reads as given, not missing',
     () async {
-      await repo.insertRecording(
-        _pendingRow().copyWith(
-          id: const Value('rec-2'),
-          serverId: const Value('srv-2'),
-          genreId: const Value('genre-2'),
-          registerId: const Value('reg-2'),
-          pendingMetadataJson: Value(
-            encodePendingMetadataFields(const {
-              PendingMetadataField.genre,
-              PendingMetadataField.register,
-            }),
-          ),
-        ),
-      );
       when(
         () => api.listRecordings(
           any(),
@@ -410,21 +396,28 @@ void main() {
       );
 
       await loadList();
-      await _pumpUntil(
-        () => container
-            .read(recordingsListNotifierProvider)
-            .device
-            .any((r) => r.id == 'rec-2'),
+      await repo.insertRecording(
+        _pendingRow().copyWith(
+          id: const Value('rec-2'),
+          serverId: const Value('srv-2'),
+          genreId: const Value('genre-2'),
+          registerId: const Value('reg-2'),
+          pendingMetadataJson: Value(
+            encodePendingMetadataFields(const {
+              PendingMetadataField.genre,
+              PendingMetadataField.register,
+            }),
+          ),
+        ),
       );
-      await container
-          .read(recordingsListNotifierProvider.notifier)
-          .fetchRecordings();
-
-      final row = container
-          .read(recordingsListNotifierProvider)
-          .recordings
-          .firstWhere((r) => r.serverId == 'srv-2');
-      expect(whatIsMissing(row), isEmpty);
+      await _pumpUntil(
+        () => whatIsMissing(
+          container
+              .read(recordingsListNotifierProvider)
+              .recordings
+              .firstWhere((r) => r.serverId == 'srv-2'),
+        ).isEmpty,
+      );
     },
   );
 }

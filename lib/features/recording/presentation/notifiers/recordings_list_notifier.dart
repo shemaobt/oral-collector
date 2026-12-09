@@ -119,6 +119,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         _reportUnexpected(error, next.stackTrace ?? StackTrace.current);
       }
       _remarkDevice();
+      unawaited(_rereadDevice());
     });
     ref.listen(unsettledUploadsProvider, (previous, next) {
       _remarkDevice();
@@ -178,6 +179,18 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     return genre == r.genreId && register == r.registerId
         ? r
         : r.copyWith(genreId: genre, registerId: register);
+  }
+
+  Future<void> _rereadDevice() async {
+    final projectId = ref.read(projectNotifierProvider).activeProject?.id;
+    final owesClassification = state.recordings.any(
+      (r) =>
+          r.pendingMetadataFields.contains(PendingMetadataField.genre) ||
+          r.pendingMetadataFields.contains(PendingMetadataField.register),
+    );
+    if (projectId == null || _onWeb || !owesClassification) return;
+    await _readDevice(projectId, _fetchGeneration);
+    _remarkDevice();
   }
 
   void _remarkDevice() =>
