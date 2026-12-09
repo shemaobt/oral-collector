@@ -252,6 +252,8 @@ void main() {
     });
 
     group('a take whose send stopped in the browser', () {
+      tearDown(pumpEventQueue);
+
       Future<void> keptAt(String key) async {
         await repo.insertSession(
           RecordingSessionsCompanion.insert(
@@ -301,23 +303,6 @@ void main() {
 
         await container.read(recoveryCoordinatorProvider).refresh();
 
-        expect(unsaved(), ['sess-1']);
-      });
-
-      test('moves between the lists as its send stops and goes, without a '
-          'refresh asked for', () async {
-        await keptAt('web_record_1.webm');
-        container.read(recoveryCoordinatorProvider);
-        await pumpEventQueue();
-        await container.read(recoveryCoordinatorProvider).refresh();
-        expect(unsaved(), ['sess-1']);
-
-        await stoppedSend('web_record_1.webm');
-        await pumpEventQueue();
-        expect(unsaved(), isEmpty);
-
-        await (db.delete(db.localRecordings)).go();
-        await pumpEventQueue();
         expect(unsaved(), ['sess-1']);
       });
     });

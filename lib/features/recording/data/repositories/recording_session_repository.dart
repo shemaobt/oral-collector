@@ -35,9 +35,20 @@ class RecordingSessionRepository {
     )..where((t) => t.status.equals('active'))).get();
   }
 
+  /// A take whose send stopped in the browser is in «Não terminou de enviar»,
+  /// so it is not listed here: its audio is named by a waiting send row.
   Future<List<RecordingSession>> findCrashedSessions(String userId) {
+    final audio = _db.recordingSessions.finalizedAudioPath;
+    final stopped = _db.selectOnly(_db.localRecordings)
+      ..addColumns([_db.localRecordings.localFilePath])
+      ..where(_db.localRecordings.uploadStatus.equals('web_uploading'));
     return (_db.select(_db.recordingSessions)
-          ..where((t) => t.status.equals('crashed') & t.userId.equals(userId))
+          ..where(
+            (t) =>
+                t.status.equals('crashed') &
+                t.userId.equals(userId) &
+                (audio.isNull() | audio.isNotInQuery(stopped)),
+          )
           ..orderBy([(t) => OrderingTerm.desc(t.startedAt)]))
         .get();
   }

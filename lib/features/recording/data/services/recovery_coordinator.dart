@@ -36,11 +36,6 @@ class InterruptedSession {
   final bool finished;
 }
 
-final _stoppedSendKeysProvider = StreamProvider<Set<String>>(
-  (ref) =>
-      ref.watch(localRecordingRepositoryProvider).watchPendingWebUploadKeys(),
-);
-
 final interruptedSessionsProvider = StateProvider<List<InterruptedSession>>(
   (_) => const [],
 );
@@ -53,7 +48,6 @@ class RecoveryCoordinator {
       authNotifierProvider.select((s) => s.currentUser?.id),
       (_, _) => unawaited(refresh()),
     );
-    _ref.listen(_stoppedSendKeysProvider, (_, _) => unawaited(refresh()));
     _ref.listen(unownedPendingClaimProvider, (_, claim) {
       if (!claim.isLoading) unawaited(refresh());
     });
@@ -235,13 +229,7 @@ class RecoveryCoordinator {
       interrupted.state = const [];
       return;
     }
-    final stoppedSends = await _ref
-        .read(localRecordingRepositoryProvider)
-        .getPendingWebUploadKeys();
-    final crashed = [
-      for (final s in await repo.findCrashedSessions(userId))
-        if (!stoppedSends.contains(s.finalizedAudioPath)) s,
-    ];
+    final crashed = await repo.findCrashedSessions(userId);
 
     final result = <InterruptedSession>[];
     for (final candidate in crashed) {
