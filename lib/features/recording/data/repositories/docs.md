@@ -846,15 +846,11 @@ Path: @/lib/features/recording/data/repositories
   The pre-v14 era is deliberately out of scope: those files have no session row
   and no metadata at all, so recovering them would mean offering anonymous
   audio to classify from scratch.
-- **The anchored duration overstates the audio on the degraded path.** When
-  both concat routes fail, `RecordingFinalizationService` returns the whole
-  session's duration alongside a `filePath` that is only the first segment, so
-  `finalizedDurationSeconds` describes a recording longer than the file it
-  names. `LocalRecordings` has carried the same overstatement since before
-  these slices, and slice 3 inherits it: a recovery served from the anchor
-  reports `finalizedDurationSeconds`. Re-deriving reports the same number from
-  `totalDurationSeconds`, so this is not a cost of preferring the anchor — it
-  is the pre-existing overstatement, now reached one step earlier.
+- **A failed join leaves the session in «Para salvar» (ENG-3550).** When
+  both concat routes fail, `RecordingFinalizationService` throws `JoinFailed`
+  instead of returning the first segment as the whole recording; the caller
+  marks the session `crashed` with every segment kept, to be saved or
+  continued once there is space.
 - **`crashed` is now also reached on purpose, not only by failure (ENG-518,
   slice 2).** `markCrashed` used to have two callers, and both meant something
   went wrong: the startup scan finding an `active` row, and

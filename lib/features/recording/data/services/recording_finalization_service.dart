@@ -16,13 +16,13 @@ typedef CompressFn = Future<bool> Function(String src, String dst);
 typedef DocumentsDirFn = Future<Directory> Function();
 typedef DeleteFn = Future<void> Function(String path);
 
-class FinishedJoinFailed implements Exception {
-  const FinishedJoinFailed(this.sessionId);
+class JoinFailed implements Exception {
+  const JoinFailed(this.sessionId);
 
   final String sessionId;
 
   @override
-  String toString() => 'FinishedJoinFailed($sessionId)';
+  String toString() => 'JoinFailed($sessionId)';
 }
 
 class FinalizationOutcome {
@@ -109,8 +109,8 @@ class RecordingFinalizationService {
           }
         }
       } else {
-        sourcePath = segmentPaths.first;
-        degraded = true;
+        await _deleteFileSafe(concatPath);
+        throw JoinFailed(sessionId);
       }
     }
 
@@ -177,17 +177,17 @@ class RecordingFinalizationService {
         combined,
         wav: true,
       )).path;
-      if (wav == null) throw FinishedJoinFailed(sessionId);
+      if (wav == null) throw JoinFailed(sessionId);
       onStage?.call(FinalizationStage.compressingAudio);
       if (headIsWav) {
         joined = await _compress(wav, m4a) ? m4a : wav;
       } else {
-        if (!await _compress(wav, tail)) throw FinishedJoinFailed(sessionId);
+        if (!await _compress(wav, tail)) throw JoinFailed(sessionId);
         final copied = await _concat.concatSegments(
           segmentPaths: [head, tail],
           outputPath: m4a,
         );
-        if (copied == null) throw FinishedJoinFailed(sessionId);
+        if (copied == null) throw JoinFailed(sessionId);
         joined = copied;
       }
       return _outcome(joined, sessionId, totalDuration);
