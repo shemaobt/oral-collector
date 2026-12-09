@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/home/presentation/widgets/internet_line.dart';
-import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 
@@ -15,10 +14,7 @@ void main() {
     final sync = UploadingSync();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          syncNotifierProvider.overrideWith(() => sync),
-          onWifiProvider.overrideWith((_) => Stream.value(true)),
-        ],
+        overrides: [syncNotifierProvider.overrideWith(() => sync)],
         child: MaterialApp(
           locale: const Locale('en'),
           supportedLocales: AppLocalizations.supportedLocales,
@@ -37,6 +33,12 @@ void main() {
 
     sync.connect(true);
     await tester.pump();
-    expect(find.text('3 waiting for internet'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(InternetLine),
+        matching: find.byType(Text),
+      ),
+      findsNothing,
+    );
   });
 }

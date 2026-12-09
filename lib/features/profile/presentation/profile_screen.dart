@@ -121,8 +121,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Consumer(
-          builder: (_, sync, _) => SendGroup(
-            syncState: sync.watch(syncNotifierProvider),
+          builder: (_, sendRef, _) => SendGroup(
+            syncState: sendRef.watch(syncNotifierProvider),
             onSendNow: () {
               if (refusedWhileRecording(context, ref)) return;
               syncNowWithFeedback(context, ref);
