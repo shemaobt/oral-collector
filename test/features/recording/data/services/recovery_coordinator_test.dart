@@ -20,6 +20,7 @@ import 'package:oral_collector/features/recording/data/services/wav_header_repai
 import 'package:oral_collector/features/sync/data/services/unowned_pending_claim.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/in_project.dart';
 import '../../../../support/signed_in.dart';
 
 void main() {
@@ -37,6 +38,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         signedInAs('user-a'),
+        inProject('proj-1'),
       ],
     );
   });
@@ -268,12 +270,12 @@ void main() {
         );
       }
 
-      Future<void> stoppedSend(String key) => db
+      Future<void> stoppedSend(String key, {String projectId = 'proj-1'}) => db
           .into(db.localRecordings)
           .insert(
             LocalRecordingsCompanion.insert(
               id: 'row-1',
-              projectId: 'proj-1',
+              projectId: projectId,
               genreId: 'genre-1',
               localFilePath: key,
               uploadStatus: const Value('web_uploading'),
@@ -295,6 +297,16 @@ void main() {
         await container.read(recoveryCoordinatorProvider).refresh();
 
         expect(unsaved(), isEmpty);
+      });
+
+      test('stays offered when its stopped send is in another project, where '
+          'nothing lists it', () async {
+        await keptAt('web_record_1.webm');
+        await stoppedSend('web_record_1.webm', projectId: 'proj-2');
+
+        await container.read(recoveryCoordinatorProvider).refresh();
+
+        expect(unsaved(), ['sess-1']);
       });
 
       test('is offered when no send is waiting for it', () async {
@@ -712,9 +724,12 @@ class _SlowForA extends RecordingSessionRepository {
   final Completer<void> gate = Completer<void>();
 
   @override
-  Future<List<RecordingSession>> findCrashedSessions(String userId) async {
+  Future<List<RecordingSession>> findCrashedSessions(
+    String userId, {
+    String? activeProjectId,
+  }) async {
     if (userId == 'user-a') await gate.future;
-    return super.findCrashedSessions(userId);
+    return super.findCrashedSessions(userId, activeProjectId: activeProjectId);
   }
 }
 
@@ -724,7 +739,10 @@ class _GatedRepo extends RecordingSessionRepository {
   final Completer<void> gate = Completer<void>();
 
   @override
-  Future<List<RecordingSession>> findCrashedSessions(String userId) async {
+  Future<List<RecordingSession>> findCrashedSessions(
+    String userId, {
+    String? activeProjectId,
+  }) async {
     await gate.future;
     return const [];
   }
