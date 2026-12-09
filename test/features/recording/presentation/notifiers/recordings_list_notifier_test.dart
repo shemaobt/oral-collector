@@ -2238,6 +2238,37 @@ void main() {
       },
     );
 
+    test('a cut saved after the server answers 404 keeps the row, its audio '
+        'file and its place in the list', () async {
+      realLocal = _CutBeforeDelete(db);
+      final file = await insertRow(
+        id: 'local-uuid',
+        serverId: 'srv-gone',
+        uploadStatus: 'uploaded',
+      );
+      stubServerPage([_makeServerRecording('srv-live')]);
+      stubServerDropped('srv-gone');
+
+      final container = realContainer();
+      addTearDown(container.dispose);
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .fetchRecordings();
+
+      expect(
+        container
+            .read(recordingsListNotifierProvider)
+            .recordings
+            .map((r) => r.id),
+        contains('local-uuid'),
+      );
+      expect(
+        (await realLocal.getRecordingById('local-uuid'))?.uploadStatus,
+        'local',
+      );
+      expect(file.existsSync(), isTrue);
+    });
+
     test('another person\'s new audio waiting to resend survives the sweep '
         'of a recording the server deleted', () async {
       final file = await insertRow(
@@ -4937,6 +4968,32 @@ class _GatedLocal extends LocalRecordingRepository {
     if (!entered.isCompleted) entered.complete();
     await gate.future;
     return super.deleteRecording(id);
+  }
+}
+
+class _CutBeforeDelete extends LocalRecordingRepository {
+  _CutBeforeDelete(super.db);
+
+  Future<void> _cut(String id) async {
+    final row = await getRecordingById(id);
+    await replaceAudio(
+      recordingId: id,
+      newFilePath: row!.localFilePath,
+      newDurationSeconds: 10,
+      newFileSizeBytes: 5,
+    );
+  }
+
+  @override
+  Future<bool> deleteRecording(String id) async {
+    await _cut(id);
+    return super.deleteRecording(id);
+  }
+
+  @override
+  Future<bool> deleteRecordingIfSent(String id, String serverId) async {
+    await _cut(id);
+    return super.deleteRecordingIfSent(id, serverId);
   }
 }
 
