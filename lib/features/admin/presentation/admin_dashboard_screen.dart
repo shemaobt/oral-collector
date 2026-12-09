@@ -9,6 +9,7 @@ import '../../../core/router/tab_visits.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
 import '../../../shared/widgets/app_shell.dart';
+import '../../../shared/widgets/app_shell/tab_fade.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/error_notice.dart';
@@ -167,7 +168,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen>
       waiting: adminState.isLoading && adminState.projects.isEmpty,
       onRetry: isWeb ? _refresh : null,
     );
-    final body = switch (shown) {
+    Widget bodyOf(_Section section) => switch (section) {
       _Section.cleaning when firstLoad && isWeb => const AppTile(
         padding: EdgeInsets.all(18),
         child: StillRows(),
@@ -194,6 +195,15 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen>
         waiting: firstLoad,
       ),
     };
+    final body = TabFade(
+      currentIndex: shown.index,
+      children: [
+        for (final section in _Section.values)
+          wide && section == _Section.projects
+              ? const SizedBox.shrink()
+              : bodyOf(section),
+      ],
+    );
 
     if (wide) {
       return UpdatingLine(

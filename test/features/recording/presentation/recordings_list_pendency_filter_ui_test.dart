@@ -205,7 +205,7 @@ Future<void> pumpList(
     child: RecordingsListScreen(initialReviewFlag: flag),
   );
   await tester.pump();
-  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
 }
 
 class _SignedIn extends AuthNotifier {

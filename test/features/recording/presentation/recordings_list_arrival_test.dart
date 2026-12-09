@@ -20,6 +20,7 @@ import 'package:oral_collector/features/recording/domain/entities/server_recordi
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/stopped_web_sends_provider.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
@@ -117,6 +118,21 @@ double _opacityOf(WidgetTester tester, String title) => tester
       find.ancestor(of: find.text(title), matching: find.byType(Opacity)),
     )
     .fold(1, (shown, layer) => shown * layer.opacity);
+
+double _shownOf(WidgetTester tester, String title) => tester
+    .widgetList<SliverFadeTransition>(
+      find.ancestor(
+        of: find.text(title),
+        matching: find.byType(SliverFadeTransition),
+      ),
+    )
+    .fold(1, (shown, layer) => shown * layer.opacity.value);
+
+void _choose(WidgetTester tester, RecordingsView view) => unawaited(
+  ProviderScope.containerOf(
+    tester.element(find.byType(RecordingsListScreen)),
+  ).read(recordingsListNotifierProvider.notifier).setView(view),
+);
 
 Future<GoRouter> _pumpList(
   WidgetTester tester,
@@ -377,5 +393,69 @@ void main() {
     container.read(recordingsListNotifierProvider.notifier).setSearchQuery('z');
     await tester.pumpAndSettle();
     expect(find.text('No recordings in this project yet.'), findsNothing);
+  });
+
+  for (final (layout, width, web) in [
+    ('phone', 390.0, false),
+    ('wide web', 1280.0, true),
+  ]) {
+    testWidgets('on the $layout list a change of view fades the old rows out '
+        'and the new ones in', (tester) async {
+      await _pumpList(tester, _GatedApi(2), width: width, web: web);
+      await tester.pumpAndSettle();
+      final scrolled = tester.state<ScrollableState>(
+        find.byType(Scrollable).first,
+      );
+
+      _choose(tester, RecordingsView.missing);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_shownOf(tester, 'Story 0'), inExclusiveRange(0, 1));
+
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(_shownOf(tester, 'Story 0'), inExclusiveRange(0, 1));
+
+      await tester.pumpAndSettle();
+      expect(_opacityOf(tester, 'Story 0'), 1);
+      expect(_shownOf(tester, 'Story 1'), 1);
+      expect(scrolled.position.pixels, 0);
+    });
+
+    testWidgets('on the $layout list a change of view with reduced motion '
+        'swaps at once', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _pumpList(tester, _GatedApi(2), width: width, web: web);
+      await tester.pumpAndSettle();
+
+      _choose(tester, RecordingsView.missing);
+      await tester.pump();
+      await tester.pump();
+
+      expect(_shownOf(tester, 'Story 0'), 1);
+    });
+  }
+
+  testWidgets('a tap on another view during a change ends on the last view '
+      'tapped', (tester) async {
+    await _pumpList(tester, _GatedApi(2), width: 1280, web: true);
+    await tester.pumpAndSettle();
+
+    _choose(tester, RecordingsView.missing);
+    await tester.pump(const Duration(milliseconds: 100));
+    _choose(tester, RecordingsView.all);
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingsListScreen)),
+    );
+    expect(
+      container.read(recordingsListNotifierProvider).view,
+      RecordingsView.all,
+    );
+    expect(_shownOf(tester, 'Story 0'), 1);
   });
 }
