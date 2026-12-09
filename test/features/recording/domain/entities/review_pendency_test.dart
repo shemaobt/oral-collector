@@ -390,32 +390,22 @@ void main() {
       },
     );
 
-    test('a way of speaking nobody gave is not answered by being owed', () {
-      final r = sent(
-        const [missingClassification],
-        {
-          PendingMetadataField.genre,
-          PendingMetadataField.subcategory,
-          PendingMetadataField.register,
-          PendingMetadataField.secondary,
-        },
-        registerId: null,
-      );
+    for (final owed in [
+      {PendingMetadataField.genre},
+      {
+        PendingMetadataField.genre,
+        PendingMetadataField.subcategory,
+        PendingMetadataField.register,
+        PendingMetadataField.secondary,
+      },
+    ]) {
+      test('a way of speaking nobody gave is not answered: $owed', () {
+        final r = sent(const [missingClassification], owed, registerId: null);
 
-      expect(recordingPendencies(r), [PendencyKind.classification]);
-      expect(whatIsMissing(r), [MissingDetail.register]);
-    });
-
-    test('only the genre owed: the way of speaking is still listed', () {
-      final r = sent(
-        const [missingClassification],
-        {PendingMetadataField.genre},
-        registerId: null,
-      );
-
-      expect(recordingPendencies(r), [PendencyKind.classification]);
-      expect(whatIsMissing(r), [MissingDetail.register]);
-    });
+        expect(recordingPendencies(r), [PendencyKind.classification]);
+        expect(whatIsMissing(r), [MissingDetail.register]);
+      });
+    }
 
     test('the same flags with nothing owed are listed as before', () {
       final r = sent(const [missingStoryteller, insufficientDescription], {});

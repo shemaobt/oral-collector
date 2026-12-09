@@ -182,13 +182,12 @@ void main() {
   testWidgets('every missing answer waiting to be sent: no «Completar ficha»', (
     tester,
   ) async {
+    const flag = ReviewFlag(code: 'missing_storyteller', origin: 'system');
     await pump(
       tester,
       _recording(
         serverId: 's-1',
-        reviewFlags: const [
-          ReviewFlag(code: 'missing_storyteller', origin: 'system'),
-        ],
+        reviewFlags: const [flag],
         metadataSyncStatus: MetadataSyncStatus.pending,
         owed: {PendingMetadataField.storyteller},
       ),
