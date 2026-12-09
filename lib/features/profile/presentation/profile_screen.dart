@@ -85,13 +85,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     final newName = await askName(context, current: user?.displayName ?? '');
 
     if (newName != null && newName.isNotEmpty && mounted) {
-      await ref
+      final saved = await ref
           .read(profileNotifierProvider.notifier)
           .updateDisplayName(newName);
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         showQuickNotice(
           context,
-          AppLocalizations.of(context).profile_nameUpdated,
+          saved ? l10n.profile_nameUpdated : l10n.error_profileUpdateFailed,
+          tone: saved ? QuickNoticeTone.calm : QuickNoticeTone.failed,
         );
       }
     }

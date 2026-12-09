@@ -146,7 +146,7 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
-  Future<void> updateProfile({String? displayName}) async {
+  Future<bool> updateProfile({String? displayName}) async {
     state = state.copyWith(isLoading: true, clearError: true);
     final session = _session;
 
@@ -155,13 +155,15 @@ class AuthNotifier extends Notifier<AuthState> {
       if (accessToken == null) throw Exception('Not authenticated');
 
       final user = await _repo.updateMe(accessToken, displayName: displayName);
-      if (!await _writeIfCurrent(session, () => _storeUser(user))) return;
+      if (!await _writeIfCurrent(session, () => _storeUser(user))) return false;
       state = state.copyWith(currentUser: user, isLoading: false);
+      return true;
     } on Exception catch (e, st) {
       ref.read(errorReporterProvider).reportError(e, st);
       if (_isCurrent(session)) {
         state = state.copyWith(isLoading: false, error: e);
       }
+      return false;
     }
   }
 

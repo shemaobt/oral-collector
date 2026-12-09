@@ -46,11 +46,8 @@ class ProfileNotifier extends Notifier<ProfileState> {
     }
   }
 
-  Future<void> updateDisplayName(String name) async {
-    await ref
-        .read(authNotifierProvider.notifier)
-        .updateProfile(displayName: name);
-  }
+  Future<bool> updateDisplayName(String name) =>
+      ref.read(authNotifierProvider.notifier).updateProfile(displayName: name);
 
   /// Returns what the clear kept and why, so the screen can say so.
   Future<ClearCacheOutcome> clearCacheAndRefresh() async {
