@@ -141,11 +141,11 @@ Path: @/lib/features/project/data
   project (`active_project_id`) has its own lifecycle and is read/written
   directly in `SharedPreferences` by the notifier, deliberately kept out of
   `ProjectCache`. The cache carries only the project/language reference data.
-- **`fetchProjects` does not de-duplicate.** Whereas the genre notifier short-
-  circuits a redundant fetch once data is loaded, project fetch always re-hits
-  the server because it backs pull-to-refresh on multiple screens (home and
-  projects). Here `lastFetched` serves exclusively the hydration guard, never
-  fetch de-duplication.
+- **`fetchProjects` joins a read already under way.** The app shell asks for the
+  projects once the person is inside, and Home asks again on opening; the second
+  call shares the first read instead of making another. Once a read ends, the
+  next call hits the server again, so pull-to-refresh on multiple screens still
+  refreshes. `lastFetched` serves exclusively the hydration guard.
 - **`getProjectStats` now throws on non-200; "best-effort" lives at the call
   site, not the repository.** It previously returned an empty `Map` on any
   non-200, silently hiding the failure. It now routes non-200 through

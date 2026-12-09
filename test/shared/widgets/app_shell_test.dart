@@ -292,6 +292,7 @@ Widget _harness({
 }) {
   return ProviderScope(
     overrides: [
+      syncNotifierProvider.overrideWith(OnlineSync.new),
       ...alsoOverride,
       isWebPlatformProvider.overrideWithValue(web),
       recordingSessionNotifierProvider.overrideWith(
@@ -377,6 +378,7 @@ Future<void> _pumpShell(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        syncNotifierProvider.overrideWith(OnlineSync.new),
         recordingSessionNotifierProvider.overrideWith(() => rec),
         isWebPlatformProvider.overrideWithValue(web),
         authNotifierProvider.overrideWith(() => auth),
@@ -410,6 +412,7 @@ Future<void> _pumpAtTextScale(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        syncNotifierProvider.overrideWith(OnlineSync.new),
         recordingSessionNotifierProvider.overrideWith(
           () => _FakeRecordingSessionNotifier(const RecordingState()),
         ),

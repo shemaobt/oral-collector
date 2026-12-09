@@ -24,6 +24,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
   ({String name, String languageId, Set<String> listedBefore})? _unanswered;
   Future<void> _cacheLoaded = Future.value();
   int _owner = 0;
+  Future<void>? _reading;
 
   ProjectRepository get _repo => ref.read(projectRepositoryProvider);
   ProjectCache get _cache => ref.read(projectCacheProvider);
@@ -34,6 +35,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
   ProjectState build() {
     ref.onDispose(() => _owner++);
     _unanswered = null;
+    _reading = null;
     _cacheLoaded = _hydrateFromCache().onError<Object>(
       (e, st) => ref.read(errorReporterProvider).reportError(e, st),
     );
@@ -65,7 +67,17 @@ class ProjectNotifier extends Notifier<ProjectState> {
     );
   }
 
-  Future<void> fetchProjects() async {
+  Future<void> fetchProjects() {
+    final running = _reading;
+    if (running != null) return running;
+    late final Future<void> reading;
+    reading = _readProjects().whenComplete(() {
+      if (identical(_reading, reading)) _reading = null;
+    });
+    return _reading = reading;
+  }
+
+  Future<void> _readProjects() async {
     final owner = _owner;
     state = state.copyWith(isLoading: true, clearError: true);
 

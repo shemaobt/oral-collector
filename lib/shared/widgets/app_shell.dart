@@ -16,6 +16,7 @@ import '../../features/recording/presentation/notifiers/recording_session_state.
 import '../../features/recording/presentation/save_recording/save_recording_notifier.dart';
 import '../../features/recording/presentation/widgets/leave_recording_dialog.dart';
 import '../../features/recording/presentation/widgets/reduced_quality_notice.dart';
+import '../../features/sync/presentation/notifiers/sync_notifier.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_shell/floating_nav_bar.dart';
 import 'app_shell/recording_band.dart';
@@ -110,10 +111,16 @@ class _AppShellState extends ConsumerState<AppShell> {
   void initState() {
     super.initState();
     _pinned.addListener(_onPinnedFoot);
+    Future.microtask(_loadProjects);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(recordTabActionProvider.notifier).state = _recordFromTab;
     });
+  }
+
+  void _loadProjects() {
+    if (!mounted || !ref.read(syncNotifierProvider).isOnline) return;
+    unawaited(ref.read(projectNotifierProvider.notifier).fetchProjects());
   }
 
   Future<void> _recordFromTab() async {
@@ -253,6 +260,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     final isWide = screenWidth >= AppShell.wideBreakpoint;
 
     ref.watch(roleNotifierProvider);
+    ref.listen(syncNotifierProvider.select((s) => s.isOnline), (was, now) {
+      if (now && was == false) _loadProjects();
+    });
     ref.listen<RecordingResult?>(
       recordingSessionNotifierProvider.select((s) => s.autoStoppedResult),
       _openFormOfStopFromOutside,

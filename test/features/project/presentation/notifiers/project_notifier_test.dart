@@ -110,6 +110,28 @@ void main() {
     return container;
   }
 
+  test('a read that ends after the person changed leaves the next one '
+      'shared', () async {
+    final answers = <Completer<List<Project>>>[];
+    when(() => repo.listProjects()).thenAnswer((_) {
+      answers.add(Completer());
+      return answers.last.future;
+    });
+    when(() => repo.listLanguages()).thenAnswer((_) async => []);
+    final container = makeContainer(FakeProjectCache());
+    final notifier = container.read(projectNotifierProvider.notifier);
+    final before = notifier.fetchProjects();
+    container.invalidate(projectNotifierProvider);
+    container.read(projectNotifierProvider);
+    unawaited(notifier.fetchProjects());
+
+    answers.first.complete([_project('theirs')]);
+    await before;
+    unawaited(notifier.fetchProjects());
+
+    verify(() => repo.listProjects()).called(2);
+  });
+
   test('a fetch asked before the person changed is dropped', () async {
     final cache = FakeProjectCache();
     final answer = Completer<List<Project>>();
