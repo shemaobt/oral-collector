@@ -20,6 +20,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_disc.dart';
+import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/quick_notice.dart';
@@ -46,6 +47,8 @@ import 'widgets/web_import_choice_windows.dart';
 import 'widgets/web_import_drop.dart';
 import 'widgets/web_import_entry.dart';
 import 'widgets/web_import_list.dart';
+
+const double _wideTop = 38;
 
 class FileImportScreen extends ConsumerStatefulWidget {
   const FileImportScreen({super.key, this.initialFiles});
@@ -692,17 +695,34 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+    final header = ScreenHeader(
+      title: l10n.import_title,
+      onBack: () => popOrGo(context, '/recordings'),
+    );
 
     return Scaffold(
-      appBar: ScreenHeader(
-        title: l10n.import_title,
-        onBack: () => popOrGo(context, '/recordings'),
-      ),
+      appBar: wide
+          ? PreferredSize(
+              preferredSize: Size.fromHeight(
+                header.preferredSize.height + _wideTop,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(top: _wideTop),
+                child: header,
+              ),
+            )
+          : header,
       body: ImportDropZone(
         onFilesDropped: _handleDrop,
         enabled: !_isSaving && !_isAnalyzing,
         hoverLabel: l10n.import_dropHint,
-        child: _body(),
+        child: wide
+            ? Padding(
+                padding: const EdgeInsets.only(top: SpacingScale.s24),
+                child: _body(),
+              )
+            : _body(),
       ),
     );
   }
