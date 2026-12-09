@@ -17,8 +17,7 @@ FileImportEntry _entry({
   genreId: genreId,
   subcategoryId: subcategoryId,
   registerId: registerId,
-  initialDescription: description,
-);
+)..descriptionController.text = description;
 
 void main() {
   group('isImportEntryValid', () {

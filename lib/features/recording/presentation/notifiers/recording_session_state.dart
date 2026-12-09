@@ -54,7 +54,6 @@ class RecordingState {
   final Stream<double>? amplitudeStream;
   final String? sessionId;
   final Duration? lastCheckpointAt;
-  final bool showCheckpointToast;
   final StorageBand storageBand;
   final RecordingResult? autoStoppedResult;
   final FinalizationStage finalizationStage;
@@ -79,7 +78,6 @@ class RecordingState {
     this.amplitudeStream,
     this.sessionId,
     this.lastCheckpointAt,
-    this.showCheckpointToast = false,
     this.storageBand = const StorageBand(StorageBannerSeverity.none),
     this.autoStoppedResult,
     this.finalizationStage = FinalizationStage.idle,
@@ -106,7 +104,6 @@ class RecordingState {
     Stream<double>? amplitudeStream,
     String? sessionId,
     Duration? lastCheckpointAt,
-    bool? showCheckpointToast,
     StorageBand? storageBand,
     RecordingResult? autoStoppedResult,
     FinalizationStage? finalizationStage,
@@ -143,7 +140,6 @@ class RecordingState {
       lastCheckpointAt: clearLastCheckpoint
           ? null
           : (lastCheckpointAt ?? this.lastCheckpointAt),
-      showCheckpointToast: showCheckpointToast ?? this.showCheckpointToast,
       storageBand: storageBand ?? this.storageBand,
       autoStoppedResult: clearAutoStoppedResult
           ? null
