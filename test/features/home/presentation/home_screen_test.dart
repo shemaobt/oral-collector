@@ -973,6 +973,37 @@ void main() {
     );
   });
 
+  testWidgets('scrolled to its end, nothing of Home is drawn in the status '
+      'bar\'s band', (tester) async {
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    await pumpApp(
+      tester,
+      at: '/home',
+      overrides: [
+        homeNotifierProvider.overrideWith(
+          () => _Home(const HomeState(totalDuration: 41400)),
+        ),
+        genreNotifierProvider.overrideWith(_Genres.new),
+        statsNotifierProvider.overrideWith(_ServerHours.new),
+        localeProvider.overrideWith(_English.new),
+        connectivityServiceProvider.overrideWithValue(_Network(wifi: true)),
+      ],
+    );
+    tester.view.padding = const FakeViewPadding(top: 72);
+    tester.view.viewPadding = const FakeViewPadding(top: 72);
+    await tester.pumpAndSettle();
+    final restingTop = tester.getTopLeft(find.text(project.name)).dy;
+    await tester.fling(find.text('50 min'), const Offset(0, -800), 3000);
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(find.byType(CustomScrollView)).dy, 24);
+    await tester.fling(find.text('50 min'), const Offset(0, 1600), 3000);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 3));
+    expect(tester.getTopLeft(find.text(project.name)).dy, restingTop);
+  });
+
   group('web', () {
     testWidgets('on a wide window «Falta fazer» shows the browser\'s rows '
         'before the numbers answer, and after they fail', (tester) async {
