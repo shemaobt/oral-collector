@@ -837,35 +837,7 @@
   "recording_audioFileNotFound": "File audio tidak ditemukan",
   "recovery_save": "Simpan",
   "recovery_discard": "Buang",
-  "recovery_unsavedCount": "{count, plural, other{{count} rekaman belum disimpan}}",
-  "@recovery_unsavedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_latestSummary": "Terbaru · {duration} · {time}",
-  "@recovery_latestSummary": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_review": "Tinjau",
-  "recovery_unsavedTitle": "Rekaman belum disimpan",
-  "recovery_unsavedSubtitle": "{count, plural, other{{count} rekaman untuk ditinjau}}",
-  "@recovery_unsavedSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recovery_discardAll": "Buang semua",
   "recovery_discardAllTitle": "Buang semua rekaman?",
   "recovery_discardAllBody": "{count, plural, other{{count} rekaman akan dihapus permanen.}}",

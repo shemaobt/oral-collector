@@ -3135,45 +3135,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recovery_discard => 'تجاهل';
 
   @override
-  String recovery_unsavedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count تسجيل غير محفوظ',
-      many: '$count تسجيلاً غير محفوظ',
-      few: '$count تسجيلات غير محفوظة',
-      two: 'تسجيلان غير محفوظين',
-      one: 'تسجيل واحد غير محفوظ',
-      zero: 'لا توجد تسجيلات غير محفوظة',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String recovery_latestSummary(String duration, String time) {
-    return 'الأحدث · $duration · $time';
-  }
-
-  @override
   String get recovery_review => 'مراجعة';
-
-  @override
-  String get recovery_unsavedTitle => 'التسجيلات غير المحفوظة';
-
-  @override
-  String recovery_unsavedSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count تسجيل للمراجعة',
-      many: '$count تسجيلاً للمراجعة',
-      few: '$count تسجيلات للمراجعة',
-      two: 'تسجيلان للمراجعة',
-      one: 'تسجيل واحد للمراجعة',
-      zero: 'لا توجد تسجيلات للمراجعة',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get recovery_discardAll => 'تجاهل الكل';

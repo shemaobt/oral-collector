@@ -837,35 +837,7 @@
   "recording_audioFileNotFound": "I no lukim sat fail",
   "recovery_save": "Sevim",
   "recovery_discard": "Rausim",
-  "recovery_unsavedCount": "{count, plural, other{{count} rekoding i no sevim yet}}",
-  "@recovery_unsavedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_latestSummary": "Nupela tru · {duration} · {time}",
-  "@recovery_latestSummary": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_review": "Skelim",
-  "recovery_unsavedTitle": "Ol rekoding i no sevim yet",
-  "recovery_unsavedSubtitle": "{count, plural, other{{count} rekoding bilong skelim}}",
-  "@recovery_unsavedSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recovery_discardAll": "Rausim olgeta",
   "recovery_discardAllTitle": "Rausim olgeta rekoding?",
   "recovery_discardAllBody": "{count, plural, other{{count} rekoding bai lus olgeta.}}",

@@ -1610,35 +1610,7 @@
   "recording_audioFileNotFound": "Audio file not found",
   "recovery_save": "Save",
   "recovery_discard": "Discard",
-  "recovery_unsavedCount": "{count, plural, =1{1 unsaved recording} other{{count} unsaved recordings}}",
-  "@recovery_unsavedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_latestSummary": "Latest · {duration} · {time}",
-  "@recovery_latestSummary": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_review": "Review",
-  "recovery_unsavedTitle": "Unsaved recordings",
-  "recovery_unsavedSubtitle": "{count, plural, =1{1 recording to review} other{{count} recordings to review}}",
-  "@recovery_unsavedSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recovery_discardAll": "Discard all",
   "recovery_discardAllTitle": "Discard all recordings?",
   "recovery_discardAllBody": "{count, plural, =1{1 recording will be permanently deleted.} other{{count} recordings will be permanently deleted.}}",

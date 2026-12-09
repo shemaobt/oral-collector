@@ -837,35 +837,7 @@
   "recording_audioFileNotFound": "ऑडियो फ़ाइल नहीं मिली",
   "recovery_save": "सहेजें",
   "recovery_discard": "हटाएँ",
-  "recovery_unsavedCount": "{count, plural, one{{count} रिकॉर्डिंग सहेजी नहीं गई} other{{count} रिकॉर्डिंग्स सहेजी नहीं गईं}}",
-  "@recovery_unsavedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_latestSummary": "नवीनतम · {duration} · {time}",
-  "@recovery_latestSummary": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_review": "समीक्षा करें",
-  "recovery_unsavedTitle": "बिना सहेजी रिकॉर्डिंग्स",
-  "recovery_unsavedSubtitle": "{count, plural, one{समीक्षा के लिए {count} रिकॉर्डिंग} other{समीक्षा के लिए {count} रिकॉर्डिंग्स}}",
-  "@recovery_unsavedSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recovery_discardAll": "सभी हटाएँ",
   "recovery_discardAllTitle": "सभी रिकॉर्डिंग्स हटाएँ?",
   "recovery_discardAllBody": "{count, plural, one{{count} रिकॉर्डिंग स्थायी रूप से हटा दी जाएगी।} other{{count} रिकॉर्डिंग्स स्थायी रूप से हटा दी जाएँगी।}}",

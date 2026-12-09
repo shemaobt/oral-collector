@@ -837,35 +837,7 @@
   "recording_audioFileNotFound": "لم يتم العثور على الملف الصوتي",
   "recovery_save": "حفظ",
   "recovery_discard": "تجاهل",
-  "recovery_unsavedCount": "{count, plural, zero{لا توجد تسجيلات غير محفوظة} one{تسجيل واحد غير محفوظ} two{تسجيلان غير محفوظين} few{{count} تسجيلات غير محفوظة} many{{count} تسجيلاً غير محفوظ} other{{count} تسجيل غير محفوظ}}",
-  "@recovery_unsavedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_latestSummary": "الأحدث · {duration} · {time}",
-  "@recovery_latestSummary": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_review": "مراجعة",
-  "recovery_unsavedTitle": "التسجيلات غير المحفوظة",
-  "recovery_unsavedSubtitle": "{count, plural, zero{لا توجد تسجيلات للمراجعة} one{تسجيل واحد للمراجعة} two{تسجيلان للمراجعة} few{{count} تسجيلات للمراجعة} many{{count} تسجيلاً للمراجعة} other{{count} تسجيل للمراجعة}}",
-  "@recovery_unsavedSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recovery_discardAll": "تجاهل الكل",
   "recovery_discardAllTitle": "تجاهل كل التسجيلات؟",
   "recovery_discardAllBody": "{count, plural, zero{لن يتم حذف أي تسجيل.} one{سيتم حذف تسجيل واحد نهائيًا.} two{سيتم حذف تسجيلين نهائيًا.} few{سيتم حذف {count} تسجيلات نهائيًا.} many{سيتم حذف {count} تسجيلاً نهائيًا.} other{سيتم حذف {count} تسجيل نهائيًا.}}",

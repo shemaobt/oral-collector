@@ -2877,35 +2877,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recovery_discard => '丢弃';
 
   @override
-  String recovery_unsavedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 条录音未保存',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String recovery_latestSummary(String duration, String time) {
-    return '最新 · $duration · $time';
-  }
-
-  @override
   String get recovery_review => '查看';
-
-  @override
-  String get recovery_unsavedTitle => '未保存的录音';
-
-  @override
-  String recovery_unsavedSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 条录音待查看',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get recovery_discardAll => '全部丢弃';

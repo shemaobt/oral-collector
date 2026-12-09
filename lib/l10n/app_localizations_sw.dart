@@ -3043,37 +3043,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recovery_discard => 'Tupa';
 
   @override
-  String recovery_unsavedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Rekodi $count hazijahifadhiwa',
-      one: 'Rekodi $count haijahifadhiwa',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String recovery_latestSummary(String duration, String time) {
-    return 'Ya hivi punde · $duration · $time';
-  }
-
-  @override
   String get recovery_review => 'Kagua';
-
-  @override
-  String get recovery_unsavedTitle => 'Rekodi ambazo hazijahifadhiwa';
-
-  @override
-  String recovery_unsavedSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Rekodi $count za kukagua',
-      one: 'Rekodi $count ya kukagua',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get recovery_discardAll => 'Tupa zote';

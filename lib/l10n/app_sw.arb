@@ -837,35 +837,7 @@
   "recording_audioFileNotFound": "Faili ya sauti haijapatikana",
   "recovery_save": "Hifadhi",
   "recovery_discard": "Tupa",
-  "recovery_unsavedCount": "{count, plural, one{Rekodi {count} haijahifadhiwa} other{Rekodi {count} hazijahifadhiwa}}",
-  "@recovery_unsavedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recovery_latestSummary": "Ya hivi punde · {duration} · {time}",
-  "@recovery_latestSummary": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "recovery_review": "Kagua",
-  "recovery_unsavedTitle": "Rekodi ambazo hazijahifadhiwa",
-  "recovery_unsavedSubtitle": "{count, plural, one{Rekodi {count} ya kukagua} other{Rekodi {count} za kukagua}}",
-  "@recovery_unsavedSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recovery_discardAll": "Tupa zote",
   "recovery_discardAllTitle": "Tupa rekodi zote?",
   "recovery_discardAllBody": "{count, plural, one{Rekodi {count} itafutwa kabisa.} other{Rekodi {count} zitafutwa kabisa.}}",
