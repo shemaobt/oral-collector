@@ -866,7 +866,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
               playing: _isTransportPlaying,
               bars: state.bars,
               playheadFraction: playheadFraction,
-              volume: _volumeSection(state),
+              volume: _volumeSection(state, busy: busy),
               saving: state.isSaving,
               onLeave: state.isSaving ? null : () => unawaited(_close()),
               onToggle: _toggleTransport,
@@ -902,13 +902,17 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     );
   }
 
-  Widget _volumeSection(TrimEditorState state) => VolumeSection(
-    step: VolumeStep.values.firstWhere((step) => step.gainDb == state.gainDb),
-    onChanged: (step) {
-      _notifier.setGain(step);
-      _applyPreviewVolume();
-    },
-  );
+  Widget _volumeSection(TrimEditorState state, {bool busy = false}) =>
+      VolumeSection(
+        step: VolumeStep.values.firstWhere(
+          (step) => step.gainDb == state.gainDb,
+        ),
+        onChanged: (step) {
+          if (busy) return;
+          _notifier.setGain(step);
+          _applyPreviewVolume();
+        },
+      );
 
   Widget _webWaveColumn(
     AppLocalizations l10n,

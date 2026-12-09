@@ -884,11 +884,13 @@ void main() {
     final fake = _FakeTrimEditorNotifier(
       recording: recording,
       outcome: const TrimSaveFailed(ServerException(statusCode: 500)),
-      splitPoints: const [],
+      splitPoints: const [0.3],
       gainDb: VolumeStep.louder.gainDb,
     );
     await pumpRouted(tester, fake, isWeb: false);
     await tester.tap(find.widgetWithText(AppButton, l10n.common_save));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(AppWordButton, l10n.common_save));
     await settle(tester);
 
     fake.confirmExcludedRange(startFraction: 0.4, endFraction: 0.5);
@@ -896,6 +898,7 @@ void main() {
     await tester.tap(find.text(l10n.common_retry));
     await settle(tester);
 
+    expect(find.text(l10n.trim_saveWithoutPartsQuestion), findsNothing);
     expect(find.text(l10n.trim_saveCutTitle), findsOneWidget);
     expect(fake._modes, [TrimSaveMode.boostOnly]);
   });
@@ -1376,6 +1379,8 @@ void main() {
     await settle(tester);
     await tester.drag(find.byKey(kCutEndDiscKey), const Offset(-40, 0));
     await settle(tester);
+    await tester.tap(find.text(l10n.trim_volumeQuieter));
+    await settle(tester);
 
     expect(find.text('divide'), findsNothing);
     expect(location(router), '/recording/$_recordingId/trim');
@@ -1383,10 +1388,43 @@ void main() {
     final state = container.read(trimEditorProvider(_recordingId));
     expect(state.startFraction, 0);
     expect(state.endFraction, 1);
+    expect(state.gainDb, VolumeStep.louder.gainDb);
 
     stopped.complete();
     await settle(tester);
     expect(location(router), '/recording/$_recordingId');
+  });
+
+  testWidgets('while «Salvar» waits for the player to stop, «Desfazer» on a '
+      'stretch taken out brings nothing back', (tester) async {
+    final stopped = Completer<void>();
+    when(() => player.stop()).thenAnswer((_) => stopped.future);
+    final fake = _FakeTrimEditorNotifier(
+      recording: recording,
+      outcome: const TrimSaveAborted(),
+      splitPoints: const [],
+      gainDb: VolumeStep.louder.gainDb,
+      excludedRanges: const [
+        ExcludedRange(startFraction: 0.4, endFraction: 0.5),
+      ],
+    );
+    await pumpRouted(tester, fake, isWeb: false);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TrimEditorScreen)),
+    );
+    await tapSave(tester);
+    await tester.tap(find.text(l10n.trim_saveOver));
+    await settle(tester);
+
+    await tester.tap(find.text(l10n.common_undo));
+    await settle(tester);
+
+    expect(
+      container.read(trimEditorProvider(_recordingId)).excludedRanges,
+      hasLength(1),
+    );
+    stopped.complete();
+    await settle(tester);
   });
 
   testWidgets('on the web, «Cancel» after a change leaves with no question', (
