@@ -337,6 +337,60 @@ void main() {
     expect(c2.registerId, 'r');
   });
 
+  test('a part with its own genre and no subcategory is saved with none, '
+      'and its neighbours keep theirs', () async {
+    final parent = await seedParent(
+      genreId: 'narrative',
+      subcategoryId: 'personal-account',
+    );
+
+    await repo.splitRecordingReplacingParent(
+      parent: parent,
+      owner: 'maker-1',
+      segments: [
+        spec(id: 'as-recording'),
+        spec(id: 'other-genre', genreOverride: 'poetic'),
+        spec(
+          id: 'own-subcategory',
+          genreOverride: 'narrative',
+          subcategoryOverride: 'legend',
+        ),
+        spec(id: 'same-genre', genreOverride: 'narrative'),
+      ],
+    );
+
+    final asRecording = await repo.getRecordingById('as-recording');
+    expect(asRecording!.genreId, 'narrative');
+    expect(asRecording.subcategoryId, 'personal-account');
+    final otherGenre = await repo.getRecordingById('other-genre');
+    expect(otherGenre!.genreId, 'poetic');
+    expect(otherGenre.subcategoryId, isNull);
+    final ownSubcategory = await repo.getRecordingById('own-subcategory');
+    expect(ownSubcategory!.genreId, 'narrative');
+    expect(ownSubcategory.subcategoryId, 'legend');
+    final sameGenre = await repo.getRecordingById('same-genre');
+    expect(sameGenre!.subcategoryId, isNull);
+  });
+
+  test('a part with its own genre and no subcategory does not collide with a '
+      'secondary that holds the recording subcategory', () async {
+    final parent = await seedParent(
+      subcategoryId: 'personal-account',
+      secondaryGenreId: 'poetic',
+      secondarySubcategoryId: 'personal-account',
+      secondaryRegisterId: 'register-primary',
+    );
+
+    await repo.splitRecordingReplacingParent(
+      parent: parent,
+      owner: 'maker-1',
+      segments: [spec(id: 'c1', genreOverride: 'poetic')],
+    );
+
+    final c1 = await repo.getRecordingById('c1');
+    expect(c1!.subcategoryId, isNull);
+  });
+
   test('children carry parent recordedAt, projectId, and format', () async {
     final parent = await seedParent(format: 'wav');
 

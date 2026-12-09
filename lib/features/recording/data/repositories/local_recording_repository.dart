@@ -1126,10 +1126,7 @@ class LocalRecordingRepository {
       if (secondaryEqualsPrimary(
         primaryRegisterId: _effective(seg.registerOverride, parent.registerId),
         primaryGenreId: _effective(seg.genreOverride, parent.genreId),
-        primarySubcategoryId: _effective(
-          seg.subcategoryOverride,
-          parent.subcategoryId,
-        ),
+        primarySubcategoryId: _subcategoryOf(seg, parent),
         secondaryRegisterId: parent.secondaryRegisterId,
         secondaryGenreId: parent.secondaryGenreId,
         secondarySubcategoryId: parent.secondarySubcategoryId,
@@ -1141,6 +1138,14 @@ class LocalRecordingRepository {
 
   static String? _effective(String? override, String? inherited) =>
       (override != null && override.isNotEmpty) ? override : inherited;
+
+  static String? _subcategoryOf(
+    SplitSegmentSpec segment,
+    LocalRecordingEntity parent,
+  ) => _effective(
+    segment.subcategoryOverride,
+    (segment.genreOverride ?? '').isEmpty ? parent.subcategoryId : null,
+  );
 
   /// Atomically replaces [parent] with its split children: inserts one child
   /// row per segment and deletes the parent row in a single transaction, so a
@@ -1198,11 +1203,7 @@ class LocalRecordingRepository {
                     ? seg.genreOverride!
                     : parent.genreId,
               ),
-              subcategoryId:
-                  (seg.subcategoryOverride != null &&
-                      seg.subcategoryOverride!.isNotEmpty)
-                  ? Value(seg.subcategoryOverride)
-                  : Value(parent.subcategoryId),
+              subcategoryId: Value(_subcategoryOf(seg, parent)),
               registerId:
                   (seg.registerOverride != null &&
                       seg.registerOverride!.isNotEmpty)
