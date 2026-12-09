@@ -1919,6 +1919,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_language => 'اللغة';
 
   @override
+  String get profile_appearance => 'المظهر';
+
+  @override
+  String get profile_appearanceDevice => 'مثل الجهاز';
+
+  @override
+  String get profile_appearanceLight => 'فاتح';
+
+  @override
+  String get profile_appearanceDark => 'داكن';
+
+  @override
   String profile_lastSync(String time) {
     return 'آخر مزامنة: $time';
   }

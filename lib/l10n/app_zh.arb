@@ -474,6 +474,10 @@
   },
   "profile_inviteDeclined": "邀请已拒绝",
   "profile_language": "语言",
+  "profile_appearance": "外观",
+  "profile_appearanceDevice": "跟随设备",
+  "profile_appearanceLight": "浅色",
+  "profile_appearanceDark": "深色",
   "profile_lastSync": "上次同步：{time}",
   "@profile_lastSync": {
     "placeholders": {

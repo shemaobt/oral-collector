@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/theme/theme_mode_provider.dart';
 import 'package:oral_collector/features/profile/presentation/widgets/device_group.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/input_device_picker_sheet.dart';
 import 'package:oral_collector/shared/widgets/app_window.dart';
+import 'package:oral_collector/shared/widgets/theme_mode_picker_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../support/text_scale.dart';
@@ -58,7 +60,7 @@ void main() {
     );
   });
 
-  for (final row in ['Language', 'Microphone']) {
+  for (final row in ['Language', 'Appearance', 'Microphone']) {
     testWidgets('on a wide window «$row» opens a window 480 wide', (
       tester,
     ) async {
@@ -132,4 +134,54 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final size in [kPhoneSize, const Size(1280, 800)]) {
+    testWidgets('«Appearance» follows «Language»; each choice is marked and '
+        'shown on the row at ${size.width.toInt()}', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await pumpAtTextScale(
+        tester,
+        size: size,
+        overrides: [inputDeviceNotifierProvider.overrideWith(_NoDevices.new)],
+        child: const Material(child: DeviceGroup()),
+      );
+      double top(String t) => tester.getTopLeft(find.text(t)).dy;
+      expect(top('Language'), lessThan(top('Appearance')));
+      expect(top('Appearance'), lessThan(top('Microphone')));
+      final mode = ProviderScope.containerOf(
+        tester.element(find.byType(DeviceGroup)),
+      ).read;
+
+      for (final (choice, label) in [
+        (ThemeMode.dark, 'Dark'),
+        (ThemeMode.light, 'Light'),
+        (ThemeMode.system, 'Same as device'),
+      ]) {
+        await tester.tap(find.text('Appearance'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        expect(mode(themeModeProvider), choice);
+        expect(find.text(label), findsOneWidget);
+
+        await tester.tap(find.text('Appearance'));
+        await tester.pumpAndSettle();
+        expect(
+          isSemantics(isSelected: true).matches(
+            tester.getSemantics(
+              find.descendant(
+                of: find.byType(ThemeModePickerSheet),
+                matching: find.bySemanticsLabel(label),
+              ),
+            ),
+            {},
+          ),
+          isTrue,
+          reason: label,
+        );
+        await tester.tap(find.text(label).last);
+        await tester.pumpAndSettle();
+      }
+    });
+  }
 }

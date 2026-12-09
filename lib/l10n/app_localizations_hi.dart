@@ -1837,6 +1837,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_language => 'भाषा';
 
   @override
+  String get profile_appearance => 'दिखावट';
+
+  @override
+  String get profile_appearanceDevice => 'डिवाइस जैसा';
+
+  @override
+  String get profile_appearanceLight => 'हल्का';
+
+  @override
+  String get profile_appearanceDark => 'गहरा';
+
+  @override
   String profile_lastSync(String time) {
     return 'अंतिम सिंक: $time';
   }
