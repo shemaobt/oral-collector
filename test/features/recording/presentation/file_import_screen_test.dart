@@ -1162,9 +1162,9 @@ void main() {
       final rows = [
         find.bySemanticsLabel(l10nEn.sendState_sent),
         find.text(l10nEn.sendState_notSent),
-        find.text(l10nEn.sendState_queued),
       ];
       expect(rows, everyElement(findsOneWidget));
+      expect(find.text(l10nEn.sendState_queued), findsNothing);
       final heights = [for (final row in rows) tester.getTopLeft(row).dy];
       expect(heights, orderedEquals([...heights]..sort()));
       for (final said in [
