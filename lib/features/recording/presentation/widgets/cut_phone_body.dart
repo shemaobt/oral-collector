@@ -36,6 +36,7 @@ class CutPhoneBody extends StatelessWidget {
     this.marking,
     this.markedLength = Duration.zero,
     this.onMarkingChanged,
+    this.onDiscsApart,
     this.takenOut = const [],
     this.onTakeOut,
     this.onDivide,
@@ -65,6 +66,7 @@ class CutPhoneBody extends StatelessWidget {
   final ExcludeRangeDraft? marking;
   final Duration markedLength;
   final ValueChanged<ExcludeRangeDraft>? onMarkingChanged;
+  final ValueChanged<double>? onDiscsApart;
   final List<ExcludedRange> takenOut;
   final VoidCallback? onTakeOut;
   final VoidCallback? onDivide;
@@ -122,6 +124,7 @@ class CutPhoneBody extends StatelessWidget {
                       marking: marking,
                       markedLength: markedLength,
                       onMarkingChanged: onMarkingChanged,
+                      onDiscsApart: onDiscsApart,
                       takenOut: takenOut,
                     ),
                     Padding(

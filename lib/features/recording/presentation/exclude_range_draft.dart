@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'excluded_range.dart';
 import 'trim_edit_decision.dart';
 
@@ -36,14 +38,22 @@ ExcludeRangeDraft initialExcludeDraft({
   required List<double> boundaryPoints,
   required double from,
   required double to,
+  double apart = 0,
 }) {
   final totalMs = total.inMilliseconds;
-  final reach = kExcludeRangeReach.inMilliseconds / totalMs;
+  final reach = math.max(
+    kExcludeRangeReach.inMilliseconds / totalMs,
+    apart / 2,
+  );
   final at = (playhead.inMilliseconds / totalMs).clamp(from, to);
   double edge(double f) => snapToBoundary(f.clamp(from, to), [
     from,
     to,
     ...boundaryPoints,
   ], minSplitGapFraction(total));
-  return (start: edge(at - reach), end: edge(at + reach));
+  final start = edge(at - reach);
+  final end = edge(at + reach);
+  if (end - start >= apart) return (start: start, end: end);
+  final wideEnd = edge(math.min(to, start + apart));
+  return (start: edge(math.max(from, wideEnd - apart)), end: wideEnd);
 }

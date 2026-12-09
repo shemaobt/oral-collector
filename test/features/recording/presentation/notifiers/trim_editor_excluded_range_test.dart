@@ -506,6 +506,54 @@ void main() {
       });
     });
 
+    group('the stretch offered keeps its two discs apart', () {
+      const apart = 0.15;
+      Future<List<double>> offeredFor(
+        Duration total,
+        num playhead,
+        double apart,
+      ) async {
+        final n = await openEditor(total: total);
+        final draft = n.state.offeredStretch(
+          Duration(milliseconds: (playhead * 1000).round()),
+          apart: apart,
+        );
+        return [draft.start * total.inSeconds, draft.end * total.inSeconds];
+      }
+
+      test('on one hour it is as wide as the discs need', () async {
+        final stretch = await offeredFor(const Duration(hours: 1), 1800, apart);
+
+        expect(stretch[1] - stretch[0], closeTo(0.15 * 3600, 1));
+        expect((stretch[0] + stretch[1]) / 2, closeTo(1800, 1));
+      });
+
+      test('on three minutes it stays 5 s each side', () async {
+        final stretch = await offeredFor(const Duration(minutes: 3), 90, 0.05);
+
+        expect(stretch, [85.0, 95.0]);
+      });
+
+      test('on 20 s it stays inside the recording, apart', () async {
+        final stretch = await offeredFor(
+          const Duration(seconds: 20),
+          19,
+          apart,
+        );
+
+        expect(stretch[1], 20.0);
+        expect(stretch[0], greaterThanOrEqualTo(0.0));
+        expect(stretch[1] - stretch[0], greaterThanOrEqualTo(0.15 * 20));
+      });
+
+      test('at the start of one hour it moves the end out', () async {
+        final stretch = await offeredFor(const Duration(hours: 1), 0, apart);
+
+        expect(stretch[0], 0.0);
+        expect(stretch[1], closeTo(0.15 * 3600, 1));
+      });
+    });
+
     List<double> offer(TrimEditorNotifier n, num playhead) {
       final draft = n.state.offeredStretch(
         Duration(milliseconds: (playhead * 1000).round()),

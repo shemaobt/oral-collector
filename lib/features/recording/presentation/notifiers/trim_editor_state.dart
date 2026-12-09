@@ -127,7 +127,7 @@ class TrimEditorState {
       Duration(seconds: _atFraction(draft.end).inSeconds) -
       Duration(seconds: _atFraction(draft.start).inSeconds);
 
-  ExcludeRangeDraft offeredStretch(Duration playhead) {
+  ExcludeRangeDraft offeredStretch(Duration playhead, {double apart = 0}) {
     final at = playhead.inMilliseconds / totalDuration.inMilliseconds;
     double distance(KeptPart p) => at < p.startFraction
         ? p.startFraction - at
@@ -141,6 +141,7 @@ class TrimEditorState {
       boundaryPoints: boundaryPointsOf(splitPoints, excludedRanges),
       from: nearest.startFraction,
       to: nearest.endFraction,
+      apart: apart,
     );
   }
 

@@ -68,6 +68,7 @@ class CutWaveCard extends StatefulWidget {
     this.marking,
     this.markedLength = Duration.zero,
     this.onMarkingChanged,
+    this.onDiscsApart,
     this.takenOut = const [],
     this.parts = const [],
   });
@@ -84,6 +85,7 @@ class CutWaveCard extends StatefulWidget {
   final ExcludeRangeDraft? marking;
   final Duration markedLength;
   final ValueChanged<ExcludeRangeDraft>? onMarkingChanged;
+  final ValueChanged<double>? onDiscsApart;
   final List<ExcludedRange> takenOut;
   final List<WavePart> parts;
 
@@ -96,6 +98,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
   final _content = GlobalKey();
   int _zoomIndex = 0;
   double _grab = 0;
+  double _apart = 0;
 
   @override
   void dispose() {
@@ -245,7 +248,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
 
   void _moveMarking({double? start, double? end}) {
     final m = widget.marking!;
-    final gap = minSplitGapFraction(widget.total);
+    final gap = math.max(minSplitGapFraction(widget.total), _apart);
     widget.onMarkingChanged?.call((
       start: start == null
           ? m.start
@@ -283,6 +286,8 @@ class _CutWaveCardState extends State<CutWaveCard> {
               builder: (context, constraints) {
                 final viewport = constraints.maxWidth - 2 * _inset;
                 final content = viewport * waveZooms[_zoomIndex];
+                _apart = kRangeTouchSize / content;
+                widget.onDiscsApart?.call(_apart);
                 final peaks = peaksForWidth(widget.bars, content);
                 final shown = rtl ? peaks.reversed.toList() : peaks;
                 WidgetsBinding.instance.addPostFrameCallback(

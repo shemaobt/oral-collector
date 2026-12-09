@@ -15,6 +15,7 @@ void main() {
   late List<double> starts;
   late List<double> ends;
   late List<ExcludeRangeDraft> marks;
+  late List<double> aparts;
 
   Future<List<double>> pumpCard(
     WidgetTester tester, {
@@ -32,6 +33,7 @@ void main() {
     starts = [];
     ends = [];
     marks = [];
+    aparts = [];
     await pumpAtTextScale(
       tester,
       theme: AppTheme.lightTheme,
@@ -53,6 +55,7 @@ void main() {
           marking: marking,
           markedLength: const Duration(seconds: 22),
           onMarkingChanged: marks.add,
+          onDiscsApart: aparts.add,
           takenOut: takenOut,
           parts: parts,
         ),
@@ -63,6 +66,21 @@ void main() {
 
   ScrollPosition scrollPosition(WidgetTester tester) =>
       tester.state<ScrollableState>(find.byType(Scrollable)).position;
+
+  testWidgets('it says how much of the recording two discs apart cover, '
+      'narrower at each zoom', (tester) async {
+    await pumpCard(tester);
+    final wide = aparts.last;
+    await tester.tap(find.text('2×'));
+    await tester.pump();
+    final twice = aparts.last;
+    await tester.tap(find.text('4×'));
+    await tester.pump();
+
+    expect(wide, greaterThan(0.1));
+    expect(twice, closeTo(wide / 2, 0.001));
+    expect(aparts.last, closeTo(wide / 4, 0.001));
+  });
 
   testWidgets('a tap on the wave seeks to the tapped fraction', (tester) async {
     final seeks = await pumpCard(tester);
@@ -308,6 +326,27 @@ void main() {
 
     expect(startStop, closeTo(12, 0.01));
     expect(marks.last.end * 192, closeTo(178, 0.01));
+  });
+
+  testWidgets('while marking, a disc stops before it lands on the other', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      locale: const Locale('pt'),
+      marking: (start: at(20), end: at(40)),
+    );
+    final wave = tester.getRect(find.byType(SingleChildScrollView));
+
+    await tester.drag(
+      find.bySemanticsLabel('Começo do trecho'),
+      Offset(wave.width, 0),
+    );
+
+    expect(
+      (marks.last.end - marks.last.start) * wave.width,
+      greaterThanOrEqualTo(44 - 0.01),
+    );
   });
 
   testWidgets(
