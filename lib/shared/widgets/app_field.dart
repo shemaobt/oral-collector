@@ -9,8 +9,6 @@ class AppField extends StatelessWidget {
   const AppField({
     super.key,
     this.controller,
-    this.focusNode,
-    this.canRequestFocus = true,
     this.label,
     this.hint,
     this.helper,
@@ -39,8 +37,6 @@ class AppField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
-  final FocusNode? focusNode;
-  final bool canRequestFocus;
   final String? label;
   final String? hint;
   final String? helper;
@@ -88,8 +84,6 @@ class AppField extends StatelessWidget {
           : theme,
       child: TextFormField(
         controller: controller,
-        focusNode: focusNode,
-        canRequestFocus: canRequestFocus,
         style: lineHeight == null ? null : TextStyle(height: lineHeight),
         validator: validator,
         onChanged: onChanged,

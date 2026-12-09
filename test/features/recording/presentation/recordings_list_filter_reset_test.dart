@@ -241,28 +241,32 @@ void main() {
     await tester.enterText(find.byType(TextField), 'hunter');
     await tester.pump();
 
-    final context = tester.element(find.byType(RecordingsListScreen));
-    unawaited(
-      Navigator.of(
-        context,
-        rootNavigator: true,
-      ).push<void>(MaterialPageRoute<void>(builder: (_) => const Scaffold())),
+    await tester.tap(
+      find.bySemanticsLabel('Filter by genre, storyteller or who recorded'),
     );
     await tester.pump(const Duration(seconds: 1));
+    final context = tester.element(find.byType(RecordingsListScreen));
     Navigator.of(context, rootNavigator: true).pop();
     await tester.pump(const Duration(seconds: 1));
 
-    final field = tester.widget<TextField>(find.byType(TextField));
-    expect(field.controller!.text, 'hunter');
-    expect(field.focusNode!.hasFocus, isFalse);
-
-    final touch = await tester.startGesture(
-      tester.getCenter(find.byType(TextField)),
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'hunter',
     );
-    await tester.pump(const Duration(milliseconds: 50));
-    await touch.up();
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isFalse,
+    );
+
+    await tester.tap(find.byType(TextField));
     await tester.pump();
-    expect(field.focusNode!.hasPrimaryFocus, isTrue);
+    expect(
+      tester
+          .widget<EditableText>(find.byType(EditableText))
+          .focusNode
+          .hasPrimaryFocus,
+      isTrue,
+    );
   });
 
   testWidgets('«Clear» turns every filter off and empties the search', (

@@ -98,9 +98,6 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
   bool _arriving = false;
   bool _answeredEmpty = false;
   final _searchController = TextEditingController();
-  final _searchFocus = FocusNode();
-  bool _searchLocked = false;
-  bool _hadSearchFocus = false;
 
   static bool _opensMissing(RecordingsListScreen screen) =>
       screen.initialMissing || screen.initialReviewFlag != null;
@@ -126,7 +123,6 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
-    _searchFocus.addListener(_forgetLostSearchFocus);
     final missing = _opensMissing(widget);
     Future.microtask(() {
       if (!mounted) return;
@@ -191,19 +187,8 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _searchController.dispose();
-    _searchFocus.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
-  }
-
-  void _forgetLostSearchFocus() {
-    final lost = _hadSearchFocus && !_searchFocus.hasFocus;
-    _hadSearchFocus = _searchFocus.hasFocus;
-    if (lost && mounted) setState(() => _searchLocked = true);
-  }
-
-  void _unlockSearch() {
-    if (_searchLocked) setState(() => _searchLocked = false);
   }
 
   void _onScroll() {
@@ -222,13 +207,16 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     }
   }
 
-  Future<void> _deleteRecording(LocalRecordingEntity recording) =>
-      deleteRecording(context, ref, recording);
+  Future<void> _deleteRecording(LocalRecordingEntity recording) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    return deleteRecording(context, ref, recording);
+  }
 
   Future<void> _runNeed(
     LocalRecordingEntity recording,
     RecordingNeedAction action,
   ) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     await runNeedAction(
       context,
       ref,
@@ -252,6 +240,7 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
   );
 
   Future<void> _open(LocalRecordingEntity recording) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     await openScreen<void>(context, ref, '/recording/${recording.id}');
     unawaited(
       ref.read(recordingsListNotifierProvider.notifier).fetchRecordings(),
@@ -480,9 +469,6 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     SliverToBoxAdapter(
                       child: _SearchField(
                         controller: _searchController,
-                        focusNode: _searchFocus,
-                        locked: _searchLocked,
-                        onTouch: _unlockSearch,
                         hasQuery: listState.searchQuery.isNotEmpty,
                         onChanged: (value) => ref
                             .read(recordingsListNotifierProvider.notifier)
@@ -778,9 +764,6 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
                     Expanded(
                       child: _SearchField(
                         controller: _searchController,
-                        focusNode: _searchFocus,
-                        locked: _searchLocked,
-                        onTouch: _unlockSearch,
                         hasQuery: state.searchQuery.isNotEmpty,
                         onChanged: notifier.setSearchQuery,
                         onClear: _clearSearch,
@@ -903,14 +886,16 @@ void _import(BuildContext context, WidgetRef ref) {
   openScreen<void>(context, ref, '/import-file');
 }
 
-Future<void> _openFilters(BuildContext context, String projectId) =>
-    showAppSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      scrollable: false,
-      useSafeArea: true,
-      builder: (_) => RecordingsFilterSheet(projectId: projectId),
-    );
+Future<void> _openFilters(BuildContext context, String projectId) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showAppSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    scrollable: false,
+    useSafeArea: true,
+    builder: (_) => RecordingsFilterSheet(projectId: projectId),
+  );
+}
 
 class _SwipeToDelete extends StatelessWidget {
   const _SwipeToDelete();
@@ -1010,9 +995,6 @@ class _ViewSelector extends ConsumerWidget {
 class _SearchField extends StatelessWidget {
   const _SearchField({
     required this.controller,
-    required this.focusNode,
-    required this.locked,
-    required this.onTouch,
     required this.hasQuery,
     required this.onChanged,
     required this.onClear,
@@ -1020,9 +1002,6 @@ class _SearchField extends StatelessWidget {
   });
 
   final TextEditingController controller;
-  final FocusNode focusNode;
-  final bool locked;
-  final VoidCallback onTouch;
   final bool hasQuery;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
@@ -1034,43 +1013,38 @@ class _SearchField extends StatelessWidget {
     final colors = AppColors.of(context);
     return Padding(
       padding: padding,
-      child: Listener(
-        onPointerDown: (_) => onTouch(),
-        child: AppField(
-          controller: controller,
-          focusNode: focusNode,
-          canRequestFocus: !locked,
-          onChanged: onChanged,
-          textInputAction: TextInputAction.search,
-          hint: l10n.recordings_searchHint,
-          prefixIcon: Center(
-            widthFactor: 1,
-            child: BrushSign(Sign.search, size: 18, color: colors.secondary),
-          ),
-          suffixIcon: hasQuery
-              ? Semantics(
-                  button: true,
-                  label: l10n.common_clear,
-                  excludeSemantics: true,
-                  onTap: onClear,
-                  child: SizedBox.square(
-                    dimension: 44,
-                    child: Pressable(
-                      onTap: onClear,
-                      customBorder: const CircleBorder(),
-                      child: Center(
-                        child: BrushSign(
-                          Sign.plus,
-                          size: 18,
-                          turns: 0.125,
-                          color: colors.secondary,
-                        ),
+      child: AppField(
+        controller: controller,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        hint: l10n.recordings_searchHint,
+        prefixIcon: Center(
+          widthFactor: 1,
+          child: BrushSign(Sign.search, size: 18, color: colors.secondary),
+        ),
+        suffixIcon: hasQuery
+            ? Semantics(
+                button: true,
+                label: l10n.common_clear,
+                excludeSemantics: true,
+                onTap: onClear,
+                child: SizedBox.square(
+                  dimension: 44,
+                  child: Pressable(
+                    onTap: onClear,
+                    customBorder: const CircleBorder(),
+                    child: Center(
+                      child: BrushSign(
+                        Sign.plus,
+                        size: 18,
+                        turns: 0.125,
+                        color: colors.secondary,
                       ),
                     ),
                   ),
-                )
-              : null,
-        ),
+                ),
+              )
+            : null,
       ),
     );
   }
