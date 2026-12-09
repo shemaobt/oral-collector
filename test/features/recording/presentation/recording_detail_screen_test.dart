@@ -156,7 +156,10 @@ class _OfflineSyncNotifier extends SyncNotifier {
   @override
   Future<void> processQueue() async {}
   @override
-  Future<void> syncOne(String recordingId) async {}
+  Future<void> syncOne(
+    String recordingId, {
+    void Function()? onNameAnswered,
+  }) async {}
 }
 
 class _OnlineSyncNotifier extends _OfflineSyncNotifier {
