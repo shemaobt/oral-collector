@@ -139,7 +139,6 @@ void main() {
     }) async {
       await pumpCard(tester, locale: locale, playhead: playhead);
       await tester.tap(find.text(zoom));
-      await tester.pump();
       await pumpCard(
         tester,
         locale: locale,
@@ -170,7 +169,12 @@ void main() {
           final why = '$locale $start';
           expect(scrollPosition(tester).pixels > 0, moves, reason: why);
           expect(shown(tester, kStretchStartDiscKey), isTrue, reason: why);
-          expect(shown(tester, kStretchEndDiscKey), end < 100, reason: why);
+          if (end > 100) {
+            final wave = tester.getRect(find.byType(SingleChildScrollView));
+            final from = locale.languageCode == 'ar' ? wave.right : wave.left;
+            final gap = (centre(tester, kStretchStartDiscKey) - from).abs();
+            expect(gap, closeTo(44, 0.5), reason: why);
+          }
         }
       }
     });
@@ -193,6 +197,7 @@ void main() {
     testWidgets('zoomed to 4× with a stretch open, a disc dragged outward '
         'stays in view', (tester) async {
       for (final px in [3.0, 20.0]) {
+        await tester.pumpWidget(const SizedBox());
         final stretch = (start: at(55), end: at(65));
         await pumpCard(tester, playhead: at(60), marking: stretch);
         await tester.tap(find.text('4×'));
@@ -208,8 +213,6 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(shown(tester, kStretchEndDiscKey), isTrue, reason: '$px px');
-        await tester.tap(find.text('1×'));
-        await tester.pumpAndSettle();
       }
     });
 
@@ -221,7 +224,6 @@ void main() {
       final wave = tester.getRect(find.byType(SingleChildScrollView));
       for (final zoom in ['1×', '2×', '4×']) {
         await tester.tap(find.text(zoom));
-        await tester.pump();
         await pumpCard(tester, marking: wide);
         await tester.drag(
           find.byKey(kStretchEndDiscKey),
@@ -244,6 +246,7 @@ void main() {
         (start: at(191.5), end: 1.0),
       ]) {
         await pumpCard(tester, locale: const Locale('pt'), marking: stretch);
+        final card = tester.getRect(find.byType(CutWaveCard));
         final areas = {
           for (final (label, key) in [
             ('Começo do trecho', kStretchStartDiscKey),
@@ -252,7 +255,6 @@ void main() {
             key: tester.getRect(find.bySemanticsLabel(label)),
         };
 
-        final card = tester.getRect(find.byType(CutWaveCard));
         for (final entry in areas.entries) {
           expect(entry.value.size, const Size.square(44));
           expect(card.contains(entry.value.centerLeft), isTrue);

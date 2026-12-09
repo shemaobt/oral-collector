@@ -97,7 +97,6 @@ class _CutWaveCardState extends State<CutWaveCard> {
   int _zoomIndex = 0;
   double _grab = 0;
   bool _framed = false;
-  bool _movingEnd = false;
 
   @override
   void dispose() {
@@ -129,7 +128,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
     final far = _inset + viewport - kRangeTouchSize;
     final double shift;
     if ((a - b).abs() > far - near) {
-      shift = (_movingEnd != rtl ? far : near) - (_movingEnd ? b : a);
+      shift = (rtl ? far : near) - a;
     } else if (math.min(a, b) >= near && math.max(a, b) <= far) {
       shift = 0;
     } else {
@@ -312,7 +311,6 @@ class _CutWaveCardState extends State<CutWaveCard> {
 
   void _moveMarking({double? start, double? end}) {
     final m = widget.marking!;
-    _movingEnd = end != null;
     final gap = minSplitGapFraction(widget.total);
     widget.onMarkingChanged?.call((
       start: start == null
