@@ -147,7 +147,10 @@ class SyncNotifier extends Notifier<SyncState> {
     await processQueue();
   }
 
-  Future<void> syncOne(String recordingId) async {
+  Future<void> syncOne(
+    String recordingId, {
+    void Function()? onNameAnswered,
+  }) async {
     // Shared upload guard: syncOne and processQueue are mutually exclusive so
     // they cannot interleave shared state or start/stop the foreground service
     // concurrently. Bail if an upload op is already running. resetAndRetry must
@@ -188,6 +191,7 @@ class SyncNotifier extends Notifier<SyncState> {
           recordingId,
           deleteAfterUpload: state.autoRemoveAfterUpload,
           onProgress: _onUploadProgress,
+          onNameAnswered: onNameAnswered,
         );
 
         state = state.copyWith(
@@ -219,7 +223,14 @@ class SyncNotifier extends Notifier<SyncState> {
   Future<void> resetAndRetry(String recordingId) async {
     await _recordingRepo.resetRetryCount(recordingId);
     await _refreshPendingCount();
-    await syncOne(recordingId);
+    final answered = Completer<void>();
+    void answer() {
+      if (!answered.isCompleted) answered.complete();
+    }
+
+    final send = syncOne(recordingId, onNameAnswered: answer);
+    unawaited(send.whenComplete(answer));
+    await answered.future;
   }
 
   /// Both flags are persisted: they were state-only, so a device parked on

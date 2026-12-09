@@ -341,6 +341,36 @@ class _BusyEngine implements SyncEngine {
       throw UnimplementedError('${invocation.memberName} not expected');
 }
 
+class _AnsweringEngine implements SyncEngine {
+  _AnsweringEngine(this.repo, this.status, {this.answers = true});
+  final LocalRecordingRepository repo;
+  final String status;
+  final bool answers;
+  final audio = Completer<void>();
+
+  @override
+  Future<void> uploadSingle(
+    String recordingId, {
+    bool deleteAfterUpload = false,
+    void Function(String recordingId, int bytesSent, int totalBytes)?
+    onProgress,
+    void Function()? onNameAnswered,
+  }) async {
+    await repo.updateRecording(
+      recordingId,
+      LocalRecordingsCompanion(uploadStatus: Value(status)),
+    );
+    if (answers) onNameAnswered?.call();
+    if (status == 'uploading') await audio.future;
+  }
+
+  @override
+  DateTime? get lastSentAt => null;
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected');
+}
+
 void main() {
   late AppDatabase db;
   late LocalRecordingRepository repo;
@@ -3078,6 +3108,76 @@ void main() {
       expect((await repo.getRecordingById(recordingId))!.uploadStatus, answer);
     });
   }
+
+  group('saving a parked recording never waits for its audio', () {
+    Future<(RecordingMutationResult, _AnsweringEngine)> saveWith(
+      String parked,
+      String status, {
+      bool answers = true,
+      String title = 'A Free Name',
+      String description = 'a long enough new description',
+    }) async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      final recording = await seed(uploadStatus: parked);
+      final engine = _AnsweringEngine(repo, status, answers: answers);
+      final c = makeContainer(engine: engine);
+      await pumpEventQueue();
+      final result = await notifierOf(
+        c,
+      ).saveDetails(recording, title: title, description: description);
+      return (result, engine);
+    }
+
+    test(
+      'a description saved answers success while the audio still goes',
+      () async {
+        final (result, engine) = await saveWith(
+          'failed_description',
+          'uploading',
+          title: 'Story',
+        );
+
+        expect(result, RecordingMutationResult.success);
+        expect(engine.audio.isCompleted, isFalse);
+        expect(
+          (await repo.getRecordingById(recordingId))!.uploadStatus,
+          'uploading',
+        );
+      },
+    );
+
+    test(
+      'a name the server took answers success while the audio still goes',
+      () async {
+        final (result, engine) = await saveWith('failed_conflict', 'uploading');
+
+        expect(result, RecordingMutationResult.success);
+        expect(engine.audio.isCompleted, isFalse);
+      },
+    );
+
+    test('a name still taken is told, without any audio', () async {
+      final (result, _) = await saveWith('failed_conflict', 'failed_conflict');
+
+      expect(result, RecordingMutationResult.titleConflict);
+    });
+
+    test(
+      'no answer about the name keeps the details and shows the send',
+      () async {
+        final (result, _) = await saveWith(
+          'failed_conflict',
+          'failed',
+          answers: false,
+        );
+
+        expect(result, RecordingMutationResult.success);
+        final row = (await repo.getRecordingById(recordingId))!;
+        expect((row.title, row.uploadStatus), ('A Free Name', 'failed'));
+      },
+    );
+  });
 
   test('saving the name already refused, not retyped, saves the rest and sends '
       'nothing', () async {
