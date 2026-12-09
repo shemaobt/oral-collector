@@ -111,7 +111,7 @@ Path: @/lib/core/observability
   to `POST /api/error-reports`, never throwing and never awaited by the screen.
   Nothing is sent from a debug build, signed out, or offline; the same error goes
   once a minute. Message cut at 500, stack at 8 000, then halved until the body
-  fits the server's 16 384 bytes. The signed-in e-mail and bearer tokens are masked.
+  fits 16 384 bytes. Any e-mail, token or password in either is masked.
 - `installGlobalErrorHandlers(reporter)` wires both global hooks. Their console
   echo is `dart:developer log()` (self-silencing in AOT/release), **not**
   `debugPrint` — `debugPrint` prints in release too, so the prior code leaked

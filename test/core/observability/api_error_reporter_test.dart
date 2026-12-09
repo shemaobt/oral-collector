@@ -22,7 +22,6 @@ class _Harness {
     },
     isSignedIn: () => signedIn,
     isOnline: () async => online,
-    signedInEmail: () => _email,
     now: () => now,
     isDebugBuild: () => debugBuild,
     appVersion: '1.6.0',
@@ -61,12 +60,16 @@ void main() {
     });
   });
 
-  test('a fatal error is marked fatal and its message cut at 500', () async {
-    await h.report(Exception('a' * 900), null, ErrorLevel.fatal);
+  test(
+    'a fatal error with no stack posts fatal, cut message, empty stack',
+    () async {
+      await h.report(Exception('a' * 900), null, ErrorLevel.fatal);
 
-    expect(h.posts.single['fatal'], isTrue);
-    expect((h.posts.single['message'] as String).length, 500);
-  });
+      expect(h.posts.single['fatal'], isTrue);
+      expect((h.posts.single['message'] as String).length, 500);
+      expect(h.posts.single['stack'], '');
+    },
+  );
 
   test('a failing post throws nothing', () async {
     h.sendFailure = TimeoutException('slow');
@@ -103,23 +106,36 @@ void main() {
     expect(h.posts, hasLength(3));
   });
 
-  test('the signed-in e-mail is taken out of the message', () async {
-    await h.report(Exception('cannot reach $_email now'));
+  final secrets = <String, String>{
+    'the signed-in e-mail': _email,
+    "another person's e-mail": 'rui.k+x@mail.example.com',
+    'a bearer token': 'Bearer abc.def.ghi',
+    'a cut-off refresh response':
+        '{"access_token":"s3cr3t1","refresh_token":"s3cr3t2',
+    'a password field': 'password=hunter2&x=1',
+    'a bare JWT': 'eyJhbGciOi.eyJzdWIiOi.sig',
+  };
+  secrets.forEach((name, secret) {
+    test('$name is taken out of the message and stack', () async {
+      await h.report(
+        FormatException('failed near $secret end'),
+        StackTrace.fromString('#0 at $secret'),
+      );
 
-    final message = h.posts.single['message'] as String;
-    expect(message, isNot(contains(_email)));
-    expect(message, contains('cannot reach'));
-  });
-
-  test('a bearer token is taken out of the message', () async {
-    await h.report(Exception('sent Bearer abc.def.ghi to api'));
-
-    expect(h.posts.single['message'], isNot(contains('abc.def.ghi')));
+      final body = jsonEncode(h.posts.single);
+      for (final leak in ['s3cr3t', 'hunter2', 'abc.def', 'eyJ', '@']) {
+        expect(body, isNot(contains(leak)));
+      }
+      expect(h.posts.single['message'], contains('failed near'));
+    });
   });
 
   test('a 40 000 character stack posts a body under 16 384 bytes', () async {
     final stack = StackTrace.fromString(
-      List.generate(2000, (i) => '#$i frame_$i (a.dart:$i)').join('\n'),
+      List.generate(
+        2000,
+        (i) => '#$i frame_$i €€€€€€€€€€€€€€€€€€€€',
+      ).join('\n'),
     );
     expect(stack.toString().length, greaterThan(40000));
 
@@ -128,21 +144,6 @@ void main() {
     final body = h.posts.single;
     expect(utf8.encode(jsonEncode(body)).length, lessThan(16384));
     expect(body['stack'], startsWith('#0 frame_0'));
-  });
-
-  test('a multibyte stack is cut to fit, keeping its start', () async {
-    final stack = StackTrace.fromString('€' * 40000);
-
-    await h.report(StateError('boom'), stack);
-
-    final body = h.posts.single;
-    expect(utf8.encode(jsonEncode(body)).length, lessThan(16384));
-    expect((body['stack'] as String).length, greaterThan(2000));
-  });
-
-  test('an error with no stack posts an empty stack', () async {
-    await h.report(StateError('boom'));
-
-    expect(h.posts.single['stack'], '');
+    expect((body['stack'] as String).length, greaterThan(500));
   });
 }

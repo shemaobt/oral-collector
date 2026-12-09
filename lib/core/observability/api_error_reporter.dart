@@ -14,7 +14,6 @@ class ApiErrorReporter extends NoopErrorReporter {
   final ErrorReportSender send;
   final bool Function() isSignedIn;
   final Future<bool> Function() isOnline;
-  final String? Function() signedInEmail;
   final DateTime Function() now;
   final bool Function() isDebugBuild;
   final String appVersion;
@@ -26,7 +25,6 @@ class ApiErrorReporter extends NoopErrorReporter {
     required this.send,
     required this.isSignedIn,
     required this.isOnline,
-    required this.signedInEmail,
     required this.now,
     required this.isDebugBuild,
     required this.appVersion,
@@ -78,12 +76,30 @@ class ApiErrorReporter extends NoopErrorReporter {
     return false;
   }
 
+  static final _secrets = <(RegExp, String)>[
+    (RegExp(r'Bearer\s+\S+'), 'Bearer [token]'),
+    (
+      RegExp(
+        r'(\w*(?:token|password|secret)\w*["'
+        "'"
+        r']?\s*[:=]\s*["'
+        "'"
+        r']?)[^\s"'
+        "'"
+        r',}&]+',
+        caseSensitive: false,
+      ),
+      r'$1[redacted]',
+    ),
+    (RegExp(r'eyJ[\w-]+(?:\.[\w-]+){0,2}'), '[token]'),
+    (RegExp(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+'), '[email]'),
+  ];
+
   String _clean(String text, int limit) {
-    final email = signedInEmail();
-    var cleaned = text.replaceAll(RegExp(r'Bearer\s+\S+'), 'Bearer [token]');
-    if (email != null && email.isNotEmpty) {
-      cleaned = cleaned.replaceAll(email, '[email]');
-    }
+    final cleaned = _secrets.fold(
+      text,
+      (text, (RegExp, String) rule) => text.replaceAll(rule.$1, rule.$2),
+    );
     return cleaned.length <= limit ? cleaned : cleaned.substring(0, limit);
   }
 
