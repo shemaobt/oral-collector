@@ -2705,21 +2705,6 @@ void main() {
 
     for (final MapEntry(key: where, value: size) in sizes.entries) {
       group('the $where', () {
-        testWidgets('a recording opened from Recordings marks Recordings', (
-          tester,
-        ) async {
-          final router = await open(tester, '/home', size: size);
-          await tapItem(tester, 'Recordings');
-          await go(tester, router, '/recording/r1');
-          expect(marked(tester), ['Recordings']);
-        });
-
-        testWidgets('a recording opened from Home marks Home', (tester) async {
-          final router = await open(tester, '/home', size: size);
-          await go(tester, router, '/recording/r1');
-          expect(marked(tester), ['Home']);
-        });
-
         testWidgets('a recording opened by its address marks Recordings', (
           tester,
         ) async {
@@ -2727,12 +2712,13 @@ void main() {
           expect(marked(tester), ['Recordings']);
         });
 
-        testWidgets('the editor and the import keep the item marked', (
+        testWidgets('from Recordings, a recording, its editor and the import', (
           tester,
         ) async {
           final router = await open(tester, '/home', size: size);
           await tapItem(tester, 'Recordings');
           await go(tester, router, '/recording/r1');
+          expect(marked(tester), ['Recordings']);
           await go(tester, router, '/recording/r1/trim');
           expect(marked(tester), ['Recordings']);
           await go(tester, router, '/recordings');
@@ -2749,28 +2735,19 @@ void main() {
           expect(marked(tester), ['Home']);
         });
 
-        testWidgets('a project page opened from Home, and its storytellers', (
+        testWidgets('from Home, a recording, a project and its storytellers', (
           tester,
         ) async {
           final router = await open(tester, '/home', size: size);
+          await go(tester, router, '/recording/r1');
+          expect(marked(tester), ['Home']);
           await go(tester, router, '/project/p1/hours');
           expect(marked(tester), ['Home']);
           await go(tester, router, '/project/p1/storytellers');
           expect(marked(tester), ['Home']);
         });
 
-        testWidgets('going back by tap to a recording keeps its origin', (
-          tester,
-        ) async {
-          final router = await open(tester, '/home', size: size);
-          await tapItem(tester, 'Recordings');
-          await go(tester, router, '/recording/r1');
-          await tapItem(tester, 'Home');
-          await tapItem(tester, 'Recordings');
-          expect(marked(tester), ['Recordings']);
-        });
-
-        testWidgets('going back by tap to a project keeps its origin', (
+        testWidgets('going back by tap keeps the origin of the page', (
           tester,
         ) async {
           final router = await open(tester, '/home', size: size);
@@ -2779,6 +2756,8 @@ void main() {
           await go(tester, router, '/recording/r1');
           await tapItem(tester, 'Home');
           expect(marked(tester), ['Home']);
+          await tapItem(tester, 'Recordings');
+          expect(marked(tester), ['Recordings']);
         });
 
         testWidgets('Home, Recordings and Administration are as today', (
@@ -2788,6 +2767,9 @@ void main() {
           expect(marked(tester), ['Home']);
           await go(tester, router, '/recordings');
           expect(marked(tester), ['Recordings']);
+          if (size.width < AppShell.wideBreakpoint) return;
+          await go(tester, router, '/admin');
+          expect(marked(tester), ['Administration']);
         });
       });
     }
@@ -2801,11 +2783,6 @@ void main() {
       expect(marked(tester), ['Administration']);
       await tapItem(tester, 'Home');
       expect(marked(tester), ['Home']);
-    });
-
-    testWidgets('Administration is marked on its own page', (tester) async {
-      await open(tester, '/admin', user: admin);
-      expect(marked(tester), ['Administration']);
     });
 
     testWidgets('on Profile the person at the foot is filled, as a row is', (
