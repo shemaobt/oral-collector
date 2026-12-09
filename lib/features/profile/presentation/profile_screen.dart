@@ -102,7 +102,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
-    final syncState = ref.watch(syncNotifierProvider);
+    final (:wifiOnly, :autoRemove) = ref.watch(
+      syncNotifierProvider.select(
+        (s) => (
+          wifiOnly: s.autoUploadWifiOnly,
+          autoRemove: s.autoRemoveAfterUpload,
+        ),
+      ),
+    );
     final profileState = ref.watch(profileNotifierProvider);
 
     final theme = Theme.of(context);
@@ -113,32 +120,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     final syncSection = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SendGroup(
-          syncState: syncState,
-          onSendNow: () {
-            if (refusedWhileRecording(context, ref)) return;
-            syncNowWithFeedback(context, ref);
-          },
-          onWifiOnlyChanged: (value) {
-            ref
-                .read(syncNotifierProvider.notifier)
-                .updateSettings(
-                  SyncSettings(
-                    autoUploadWifiOnly: value,
-                    autoRemoveAfterUpload: syncState.autoRemoveAfterUpload,
-                  ),
-                );
-          },
+        Consumer(
+          builder: (_, sync, _) => SendGroup(
+            syncState: sync.watch(syncNotifierProvider),
+            onSendNow: () {
+              if (refusedWhileRecording(context, ref)) return;
+              syncNowWithFeedback(context, ref);
+            },
+            onWifiOnlyChanged: (value) {
+              ref
+                  .read(syncNotifierProvider.notifier)
+                  .updateSettings(
+                    SyncSettings(
+                      autoUploadWifiOnly: value,
+                      autoRemoveAfterUpload: autoRemove,
+                    ),
+                  );
+            },
+          ),
         ),
         const SizedBox(height: SpacingScale.s24),
         DeviceSpaceGroup(
-          autoRemove: syncState.autoRemoveAfterUpload,
+          autoRemove: autoRemove,
           onAutoRemoveChanged: (value) {
             ref
                 .read(syncNotifierProvider.notifier)
                 .updateSettings(
                   SyncSettings(
-                    autoUploadWifiOnly: syncState.autoUploadWifiOnly,
+                    autoUploadWifiOnly: wifiOnly,
                     autoRemoveAfterUpload: value,
                   ),
                 );

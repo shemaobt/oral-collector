@@ -94,7 +94,7 @@ class _StorytellerPickerSheetState
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
     final state = ref.watch(projectStorytellersNotifierProvider);
-    final isOnline = ref.watch(syncNotifierProvider).isOnline;
+    final isOnline = ref.watch(syncNotifierProvider.select((s) => s.isOnline));
     final recentIds = [
       for (final s in ref.watch(recentStorytellersProvider).valueOrNull ?? [])
         s.id,

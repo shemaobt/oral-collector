@@ -410,8 +410,9 @@ class _RecordingsListScreenState extends ConsumerState<RecordingsListScreen>
     final filtered = listState.filteredRecordings;
     final listed = listState.listed;
     final filterOn = listState.activeFilterCount > 0;
-    final syncState = ref.watch(syncNotifierProvider);
-    final isOffline = !syncState.isOnline;
+    final isOffline = !ref.watch(
+      syncNotifierProvider.select((s) => s.isOnline),
+    );
 
     // An empty list under a pendency filter is only an answer when the server
     // gave one. Offline, or after a fetch that failed, it is the absence of an
