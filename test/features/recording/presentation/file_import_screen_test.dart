@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cross_file/cross_file.dart';
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:drift/native.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -40,12 +42,15 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_disc.dart';
 import 'package:oral_collector/shared/widgets/app_filter_choice.dart';
 import 'package:oral_collector/shared/widgets/app_labelled.dart';
 import 'package:oral_collector/shared/widgets/app_pick_field.dart';
 import 'package:oral_collector/shared/widgets/app_tile.dart';
 import 'package:oral_collector/shared/widgets/app_window.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -737,6 +742,73 @@ void main() {
         matching: find.byType(AppTile),
       );
       expect(tester.getSize(card).width, 1280 - 40);
+    });
+
+    testWidgets('the page sits 40 under the window top, clear of its title', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openImport(tester, [], choose: false, uploader: _Uploader());
+      await waitFor(tester, l10nEn.import_dropTitle);
+
+      final backDisc = find.descendant(
+        of: find.byWidgetPredicate(
+          (w) => w is RoundButton && w.sign == Sign.back,
+        ),
+        matching: find.byType(AppDisc),
+      );
+      double gapUnderTitle() =>
+          tester.getTopLeft(find.byType(AppTile).first).dy -
+          tester.getBottomLeft(find.text(l10nEn.import_title)).dy;
+      expect(tester.getTopLeft(backDisc).dy, closeTo(40, 1));
+      expect(gapUnderTitle(), greaterThanOrEqualTo(16));
+
+      await dropOnWeb(tester, 3);
+      expect(tester.getTopLeft(backDisc).dy, closeTo(40, 1));
+      expect(gapUnderTitle(), greaterThanOrEqualTo(16));
+    });
+
+    testWidgets('a file is taken off with the quiet disc', (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await dropOnWeb(tester, 1);
+
+      final take = tester.widget<RoundButton>(
+        find.byWidgetPredicate((w) => w is RoundButton && w.sign == Sign.plus),
+      );
+      expect(take.tone, RoundButtonTone.resting);
+    });
+
+    testWidgets('a file held over the page leaves only the drop sentence', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      await openImport(tester, [], choose: false, uploader: _Uploader());
+      await waitFor(tester, l10nEn.import_dropTitle);
+      final target = tester.widget<DropTarget>(find.byType(DropTarget));
+      final over = DropEventDetails(
+        localPosition: Offset.zero,
+        globalPosition: Offset.zero,
+      );
+
+      target.onDragEntered!(over);
+      await tester.pump();
+      expect(find.text(l10nEn.import_dropHint), findsOneWidget);
+      expect(find.text(l10nEn.import_dropTitle), findsNothing);
+      expect(find.text(l10nEn.import_chooseFiles), findsNothing);
+      expect(find.text(l10nEn.import_formatsLine), findsNothing);
+
+      target.onDragExited!(over);
+      await tester.pump();
+      expect(find.text(l10nEn.import_dropHint), findsNothing);
+      expect(find.text(l10nEn.import_dropTitle), findsOneWidget);
+      expect(find.text(l10nEn.import_chooseFiles), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
     });
 
     testWidgets('each described file is sent with what was chosen for it', (
