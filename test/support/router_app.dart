@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/l10n/locale_provider.dart';
+import 'package:oral_collector/core/l10n/localizations_delegates.dart';
 import 'package:oral_collector/core/router/app_router.dart';
 import 'package:oral_collector/core/router/screen_title.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
@@ -245,12 +245,7 @@ Future<ProviderContainer> pumpApp(
           isWeb: container.read(isWebPlatformProvider),
         ),
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: appLocalizationsDelegates,
       ),
     ),
   );
