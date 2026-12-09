@@ -121,22 +121,30 @@ class _CutWaveCardState extends State<CutWaveCard> {
 
   void _frame(ExcludeRangeDraft m, double content, double viewport) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final a = _lineX(m.start, content, viewport, rtl);
-    final b = _lineX(m.end, content, viewport, rtl);
+    final offset = _scroll.offset.clamp(0.0, content - viewport);
+    final a = _lineX(m.start, content, viewport, rtl, offset);
+    final b = _lineX(m.end, content, viewport, rtl, offset);
     final left = math.min(a, b);
     final right = math.max(a, b);
     final shift = right > _inset + viewport
         ? _inset + viewport - right
         : math.max(0.0, _inset - left);
-    if (shift == 0) return;
     _scroll.jumpTo(
-      (_scroll.offset + (rtl ? shift : -shift)).clamp(0.0, content - viewport),
+      (offset + (rtl ? shift : -shift)).clamp(0.0, content - viewport),
     );
+    setState(() {});
   }
 
-  double _lineX(double fraction, double content, double viewport, bool rtl) {
-    final offset = _scroll.hasClients ? _scroll.offset : 0.0;
-    final fromStart = fraction * content - offset;
+  double _lineX(
+    double fraction,
+    double content,
+    double viewport,
+    bool rtl, [
+    double? offset,
+  ]) {
+    final fromStart =
+        fraction * content -
+        (offset ?? (_scroll.hasClients ? _scroll.offset : 0.0));
     return (rtl ? viewport - fromStart : fromStart) + _inset;
   }
 
@@ -213,8 +221,8 @@ class _CutWaveCardState extends State<CutWaveCard> {
     final a = _lineX(m.start, content, viewport, rtl);
     final b = _lineX(m.end, content, viewport, rtl);
     if ((a - b).abs() >= 2 * kRangeDiscSize) return (start: a, end: b);
-    final lo = kRangeDiscSize / 2;
-    final hi = viewport + 2 * _inset - kRangeDiscSize / 2;
+    final lo = kRangeTouchSize / 2;
+    final hi = viewport + 2 * _inset - kRangeTouchSize / 2;
     var left = (math.min(a, b) - kRangeTouchSize / 2).clamp(lo, hi);
     var right = (math.max(a, b) + kRangeTouchSize / 2).clamp(lo, hi);
     if (right - left < kRangeTouchSize) {
@@ -585,7 +593,10 @@ class _CutWaveCardState extends State<CutWaveCard> {
             padding: const EdgeInsets.fromLTRB(_inset, 2, _inset, 0),
             child: LookCloser(
               selected: _zoomIndex,
-              onChanged: (index) => setState(() => _zoomIndex = index),
+              onChanged: (index) => setState(() {
+                _zoomIndex = index;
+                _framed = false;
+              }),
             ),
           ),
         ],

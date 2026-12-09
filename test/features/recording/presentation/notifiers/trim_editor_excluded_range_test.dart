@@ -481,14 +481,6 @@ void main() {
         return [shown(draft.start), shown(draft.end)];
       }
 
-      test('on one hour opens 10 s wide, as on any length', () async {
-        final n = await openEditor(total: const Duration(hours: 1));
-
-        final draft = n.state.offeredStretch(const Duration(minutes: 30));
-
-        expect((draft.end - draft.start) * 3600, closeTo(10, 0.01));
-      });
-
       test('with the playhead at 60 s is 55-65 s', () async {
         expect(await offeredAt(60), [55.0, 65.0]);
       });

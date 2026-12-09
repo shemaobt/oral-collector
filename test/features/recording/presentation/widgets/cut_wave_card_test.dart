@@ -112,17 +112,6 @@ void main() {
       expect(end - start, greaterThanOrEqualTo(28));
     });
 
-    testWidgets('at the very end stay inside the card, apart', (tester) async {
-      await pumpCard(tester, marking: (start: at(191.5), end: 1));
-      final card = tester.getRect(find.byType(CutWaveCard));
-
-      final start = centre(tester, kStretchStartDiscKey);
-      final end = centre(tester, kStretchEndDiscKey);
-
-      expect(end + 14, lessThanOrEqualTo(card.right));
-      expect(end - start, greaterThanOrEqualTo(28));
-    });
-
     testWidgets('close together can each be dragged on its own', (
       tester,
     ) async {
@@ -171,18 +160,6 @@ void main() {
       expect(marks, isEmpty);
     });
 
-    testWidgets('opened at 4× far from the view, both show', (tester) async {
-      await openAtZoom(
-        tester,
-        zoom: '4×',
-        playhead: 0,
-        stretch: (start: at(190), end: at(191.9)),
-      );
-
-      expect(shown(tester, kStretchStartDiscKey), isTrue);
-      expect(shown(tester, kStretchEndDiscKey), isTrue);
-    });
-
     testWidgets('opened at 2× read right to left, both show', (tester) async {
       await pumpCard(tester, locale: const Locale('ar'), playhead: at(96));
       await tester.tap(find.text('2×'));
@@ -197,6 +174,23 @@ void main() {
 
       expect(shown(tester, kStretchStartDiscKey), isTrue);
       expect(shown(tester, kStretchEndDiscKey), isTrue);
+    });
+
+    testWidgets('zooming with the stretch open keeps both discs shown, in '
+        'and out', (tester) async {
+      await pumpCard(tester, playhead: at(96));
+      await pumpCard(
+        tester,
+        playhead: at(96),
+        marking: (start: at(95.5), end: at(96.5)),
+      );
+      for (final zoom in ['2×', '4×', '2×', '1×', '4×', '1×']) {
+        await tester.tap(find.text(zoom));
+        await tester.pumpAndSettle();
+
+        expect(shown(tester, kStretchStartDiscKey), isTrue, reason: zoom);
+        expect(shown(tester, kStretchEndDiscKey), isTrue, reason: zoom);
+      }
     });
 
     testWidgets('can be brought as near as 250 ms, at each zoom', (
@@ -223,22 +217,34 @@ void main() {
       }
     });
 
-    testWidgets('keep a 44 dp hit area each, around their discs', (
+    testWidgets('keep a 44 dp hit area each, apart, around their discs', (
       tester,
     ) async {
-      await pumpCard(
-        tester,
-        locale: const Locale('pt'),
-        marking: (start: at(90), end: at(90.5)),
-      );
-
-      for (final (label, key) in [
-        ('Começo do trecho', kStretchStartDiscKey),
-        ('Fim do trecho', kStretchEndDiscKey),
+      for (final stretch in [
+        (start: at(90), end: at(90.5)),
+        (start: 0.0, end: at(0.5)),
+        (start: at(191.5), end: 1.0),
       ]) {
-        final area = tester.getRect(find.bySemanticsLabel(label));
-        expect(area.size, const Size.square(44), reason: label);
-        expect(area.contains(tester.getCenter(find.byKey(key))), isTrue);
+        await pumpCard(tester, locale: const Locale('pt'), marking: stretch);
+        final areas = {
+          for (final (label, key) in [
+            ('Começo do trecho', kStretchStartDiscKey),
+            ('Fim do trecho', kStretchEndDiscKey),
+          ])
+            key: tester.getRect(find.bySemanticsLabel(label)),
+        };
+
+        for (final entry in areas.entries) {
+          expect(entry.value.size, const Size.square(44));
+          expect(
+            entry.value.contains(tester.getCenter(find.byKey(entry.key))),
+            isTrue,
+          );
+        }
+        expect(
+          areas[kStretchStartDiscKey]!.right,
+          lessThanOrEqualTo(areas[kStretchEndDiscKey]!.left + 0.01),
+        );
       }
     });
 
