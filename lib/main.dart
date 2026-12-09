@@ -23,6 +23,7 @@ import 'core/startup/app_startup.dart';
 import 'core/startup/font_licenses.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/screen_transition.dart';
+import 'core/theme/theme_mode_provider.dart';
 import 'features/recording/data/providers.dart';
 import 'features/recording/data/services/recording_live_activity.dart';
 import 'features/recording/data/services/recording_notification.dart';
@@ -233,7 +234,7 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
       title: 'Oral Collector',
       theme: ScreenTransition.pick(AppTheme.lightTheme, isWeb: isWeb),
       darkTheme: ScreenTransition.pick(AppTheme.darkTheme, isWeb: isWeb),
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(themeModeProvider),
       themeAnimationDuration: Duration.zero,
       locale: locale,
       supportedLocales: supportedLocales,

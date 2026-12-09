@@ -1764,6 +1764,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_language => '언어';
 
   @override
+  String get profile_appearance => '화면 모드';
+
+  @override
+  String get profile_appearanceDevice => '기기 설정과 같게';
+
+  @override
+  String get profile_appearanceLight => '라이트';
+
+  @override
+  String get profile_appearanceDark => '다크';
+
+  @override
   String profile_lastSync(String time) {
     return '마지막 동기화: $time';
   }

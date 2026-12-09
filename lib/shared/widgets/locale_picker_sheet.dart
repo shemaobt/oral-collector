@@ -41,14 +41,20 @@ class LocalePickerSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            _Title(closable: closable),
+            PickerTitle(
+              title: AppLocalizations.of(context).locale_selectLanguage,
+              closable: closable,
+            ),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,
                 children: [
                   for (final (index, locale) in supportedLocales.indexed)
-                    _LanguageRow(
+                    PickerRow(
+                      label:
+                          localeNativeNames[locale.languageCode] ??
+                          locale.languageCode,
                       locale: locale,
                       chosen: locale.languageCode == currentCode,
                       last: index == supportedLocales.length - 1,
@@ -67,9 +73,10 @@ class LocalePickerSheet extends ConsumerWidget {
   }
 }
 
-class _Title extends StatelessWidget {
-  const _Title({required this.closable});
+class PickerTitle extends StatelessWidget {
+  const PickerTitle({super.key, required this.title, this.closable = true});
 
+  final String title;
   final bool closable;
 
   @override
@@ -81,7 +88,7 @@ class _Title extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              l10n.locale_selectLanguage,
+              title,
               style: Theme.of(context).textTheme.displayMedium?.copyWith(
                 fontSize: AppWindow.contains(context) ? 30 : 32,
                 height: 1.1,
@@ -103,29 +110,31 @@ class _Title extends StatelessWidget {
   }
 }
 
-class _LanguageRow extends StatelessWidget {
-  const _LanguageRow({
-    required this.locale,
+class PickerRow extends StatelessWidget {
+  const PickerRow({
+    super.key,
+    required this.label,
+    this.locale,
     required this.chosen,
     required this.last,
     required this.onTap,
   });
 
-  final Locale locale;
+  final String label;
+  final Locale? locale;
   final bool chosen;
   final bool last;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final name = localeNativeNames[locale.languageCode] ?? locale.languageCode;
     return Semantics(
       container: true,
       button: true,
       selected: chosen,
       inMutuallyExclusiveGroup: true,
       localeForSubtree: locale,
-      label: name,
+      label: label,
       onTap: onTap,
       excludeSemantics: true,
       child: Pressable(
@@ -141,7 +150,7 @@ class _LanguageRow extends StatelessWidget {
                   AppChoice(chosen: chosen, onChosen: onTap),
                   Expanded(
                     child: Text(
-                      name,
+                      label,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontSize: 17,
                         height: 1.25,

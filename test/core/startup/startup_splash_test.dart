@@ -8,10 +8,15 @@
 /// to the login screen instead of the page the link names.
 library;
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:oral_collector/core/startup/app_startup.dart';
+import 'package:oral_collector/core/theme/app_theme.dart';
+import 'package:oral_collector/core/theme/theme_mode_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('the splash reports nothing to the address bar', (tester) async {
@@ -30,8 +35,38 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(const StartupSplash());
+    await tester.pumpWidget(const ProviderScope(child: StartupSplash()));
 
     expect(reported, isEmpty);
   });
+
+  for (final (system, saved, shown) in [
+    (Brightness.light, ThemeMode.dark, AppTheme.darkTheme),
+    (Brightness.dark, ThemeMode.light, AppTheme.lightTheme),
+    (Brightness.dark, ThemeMode.system, AppTheme.darkTheme),
+  ]) {
+    testWidgets('the splash with the system in ${system.name} and '
+        '«${saved.name}» chosen shows ${shown.brightness.name}', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      await container.read(themeModeProvider.notifier).setThemeMode(saved);
+      tester.platformDispatcher.platformBrightnessTestValue = system;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const StartupSplash(),
+        ),
+      );
+
+      expect(
+        tester.widget<Material>(find.byType(Material)).color,
+        shown.scaffoldBackgroundColor,
+      );
+    });
+  }
 }

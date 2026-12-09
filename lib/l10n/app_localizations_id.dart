@@ -1823,6 +1823,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_language => 'Bahasa';
 
   @override
+  String get profile_appearance => 'Tampilan';
+
+  @override
+  String get profile_appearanceDevice => 'Sama seperti perangkat';
+
+  @override
+  String get profile_appearanceLight => 'Terang';
+
+  @override
+  String get profile_appearanceDark => 'Gelap';
+
+  @override
   String profile_lastSync(String time) {
     return 'Sinkronisasi terakhir: $time';
   }

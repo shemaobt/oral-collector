@@ -1849,6 +1849,18 @@ class AppLocalizationsSw extends AppLocalizations {
   String get profile_language => 'Lugha';
 
   @override
+  String get profile_appearance => 'Mwonekano';
+
+  @override
+  String get profile_appearanceDevice => 'Sawa na kifaa';
+
+  @override
+  String get profile_appearanceLight => 'Mwanga';
+
+  @override
+  String get profile_appearanceDark => 'Giza';
+
+  @override
   String profile_lastSync(String time) {
     return 'Usawazishaji wa mwisho: $time';
   }

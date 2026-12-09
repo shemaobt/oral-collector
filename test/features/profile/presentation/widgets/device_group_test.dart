@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/theme/theme_mode_provider.dart';
 import 'package:oral_collector/features/profile/presentation/widgets/device_group.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -58,7 +59,7 @@ void main() {
     );
   });
 
-  for (final row in ['Language', 'Microphone']) {
+  for (final row in ['Language', 'Appearance', 'Microphone']) {
     testWidgets('on a wide window «$row» opens a window 480 wide', (
       tester,
     ) async {
@@ -131,5 +132,31 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('«Appearance» follows «Language»; «Dark» changes the app and '
+      'the row', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await pumpAtTextScale(
+      tester,
+      overrides: [inputDeviceNotifierProvider.overrideWith(_NoDevices.new)],
+      child: const Material(child: DeviceGroup()),
+    );
+    double top(String t) => tester.getTopLeft(find.text(t)).dy;
+    expect(top('Appearance'), greaterThan(top('Language')));
+    expect(top('Appearance'), lessThan(top('Microphone')));
+    expect(find.text('Same as device'), findsOneWidget);
+
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+
+    final group = tester.element(find.byType(DeviceGroup));
+    expect(
+      ProviderScope.containerOf(group).read(themeModeProvider),
+      ThemeMode.dark,
+    );
+    expect(find.text('Same as device'), findsNothing);
   });
 }
