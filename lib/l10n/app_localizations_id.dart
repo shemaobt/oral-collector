@@ -560,9 +560,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_titleRequired => 'Judul tidak boleh kosong';
 
   @override
-  String get recording_title => 'Judul';
-
-  @override
   String get recording_description => 'Deskripsi';
 
   @override
@@ -3041,22 +3038,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get recording_pendencyClassification => 'Belum diklasifikasi';
 
   @override
-  String get recording_pendencyClassificationContext =>
-      'Genre dan register menunjukkan jenis cerita ini.';
-
-  @override
   String get recording_pendencyDescription => 'Deskripsi terlalu singkat';
 
   @override
-  String get recording_pendencyDescriptionContext =>
-      'Beberapa kata tentang apa yang terjadi dalam rekaman.';
-
-  @override
   String get recording_pendencyStoryteller => 'Belum ada pencerita';
-
-  @override
-  String get recording_pendencyStorytellerContext =>
-      'Siapa yang menceritakan kisah ini.';
 
   @override
   String get recordings_viewAll => 'Semua';

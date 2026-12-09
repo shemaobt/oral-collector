@@ -567,9 +567,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_titleRequired => 'لا يمكن أن يكون العنوان فارغاً';
 
   @override
-  String get recording_title => 'العنوان';
-
-  @override
   String get recording_description => 'الوصف';
 
   @override
@@ -3156,21 +3153,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recording_pendencyClassification => 'غير مصنف';
 
   @override
-  String get recording_pendencyClassificationContext =>
-      'النوع والسجل يوضحان نوع هذه القصة.';
-
-  @override
   String get recording_pendencyDescription => 'الوصف قصير جداً';
 
   @override
-  String get recording_pendencyDescriptionContext =>
-      'بضع كلمات عما يحدث في التسجيل.';
-
-  @override
   String get recording_pendencyStoryteller => 'بدون راوٍ';
-
-  @override
-  String get recording_pendencyStorytellerContext => 'من يروي هذه القصة.';
 
   @override
   String get recordings_viewAll => 'الكل';

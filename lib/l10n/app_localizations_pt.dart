@@ -578,9 +578,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_titleRequired => 'O título não pode ficar vazio';
 
   @override
-  String get recording_title => 'Título';
-
-  @override
   String get recording_description => 'Descrição';
 
   @override
@@ -3090,22 +3087,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recording_pendencyClassification => 'Sem classificação';
 
   @override
-  String get recording_pendencyClassificationContext =>
-      'Gênero e registro dizem que tipo de história é esta.';
-
-  @override
   String get recording_pendencyDescription => 'Descrição insuficiente';
 
   @override
-  String get recording_pendencyDescriptionContext =>
-      'Algumas palavras sobre o que acontece na gravação.';
-
-  @override
   String get recording_pendencyStoryteller => 'Sem narrador';
-
-  @override
-  String get recording_pendencyStorytellerContext =>
-      'Quem conta esta história.';
 
   @override
   String get recordings_viewAll => 'Tudo';

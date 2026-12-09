@@ -544,9 +544,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_titleRequired => '제목은 비워둘 수 없습니다';
 
   @override
-  String get recording_title => '제목';
-
-  @override
   String get recording_description => '설명';
 
   @override
@@ -2910,21 +2907,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recording_pendencyClassification => '미분류';
 
   @override
-  String get recording_pendencyClassificationContext =>
-      '장르와 사용역이 이 이야기의 종류를 알려 줍니다.';
-
-  @override
   String get recording_pendencyDescription => '설명이 너무 짧음';
 
   @override
-  String get recording_pendencyDescriptionContext =>
-      '녹음에서 무슨 일이 일어나는지 몇 마디로 적어 주세요.';
-
-  @override
   String get recording_pendencyStoryteller => '화자 없음';
-
-  @override
-  String get recording_pendencyStorytellerContext => '이 이야기를 들려주는 사람입니다.';
 
   @override
   String get recordings_viewAll => '전체';

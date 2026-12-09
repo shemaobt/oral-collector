@@ -564,9 +564,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_titleRequired => 'शीर्षक खाली नहीं हो सकता';
 
   @override
-  String get recording_title => 'शीर्षक';
-
-  @override
   String get recording_description => 'विवरण';
 
   @override
@@ -3051,21 +3048,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recording_pendencyClassification => 'कोई वर्गीकरण नहीं';
 
   @override
-  String get recording_pendencyClassificationContext =>
-      'विधा और भाषा शैली बताती हैं कि यह किस तरह की कहानी है।';
-
-  @override
   String get recording_pendencyDescription => 'विवरण बहुत छोटा है';
 
   @override
-  String get recording_pendencyDescriptionContext =>
-      'रिकॉर्डिंग में क्या होता है, इस बारे में कुछ शब्द।';
-
-  @override
   String get recording_pendencyStoryteller => 'कोई कथाकार नहीं';
-
-  @override
-  String get recording_pendencyStorytellerContext => 'यह कहानी कौन सुनाता है।';
 
   @override
   String get recordings_viewAll => 'सब';

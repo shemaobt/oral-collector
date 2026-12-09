@@ -544,9 +544,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_titleRequired => '标题不能为空';
 
   @override
-  String get recording_title => '标题';
-
-  @override
   String get recording_description => '描述';
 
   @override
@@ -2898,19 +2895,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recording_pendencyClassification => '未分类';
 
   @override
-  String get recording_pendencyClassificationContext => '体裁和语域说明这是哪一类故事。';
-
-  @override
   String get recording_pendencyDescription => '描述过短';
 
   @override
-  String get recording_pendencyDescriptionContext => '用几句话说明录音中的内容。';
-
-  @override
   String get recording_pendencyStoryteller => '未指定讲述者';
-
-  @override
-  String get recording_pendencyStorytellerContext => '谁讲述了这个故事。';
 
   @override
   String get recordings_viewAll => '全部';
