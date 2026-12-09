@@ -18,6 +18,7 @@ import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/review_pendency.dart';
 import '../../domain/recording_row_state.dart';
 import '../notifiers/recording_session_notifier.dart';
+import '../notifiers/stopped_web_sends_provider.dart';
 import '../notifiers/storyteller_names_provider.dart';
 import '../pendency_label.dart';
 
@@ -103,6 +104,9 @@ class RecordingRow extends ConsumerWidget {
       recordingSessionNotifierProvider.select((s) => s.isRecording),
     ),
     sendingPercent: percent,
+    sendStopped: ref.watch(
+      stoppedSendServerIdsProvider.select((ids) => ids.contains(r.serverId)),
+    ),
   );
   return (state, percent);
 }

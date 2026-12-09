@@ -21,6 +21,7 @@ import '../../../genre/domain/entities/genre.dart';
 import '../../../recording/domain/entities/local_recording_entity.dart';
 import '../../../recording/domain/entities/review_pendency.dart';
 import '../../../recording/domain/server_deletion_policy.dart';
+import '../../../recording/presentation/notifiers/stopped_web_sends_provider.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../notifiers/latest_recordings_provider.dart';
 
@@ -137,11 +138,18 @@ class _LatestState extends ConsumerWidget {
         (s) => s.uploadingId == (r.deviceId ?? r.id) ? s.syncProgress : null,
       ),
     );
+    final stopped = ref.watch(
+      stoppedSendServerIdsProvider.select((ids) => ids.contains(r.serverId)),
+    );
     final sent = serverHasRecording(
       serverId: r.serverId,
       uploadStatus: r.uploadStatus,
     );
     return switch (percent) {
+      _ when stopped => const UploadStatusBadge(
+        status: 'failed_exhausted',
+        compact: true,
+      ),
       final p? => UploadStatusBadge(
         status: 'uploading',
         percent: p,

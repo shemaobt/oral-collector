@@ -13,9 +13,12 @@ RecordingRowState recordingRowState(
   LocalRecordingEntity recording, {
   required bool recordingActive,
   int? sendingPercent,
+  bool sendStopped = false,
 }) {
   final status = recording.uploadStatus;
-  if (recordingNeeds(recording).isNotEmpty) return RecordingRowState.needsYou;
+  if (sendStopped || recordingNeeds(recording).isNotEmpty) {
+    return RecordingRowState.needsYou;
+  }
   final inFlight = sendingPercent != null || _sendingStatuses.contains(status);
   final begun = status == 'local' && recording.serverId != null;
   final pausable = status != 'web_uploading' && (inFlight || begun);
