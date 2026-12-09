@@ -260,6 +260,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     final isWide = screenWidth >= AppShell.wideBreakpoint;
 
     ref.watch(roleNotifierProvider);
+    ref.listen(syncNotifierProvider.select((s) => s.isOnline), (was, now) {
+      if (now && was == false) _loadProjects();
+    });
     ref.listen<RecordingResult?>(
       recordingSessionNotifierProvider.select((s) => s.autoStoppedResult),
       _openFormOfStopFromOutside,

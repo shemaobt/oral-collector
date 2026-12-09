@@ -68,10 +68,13 @@ class ProjectNotifier extends Notifier<ProjectState> {
   }
 
   Future<void> fetchProjects() {
-    final reading = _reading ??= _readProjects().whenComplete(
-      () => _reading = null,
-    );
-    return reading;
+    final running = _reading;
+    if (running != null) return running;
+    late final Future<void> reading;
+    reading = _readProjects().whenComplete(() {
+      if (identical(_reading, reading)) _reading = null;
+    });
+    return _reading = reading;
   }
 
   Future<void> _readProjects() async {

@@ -17,6 +17,8 @@ import 'package:oral_collector/features/project/domain/repositories/project_repo
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
+import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/router_app.dart';
@@ -51,6 +53,13 @@ class _Server implements ProjectRepository {
       throw UnimplementedError('${invocation.memberName} not expected');
 }
 
+class _Connection extends OnlineSync {
+  @override
+  SyncState build() => const SyncState();
+
+  void arrive() => state = state.copyWith(isOnline: true);
+}
+
 class _QuietHome extends HomeNotifier {
   @override
   HomeState build() => const HomeState();
@@ -73,8 +82,9 @@ class _NoInvites extends InviteNotifier {
 Future<ProviderContainer> _open(
   WidgetTester tester,
   String at,
-  _Server server,
-) async {
+  _Server server, {
+  List<Override> also = const [],
+}) async {
   SharedPreferences.setMockInitialValues({});
   final app = await pumpApp(
     tester,
@@ -87,6 +97,7 @@ Future<ProviderContainer> _open(
       homeNotifierProvider.overrideWith(_QuietHome.new),
       inviteNotifierProvider.overrideWith(_NoInvites.new),
       roleNotifierProvider.overrideWith(FakeRoleNotifier.new),
+      ...also,
     ],
   );
   await tester.pump();
@@ -148,5 +159,23 @@ void main() {
 
     expect(find.byType(RecordingsListScreen), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('Recordings opened offline reads the projects once online', (
+    tester,
+  ) async {
+    final server = _Server();
+    final app = await _open(
+      tester,
+      '/recordings',
+      server,
+      also: [syncNotifierProvider.overrideWith(_Connection.new)],
+    );
+    expect(server.reads, 0);
+
+    (app.read(syncNotifierProvider.notifier) as _Connection).arrive();
+    await _answer(tester, server);
+
+    expect(app.read(projectNotifierProvider).activeProject?.id, project.id);
   });
 }
