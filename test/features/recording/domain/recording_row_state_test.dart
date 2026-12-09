@@ -10,6 +10,7 @@ const _fullDescription = 'Uma história contada à beira do rio.';
 LocalRecordingEntity _recording({
   required String status,
   bool complete = true,
+  String? description,
   String? serverId,
   List<ReviewFlag> flags = const [],
   String? secondaryGenreId,
@@ -21,7 +22,7 @@ LocalRecordingEntity _recording({
   projectId: 'p',
   genreId: complete ? 'g' : '',
   registerId: complete ? 'formal' : null,
-  description: complete ? _fullDescription : null,
+  description: description ?? (complete ? _fullDescription : null),
   storytellerId: complete ? 'st-1' : null,
   secondaryGenreId: secondaryGenreId,
   secondaryRegisterId: secondaryGenreId == null ? null : 'formal',
@@ -93,6 +94,44 @@ void main() {
         ]);
       });
     }
+
+    test('a take parked for a description nobody wrote is no need yet', () {
+      expect(
+        recordingNeeds(
+          _recording(status: 'failed_description', complete: false),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a take parked for a description that is only blanks is no need', () {
+      expect(
+        recordingNeeds(
+          _recording(status: 'failed_description', description: '  '),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a description written and too short is still a need', () {
+      expect(
+        _needsOf(
+          _recording(status: 'failed_description', description: 'Short'),
+        ),
+        [
+          (
+            RecordingNeed.descriptionTooShort,
+            RecordingNeedAction.writeDescription,
+          ),
+        ],
+      );
+    });
+
+    test('a name taken is a need with or without a description', () {
+      expect(_needsOf(_recording(status: 'failed_conflict', complete: false)), [
+        (RecordingNeed.nameTaken, RecordingNeedAction.rename),
+      ]);
+    });
 
     test('a secondary equal to the primary needs it removed', () {
       expect(
@@ -284,7 +323,6 @@ void main() {
   group('a stopped send asks the person first, whatever else is missing', () {
     for (final status in [
       'failed_conflict',
-      'failed_description',
       'failed_exhausted',
       'failed_missing_file',
       ...refusalStatuses,
@@ -300,6 +338,25 @@ void main() {
         );
       });
     }
+
+    test('a take parked for a description nobody wrote is a ficha to fill', () {
+      expect(
+        _stateOf(
+          _recording(status: 'failed_description', complete: false),
+          recordingActive: true,
+        ),
+        RecordingRowState.incomplete,
+      );
+    });
+
+    test('a take parked for a description too short asks the person', () {
+      expect(
+        _stateOf(
+          _recording(status: 'failed_description', description: 'Short'),
+        ),
+        RecordingRowState.needsYou,
+      );
+    });
 
     test('a secondary classification equal to the primary', () {
       expect(

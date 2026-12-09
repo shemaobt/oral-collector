@@ -114,6 +114,7 @@ void main() {
     double durationSeconds = 60,
     String reviewFlagsJson = '[]',
     String userId = 'a',
+    String? description,
   }) {
     return repo.insertRecording(
       LocalRecordingsCompanion(
@@ -126,6 +127,7 @@ void main() {
         durationSeconds: Value(durationSeconds),
         reviewFlagsJson: Value(reviewFlagsJson),
         userId: Value(userId),
+        description: Value(description),
         recordedAt: Value(DateTime.utc(2026, 5, 1)),
         createdAt: Value(DateTime.utc(2026, 5, 1)),
       ),
@@ -390,7 +392,7 @@ void main() {
           'failed',
           'local',
         ]) {
-          await seed(id: status, uploadStatus: status);
+          await seed(id: status, uploadStatus: status, description: 'Short');
         }
         await seed(
           id: 'elsewhere',
@@ -404,6 +406,23 @@ void main() {
         expect(container.read(homeNotifierProvider).notSentCount, 5);
       },
     );
+  });
+
+  group('a take parked for a description nobody wrote', () {
+    test('is a missing ficha, not a send that needs the person', () async {
+      await seed(id: 'parked', uploadStatus: 'failed_description');
+      await seed(
+        id: 'blank',
+        uploadStatus: 'failed_description',
+        description: ' ',
+      );
+
+      final container = makeContainer(online: false);
+      await container.read(homeNotifierProvider.notifier).refreshAll();
+
+      final state = container.read(homeNotifierProvider);
+      expect((state.notSentCount, state.incompleteCount), (0, 2));
+    });
   });
 
   group('two people on one device', () {

@@ -119,6 +119,57 @@ class _RecordingRetries extends SyncNotifier {
 }
 
 void main() {
+  testWidgets('three takes parked for a description nobody wrote are «Falta '
+      'ficha» rows, and the block «Precisa de você» stays away', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = LocalRecordingRepository(db);
+    for (final id in ['r1', 'r2', 'r3']) {
+      await repo.insertRecording(
+        LocalRecordingsCompanion.insert(
+          id: id,
+          projectId: 'p1',
+          genreId: 'g1',
+          registerId: const Value('formal'),
+          title: Value('Imported $id'),
+          localFilePath: '/nowhere/$id.m4a',
+          recordedAt: DateTime(2026, 1, 1),
+          userId: const Value('owner'),
+          uploadStatus: const Value('failed_description'),
+        ),
+      );
+    }
+
+    await pumpAtTextScale(
+      tester,
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        localRecordingRepositoryProvider.overrideWithValue(repo),
+        recordingApiRepositoryProvider.overrideWithValue(_ServerRows()),
+        projectNotifierProvider.overrideWith(_Project.new),
+        genreNotifierProvider.overrideWith(_Genres.new),
+        roleNotifierProvider.overrideWith(_Manager.new),
+        syncNotifierProvider.overrideWith(
+          () => _RecordingRetries(repo, <String>[]),
+        ),
+        signedInAs('owner'),
+      ],
+      child: const RecordingsListScreen(),
+    );
+    await pumpUntil(
+      tester,
+      () => find.text('Imported r1').evaluate().isNotEmpty,
+    );
+
+    expect(find.text(_l10n.sendState_needsYou), findsNothing);
+    expect(find.text(_l10n.sendState_missingDetails), findsNWidgets(3));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   testWidgets('«Trocar o nome» › «Salvar»: the name is saved, the send is '
       'queued again and the block loses the recording', (tester) async {
     SharedPreferences.setMockInitialValues({});

@@ -69,6 +69,9 @@ enum RecordingNeed {
   final RecordingNeedAction action;
 }
 
+bool _descriptionBlank(LocalRecordingEntity r) =>
+    (r.description ?? '').trim().isEmpty;
+
 List<RecordingNeed> recordingNeeds(LocalRecordingEntity r) {
   final status = r.uploadStatus;
   final details = r.metadataSyncStatus;
@@ -76,7 +79,8 @@ List<RecordingNeed> recordingNeeds(LocalRecordingEntity r) {
     if (status == 'failed_conflict' ||
         details == MetadataSyncStatus.failedConflict)
       RecordingNeed.nameTaken,
-    if (status == 'failed_description') RecordingNeed.descriptionTooShort,
+    if (status == 'failed_description' && !_descriptionBlank(r))
+      RecordingNeed.descriptionTooShort,
     if (status == 'failed_exhausted') RecordingNeed.sendStopped,
     if (isRefusalStatus(status))
       r.gcsUrl == null
