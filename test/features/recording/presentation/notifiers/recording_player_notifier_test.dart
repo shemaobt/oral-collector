@@ -165,9 +165,7 @@ ProviderContainer _container({
 void _stubBasicPlayerStubs(_MockAudioPlayer mockPlayer) {
   when(() => mockPlayer.dispose()).thenAnswer((_) async {});
   when(() => mockPlayer.stop()).thenAnswer((_) async {});
-  when(
-    () => mockPlayer.playerState,
-  ).thenReturn(PlayerState(false, ProcessingState.idle));
+  when(() => mockPlayer.pause()).thenAnswer((_) async {});
 }
 
 void main() {
@@ -585,6 +583,16 @@ void main() {
       final player = _EndedPlayer(webKit: false);
       await player.seek(const Duration(seconds: 3));
       await player.pause();
+
+      await loadEdited(player);
+
+      expect(player.playing, isFalse);
+    });
+
+    test('while playing midway, the new file is not playing', () async {
+      final player = _EndedPlayer(webKit: false);
+      await player.seek(const Duration(seconds: 3));
+      expect(player.playing, isTrue);
 
       await loadEdited(player);
 

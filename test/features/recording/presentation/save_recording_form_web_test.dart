@@ -378,6 +378,7 @@ class _Player extends Mock implements AudioPlayer {
       () => playerState,
     ).thenReturn(PlayerState(false, ProcessingState.ready));
     when(play).thenAnswer((_) async {});
+    when(pause).thenAnswer((_) async {});
     when(() => setUrl(any())).thenAnswer((_) async => null);
   }
 }

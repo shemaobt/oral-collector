@@ -51,6 +51,7 @@ AudioPlayer _silentPlayer() {
   final player = _MockPlayer();
   when(player.dispose).thenAnswer((_) async {});
   when(() => player.setUrl(any())).thenAnswer((_) async => null);
+  when(() => player.pause()).thenAnswer((_) async {});
   when(() => player.durationStream).thenAnswer((_) => const Stream.empty());
   when(() => player.positionStream).thenAnswer((_) => const Stream.empty());
   when(() => player.playerStateStream).thenAnswer((_) => const Stream.empty());
