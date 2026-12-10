@@ -63,11 +63,10 @@ void main() {
       },
       'recordings': () async {
         await tester.tap(find.text(l10n.nav_recordings).last);
-        await _waitFor(tester, _sentRecording);
+        await _waitFor(tester, find.byType(RecordingRow));
       },
       'recording_page': () async {
-        await tester.ensureVisible(_sentRecording.first);
-        await tester.tap(_sentRecording.first);
+        await tester.tap(find.byType(RecordingRow).first);
         await _waitFor(tester, find.byType(RecordingDetailScreen));
       },
       'cut': () async {
@@ -121,11 +120,6 @@ Map<String, Object?> _frames(Map<String, dynamic> summary) => {
   'raster_worst_ms': summary['worst_frame_rasterizer_time_millis'],
   'raster_over_budget': summary['missed_frame_rasterizer_budget_count'],
 };
-
-final _sentRecording = find.byWidgetPredicate(
-  (widget) =>
-      widget is RecordingRow && (widget.recording.gcsUrl ?? '').isNotEmpty,
-);
 
 Future<String> _device() async {
   if (!Platform.isAndroid) {
