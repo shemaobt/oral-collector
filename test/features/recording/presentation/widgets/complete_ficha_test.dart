@@ -261,7 +261,7 @@ void _steps({required bool wide}) {
     );
     expect(find.byType(PlayPauseDisc), wide ? findsNothing : findsOneWidget);
 
-    await answer(tester, pt.genre_narrative);
+    await answer(tester, 'Narrativa');
     expect(find.text(pt.saveForm_subcategoryOf('Narrativa')), findsOneWidget);
     expect(dots(2, 3), findsOneWidget);
 
@@ -361,7 +361,7 @@ void _steps({required bool wide}) {
   testWidgets('kept to the end, the answers are saved once, together, with '
       'the last one', (tester) async {
     final saved = await open(tester, saveAtTheEnd: true);
-    await answer(tester, pt.genre_narrative);
+    await answer(tester, 'Narrativa');
     await answer(tester, pt.sub_originStory);
     expect(saved, isEmpty);
 
@@ -376,7 +376,7 @@ void _steps({required bool wide}) {
   testWidgets('kept to the end and closed before the last answer, nothing '
       'is saved', (tester) async {
     final saved = await open(tester, saveAtTheEnd: true);
-    await answer(tester, pt.genre_narrative);
+    await answer(tester, 'Narrativa');
 
     await tester.tap(find.bySemanticsLabel(pt.common_close));
     await tester.pumpAndSettle();
@@ -411,7 +411,7 @@ void _steps({required bool wide}) {
         tester.getTopLeft(find.byType(FichaStepFrame));
     final resting = close();
 
-    await tester.tap(find.text(pt.genre_narrative));
+    await tester.tap(find.text('Narrativa'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -440,7 +440,7 @@ void _steps({required bool wide}) {
     final saved = await open(tester);
     final discourse = tester.getCenter(find.text('Discurso'));
 
-    await tester.tap(find.text(pt.genre_narrative));
+    await tester.tap(find.text('Narrativa'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tapAt(discourse);
@@ -453,7 +453,7 @@ void _steps({required bool wide}) {
   testWidgets('back takes no tap while a step slides', (tester) async {
     await open(tester);
 
-    await tester.tap(find.text(pt.genre_narrative));
+    await tester.tap(find.text('Narrativa'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.bySemanticsLabel('Voltar'), warnIfMissed: false);
@@ -469,7 +469,7 @@ void _steps({required bool wide}) {
     await open(tester);
     final edge = tester.getTopLeft(find.text(pt.saveForm_whatGenre)).dx;
 
-    await tester.tap(find.text(pt.genre_narrative));
+    await tester.tap(find.text('Narrativa'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -491,7 +491,7 @@ void _steps({required bool wide}) {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await open(tester);
 
-    await tester.tap(find.text(pt.genre_narrative));
+    await tester.tap(find.text('Narrativa'));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -521,14 +521,14 @@ void _steps({required bool wide}) {
     tester,
   ) async {
     await open(tester);
-    await answer(tester, pt.genre_narrative);
+    await answer(tester, 'Narrativa');
 
     await tester.tap(find.bySemanticsLabel('Voltar'));
     await tester.pumpAndSettle();
 
     expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
     expect(
-      tester.getSemantics(find.bySemanticsLabel(pt.genre_narrative)),
+      tester.getSemantics(find.bySemanticsLabel('Narrativa')),
       isSemantics(isSelected: true),
     );
   });
@@ -539,7 +539,7 @@ void _steps({required bool wide}) {
       respond: () => Future.value(RecordingMutationResult.failed),
     );
 
-    await answer(tester, pt.genre_narrative);
+    await answer(tester, 'Narrativa');
 
     expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
     expect(find.text(pt.recording_updateFailed), findsOneWidget);
@@ -551,7 +551,7 @@ void _steps({required bool wide}) {
     final saving = Completer<RecordingMutationResult>();
     await open(tester, respond: () => saving.future);
 
-    await answer(tester, pt.genre_narrative);
+    await answer(tester, 'Narrativa');
     expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
     expect(find.text(pt.saveForm_subcategoryOf('Narrativa')), findsNothing);
 
@@ -643,7 +643,7 @@ void _steps({required bool wide}) {
       genreId: 'narrative',
       registerId: 'casual',
     );
-    await answer(tester, pt.genre_narrative);
+    await answer(tester, 'Narrativa');
     await answer(tester, pt.sub_originStory);
 
     expectChosen(tester, pt.register_casual);
@@ -657,7 +657,7 @@ void _steps({required bool wide}) {
 
     await tester.tap(find.bySemanticsLabel('Voltar').last);
     await tester.pumpAndSettle();
-    await answer(tester, pt.genre_narrative);
+    await answer(tester, 'Narrativa');
 
     expect(saved.last.subcategoryId, 'origin');
   });
@@ -988,9 +988,9 @@ void _steps({required bool wide}) {
       );
       expect(find.text(pt.saveForm_whatGenre), findsOneWidget);
       expect(dots(1, 3), findsOneWidget);
-      expectChosen(tester, pt.genre_narrative);
+      expectChosen(tester, 'Narrativa');
 
-      await answer(tester, pt.genre_narrative);
+      await answer(tester, 'Narrativa');
       expectChosen(tester, pt.sub_originStory);
 
       await answer(tester, pt.sub_originStory);

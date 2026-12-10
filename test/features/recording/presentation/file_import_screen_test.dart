@@ -760,7 +760,7 @@ void main() {
     Finder genreSquare(String label) => find.widgetWithText(BigChoice, label);
 
     Future<void> chooseNarrative(WidgetTester tester) async {
-      await press(tester, genreSquare(l10nEn.genre_narrative));
+      await press(tester, genreSquare('Narrative'));
       await press(
         tester,
         find.widgetWithText(AppFilterChoice, l10nEn.sub_personalAccount),
@@ -957,7 +957,7 @@ void main() {
 
       expect(
         fieldReads(tester, l10nEn.import_genreField, 0),
-        '${l10nEn.genre_narrative} · ${l10nEn.sub_personalAccount}',
+        'Narrative · ${l10nEn.sub_personalAccount}',
       );
       expect(
         fieldReads(tester, l10nEn.import_speechField, 0),
@@ -1498,7 +1498,7 @@ void main() {
       await dropOnWeb(tester, 1);
       await open(tester, l10nEn.import_genreField, 0);
 
-      expect(genreSquare(l10nEn.genre_narrative), findsOneWidget);
+      expect(genreSquare('Narrative'), findsOneWidget);
       expect(genreSquare(l10nEn.recording_unclassified), findsNothing);
     });
 
