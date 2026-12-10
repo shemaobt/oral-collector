@@ -104,20 +104,15 @@ Path: @/lib/core/observability
   `addBreadcrumb`, `setUser`, `clearUser`, and `setTag`. `ErrorLevel`
   (`fatal`/`error`/`warning`/`info`/`debug`) is vendor-neutral and is intended to
   map onto `SentryLevel` later.
-- `NoopErrorReporter` is a `const` implementation whose methods all no-op. It is
-  no longer the default; it stays for tests and overrides.
-- `ApiErrorReporter` ([./api_error_reporter.dart](api_error_reporter.dart)) is the
-  value behind `errorReporterProvider` (ENG-3547): `error` and `fatal` reports
-  (not warning, info or debug: the route logs each as an error) go to
-  `POST /api/error-reports`, never throwing. Nothing is sent from a debug build,
-  signed out, or offline; the same error goes once a minute. Message cut at 500,
-  stack at 8 000, then halved to fit 16 384 bytes; e-mails and secrets masked.
+- `NoopErrorReporter` is a `const` implementation whose methods all no-op, and
+  the value behind `errorReporterProvider`. **Errors are reported nowhere today**,
+  in every build; Sentry is next.
 - `installGlobalErrorHandlers(reporter)` wires both global hooks. Their console
   echo is `dart:developer log()` (self-silencing in AOT/release), **not**
   `debugPrint` — `debugPrint` prints in release too, so the prior code leaked
   fatal traces to the production console:
   - `FlutterError.onError` keeps `FlutterError.presentError`, then echoes via
-    `developer.log` and forwards as `ErrorLevel.fatal`.
+    `developer.log` and forwards at the default `ErrorLevel.error`.
   - `PlatformDispatcher.instance.onError` echoes via `developer.log`, forwards as
     `ErrorLevel.fatal`, and returns `true` (error handled).
 - `installLogging({reporter, level})` ([./app_logger.dart](app_logger.dart))
@@ -185,7 +180,7 @@ Path: @/lib/core/observability
   re-scattering raw calls.
 - Behavior is verified by the tests under
   [/test/core/observability/](../../../test/core/observability/): both Flutter
-  hooks forward at `fatal`, `PlatformDispatcher.onError` returns `true`, and the
+  hooks forward to the reporter, `PlatformDispatcher.onError` returns `true`, and the
   Noop methods never throw across all argument shapes.
 
 Created and maintained by Nori.
