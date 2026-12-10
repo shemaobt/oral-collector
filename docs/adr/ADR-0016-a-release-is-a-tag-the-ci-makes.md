@@ -13,16 +13,16 @@ Every push to `main` deployed the web and uploaded to Google Play's closed test 
 
 1. The version in `pubspec.yaml` is `X.Y.Z`, with no `+N`. Major: the way a person uses the app changed. Minor: a new capability. Patch: corrections.
 2. A test release is the tag `vX.Y.Z-rc.N`, a production release the tag `vX.Y.Z` on the commit of the tested rc, a web-only publish a tag `web-…`. The CI creates every tag; nobody types one, and a tag is never moved or reused.
-3. A merge to `main` publishes nothing by itself. A release PR raises the version and rewrites both `fastlane/metadata/*/release_notes.txt`; its merge makes the CI create `rc.1` and send it to the test channel. A manual run makes the next rc from `main`.
+3. A merge to `main` publishes nothing by itself. A release PR raises the version and rewrites both `fastlane/metadata/*/release_notes.txt`; its merge makes the CI create `rc.1` and send it to the test channel. Only that merge makes `rc.1`; if its run failed before tagging, the fix is re-running that run. A manual run makes the next rc from `main` after a correction: it refuses when the version has no rc yet, and when `main`'s head is the commit the last rc already holds.
 4. The build number comes from the tag and is the same in both stores: `X × 1 000 000 + Y × 10 000 + Z × 100 + N` (`v2.0.0-rc.1` is 2000001). Y, Z and N above 99 are refused.
 5. Before a tag is pushed, the CI refuses a build number at or below what Google Play already holds.
-6. The stores' «what is new» text, `fastlane/metadata/pt-BR/release_notes.txt` and `fastlane/metadata/en-US/release_notes.txt`, is written by the agent that prepares the release PR. It draws on the tickets since the last release tag and is written for the person who uses the app, at most 500 characters per language. The owner approves it by merging. The technical list is a GitHub Release with generated notes, made with the production tag (ENG-3626).
+6. The stores' «what is new» text, `fastlane/metadata/pt-BR/release_notes.txt` and `fastlane/metadata/en-US/release_notes.txt`, is written by the agent that prepares the release PR. It draws on the tickets since the last release tag and is written for the person who uses the app, at most 500 characters per language. The owner approves it by merging. A test release sends no notes to either store; the production release sends them (ENG-3626). The technical list is a GitHub Release with generated notes, made with the production tag (ENG-3626).
 
 This supersedes the reasoning that put the build number in `pubspec.yaml`: a version now has several test builds, both stores share one number, and there is no counter left to keep.
 
 ## Consequences
 
 - The tag is pushed by the workflow's own token, which starts no other workflow, so the build and upload run in the same workflow run, after the tag job.
-- Two runs that name the same tag cannot both push it: the second push is refused and that run builds nothing.
+- Release runs go one at a time, never cancelled once started: two runs on the same commit would both push the same tag and publish it twice. A run waiting behind another is replaced by a newer one.
 - A run is refused when `main` has moved past its commit, so re-running an old run never tags old code.
 - Production promotion, the web button and TestFlight in this flow come in later tickets. Until then the web publishes only by its manual run, and TestFlight publishes nothing: its manual run still needs a `+N` in `pubspec.yaml`.

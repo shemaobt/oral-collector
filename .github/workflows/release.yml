@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
@@ -12,6 +16,7 @@ jobs:
   tag:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     outputs:
@@ -28,13 +33,17 @@ jobs:
 
       - name: Refuse a commit that is no longer main's tip
         if: steps.gate.outputs.release == 'true' || github.event_name == 'workflow_dispatch'
-        run: test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || { echo "::error::main has moved past this commit: a release is made only from main's tip. Run this workflow again by hand." >&2; exit 1; }
+        run: test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || { echo "::error::main has moved past this commit: a release is made only from main's tip." >&2; exit 1; }
 
       - name: Name the next test release
         id: rc
         if: steps.gate.outputs.release == 'true' || github.event_name == 'workflow_dispatch'
         run: |
-          tag="$(bash tool/next_rc.sh)"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            tag="$(bash tool/next_rc.sh --by-hand)"
+          else
+            tag="$(bash tool/next_rc.sh)"
+          fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "build_number=$(bash tool/build_number.sh "$tag")" >> "$GITHUB_OUTPUT"
 
