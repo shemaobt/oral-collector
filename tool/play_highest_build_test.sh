@@ -47,7 +47,7 @@ expect_highest() {
   fi
 }
 
-expect_highest "the highest version code is the only thing on stdout" '{"bundles":[{"versionCode":41},{"versionCode":38}]}' 41
+expect_highest "the highest version code is the only thing on stdout" '{"bundles":[{"versionCode":38},{"versionCode":41},{"versionCode":40}]}' 41
 expect_highest "an app with no bundle holds 0" '{}' 0
 
 if [ "$failures" -gt 0 ]; then
