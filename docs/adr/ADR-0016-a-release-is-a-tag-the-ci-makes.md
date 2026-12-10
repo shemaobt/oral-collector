@@ -1,0 +1,24 @@
+# ADR-0016: A release is a tag the CI makes
+
+- Status: Accepted
+- Date: 2026-12-10
+- Related: ENG-3623
+
+## Context
+
+Every push to `main` deployed the web and uploaded to Google Play's closed test and to TestFlight, with the build number read from `pubspec.yaml`. A merge that did not raise that number failed on Google Play («Version code 240 has already been used»), and the build number was a second counter a person had to keep by hand. The owner set the release policy on 2026-12-10.
+
+## Decision
+
+1. The version in `pubspec.yaml` is `X.Y.Z`, with no `+N`. Major: the way a person uses the app changed. Minor: a new capability. Patch: corrections.
+2. A test release is the tag `vX.Y.Z-rc.N`, a production release the tag `vX.Y.Z` on the commit of the tested rc, a web-only publish a tag `web-…`. The CI creates every tag; nobody types one, and a tag is never moved or reused.
+3. A merge to `main` publishes nothing by itself. A release PR raises the version and rewrites both `fastlane/metadata/*/release_notes.txt`; its merge makes the CI create `rc.1` and send it to the test channel. A manual run makes the next rc from `main`.
+4. The build number comes from the tag and is the same in both stores: `X × 1 000 000 + Y × 10 000 + Z × 100 + N` (`v2.0.0-rc.1` is 2000001). Y, Z and N above 99 are refused.
+5. Before a tag is pushed, the CI refuses a build number at or below what Google Play already holds.
+
+This supersedes the reasoning that put the build number in `pubspec.yaml`: a version now has several test builds, both stores share one number, and there is no counter left to keep.
+
+## Consequences
+
+- The tag is pushed by the workflow's own token, which starts no other workflow, so the build and upload run in the same workflow run, after the tag job.
+- Production promotion, the web button and TestFlight in this flow come in later tickets; until then their workflows run only by hand.

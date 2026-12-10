@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.pushed.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Is this push a release
+        id: gate
+        if: github.event_name == 'push'
+        run: bash tool/release_gate.sh "${{ github.event.before }}" "${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - name: Name the next test release
+        id: rc
+        if: steps.gate.outputs.release == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          tag="$(bash tool/next_rc.sh)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "build_number=$(bash tool/build_number.sh "$tag")" >> "$GITHUB_OUTPUT"
+
+      - name: Ask Google Play for its highest build number
+        id: play
+        if: steps.rc.outputs.tag != ''
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: echo "build_number=$(bash tool/play_highest_build.sh)" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse a build number Google Play already holds
+        if: steps.rc.outputs.tag != ''
+        run: bash tool/store_build_floor.sh "${{ steps.rc.outputs.build_number }}" "${{ steps.play.outputs.build_number }}"
+
+      - name: Create the tag
+        id: pushed
+        if: steps.rc.outputs.tag != ''
+        env:
+          TAG: ${{ steps.rc.outputs.tag }}
+        run: |
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  google-play:
+    needs: tag
+    if: needs.tag.outputs.tag != ''
+    uses: ./.github/workflows/google-play.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+    secrets: inherit

@@ -117,7 +117,9 @@ Use only these stack choices unless the project already uses something else. Do 
 
 **Speed of the main journey:** `BACKEND_URL=… JOURNEY_EMAIL=… JOURNEY_PASSWORD=… [DEVICE=…] sh scripts/measure_journey.sh` walks sign-in, Início, Gravações, the newest recording, «Cortar» and back on the connected phone in profile mode and writes `build/journey_speed.json`; that recording's audio must download from the local API (the script's header says how). It reinstalls the app, erasing recordings not yet sent: never on a phone in use.
 
-**App version:** a build shows it only when given `--dart-define=APP_VERSION=<pubspec version, without +build>`, as the CI builds do.
+**App version:** a build shows it only when given `--dart-define=APP_VERSION=<pubspec version>`, as the CI builds do.
+
+**Releases:** [ADR-0016](docs/adr/ADR-0016-a-release-is-a-tag-the-ci-makes.md). `pubspec.yaml` holds `X.Y.Z` without `+N`; a release PR raises it and rewrites both `fastlane/metadata/*/release_notes.txt`, and its merge makes the CI tag `vX.Y.Z-rc.N` and send that build to Google Play's closed test. Never push a tag by hand. `for t in tool/*_test.sh; do bash "$t"; done` proves the release scripts.
 
 **Branches:** feature PRs target `dev`; only the release merge targets `main`. `dev` is deleted after each release: check `git ls-remote --heads origin`, recreate it from `main`, and branch worktrees from `origin/dev`.
 
