@@ -122,12 +122,67 @@ Future<void> _loadFont(String family, List<String> files) async {
   await loader.load();
 }
 
+double _sheetTop(WidgetTester tester) =>
+    tester.getTopLeft(find.byType(BackdropFilter).first).dy;
+
+double _photoBottomInFull(WidgetTester tester) => tester
+    .getTopLeft(
+      find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration is BoxDecoration &&
+            (w.decoration as BoxDecoration).gradient != null,
+      ),
+    )
+    .dy;
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   setUpAll(() async {
     await _loadFont('Geist', ['Geist-Medium.ttf', 'Geist-SemiBold.ttf']);
     await _loadFont('CaveatBrush', ['CaveatBrush-Regular.ttf']);
+  });
+
+  testWidgets('on a tall phone the sheet starts as low as its content allows '
+      'and the photo shows down to it', (tester) async {
+    final l10n = await _pumpSignIn(tester, size: const Size(390, 844));
+    final last = find.widgetWithText(AppButton, l10n.auth_createAccount);
+
+    expect(tester.getBottomLeft(last).dy, 844 - 34 - 40);
+    expect(_sheetTop(tester), greaterThan(47 + 178));
+    expect(_photoBottomInFull(tester), _sheetTop(tester));
+  });
+
+  testWidgets('on a short phone the sheet starts where it did', (tester) async {
+    await _pumpSignIn(tester, size: const Size(360, 640));
+
+    expect(_sheetTop(tester), 47 + 178);
+  });
+
+  testWidgets('with the keyboard open the sheet starts where it did', (
+    tester,
+  ) async {
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await _pumpSignIn(tester, size: const Size(390, 844));
+
+    expect(_sheetTop(tester), 47 + 178);
+  });
+
+  testWidgets('with the keyboard open on a very tall phone the sheet still '
+      'starts where it did', (tester) async {
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await _pumpSignIn(tester, size: const Size(430, 1400));
+
+    expect(_sheetTop(tester), 47 + 178);
+  });
+
+  testWidgets('on a very tall screen the sheet starts at 60% of it', (
+    tester,
+  ) async {
+    await _pumpSignIn(tester, size: const Size(430, 1600));
+
+    expect(_sheetTop(tester), 960);
   });
 
   for (final (typed, passwordErrors) in const [('x', 1), ('longenough', 0)]) {

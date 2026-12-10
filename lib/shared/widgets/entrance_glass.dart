@@ -18,7 +18,7 @@ enum EntrancePhoto {
   final String asset;
 }
 
-class EntranceGlass extends StatelessWidget {
+class EntranceGlass extends StatefulWidget {
   const EntranceGlass({
     super.key,
     required this.sheetTop,
@@ -29,6 +29,7 @@ class EntranceGlass extends StatelessWidget {
   });
 
   static const double photoHeight = 350;
+  static const double _lowestTop = 0.6;
   static const double _corner = 30;
   static const double _blur = 16;
   static const double _page = 0.74;
@@ -54,43 +55,111 @@ class EntranceGlass extends StatelessWidget {
     return decoded.future.whenComplete(() => stream.removeListener(listener));
   }
 
+  @override
+  State<EntranceGlass> createState() => _EntranceGlassState();
+
   static const _saturate = ColorFilter.matrix(<double>[
     1.0787, -0.0715, -0.0072, 0, 0, //
     -0.0213, 1.0285, -0.0072, 0, 0, //
     -0.0213, -0.0715, 1.0928, 0, 0, //
     0, 0, 0, 1, 0,
   ]);
+}
+
+class _EntranceGlassState extends State<EntranceGlass> {
+  final _photoPlace = LayerLink();
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final media = MediaQuery.of(context);
-    const radius = BorderRadius.vertical(top: Radius.circular(_corner));
-    final top = media.padding.top + sheetTop;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: photoHeight,
-          child: ExcludeSemantics(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  photo.asset,
-                  fit: BoxFit.cover,
-                  alignment: photoAlignment,
+    final keyboard = View.of(context).viewInsets.bottom > 0;
+    const radius = BorderRadius.vertical(
+      top: Radius.circular(EntranceGlass._corner),
+    );
+    final highestTop = media.padding.top + widget.sheetTop;
+    final fade = max(0.0, EntranceGlass.photoHeight - highestTop);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final lowestTop = keyboard
+            ? highestTop
+            : max(highestTop, box.maxHeight * EntranceGlass._lowestTop);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Align(
+              alignment: Alignment.topLeft,
+              child: CompositedTransformTarget(link: _photoPlace),
+            ),
+            SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: highestTop,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                bottom: -fade,
+                                child: _photo(colors, box.maxWidth, fade),
+                              ),
+                              Align(
+                                alignment: AlignmentDirectional.topStart,
+                                child: widget.overPhoto,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: max(0, box.maxHeight - lowestTop),
+                        ),
+                        child: _sheet(colors, media, radius),
+                      ),
+                    ],
+                  ),
                 ),
-                ColoredBox(color: colors.photoShade),
-                DecoratedBox(
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _photo(AppColorSet colors, double width, double fade) {
+    return CompositedTransformFollower(
+      link: _photoPlace,
+      child: ExcludeSemantics(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              widget.photo.asset,
+              fit: BoxFit.cover,
+              alignment: widget.photoAlignment,
+            ),
+            ColoredBox(color: colors.photoShade),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(
+                width: width,
+                height: fade,
+                child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      stops: [(top / photoHeight).clamp(0.0, 1.0), 1],
                       colors: [
                         colors.background.withValues(alpha: 0),
                         colors.background,
@@ -98,55 +167,40 @@ class EntranceGlass extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sheet(AppColorSet colors, MediaQueryData media, BorderRadius radius) {
+    return ClipRRect(
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: ImageFilter.compose(
+          outer: ImageFilter.blur(
+            sigmaX: EntranceGlass._blur,
+            sigmaY: EntranceGlass._blur,
+          ),
+          inner: EntranceGlass._saturate,
+        ),
+        child: CustomPaint(
+          foregroundPainter: _TopLine(colors.glassLine, radius),
+          child: ColoredBox(
+            color: colors.background.withValues(alpha: EntranceGlass._page),
+            child: Padding(
+              padding: EntranceGlass._padding + media.padding.copyWith(top: 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: EntranceGlass._gap,
+                children: widget.children,
+              ),
             ),
           ),
         ),
-        LayoutBuilder(
-          builder: (context, box) => SingleChildScrollView(
-            physics: const ClampingScrollPhysics(),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: top,
-                  child: Align(
-                    alignment: AlignmentDirectional.topStart,
-                    child: overPhoto,
-                  ),
-                ),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: max(0, box.maxHeight - top),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: radius,
-                    child: BackdropFilter(
-                      filter: ImageFilter.compose(
-                        outer: ImageFilter.blur(sigmaX: _blur, sigmaY: _blur),
-                        inner: _saturate,
-                      ),
-                      child: CustomPaint(
-                        foregroundPainter: _TopLine(colors.glassLine, radius),
-                        child: ColoredBox(
-                          color: colors.background.withValues(alpha: _page),
-                          child: Padding(
-                            padding: _padding + media.padding.copyWith(top: 0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: _gap,
-                              children: children,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

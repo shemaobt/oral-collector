@@ -43,14 +43,18 @@ void main() {
       ),
     );
 
-    final fade = tester
-        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
-        .map((w) => w.decoration)
-        .whereType<BoxDecoration>()
-        .map((d) => d.gradient)
-        .whereType<LinearGradient>()
-        .single;
-    expect(fade.stops!.first, (59 + 178) / EntranceGlass.photoHeight);
+    final fade = find.byWidgetPredicate(
+      (w) =>
+          w is DecoratedBox &&
+          w.decoration is BoxDecoration &&
+          (w.decoration as BoxDecoration).gradient != null,
+    );
+    final sheetTop = tester.getTopLeft(find.byType(BackdropFilter)).dy;
+    expect(tester.getTopLeft(fade).dy, sheetTop);
+    expect(
+      tester.getSize(fade),
+      const Size(390, EntranceGlass.photoHeight - 59 - 178),
+    );
   });
 
   for (final (window, panel) in const [

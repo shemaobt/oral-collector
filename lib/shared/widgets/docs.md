@@ -100,12 +100,16 @@ Path: @/lib/shared/widgets
   both share. `RecordButton` draws the ring when `calling` and ready, the
   microphone sign when ready or paused, the stop sign with the strokes while
   recording. Only the disc swells; the ring and the strokes stay still.
-- [entrance_glass.dart](entrance_glass.dart) is the entrance's photo (350 high
-  from the screen's top, shaded) with a sheet of frosted glass over it from
-  `sheetTop` under the status bar to the screen's bottom; `children` scroll on
-  the sheet, the photo stays. For the entrance only: no other screen has glass.
+- [entrance_glass.dart](entrance_glass.dart) is the entrance's photo (shaded)
+  with a sheet of frosted glass under it, down to the screen's bottom. The sheet
+  starts as low as its content allows, never higher than `sheetTop` under the
+  status bar and never lower than 60% of the height; with the keyboard open it
+  starts at `sheetTop`. The photo fills everything above and fades under the
+  sheet's edge. `children` scroll on the sheet, the photo stays. For the entrance
+  only: no other screen has glass.
   `precache` decodes the sign-in photo; the startup gate awaits it. `children`
-  lay out with unbounded height, so a child that needs a bounded one fails.
+  lay out with unbounded height and are measured by intrinsic height, so a child
+  that needs a bounded one, or a `LayoutBuilder`, fails.
 - `EntrancePhotoPanel`, beside it, is the wide entrance's photo: 45% of the window wide, between 540 and 760, with
   rounded corners, and a glass card at its foot with the mark, the app's name
   and the tagline. It fills the height it is given. `photo` picks the picture
