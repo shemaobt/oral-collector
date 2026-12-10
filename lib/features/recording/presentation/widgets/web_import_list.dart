@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/format.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -9,6 +10,7 @@ import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/section_header.dart';
+import '../../../../shared/widgets/wide_page_sides.dart';
 import '../../../genre/domain/entities/genre.dart';
 import '../file_import_entry.dart';
 
@@ -127,26 +129,30 @@ class WebImportList extends StatelessWidget {
           _Summary(entries: unsent, onSend: sending ? null : onSend),
       ],
     );
-    return LayoutBuilder(
-      builder: (context, box) => SingleChildScrollView(
-        controller: scrollController,
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-        child: box.maxWidth >= AppShell.wideBreakpoint
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 24,
-                children: [
-                  Expanded(child: list),
-                  SizedBox(
-                    width: 360,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 36),
-                      child: side,
+    return WidePageSides(
+      start: SpacingScale.s20,
+      end: SpacingScale.s20,
+      builder: (context, start, end) => LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          controller: scrollController,
+          padding: EdgeInsetsDirectional.fromSTEB(start, 0, end, 40),
+          child: box.maxWidth >= AppShell.wideBreakpoint
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 24,
+                  children: [
+                    Expanded(child: list),
+                    SizedBox(
+                      width: 360,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 36),
+                        child: side,
+                      ),
                     ),
-                  ),
-                ],
-              )
-            : Column(spacing: 24, children: [list, side]),
+                  ],
+                )
+              : Column(spacing: 24, children: [list, side]),
+        ),
       ),
     );
   }

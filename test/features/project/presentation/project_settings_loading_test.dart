@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
+import 'package:oral_collector/features/home/presentation/widgets/home_not_loaded.dart';
 import 'package:oral_collector/features/project/data/project_cache.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/language.dart';
@@ -21,10 +22,12 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
 import 'package:oral_collector/shared/utils/format.dart';
+import 'package:oral_collector/shared/widgets/empty_state.dart';
 import 'package:oral_collector/shared/widgets/still_rows.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/text_scale.dart';
+import '../../../support/wide_page.dart';
 
 final _l10n = AppLocalizationsPt();
 
@@ -136,6 +139,7 @@ Future<ProviderContainer> _pump(
   bool online = true,
   bool held = true,
   bool admin = false,
+  double? width,
 }) async {
   _cache = _Cache(held ? [_held] : []);
   final container = ProviderContainer(
@@ -153,14 +157,17 @@ Future<ProviderContainer> _pump(
   tester.view.physicalSize = kPhoneSize * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  if (width != null) wideWindow(tester, width);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const MaterialApp(
-        locale: Locale('pt'),
+      child: MaterialApp(
+        locale: const Locale('pt'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: ProjectSettingsScreen(projectId: 'p1'),
+        home: width == null
+            ? const ProjectSettingsScreen(projectId: 'p1')
+            : const BesideMenu(child: ProjectSettingsScreen(projectId: 'p1')),
       ),
     ),
   );
@@ -239,6 +246,24 @@ void main() {
     expect(find.text(_offlineTitle), findsNothing);
     await tester.pump(const Duration(seconds: 10));
   });
+
+  for (final (name, online, state) in [
+    ('offline', false, EmptyState),
+    ('failed', true, HomeNotLoaded),
+  ]) {
+    for (final (width, start, end) in wideFrame) {
+      testWidgets('at $width px the $name page runs from $start to $end', (
+        tester,
+      ) async {
+        _repo.unreachable = true;
+        await _pump(tester, online: online, held: false, width: width);
+
+        final shown = tester.getRect(find.byType(state));
+        expect((shown.left, shown.right), (start, end));
+        await tester.pump(const Duration(seconds: 10));
+      });
+    }
+  }
 
   testWidgets('nothing held: the internet returning loads the page', (
     tester,
