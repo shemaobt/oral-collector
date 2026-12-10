@@ -384,7 +384,7 @@ Future<ProviderContainer> _homeWith(
   bool canCreate = false,
   bool genresLoading = false,
   ProjectCache? cache,
-  HomeState home = const HomeState(),
+  HomeState? home = const HomeState(),
   bool settled = true,
   _Checks? checks,
   _Wire? wire,
@@ -408,7 +408,17 @@ Future<ProviderContainer> _homeWith(
       ],
       if (genresLoading) genreNotifierProvider.overrideWith(_GenresLoading.new),
       canCreateProjectProvider.overrideWithValue(canCreate),
-      homeNotifierProvider.overrideWith(() => _Home(home)),
+      if (home != null)
+        homeNotifierProvider.overrideWith(() => _Home(home))
+      else ...[
+        localRecordingRepositoryProvider.overrideWithValue(
+          _Browser()..finish(),
+        ),
+        projectStatsProvider.overrideWith((ref, _) async {
+          if (checks!.statsDown) throw const ServerException(statusCode: 503);
+          return const ProjectStats(recordingsWithReviewFlags: 1);
+        }),
+      ],
       if (checks != null) ...[
         genreNotifierProvider.overrideWith(GenreNotifier.new),
         genreRepositoryProvider.overrideWithValue(
@@ -886,7 +896,7 @@ void main() {
     });
 
     testWidgets('both reads fail: still one piece, and Retry brings the '
-        'figures and the rows', (tester) async {
+        'figures, the rows and «To do»', (tester) async {
       final checks = _Checks()
         ..statsDown = true
         ..hours = const {
@@ -903,18 +913,23 @@ void main() {
         cache: _Held(),
         checks: checks,
         latest: latest,
+        home: null,
+        web: true,
       );
       expect(find.text(_notLoaded), findsOneWidget);
+      expect(find.text('To do'), findsNothing);
 
       checks.statsDown = false;
       latest.down = false;
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
+      expect(find.text('To do'), findsOneWidget);
+      expect(find.text('without a complete record'), findsOneWidget);
       await scrollToEnd(tester);
       await tester.pumpAndSettle();
 
       expect(find.text(_notLoaded), findsNothing);
-      expect(find.text('2 h'), findsOneWidget);
+      expect(find.text('2 h'), findsNWidgets(2));
       expect(find.text(serverRecording.title!), findsOneWidget);
     });
 
