@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/auth/auth_repository.dart';
@@ -10,9 +11,11 @@ import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/utils/error_helpers.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
+import 'package:oral_collector/shared/widgets/app_link.dart';
 import 'package:oral_collector/shared/widgets/status_banner.dart';
 
 import '../../../support/router_app.dart';
+import '../../../support/text_scale.dart';
 
 class _NoSession extends AuthNotifier {
   @override
@@ -44,16 +47,30 @@ class _Held implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+Future<void> _loadFont(String family, List<String> files) async {
+  final loader = FontLoader(family);
+  for (final file in files) {
+    loader.addFont(rootBundle.load('assets/fonts/$file'));
+  }
+  await loader.load();
+}
+
 void main() {
+  setUpAll(() async {
+    await _loadFont('Geist', ['Geist-Medium.ttf', 'Geist-SemiBold.ttf']);
+    await _loadFont('CaveatBrush', ['CaveatBrush-Regular.ttf']);
+  });
+
   final l10n = lookupAppLocalizations(const Locale('en'));
   final createAccount = find.widgetWithText(AppButton, l10n.auth_createAccount);
   late _Held repo;
 
-  Future<void> pumpSignup(WidgetTester tester) {
+  Future<void> pumpSignup(WidgetTester tester, {Size size = kPhoneSize}) {
     repo = _Held();
     return pumpApp(
       tester,
       at: '/signup',
+      size: size,
       auth: _NoSession.new,
       overrides: [authRepositoryProvider.overrideWithValue(repo)],
     );
@@ -67,6 +84,30 @@ void main() {
     await tester.ensureVisible(createAccount);
     await tester.tap(createAccount);
     await tester.pump();
+  }
+
+  for (final (size, expectedTop) in const [
+    (Size(390, 844), null),
+    (Size(360, 640), 150.0 + 47),
+  ]) {
+    testWidgets(
+      'on a ${size.width}x${size.height} phone the sheet starts as low as its '
+      'content allows, never higher than it did',
+      (tester) async {
+        tester.view.padding = const FakeViewPadding(top: 141, bottom: 102);
+        addTearDown(tester.view.reset);
+        await pumpSignup(tester, size: size);
+        final top = tester.getTopLeft(find.byType(BackdropFilter).first).dy;
+
+        if (expectedTop != null) {
+          expect(top, expectedTop);
+          return;
+        }
+        final last = find.widgetWithText(AppLink, l10n.auth_haveAccountSignIn);
+        expect(tester.getBottomLeft(last).dy, size.height - 34 - 40);
+        expect(top, greaterThan(150 + 47));
+      },
+    );
   }
 
   testWidgets('«Criar conta» asks to sign up once with the name, e-mail and '

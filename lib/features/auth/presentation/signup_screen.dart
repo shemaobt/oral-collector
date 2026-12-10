@@ -143,6 +143,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   theme,
                   l10n,
                   buttonsTop: wideButtonsTop,
+                  footGap: SpacingScale.s16,
                 ),
               ],
             ),
@@ -213,6 +214,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     ThemeData theme,
     AppLocalizations l10n, {
     double buttonsTop = 18,
+    double footGap = 0,
   }) {
     final signup = authState.isLoading ? null : _handleSignup;
     return Column(
@@ -268,7 +270,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             onPressed: () => context.go('/login'),
           ),
         ),
-        const SizedBox(height: SpacingScale.s16),
+        SizedBox(height: footGap),
       ],
     );
   }
