@@ -73,7 +73,6 @@ class _EntranceGlassState extends State<EntranceGlass> {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final media = MediaQuery.of(context);
-    final keyboard = View.of(context).viewInsets.bottom > 0;
     const radius = BorderRadius.vertical(
       top: Radius.circular(EntranceGlass._corner),
     );
@@ -81,9 +80,10 @@ class _EntranceGlassState extends State<EntranceGlass> {
     final fade = max(0.0, EntranceGlass.photoHeight - highestTop);
     return LayoutBuilder(
       builder: (context, box) {
-        final lowestTop = keyboard
-            ? highestTop
-            : max(highestTop, box.maxHeight * EntranceGlass._lowestTop);
+        final lowestTop = max(
+          highestTop,
+          box.maxHeight * EntranceGlass._lowestTop,
+        );
         return Stack(
           fit: StackFit.expand,
           children: [

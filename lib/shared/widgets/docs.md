@@ -103,8 +103,8 @@ Path: @/lib/shared/widgets
 - [entrance_glass.dart](entrance_glass.dart) is the entrance's photo (shaded)
   with a sheet of frosted glass under it, down to the screen's bottom. The sheet
   starts as low as its content allows, never higher than `sheetTop` under the
-  status bar and never lower than 60% of the height; with the keyboard open it
-  starts at `sheetTop`. The photo fills everything above and fades under the
+  status bar and never lower than 60% of the height; as the keyboard rises it
+  moves up with it, no higher than `sheetTop`. The photo fills everything above and fades under the
   sheet's edge. `children` scroll on the sheet, the photo stays. For the entrance
   only: no other screen has glass.
   `precache` decodes the sign-in photo; the startup gate awaits it. `children`

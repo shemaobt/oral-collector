@@ -169,12 +169,15 @@ void main() {
     expect(_sheetTop(tester), 47 + 178);
   });
 
-  testWidgets('with the keyboard open on a very tall phone the sheet still '
-      'starts where it did', (tester) async {
-    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-    await _pumpSignIn(tester, size: const Size(430, 1400));
+  testWidgets('as the keyboard starts to rise the sheet follows it, with no '
+      'jump', (tester) async {
+    await _pumpSignIn(tester, size: const Size(390, 844));
+    final atRest = _sheetTop(tester);
 
-    expect(_sheetTop(tester), 47 + 178);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 10);
+    await tester.pump();
+
+    expect(_sheetTop(tester), atRest - 10);
   });
 
   testWidgets('on a very tall screen the sheet starts at 60% of it', (
