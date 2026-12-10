@@ -207,8 +207,8 @@ class SaveRecordingWebPage extends ConsumerWidget {
             area.maxWidth >
             SliverWidePage.contentWidth + SliverWidePage.pageSides;
         return WidePageSides(
-          start: 32,
-          end: 32,
+          start: framed ? 0 : 32,
+          end: framed ? 0 : 32,
           builder: (context, start, end) => SingleChildScrollView(
             padding: EdgeInsetsDirectional.fromSTEB(
               start,

@@ -1228,6 +1228,13 @@ void main() {
       expect(edges(tester), (618, 618, 1566));
     });
 
+    testWidgets('a page just wider than 1140 px centres the block in the '
+        'frame\'s own sides', (tester) async {
+      await openPage(tester, width: 1408, menu: true);
+
+      expect(edges(tester), (362, 362, 1310));
+    });
+
     for (final (width, end) in [
       (1099.0, 1067.0),
       (1280.0, 1228.0),
