@@ -14,6 +14,8 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/needs_you_block.dart';
 import '../../../../shared/widgets/progress_beads.dart';
 import '../../../../shared/widgets/section_header.dart';
+import '../../../../shared/widgets/sliver_wide_page.dart';
+import '../../../../shared/widgets/wide_page_sides.dart';
 import '../notifiers/recording_player_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../widgets/recording_player_controls.dart';
@@ -24,6 +26,10 @@ import 'what_about_step.dart';
 import 'who_told_step.dart';
 
 const _twoColumns = 720.0;
+const _firstColumn = 560.0;
+const _secondColumn = 340.0;
+const _columnGap = 48.0;
+const _page = _firstColumn + _columnGap + _secondColumn;
 
 class SaveRecordingWebPage extends ConsumerWidget {
   const SaveRecordingWebPage({
@@ -59,7 +65,7 @@ class SaveRecordingWebPage extends ConsumerWidget {
       ),
     );
     final first = ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 560),
+      constraints: const BoxConstraints(maxWidth: _firstColumn),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 22,
@@ -167,42 +173,63 @@ class SaveRecordingWebPage extends ConsumerWidget {
         ),
       ],
     );
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        32,
-        MediaQuery.sizeOf(context).width < AppShell.wideBreakpoint ? 0 : 36,
-        32,
-        32,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: 48,
+    final page = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 48,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: later,
+          ),
+        ),
+        LayoutBuilder(
+          builder: (context, constraints) => constraints.maxWidth < _twoColumns
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: _columnGap,
+                  children: [first, second],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: _columnGap,
+                  children: [
+                    Flexible(child: first),
+                    SizedBox(width: _secondColumn, child: second),
+                  ],
+                ),
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, area) {
+        final framed =
+            area.maxWidth >
+            SliverWidePage.contentWidth + SliverWidePage.pageSides;
+        return WidePageSides(
+          start: 32,
+          end: 32,
+          builder: (context, start, end) => SingleChildScrollView(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              start,
+              MediaQuery.sizeOf(context).width < AppShell.wideBreakpoint
+                  ? 0
+                  : 36,
+              end,
+              32,
+            ),
             child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: later,
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: framed ? _page : double.infinity,
+                ),
+                child: page,
+              ),
             ),
           ),
-          LayoutBuilder(
-            builder: (context, constraints) =>
-                constraints.maxWidth < _twoColumns
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 48,
-                    children: [first, second],
-                  )
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 48,
-                    children: [
-                      Flexible(child: first),
-                      SizedBox(width: 340, child: second),
-                    ],
-                  ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
