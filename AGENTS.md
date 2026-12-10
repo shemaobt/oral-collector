@@ -119,7 +119,7 @@ Use only these stack choices unless the project already uses something else. Do 
 
 **App version:** a build shows it only when given `--dart-define=APP_VERSION=<pubspec version>`, as the CI builds do.
 
-**Releases:** [ADR-0016](docs/adr/ADR-0016-a-release-is-a-tag-the-ci-makes.md). `pubspec.yaml` holds `X.Y.Z` without `+N`; a release PR raises it and rewrites both `fastlane/metadata/*/release_notes.txt`, and its merge makes the CI tag `vX.Y.Z-rc.N` and send that build to Google Play's closed test. Never push a tag by hand. `for t in tool/*_test.sh; do bash "$t"; done` proves the release scripts.
+**Releases:** [ADR-0016](docs/adr/ADR-0016-a-release-is-a-tag-the-ci-makes.md). `pubspec.yaml` holds `X.Y.Z` without `+N`; a release PR raises it and rewrites both `fastlane/metadata/*/release_notes.txt`, and its merge makes the CI tag `vX.Y.Z-rc.N` and send that build to Google Play's closed test. Never push a tag by hand. The agent that prepares a release PR writes both notes from the tickets since the last release tag, for the person who uses the app, at most 500 characters each; the owner approves them by merging. `for t in tool/*_test.sh; do bash "$t"; done` proves the release scripts.
 
 **Branches:** feature PRs target `dev`; only the release merge targets `main`. `dev` is deleted after each release: check `git ls-remote --heads origin`, recreate it from `main`, and branch worktrees from `origin/dev`.
 

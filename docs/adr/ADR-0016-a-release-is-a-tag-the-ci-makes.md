@@ -16,6 +16,7 @@ Every push to `main` deployed the web and uploaded to Google Play's closed test 
 3. A merge to `main` publishes nothing by itself. A release PR raises the version and rewrites both `fastlane/metadata/*/release_notes.txt`; its merge makes the CI create `rc.1` and send it to the test channel. A manual run makes the next rc from `main`.
 4. The build number comes from the tag and is the same in both stores: `X × 1 000 000 + Y × 10 000 + Z × 100 + N` (`v2.0.0-rc.1` is 2000001). Y, Z and N above 99 are refused.
 5. Before a tag is pushed, the CI refuses a build number at or below what Google Play already holds.
+6. The stores' «what is new» text, `fastlane/metadata/pt-BR/release_notes.txt` and `fastlane/metadata/en-US/release_notes.txt`, is written by the agent that prepares the release PR. It draws on the tickets since the last release tag and is written for the person who uses the app, at most 500 characters per language. The owner approves it by merging. The technical list is a GitHub Release with generated notes, made with the production tag (ENG-3626).
 
 This supersedes the reasoning that put the build number in `pubspec.yaml`: a version now has several test builds, both stores share one number, and there is no counter left to keep.
 
