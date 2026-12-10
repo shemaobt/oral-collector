@@ -106,7 +106,7 @@ Path: @/lib/shared/widgets
   the sheet, the photo stays. For the entrance only: no other screen has glass.
   `precache` decodes the sign-in photo; the startup gate awaits it. `children`
   lay out with unbounded height, so a child that needs a bounded one fails.
-- `EntrancePhotoPanel`, beside it, is the wide entrance's photo: 540 wide with
+- `EntrancePhotoPanel`, beside it, is the wide entrance's photo: 45% of the window wide, between 540 and 760, with
   rounded corners, and a glass card at its foot with the mark, the app's name
   and the tagline. It fills the height it is given. `photo` picks the picture
   (sign-in's by default).
