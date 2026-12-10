@@ -82,6 +82,7 @@ index.
 | [0013](ADR-0013-reset-token-leaves-the-url-by-the-router.md) | The reset token leaves the web address through the router | Accepted | — |
 | [0014](ADR-0014-how-the-app-moves.md) | How the app moves | Accepted | — |
 | [0015](ADR-0015-a-screen-is-reviewed-beside-its-board.md) | A screen is reviewed beside its board | Accepted | — |
+| [0016](ADR-0016-a-release-is-a-tag-the-ci-makes.md) | A release is a tag the CI makes | Accepted | — |
 
 ## Template
 
