@@ -44,15 +44,18 @@ jobs:
           else
             tag="$(bash tool/next_rc.sh origin/main)"
           fi
+          build_number="$(bash tool/build_number.sh "$tag")"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "build_number=$(bash tool/build_number.sh "$tag")" >> "$GITHUB_OUTPUT"
+          echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
 
       - name: Ask Google Play for its highest build number
         id: play
         if: steps.rc.outputs.tag != ''
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: echo "build_number=$(bash tool/play_highest_build.sh)" >> "$GITHUB_OUTPUT"
+        run: |
+          build_number="$(bash tool/play_highest_build.sh)"
+          echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
 
       - name: Refuse a build number Google Play already holds
         if: steps.rc.outputs.tag != ''
