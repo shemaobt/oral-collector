@@ -115,7 +115,7 @@ Use only these stack choices unless the project already uses something else. Do 
 
 **Toolchain:** run Flutter through `fvm`; in a worktree, symlink `.env` and `.fvm`. Mass `ink_sparkle.frag` failures or an `ffmpegkit` linker error on the iOS simulator mean a stale build: `fvm flutter clean && fvm flutter pub get`.
 
-**Speed of the main journey:** `BACKEND_URL=… JOURNEY_EMAIL=… JOURNEY_PASSWORD=… [DEVICE=…] sh scripts/measure_journey.sh` walks sign-in, Início, Gravações, the newest recording, «Cortar» and back on the connected phone in profile mode and writes `build/journey_speed.json`; that recording's audio must download from the local API.
+**Speed of the main journey:** `BACKEND_URL=… JOURNEY_EMAIL=… JOURNEY_PASSWORD=… [DEVICE=…] sh scripts/measure_journey.sh` walks sign-in, Início, Gravações, the newest recording, «Cortar» and back on the connected phone in profile mode and writes `build/journey_speed.json`; that recording's audio must download from the local API (the script's header says how). It reinstalls the app, erasing recordings not yet sent: never on a phone in use.
 
 **App version:** a build shows it only when given `--dart-define=APP_VERSION=<pubspec version, without +build>`, as the CI builds do.
 

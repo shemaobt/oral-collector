@@ -2,6 +2,10 @@
 # Walks the main journey on the connected device in profile mode and writes
 # build/journey_speed.json. Never against production: BACKEND_URL is required.
 # Optional DEVICE picks the device (`flutter devices`).
+# «Cortar» needs the newest recording's audio: on the hand-test stack it points
+# to localhost:8046, so serve any .m4a there (`python3 -m http.server 8046` in a
+# folder holding fake.m4a) and run `adb reverse tcp:8046 tcp:8046`.
+# flutter drive reinstalls the app: never on a phone holding unsent recordings.
 set -eu
 
 if [ -z "${BACKEND_URL:-}" ]; then

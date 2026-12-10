@@ -38,13 +38,18 @@ void main() {
     );
   });
 
-  test('refuses to run without the test account', () async {
-    final result = await measure({'BACKEND_URL': 'http://10.0.2.2:8036'});
+  for (final missing in account.keys) {
+    test('refuses to run without $missing', () async {
+      final result = await measure({
+        'BACKEND_URL': 'http://10.0.2.2:8036',
+        ...{...account}..remove(missing),
+      });
 
-    expect(result.exitCode, 1);
-    expect(
-      result.stderr,
-      'JOURNEY_EMAIL and JOURNEY_PASSWORD are required: the test account signs in.\n',
-    );
-  });
+      expect(result.exitCode, 1);
+      expect(
+        result.stderr,
+        'JOURNEY_EMAIL and JOURNEY_PASSWORD are required: the test account signs in.\n',
+      );
+    });
+  }
 }
