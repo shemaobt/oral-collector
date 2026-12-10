@@ -94,6 +94,7 @@ class RecordingPlayerNotifier
     }
 
     try {
+      await _player.pause();
       if (hasFilePath) {
         final resolver = ref.read(audioPathResolverProvider);
         final resolved = await resolver(filePath);
