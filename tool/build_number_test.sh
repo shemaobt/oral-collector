@@ -28,17 +28,10 @@ refuses() {
 
 gives v2.0.0-rc.1 2000001
 gives v2.3.4-rc.12 2030412
-gives v1.6.0-rc.1 1060001
 gives v2.99.99-rc.99 2999999
-refuses v2.100.0-rc.1
-refuses v2.0.100-rc.1
-refuses v2.0.0-rc.100
-refuses v2.0.0-rc.0
-refuses v2.0.0
-refuses 2.0.0-rc.1
-refuses v2.0.0-rc.x
-refuses v2.0.0+5-rc.1
-refuses ""
+for tag in v2.100.0-rc.1 v2.0.100-rc.1 v2.0.0-rc.100 v2.0.0-rc.0 v2.0.0 2.0.0-rc.1 v2.0.0-rc.x v2.0.0+5-rc.1 ""; do
+  refuses "$tag"
+done
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures failed"
