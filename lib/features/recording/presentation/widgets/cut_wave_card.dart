@@ -31,6 +31,7 @@ const _barPitch = 6.0;
 const _seekStep = 0.05;
 const _selectorWidth = 200.0;
 const _inset = 16.0;
+const _screenMargin = 16.0;
 const _lineReach = 4.0;
 const _discBelow = 18.0;
 const _dimOpacity = 0.72;
@@ -351,241 +352,254 @@ class _CutWaveCardState extends State<CutWaveCard> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final marking = widget.marking;
     final dividing = widget.parts.isNotEmpty;
+    final gestures = MediaQuery.systemGestureInsetsOf(context);
+    double clear(double strip) =>
+        dividing ? 0 : math.max(0, strip - _screenMargin);
     return AppTile(
       padding: const EdgeInsets.fromLTRB(0, 18 - _lineReach, 0, 14),
       child: Column(
         spacing: 14,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: _areaHeight,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final viewport = constraints.maxWidth - 2 * _inset;
-                final content = viewport * waveZooms[_zoomIndex];
-                final peaks = peaksForWidth(widget.bars, content);
-                final shown = rtl ? peaks.reversed.toList() : peaks;
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => _keepPlayheadInView(viewport),
-                );
-                return Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned(
-                      top: 0,
-                      left: _inset,
-                      right: _inset,
-                      height: _bandHeight + 2 * _lineReach,
-                      child: Semantics(
-                        container: true,
-                        slider: true,
-                        value: _percent(widget.playheadFraction),
-                        increasedValue: _percent(
-                          widget.playheadFraction + _seekStep,
-                        ),
-                        decreasedValue: _percent(
-                          widget.playheadFraction - _seekStep,
-                        ),
-                        onIncrease: () => _seekBy(_seekStep),
-                        onDecrease: () => _seekBy(-_seekStep),
-                        excludeSemantics: true,
-                        child: SingleChildScrollView(
-                          controller: _scroll,
-                          scrollDirection: Axis.horizontal,
-                          physics: const NeverScrollableScrollPhysics(),
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTapUp: (details) {
-                              final fromStart =
-                                  details.localPosition.dx / content;
-                              widget.onSeek(rtl ? 1 - fromStart : fromStart);
-                            },
-                            child: SizedBox(
-                              key: _content,
-                              width: content,
-                              child: Stack(
-                                children: [
-                                  Positioned(
-                                    top: _lineReach,
-                                    left: 0,
-                                    right: 0,
-                                    height: _bandHeight,
-                                    child: Stack(
-                                      children: [
-                                        if (marking != null)
-                                          PositionedDirectional(
-                                            start: marking.start * content,
-                                            width:
-                                                (marking.end - marking.start) *
-                                                content,
-                                            top: 0,
-                                            bottom: 0,
-                                            child: ColoredBox(
-                                              color: colors.stretch,
-                                            ),
-                                          ),
-                                        Positioned(
-                                          top: (_bandHeight - _waveHeight) / 2,
-                                          left: 0,
-                                          right: 0,
-                                          child: Opacity(
-                                            opacity: _waveOpacity,
-                                            child: WaveformVisualizer(
-                                              amplitudes: shown,
-                                              fillWidth: true,
-                                              height: _waveHeight,
-                                              barColor: colors.primary,
-                                            ),
-                                          ),
-                                        ),
-                                        PositionedDirectional(
-                                          start:
-                                              widget.playheadFraction *
-                                                  content -
-                                              _playheadWidth / 2,
-                                          top:
-                                              (_bandHeight - _waveHeight) / 2 -
-                                              _playheadReach,
-                                          bottom:
-                                              (_bandHeight - _waveHeight) / 2 -
-                                              _playheadReach,
-                                          width: _playheadWidth,
-                                          child: ColoredBox(
-                                            color: colors.primary,
-                                          ),
-                                        ),
-                                        for (final (from, to) in [
-                                          (0.0, widget.start),
-                                          (widget.end, 1.0),
-                                          for (final r in widget.takenOut)
-                                            (r.startFraction, r.endFraction),
-                                          for (final p in widget.parts)
-                                            if (p.out) (p.start, p.end),
-                                        ])
-                                          if (to > from)
+          Padding(
+            padding: EdgeInsets.only(
+              left: clear(gestures.left),
+              right: clear(gestures.right),
+            ),
+            child: SizedBox(
+              height: _areaHeight,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final viewport = constraints.maxWidth - 2 * _inset;
+                  final content = viewport * waveZooms[_zoomIndex];
+                  final peaks = peaksForWidth(widget.bars, content);
+                  final shown = rtl ? peaks.reversed.toList() : peaks;
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => _keepPlayheadInView(viewport),
+                  );
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        top: 0,
+                        left: _inset,
+                        right: _inset,
+                        height: _bandHeight + 2 * _lineReach,
+                        child: Semantics(
+                          container: true,
+                          slider: true,
+                          value: _percent(widget.playheadFraction),
+                          increasedValue: _percent(
+                            widget.playheadFraction + _seekStep,
+                          ),
+                          decreasedValue: _percent(
+                            widget.playheadFraction - _seekStep,
+                          ),
+                          onIncrease: () => _seekBy(_seekStep),
+                          onDecrease: () => _seekBy(-_seekStep),
+                          excludeSemantics: true,
+                          child: SingleChildScrollView(
+                            controller: _scroll,
+                            scrollDirection: Axis.horizontal,
+                            physics: const NeverScrollableScrollPhysics(),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTapUp: (details) {
+                                final fromStart =
+                                    details.localPosition.dx / content;
+                                widget.onSeek(rtl ? 1 - fromStart : fromStart);
+                              },
+                              child: SizedBox(
+                                key: _content,
+                                width: content,
+                                child: Stack(
+                                  children: [
+                                    Positioned(
+                                      top: _lineReach,
+                                      left: 0,
+                                      right: 0,
+                                      height: _bandHeight,
+                                      child: Stack(
+                                        children: [
+                                          if (marking != null)
                                             PositionedDirectional(
-                                              start: from * content,
-                                              width: (to - from) * content,
+                                              start: marking.start * content,
+                                              width:
+                                                  (marking.end -
+                                                      marking.start) *
+                                                  content,
                                               top: 0,
                                               bottom: 0,
                                               child: ColoredBox(
-                                                color: colors.card.withValues(
-                                                  alpha: _dimOpacity,
-                                                ),
+                                                color: colors.stretch,
                                               ),
                                             ),
-                                      ],
+                                          Positioned(
+                                            top:
+                                                (_bandHeight - _waveHeight) / 2,
+                                            left: 0,
+                                            right: 0,
+                                            child: Opacity(
+                                              opacity: _waveOpacity,
+                                              child: WaveformVisualizer(
+                                                amplitudes: shown,
+                                                fillWidth: true,
+                                                height: _waveHeight,
+                                                barColor: colors.primary,
+                                              ),
+                                            ),
+                                          ),
+                                          PositionedDirectional(
+                                            start:
+                                                widget.playheadFraction *
+                                                    content -
+                                                _playheadWidth / 2,
+                                            top:
+                                                (_bandHeight - _waveHeight) /
+                                                    2 -
+                                                _playheadReach,
+                                            bottom:
+                                                (_bandHeight - _waveHeight) /
+                                                    2 -
+                                                _playheadReach,
+                                            width: _playheadWidth,
+                                            child: ColoredBox(
+                                              color: colors.primary,
+                                            ),
+                                          ),
+                                          for (final (from, to) in [
+                                            (0.0, widget.start),
+                                            (widget.end, 1.0),
+                                            for (final r in widget.takenOut)
+                                              (r.startFraction, r.endFraction),
+                                            for (final p in widget.parts)
+                                              if (p.out) (p.start, p.end),
+                                          ])
+                                            if (to > from)
+                                              PositionedDirectional(
+                                                start: from * content,
+                                                width: (to - from) * content,
+                                                top: 0,
+                                                bottom: 0,
+                                                child: ColoredBox(
+                                                  color: colors.card.withValues(
+                                                    alpha: _dimOpacity,
+                                                  ),
+                                                ),
+                                              ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  for (final f
-                                      in dividing
-                                          ? const <double>[]
-                                          : marking == null
-                                          ? [widget.start, widget.end]
-                                          : [marking.start, marking.end])
-                                    PositionedDirectional(
-                                      start: f * content - 1,
-                                      width: kRangeLineWidth,
-                                      top: 0,
-                                      bottom: 0,
-                                      child: ColoredBox(color: colors.accent),
-                                    ),
-                                ],
+                                    for (final f
+                                        in dividing
+                                            ? const <double>[]
+                                            : marking == null
+                                            ? [widget.start, widget.end]
+                                            : [marking.start, marking.end])
+                                      PositionedDirectional(
+                                        start: f * content - 1,
+                                        width: kRangeLineWidth,
+                                        top: 0,
+                                        bottom: 0,
+                                        child: ColoredBox(color: colors.accent),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    Positioned.fill(
-                      child: ListenableBuilder(
-                        listenable: _scroll,
-                        builder: (context, _) {
-                          final spots = _discSpots(
-                            marking?.start ?? widget.start,
-                            marking?.end ?? widget.end,
-                            content,
-                            viewport,
-                            rtl,
-                          );
-                          return Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              for (final r in widget.takenOut)
-                                _dashedLine(
-                                  label: l10n.trim_stretchTakenHere,
-                                  color: colors.foreground,
-                                  fraction: r.startFraction,
-                                  content: content,
-                                  viewport: viewport,
-                                  rtl: rtl,
-                                ),
-                              for (final (a, b) in [
-                                for (var i = 1; i < widget.parts.length; i++)
-                                  (widget.parts[i - 1], widget.parts[i]),
-                              ])
-                                if (a.end == b.start)
+                      Positioned.fill(
+                        child: ListenableBuilder(
+                          listenable: _scroll,
+                          builder: (context, _) {
+                            final spots = _discSpots(
+                              marking?.start ?? widget.start,
+                              marking?.end ?? widget.end,
+                              content,
+                              viewport,
+                              rtl,
+                            );
+                            return Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                for (final r in widget.takenOut)
                                   _dashedLine(
-                                    label: l10n.trim_divisionAt(
-                                      formatClock(at(b.start)),
-                                    ),
+                                    label: l10n.trim_stretchTakenHere,
                                     color: colors.foreground,
-                                    fraction: b.start,
+                                    fraction: r.startFraction,
                                     content: content,
                                     viewport: viewport,
                                     rtl: rtl,
                                   ),
-                              if (dividing)
-                                _partNames(
-                                  style: meta.copyWith(
-                                    fontWeight: FontWeight.w600,
+                                for (final (a, b) in [
+                                  for (var i = 1; i < widget.parts.length; i++)
+                                    (widget.parts[i - 1], widget.parts[i]),
+                                ])
+                                  if (a.end == b.start)
+                                    _dashedLine(
+                                      label: l10n.trim_divisionAt(
+                                        formatClock(at(b.start)),
+                                      ),
+                                      color: colors.foreground,
+                                      fraction: b.start,
+                                      content: content,
+                                      viewport: viewport,
+                                      rtl: rtl,
+                                    ),
+                                if (dividing)
+                                  _partNames(
+                                    style: meta.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    content: content,
+                                    viewport: viewport,
+                                    rtl: rtl,
+                                  )
+                                else ...[
+                                  _disc(
+                                    key: marking == null
+                                        ? kCutStartDiscKey
+                                        : kStretchStartDiscKey,
+                                    label: marking == null
+                                        ? l10n.trim_cutStartDisc
+                                        : l10n.trim_stretchStartDisc,
+                                    fraction: marking?.start ?? widget.start,
+                                    isStart: true,
+                                    content: content,
+                                    viewport: viewport,
+                                    spot: spots.start,
+                                    onChanged: marking == null
+                                        ? widget.onStartChanged
+                                        : (f) => _moveMarking(start: f),
                                   ),
-                                  content: content,
-                                  viewport: viewport,
-                                  rtl: rtl,
-                                )
-                              else ...[
-                                _disc(
-                                  key: marking == null
-                                      ? kCutStartDiscKey
-                                      : kStretchStartDiscKey,
-                                  label: marking == null
-                                      ? l10n.trim_cutStartDisc
-                                      : l10n.trim_stretchStartDisc,
-                                  fraction: marking?.start ?? widget.start,
-                                  isStart: true,
-                                  content: content,
-                                  viewport: viewport,
-                                  spot: spots.start,
-                                  onChanged: marking == null
-                                      ? widget.onStartChanged
-                                      : (f) => _moveMarking(start: f),
-                                ),
-                                _disc(
-                                  key: marking == null
-                                      ? kCutEndDiscKey
-                                      : kStretchEndDiscKey,
-                                  label: marking == null
-                                      ? l10n.trim_cutEndDisc
-                                      : l10n.trim_stretchEndDisc,
-                                  fraction: marking?.end ?? widget.end,
-                                  isStart: false,
-                                  content: content,
-                                  viewport: viewport,
-                                  spot: spots.end,
-                                  onChanged: marking == null
-                                      ? widget.onEndChanged
-                                      : (f) => _moveMarking(end: f),
-                                ),
+                                  _disc(
+                                    key: marking == null
+                                        ? kCutEndDiscKey
+                                        : kStretchEndDiscKey,
+                                    label: marking == null
+                                        ? l10n.trim_cutEndDisc
+                                        : l10n.trim_stretchEndDisc,
+                                    fraction: marking?.end ?? widget.end,
+                                    isStart: false,
+                                    content: content,
+                                    viewport: viewport,
+                                    spot: spots.end,
+                                    onChanged: marking == null
+                                        ? widget.onEndChanged
+                                        : (f) => _moveMarking(end: f),
+                                  ),
+                                ],
                               ],
-                            ],
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
           if (!dividing)
