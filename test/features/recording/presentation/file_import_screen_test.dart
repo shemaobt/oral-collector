@@ -55,6 +55,7 @@ import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:oral_collector/shared/widgets/screen_header.dart';
 import 'package:oral_collector/shared/widgets/section_header.dart';
+import 'package:oral_collector/shared/widgets/still_rows.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
@@ -288,6 +289,7 @@ void main() {
     ProjectStorytellersNotifier Function()? tellers,
     bool online = false,
     bool menu = false,
+    Future<void>? probing,
   }) async {
     FilePicker.platform = picker ?? _Picker(chosen);
     final router = GoRouter(
@@ -327,10 +329,15 @@ void main() {
         audioProbeProvider.overrideWithValue(
           AudioProbe(
             player:
-                ({required source, required extension, required mime}) async =>
-                    extension == playerOpens
-                    ? const AudioProbeResult(durationSeconds: 1, playable: true)
-                    : const AudioProbeResult(),
+                ({required source, required extension, required mime}) async {
+                  await probing;
+                  return extension == playerOpens
+                      ? const AudioProbeResult(
+                          durationSeconds: 1,
+                          playable: true,
+                        )
+                      : const AudioProbeResult();
+                },
           ),
         ),
         if (uploader != null) ...[
@@ -617,6 +624,20 @@ void main() {
     expect(await rows(tester), isEmpty);
   });
 
+  testWidgets('off the web at 1366 x 1024 the page is 1100 px in the middle', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1366, 1024);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openImport(tester, [], choose: false);
+
+    final header = tester.getRect(find.byType(ScreenHeader));
+    expect((header.left, header.right), (121, 1261));
+    final button = tester.getRect(find.byType(AppButton));
+    expect((button.left, button.right), (141, 1241));
+  });
+
   testWidgets('a choice where nothing enters stays on the screen', (
     tester,
   ) async {
@@ -642,6 +663,7 @@ void main() {
       ProjectStorytellersNotifier Function()? tellers,
       bool online = false,
       bool menu = false,
+      Future<void>? probing,
     }) async {
       final uploader = _Uploader(
         hold: hold,
@@ -657,6 +679,7 @@ void main() {
         tellers: tellers,
         online: online,
         menu: menu,
+        probing: probing,
       );
       final names = ['relato-aldeia', 'cantiga', 'conversa'];
       final dropped = [
@@ -666,7 +689,14 @@ void main() {
       tester
           .widget<ImportDropZone>(find.byType(ImportDropZone))
           .onFilesDropped(dropped);
-      await waitFor(tester, l10nEn.import_toSend(count));
+      if (probing == null) {
+        await waitFor(tester, l10nEn.import_toSend(count));
+      } else {
+        await pumpUntil(
+          tester,
+          () => find.byType(StillRows).evaluate().isNotEmpty,
+        );
+      }
       return uploader;
     }
 
@@ -1474,6 +1504,24 @@ void main() {
         expect((drop.left, drop.right), (start, end));
       });
     }
+
+    testWidgets('at 1920 px the files being read show from 542 to 1642', (
+      tester,
+    ) async {
+      final reading = Completer<void>();
+      wideWindow(tester, 1920);
+      await dropOnWeb(tester, 1, menu: true, probing: reading.future);
+
+      final tile = tester.getRect(
+        find.ancestor(
+          of: find.byType(StillRows),
+          matching: find.byType(AppTile),
+        ),
+      );
+      expect((tile.left, tile.right), (542, 1642));
+      reading.complete();
+      await tester.pumpAndSettle();
+    });
 
     testWidgets('while sending, each file says how it stands, one at a time', (
       tester,

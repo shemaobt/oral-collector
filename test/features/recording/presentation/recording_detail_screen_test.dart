@@ -680,16 +680,21 @@ void main() {
       });
     }
 
-    testWidgets('at 1920 px the loading page already runs from 542 to 1642', (
-      tester,
-    ) async {
-      wideWindow(tester, 1920);
-      await pumpScreen(tester, size: const Size(1920, 900), menu: true);
+    for (final (width, start, end) in [
+      (1280.0, 264.0, 1264.0),
+      (1920.0, 542.0, 1642.0),
+    ]) {
+      testWidgets('at $width px the loading page runs from $start to $end', (
+        tester,
+      ) async {
+        wideWindow(tester, width);
+        await pumpScreen(tester, size: Size(width, 900), menu: true);
 
-      final rows = tester.getRect(find.byType(StillRows));
-      expect((rows.left, rows.right), (542, 1642));
-      await unmount(tester);
-    });
+        final rows = tester.getRect(find.byType(StillRows));
+        expect((rows.left, rows.right), (start, end));
+        await unmount(tester);
+      });
+    }
 
     testWidgets('at 1023 the page is the phone\'s one column', (tester) async {
       await pumpWindow(tester, 1023);
