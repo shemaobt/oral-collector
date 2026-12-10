@@ -82,6 +82,29 @@ for note in "$pt" "$en"; do
   fi
 done
 
+repo="$(repo_at 1.6.0)"
+raise_to "$repo" 2.0.0
+echo 'Novidades.' > "$repo/$pt"
+commit "$repo" "a bump with one note"
+output="$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)"
+status=$?
+if [ "$status" -eq 0 ] || grep -q '^release=' <<< "$output" || ! grep -qF "$en" <<< "$output"; then
+  echo "FAIL: a raised version with one note fails naming the other, got status ${status}:"
+  echo "$output"
+  failures=$((failures + 1))
+fi
+
+repo="$(repo_at 1.6.0)"
+for base in 0000000000000000000000000000000000000000 deadbeef; do
+  output="$(cd "$repo" && bash "$gate" "$base" HEAD 2>&1)"
+  status=$?
+  if [ "$status" -eq 0 ] || grep -q '^release=' <<< "$output"; then
+    echo "FAIL: an unreadable base ${base} fails the gate instead of deciding, got status ${status}:"
+    echo "$output"
+    failures=$((failures + 1))
+  fi
+done
+
 if [ "$failures" -gt 0 ]; then
   echo "$failures failed"
   exit 1
