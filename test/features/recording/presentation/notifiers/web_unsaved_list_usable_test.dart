@@ -74,6 +74,9 @@ class _SilentPlayer extends Fake implements AudioPlayer {
   }
 
   @override
+  PlayerState get playerState => PlayerState(false, ProcessingState.idle);
+
+  @override
   Stream<PlayerState> get playerStateStream => const Stream.empty();
 
   @override

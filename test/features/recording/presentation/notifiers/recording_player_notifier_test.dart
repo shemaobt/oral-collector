@@ -107,6 +107,19 @@ class _EndedPlayer extends Fake implements AudioPlayer {
   }
 
   @override
+  Future<Duration?> setFilePath(
+    String filePath, {
+    Duration? initialPosition,
+    bool preload = true,
+    dynamic tag,
+  }) async {
+    _elementTime = Duration.zero;
+    _elementPlaying = _playing;
+    _transition(ProcessingState.ready);
+    return _length;
+  }
+
+  @override
   Future<void> seek(Duration? position, {int? index}) async {
     _elementTime = position!;
     _reported = position;
@@ -152,6 +165,9 @@ ProviderContainer _container({
 void _stubBasicPlayerStubs(_MockAudioPlayer mockPlayer) {
   when(() => mockPlayer.dispose()).thenAnswer((_) async {});
   when(() => mockPlayer.stop()).thenAnswer((_) async {});
+  when(
+    () => mockPlayer.playerState,
+  ).thenReturn(PlayerState(false, ProcessingState.idle));
 }
 
 void main() {
@@ -537,6 +553,42 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.bySemanticsLabel('Pause audio'), findsOneWidget);
+    });
+  });
+
+  group('RecordingPlayerNotifier.load of an edited file', () {
+    Future<RecordingPlayerNotifier> loadEdited(_EndedPlayer player) async {
+      final container = _container(
+        mockPlayer: player,
+        resolver: (path) async => '/docs/$path',
+      );
+      final notifier = container.read(
+        recordingPlayerProvider(_recordingId).notifier,
+      );
+      await notifier.load(filePath: 'edited.m4a');
+      return notifier;
+    }
+
+    test('after the end, the new file waits for ▶ and plays from its '
+        'beginning', () async {
+      final player = _EndedPlayer(webKit: false);
+
+      final notifier = await loadEdited(player);
+
+      expect(player.playing, isFalse);
+      await notifier.togglePlay();
+      expect(player.playing, isTrue);
+      expect(player.playedFrom, Duration.zero);
+    });
+
+    test('after a pause midway, the new file is not playing', () async {
+      final player = _EndedPlayer(webKit: false);
+      await player.seek(const Duration(seconds: 3));
+      await player.pause();
+
+      await loadEdited(player);
+
+      expect(player.playing, isFalse);
     });
   });
 

@@ -253,6 +253,9 @@ _MockAudioPlayer _player() {
   when(() => player.dispose()).thenAnswer((_) async {});
   when(() => player.setUrl(any())).thenAnswer((_) async => null);
   when(
+    () => player.playerState,
+  ).thenReturn(PlayerState(false, ProcessingState.ready));
+  when(
     () => player.durationStream,
   ).thenAnswer((_) => Stream.value(const Duration(minutes: 8, seconds: 2)));
   when(
