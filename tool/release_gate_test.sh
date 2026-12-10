@@ -2,7 +2,7 @@
 set -u
 
 gate="$(cd "$(dirname "$0")" && pwd)/release_gate.sh"
-failures=0
+source "$(dirname "$0")/test_helpers.sh"
 pt=fastlane/metadata/pt-BR/release_notes.txt
 en=fastlane/metadata/en-US/release_notes.txt
 
@@ -27,15 +27,6 @@ raise_to() {
   printf 'name: oral_collector\nversion: %s\n' "$2" > "$1/pubspec.yaml"
 }
 
-expect_output() {
-  local name="$1" output="$2" expected="$3"
-  if [ "$output" != "$expected" ]; then
-    echo "FAIL: $name: expected «${expected}», got:"
-    echo "$output"
-    failures=$((failures + 1))
-  fi
-}
-
 notes_of() {
   local text=""
   for _ in $(seq "$1"); do text+="$2"; done
@@ -50,19 +41,6 @@ gate_on_raise() {
   [ "$en_text" = "-" ] || printf '%s\n' "$en_text" > "$repo/$en"
   commit "$repo" raise
   (cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)
-}
-
-refuses() {
-  local name="$1" output="$2" words
-  shift 2
-  for words in "$@"; do
-    if grep -q '^release=' <<< "$output" || ! grep -qF "$words" <<< "$output"; then
-      echo "FAIL: $name: expected a refusal saying «${words}», got:"
-      echo "$output"
-      failures=$((failures + 1))
-      return
-    fi
-  done
 }
 
 expect_output "a raised version with both notes is a release" \
@@ -92,8 +70,4 @@ for base in 0000000000000000000000000000000000000000 deadbeef; do
   refuses "an unreadable base ${base} stops the gate" "$(cd "$repo" && bash "$gate" "$base" HEAD 2>&1)" "«${base}» is not a commit"
 done
 
-if [ "$failures" -gt 0 ]; then
-  echo "$failures failed"
-  exit 1
-fi
-echo "all passed"
+report

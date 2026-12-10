@@ -2,28 +2,23 @@
 set -u
 
 script="$(cd "$(dirname "$0")" && pwd)/next_rc.sh"
-failures=0
+source "$(dirname "$0")/test_helpers.sh"
+
+commit_on() {
+  git -C "$1" add -A
+  git -C "$1" -c user.name=rc -c user.email=rc@test commit -q --allow-empty -m "$2"
+}
 
 repo_with_tags() {
   local dir tag
   dir="$(mktemp -d)"
-  git -C "$dir" init -q
+  git -C "$dir" init -q -b main
   printf 'name: oral_collector\nversion: %s\n' "${VERSION-2.0.0}" > "$dir/pubspec.yaml"
-  git -C "$dir" add pubspec.yaml
-  git -C "$dir" -c user.name=rc -c user.email=rc@test commit -q -m first
+  commit_on "$dir" raise
   for tag in "$@"; do
     git -C "$dir" tag "$tag"
   done
   echo "$dir"
-}
-
-expect_output() {
-  local name="$1" output="$2" expected="$3"
-  if [ "$output" != "$expected" ]; then
-    echo "FAIL: $name: expected «${expected}», got:"
-    echo "$output"
-    failures=$((failures + 1))
-  fi
 }
 
 next_in() {
@@ -32,42 +27,38 @@ next_in() {
   (cd "$repo" && bash "$script" "$@" 2>&1)
 }
 
-refuses() {
-  local name="$1" output="$2" words="$3"
-  if grep -q '^v' <<< "$output" || ! grep -qF "$words" <<< "$output"; then
-    echo "FAIL: $name: expected a refusal saying «${words}», got:"
-    echo "$output"
-    failures=$((failures + 1))
-  fi
+by_hand_after_a_correction() {
+  local repo
+  repo="$(repo_with_tags "$@")"
+  commit_on "$repo" correction
+  next_in "$repo" --by-hand
 }
 
-after_a_correction() {
-  git -C "$1" -c user.name=rc -c user.email=rc@test commit -q --allow-empty -m correction
-}
+expect_output "the raising merge makes rc.1" "$(next_in "$(repo_with_tags v1.6.0-rc.4 v12.0.0-rc.7 web-2026-12-10)" main)" "v2.0.0-rc.1"
+refuses "the merge makes nothing once an rc exists" "$(next_in "$(repo_with_tags v2.0.0-rc.1)" main)" "v2.0.0-rc.1 already exists"
+refuses "a released version makes no further rc" "$(next_in "$(repo_with_tags v2.0.0-rc.1 v2.0.0)" main)" "v2.0.0 is already released"
 
-expect_output "after rc.1 and rc.2 comes rc.3" "$(next_in "$(repo_with_tags v2.0.0-rc.1 v2.0.0-rc.2)")" "v2.0.0-rc.3"
-expect_output "with no tag the first is rc.1" "$(next_in "$(repo_with_tags)")" "v2.0.0-rc.1"
-expect_output "rc numbers count, not sort as text" "$(next_in "$(repo_with_tags v2.0.0-rc.9 v2.0.0-rc.10)")" "v2.0.0-rc.11"
-expect_output "tags of other versions do not count" "$(next_in "$(repo_with_tags v1.6.0-rc.4 v2.0.1-rc.2 v12.0.0-rc.7)")" "v2.0.0-rc.1"
-expect_output "tags that are not an rc do not count" "$(next_in "$(repo_with_tags v2.0.0-rc.2 v2.0.0-rc.x v2.0.0-rc.5b web-2026-12-10)")" "v2.0.0-rc.3"
-refuses "a released version makes no further rc" "$(next_in "$(repo_with_tags v2.0.0-rc.1 v2.0.0)")" "v2.0.0 is already released"
+repo="$(repo_with_tags)"
+commit_on "$repo" "a fix merged before the release run"
+git -C "$repo" checkout -q --detach HEAD~1
+expect_output "the raising merge makes rc.1 when main has moved on" "$(next_in "$repo" main)" "v2.0.0-rc.1"
+git -C "$repo" checkout -q main
+printf 'name: oral_collector\nversion: 2.0.1\n' > "$repo/pubspec.yaml"
+commit_on "$repo" "a later raise"
+git -C "$repo" checkout -q --detach HEAD~2
+refuses "a later raise on main stops an older merge" "$(next_in "$repo" main)" "main now holds 2.0.1"
+git -C "$repo" checkout -q -b elsewhere
+commit_on "$repo" "not on main"
+refuses "a commit that is not on main makes nothing" "$(next_in "$repo" main)" "not on main"
 
-repo="$(repo_with_tags v2.0.0-rc.1)"
-after_a_correction "$repo"
-expect_output "by hand after a correction, the next rc" "$(next_in "$repo" --by-hand)" "v2.0.0-rc.2"
-git -C "$repo" tag v2.0.0-rc.2
-refuses "by hand on the commit the last rc holds" "$(next_in "$repo" --by-hand)" "v2.0.0-rc.2 is already this commit"
-
-repo="$(repo_with_tags v1.6.0-rc.3)"
-after_a_correction "$repo"
-refuses "by hand never makes rc.1" "$(next_in "$repo" --by-hand)" "release PR makes rc.1"
+expect_output "by hand after rc.1 and rc.2 comes rc.3" "$(by_hand_after_a_correction v2.0.0-rc.1 v2.0.0-rc.2)" "v2.0.0-rc.3"
+expect_output "rc numbers count, not sort as text" "$(by_hand_after_a_correction v2.0.0-rc.9 v2.0.0-rc.10)" "v2.0.0-rc.11"
+expect_output "tags that are not an rc do not count" "$(by_hand_after_a_correction v2.0.0-rc.2 v2.0.0-rc.x v2.0.0-rc.5b v2.0.1-rc.4)" "v2.0.0-rc.3"
+refuses "by hand never makes rc.1" "$(by_hand_after_a_correction v1.6.0-rc.3)" "release PR makes rc.1"
+refuses "by hand on the commit the last rc holds" "$(next_in "$(repo_with_tags v2.0.0-rc.2)" --by-hand)" "v2.0.0-rc.2 is already this commit"
 
 for version in 1.6.0+240 "" 1.09.0 2.0 v2.0.0; do
-  refuses "a pubspec version «${version}» that is not X.Y.Z" "$(next_in "$(VERSION="$version" repo_with_tags)")" "«${version}»"
+  refuses "a pubspec version «${version}» that is not X.Y.Z" "$(next_in "$(VERSION="$version" repo_with_tags)" main)" "«${version}»"
 done
 
-if [ "$failures" -gt 0 ]; then
-  echo "$failures failed"
-  exit 1
-fi
-echo "all passed"
+report

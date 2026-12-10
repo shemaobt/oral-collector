@@ -2,7 +2,7 @@
 set -u
 
 script="$(cd "$(dirname "$0")" && pwd)/build_number.sh"
-failures=0
+source "$(dirname "$0")/test_helpers.sh"
 
 gives() {
   local tag="$1" expected="$2" output
@@ -33,8 +33,4 @@ for tag in v2.100.0-rc.1 v2.0.100-rc.1 v2.0.0-rc.100 v2.0.0-rc.0 v2.0.0 2.0.0-rc
   refuses "$tag"
 done
 
-if [ "$failures" -gt 0 ]; then
-  echo "$failures failed"
-  exit 1
-fi
-echo "all passed"
+report
