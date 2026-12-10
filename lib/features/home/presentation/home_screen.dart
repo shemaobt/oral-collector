@@ -101,6 +101,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RefreshOnReturn {
 
   void _retry() {
     ref.invalidate(latestRecordingsOfProvider);
+    unawaited(ref.read(homeNotifierProvider.notifier).refreshAll());
     unawaited(_askServer());
   }
 
