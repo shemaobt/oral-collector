@@ -12,8 +12,8 @@ repo_at() {
   git -C "$dir" init -q
   mkdir -p "$dir/fastlane/metadata/pt-BR" "$dir/fastlane/metadata/en-US"
   printf 'name: oral_collector\nversion: %s\n' "$1" > "$dir/pubspec.yaml"
-  : > "$dir/$pt"
-  : > "$dir/$en"
+  echo 'Da última versão.' > "$dir/$pt"
+  echo 'From the last release.' > "$dir/$en"
   commit "$dir" first
   echo "$dir"
 }
@@ -40,7 +40,7 @@ gate_on_raise() {
   [ "$pt_text" = "-" ] || printf '%s\n' "$pt_text" > "$repo/$pt"
   [ "$en_text" = "-" ] || printf '%s\n' "$en_text" > "$repo/$en"
   commit "$repo" raise
-  (cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)
+  (cd "$repo" && bash "$gate" HEAD~1 HEAD)
 }
 
 expect_output "a raised version with both notes is a release" \
@@ -49,10 +49,11 @@ expect_output "dropping the +N keeps the version: no release" \
   "$(gate_on_raise 1.6.0+240 1.6.0 'Novidades.' "What's new.")" "release=false"
 expect_output "500 characters, accented ones counted once, are a release" \
   "$(gate_on_raise 1.6.0 2.0.0 "$(notes_of 500 é)" "$(notes_of 500 a)")" "release=true"
-refuses "a raised version without notes names both" "$(gate_on_raise 1.6.0 2.0.0 - -)" "$pt" "$en"
-refuses "a raised version with one note names the other" "$(gate_on_raise 1.6.0 2.0.0 'Novidades.' -)" "$en"
-refuses "notes of 501 characters are refused" "$(gate_on_raise 1.6.0 2.0.0 "$(notes_of 501 a)" "What's new.")" "$pt has 501 characters"
-refuses "an emptied note is refused" "$(gate_on_raise 1.6.0 2.0.0 'Novidades.' '')" "$en has 0 characters"
+refuses "a raised version without notes names pt-BR" "$pt" gate_on_raise 1.6.0 2.0.0 - -
+refuses "a raised version without notes names en-US" "$en" gate_on_raise 1.6.0 2.0.0 - -
+refuses "a raised version with one note names the other" "$en" gate_on_raise 1.6.0 2.0.0 'Novidades.' -
+refuses "notes of 501 characters are refused" "$pt has 501 characters" gate_on_raise 1.6.0 2.0.0 "$(notes_of 501 a)" "What's new."
+refuses "an emptied note is refused" "$en has 0 characters" gate_on_raise 1.6.0 2.0.0 'Novidades.' ''
 
 repo="$(repo_at 1.6.0)"
 echo 'class Recorder {}' > "$repo/recorder.dart"
@@ -67,7 +68,7 @@ expect_output "notes without a raised version are no release" \
   "$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)" "release=false"
 
 for base in 0000000000000000000000000000000000000000 deadbeef; do
-  refuses "an unreadable base ${base} stops the gate" "$(cd "$repo" && bash "$gate" "$base" HEAD 2>&1)" "«${base}» is not a commit"
+  refuses "an unreadable base ${base} stops the gate" "«${base}» is not a commit" bash -c 'cd "$1" && bash "$2" "$3" HEAD' _ "$repo" "$gate" "$base"
 done
 
 report

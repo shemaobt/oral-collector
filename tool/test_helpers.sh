@@ -1,4 +1,5 @@
 failures=0
+errors="$(mktemp)"
 
 expect_output() {
   if [ "$2" != "$3" ]; then
@@ -9,16 +10,16 @@ expect_output() {
 }
 
 refuses() {
-  local name="$1" output="$2" words
+  local name="$1" words="$2" output status
   shift 2
-  for words in "::error::" "$@"; do
-    if ! grep -qF "$words" <<< "$output"; then
-      echo "FAIL: $name: expected a refusal saying «${words}», got:"
-      echo "$output"
-      failures=$((failures + 1))
-      return
-    fi
-  done
+  output="$("$@" 2>"$errors")"
+  status=$?
+  if [ "$status" -eq 0 ] || [ -n "$output" ] || ! grep -qF "$words" "$errors"; then
+    echo "FAIL: $name: expected a refusal saying «${words}» and nothing on stdout, got status ${status}:"
+    echo "$output"
+    cat "$errors"
+    failures=$((failures + 1))
+  fi
 }
 
 report() {
