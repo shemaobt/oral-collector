@@ -30,6 +30,7 @@ void main() {
     ExcludeRangeDraft? marking,
     List<ExcludedRange> takenOut = const [],
     List<WavePart> parts = const [],
+    double sideGestures = 0,
   }) async {
     final seeks = <double>[];
     starts = [];
@@ -41,23 +42,30 @@ void main() {
       locale: locale,
       scale: scale,
       size: size,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: CutWaveCard(
-          bars: bars,
-          playheadFraction: playhead,
-          onSeek: seeks.add,
-          total: const Duration(seconds: 192),
-          start: start,
-          end: end,
-          kept: const Duration(seconds: 192),
-          onStartChanged: starts.add,
-          onEndChanged: ends.add,
-          marking: marking,
-          markedLength: const Duration(seconds: 22),
-          onMarkingChanged: marks.add,
-          takenOut: takenOut,
-          parts: parts,
+      child: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            systemGestureInsets: EdgeInsets.symmetric(horizontal: sideGestures),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: CutWaveCard(
+              bars: bars,
+              playheadFraction: playhead,
+              onSeek: seeks.add,
+              total: const Duration(seconds: 192),
+              start: start,
+              end: end,
+              kept: const Duration(seconds: 192),
+              onStartChanged: starts.add,
+              onEndChanged: ends.add,
+              marking: marking,
+              markedLength: const Duration(seconds: 22),
+              onMarkingChanged: marks.add,
+              takenOut: takenOut,
+              parts: parts,
+            ),
+          ),
         ),
       ),
     );
@@ -389,6 +397,41 @@ void main() {
             }
           }
         });
+      }
+    }
+  });
+
+  testWidgets('each disc at an end of the recording stays out of the side '
+      'back-gesture strips, and without them rests at the card\'s edge, '
+      'mirrored right to left', (tester) async {
+    for (final (locale, rtl) in [
+      (const Locale('en'), false),
+      (const Locale('ar'), true),
+    ]) {
+      for (final (marking, startKey, endKey) in [
+        (null, kCutStartDiscKey, kCutEndDiscKey),
+        ((start: 0.0, end: 1.0), kStretchStartDiscKey, kStretchEndDiscKey),
+      ]) {
+        for (final strip in [30.0, 0.0]) {
+          await pumpCard(
+            tester,
+            locale: locale,
+            size: const Size(360, 800),
+            marking: marking,
+            sideGestures: strip,
+          );
+          final left = tester.getRect(find.byKey(rtl ? endKey : startKey));
+          final right = tester.getRect(find.byKey(rtl ? startKey : endKey));
+          final why = '$locale $startKey $strip';
+          if (strip > 0) {
+            expect(left.left, greaterThanOrEqualTo(strip), reason: why);
+            expect(right.right, lessThanOrEqualTo(360 - strip), reason: why);
+          } else {
+            final card = tester.getRect(find.byType(CutWaveCard));
+            expect(left.left, closeTo(card.left, 0.01), reason: why);
+            expect(right.right, closeTo(card.right, 0.01), reason: why);
+          }
+        }
       }
     }
   });
