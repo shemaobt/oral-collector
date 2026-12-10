@@ -55,11 +55,13 @@ import 'package:oral_collector/shared/widgets/app_labelled.dart';
 import 'package:oral_collector/shared/widgets/app_word_button.dart';
 import 'package:oral_collector/shared/widgets/big_choice.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
+import 'package:oral_collector/shared/widgets/section_header.dart';
 import 'package:oral_collector/shared/widgets/waveform_visualizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import '../../../support/pump_until.dart';
+import '../../../support/wide_page.dart';
 
 const _projectId = 'proj-1';
 const _thirtyTwoLetters = 'A festa do milho na beira do rio';
@@ -1016,6 +1018,7 @@ void main() {
       double width = 1280,
       bool still = false,
       String format = 'webm',
+      bool menu = false,
     }) async {
       left = 0;
       tester.view.physicalSize = Size(width, 900);
@@ -1023,8 +1026,8 @@ void main() {
       addTearDown(tester.view.reset);
       final result = (await tester.runAsync(() => stopped(format: format)))!;
       late final GoRouter router;
-      Widget form(RecordingResult target) => Scaffold(
-        body: SaveRecordingForm(
+      Widget form(RecordingResult target) {
+        final page = SaveRecordingForm(
           target: target,
           onSaved: () => router.go('/recordings'),
           onLater: () {
@@ -1033,8 +1036,10 @@ void main() {
           },
           onDiscarded: () => router.go('/home'),
           onGivenBack: () => router.go('/recovery-confirm'),
-        ),
-      );
+        );
+        return Scaffold(body: menu ? BesideMenu(child: page) : page);
+      }
+
       router = GoRouter(
         routes: [
           GoRoute(path: '/', builder: (_, _) => form(result)),
@@ -1208,6 +1213,39 @@ void main() {
 
       expect(pageTop(tester), 0);
     });
+
+    (double, double, double) edges(WidgetTester tester) => (
+      tester.getTopLeft(find.widgetWithText(AppButton, 'Depois')).dx,
+      tester.getTopLeft(find.text('Quem contou?')).dx,
+      tester.getTopRight(find.byType(SectionHeader)).dx,
+    );
+
+    testWidgets('at 1920 px the page is centred in the 1100 px frame', (
+      tester,
+    ) async {
+      await openPage(tester, width: 1920, menu: true);
+
+      expect(edges(tester), (618, 618, 1566));
+    });
+
+    testWidgets('a page just wider than 1140 px centres the block in the '
+        'frame\'s own sides', (tester) async {
+      await openPage(tester, width: 1408, menu: true);
+
+      expect(edges(tester), (362, 362, 1310));
+    });
+
+    for (final (width, end) in [
+      (1099.0, 1067.0),
+      (1280.0, 1228.0),
+      (1388.0, 1228.0),
+    ]) {
+      testWidgets('at $width px the page stays at the start', (tester) async {
+        await openPage(tester, width: width, menu: true);
+
+        expect(edges(tester), (280, 280, end));
+      });
+    }
 
     testWidgets('a window too narrow for two columns puts the recording '
         'under the description', (tester) async {
