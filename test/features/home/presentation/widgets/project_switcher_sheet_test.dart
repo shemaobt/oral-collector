@@ -25,6 +25,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/shared/widgets/app_disc.dart';
+import 'package:oral_collector/shared/widgets/app_rule.dart';
 import 'package:oral_collector/shared/widgets/app_sheet.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:oral_collector/shared/widgets/still_rows.dart';
@@ -38,6 +39,7 @@ const _p1 = Project(
   languageName: 'Kaingang',
 );
 const _p2 = Project(id: 'p2', name: 'Guarani', languageId: 'l2');
+const _p3 = Project(id: 'p3', name: 'Xokleng', languageId: 'l3');
 
 class _Held extends ProjectNotifier {
   _Held(this._held);
@@ -376,6 +378,60 @@ void main() {
 
     expect(find.text('Kaingang · Rute'), findsOneWidget);
     expect(find.text('Guarani'), findsNothing);
+  });
+
+  testWidgets('«Ver o projeto» and a rule come above the three projects, '
+      'then «Novo projeto»', (tester) async {
+    await _openSheet(
+      tester,
+      held: const ProjectState(projects: [_p1, _p2, _p3], activeProject: _p2),
+      canCreate: true,
+    );
+
+    final door = tester.getRect(
+      find.bySemanticsLabel(RegExp('^Ver o projeto')),
+    );
+    final rows = [
+      for (final name in ['Kaingang · Rute', 'Guarani', 'Xokleng'])
+        tester.getRect(find.text(name)),
+    ];
+    final newProject = tester.getRect(find.text('Novo projeto'));
+    final rules = [
+      for (var i = 0; i < find.byType(AppRule).evaluate().length; i++)
+        tester.getRect(find.byType(AppRule).at(i)),
+    ];
+
+    expect(door.bottom, lessThanOrEqualTo(rows[0].top));
+    expect(
+      rules.where((r) => r.top >= door.bottom && r.bottom <= rows[0].top),
+      hasLength(1),
+    );
+    expect(rows[0].bottom, lessThan(rows[1].top));
+    expect(rows[1].bottom, lessThan(rows[2].top));
+    expect(rows[2].bottom, lessThan(newProject.top));
+  });
+
+  testWidgets('with no active project the first row is the first project', (
+    tester,
+  ) async {
+    await _openSheet(
+      tester,
+      held: const ProjectState(projects: [_p1, _p2, _p3]),
+    );
+
+    expect(find.bySemanticsLabel(RegExp('^Ver o projeto')), findsNothing);
+    final first = tester.getRect(find.text('Kaingang · Rute')).top;
+    expect(
+      find
+          .byType(AppRule)
+          .evaluate()
+          .indexed
+          .where(
+            (rule) =>
+                tester.getRect(find.byType(AppRule).at(rule.$1)).top < first,
+          ),
+      isEmpty,
+    );
   });
 
   testWidgets('«Ver o projeto» closes the sheet and opens the active page', (

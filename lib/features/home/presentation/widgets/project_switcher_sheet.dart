@@ -130,18 +130,6 @@ class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
                   shrinkWrap: true,
                   padding: EdgeInsets.zero,
                   children: [
-                    for (final project in state.projects)
-                      _ProjectRow(
-                        project: project,
-                        active: project.id == active?.id,
-                        onTap: () {
-                          Navigator.pop(context);
-                          if (refusedWhileRecording(context, ref)) return;
-                          ref
-                              .read(projectNotifierProvider.notifier)
-                              .setActiveProject(project);
-                        },
-                      ),
                     if (active != null)
                       _DoorRow(
                         title: l10n.project_viewProject,
@@ -156,6 +144,18 @@ class _ProjectSwitcherSheetState extends ConsumerState<ProjectSwitcherSheet> {
                         },
                       ),
                     if (active != null) const AppRule(),
+                    for (final project in state.projects)
+                      _ProjectRow(
+                        project: project,
+                        active: project.id == active?.id,
+                        onTap: () {
+                          Navigator.pop(context);
+                          if (refusedWhileRecording(context, ref)) return;
+                          ref
+                              .read(projectNotifierProvider.notifier)
+                              .setActiveProject(project);
+                        },
+                      ),
                   ],
                 ),
               ),
