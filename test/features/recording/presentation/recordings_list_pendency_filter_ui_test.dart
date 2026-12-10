@@ -13,6 +13,7 @@ import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/auth/data/providers/role_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
+import 'package:oral_collector/features/genre/domain/entities/genre.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_notifier.dart';
 import 'package:oral_collector/features/genre/presentation/notifiers/genre_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
@@ -106,8 +107,12 @@ class _FakeProjectNotifier extends ProjectNotifier {
 }
 
 class _FakeGenreNotifier extends GenreNotifier {
+  _FakeGenreNotifier([this._genres = const []]);
+
+  final List<Genre> _genres;
+
   @override
-  GenreState build() => const GenreState();
+  GenreState build() => GenreState(genres: _genres);
 
   @override
   Future<void> fetchGenres() async {}
@@ -162,7 +167,11 @@ LocalRecordingEntity _entity(String id) => LocalRecordingEntity(
   uploadedBytes: 0,
 );
 
-List<Override> _overrides({bool online = false, ProjectState? projects}) => [
+List<Override> _overrides({
+  bool online = false,
+  ProjectState? projects,
+  List<Genre> genres = const [],
+}) => [
   recordingApiRepositoryProvider.overrideWithValue(_FakeApi()),
   localRecordingRepositoryProvider.overrideWithValue(_FakeLocal()),
   projectNotifierProvider.overrideWith(
@@ -170,7 +179,7 @@ List<Override> _overrides({bool online = false, ProjectState? projects}) => [
         ? _FakeProjectNotifier()
         : _FakeProjectNotifier(projects),
   ),
-  genreNotifierProvider.overrideWith(_FakeGenreNotifier.new),
+  genreNotifierProvider.overrideWith(() => _FakeGenreNotifier(genres)),
   syncNotifierProvider.overrideWith(() => _SyncNotifierAt(online: online)),
 ];
 
@@ -187,6 +196,7 @@ Future<void> pumpList(
   Size size = kPhoneSize,
   List<Override> extra = const [],
   ProjectState? projects,
+  List<Genre> genres = const [],
 }) async {
   await pumpAtTextScale(
     tester,
@@ -194,7 +204,7 @@ Future<void> pumpList(
     locale: locale,
     scale: scale,
     overrides: [
-      ..._overrides(online: online, projects: projects),
+      ..._overrides(online: online, projects: projects, genres: genres),
       roleNotifierProvider.overrideWith(() => _RoleAt(manager: manager)),
       isWebPlatformProvider.overrideWithValue(web),
       if (listState != null)
@@ -758,6 +768,25 @@ void main() {
       expect(find.byType(RecordingsFilterSheet), findsOneWidget);
       semantics.dispose();
     });
+
+    testWidgets(
+      'names a genre by its short name, on the line and in «Filtrar»',
+      (tester) async {
+        await pumpList(
+          tester,
+          flag: null,
+          locale: const Locale('pt'),
+          genres: const [Genre(id: 'g1', name: 'Poetic / Song')],
+          listState: _settledEmpty.copyWith(selectedGenreId: 'g1'),
+        );
+        expect(find.text('Poético'), findsOneWidget);
+
+        await tester.tap(find.text('Poético'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Subcategoria de Poético'), findsOneWidget);
+      },
+    );
 
     testWidgets('with no filter on there is no line', (tester) async {
       final semantics = tester.ensureSemantics();

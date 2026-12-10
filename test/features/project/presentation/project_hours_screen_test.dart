@@ -32,6 +32,7 @@ const _genres = [
       Subcategory(id: 's1', genreId: 'g1', name: 'Origin / Creation Story'),
     ],
   ),
+  Genre(id: 'g2', name: 'Poetic / Song'),
   Genre(
     id: 'unclassified',
     name: 'Unclassified',
@@ -146,6 +147,12 @@ void main() {
     await _pump(tester);
 
     _expectHours();
+  });
+
+  testWidgets('a genre is named by its short name', (tester) async {
+    await _pump(tester, size: const Size(1200, 844));
+
+    expect(find.text('Poético'), findsOneWidget);
   });
 
   testWidgets('nothing held shows still rows until the server answers', (

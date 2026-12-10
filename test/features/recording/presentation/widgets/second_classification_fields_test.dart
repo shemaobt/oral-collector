@@ -62,6 +62,14 @@ void main() {
     expect(chosen(), ('discourse', 'speech', 'casual'));
   });
 
+  testWidgets('a genre is offered by its short name', (tester) async {
+    await pump(tester);
+
+    await open(tester, l10n.recording_selectGenre);
+
+    expect(find.widgetWithText(AppOption, 'Poetry'), findsOneWidget);
+  });
+
   testWidgets('another genre drops the kind of the one before', (tester) async {
     await pump(tester);
     await pick(tester, l10n.recording_selectGenre, 'Discourse');

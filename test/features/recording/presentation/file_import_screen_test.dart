@@ -1116,7 +1116,7 @@ void main() {
             ],
           ],
           [
-            l10nEn.genre_poeticSong,
+            'Poetry',
             'Dona Iraci',
             l10nEn.import_chooseLater,
             l10nEn.import_chooseLater,

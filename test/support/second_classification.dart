@@ -21,6 +21,7 @@ class TwoGenres extends GenreNotifier {
           Subcategory(id: 'speech', genreId: 'discourse', name: 'Speech'),
         ],
       ),
+      Genre(id: 'poetic', name: 'Poetic / Song'),
     ],
   );
 }
@@ -28,10 +29,11 @@ class TwoGenres extends GenreNotifier {
 LocalRecordingEntity narrativeRecording({
   (String, String, String)? second,
   String title = 'The river',
+  String genreId = 'narrative',
 }) => LocalRecordingEntity(
   id: 'rec-1',
   projectId: 'p1',
-  genreId: 'narrative',
+  genreId: genreId,
   subcategoryId: 'origin',
   registerId: 'casual',
   secondaryGenreId: second?.$1,

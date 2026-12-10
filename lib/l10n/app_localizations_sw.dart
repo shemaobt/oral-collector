@@ -2160,28 +2160,16 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get genre_narrative => 'Simulizi';
-
-  @override
   String get genre_narrativeDesc =>
       'Hadithi, masimulizi, na aina za kusimulia za utamaduni wa mdomo';
-
-  @override
-  String get genre_poeticSong => 'Ushairi / Wimbo';
 
   @override
   String get genre_poeticSongDesc =>
       'Tamaduni za mdomo za muziki na ushairi, ikiwa ni pamoja na nyimbo, maombolezo, na ushairi wa hekima';
 
   @override
-  String get genre_instructional => 'Mafundisho / Kanuni';
-
-  @override
   String get genre_instructionalDesc =>
       'Sheria, ibada, taratibu, na aina za mafundisho';
-
-  @override
-  String get genre_oralDiscourse => 'Hotuba ya Mdomo';
 
   @override
   String get genre_oralDiscourseDesc =>

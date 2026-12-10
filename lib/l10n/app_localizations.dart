@@ -3320,23 +3320,11 @@ abstract class AppLocalizations {
   /// **'Cleaning triggered for {success} of {total} recordings'**
   String admin_cleaningPartial(int success, int total);
 
-  /// No description provided for @genre_narrative.
-  ///
-  /// In en, this message translates to:
-  /// **'Narrative'**
-  String get genre_narrative;
-
   /// No description provided for @genre_narrativeDesc.
   ///
   /// In en, this message translates to:
   /// **'Stories, accounts, and narrative forms of oral tradition'**
   String get genre_narrativeDesc;
-
-  /// No description provided for @genre_poeticSong.
-  ///
-  /// In en, this message translates to:
-  /// **'Poetic / Song'**
-  String get genre_poeticSong;
 
   /// No description provided for @genre_poeticSongDesc.
   ///
@@ -3344,23 +3332,11 @@ abstract class AppLocalizations {
   /// **'Musical and poetic oral traditions including hymns, laments, and wisdom poetry'**
   String get genre_poeticSongDesc;
 
-  /// No description provided for @genre_instructional.
-  ///
-  /// In en, this message translates to:
-  /// **'Instructional / Regulatory'**
-  String get genre_instructional;
-
   /// No description provided for @genre_instructionalDesc.
   ///
   /// In en, this message translates to:
   /// **'Laws, rituals, procedures, and instructional forms'**
   String get genre_instructionalDesc;
-
-  /// No description provided for @genre_oralDiscourse.
-  ///
-  /// In en, this message translates to:
-  /// **'Oral Discourse'**
-  String get genre_oralDiscourse;
 
   /// No description provided for @genre_oralDiscourseDesc.
   ///

@@ -2062,25 +2062,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get genre_narrative => '서사';
-
-  @override
   String get genre_narrativeDesc => '구전 전통의 이야기, 기록 및 서사적 형태';
-
-  @override
-  String get genre_poeticSong => '시 / 노래';
 
   @override
   String get genre_poeticSongDesc => '찬송, 애가, 지혜 시를 포함한 음악적, 시적 구전 전통';
 
   @override
-  String get genre_instructional => '교훈적 / 규범적';
-
-  @override
   String get genre_instructionalDesc => '법률, 의식, 절차 및 교훈적 형태';
-
-  @override
-  String get genre_oralDiscourse => '구술 담화';
 
   @override
   String get genre_oralDiscourseDesc => '연설, 가르침, 기도 및 담론적 구술 형태';

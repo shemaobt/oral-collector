@@ -821,6 +821,7 @@ void main() {
       await tap(tester, 'Poético');
 
       expect(find.text('Subcategoria de Poético'), findsOneWidget);
+      expect(find.textContaining('· Poético'), findsOneWidget);
     });
 
     testWidgets('going back on step 4 returns to step 3 with the genre kept, '
@@ -974,7 +975,7 @@ void main() {
 
       await tap(tester, 'Discurso');
 
-      expect(find.text('3:12 · Dona Iraci · Discurso Oral'), findsOneWidget);
+      expect(find.text('3:12 · Dona Iraci · Discurso'), findsOneWidget);
       await tap(tester, 'Informal');
 
       final row = await savedRow(tester);

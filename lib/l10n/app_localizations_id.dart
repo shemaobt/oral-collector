@@ -2128,28 +2128,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get genre_narrative => 'Naratif';
-
-  @override
   String get genre_narrativeDesc =>
       'Cerita, kisah, dan bentuk naratif dari tradisi lisan';
-
-  @override
-  String get genre_poeticSong => 'Puisi / Lagu';
 
   @override
   String get genre_poeticSongDesc =>
       'Tradisi lisan musikal dan puitis, termasuk himne, ratapan, dan puisi hikmat';
 
   @override
-  String get genre_instructional => 'Instruksional / Regulatif';
-
-  @override
   String get genre_instructionalDesc =>
       'Hukum, ritual, prosedur, dan bentuk instruksional';
-
-  @override
-  String get genre_oralDiscourse => 'Wacana Lisan';
 
   @override
   String get genre_oralDiscourseDesc =>

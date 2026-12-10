@@ -57,7 +57,7 @@ class GenresHoursCard extends StatelessWidget {
     final rows = [
       for (final (i, g) in shown.indexed)
         (
-          name: localizedGenreHeadingName(l10n, g.name, id: g.id),
+          name: localizedGenreName(l10n, g.name, id: g.id),
           sign: genreSign(g.icon),
           tone: _discTones[i % _discTones.length],
           color: tones[i % _discTones.length].disc,
