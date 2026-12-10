@@ -24,9 +24,11 @@ refuses_saying() {
 
 passes "a build above Play passes" 2000001 240
 passes "a Play with no build counts as 0" 2000001 0
+passes "one above Play is the lowest that passes" 2000002 2000001
 refuses_saying "a build equal to Play's is refused" 2000001 2000001 "lowest that will pass is 2000002."
 refuses_saying "a build below Play's is refused" 1060001 2000003 "Google Play holds 2000003"
 refuses_saying "an unreadable Play answer is refused" 2000001 "null" "Google Play answered «null»"
+refuses_saying "a partly numeric Play answer is refused" 2000001 "4x" "Google Play answered «4x»"
 refuses_saying "an empty Play answer is refused" 2000001 "" "Google Play answered «»"
 refuses_saying "an unreadable build number is refused" "" 240 "build number"
 

@@ -17,7 +17,7 @@ token="$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth
 
 ask() {
   local status
-  status="$(curl -sS -o "$work/body" -w '%{http_code}' -X "$1" -H "Authorization: Bearer $token" -H 'Content-Length: 0' "$2")" \
+  status="$(curl -sS --connect-timeout 10 --max-time 60 -o "$work/body" -w '%{http_code}' -X "$1" -H "Authorization: Bearer $token" -H 'Content-Length: 0' "$2")" \
     || fail "no answer from $2."
   [ "$status" -lt 300 ] || fail "$2 answered HTTP $status (a 403 means the service account lacks the right to read the app; Henok grants it in the Play Console): $(head -c 300 "$work/body")"
 }
@@ -29,6 +29,6 @@ ask GET "$api/$edit/bundles"
 highest="$(jq -er '[.bundles[]?.versionCode] | max // 0' "$work/body")" \
   || fail "the bundles answer carries a version code that is not a number."
 
-curl -sS -X DELETE -H "Authorization: Bearer $token" "$api/$edit" > /dev/null \
+curl -sS --connect-timeout 10 --max-time 60 -X DELETE -H "Authorization: Bearer $token" "$api/$edit" > /dev/null \
   || echo "::warning::Google Play: the read edit $edit could not be deleted; it expires by itself." >&2
 echo "$highest"
