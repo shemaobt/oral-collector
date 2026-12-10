@@ -42,4 +42,3 @@ bool get isAndroidPlatform => Platform.isAndroid;
 bool get isIOSPlatform => Platform.isIOS;
 
 Future<bool> keepsTestFile() async => true;
-String get operatingSystemVersion => Platform.operatingSystemVersion;
