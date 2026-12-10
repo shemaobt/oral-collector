@@ -52,11 +52,13 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/still_rows.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
 import '../../../support/signed_in.dart';
 import '../../../support/text_scale.dart';
+import '../../../support/wide_page.dart';
 
 class _FakeApiRepo implements RecordingApiRepository {
   @override
@@ -338,11 +340,13 @@ void main() {
     List<Override> overrides = const [],
     GoRouter? router,
     bool openFicha = false,
+    bool menu = false,
   }) async {
-    final screen = RecordingDetailScreen(
+    Widget screen = RecordingDetailScreen(
       recordingId: openedAs,
       openFicha: openFicha,
     );
+    if (menu) screen = BesideMenu(child: screen);
     await pumpAtTextScale(
       tester,
       size: size,
@@ -654,6 +658,43 @@ void main() {
       expect(player.width, header.width);
       await unmount(tester);
     });
+
+    for (final (width, start, end) in wideFrame) {
+      testWidgets('at $width px the page runs from $start to $end', (
+        tester,
+      ) async {
+        await seedRecording(description: 'About the hunt');
+        wideWindow(tester, width);
+        await pumpScreen(
+          tester,
+          size: Size(width, 900),
+          menu: true,
+          overrides: [isWebPlatformProvider.overrideWithValue(true)],
+        );
+        await settle(tester);
+
+        expect(tester.getTopLeft(find.byType(RecordingPageHeader)).dx, start);
+        final details = tester.getRect(find.byType(RecordingFileDetails));
+        expect((details.width, details.right), (340, end));
+        await unmount(tester);
+      });
+    }
+
+    for (final (width, start, end) in [
+      (1280.0, 264.0, 1264.0),
+      (1920.0, 542.0, 1642.0),
+    ]) {
+      testWidgets('at $width px the loading page runs from $start to $end', (
+        tester,
+      ) async {
+        wideWindow(tester, width);
+        await pumpScreen(tester, size: Size(width, 900), menu: true);
+
+        final rows = tester.getRect(find.byType(StillRows));
+        expect((rows.left, rows.right), (start, end));
+        await unmount(tester);
+      });
+    }
 
     testWidgets('at 1023 the page is the phone\'s one column', (tester) async {
       await pumpWindow(tester, 1023);

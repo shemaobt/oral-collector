@@ -10,6 +10,7 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/clay_bar.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/still_rows.dart';
+import '../../../../shared/widgets/wide_page_sides.dart';
 
 class RecordingStillPage extends StatelessWidget {
   const RecordingStillPage({super.key, required this.onBack});
@@ -153,35 +154,39 @@ class _Page extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            SpacingScale.s16,
-            6,
-            SpacingScale.s16,
-            SpacingScale.s24 + MediaQuery.paddingOf(context).bottom,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 18,
-            children: [
-              SizedBox(
-                height: SpacingScale.s48,
-                child: Row(
-                  children: [
-                    RoundButton.sign(
-                      sign: Sign.back,
-                      semanticLabel: AppLocalizations.of(context).common_back,
-                      onPressed: onBack,
-                      size: RoundButtonSize.small,
-                      tone: RoundButtonTone.resting,
-                    ),
-                    const Spacer(),
-                    ?trailing,
-                  ],
+        child: WidePageSides(
+          start: SpacingScale.s16,
+          end: SpacingScale.s16,
+          builder: (context, start, end) => SingleChildScrollView(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              start,
+              6,
+              end,
+              SpacingScale.s24 + MediaQuery.paddingOf(context).bottom,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 18,
+              children: [
+                SizedBox(
+                  height: SpacingScale.s48,
+                  child: Row(
+                    children: [
+                      RoundButton.sign(
+                        sign: Sign.back,
+                        semanticLabel: AppLocalizations.of(context).common_back,
+                        onPressed: onBack,
+                        size: RoundButtonSize.small,
+                        tone: RoundButtonTone.resting,
+                      ),
+                      const Spacer(),
+                      ?trailing,
+                    ],
+                  ),
                 ),
-              ),
-              child,
-            ],
+                child,
+              ],
+            ),
           ),
         ),
       ),
