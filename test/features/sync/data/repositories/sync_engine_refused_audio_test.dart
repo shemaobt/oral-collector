@@ -17,7 +17,9 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/recording_upload_banners.dart';
+import 'package:oral_collector/features/recording/domain/recording_row_state.dart';
+import 'package:oral_collector/features/recording/domain/upload_stop_cause.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_needs_block.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
@@ -80,14 +82,11 @@ class _RecordingDownloader implements UploadDownloader {
   Future<void> resumeAfterCancel() async {}
 }
 
-const _refusedEditSentence =
-    'O servidor recusou o áudio editado (%s). O áudio anterior continua publicado.';
-const _refusedEditNoReason =
-    'O servidor recusou o áudio editado. O áudio anterior continua publicado.';
-const _refusedFirstUpload = 'O envio foi recusado. Você pode tentar de novo.';
-const _exhausted =
-    'O envio parou após várias tentativas. Você pode tentar de novo.';
-const _retry = 'Tentar novamente';
+const _refusedEdit =
+    'O projeto não aceitou o áudio editado. O anterior continua no projeto.';
+const _refusedFirstUpload = 'O projeto não aceitou o áudio.';
+const _exhausted = 'O envio parou depois de várias tentativas.';
+const _retry = 'Tentar de novo';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -130,6 +129,7 @@ void main() {
           LocalRecordingsCompanion.insert(
             id: 'rec-1',
             projectId: 'proj-1',
+            userId: const Value('user-a'),
             genreId: 'genre-1',
             localFilePath: audio.path,
             title: const Value('A recording'),
@@ -179,6 +179,7 @@ void main() {
       connectivity: connectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
+      signedInUserId: () => 'user-a',
       uploadDownloader: downloader,
     );
   }
@@ -189,10 +190,7 @@ void main() {
     headers: {'content-type': 'application/json'},
   );
 
-  Future<void> showBanner(
-    WidgetTester tester, {
-    VoidCallback? onRetryUpload,
-  }) async {
+  Future<void> showPage(WidgetTester tester) async {
     final recording = (await repo.getRecordingEntityById('rec-1'))!;
     await tester.pumpWidget(
       MaterialApp(
@@ -200,65 +198,62 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: RecordingUploadBanners(
-            recording: recording,
-            canEdit: true,
-            onEditDetails: () {},
-            onRetryUpload: onRetryUpload ?? () {},
-            onDelete: () {},
-            onClearSecondary: () {},
+          body: SingleChildScrollView(
+            child: RecordingNeedsBlock(
+              recording: recording,
+              canEdit: true,
+              onAction: (RecordingNeedAction _) {},
+              onCompleteFicha: () {},
+            ),
           ),
         ),
       ),
     );
   }
 
+  Future<(String, UploadStopCause?)> stored() async {
+    final recording = (await repo.getRecordingEntityById('rec-1'))!;
+    return (recording.uploadStatus, recording.uploadStopCause);
+  }
+
   testWidgets(
-    'a refused edit with a size mismatch says why and that the earlier audio is still published',
+    'a refused edit with a size mismatch says the earlier audio is still published and keeps the reason',
     (tester) async {
       await tester.runAsync(() async {
         await insertRecording(gcsUrl: 'https://storage.example/earlier.m4a');
         await buildEngine(() => refusal('UPLOAD_SIZE_MISMATCH')).processQueue();
-        await showBanner(tester);
+        await showPage(tester);
       });
       await tester.pump();
 
-      expect(
-        find.text(
-          _refusedEditSentence.replaceFirst(
-            '%s',
-            'o tamanho do áudio não confere com o registrado',
-          ),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text(_refusedEdit), findsOneWidget);
       expect(find.text(_retry), findsOneWidget);
+      expect(await tester.runAsync(stored), (
+        'failed_refused_size_mismatch',
+        null,
+      ));
     },
   );
 
-  testWidgets(
-    'a refused edit with a checksum mismatch says the content differs',
-    (tester) async {
-      await tester.runAsync(() async {
-        await insertRecording(gcsUrl: 'https://storage.example/earlier.m4a');
-        await buildEngine(
-          () => refusal('UPLOAD_CHECKSUM_MISMATCH'),
-        ).processQueue();
-        await showBanner(tester);
-      });
-      await tester.pump();
+  testWidgets('a refused edit with a checksum mismatch keeps its own reason', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await insertRecording(gcsUrl: 'https://storage.example/earlier.m4a');
+      await buildEngine(
+        () => refusal('UPLOAD_CHECKSUM_MISMATCH'),
+      ).processQueue();
+      await showPage(tester);
+    });
+    await tester.pump();
 
-      expect(
-        find.text(
-          _refusedEditSentence.replaceFirst(
-            '%s',
-            'o conteúdo do áudio chegou diferente do enviado',
-          ),
-        ),
-        findsOneWidget,
-      );
-    },
-  );
+    expect(find.text(_refusedEdit), findsOneWidget);
+    expect(find.text(_retry), findsOneWidget);
+    expect(await tester.runAsync(stored), (
+      'failed_refused_checksum_mismatch',
+      null,
+    ));
+  });
 
   test('a refused edit keeps the edited file on the phone', () async {
     await insertRecording(gcsUrl: 'https://storage.example/earlier.m4a');
@@ -269,36 +264,37 @@ void main() {
     expect((await repo.getRecordingById('rec-1'))!.localFilePath, audio.path);
   });
 
-  testWidgets(
-    'a refused edit with an unknown code says it was refused without a reason',
-    (tester) async {
-      await tester.runAsync(() async {
-        await insertRecording(gcsUrl: 'https://storage.example/earlier.m4a');
-        await buildEngine(() => refusal('SOMETHING_NEW')).processQueue();
-        await showBanner(tester);
-      });
-      await tester.pump();
+  testWidgets('a refused edit with an unknown code keeps no reason', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await insertRecording(gcsUrl: 'https://storage.example/earlier.m4a');
+      await buildEngine(() => refusal('SOMETHING_NEW')).processQueue();
+      await showPage(tester);
+    });
+    await tester.pump();
 
-      expect(find.text(_refusedEditNoReason), findsOneWidget);
-      expect(find.text(_retry), findsOneWidget);
-    },
-  );
+    expect(find.text(_refusedEdit), findsOneWidget);
+    expect(find.text(_retry), findsOneWidget);
+    expect(await tester.runAsync(stored), ('failed_refused', null));
+  });
 
-  testWidgets(
-    'a refused edit with a non-JSON body says it was refused without a reason',
-    (tester) async {
-      await tester.runAsync(() async {
-        await insertRecording(gcsUrl: 'https://storage.example/earlier.m4a');
-        await buildEngine(
-          () => http.Response('<html>bad gateway</html>', 400),
-        ).processQueue();
-        await showBanner(tester);
-      });
-      await tester.pump();
+  testWidgets('a refused edit with a non-JSON body keeps no reason', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await insertRecording(gcsUrl: 'https://storage.example/earlier.m4a');
+      await buildEngine(
+        () => http.Response('<html>bad gateway</html>', 400),
+      ).processQueue();
+      await showPage(tester);
+    });
+    await tester.pump();
 
-      expect(find.text(_refusedEditNoReason), findsOneWidget);
-    },
-  );
+    expect(find.text(_refusedEdit), findsOneWidget);
+    expect(find.text(_retry), findsOneWidget);
+    expect(await tester.runAsync(stored), ('failed_refused', null));
+  });
 
   testWidgets('a refused first upload says the sending was refused', (
     tester,
@@ -306,16 +302,20 @@ void main() {
     await tester.runAsync(() async {
       await insertRecording();
       await buildEngine(() => refusal('UPLOAD_OBJECT_MISSING')).processQueue();
-      await showBanner(tester);
+      await showPage(tester);
     });
     await tester.pump();
 
     expect(find.text(_refusedFirstUpload), findsOneWidget);
     expect(find.text(_retry), findsOneWidget);
+    expect(await tester.runAsync(stored), (
+      'failed_refused_object_missing',
+      null,
+    ));
   });
 
   testWidgets(
-    'a retry budget spent on transport errors keeps today\'s sentence',
+    'a retry budget spent on transport errors keeps that the internet was missing',
     (tester) async {
       await tester.runAsync(() async {
         await insertRecording(
@@ -324,16 +324,21 @@ void main() {
           retryCount: kMaxUploadRetries - 1,
         );
         await buildEngine(() => null).processQueue();
-        await showBanner(tester);
+        await showPage(tester);
       });
       await tester.pump();
 
       expect(find.text(_exhausted), findsOneWidget);
+      expect(find.text(_retry), findsOneWidget);
+      expect(await tester.runAsync(stored), (
+        'failed_exhausted',
+        UploadStopCause.noNetwork,
+      ));
     },
   );
 
   test(
-    'pressing Tentar novamente on a refused edit puts the same local file back in the queue',
+    'pressing Tentar de novo on a refused edit puts the same local file back in the queue',
     () async {
       await insertRecording(gcsUrl: 'https://storage.example/earlier.m4a');
       var answers = 0;
@@ -344,7 +349,7 @@ void main() {
             : http.Response(jsonEncode({'gcs_url': 'gs://b/new.m4a'}), 200);
       });
       await engine.processQueue();
-      expect(await repo.getPendingUploads(), isEmpty);
+      expect(await repo.getPendingUploadsOf('user-a'), isEmpty);
 
       final container = ProviderContainer(
         overrides: [

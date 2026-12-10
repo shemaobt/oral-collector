@@ -17,9 +17,8 @@ Path: @/lib/features/recording/domain
   [./server_deletion_policy.dart](server_deletion_policy.dart).
 - Holds no Flutter, Riverpod, Drift, or `http` dependencies: every file
   here imports nothing but other domain types (the edit policy depends
-  only on the auth `User` entity; `canRetryUpload` and `isRetryableFailure` in
-  `upload_status_actions.dart` import nothing at all,
-  `hasRetryableFailedUploads` reads only `LocalRecordingEntity`;
+  only on the auth `User` entity; `isRetryableFailure` in
+  `upload_status_actions.dart` import nothing at all;
   `classification.dart` imports nothing at all). This keeps the rules
   headless-testable in isolation from any row or screen. The
   classification predicates are pure id-logic — they take genre/register
@@ -81,10 +80,10 @@ Path: @/lib/features/recording/domain
   detail screen's metadata mutations that own the other tokens.
   `storyteller` (ENG-411) names which storyteller the recording is assigned
   to, not the storyteller record itself — that entity has its own table and
-  its own queue. It is the one token whose cleared state the wire cannot say
-  with a null: an unassigned storyteller goes up as an empty id, because a
-  null would be omitted from the PATCH body and leave the server's copy
-  standing.
+  its own queue. A cleared storyteller goes up as an explicit
+  null: the request holds an empty id, which `toJson` writes as `null`, because
+  an omitted key would keep the server's copy and the server answers 404 to
+  `""`.
   `encodePendingMetadataFields`/`decodePendingMetadataFields` are the
   JSON-text codec for the Drift column (`pendingMetadataJson`), mirroring
   `decodeReviewFlags`'s tolerance of an unknown token or invalid JSON — a
@@ -94,15 +93,16 @@ Path: @/lib/features/recording/domain
   `hasPendingMetadata` carry this state onto the entity, because the
   recordings list and card read the entity, not the row; nothing in the UI
   reads them yet — a future consumer is tracked as ENG-405.
+- [`MissingDetail`/`whatIsMissing`](entities/review_pendency.dart) names what
+  a recording lacks among genre, how it was spoken, storyteller and description,
+  in that order. The server's flags decide whether something is missing; for a
+  missing classification the fields say which, and both are named when the
+  fields look complete. A never-sent recording answers from its fields.
 - [`PendencyKind`/`recordingPendencies`](entities/review_pendency.dart)
   (ENG-374 PR-B) turn `reviewFlags`, plus the classification/description/
   storyteller fields, into the ordered list of steps the guided completion
   flow walks the user through
-  ([../presentation/widgets/complete_ficha_sheet.dart](../presentation/widgets/complete_ficha_sheet.dart)).
-  `RecordingCard` (card V3, ENG-374 PR-C) is a second consumer: the list card's
-  pendency chip names the list's length the same way the sheet's step list
-  does, collapsing to a count once more than one field is open (see
-  [../presentation/widgets/docs.md](../presentation/widgets/docs.md)).
+  ([../presentation/widgets/complete_ficha_steps.dart](../presentation/widgets/complete_ficha_steps.dart)).
   The rule: once a recording has a `serverId`, the server's flags decide what
   it owes — even where they disagree with the local fields, since the server
   may apply a rule this build predates — and a flag `code` this build has no
@@ -113,15 +113,8 @@ Path: @/lib/features/recording/domain
   ([/lib/shared/utils/recording_description.dart](../../../shared/utils/recording_description.dart))
   already expose answer instead — otherwise a recording captured minutes ago
   would read as complete while its maker is still there to finish it.
-  `pendencyKindForCode` and its inverse `reviewFlagCodeFor` (ENG-381) both
-  derive from `_knownCodes` — one forward, one built by inverting the same
-  map — so a code and a kind can never disagree about which one names the
-  other. `reviewFlagCodeFor` is what the recordings-list notifier
-  ([../presentation/notifiers/docs.md](../presentation/notifiers/docs.md))
-  sends as the `review_flag` query parameter when the project settings screen's
-  pendency breakdown is tapped: the enum stays total over the server's closed
-  code set, so a code the server would 422 on is unreachable from this path by
-  construction. What this file deliberately does **not** own is the *label*:
+  `pendencyKindForCode` resolves a code from `_knownCodes`, the one table, so
+  a code reads as exactly one kind everywhere. What this file deliberately does **not** own is the *label*:
   `pendencyLabel(AppLocalizations, PendencyKind)` lives on the presentation
   side, at
   [../presentation/pendency_label.dart](../presentation/pendency_label.dart),
@@ -132,14 +125,10 @@ Path: @/lib/features/recording/domain
   translated string out means `domain/` never imports `AppLocalizations`, and
   so never imports Flutter — the layer rule in
   [/docs/adr/ADR-0011-architecture-dependency-rules.md](../../../../docs/adr/ADR-0011-architecture-dependency-rules.md).
-  (`RecordingCard`'s footer keeps its own version — it collapses two or more
-  pendencies into a count, which is a different sentence, not a different
-  name.)
 - [`UpdateRecordingRequest`](entities/update_recording_request.dart) (ENG-205)
   is the PATCH-body params object for `updateRecording`: a plain `const` class
   with the thirteen optional update fields and a `toJson()` that builds the
-  wire body. It is the idiomatic mirror of the genre feature's `GenreUpdate`
-  (which backs `updateGenre`) and of
+  wire body. It is the idiomatic mirror of
   [`SplitSegmentRequest`](entities/split_segment_request.dart) — no
   freezed/equatable, no `==`/`copyWith`. `toJson()` omits a null field (leaves
   it untouched), except the secondary classification, which travels as one
@@ -175,8 +164,8 @@ Path: @/lib/features/recording/domain
   and re-typed `saveRecording` onto the entity (see
   [../data/docs.md](../data/docs.md) and
   [../data/repositories/docs.md](../data/repositories/docs.md)). ENG-196 migrated
-  the list's leaf widgets: `RecordingCard` and the per-item pending-web-upload
-  card now take the entity, and the temporary list-screen adapter that
+  the list's leaf widgets: the per-item pending-web-upload
+  card now takes the entity, and the temporary list-screen adapter that
   re-hydrated a row for the card was deleted (see
   [../presentation/docs.md](../presentation/docs.md)). The recording-detail watch
   stream is repointed in a later task (F5b), and the detail-screen section
@@ -191,13 +180,13 @@ Path: @/lib/features/recording/domain
 - `LocalRecordingEntityClassification` (in
   [./entities/local_recording_entity_classification.dart](entities/local_recording_entity_classification.dart))
   adds `isUnclassified` and `hasSecondary` to `LocalRecordingEntity`.
-  `hasSecondary` (added by ENG-196 once `RecordingCard` switched to the entity)
+  `hasSecondary` (added by ENG-196)
   delegates directly to the pure predicate `recordingHasSecondary` in
   [./entities/classification.dart](entities/classification.dart). As of
   ENG-374, `isUnclassified` no longer calls `recordingIsUnclassified`
   directly — it reads through `recordingPendencies` (above) instead, so it
   inherits the server-decides rule for any recording the server already knows
-  about, and the breadcrumb/menu/quick-actions warning affordances can never
+  about, and the breadcrumb/menu warning affordances can never
   disagree with the guided completion flow about whether a recording is
   classified. The row-level `RecordingClassification` extension this used to
   mirror was deleted once the presentation layer finished moving onto the
@@ -228,22 +217,10 @@ Path: @/lib/features/recording/domain
   ([/lib/features/auth/domain/entities/user.dart](../../auth/domain/entities/user.dart))
   and is fed the boolean result of `RoleNotifier.canManageProject`
   ([/lib/features/auth/data/providers/role_provider.dart](../../auth/data/providers/role_provider.dart)).
-- `upload_status_actions.dart` (ENG-46) holds two predicates gating
-  upload-adjacent affordances, both built on the shared `isRetryableFailure`
-  (ENG-404): `recording_detail_screen.dart`'s Retry button calls
-  `canRetryUpload`, and `recordings_list_screen.dart`'s bulk-retry button
-  calls `hasRetryableFailedUploads`. Both started as inline boolean
-  expressions in the presentation layer and moved here in two steps —
-  extracted alongside the ENG-46 fix, then relocated from `presentation/`
-  into `domain/` as a pure follow-up refactor once it was clear neither
-  function touches Flutter, Riverpod, or Drift — following the
-  `recording_edit_policy.dart` precedent above: same shape (a pure predicate
-  consumed by exactly the screen it gates), same test placement under
-  `test/features/recording/domain/`. ENG-407 deliberately did **not** add a
-  third one here: the "does the server have this recording?" question its
-  cache clear needed was already answered by `serverHasRecording` in
-  `server_deletion_policy.dart` below, and cloning a predicate that guards
-  against losing audio is how the two copies drift apart.
+- `upload_status_actions.dart` (ENG-46) holds `isRetryableFailure` (ENG-404).
+  ENG-407 deliberately did **not** add a second predicate here: the "does the
+  server have this recording?" question its cache clear needed was already
+  answered by `serverHasRecording` in `server_deletion_policy.dart` below.
 - `server_deletion_policy.dart` (ENG-45) is the single definition of which
   local row a hard delete on the server is *allowed* to erase. It is a
   necessary condition, never a sufficient one: both consumers pair it with a
@@ -272,27 +249,9 @@ Path: @/lib/features/recording/domain
   `failed_conflict`, `failed_description`, and `failed_missing_file` are
   excluded: each would be refused the same way on the next attempt (a
   duplicate title, a description under the minimum, or no audio file at
-  all), and each already has its own banner leading to its own fix. Both
-  `canRetryUpload` and `hasRetryableFailedUploads` below delegate to it, so
-  the two affordances cannot disagree about which statuses a retry can
-  touch.
-- `canRetryUpload(uploadStatus, retryCount)` returns true for
-  `isRetryableFailure(uploadStatus)` or `local` with `retryCount > 0` (a row
-  that already burned at least one attempt before landing back on `local`,
-  e.g. via `resetAndRetry`). It excludes `uploading`: the upload is already
-  happening, so offering Retry there would queue a second attempt on top of
-  the one in flight and reset a budget that has not actually been spent.
-- `hasRetryableFailedUploads(recordings)` is true iff at least one entity in
-  the iterable satisfies `isRetryableFailure`. It mirrors — deliberately, by
-  scope not by shared code — the `WHERE` clause
-  `LocalRecordingRepository.requeueFailedUploads` uses (see
-  [../data/repositories/docs.md](../data/repositories/docs.md)), so the
-  list's bulk-retry button only ever appears over a set the write would
-  actually touch. Nothing enforces the two stay in sync beyond both being
-  reviewed together and the shared `isRetryableFailure` predicate; a future
-  change to one without the other would reopen the ENG-46 shape of bug (an
-  affordance advertising an action it does not perform, or an action
-  reaching rows the button never showed).
+  all), and each already has its own banner leading to its own fix.
+  `LocalRecordingRepository.requeueFailedUploads` agrees on it, except for a
+  missing file found again (ENG-1483).
 - `serverHasRecording({serverId, uploadStatus})` returns true only
   for a non-empty `serverId` whose `uploadStatus` is `uploaded` or
   `verified`; an empty string and a null id are the same "no id" case. Any
@@ -373,9 +332,9 @@ Path: @/lib/features/recording/domain
   recording this device already made and uploaded already has a local row,
   so it takes the *update* branch (which only ever touches `localFilePath`)
   and its flags stay at the `'[]'` default. Second, nothing clears a flag
-  locally when the user fixes what it flagged. `CompleteFichaSheet`
-  ([../presentation/docs.md](../presentation/docs.md)) marks a step done only
-  once it drops out of a fresh `recordingPendencies` read, and every edit
+  locally when the user fixes what it flagged. The page's «Falta» block
+  ([../presentation/docs.md](../presentation/docs.md)) counts only what a
+  fresh `recordingPendencies` read still lists, and every edit
   that reaches the server reloads the entity from the server's response — so
   online this reads as instant progress. **This still holds after ENG-399**,
   though not for the reason it used to: offline no longer stops the entity
@@ -387,9 +346,9 @@ Path: @/lib/features/recording/domain
   unreachable path is `_storeReviewFlags`: it is a no-op when there are no
   server flags to store, and an unreachable write's `reviewFlags` is always
   `null`, so the stale flags the reload reads are untouched —
-  `recordingPendencies` for a server-known recording reads only
-  `reviewFlags`, never the entity's own classification fields, so the step
-  still cannot be checked off without connectivity.
+  `recordingPendencies` for a server-known recording reads
+  `reviewFlags`, minus the fields the row owes while its send is pending
+  (ENG-3610), never the entity's own classification fields.
 - **The entity deliberately drops the persistence internals `lastRetryAt`
   and `md5Hash`.** They are not fields the UI reads, and omitting them means
   a write touching only those produces an *equal* entity, which `.distinct()`
@@ -428,15 +387,7 @@ Path: @/lib/features/recording/domain
   non-owner / null-user matrix without a widget or provider. Do not pull
   Riverpod, Drift, or `BuildContext` into this file — resolve those at
   the call site and pass primitives in.
-- **`upload_status_actions.dart` exists because `RecordingDetailScreen`
-  cannot be pumped in its loaded state in a widget test** — the hero
-  player takes near-unbounded height under the test font (see
-  [../presentation/docs.md](../presentation/docs.md)) — so a predicate
-  that stayed inline on that screen could only be exercised by mounting
-  something the test harness cannot render. Pulling it into a plain
-  function over primitives/an entity is the same move ENG-374 made for
-  `CompleteFichaOverlay`: when the screen a piece of logic lives on is
-  untestable as a whole, the logic moves somewhere it can be tested
-  directly instead of going unverified.
+- **`upload_status_actions.dart` keeps the retry predicate out of the
+  screen** — a plain function over primitives/an entity, tested directly.
 
 Created and maintained by Nori.

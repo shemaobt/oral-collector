@@ -44,11 +44,6 @@ Current app assets total ~23 MB. This inflates your APK/IPA size significantly.
 | File | Current Size | Target Size |
 |------|-------------|-------------|
 | `assets/app_icon.png` | 6.7 MB | < 500 KB |
-| `assets/hero_hands.png` | 4.9 MB | < 300 KB |
-| `assets/hero_listen.png` | 4.5 MB | < 300 KB |
-| `assets/hero_woman.png` | 3.8 MB | < 300 KB |
-| `assets/hero_wide.png` | 1.8 MB | < 200 KB |
-| `assets/hero_heart.png` | 1.7 MB | < 200 KB |
 
 **Steps:**
 

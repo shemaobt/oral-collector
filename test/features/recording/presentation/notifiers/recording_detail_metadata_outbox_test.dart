@@ -24,6 +24,7 @@ import 'package:oral_collector/features/project/presentation/notifiers/stats_sta
 import 'package:oral_collector/features/recording/data/local_recording_to_entity.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
@@ -33,15 +34,14 @@ import 'package:oral_collector/features/recording/domain/repositories/recording_
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/classify_recording_dialog.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/move_category_dialog.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/secondary_classification_fields.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart'
     as storyteller_providers;
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+
+import '../../../../support/signed_in.dart';
 
 const recordingId = 'rec-1';
 
@@ -147,6 +147,7 @@ void main() {
     await repo.insertRecording(
       LocalRecordingsCompanion(
         id: const Value(recordingId),
+        userId: const Value('user-a'),
         projectId: const Value('proj'),
         genreId: const Value('genre-1'),
         subcategoryId: const Value('sub-1'),
@@ -172,6 +173,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        signedInAs('user-a'),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         localRecordingStreamProvider(
           recordingId,
@@ -209,6 +211,10 @@ void main() {
 
       expect(await owed(), {PendingMetadataField.cleaningStatus});
       expect(await outboxStatus(), MetadataSyncStatus.pending);
+      expect(
+        (await repo.getRecordingById(recordingId))!.metadataEditedByUserId,
+        'user-a',
+      );
     });
 
     test('moveCategory owes the category it moved', () async {
@@ -261,6 +267,28 @@ void main() {
           subcategoryId: 'sub-2',
           registerId: 'reg-2',
         ),
+      );
+
+      expect(await owed(), {
+        PendingMetadataField.genre,
+        PendingMetadataField.subcategory,
+        PendingMetadataField.register,
+        PendingMetadataField.secondary,
+      });
+    });
+
+    test('a recording whose create lands while it is classified owes the '
+        'classification', () async {
+      final seen = await seed(serverId: null, uploadStatus: 'local');
+      await repo.updateRecording(
+        recordingId,
+        const LocalRecordingsCompanion(serverId: Value('srv-1')),
+      );
+      final c = makeContainer();
+
+      await notifierOf(c).classify(
+        seen,
+        const ClassifyResult(genreId: 'genre-2', subcategoryId: 'sub-2'),
       );
 
       expect(await owed(), {
@@ -348,14 +376,20 @@ void main() {
       // has, and the drain re-sends a value nobody changed.
       final offline = await seed();
       final c = makeContainer();
-      await notifierOf(c).toggleCleaningStatus(offline);
+      await notifierOf(c).moveCategory(
+        offline,
+        const MoveCategoryResult(genreId: 'genre-2', subcategoryId: 'sub-2'),
+      );
       expect(await owed(), isNotEmpty);
 
       final online = makeContainer(isOnline: true, api: _FakeApiRepo());
       final current = localRecordingToEntity(
         (await repo.getRecordingById(recordingId))!,
       );
-      await notifierOf(online).toggleCleaningStatus(current);
+      await notifierOf(online).moveCategory(
+        current,
+        const MoveCategoryResult(genreId: 'genre-3', subcategoryId: 'sub-3'),
+      );
 
       expect(await owed(), isEmpty);
     });
@@ -407,7 +441,7 @@ void main() {
       // subcategory. Without this the message would promise a send that never
       // happens for the one mutation that reports `savedLocallyOnly` without
       // queuing anything.
-      final queued = await repo.getPendingUploads();
+      final queued = await repo.getPendingUploadsOf('user-a');
       expect(queued.map((r) => r.id), contains(recordingId));
       expect(queued.single.genreId, 'genre-2');
       expect(queued.single.subcategoryId, 'sub-2');

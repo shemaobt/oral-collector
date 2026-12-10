@@ -24,6 +24,8 @@ Future<void> writeFileBytes(String path, Uint8List bytes) async =>
 
 Future<void> deleteFile(String path) async => _store.delete(path);
 
+Future<bool> keepsTestFile() async => _store.keepsTestFile();
+
 /// Web-only, and the native variant throws rather than answering: enumerating
 /// the whole store is a question only the browser build can answer, because
 /// only there is every file in one flat keyspace. Native audio is spread over

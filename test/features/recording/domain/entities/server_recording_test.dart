@@ -42,6 +42,19 @@ void main() {
     expect(explicitNull.description, isNull);
   });
 
+  test('reads the storyteller name, and none from an answer without it', () {
+    final named = ServerRecording.fromJson(
+      baseJson()..['storyteller_name'] = 'Dona Iraci',
+    );
+    final explicitNull = ServerRecording.fromJson(
+      baseJson()..['storyteller_name'] = null,
+    );
+
+    expect(named.storytellerName, 'Dona Iraci');
+    expect(explicitNull.storytellerName, isNull);
+    expect(ServerRecording.fromJson(baseJson()).storytellerName, isNull);
+  });
+
   test(
     'throws a catchable ParseException when file_size_bytes is not a num',
     () {

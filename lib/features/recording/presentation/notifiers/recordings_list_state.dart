@@ -1,21 +1,24 @@
-import '../../../../shared/utils/recording_description.dart';
 import '../../domain/entities/local_recording_entity.dart';
-import '../../domain/entities/local_recording_entity_classification.dart';
+import '../../domain/entities/recording_filter.dart';
 import '../../domain/entities/review_pendency.dart';
+import '../../domain/recording_row_state.dart';
 import '../../domain/upload_refusal.dart';
 
-enum StatusFilter {
-  all,
-  pending,
-  uploaded,
-  needsCleaning,
-  unclassified,
-  missingDescription,
-}
+enum RecordingsView { all, missing, waiting }
+
+bool _isWaiting(LocalRecordingEntity r) =>
+    willSendStatuses.contains(r.uploadStatus);
+
+bool _neverSentAndMissing(LocalRecordingEntity r) =>
+    (r.serverId ?? '').isEmpty && recordingPendencies(r).isNotEmpty;
+
+bool _needsYou(LocalRecordingEntity r) =>
+    recordingRowState(r, recordingActive: false) == RecordingRowState.needsYou;
 
 class RecordingsListState {
   final List<LocalRecordingEntity> recordings;
   final bool isLoading;
+  final bool isRefreshing;
   final bool isLoadingMore;
   final bool hasMore;
 
@@ -31,19 +34,23 @@ class RecordingsListState {
   final String? selectedSubcategoryId;
   final String? selectedStorytellerId;
   final String? selectedUserId;
+  final bool onlyNeedsCleaning;
 
-  /// The pendency the list is narrowed to, or null for no narrowing.
-  ///
-  /// Held as the enum, not the wire code: the server takes one code out of a
-  /// closed set and answers 422 to anything else, so keeping the closed set in
-  /// the type makes a rejected request unrepresentable.
-  final PendencyKind? selectedReviewFlag;
-  final StatusFilter selectedFilter;
   final String searchQuery;
+  final String searchAnswered;
+  final Set<String> leaving;
+  final RecordingsView view;
+  final int? missingOnServer;
+  final int? allOnServer;
+  final List<LocalRecordingEntity> device;
+  final List<LocalRecordingEntity>? unnarrowed;
+  final int? previewCount;
+  final bool searchPending;
 
   const RecordingsListState({
     this.recordings = const [],
     this.isLoading = true,
+    this.isRefreshing = false,
     this.isLoadingMore = false,
     this.hasMore = true,
     this.fetchFailed = false,
@@ -51,14 +58,23 @@ class RecordingsListState {
     this.selectedSubcategoryId,
     this.selectedStorytellerId,
     this.selectedUserId,
-    this.selectedReviewFlag,
-    this.selectedFilter = StatusFilter.all,
+    this.onlyNeedsCleaning = false,
     this.searchQuery = '',
+    this.searchAnswered = '',
+    this.leaving = const {},
+    this.view = RecordingsView.all,
+    this.missingOnServer,
+    this.allOnServer,
+    this.device = const [],
+    this.unnarrowed,
+    this.previewCount,
+    this.searchPending = false,
   });
 
   RecordingsListState copyWith({
     List<LocalRecordingEntity>? recordings,
     bool? isLoading,
+    bool? isRefreshing,
     bool? isLoadingMore,
     bool? hasMore,
     bool? fetchFailed,
@@ -66,18 +82,30 @@ class RecordingsListState {
     String? selectedSubcategoryId,
     String? selectedStorytellerId,
     String? selectedUserId,
-    PendencyKind? selectedReviewFlag,
-    StatusFilter? selectedFilter,
+    bool? onlyNeedsCleaning,
     String? searchQuery,
+    String? searchAnswered,
+    Set<String>? leaving,
+    RecordingsView? view,
+    int? missingOnServer,
+    bool clearMissingOnServer = false,
+    int? allOnServer,
+    bool clearAllOnServer = false,
+    List<LocalRecordingEntity>? device,
+    List<LocalRecordingEntity>? unnarrowed,
+    bool clearUnnarrowed = false,
+    int? previewCount,
+    bool clearPreviewCount = false,
     bool clearGenreId = false,
     bool clearSubcategoryId = false,
     bool clearStorytellerId = false,
     bool clearUserId = false,
-    bool clearReviewFlag = false,
+    bool? searchPending,
   }) {
     return RecordingsListState(
       recordings: recordings ?? this.recordings,
       isLoading: isLoading ?? this.isLoading,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       hasMore: hasMore ?? this.hasMore,
       fetchFailed: fetchFailed ?? this.fetchFailed,
@@ -93,31 +121,121 @@ class RecordingsListState {
       selectedUserId: clearUserId
           ? null
           : (selectedUserId ?? this.selectedUserId),
-      selectedReviewFlag: clearReviewFlag
-          ? null
-          : (selectedReviewFlag ?? this.selectedReviewFlag),
-      selectedFilter: selectedFilter ?? this.selectedFilter,
+      onlyNeedsCleaning: onlyNeedsCleaning ?? this.onlyNeedsCleaning,
       searchQuery: searchQuery ?? this.searchQuery,
+      searchAnswered: searchAnswered ?? this.searchAnswered,
+      leaving: leaving ?? this.leaving,
+      view: view ?? this.view,
+      missingOnServer: clearMissingOnServer
+          ? null
+          : (missingOnServer ?? this.missingOnServer),
+      allOnServer: clearAllOnServer ? null : (allOnServer ?? this.allOnServer),
+      device: device ?? this.device,
+      unnarrowed: clearUnnarrowed ? null : (unnarrowed ?? this.unnarrowed),
+      previewCount: clearPreviewCount
+          ? null
+          : (previewCount ?? this.previewCount),
+      searchPending: searchPending ?? this.searchPending,
     );
   }
 
   int get activeFilterCount {
     var count = 0;
-    if (selectedFilter != StatusFilter.all) count++;
     if (selectedGenreId != null) count++;
     if (selectedSubcategoryId != null) count++;
     if (selectedStorytellerId != null) count++;
     if (selectedUserId != null) count++;
-    if (selectedReviewFlag != null) count++;
+    if (onlyNeedsCleaning) count++;
     return count;
   }
 
+  RecordingsListState withFilter(RecordingFilter filter) => copyWith(
+    selectedGenreId: filter.genreId,
+    clearGenreId: filter.genreId == null,
+    selectedSubcategoryId: filter.subcategoryId,
+    clearSubcategoryId: filter.subcategoryId == null,
+    selectedStorytellerId: filter.storytellerId,
+    clearStorytellerId: filter.storytellerId == null,
+    selectedUserId: filter.userId,
+    clearUserId: filter.userId == null,
+    onlyNeedsCleaning: filter.onlyNeedsCleaning,
+  );
+
+  RecordingFilter get filter => (
+    genreId: selectedGenreId,
+    subcategoryId: selectedSubcategoryId,
+    storytellerId: selectedStorytellerId,
+    userId: selectedUserId,
+    onlyNeedsCleaning: onlyNeedsCleaning,
+  );
+
+  bool isLeaving(LocalRecordingEntity recording) =>
+      leaving.contains(recording.id) || leaving.contains(recording.serverId);
+
+  Iterable<LocalRecordingEntity> get _present =>
+      device.where((r) => !isLeaving(r));
+
+  int? get missingCount => switch (missingOnServer) {
+    null => null,
+    final onServer => onServer + _present.where(_neverSentAndMissing).length,
+  };
+
+  int? get viewTotal => switch (view) {
+    RecordingsView.all => switch (allOnServer) {
+      null => null,
+      final onServer =>
+        onServer + _present.where((r) => (r.serverId ?? '').isEmpty).length,
+    },
+    RecordingsView.missing => missingCount,
+    RecordingsView.waiting => waitingCount,
+  };
+
+  int get waitingCount => _present.where(_isWaiting).length;
+
+  bool _inView(LocalRecordingEntity r) => switch (view) {
+    RecordingsView.all => true,
+    RecordingsView.missing =>
+      r.serverUploadStatus != null || _neverSentAndMissing(r),
+    RecordingsView.waiting => _isWaiting(r),
+  };
+
+  List<LocalRecordingEntity> get _source =>
+      view == RecordingsView.waiting ? device : recordings;
+
+  bool get projectIsEmpty => !fetchFailed && recordings.isEmpty && !narrowed;
+
+  bool get narrowed =>
+      activeFilterCount > 0 ||
+      searchQuery.isNotEmpty ||
+      view != RecordingsView.all;
+
+  bool get viewIsEmpty => !_source.any(_inView);
+
+  bool get loading =>
+      (isLoading || searchPending) && view != RecordingsView.waiting;
+
+  bool get checking => isRefreshing && view != RecordingsView.waiting;
+
+  bool _inBlock(LocalRecordingEntity r) =>
+      view == RecordingsView.all && _needsYou(r) && !isLeaving(r);
+
+  List<LocalRecordingEntity> get needsYou =>
+      filteredRecordings.where(_inBlock).toList();
+
+  List<LocalRecordingEntity> get listed =>
+      filteredRecordings.where((r) => !_inBlock(r)).toList();
+
+  List<LocalRecordingEntity> get shownRecordings =>
+      filteredRecordings.where((r) => !isLeaving(r)).toList();
+
   List<LocalRecordingEntity> get filteredRecordings {
-    var list = recordings;
+    var list = _source.where(_inView).toList();
 
     if (searchQuery.isNotEmpty) {
       final q = searchQuery.toLowerCase();
+      final served = searchAnswered == searchQuery;
       list = list.where((r) {
+        if (served && r.serverUploadStatus != null) return true;
         final title = (r.title ?? '').toLowerCase();
         final desc = (r.description ?? '').toLowerCase();
         return title.contains(q) || desc.contains(q);
@@ -144,40 +262,8 @@ class RecordingsListState {
       list = list.where((r) => r.userId == selectedUserId).toList();
     }
 
-    switch (selectedFilter) {
-      case StatusFilter.all:
-        break;
-      case StatusFilter.pending:
-        list = list
-            .where(
-              (r) =>
-                  r.uploadStatus == 'local' ||
-                  r.uploadStatus == 'failed' ||
-                  r.uploadStatus == 'failed_conflict' ||
-                  r.uploadStatus == 'failed_description' ||
-                  // Out of the upload queue for good (ENG-377), which makes
-                  // this list the only place they can still be seen and acted
-                  // on — the audio is still on the device.
-                  r.uploadStatus == 'failed_exhausted' ||
-                  r.uploadStatus == 'failed_missing_file' ||
-                  isRefusalStatus(r.uploadStatus) ||
-                  r.uploadStatus == 'uploading',
-            )
-            .toList();
-      case StatusFilter.uploaded:
-        list = list
-            .where(
-              (r) => const {'uploaded', 'verified'}.contains(r.uploadStatus),
-            )
-            .toList();
-      case StatusFilter.needsCleaning:
-        list = list.where((r) => r.cleaningStatus == 'needs_cleaning').toList();
-      case StatusFilter.unclassified:
-        list = list.where((r) => r.isUnclassified).toList();
-      case StatusFilter.missingDescription:
-        list = list
-            .where((r) => !isDescriptionSufficient(r.description))
-            .toList();
+    if (onlyNeedsCleaning) {
+      list = list.where((r) => r.cleaningStatus == 'needs_cleaning').toList();
     }
 
     return list;

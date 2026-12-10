@@ -21,6 +21,10 @@
   (ADR-0010). Baseline was already zero, so it shipped enforced at `warning` with
   no `info` staging; the blocking `dart run custom_lint` gate (ENG-158) walls new
   violations app-wide.
+- Update (2026-11-28, ENG-3069): `only_kit_pieces` bans raw Material pieces under `lib/features/` (ADR-0012) at `warning`; the files that reported on that day carry `// ignore_for_file: only_kit_pieces` and lose it when their screen is rebuilt.
+- Update (2026-12-08, ENG-3244): `AppPalettes` and `color_hex.dart`, named
+  below, have left; the genre colours are `GenreColors`
+  (`lib/core/theme/genre_colors.dart`).
 
 ## Context
 

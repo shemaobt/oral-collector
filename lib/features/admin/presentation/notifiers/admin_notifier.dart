@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/util/bounded_concurrency.dart';
-import '../../../genre/domain/entities/genre_update.dart';
 import '../../data/providers.dart';
 import '../../domain/repositories/admin_repository.dart';
 import 'admin_state.dart';
@@ -21,19 +20,22 @@ class AdminNotifier extends Notifier<AdminState> {
   Future<void> fetchAll() async {
     state = state.copyWith(isLoading: true, clearError: true);
 
-    final (stats, projects, genres, cleaningQueue) = await (
+    final (stats, projects, cleaningQueue) = await (
       _guarded(_repo.fetchStats()),
       _guarded(_repo.fetchAllProjects()),
-      _guarded(_repo.fetchAllGenres()),
       _guarded(_repo.fetchCleaningQueue()),
     ).wait;
 
     state = AdminState(
       stats: stats ?? state.stats,
       projects: projects ?? state.projects,
-      genres: genres ?? state.genres,
       cleaningQueue: cleaningQueue ?? state.cleaningQueue,
       isLoading: false,
+      failedParts: {
+        if (stats == null) AdminPart.stats,
+        if (projects == null) AdminPart.projects,
+        if (cleaningQueue == null) AdminPart.cleaningQueue,
+      },
     );
   }
 
@@ -47,16 +49,12 @@ class AdminNotifier extends Notifier<AdminState> {
     }
   }
 
-  Future<bool> triggerClean(String recordingId) async {
-    try {
-      await _repo.triggerClean(recordingId);
-      await refreshCleaningQueue();
-      return true;
-    } on Exception catch (e, st) {
-      _reportUnexpected(e, st);
-      state = state.copyWith(error: e);
-      return false;
-    }
+  List<String> stillQueued(List<String> ids) {
+    final waiting = {for (final r in state.cleaningQueue) r.id};
+    return [
+      for (final id in ids)
+        if (waiting.contains(id)) id,
+    ];
   }
 
   static const _batchCleanConcurrency = 6;
@@ -69,7 +67,8 @@ class AdminNotifier extends Notifier<AdminState> {
         try {
           await _repo.triggerClean(id);
           return true;
-        } on Exception {
+        } on Exception catch (e, st) {
+          _reportUnexpected(e, st);
           return false;
         }
       },
@@ -79,91 +78,8 @@ class AdminNotifier extends Notifier<AdminState> {
     return successCount;
   }
 
-  Future<bool> createGenre({
-    required String name,
-    String? description,
-    String? icon,
-    String? color,
-  }) async {
-    try {
-      await _repo.createGenre(
-        name: name,
-        description: description,
-        icon: icon,
-        color: color,
-      );
-      final genres = await _repo.fetchAllGenres();
-      state = state.copyWith(genres: genres);
-      return true;
-    } on Exception catch (e, st) {
-      _reportUnexpected(e, st);
-      state = state.copyWith(error: e);
-      return false;
-    }
-  }
-
-  Future<bool> updateGenre(String id, GenreUpdate update) async {
-    try {
-      await _repo.updateGenre(id, update);
-      final genres = await _repo.fetchAllGenres();
-      state = state.copyWith(genres: genres);
-      return true;
-    } on Exception catch (e, st) {
-      _reportUnexpected(e, st);
-      state = state.copyWith(error: e);
-      return false;
-    }
-  }
-
-  Future<bool> deleteGenre(String id) async {
-    try {
-      await _repo.deleteGenre(id);
-      final genres = await _repo.fetchAllGenres();
-      state = state.copyWith(genres: genres);
-      return true;
-    } on Exception catch (e, st) {
-      _reportUnexpected(e, st);
-      state = state.copyWith(error: e);
-      return false;
-    }
-  }
-
-  Future<bool> createSubcategory({
-    required String genreId,
-    required String name,
-    String? description,
-  }) async {
-    try {
-      await _repo.createSubcategory(
-        genreId: genreId,
-        name: name,
-        description: description,
-      );
-      final genres = await _repo.fetchAllGenres();
-      state = state.copyWith(genres: genres);
-      return true;
-    } on Exception catch (e, st) {
-      _reportUnexpected(e, st);
-      state = state.copyWith(error: e);
-      return false;
-    }
-  }
-
-  Future<bool> deleteSubcategory(String id) async {
-    try {
-      await _repo.deleteSubcategory(id);
-      final genres = await _repo.fetchAllGenres();
-      state = state.copyWith(genres: genres);
-      return true;
-    } on Exception catch (e, st) {
-      _reportUnexpected(e, st);
-      state = state.copyWith(error: e);
-      return false;
-    }
-  }
-
   // Degrades a failed slot to null so one failing fetch doesn't drop the other
-  // three, while still reporting it to telemetry with its stack.
+  // two, while still reporting it to telemetry with its stack.
   Future<T?> _guarded<T>(Future<T> future) =>
       future.then<T?>((v) => v).catchError((Object e, StackTrace st) {
         _reportUnexpected(e, st);

@@ -50,7 +50,11 @@ Path: @/lib/core/startup
   `restoreSession` has already seeded `currentUser` by then, the **first**
   redirect decision is made on settled auth state.
 - `StartupSplash` builds its own `MediaQuery`/`Directionality`/`Theme`
-  (`AppTheme`, [../theme/](../theme/)) because the router's
+  (`AppTheme`, [../theme/](../theme/)), light or dark by the person's saved
+  choice (`themeModeProvider`) and else by the system. `runAppWithSavedTheme`
+  reads that choice before `runApp`, so the first frame is already right; a
+  store that refuses the read leaves the system's theme and the boot goes on.
+  The splash has its own tree because the router's
   `MaterialApp.router` does not exist yet during the gate. It is deliberately
   **not** a `MaterialApp`: that app's root Navigator reports its `/` route to
   the engine, which on web rewrites the address bar before the router reads it,
@@ -58,12 +62,20 @@ Path: @/lib/core/startup
   lost and a logged-out user landed on `/login`
   ([/test/core/startup/startup_splash_test.dart](../../../test/core/startup/startup_splash_test.dart)).
 
+- `AppFrame` ([./app_frame.dart](app_frame.dart)) wraps the router's
+  `MaterialApp` through its `builder` (ENG-3048). It keeps the app-wide text
+  ceiling of 1.5 and turns `MediaQuery.disableAnimations` on when the phone's
+  «Reduce Motion» (`accessibilityFeatures.reduceMotion`, which Flutter itself
+  ignores) or the browser's `prefers-reduced-motion`
+  ([../web/docs.md](../web/docs.md)) asks for less, so `context.motion` reads
+  zero. Both are followed live. `StartupSplash` sits outside it.
+
 ### Core Implementation
 
 ```
 main.build()
   └─ watch(appStartupProvider)
-       ├─ loading → StartupSplash            (themed spinner, no Navigator)
+       ├─ loading → StartupSplash            (the mark and the name, still; no Navigator)
        ├─ error   → _buildApp()              (logged-out → router sends to /login)
        └─ data    → _buildApp()              (router's first redirect on settled auth)
 
@@ -75,8 +87,10 @@ main bootstrap microtask
 - `appStartupProvider` resolves once and is cached for the app lifetime (non-
   autoDispose `FutureProvider`); `main.dart`'s `build()` watch and the microtask
   `.future` await share that single resolution.
-- `StartupSplash` is a `const` `StatelessWidget` with no logic — a centered
-  `CircularProgressIndicator` on a `Material` in the platform-brightness theme.
+- `StartupSplash` is a `const` `StatelessWidget` with no logic — the app's mark
+  over «Oral Collector», centred and still, on a `Material` in the
+  platform-brightness theme. The name is a literal (it is the same in every
+  language) and is the one thing a screen reader hears; the mark has no label.
 
 ### Things to Know
 

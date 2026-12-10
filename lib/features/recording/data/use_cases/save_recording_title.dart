@@ -2,12 +2,19 @@ import 'package:drift/drift.dart' show Value;
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/api_exception.dart';
-import '../../../../core/errors/app_exception.dart' show ConflictException;
+import '../../../../core/errors/app_exception.dart'
+    show AppException, ConflictException;
 import '../../domain/entities/update_recording_request.dart';
 import '../../domain/repositories/recording_api_repository.dart';
 import '../repositories/local_recording_repository.dart';
 
-enum SaveTitleResult { saved, savedLocallyOnly, noChange, emptyRejected }
+enum SaveTitleResult {
+  saved,
+  savedLocallyOnly,
+  rejected,
+  noChange,
+  emptyRejected,
+}
 
 Future<SaveTitleResult> saveRecordingTitle({
   required String recordingId,
@@ -38,19 +45,35 @@ Future<SaveTitleResult> saveRecordingTitle({
     final id = (serverId != null && serverId.isNotEmpty)
         ? serverId
         : recordingId;
-    await apiRepo.updateRecording(id, UpdateRecordingRequest(title: trimmed));
-    return SaveTitleResult.saved;
+    try {
+      final outcome = await apiRepo.updateRecording(
+        id,
+        UpdateRecordingRequest(title: trimmed),
+      );
+      return outcome.success ? SaveTitleResult.saved : SaveTitleResult.rejected;
+    } on ForbiddenException {
+      rethrow;
+    } on ConflictException {
+      rethrow;
+    } on AppException {
+      return SaveTitleResult.rejected;
+    }
   }
 
-  final localCompanion = LocalRecordingsCompanion(title: Value(trimmed));
+  final localCompanion = LocalRecordingsCompanion(
+    title: Value(trimmed),
+    automaticTitle: const Value(null),
+  );
   final hasServerCopy = serverId != null && serverId.isNotEmpty;
 
   if (isOnline && hasServerCopy) {
+    var taken = true;
     try {
-      await apiRepo.updateRecording(
+      final outcome = await apiRepo.updateRecording(
         serverId,
         UpdateRecordingRequest(title: trimmed),
       );
+      taken = outcome.success;
     } on ForbiddenException {
       rethrow;
     } on ConflictException {
@@ -62,7 +85,7 @@ Future<SaveTitleResult> saveRecordingTitle({
       return SaveTitleResult.savedLocallyOnly;
     }
     await localRepo!.updateRecording(recordingId, localCompanion);
-    return SaveTitleResult.saved;
+    return taken ? SaveTitleResult.saved : SaveTitleResult.rejected;
   }
 
   await localRepo!.updateRecording(recordingId, localCompanion);

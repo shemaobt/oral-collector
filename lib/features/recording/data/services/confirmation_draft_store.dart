@@ -10,20 +10,36 @@ class ConfirmationDraft {
     required this.title,
     required this.description,
     required this.storytellerId,
+    this.genreId,
+    this.subcategoryId,
+    this.registerId,
+    this.sentTitles = const [],
   });
 
   final String title;
   final String description;
   final String? storytellerId;
+  final String? genreId;
+  final String? subcategoryId;
+  final String? registerId;
+  final List<String> sentTitles;
 
   /// Nothing worth surviving a process death.
   bool get isBlank =>
-      title.isEmpty && description.isEmpty && storytellerId == null;
+      title.isEmpty &&
+      description.isEmpty &&
+      storytellerId == null &&
+      genreId == null &&
+      registerId == null;
 
   Map<String, dynamic> _toJson() => {
     'title': title,
     'description': description,
     'storytellerId': storytellerId,
+    'genreId': genreId,
+    'subcategoryId': subcategoryId,
+    'registerId': registerId,
+    'sentTitles': sentTitles,
   };
 
   static ConfirmationDraft? _fromJson(Map<String, dynamic> json) {
@@ -31,6 +47,10 @@ class ConfirmationDraft {
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
       storytellerId: json['storytellerId'] as String?,
+      genreId: json['genreId'] as String?,
+      subcategoryId: json['subcategoryId'] as String?,
+      registerId: json['registerId'] as String?,
+      sentTitles: [...?(json['sentTitles'] as List?)?.cast<String>()],
     );
     return draft.isBlank ? null : draft;
   }
@@ -38,9 +58,12 @@ class ConfirmationDraft {
 
 /// Keeps confirmation-screen drafts alive across the death of the process.
 ///
-/// Keyed by the recording's audio path — the only identity the confirmation
-/// form and the crash-recovery screen already share, on both platforms, and it
-/// carries the instant of creation so it is not reused. A single global key
+/// Keyed by the signed-in person and the recording's audio path. The path is
+/// the only identity the confirmation form and the crash-recovery screen
+/// already share, on both platforms, and it carries the instant of creation so
+/// it is not reused; the person keeps a draft from reaching someone else. A
+/// draft stored before drafts had a person is adopted by whoever reads it
+/// first. A single global key
 /// would survive process death just as well and be strictly worse: the next
 /// recording would open wearing the previous one's title (ENG-518).
 ///
@@ -53,11 +76,18 @@ class ConfirmationDraftStore {
 
   static const _keyPrefix = 'com.shema.oralCollector.confirmation_draft.';
 
-  static String _keyFor(String audioPath) => '$_keyPrefix$audioPath';
+  static String _keyFor(String userId, String audioPath) =>
+      '$_keyPrefix$userId|$audioPath';
 
-  Future<void> write(String audioPath, ConfirmationDraft draft) async {
+  static String _legacyKeyFor(String audioPath) => '$_keyPrefix$audioPath';
+
+  Future<void> write(
+    String userId,
+    String audioPath,
+    ConfirmationDraft draft,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
-    final key = _keyFor(audioPath);
+    final key = _keyFor(userId, audioPath);
     if (draft.isBlank) {
       await prefs.remove(key);
       return;
@@ -65,10 +95,18 @@ class ConfirmationDraftStore {
     await prefs.setString(key, jsonEncode(draft._toJson()));
   }
 
-  Future<ConfirmationDraft?> read(String audioPath) async {
+  Future<ConfirmationDraft?> read(String userId, String audioPath) async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_keyFor(audioPath));
+    final key = _keyFor(userId, audioPath);
+    final legacyKey = _legacyKeyFor(audioPath);
+    final raw = prefs.getString(key) ?? prefs.getString(legacyKey);
     if (raw == null) return null;
+    if (!prefs.containsKey(key)) {
+      // Removed first: a kill in between loses the draft instead of handing it
+      // to the next person.
+      await prefs.remove(legacyKey);
+      await prefs.setString(key, raw);
+    }
     // A draft is disposable: unreadable stored text opens an empty form rather
     // than taking the screen down with it.
     try {
@@ -80,8 +118,8 @@ class ConfirmationDraftStore {
     }
   }
 
-  Future<void> clear(String audioPath) async {
+  Future<void> clear(String userId, String audioPath) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_keyFor(audioPath));
+    await prefs.remove(_keyFor(userId, audioPath));
   }
 }

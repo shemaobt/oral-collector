@@ -24,6 +24,7 @@ import 'package:oral_collector/core/config/upload_retry_policy.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/classification.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
@@ -65,6 +66,12 @@ void main() {
     ).thenAnswer((_) async => 'test-token');
   });
   tearDown(() => db.close());
+
+  Future<void> markPending(
+    String id,
+    Set<PendingMetadataField> fields, {
+    String editedBy = 'user-a',
+  }) => repo.markMetadataPending(id, fields, editedBy: editedBy);
 
   Future<void> seedVerified({
     String id = 'rec-1',
@@ -115,7 +122,10 @@ void main() {
     return (client, log);
   }
 
-  SyncEngineImpl buildEngine(MockClient httpClient) {
+  SyncEngineImpl buildEngine(
+    MockClient httpClient, {
+    String? Function()? signedInUserId,
+  }) {
     final authClient = AuthenticatedClient(
       client: httpClient,
       storage: storage,
@@ -126,6 +136,7 @@ void main() {
       connectivity: connectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
+      signedInUserId: signedInUserId ?? () => 'user-a',
     );
   }
 
@@ -135,9 +146,7 @@ void main() {
   group('the drain carries an edit the server never got', () {
     test('an edit made offline goes up on its own', () async {
       await seedVerified(cleaningStatus: 'needs_cleaning');
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.cleaningStatus,
-      });
+      await markPending('rec-1', {PendingMetadataField.cleaningStatus});
 
       final (client, log) = patchClient();
       await buildEngine(client).processQueue();
@@ -153,9 +162,7 @@ void main() {
       // would overwrite another device's edits with values nobody changed —
       // there is no ETag on this endpoint, so the only defence is a narrow body.
       await seedVerified(cleaningStatus: 'needs_cleaning', title: 'Old Title');
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.cleaningStatus,
-      });
+      await markPending('rec-1', {PendingMetadataField.cleaningStatus});
 
       final (client, log) = patchClient();
       await buildEngine(client).processQueue();
@@ -166,13 +173,9 @@ void main() {
 
     test('reads the latest value, so two edits go up as one', () async {
       await seedVerified(cleaningStatus: 'none');
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.cleaningStatus,
-      });
+      await markPending('rec-1', {PendingMetadataField.cleaningStatus});
       await repo.updateCleaningStatus('rec-1', 'needs_cleaning');
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.cleaningStatus,
-      });
+      await markPending('rec-1', {PendingMetadataField.cleaningStatus});
 
       final (client, log) = patchClient();
       await buildEngine(client).processQueue();
@@ -186,7 +189,7 @@ void main() {
       // All three secondary columns are null, which on this endpoint can only
       // be said with the explicit-null form.
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.secondary});
+      await markPending('rec-1', {PendingMetadataField.secondary});
 
       final (client, log) = patchClient();
       await buildEngine(client).processQueue();
@@ -199,13 +202,28 @@ void main() {
       client.close();
     });
 
+    test('a cleared kind goes up as the no-kind sentinel', () async {
+      await seedVerified();
+      await repo.updateRecording(
+        'rec-1',
+        const LocalRecordingsCompanion(subcategoryId: Value(null)),
+      );
+      await markPending('rec-1', {PendingMetadataField.subcategory});
+
+      final (client, log) = patchClient();
+      await buildEngine(client).processQueue();
+
+      expect(log.only, {'subcategory_id': kUnclassifiedSubcategoryId});
+      client.close();
+    });
+
     test('an owed register goes up as register_id', () async {
       await seedVerified();
       await repo.updateRecording(
         'rec-1',
         const LocalRecordingsCompanion(registerId: Value('formal')),
       );
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.register});
+      await markPending('rec-1', {PendingMetadataField.register});
 
       final (client, log) = patchClient();
       await buildEngine(client).processQueue();
@@ -222,7 +240,7 @@ void main() {
         genreId: 'genre-1',
         registerId: 'formal',
       );
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.secondary});
+      await markPending('rec-1', {PendingMetadataField.secondary});
 
       final (client, log) = patchClient();
       await buildEngine(client).processQueue();
@@ -237,9 +255,7 @@ void main() {
 
     test('stops owing it once it lands, and never resends', () async {
       await seedVerified(cleaningStatus: 'needs_cleaning');
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.cleaningStatus,
-      });
+      await markPending('rec-1', {PendingMetadataField.cleaningStatus});
 
       final (client, log) = patchClient();
       final engine = buildEngine(client);
@@ -249,13 +265,13 @@ void main() {
       expect(log.count, 1, reason: 'the second pass has nothing to send');
       expect((await row()).metadataSyncStatus, MetadataSyncStatus.synced);
       expect((await row()).pendingMetadataJson, '[]');
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
       client.close();
     });
 
     test('stores what the server says the recording still owes', () async {
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       final (client, _) = patchClient(
         body: jsonEncode({
@@ -274,13 +290,86 @@ void main() {
     });
   });
 
+  group('an edit goes up only while who made it is signed in', () {
+    Future<void> seedEditsOfAAndB() async {
+      await seedVerified(id: 'rec-a', serverId: 'srv-a');
+      await seedVerified(id: 'rec-b', serverId: 'srv-b');
+      await markPending('rec-a', {PendingMetadataField.title});
+      await markPending('rec-b', {
+        PendingMetadataField.title,
+      }, editedBy: 'user-b');
+    }
+
+    test('sends the signed-in person\'s edit and leaves the other', () async {
+      await seedEditsOfAAndB();
+      final rowOfB = await row('rec-b');
+
+      final (client, log) = patchClient();
+      await buildEngine(client).processQueue();
+
+      expect(log.paths, ['/api/oc/recordings/srv-a']);
+      expect(await row('rec-b'), rowOfB);
+      client.close();
+    });
+
+    test('with nobody signed in, sends nothing and spends no retry', () async {
+      await seedEditsOfAAndB();
+      final before = [await row('rec-a'), await row('rec-b')];
+
+      final (client, log) = patchClient();
+      await buildEngine(client, signedInUserId: () => null).processQueue();
+
+      expect(log.count, 0);
+      expect([await row('rec-a'), await row('rec-b')], before);
+      client.close();
+    });
+
+    test('stops once the person changes mid-pass', () async {
+      await seedVerified(id: 'rec-1', serverId: 'srv-1');
+      await seedVerified(id: 'rec-2', serverId: 'srv-2');
+      await markPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-2', {PendingMetadataField.title});
+      final second = await row('rec-2');
+      String? signedIn = 'user-a';
+
+      final (client, log) = patchClient(
+        statusByCall: (_) {
+          signedIn = 'user-b';
+          return 200;
+        },
+      );
+      await buildEngine(client, signedInUserId: () => signedIn).processQueue();
+
+      expect(log.paths, ['/api/oc/recordings/srv-1']);
+      expect(await row('rec-2'), second);
+      client.close();
+    });
+
+    test('a second person\'s edit takes the pending one over and both '
+        'changes go up', () async {
+      await seedVerified(title: 'New title');
+      await markPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {
+        PendingMetadataField.description,
+      }, editedBy: 'user-b');
+
+      expect((await row()).metadataEditedByUserId, 'user-b');
+      final (client, log) = patchClient();
+      await buildEngine(client, signedInUserId: () => 'user-b').processQueue();
+
+      expect(log.only, {
+        'title': 'New title',
+        'description': 'a description with enough substance',
+      });
+      client.close();
+    });
+  });
+
   /// ENG-411: the storyteller is the sixth field the drain carries.
   group('the drain carries a change of storyteller', () {
     test('an offline change goes up on its own, alone', () async {
       await seedVerified(storytellerId: 'st-9');
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.storyteller,
-      });
+      await markPending('rec-1', {PendingMetadataField.storyteller});
 
       final (client, log) = patchClient();
       await buildEngine(client).processQueue();
@@ -296,22 +385,26 @@ void main() {
       // A null column would be omitted from the body, and the PATCH would say
       // nothing at all — the server would keep the storyteller the user removed.
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.storyteller,
-      });
+      await markPending('rec-1', {PendingMetadataField.storyteller});
 
-      final (client, log) = patchClient();
+      final bodies = <Map<String, dynamic>>[];
+      final client = MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        bodies.add(body);
+        return body['storyteller_id'] == null
+            ? http.Response('{}', 200)
+            : http.Response('{"detail": "Storyteller not found"}', 404);
+      });
       await buildEngine(client).processQueue();
 
-      expect(log.only, {'storyteller_id': ''});
+      expect(bodies.single, {'storyteller_id': null});
+      expect((await row()).metadataSyncStatus, MetadataSyncStatus.synced);
       client.close();
     });
 
     test('an expired session costs the change no budget', () async {
       await seedVerified(storytellerId: 'st-9');
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.storyteller,
-      });
+      await markPending('rec-1', {PendingMetadataField.storyteller});
 
       final (client, _) = patchClient(status: 401);
       await buildEngine(client).processQueue();
@@ -319,15 +412,13 @@ void main() {
       final r = await row();
       expect(r.metadataSyncStatus, MetadataSyncStatus.pending);
       expect(r.metadataRetryCount, 0);
-      expect(await repo.getPendingMetadataSyncs(), hasLength(1));
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), hasLength(1));
       client.close();
     });
 
     test('and goes up once the session recovers', () async {
       await seedVerified(storytellerId: 'st-9');
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.storyteller,
-      });
+      await markPending('rec-1', {PendingMetadataField.storyteller});
 
       final (client, log) = patchClient(
         statusByCall: (call) => call == 1 ? 401 : 200,
@@ -358,9 +449,7 @@ void main() {
       await storytellers.insertLocal(leilani(temporaryId));
       await storytellers.markUploaded(temporaryId, serverId);
       await seedVerified(storytellerId: temporaryId);
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.storyteller,
-      });
+      await markPending('rec-1', {PendingMetadataField.storyteller});
       await storytellers.upsertAll([leilani(serverId)], 'proj');
 
       final (client, log) = patchClient();
@@ -390,7 +479,7 @@ void main() {
             'rec-1',
             LocalRecordingsCompanion(title: Value(newTitle)),
           );
-          await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+          await markPending('rec-1', {PendingMetadataField.title});
           return http.Response('{}', 200);
         }),
         log,
@@ -402,7 +491,7 @@ void main() {
       // the two apart with nothing left to reconcile them: the server keeps
       // 'Old', the device shows 'Newer', and the row says it owes nothing.
       await seedVerified(title: 'Old');
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       final (client, log) = racingClient('Newer');
       await buildEngine(client).processQueue();
@@ -419,7 +508,7 @@ void main() {
 
     test('goes up on the next pass, at its newer value', () async {
       await seedVerified(title: 'Old');
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
       final (racing, _) = racingClient('Newer');
       await buildEngine(racing).processQueue();
       racing.close();
@@ -436,7 +525,7 @@ void main() {
       // The compare is per field: a racing rename must not keep an unrelated
       // cleaning edit owed and re-sent forever.
       await seedVerified(title: 'Old', cleaningStatus: 'needs_cleaning');
-      await repo.markMetadataPending('rec-1', {
+      await markPending('rec-1', {
         PendingMetadataField.title,
         PendingMetadataField.cleaningStatus,
       });
@@ -454,9 +543,7 @@ void main() {
   group('what ends the attempt for good', () {
     test('a permission refusal is terminal', () async {
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {
-        PendingMetadataField.cleaningStatus,
-      });
+      await markPending('rec-1', {PendingMetadataField.cleaningStatus});
 
       final (client, log) = patchClient(status: 403);
       final engine = buildEngine(client);
@@ -468,13 +555,13 @@ void main() {
         MetadataSyncStatus.failedForbidden,
       );
       expect(log.count, 1, reason: 'insisting cannot grant permission');
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
       client.close();
     });
 
     test('a title clash parks the row where a rename can free it', () async {
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       final (client, log) = patchClient(status: 409);
       final engine = buildEngine(client);
@@ -491,7 +578,7 @@ void main() {
 
     test('a spent budget retires the row', () async {
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       final (client, log) = patchClient(status: 500);
       final engine = buildEngine(client);
@@ -510,7 +597,7 @@ void main() {
         MetadataSyncStatus.failedExhausted,
       );
       expect(log.count, kMaxUploadRetries);
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
       // The edit itself is kept — the user typed it, and the screen reads the
       // row to say what is stuck.
       expect(decodePendingMetadataFields((await row()).pendingMetadataJson), {
@@ -526,11 +613,11 @@ void main() {
       // outbox lives in that row's columns, so it goes too — correctly: there
       // is no recording left to update.
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       await repo.deleteRecording('rec-1');
 
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
     });
 
     test('a 404 retires the row instead of retrying forever', () async {
@@ -541,7 +628,7 @@ void main() {
       // dedicated terminal read would need the status code on
       // `UpdateRecordingOutcome`, which every caller constructs.
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       final (client, log) = patchClient(status: 404);
       final engine = buildEngine(client);
@@ -558,7 +645,7 @@ void main() {
         (await row()).metadataSyncStatus,
         MetadataSyncStatus.failedExhausted,
       );
-      expect(await repo.getPendingMetadataSyncs(), isEmpty);
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), isEmpty);
       client.close();
     });
   });
@@ -569,7 +656,7 @@ void main() {
       // budget that has nothing to do with it, and 401 is how _pushMetadata
       // reports an unreachable server in the first place.
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       final (client, _) = patchClient(status: 401);
       await buildEngine(client).processQueue();
@@ -577,13 +664,13 @@ void main() {
       final r = await row();
       expect(r.metadataSyncStatus, MetadataSyncStatus.pending);
       expect(r.metadataRetryCount, 0);
-      expect(await repo.getPendingMetadataSyncs(), hasLength(1));
+      expect(await repo.getPendingMetadataSyncsOf('user-a'), hasLength(1));
       client.close();
     });
 
     test('a session that recovers lets the edit through', () async {
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       final (client, log) = patchClient(
         statusByCall: (call) => call == 1 ? 401 : 200,
@@ -599,7 +686,7 @@ void main() {
 
     test('a server error spends one retry and then backs off', () async {
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
 
       final (client, log) = patchClient(status: 500);
       final engine = buildEngine(client);
@@ -621,7 +708,7 @@ void main() {
       // decision is "the edit goes up when the connection returns", not "when
       // Wi-Fi returns" — so the edit goes and the audio waits.
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
       await repo.insertRecording(
         LocalRecordingsCompanion(
           id: const Value('rec-audio'),
@@ -651,7 +738,7 @@ void main() {
 
     test('an offline pass sends nothing and keeps the edit owed', () async {
       await seedVerified();
-      await repo.markMetadataPending('rec-1', {PendingMetadataField.title});
+      await markPending('rec-1', {PendingMetadataField.title});
       when(() => connectivity.isOnline).thenAnswer((_) async => false);
 
       final (client, log) = patchClient();

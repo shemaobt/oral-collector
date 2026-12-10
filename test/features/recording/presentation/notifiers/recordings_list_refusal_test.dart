@@ -2,10 +2,8 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
@@ -14,17 +12,17 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
-import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_state.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/recording_card.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
-import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../support/signed_in.dart';
 
 class _MockApi extends Mock implements RecordingApiRepository {}
 
@@ -72,6 +70,8 @@ LocalRecordingsCompanion _publishedRow(
   gcsUrl: Value(gcsUrl),
   uploadedBytes: Value(uploadedBytes),
   cleaningStatus: const Value('none'),
+  userId: const Value('A'),
+  metadataEditedByUserId: const Value('A'),
 );
 
 ServerRecording _serverCopy({String id = _serverId}) => ServerRecording(
@@ -95,6 +95,8 @@ Future<void> _pumpUntil(bool Function() done, {int maxTurns = 200}) async {
 }
 
 void main() {
+  setUpAll(() => registerFallbackValue(noRecordingFilter));
+
   late AppDatabase db;
   late LocalRecordingRepository repo;
   late _MockApi api;
@@ -105,9 +107,7 @@ void main() {
       any(),
       offset: offset,
       limit: any(named: 'limit'),
-      userId: any(named: 'userId'),
-      storytellerId: any(named: 'storytellerId'),
-      reviewFlag: any(named: 'reviewFlag'),
+      filter: any(named: 'filter'),
     ),
   ).thenAnswer((_) async => page);
 
@@ -122,16 +122,10 @@ void main() {
     }
   }
 
-  List<String> filtered(StatusFilter filter) {
-    container
-        .read(recordingsListNotifierProvider.notifier)
-        .setStatusFilter(filter);
-    return container
-        .read(recordingsListNotifierProvider)
-        .filteredRecordings
-        .map((r) => r.id)
-        .toList();
-  }
+  List<String> listed({required bool sent}) => [
+    for (final r in container.read(recordingsListNotifierProvider).recordings)
+      if (const {'uploaded', 'verified'}.contains(r.uploadStatus) == sent) r.id,
+  ];
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -149,6 +143,7 @@ void main() {
 
     container = ProviderContainer(
       overrides: [
+        signedInAs('A'),
         appDatabaseProvider.overrideWithValue(db),
         recordingApiRepositoryProvider.overrideWithValue(api),
         connectivityServiceProvider.overrideWithValue(connectivity),
@@ -185,64 +180,6 @@ void main() {
       .recordings
       .firstWhere((r) => r.id == id)
       .uploadStatus;
-
-  testWidgets(
-    'a published recording whose edit was refused shows the refusal on its list card',
-    (tester) async {
-      await tester.runAsync(() async {
-        await repo.insertRecording(
-          _publishedRow('failed_refused_size_mismatch'),
-        );
-        await loadList();
-      });
-      final card = container
-          .read(recordingsListNotifierProvider)
-          .recordings
-          .single;
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: RecordingCard(
-                recording: card,
-                genreName: 'Folktale',
-                onTap: () {},
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.byIcon(LucideIcons.alertOctagon), findsOneWidget);
-      expect(find.byIcon(LucideIcons.checkCircle2), findsNothing);
-      expect(filtered(StatusFilter.uploaded), isEmpty);
-    },
-  );
-
-  test(
-    'a published recording whose edit was refused appears under the pending filter',
-    () async {
-      await repo.insertRecording(_publishedRow('failed_refused_size_mismatch'));
-      await loadList();
-
-      container
-          .read(recordingsListNotifierProvider.notifier)
-          .setStatusFilter(StatusFilter.pending);
-
-      expect(
-        container
-            .read(recordingsListNotifierProvider)
-            .filteredRecordings
-            .map((r) => r.serverId),
-        [_serverId],
-      );
-    },
-  );
 
   test(
     'a published recording with no refusal on the device keeps the server status in the list',
@@ -313,7 +250,7 @@ void main() {
       await settle();
 
       expect(statusOfId('cached-1'), 'local');
-      expect(filtered(StatusFilter.pending), contains('cached-1'));
+      expect(listed(sent: false), contains('cached-1'));
     },
   );
 
@@ -358,8 +295,8 @@ void main() {
       await repo.resetRetryCount(_localId);
       await settle();
 
-      expect(filtered(StatusFilter.pending), [_serverId]);
-      expect(filtered(StatusFilter.uploaded), isEmpty);
+      expect(listed(sent: false), [_serverId]);
+      expect(listed(sent: true), isEmpty);
     },
   );
 
@@ -371,8 +308,8 @@ void main() {
     await deviceStatus('failed_exhausted');
     await settle();
 
-    expect(filtered(StatusFilter.pending), [_serverId]);
-    expect(filtered(StatusFilter.uploaded), isEmpty);
+    expect(listed(sent: false), [_serverId]);
+    expect(listed(sent: true), isEmpty);
   });
 
   test(
@@ -382,8 +319,8 @@ void main() {
 
       await loadList();
 
-      expect(filtered(StatusFilter.pending), [_serverId]);
-      expect(filtered(StatusFilter.uploaded), isEmpty);
+      expect(listed(sent: false), [_serverId]);
+      expect(listed(sent: true), isEmpty);
     },
   );
 

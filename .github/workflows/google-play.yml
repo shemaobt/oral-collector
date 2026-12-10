@@ -26,7 +26,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.41.5"
+          flutter-version: "3.44.9"
           channel: "stable"
           cache: true
 
@@ -76,7 +76,9 @@ jobs:
       # fails the upload on a duplicate versionCode instead of quietly shipping
       # a number no one chose.
       - name: Build AAB
-        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+        run: |
+          APP_VERSION=$(sed -n 's/^version:[[:space:]]*\([^+]*\).*/\1/p' pubspec.yaml)
+          flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --dart-define=APP_VERSION="$APP_VERSION"
 
       - name: Archive Dart symbols (de-obfuscation maps)
         uses: actions/upload-artifact@v4

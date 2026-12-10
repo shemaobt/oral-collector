@@ -1,5 +1,6 @@
 import '../../../../core/network/api_error_handler.dart';
 import '../../../../core/network/authenticated_client.dart';
+import '../../../../core/network/error_boundary.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/serialization/parse_list.dart';
@@ -25,9 +26,8 @@ class ProjectRepositoryImpl implements ProjectRepository {
     required String name,
     required String code,
   }) async {
-    final response = await _client.post(
-      '/api/languages',
-      body: {'name': name, 'code': code},
+    final response = await guard(
+      () => _client.post('/api/languages', body: {'name': name, 'code': code}),
     );
     return Language.fromJson(decodeObject(response));
   }
@@ -75,7 +75,9 @@ class ProjectRepositoryImpl implements ProjectRepository {
     final body = <String, dynamic>{'name': name, 'language_id': languageId};
     if (description != null) body['description'] = description;
 
-    final response = await _client.post('/api/projects', body: body);
+    final response = await guard(
+      () => _client.post('/api/projects', body: body),
+    );
     return Project.fromJson(decodeObject(response));
   }
 
@@ -107,9 +109,11 @@ class ProjectRepositoryImpl implements ProjectRepository {
     required String email,
     required String role,
   }) async {
-    final response = await _client.post(
-      '/api/oc/projects/$projectId/invites',
-      body: {'email': email, 'role': role},
+    final response = await guard(
+      () => _client.post(
+        '/api/oc/projects/$projectId/invites',
+        body: {'email': email, 'role': role},
+      ),
     );
     guardResponse(response);
     if (response.statusCode != 200 && response.statusCode != 201) {
@@ -119,9 +123,8 @@ class ProjectRepositoryImpl implements ProjectRepository {
 
   @override
   Future<Project> updateProject(String id, ProjectUpdate update) async {
-    final response = await _client.patch(
-      '/api/projects/$id',
-      body: update.toJson(),
+    final response = await guard(
+      () => _client.patch('/api/projects/$id', body: update.toJson()),
     );
     return Project.fromJson(decodeObject(response));
   }

@@ -9,7 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/api_exception.dart';
 import 'package:oral_collector/core/errors/app_exception.dart'
-    show ConflictException;
+    show ConflictException, NetworkException;
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
@@ -48,6 +48,57 @@ void main() {
   });
 
   group('saveRecordingTitle', () {
+    Future<SaveTitleResult> rename({required bool isWeb}) => saveRecordingTitle(
+      recordingId: 'rec-1',
+      currentTitle: 'Old',
+      serverId: 'srv-1',
+      newTitle: 'New',
+      isWeb: isWeb,
+      isOnline: true,
+      apiRepo: apiRepo,
+      localRepo: localRepo,
+    );
+
+    for (final isWeb in [false, true]) {
+      test(
+        'a rename the server does not take is rejected, web: $isWeb',
+        () async {
+          when(
+            () => apiRepo.updateRecording(any(), any()),
+          ).thenAnswer((_) async => (success: false, reviewFlags: null));
+
+          expect(await rename(isWeb: isWeb), SaveTitleResult.rejected);
+          if (isWeb) {
+            verifyNever(() => localRepo.updateRecording('rec-1', any()));
+          } else {
+            verify(() => localRepo.updateRecording('rec-1', any())).called(1);
+          }
+        },
+      );
+    }
+
+    test('on the web, a refusal is not swallowed', () async {
+      when(
+        () => apiRepo.updateRecording(any(), any()),
+      ).thenThrow(const ForbiddenException());
+
+      await expectLater(
+        rename(isWeb: true),
+        throwsA(isA<ForbiddenException>()),
+      );
+    });
+
+    test(
+      'on the web, a rename that does not get through is rejected',
+      () async {
+        when(
+          () => apiRepo.updateRecording(any(), any()),
+        ).thenThrow(const NetworkException());
+
+        expect(await rename(isWeb: true), SaveTitleResult.rejected);
+      },
+    );
+
     test('returns emptyRejected when title is empty', () async {
       final result = await saveRecordingTitle(
         recordingId: 'rec-1',
@@ -302,6 +353,44 @@ void main() {
         expect((await realLocalRepo.getRecordingById('rec-1'))!.title, 'Old');
       },
     );
+
+    test('on mobile, a renamed automatic name becomes the person\'s', () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final realLocalRepo = LocalRecordingRepository(db);
+      await realLocalRepo.insertRecording(
+        LocalRecordingsCompanion(
+          id: const Value('rec-1'),
+          projectId: const Value('proj-1'),
+          genreId: const Value('genre-1'),
+          title: const Value('23 Nov, 14:32'),
+          automaticTitle: const Value('23 Nov, 14:32'),
+          localFilePath: const Value('/tmp/rec-1.m4a'),
+          recordedAt: Value(DateTime.utc(2026, 11, 23, 14, 32)),
+        ),
+      );
+
+      await saveRecordingTitle(
+        recordingId: 'rec-1',
+        currentTitle: '23 Nov, 14:32',
+        serverId: null,
+        newTitle: 'Grandma story',
+        isWeb: false,
+        isOnline: true,
+        apiRepo: apiRepo,
+        localRepo: realLocalRepo,
+      );
+
+      final renamed = await realLocalRepo.renameAutomaticTitle(
+        'rec-1',
+        '23 Nov, 14:32:07',
+      );
+
+      final row = (await realLocalRepo.getRecordingById('rec-1'))!;
+      expect(renamed, isFalse);
+      expect(row.title, 'Grandma story');
+      expect(row.automaticTitle, isNull);
+    });
 
     test(
       'on mobile, writes the trimmed title into the local DB companion',

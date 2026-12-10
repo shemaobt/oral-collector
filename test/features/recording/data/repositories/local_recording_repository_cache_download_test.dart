@@ -43,6 +43,7 @@ void main() {
     int? splitSegmentCount,
     String localFilePath = '',
     List<ReviewFlag> reviewFlags = const [],
+    DateTime? uploadedAt,
   }) {
     final now = DateTime.utc(2026, 5, 1, 10);
     return LocalRecordingEntity(
@@ -74,8 +75,26 @@ void main() {
       splitIndex: splitIndex,
       splitSegmentCount: splitSegmentCount,
       reviewFlags: reviewFlags,
+      uploadedAt: uploadedAt,
     );
   }
+
+  test('keeps the server\'s send time, and a download that has none leaves '
+      'it', () async {
+    for (final (sentAt, kept) in [
+      (DateTime.utc(2026, 5, 2), DateTime.utc(2026, 5, 2)),
+      (DateTime.utc(2026, 5, 3), DateTime.utc(2026, 5, 3)),
+      (null, DateTime.utc(2026, 5, 3)),
+    ]) {
+      await repo.cacheDownloadedAudio(
+        recording: buildIncoming(uploadedAt: sentAt),
+        localFilePath: '/local/cache/rec-1.m4a',
+      );
+
+      final saved = await repo.getRecordingById('rec-1');
+      expect(saved!.uploadedAt!.toUtc(), kept);
+    }
+  });
 
   test('persists every metadata field when the recording is not yet local '
       '(reproduces ENG-64)', () async {

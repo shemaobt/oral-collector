@@ -8,8 +8,11 @@ import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/pending_metadata_field.dart';
 import '../../domain/entities/review_flag.dart';
 import '../../domain/upload_refusal.dart';
+import '../../domain/upload_stop_cause.dart';
 import '../local_recording_entity_to_companion.dart';
 import '../local_recording_to_entity.dart';
+import '../recording_file_path.dart';
+import '../shown_to.dart';
 
 /// The columns that put a row back in the upload queue.
 ///
@@ -23,7 +26,17 @@ const _requeueCompanion = LocalRecordingsCompanion(
   uploadStatus: Value('local'),
   retryCount: Value(0),
   lastRetryAt: Value(null),
+  uploadStopCause: Value(null),
 );
+
+const _missingFile = 'failed_missing_file';
+
+bool owesAudio(LocalRecording row) => decodePendingMetadataFields(
+  row.pendingMetadataJson,
+).contains(PendingMetadataField.audio);
+
+String? uploadSenderOf(LocalRecording row) =>
+    owesAudio(row) ? null : row.userId;
 
 class LocalRecordingRepository {
   final AppDatabase _db;
@@ -57,6 +70,22 @@ class LocalRecordingRepository {
         .get();
   }
 
+  Future<List<String>> latestStorytellerIds(String projectId) async {
+    final t = _db.localRecordings;
+    final latest = t.recordedAt.max();
+    final query = _db.selectOnly(t)
+      ..addColumns([t.storytellerId, latest])
+      ..where(
+        t.projectId.equals(projectId) &
+            t.storytellerId.isNotNull() &
+            t.id.isNotExp(t.serverId),
+      )
+      ..groupBy([t.storytellerId])
+      ..orderBy([OrderingTerm.desc(latest)]);
+    final rows = await query.get();
+    return [for (final row in rows) row.read(t.storytellerId)!];
+  }
+
   Future<LocalRecording?> getRecordingById(String id) async {
     return (_db.select(
       _db.localRecordings,
@@ -88,10 +117,13 @@ class LocalRecordingRepository {
   /// Watches a single recording as the row-decoupled domain entity. Maps before
   /// `.distinct()` so dedup runs on [LocalRecordingEntity]'s value equality —
   /// the detail watch stream consumes this (ENG-199/ENG-200). See ENG-195.
-  Stream<LocalRecordingEntity?> watchRecordingEntityById(String id) {
+  Stream<LocalRecordingEntity?> watchRecordingEntityById(
+    String id,
+    String? viewerId,
+  ) {
     return (_db.select(_db.localRecordings)..where((t) => t.id.equals(id)))
         .watchSingleOrNull()
-        .map((row) => row == null ? null : _fromRow(row))
+        .map((row) => row == null ? null : entityShownTo(row, viewerId))
         .distinct();
   }
 
@@ -101,6 +133,14 @@ class LocalRecordingRepository {
     )..where((t) => t.id.equals(id))).write(data);
     return rows > 0;
   }
+
+  Future<bool> updateRecordingIfUnchanged(
+    LocalRecording seen,
+    LocalRecordingsCompanion data,
+  ) => _db.transaction(() async {
+    if (await getRecordingById(seen.id) != seen) return false;
+    return updateRecording(seen.id, data);
+  });
 
   // Typed classification/metadata writes (ENG-194): the detail screen used to
   // build these companions inline in the presentation layer. The null handling
@@ -117,6 +157,15 @@ class LocalRecordingRepository {
             : Value(storytellerId),
       ),
     );
+  }
+
+  Future<bool> dropStoryteller(String id, Set<String> storytellerIds) async {
+    final rows =
+        await (_db.update(_db.localRecordings)..where(
+              (t) => t.id.equals(id) & t.storytellerId.isIn(storytellerIds),
+            ))
+            .write(const LocalRecordingsCompanion(storytellerId: Value(null)));
+    return rows > 0;
   }
 
   Future<bool> updateDescription(String id, String description) {
@@ -213,6 +262,12 @@ class LocalRecordingRepository {
         .write(LocalRecordingsCompanion(storytellerId: Value(toId)));
   }
 
+  Future<int> clearStoryteller(List<String> storytellerIds) {
+    return (_db.update(_db.localRecordings)
+          ..where((t) => t.storytellerId.isIn(storytellerIds)))
+        .write(const LocalRecordingsCompanion(storytellerId: Value(null)));
+  }
+
   Future<bool> deleteRecording(String id) async {
     final rows = await (_db.delete(
       _db.localRecordings,
@@ -220,30 +275,67 @@ class LocalRecordingRepository {
     return rows > 0;
   }
 
-  Future<List<LocalRecording>> getPendingUploads() async {
-    return (_db.select(_db.localRecordings)
-          ..where(
-            (t) =>
-                t.uploadStatus.equals('local') |
-                t.uploadStatus.equals('failed') |
-                t.uploadStatus.equals('uploading'),
-          )
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.createdAt),
-            (t) => OrderingTerm.asc(t.id),
-          ]))
-        .get();
+  Future<bool> deleteRecordingIfSent(String id, String serverId) async {
+    final rows =
+        await (_db.delete(_db.localRecordings)..where(
+              (t) =>
+                  t.id.equals(id) &
+                  t.serverId.equals(serverId) &
+                  t.uploadStatus.isIn(const ['uploaded', 'verified']),
+            ))
+            .go();
+    return rows > 0;
   }
 
-  Future<List<LocalRecording>> getPendingWebUploads() async {
-    return (_db.select(_db.localRecordings)
-          ..where((t) => t.uploadStatus.equals('web_uploading'))
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.createdAt),
-            (t) => OrderingTerm.asc(t.id),
-          ]))
-        .get();
+  Future<List<LocalRecording>> getPendingUploadsOf(String? userId) async {
+    if (userId == null) return [];
+    final rows =
+        await (_db.select(_db.localRecordings)
+              ..where(
+                (t) =>
+                    t.uploadStatus.isIn(willSendStatuses) &
+                    t.userId.equals(userId),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.createdAt),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
+    return rows.where((r) => uploadSenderOf(r) == userId).toList();
   }
+
+  Future<int> countUnsentOf(String userId) async {
+    final count = _db.localRecordings.id.count();
+    final row =
+        await (_db.selectOnly(_db.localRecordings)
+              ..addColumns([count])
+              ..where(
+                _db.localRecordings.userId.equals(userId) &
+                    _db.localRecordings.uploadStatus.isIn({
+                      ...willSendStatuses,
+                      ...stoppedUploadStatuses,
+                    }),
+              ))
+            .getSingle();
+    return row.read(count) ?? 0;
+  }
+
+  Stream<void> watchChanges() =>
+      _db.tableUpdates(TableUpdateQuery.onTable(_db.localRecordings));
+
+  Future<List<LocalRecording>> getPendingWebUploads() =>
+      _pendingWebUploads().get();
+
+  Stream<List<LocalRecording>> watchPendingWebUploads() =>
+      _pendingWebUploads().watch();
+
+  SimpleSelectStatement<$LocalRecordingsTable, LocalRecording>
+  _pendingWebUploads() => _db.select(_db.localRecordings)
+    ..where((t) => t.uploadStatus.equals('web_uploading'))
+    ..orderBy([
+      (t) => OrderingTerm.asc(t.createdAt),
+      (t) => OrderingTerm.asc(t.id),
+    ]);
 
   /// Where the audio of every upload waiting to resume is stored.
   ///
@@ -259,24 +351,22 @@ class LocalRecordingRepository {
         .toSet();
   }
 
-  /// Recordings of [projectId] the server does not have yet, counted once each.
+  /// Recordings of [projectId] owned by [userId] that the server does not have
+  /// yet, counted once each.
   ///
-  /// The home total used to add `getPendingUploads` to
+  /// The home total used to add the upload queue to
   /// [getLocalUnclassifiedStats]; those sets overlap (a `local` unclassified row
   /// is in both) and together still miss the terminal `failed_*` states, which
   /// are neither retryable nor unclassified. See ENG-355.
   Future<({int count, double durationSeconds})> getLocalOnlyStats(
     String projectId,
+    String userId,
   ) async {
     final countExpr = _db.localRecordings.id.count();
     final durationExpr = _db.localRecordings.durationSeconds.sum();
     final query = _db.selectOnly(_db.localRecordings)
       ..addColumns([countExpr, durationExpr])
-      ..where(
-        _db.localRecordings.projectId.equals(projectId) &
-            _db.localRecordings.uploadStatus.equals('uploaded').not() &
-            _db.localRecordings.uploadStatus.equals('verified').not(),
-      );
+      ..where(_onlyOnDevice(projectId, userId));
     final row = await query.getSingle();
     return (
       count: row.read(countExpr) ?? 0,
@@ -284,8 +374,31 @@ class LocalRecordingRepository {
     );
   }
 
+  Future<Map<String, double>> getLocalOnlySecondsByGenre(
+    String projectId,
+    String userId,
+  ) async {
+    final genreId = _db.localRecordings.genreId;
+    final durationExpr = _db.localRecordings.durationSeconds.sum();
+    final query = _db.selectOnly(_db.localRecordings)
+      ..addColumns([genreId, durationExpr])
+      ..where(_onlyOnDevice(projectId, userId))
+      ..groupBy([genreId]);
+    return {
+      for (final row in await query.get())
+        row.read(genreId)!: row.read(durationExpr) ?? 0.0,
+    };
+  }
+
+  Expression<bool> _onlyOnDevice(String projectId, String userId) =>
+      _db.localRecordings.projectId.equals(projectId) &
+      _db.localRecordings.userId.equals(userId) &
+      _db.localRecordings.uploadStatus.equals('uploaded').not() &
+      _db.localRecordings.uploadStatus.equals('verified').not();
+
   Future<({int count, double durationSeconds})> getLocalUnclassifiedStats(
     String projectId,
+    String userId,
   ) async {
     final countExpr = _db.localRecordings.id.count();
     final durationExpr = _db.localRecordings.durationSeconds.sum();
@@ -293,6 +406,7 @@ class LocalRecordingRepository {
       ..addColumns([countExpr, durationExpr])
       ..where(
         _db.localRecordings.projectId.equals(projectId) &
+            _db.localRecordings.userId.equals(userId) &
             (_db.localRecordings.genreId.equals(kUnclassifiedGenreId) |
                 _db.localRecordings.registerId.isNull()) &
             _db.localRecordings.uploadStatus.equals('uploaded').not() &
@@ -305,12 +419,57 @@ class LocalRecordingRepository {
     );
   }
 
+  Expression<bool> get _parkedForMissingDescription =>
+      _db.localRecordings.uploadStatus.equals('failed_description') &
+      (_db.localRecordings.description.isNull() |
+          _db.localRecordings.description.trim().equals(''));
+
+  Future<List<String>> getStoppedUploadIds(
+    String projectId,
+    String userId,
+  ) async {
+    final rows =
+        await (_db.selectOnly(_db.localRecordings)
+              ..addColumns([_db.localRecordings.id])
+              ..where(
+                _db.localRecordings.projectId.equals(projectId) &
+                    _db.localRecordings.userId.equals(userId) &
+                    _db.localRecordings.uploadStatus.isIn(
+                      stoppedUploadStatuses,
+                    ) &
+                    _parkedForMissingDescription.not(),
+              ))
+            .get();
+    return [for (final row in rows) row.read(_db.localRecordings.id)!];
+  }
+
+  Future<int> countLocalNeedingDetails(String projectId, String userId) async {
+    final countExpr = _db.localRecordings.id.count();
+    final query = _db.selectOnly(_db.localRecordings)
+      ..addColumns([countExpr])
+      ..where(
+        _db.localRecordings.projectId.equals(projectId) &
+            _db.localRecordings.userId.equals(userId) &
+            (_db.localRecordings.genreId.equals(kUnclassifiedGenreId) |
+                _db.localRecordings.registerId.isNull() |
+                _db.localRecordings.reviewFlagsJson.equals('[]').not() |
+                _parkedForMissingDescription) &
+            _db.localRecordings.uploadStatus.equals('uploaded').not() &
+            _db.localRecordings.uploadStatus.equals('verified').not(),
+      );
+    final row = await query.getSingle();
+    return row.read(countExpr) ?? 0;
+  }
+
   Future<bool> markAsUploading(String id) async {
     final rows =
         await (_db.update(
           _db.localRecordings,
         )..where((t) => t.id.equals(id))).write(
-          const LocalRecordingsCompanion(uploadStatus: Value('uploading')),
+          const LocalRecordingsCompanion(
+            uploadStatus: Value('uploading'),
+            uploadStopCause: Value(null),
+          ),
         );
     return rows > 0;
   }
@@ -319,6 +478,7 @@ class LocalRecordingRepository {
     String id,
     String serverId,
     String? gcsUrl,
+    DateTime uploadedAt,
   ) async {
     final rows =
         await (_db.update(
@@ -328,6 +488,8 @@ class LocalRecordingRepository {
             uploadStatus: const Value('uploaded'),
             serverId: Value(serverId),
             gcsUrl: Value(gcsUrl),
+            uploadedAt: Value(uploadedAt),
+            uploadStopCause: const Value(null),
           ),
         );
     return rows > 0;
@@ -364,8 +526,8 @@ class LocalRecordingRepository {
     return (_db.delete(_db.localRecordings)..where((t) => t.id.isIn(ids))).go();
   }
 
-  /// Hands every retryable failure in [projectId] back to the upload queue, as
-  /// one write. Returns how many rows moved.
+  /// Hands every retryable failure [userId] left in [projectId] back to the
+  /// upload queue, as one write. Returns how many rows moved.
   ///
   /// This replaced a hard delete (ENG-404): a failed upload is by definition
   /// one the server never received, so the audio exists only here and deleting
@@ -377,17 +539,55 @@ class LocalRecordingRepository {
   /// passes against a guard that admits one.
   ///
   /// Scoped to the statuses a bare retry can still move: the two budget
-  /// failures and the server's refusals of the audio. `failed_conflict`
-  /// and `failed_description` would be refused identically until the user
-  /// fixes the title or the description; `failed_missing_file` has no audio
-  /// left to send. Each has its own banner leading to its own way out.
-  Future<int> requeueFailedUploads(String projectId) async {
+  /// failures, the server's refusals of the audio, and a missing file that is
+  /// back ([requeueFilesBackOf]). `failed_conflict` and `failed_description`
+  /// would be refused identically until the user fixes the title or the
+  /// description. Each has its own banner leading to its own way out.
+  Future<int> requeueFailedUploads(String projectId, String userId) async {
+    final filesBack = await requeueFilesBackOf(userId, projectId: projectId);
+    final failures =
+        await (_db.update(_db.localRecordings)..where(
+              (t) =>
+                  t.projectId.equals(projectId) &
+                  t.userId.equals(userId) &
+                  (t.uploadStatus.equals('failed') |
+                      t.uploadStatus.equals('failed_exhausted') |
+                      t.uploadStatus.isIn(refusalStatuses)),
+            ))
+            .write(_requeueCompanion);
+    return filesBack + failures;
+  }
+
+  Future<int> requeueFilesBackOf(String? userId, {String? projectId}) async {
+    if (userId == null) return 0;
+    final parked =
+        await (_db.select(_db.localRecordings)..where(
+              (t) =>
+                  t.uploadStatus.equals(_missingFile) &
+                  t.userId.equals(userId) &
+                  (projectId == null
+                      ? const Constant(true)
+                      : t.projectId.equals(projectId)),
+            ))
+            .get();
+    var requeued = 0;
+    for (final row in parked.where((r) => uploadSenderOf(r) == userId)) {
+      if (await resolveRecordingFile(row.localFilePath) == null) continue;
+      requeued +=
+          await (_db.update(_db.localRecordings)..where(
+                (t) =>
+                    t.id.equals(row.id) & t.uploadStatus.equals(_missingFile),
+              ))
+              .write(_requeueCompanion);
+    }
+    return requeued;
+  }
+
+  Future<int> requeueExhaustedOf(String userId) {
     return (_db.update(_db.localRecordings)..where(
           (t) =>
-              t.projectId.equals(projectId) &
-              (t.uploadStatus.equals('failed') |
-                  t.uploadStatus.equals('failed_exhausted') |
-                  t.uploadStatus.isIn(refusalStatuses)),
+              t.userId.equals(userId) &
+              t.uploadStatus.equals('failed_exhausted'),
         ))
         .write(_requeueCompanion);
   }
@@ -411,6 +611,23 @@ class LocalRecordingRepository {
           ..where((t) => t.uploadStatus.equals('uploading')))
         .write(const LocalRecordingsCompanion(uploadStatus: Value('local')));
   }
+
+  Future<void> claimUnowned(String userId) => _db.transaction(() async {
+    await (_db.update(_db.localRecordings)..where(
+          (t) =>
+              t.userId.isNull() &
+              t.uploadStatus.isIn(const ['uploaded', 'verified']).not(),
+        ))
+        .write(LocalRecordingsCompanion(userId: Value(userId)));
+    await (_db.update(_db.localRecordings)..where(
+          (t) =>
+              t.metadataEditedByUserId.isNull() &
+              t.metadataSyncStatus.equals(MetadataSyncStatus.synced).not() &
+              t.serverId.isNotNull() &
+              t.serverId.equals('').not(),
+        ))
+        .write(LocalRecordingsCompanion(metadataEditedByUserId: Value(userId)));
+  });
 
   /// Stores what the server says the recording still owes (ENG-379).
   ///
@@ -443,8 +660,9 @@ class LocalRecordingRepository {
   /// recording cannot drop one another's field.
   Future<void> markMetadataPending(
     String id,
-    Set<PendingMetadataField> fields,
-  ) async {
+    Set<PendingMetadataField> fields, {
+    required String? editedBy,
+  }) async {
     if (fields.isEmpty) return;
     await _db.transaction(() async {
       final row = await getRecordingById(id);
@@ -458,9 +676,21 @@ class LocalRecordingRepository {
           metadataSyncStatus: const Value(MetadataSyncStatus.pending),
           metadataRetryCount: const Value(0),
           metadataLastRetryAt: const Value(null),
+          metadataEditedByUserId: Value(editedBy),
         ),
       );
     });
+  }
+
+  Future<bool> oweEditsSince(
+    LocalRecording sent, {
+    required String? editedBy,
+  }) async {
+    final now = await getRecordingById(sent.id);
+    if (now == null) return false;
+    final edited = _editedBetween(sent, now);
+    await markMetadataPending(sent.id, edited, editedBy: editedBy);
+    return edited.isNotEmpty;
   }
 
   /// Drops [fields] from what the row owes — the server just took them. Leaves
@@ -531,7 +761,11 @@ class LocalRecordingRepository {
       row.secondaryRegisterId,
     ),
     PendingMetadataField.cleaningStatus => row.cleaningStatus,
-    PendingMetadataField.audio => (row.durationSeconds, row.fileSizeBytes),
+    PendingMetadataField.audio => (
+      row.durationSeconds,
+      row.fileSizeBytes,
+      row.localFilePath,
+    ),
     PendingMetadataField.storyteller => row.storytellerId,
   };
 
@@ -584,9 +818,12 @@ class LocalRecordingRepository {
   /// `watch` over this table re-runs on every unrelated write — an upload's
   /// byte counter among them — and each of those would otherwise rebuild the
   /// whole list.
-  Stream<Map<String, MetadataOutboxEntry>> watchMetadataOutbox() {
+  Stream<Map<String, MetadataOutboxEntry>> watchMetadataOutbox(String? userId) {
+    if (userId == null) return Stream.value(const {});
     return (_db.select(_db.localRecordings)..where(
-          (t) => t.metadataSyncStatus.equals(MetadataSyncStatus.synced).not(),
+          (t) =>
+              _changedBy(t, userId) &
+              t.metadataSyncStatus.equals(MetadataSyncStatus.synced).not(),
         ))
         .watch()
         .map((rows) => _keyedByBothIds(rows, _outboxEntry))
@@ -597,18 +834,23 @@ class LocalRecordingRepository {
   /// audio the server has not confirmed, keyed by both ids like
   /// [watchMetadataOutbox]. The server lists only uploaded recordings, so a row
   /// here that matches a listed copy is a resend; a first upload in flight
-  /// matches none. The list shows the server's copy, and a refused, queued or
+  /// matches only the device's own row. The list shows the server's copy, and a refused, queued or
   /// failed resend leaves that copy untouched.
-  Stream<Map<String, UnsettledUpload>> watchUnsettledUploads() {
+  Stream<Map<String, UnsettledUpload>> watchUnsettledUploads(String? userId) {
+    if (userId == null) return Stream.value(const {});
     return (_db.select(_db.localRecordings)..where(
           (t) =>
-              t.serverId.isNotNull() &
+              _changedBy(t, userId) &
               t.uploadStatus.isIn(const ['uploaded', 'verified']).not(),
         ))
         .watch()
         .map((rows) => _keyedByBothIds(rows, _unsettledUpload))
         .distinct(_sameEntries);
   }
+
+  static Expression<bool> _changedBy($LocalRecordingsTable t, String userId) =>
+      t.metadataEditedByUserId.equals(userId) |
+      (t.metadataEditedByUserId.isNull() & t.userId.equals(userId));
 
   static Map<String, V> _keyedByBothIds<V>(
     List<LocalRecording> rows,
@@ -647,14 +889,16 @@ class LocalRecordingRepository {
   /// The `serverId` clause is the correctness condition, not a defence: without
   /// one there is nothing to PATCH, because the recording's metadata rides along
   /// on the upload's create call instead. Ordering matches
-  /// [getPendingUploads] — `createdAt` is enqueue time, `id` the tiebreaker.
-  Future<List<LocalRecording>> getPendingMetadataSyncs() async {
+  /// [getPendingUploadsOf] — `createdAt` is enqueue time, `id` the tiebreaker.
+  Future<List<LocalRecording>> getPendingMetadataSyncsOf(String? userId) async {
+    if (userId == null) return [];
     return (_db.select(_db.localRecordings)
           ..where(
             (t) =>
                 t.metadataSyncStatus.equals(MetadataSyncStatus.pending) &
                 t.serverId.isNotNull() &
-                t.serverId.equals('').not(),
+                t.serverId.equals('').not() &
+                t.metadataEditedByUserId.equals(userId),
           )
           ..orderBy([
             (t) => OrderingTerm.asc(t.createdAt),
@@ -775,6 +1019,7 @@ class LocalRecordingRepository {
           LocalRecordingsCompanion(
             localFilePath: Value(localFilePath),
             reviewFlagsJson: Value(encodeReviewFlags(recording.reviewFlags)),
+            uploadedAt: Value.absentIfNull(recording.uploadedAt),
           ),
         );
       } else {
@@ -813,6 +1058,7 @@ class LocalRecordingRepository {
                 reviewFlagsJson: Value(
                   encodeReviewFlags(recording.reviewFlags),
                 ),
+                uploadedAt: Value(recording.uploadedAt),
               ),
             );
       }
@@ -868,6 +1114,7 @@ class LocalRecordingRepository {
     required double newDurationSeconds,
     required int newFileSizeBytes,
     String? newFormat,
+    required String? editedBy,
   }) async {
     return _db.transaction(() async {
       final row = await getRecordingById(recordingId);
@@ -881,7 +1128,9 @@ class LocalRecordingRepository {
         newFormat: onServer ? null : newFormat,
       );
       if (onServer) {
-        await markMetadataPending(recordingId, {PendingMetadataField.audio});
+        await markMetadataPending(recordingId, {
+          PendingMetadataField.audio,
+        }, editedBy: editedBy);
       }
       return true;
     });
@@ -901,10 +1150,7 @@ class LocalRecordingRepository {
       if (secondaryEqualsPrimary(
         primaryRegisterId: _effective(seg.registerOverride, parent.registerId),
         primaryGenreId: _effective(seg.genreOverride, parent.genreId),
-        primarySubcategoryId: _effective(
-          seg.subcategoryOverride,
-          parent.subcategoryId,
-        ),
+        primarySubcategoryId: _subcategoryOf(seg, parent),
         secondaryRegisterId: parent.secondaryRegisterId,
         secondaryGenreId: parent.secondaryGenreId,
         secondarySubcategoryId: parent.secondarySubcategoryId,
@@ -917,6 +1163,14 @@ class LocalRecordingRepository {
   static String? _effective(String? override, String? inherited) =>
       (override != null && override.isNotEmpty) ? override : inherited;
 
+  static String? _subcategoryOf(
+    SplitSegmentSpec segment,
+    LocalRecordingEntity parent,
+  ) => _effective(
+    segment.subcategoryOverride,
+    (segment.genreOverride ?? '').isEmpty ? parent.subcategoryId : null,
+  );
+
   /// Atomically replaces [parent] with its split children: inserts one child
   /// row per segment and deletes the parent row in a single transaction, so a
   /// partial failure can never leave orphaned children alongside a surviving
@@ -924,10 +1178,16 @@ class LocalRecordingRepository {
   Future<List<String>> splitRecordingReplacingParent({
     required LocalRecordingEntity parent,
     required List<SplitSegmentSpec> segments,
+    required String? owner,
   }) async {
     _assertNoSecondaryCollision(parent, segments);
     return _db.transaction(() async {
-      final ids = await _insertSplitChildren(parent, segments);
+      final ids = await _insertSplitChildren(
+        parent,
+        segments,
+        owner,
+        asParts: true,
+      );
       await (_db.delete(
         _db.localRecordings,
       )..where((t) => t.id.equals(parent.id))).go();
@@ -940,7 +1200,9 @@ class LocalRecordingRepository {
     required SplitSegmentSpec recording,
   }) async {
     _assertNoSecondaryCollision(parent, [recording]);
-    await _db.transaction(() => _insertSplitChildren(parent, [recording]));
+    await _db.transaction(
+      () => _insertSplitChildren(parent, [recording], parent.userId),
+    );
   }
 
   /// Inserts one child row per segment, propagating parent metadata per the
@@ -949,9 +1211,11 @@ class LocalRecordingRepository {
   Future<List<String>> _insertSplitChildren(
     LocalRecordingEntity parent,
     List<SplitSegmentSpec> segments,
-  ) async {
+    String? owner, {
+    bool asParts = false,
+  }) async {
     final ids = <String>[];
-    for (final seg in segments) {
+    for (final (index, seg) in segments.indexed) {
       await _db
           .into(_db.localRecordings)
           .insert(
@@ -963,11 +1227,7 @@ class LocalRecordingRepository {
                     ? seg.genreOverride!
                     : parent.genreId,
               ),
-              subcategoryId:
-                  (seg.subcategoryOverride != null &&
-                      seg.subcategoryOverride!.isNotEmpty)
-                  ? Value(seg.subcategoryOverride)
-                  : Value(parent.subcategoryId),
+              subcategoryId: Value(_subcategoryOf(seg, parent)),
               registerId:
                   (seg.registerOverride != null &&
                       seg.registerOverride!.isNotEmpty)
@@ -977,7 +1237,7 @@ class LocalRecordingRepository {
               secondarySubcategoryId: Value(parent.secondarySubcategoryId),
               secondaryRegisterId: Value(parent.secondaryRegisterId),
               storytellerId: Value(parent.storytellerId),
-              userId: Value(parent.userId),
+              userId: Value(owner),
               title: Value(seg.title),
               description: Value(parent.description),
               durationSeconds: Value(seg.durationSeconds),
@@ -987,6 +1247,9 @@ class LocalRecordingRepository {
               uploadStatus: const Value('local'),
               cleaningStatus: const Value('none'),
               recordedAt: Value(parent.recordedAt),
+              splitFromId: Value(asParts ? parent.serverId ?? parent.id : null),
+              splitIndex: Value(asParts ? index : null),
+              splitSegmentCount: Value(asParts ? segments.length : null),
             ),
           );
       ids.add(seg.id);
@@ -994,15 +1257,26 @@ class LocalRecordingRepository {
     return ids;
   }
 
+  Future<bool> renameAutomaticTitle(String id, String title) async {
+    final renamed =
+        await (_db.update(_db.localRecordings)
+              ..where((t) => t.id.equals(id) & t.automaticTitle.isNotNull()))
+            .write(LocalRecordingsCompanion(title: Value(title)));
+    return renamed > 0;
+  }
+
   /// Spends one retry, and retires the row when that was the last one.
   ///
   /// The ceiling is decided here rather than by the caller because this is
   /// where the count is read: an attempt that failed before it could read the
   /// row would otherwise start counting from zero and leave the row at `failed`
-  /// with a spent budget — queued by [getPendingUploads], refused by the drain,
+  /// with a spent budget — queued by [getPendingUploadsOf], refused by the drain,
   /// forever (ENG-377). `failed` therefore always means a retry is still
   /// coming, whatever threw and wherever.
-  Future<bool> markAsFailed(String id) async {
+  Future<bool> markAsFailed(
+    String id, {
+    UploadStopCause cause = UploadStopCause.other,
+  }) async {
     final recording = await getRecordingById(id);
     if (recording == null) return false;
 
@@ -1017,6 +1291,7 @@ class LocalRecordingRepository {
             ),
             retryCount: Value(spent),
             lastRetryAt: Value(DateTime.now()),
+            uploadStopCause: Value(cause.stored),
           ),
         );
     return rows > 0;
@@ -1051,3 +1326,22 @@ class SplitSegmentSpec {
     this.format,
   });
 }
+
+Set<PendingMetadataField> _editedBetween(
+  LocalRecording sent,
+  LocalRecording now,
+) => {
+  if (now.title != sent.title) PendingMetadataField.title,
+  if (now.description != sent.description) PendingMetadataField.description,
+  if (now.genreId != sent.genreId) PendingMetadataField.genre,
+  if (now.subcategoryId != sent.subcategoryId) PendingMetadataField.subcategory,
+  if (now.registerId != sent.registerId) PendingMetadataField.register,
+  if (now.secondaryGenreId != sent.secondaryGenreId ||
+      now.secondarySubcategoryId != sent.secondarySubcategoryId ||
+      now.secondaryRegisterId != sent.secondaryRegisterId)
+    PendingMetadataField.secondary,
+  if (now.storytellerId != sent.storytellerId) PendingMetadataField.storyteller,
+  if ((now.durationSeconds, now.fileSizeBytes) !=
+      (sent.durationSeconds, sent.fileSizeBytes))
+    PendingMetadataField.audio,
+};

@@ -19,7 +19,7 @@ import 'package:oral_collector/features/recording/presentation/widgets/recording
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _bannerText = 'Recording continued in background';
+const _bannerText = 'The recording continued in the background.';
 
 class _SpyRecordingSessionNotifier extends RecordingSessionNotifier {
   _SpyRecordingSessionNotifier(this._initial);
@@ -64,8 +64,6 @@ Widget _harness(_SpyRecordingSessionNotifier spy) {
         body: RecordingStep(
           genreId: 'g1',
           subcategoryId: 's1',
-          genreName: 'Genre',
-          subcategoryName: 'Sub',
           onRecordingComplete: (_) {},
         ),
       ),
@@ -123,6 +121,7 @@ void main() {
       );
       await tester.pumpWidget(_harness(spy));
       await tester.pump();
+      expect(find.textContaining('Low space.'), findsNothing);
 
       _drive(tester, _backgroundRoundTrip);
       await tester.pump();
@@ -130,7 +129,10 @@ void main() {
       expect(spy._reactivateCount, 1);
       expect(find.text(_bannerText), findsOneWidget);
 
-      // Unmount to cancel the 3s banner timer via dispose.
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+      expect(find.text(_bannerText), findsNothing);
+
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
     },

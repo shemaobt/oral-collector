@@ -24,19 +24,42 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:idb_shim/idb_client_memory.dart';
+import 'package:logging/logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/observability/app_logger.dart';
 import 'package:oral_collector/core/platform/file_ops.dart' as file_ops;
+import 'package:oral_collector/core/platform/web_file_store.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../support/reported_sessions.dart';
+import '../../../../support/signed_in.dart';
 
 class _MockAudioRecorder extends Mock implements AudioRecorder {}
 
 class _FakeRecordConfig extends Fake implements RecordConfig {}
+
+class _FullStore extends WebFileStore {
+  _FullStore(super.factory);
+
+  @override
+  Future<void> write(String path, Uint8List bytes) async =>
+      throw DatabaseError('QuotaExceededError');
+}
+
+class _ForgetfulStore extends WebFileStore {
+  _ForgetfulStore(super.factory);
+
+  @override
+  Future<Uint8List> read(String path) async => Uint8List(0);
+}
 
 class _FakeInputDeviceNotifier extends InputDeviceNotifier {
   @override
@@ -52,12 +75,18 @@ void main() {
   setUpAll(() {
     registerFallbackValue(_FakeRecordConfig());
     registerFallbackValue(Duration.zero);
+    registerFallbackValue(AudioEncoder.opus);
   });
 
   late AppDatabase db;
   late _MockAudioRecorder recorder;
   late StreamController<RecordState> recorderState;
   late ProviderContainer container;
+  late WebFileStore storage;
+  int? freeBytes;
+  var recordersBuilt = 0;
+  var appleBrowser = false;
+  var canRecord = {AudioEncoder.aacLc, AudioEncoder.opus};
 
   Uint8List audioBytes() => Uint8List.fromList([0x1a, 0x45, 0xdf, 0xa3, 0x01]);
 
@@ -66,6 +95,11 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     recorder = _MockAudioRecorder();
     recorderState = StreamController<RecordState>.broadcast();
+    storage = WebFileStore(newIdbFactoryMemory());
+    freeBytes = null;
+    recordersBuilt = 0;
+    appleBrowser = false;
+    canRecord = {AudioEncoder.aacLc, AudioEncoder.opus};
 
     when(() => recorder.hasPermission()).thenAnswer((_) async => true);
     when(
@@ -81,12 +115,24 @@ void main() {
       () => recorder.stop(),
     ).thenAnswer((_) async => 'https://recorder.invalid/captured-blob');
     when(() => recorder.dispose()).thenAnswer((_) async {});
+    when(() => recorder.isEncoderSupported(any())).thenAnswer(
+      (call) async => canRecord.contains(call.positionalArguments[0]),
+    );
 
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        signedInAs('user-a'),
         isWebPlatformProvider.overrideWithValue(true),
-        webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
+        isAppleBrowserProvider.overrideWith((_) => appleBrowser),
+        webAudioRecorderFactoryProvider.overrideWithValue(() {
+          recordersBuilt++;
+          return recorder;
+        }),
+        webStorageProbeProvider.overrideWithValue(
+          () => storage.keepsTestFile(),
+        ),
+        webFreeBytesProvider.overrideWithValue(() async => freeBytes),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
       ],
     );
@@ -108,7 +154,7 @@ void main() {
     expect(started, isTrue);
   }
 
-  Future<String> stopWebRecording() async {
+  Future<RecordingResult> stopWebRecording() async {
     final result = await http.runWithClient(
       container.read(recordingSessionNotifierProvider.notifier).stopRecording,
       () => MockClient((_) async => http.Response.bytes(audioBytes(), 200)),
@@ -120,14 +166,72 @@ void main() {
       final leftover = File(result!.filePath);
       if (leftover.existsSync()) leftover.deleteSync();
     });
-    return result!.filePath;
+    return result!;
+  }
+
+  Future<void> expectRefusedStart() async {
+    final started = await container
+        .read(recordingSessionNotifierProvider.notifier)
+        .startRecording('genre-1', 'sub-1', projectId: 'project-1');
+
+    expect(started, isFalse);
+    final state = container.read(recordingSessionNotifierProvider);
+    expect(state.browserCannotKeepAudio, isTrue);
+    expect(state.isRecording, isFalse);
+    expect(recordersBuilt, 0);
+    expect(await db.select(db.recordingSessions).get(), isEmpty);
+  }
+
+  test('a storage that refuses the test file starts nothing and is not '
+      'reported as a fault', () async {
+    final reporter = ReportedSessions();
+    installLogging(reporter: reporter);
+    addTearDown(Logger.root.clearListeners);
+    storage = _FullStore(newIdbFactoryMemory());
+
+    await expectRefusedStart();
+
+    expect(reporter.errors, isEmpty);
+  });
+
+  test('a storage that does not give the test file back starts nothing and '
+      'keeps nothing', () async {
+    storage = _ForgetfulStore(newIdbFactoryMemory());
+
+    await expectRefusedStart();
+
+    expect(await storage.listKeys(), isEmpty);
+  });
+
+  test('less than 50 MB free starts nothing', () async {
+    freeBytes = 50 * 1024 * 1024 - 1;
+
+    await expectRefusedStart();
+  });
+
+  for (final (name, reported) in const [
+    ('50 MB free', 50 * 1024 * 1024),
+    ('no figure for the free space', null),
+  ]) {
+    test('with $name the recording starts and the test file is gone', () async {
+      freeBytes = reported;
+
+      await startWebRecording();
+
+      expect(recordersBuilt, 1);
+      expect(
+        container.read(recordingSessionNotifierProvider).isRecording,
+        isTrue,
+      );
+      expect(await storage.listKeys(), isEmpty);
+    });
   }
 
   test(
     'a gravação no navegador deixa uma sessão apontando para o áudio',
     () async {
       await startWebRecording();
-      final producedKey = await stopWebRecording();
+      final producedKey = (await stopWebRecording()).filePath;
 
       final sessions = await container
           .read(recordingSessionRepositoryProvider)
@@ -187,6 +291,7 @@ void main() {
     expect(active, hasLength(1));
     expect(active.single.genreId, 'gen_narrative');
     expect(active.single.subcategoryId, 'sub_genealogy');
+    expect(active.single.userId, 'user-a', reason: 'quem gravou');
 
     // Esta cena é também a da aba fechada no meio da gravação: a linha fica
     // aberta e sem âncora, porque a âncora só é escrita no stop. Sem âncora
@@ -206,14 +311,14 @@ void main() {
     'duas gravações seguidas no navegador não colidem de sessão nem de áudio',
     () async {
       await startWebRecording();
-      final firstKey = await stopWebRecording();
+      final firstKey = (await stopWebRecording()).filePath;
 
       // Uma segunda aba grava com o mesmo código; o que separa as duas é a
       // chave, montada a partir do relógio. Duas capturas no mesmo milissegundo
       // se sobreporiam — o que este caso pede é que o id da sessão e a âncora
       // andem juntos, cada sessão apontando para o seu próprio áudio.
       await startWebRecording();
-      final secondKey = await stopWebRecording();
+      final secondKey = (await stopWebRecording()).filePath;
 
       final sessions = await container
           .read(recordingSessionRepositoryProvider)
@@ -227,6 +332,61 @@ void main() {
       });
     },
   );
+
+  for (final (browser, apple, possible, asked, kept) in [
+    (
+      'Safari',
+      true,
+      {AudioEncoder.aacLc, AudioEncoder.opus},
+      AudioEncoder.aacLc,
+      'm4a',
+    ),
+    (
+      'another browser',
+      false,
+      {AudioEncoder.aacLc, AudioEncoder.opus},
+      AudioEncoder.opus,
+      'webm',
+    ),
+    (
+      'Safari that cannot record AAC',
+      true,
+      {AudioEncoder.opus},
+      AudioEncoder.opus,
+      'webm',
+    ),
+    (
+      'another browser that cannot record Opus',
+      false,
+      {AudioEncoder.aacLc},
+      AudioEncoder.aacLc,
+      'm4a',
+    ),
+  ]) {
+    test('in $browser the recorder is asked for ${asked.name} and the audio '
+        'is kept as $kept', () async {
+      appleBrowser = apple;
+      canRecord = possible;
+
+      await startWebRecording();
+      final result = await stopWebRecording();
+
+      final config =
+          verify(
+                () => recorder.start(captureAny(), path: any(named: 'path')),
+              ).captured.single
+              as RecordConfig;
+      expect(config.encoder, asked);
+      expect(result.format, kept);
+      expect(result.filePath, endsWith('.$kept'));
+      final session =
+          (await container
+                  .read(recordingSessionRepositoryProvider)
+                  .findFinishedSessions())
+              .single;
+      expect(session.finalizedAudioPath, result.filePath);
+    });
+  }
 
   test('uma captura que não produz áudio não deixa sessão concluída', () async {
     when(() => recorder.stop()).thenAnswer((_) async => null);

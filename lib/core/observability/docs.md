@@ -104,14 +104,15 @@ Path: @/lib/core/observability
   `addBreadcrumb`, `setUser`, `clearUser`, and `setTag`. `ErrorLevel`
   (`fatal`/`error`/`warning`/`info`/`debug`) is vendor-neutral and is intended to
   map onto `SentryLevel` later.
-- `NoopErrorReporter` is a `const` implementation whose methods all no-op. It is
-  the value behind `errorReporterProvider` and preserves prior release behavior.
+- `NoopErrorReporter` is a `const` implementation whose methods all no-op, and
+  the value behind `errorReporterProvider`. **Errors are reported nowhere today**,
+  in every build; Sentry is next.
 - `installGlobalErrorHandlers(reporter)` wires both global hooks. Their console
   echo is `dart:developer log()` (self-silencing in AOT/release), **not**
   `debugPrint` — `debugPrint` prints in release too, so the prior code leaked
   fatal traces to the production console:
   - `FlutterError.onError` keeps `FlutterError.presentError`, then echoes via
-    `developer.log` and forwards as `ErrorLevel.fatal`.
+    `developer.log` and forwards at the default `ErrorLevel.error`.
   - `PlatformDispatcher.instance.onError` echoes via `developer.log`, forwards as
     `ErrorLevel.fatal`, and returns `true` (error handled).
 - `installLogging({reporter, level})` ([./app_logger.dart](app_logger.dart))
@@ -179,7 +180,7 @@ Path: @/lib/core/observability
   re-scattering raw calls.
 - Behavior is verified by the tests under
   [/test/core/observability/](../../../test/core/observability/): both Flutter
-  hooks forward at `fatal`, `PlatformDispatcher.onError` returns `true`, and the
+  hooks forward to the reporter, `PlatformDispatcher.onError` returns `true`, and the
   Noop methods never throw across all argument shapes.
 
 Created and maintained by Nori.

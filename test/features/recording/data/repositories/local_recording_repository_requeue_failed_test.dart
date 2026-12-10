@@ -10,9 +10,9 @@
 /// The scope moved with the premise. `failed` was already in the queue, so
 /// requeueing it only skips the backoff wait and hands back the budget;
 /// `failed_exhausted` is the case that needs this most, because
-/// `getPendingUploads` does not select it and without an explicit requeue it is
-/// never attempted again. The three failures a retry cannot fix on its own
-/// (`failed_conflict`, `failed_description`, `failed_missing_file`) stay out.
+/// `getPendingUploadsOf` does not select it and without an explicit requeue it is
+/// never attempted again. The two failures a retry cannot fix on its own
+/// (`failed_conflict`, `failed_description`) stay out.
 library;
 
 import 'package:drift/drift.dart' show Value;
@@ -50,6 +50,7 @@ void main() {
         genreId: const Value('genre-1'),
         localFilePath: Value('/tmp/$id.m4a'),
         uploadStatus: Value(uploadStatus),
+        userId: const Value('A'),
         retryCount: Value(retryCount),
         lastRetryAt: Value(lastRetryAt),
         recordedAt: Value(DateTime.utc(2026, 5, 1)),
@@ -66,15 +67,17 @@ void main() {
     );
 
     expect(
-      await repo.getPendingUploads(),
+      await repo.getPendingUploadsOf('A'),
       isEmpty,
       reason:
           'failed_exhausted is out of the queue until something requeues it',
     );
 
-    expect(await repo.requeueFailedUploads('proj-1'), 1);
+    expect(await repo.requeueFailedUploads('proj-1', 'A'), 1);
 
-    expect((await repo.getPendingUploads()).map((r) => r.id), ['exhausted']);
+    expect((await repo.getPendingUploadsOf('A')).map((r) => r.id), [
+      'exhausted',
+    ]);
   });
 
   test('a recording the server refused is put back in the queue', () async {
@@ -84,11 +87,11 @@ void main() {
       retryCount: kMaxUploadRetries,
     );
 
-    expect(await repo.getPendingUploads(), isEmpty);
+    expect(await repo.getPendingUploadsOf('A'), isEmpty);
 
-    expect(await repo.requeueFailedUploads('proj-1'), 1);
+    expect(await repo.requeueFailedUploads('proj-1', 'A'), 1);
 
-    expect((await repo.getPendingUploads()).map((r) => r.id), ['refused']);
+    expect((await repo.getPendingUploadsOf('A')).map((r) => r.id), ['refused']);
   });
 
   test('a failed recording is handed a fresh budget and no backoff', () async {
@@ -99,7 +102,7 @@ void main() {
       lastRetryAt: DateTime.utc(2026, 5, 2),
     );
 
-    expect(await repo.requeueFailedUploads('proj-1'), 1);
+    expect(await repo.requeueFailedUploads('proj-1', 'A'), 1);
 
     final row = (await repo.getRecordingById('stale'))!;
     expect(row.uploadStatus, 'local');
@@ -113,7 +116,7 @@ void main() {
     await insert('c', 'failed_conflict');
     await insert('d', 'uploading');
 
-    await repo.requeueFailedUploads('proj-1');
+    await repo.requeueFailedUploads('proj-1', 'A');
 
     expect((await repo.getAllRecordings('proj-1')).map((r) => r.id).toSet(), {
       'a',
@@ -124,16 +127,12 @@ void main() {
   });
 
   test('the failures a retry cannot fix are left alone', () async {
-    const untouched = [
-      'failed_conflict',
-      'failed_description',
-      'failed_missing_file',
-    ];
+    const untouched = ['failed_conflict', 'failed_description'];
     for (final status in untouched) {
       await insert(status, status, retryCount: 2);
     }
 
-    expect(await repo.requeueFailedUploads('proj-1'), 0);
+    expect(await repo.requeueFailedUploads('proj-1', 'A'), 0);
 
     for (final status in untouched) {
       final row = (await repo.getRecordingById(status))!;
@@ -146,7 +145,7 @@ void main() {
     await insert('in-flight', 'uploading');
     await insert('done', 'uploaded');
 
-    expect(await repo.requeueFailedUploads('proj-1'), 0);
+    expect(await repo.requeueFailedUploads('proj-1', 'A'), 0);
 
     expect(
       (await repo.getRecordingById('in-flight'))!.uploadStatus,
@@ -159,7 +158,7 @@ void main() {
     await insert('mine', 'failed');
     await insert('theirs', 'failed', projectId: 'proj-2');
 
-    expect(await repo.requeueFailedUploads('proj-1'), 1);
+    expect(await repo.requeueFailedUploads('proj-1', 'A'), 1);
 
     expect((await repo.getRecordingById('theirs'))!.uploadStatus, 'failed');
   });

@@ -19,6 +19,12 @@ class _ReadyRecordingNotifier extends RecordingSessionNotifier {
   RecordingState build() => const RecordingState();
 }
 
+class _SavingRecordingNotifier extends RecordingSessionNotifier {
+  @override
+  RecordingState build() =>
+      const RecordingState(finalizationStage: FinalizationStage.finalizing);
+}
+
 class _FakeInputDeviceNotifier extends InputDeviceNotifier {
   @override
   InputDeviceState build() => const InputDeviceState();
@@ -40,8 +46,6 @@ Future<void> _pumpReady(WidgetTester tester, double scale) async {
     child: RecordingStep(
       genreId: 'g1',
       subcategoryId: 's1',
-      genreName: 'Genre',
-      subcategoryName: 'Sub',
       onRecordingComplete: (_) {},
     ),
   );
@@ -64,29 +68,34 @@ void main() {
     });
   }
 
-  testWidgets('all three sensitivity chips reachable at 2.0x', (tester) async {
-    await _pumpReady(tester, 2.0);
-    expect(find.text('Low'), findsOneWidget);
-    expect(find.text('Med'), findsOneWidget);
-    expect(find.text('High'), findsOneWidget);
-    // Trailing chip must be scroll-reachable: ensureVisible needs a Scrollable.
-    await tester.ensureVisible(find.text('High'));
-    expectNoOverflow(tester);
-    await _unmount(tester);
-  });
-
-  testWidgets('input source label and device name both shown at 2.0x', (
-    tester,
-  ) async {
-    await _pumpReady(tester, 2.0);
-    expect(find.text('Input'), findsOneWidget);
-    expect(find.text('System default'), findsOneWidget);
-    await _unmount(tester);
-  });
+  for (final scale in const [1.0, 2.0]) {
+    testWidgets('saving has no overflow at ${scale}x', (tester) async {
+      await pumpAtTextScale(
+        tester,
+        scale: scale,
+        overrides: [
+          recordingSessionNotifierProvider.overrideWith(
+            _SavingRecordingNotifier.new,
+          ),
+          inputDeviceNotifierProvider.overrideWith(
+            _FakeInputDeviceNotifier.new,
+          ),
+        ],
+        child: RecordingStep(
+          genreId: 'g1',
+          subcategoryId: 's1',
+          onRecordingComplete: (_) {},
+        ),
+      );
+      await tester.pump();
+      expectNoOverflow(tester);
+      await _unmount(tester);
+    });
+  }
 
   testWidgets('timer stays present at 2.0x', (tester) async {
     await _pumpReady(tester, 2.0);
-    expect(find.text('00:00:00'), findsOneWidget);
+    expect(find.bySemanticsLabel('0:00'), findsOneWidget);
     await _unmount(tester);
   });
 }

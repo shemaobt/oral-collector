@@ -34,16 +34,16 @@ ExcludeRangeDraft initialExcludeDraft({
   required Duration playhead,
   required Duration total,
   required List<double> boundaryPoints,
+  required double from,
+  required double to,
 }) {
   final totalMs = total.inMilliseconds;
-  final minGap = minSplitGapFraction(total);
-  double edge(Duration at) => snapToBoundary(
-    (at.inMilliseconds / totalMs).clamp(0.0, 1.0),
-    boundaryPoints,
-    minGap,
-  );
-  return (
-    start: edge(playhead - kExcludeRangeReach),
-    end: edge(playhead + kExcludeRangeReach),
-  );
+  final reach = kExcludeRangeReach.inMilliseconds / totalMs;
+  final at = (playhead.inMilliseconds / totalMs).clamp(from, to);
+  double edge(double f) => snapToBoundary(f.clamp(from, to), [
+    from,
+    to,
+    ...boundaryPoints,
+  ], minSplitGapFraction(total));
+  return (start: edge(at - reach), end: edge(at + reach));
 }

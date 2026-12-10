@@ -90,4 +90,33 @@ void main() {
       expect(ok, isFalse);
     },
   );
+
+  group('deleteRecordingIfSent', () {
+    test('removes a row still as sent', () async {
+      await seedUploaded('rec-1');
+
+      expect(await repo.deleteRecordingIfSent('rec-1', 'server-abc'), isTrue);
+      expect(await repo.getRecordingById('rec-1'), isNull);
+    });
+
+    test('keeps a row whose audio was replaced after it was sent', () async {
+      await seedUploaded('rec-1');
+      await repo.replaceAudio(
+        recordingId: 'rec-1',
+        newFilePath: '/new/path.m4a',
+        newDurationSeconds: 10.0,
+        newFileSizeBytes: 100,
+      );
+
+      expect(await repo.deleteRecordingIfSent('rec-1', 'server-abc'), isFalse);
+      expect(await repo.getRecordingById('rec-1'), isNotNull);
+    });
+
+    test('keeps a row that names another server id', () async {
+      await seedUploaded('rec-1');
+
+      expect(await repo.deleteRecordingIfSent('rec-1', 'server-xyz'), isFalse);
+      expect(await repo.getRecordingById('rec-1'), isNotNull);
+    });
+  });
 }

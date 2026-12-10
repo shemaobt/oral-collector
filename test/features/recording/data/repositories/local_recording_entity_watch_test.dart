@@ -43,6 +43,7 @@ void main() {
         localFilePath: Value(localFilePath),
         title: Value(title),
         uploadedBytes: Value(uploadedBytes),
+        userId: const Value('me'),
         recordedAt: Value(DateTime.utc(2026, 5, 1, 10)),
       ),
     );
@@ -54,7 +55,9 @@ void main() {
       await insertRec('A');
 
       final emissions = <LocalRecordingEntity?>[];
-      final sub = repo.watchRecordingEntityById('A').listen(emissions.add);
+      final sub = repo
+          .watchRecordingEntityById('A', 'me')
+          .listen(emissions.add);
       await pumpEventQueue();
 
       // Neither md5Hash nor lastRetryAt is part of the entity: the row changes
@@ -79,7 +82,7 @@ void main() {
     await insertRec('A', title: 'orig');
 
     final emissions = <LocalRecordingEntity?>[];
-    final sub = repo.watchRecordingEntityById('A').listen(emissions.add);
+    final sub = repo.watchRecordingEntityById('A', 'me').listen(emissions.add);
     await pumpEventQueue();
 
     await repo.updateRecording(
@@ -97,7 +100,7 @@ void main() {
     await insertRec('A', uploadedBytes: 0);
 
     final emissions = <LocalRecordingEntity?>[];
-    final sub = repo.watchRecordingEntityById('A').listen(emissions.add);
+    final sub = repo.watchRecordingEntityById('A', 'me').listen(emissions.add);
     await pumpEventQueue();
 
     await repo.updateRecording(
@@ -117,7 +120,9 @@ void main() {
       await insertRec('A', localFilePath: '/tmp/audio.m4a');
 
       final emissions = <LocalRecordingEntity?>[];
-      final sub = repo.watchRecordingEntityById('A').listen(emissions.add);
+      final sub = repo
+          .watchRecordingEntityById('A', 'me')
+          .listen(emissions.add);
       await pumpEventQueue();
 
       await repo.updateRecording(

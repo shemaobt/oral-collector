@@ -10,11 +10,13 @@ import 'recording_foreground_task.dart';
 
 class RecordingForegroundServiceContent {
   const RecordingForegroundServiceContent({
+    required this.channelName,
     required this.title,
     required this.body,
     required this.stopActionLabel,
   });
 
+  final String channelName;
   final String title;
   final String body;
   final String stopActionLabel;
@@ -39,8 +41,8 @@ class RecordingForegroundService {
       FlutterForegroundTask.init(
         androidNotificationOptions: AndroidNotificationOptions(
           channelId: 'recording_foreground',
-          channelName: content.title,
-          channelDescription: content.title,
+          channelName: content.channelName,
+          channelDescription: content.channelName,
           channelImportance: NotificationChannelImportance.LOW,
           priority: NotificationPriority.LOW,
           onlyAlertOnce: true,

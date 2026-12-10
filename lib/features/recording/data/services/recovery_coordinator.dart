@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/config/recording_config.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/recording_active_flag.dart';
+import '../../../../core/providers/active_project_provider.dart';
+import '../../../sync/data/services/unowned_pending_claim.dart';
 import '../providers.dart';
+import '../repositories/recording_session_repository.dart' show isContinued;
 import 'recovery_disk.dart';
 import 'session_audio.dart';
 
@@ -19,14 +25,18 @@ class InterruptedSession {
     required this.totalDuration,
     required this.startedAt,
     required this.segmentCount,
+    this.projectId = '',
+    this.finished = false,
   });
 
   final String sessionId;
+  final String projectId;
   final String genreId;
   final String? subcategoryId;
   final Duration totalDuration;
   final DateTime startedAt;
   final int segmentCount;
+  final bool finished;
 }
 
 final interruptedSessionsProvider = StateProvider<List<InterruptedSession>>(
@@ -37,6 +47,17 @@ class RecoveryCoordinator {
   RecoveryCoordinator(this._ref, {RecoveryDisk? disk})
     : _disk = disk ?? RecoveryDisk() {
     _ref.onDispose(() => _disposed = true);
+    _ref.listen(
+      authNotifierProvider.select((s) => s.currentUser?.id),
+      (_, _) => unawaited(refresh()),
+    );
+    _ref.listen(
+      activeProjectProvider.select((p) => p?.id),
+      (_, _) => unawaited(refresh()),
+    );
+    _ref.listen(unownedPendingClaimProvider, (_, claim) {
+      if (!claim.isLoading) unawaited(refresh());
+    });
   }
 
   static final _log = Logger('RecoveryCoordinator');
@@ -47,6 +68,14 @@ class RecoveryCoordinator {
   /// implementação responde "não há nenhum" (ENG-519, fatia 2).
   final RecoveryDisk _disk;
   bool _disposed = false;
+  Future<void> _refreshes = Future.value();
+  final Set<String> _sessionsOfThisRun = {};
+
+  void spareFromStartupScan(String sessionId) =>
+      _sessionsOfThisRun.add(sessionId);
+
+  bool _leftByEarlierRun(RecordingSession session) =>
+      !_sessionsOfThisRun.contains(session.id);
 
   Future<void> scanOnStartup() async {
     final repo = _ref.read(recordingSessionRepositoryProvider);
@@ -55,7 +84,7 @@ class RecoveryCoordinator {
       if (active.isNotEmpty) {
         _log.info('scanOnStartup found ${active.length} active session(s)');
       }
-      for (final session in active) {
+      for (final session in active.where(_leftByEarlierRun)) {
         await _disk.repairInFlightSegments(session, repo);
         await repo.markCrashed(session.id);
       }
@@ -140,7 +169,7 @@ class RecoveryCoordinator {
 
     final localRecordings = await localRepo.getAllLocalRecordings();
 
-    for (final session in finished) {
+    for (final session in finished.where(_leftByEarlierRun)) {
       final dot = '_${session.id}.';
       final under = '_${session.id}_';
       final saved = localRecordings.any(
@@ -179,12 +208,39 @@ class RecoveryCoordinator {
     return _disk.hasOrphanSegmentFiles(session.id);
   }
 
-  Future<void> refresh() async {
+  /// Only a session with no finished file: once there is one, a leftover
+  /// piece already joined into it has a name no different from a piece
+  /// recorded after it, so attaching it could double audio.
+  Future<RecordingSession> attachUnlistedSegments(
+    RecordingSession session,
+  ) async {
+    if (session.finalizedAudioPath != null) return session;
+    final repo = _ref.read(recordingSessionRepositoryProvider);
+    await _disk.repairInFlightSegments(session, repo);
+    return await repo.getById(session.id) ?? session;
+  }
+
+  Future<void> refresh() => _refreshes = _refreshes.then(
+    (_) => _refreshOnce(),
+    onError: (Object _) => _refreshOnce(),
+  );
+
+  Future<void> _refreshOnce() async {
+    if (_disposed) return;
     final repo = _ref.read(recordingSessionRepositoryProvider);
     // Capture the notifier before the awaits; the post-await write is skipped
     // via _disposed if the provider is torn down mid-refresh (ENG-140 F22).
     final interrupted = _ref.read(interruptedSessionsProvider.notifier);
-    final crashed = await repo.findCrashedSessions();
+    final userId = _ref.read(authNotifierProvider).currentUser?.id;
+    final activeProjectId = _ref.read(activeProjectProvider)?.id;
+    if (userId == null) {
+      interrupted.state = const [];
+      return;
+    }
+    final crashed = await repo.findCrashedSessions(
+      userId,
+      activeProjectId: activeProjectId,
+    );
 
     final result = <InterruptedSession>[];
     for (final candidate in crashed) {
@@ -219,21 +275,29 @@ class RecoveryCoordinator {
         await repo.markDiscarded(session.id);
         continue;
       }
+      final continued = isContinued(session);
       result.add(
         InterruptedSession(
           sessionId: session.id,
+          projectId: session.projectId,
           genreId: session.genreId,
           subcategoryId: session.subcategoryId,
           totalDuration: Duration(
-            milliseconds: (session.totalDurationSeconds * 1000).round(),
+            milliseconds:
+                (((continued ? null : session.finalizedDurationSeconds) ??
+                            session.totalDurationSeconds) *
+                        1000)
+                    .round(),
           ),
           startedAt: session.startedAt,
           segmentCount: segments.length,
+          finished: session.finalizedAudioPath != null && !continued,
         ),
       );
     }
 
     if (_disposed) return;
+    if (_ref.read(authNotifierProvider).currentUser?.id != userId) return;
     interrupted.state = result;
   }
 }

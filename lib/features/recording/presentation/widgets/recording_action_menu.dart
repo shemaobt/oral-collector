@@ -1,120 +1,116 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/round_button.dart';
 
-/// The detail screen's overflow action menu, shown only when the user can edit.
-/// Extracted from recording_detail_screen's build() (ENG-194 PR-B); the parent
-/// keeps the `canEdit` gate.
-class RecordingActionMenu extends StatelessWidget {
+const double _width = 270;
+const double _rowPadding = 18;
+const double _lineHeight = 13;
+
+class RecordingActionMenu extends StatefulWidget {
   const RecordingActionMenu({
     super.key,
-    required this.colors,
-    required this.isUnclassified,
-    required this.onTrim,
-    required this.onExport,
-    required this.onReplace,
-    required this.onMove,
+    required this.canEdit,
+    required this.canReplace,
+    required this.isFlaggedForCleaning,
     required this.onClassify,
+    required this.onDownload,
+    required this.onReplace,
+    required this.onToggleCleaning,
     required this.onDelete,
+    this.onSecondClassification,
   });
 
-  final AppColorSet colors;
-  final bool isUnclassified;
-  final VoidCallback onTrim;
-  final VoidCallback onExport;
-  final VoidCallback onReplace;
-  final VoidCallback onMove;
+  final bool canEdit;
+  final bool canReplace;
+  final bool isFlaggedForCleaning;
   final VoidCallback onClassify;
+  final VoidCallback onDownload;
+  final VoidCallback onReplace;
+  final VoidCallback onToggleCleaning;
   final VoidCallback onDelete;
+  final VoidCallback? onSecondClassification;
+
+  @override
+  State<RecordingActionMenu> createState() => _RecordingActionMenuState();
+}
+
+class _RecordingActionMenuState extends State<RecordingActionMenu> {
+  final _menu = GlobalKey<PopupMenuButtonState<VoidCallback>>();
+
+  PopupMenuItem<VoidCallback> _row(
+    VoidCallback act,
+    Sign sign,
+    String word, {
+    bool danger = false,
+  }) => PopupMenuItem(
+    value: act,
+    padding: const EdgeInsets.symmetric(horizontal: _rowPadding),
+    child: _MenuRow(sign: sign, word: word, danger: danger),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return PopupMenuButton<String>(
-      icon: Icon(LucideIcons.moreVertical, color: colors.foreground),
-      onSelected: (value) {
-        switch (value) {
-          case 'trim':
-            onTrim();
-          case 'export':
-            onExport();
-          case 'replace':
-            onReplace();
-          case 'move':
-            onMove();
-          case 'classify':
-            onClassify();
-          case 'delete':
-            onDelete();
-        }
-      },
+    final w = widget;
+    return PopupMenuButton<VoidCallback>(
+      key: _menu,
+      enabled: false,
+      tooltip: '',
+      constraints: const BoxConstraints.tightFor(width: _width),
+      child: RoundButton.sign(
+        sign: Sign.dots,
+        turns: 0.25,
+        semanticLabel: l10n.common_moreActions,
+        onPressed: () => _menu.currentState?.showButtonMenu(),
+        size: RoundButtonSize.small,
+        tone: RoundButtonTone.resting,
+      ),
+      onSelected: (act) => act(),
       itemBuilder: (context) => [
-        PopupMenuItem(
-          value: 'trim',
-          child: Row(
-            children: [
-              const Icon(LucideIcons.scissors, size: 18),
-              const SizedBox(width: SpacingScale.s12),
-              Text(l10n.recording_splitRecording),
-            ],
+        if (w.canEdit) _row(w.onClassify, Sign.tag, l10n.classify_action),
+        if (w.onSecondClassification case final open?)
+          _row(open, Sign.copy, l10n.recording_secondClassification),
+        _row(w.onDownload, Sign.import, l10n.recording_menuDownloadAudio),
+        if (w.canEdit) ...[
+          if (w.canReplace)
+            _row(w.onReplace, Sign.again, l10n.recording_menuReplaceAudio),
+          _row(
+            w.onToggleCleaning,
+            Sign.eraser,
+            w.isFlaggedForCleaning
+                ? l10n.recording_menuUnmarkCleaning
+                : l10n.recording_menuMarkCleaning,
           ),
-        ),
-        PopupMenuItem(
-          value: 'export',
-          child: Row(
-            children: [
-              const Icon(LucideIcons.share2, size: 18),
-              const SizedBox(width: SpacingScale.s12),
-              Text(l10n.recording_exportAudio),
-            ],
-          ),
-        ),
-        if (isUnclassified)
-          PopupMenuItem(
-            value: 'classify',
-            child: Row(
-              children: [
-                Icon(LucideIcons.tag, size: 18, color: colors.warning),
-                const SizedBox(width: SpacingScale.s12),
-                Text(l10n.classify_action),
-              ],
-            ),
-          )
-        else
-          PopupMenuItem(
-            value: 'move',
-            child: Row(
-              children: [
-                const Icon(LucideIcons.folderInput, size: 18),
-                const SizedBox(width: SpacingScale.s12),
-                Text(l10n.recording_moveCategory),
-              ],
-            ),
-          ),
-        PopupMenuItem(
-          value: 'replace',
-          child: Row(
-            children: [
-              Icon(LucideIcons.refreshCw, size: 18, color: colors.error),
-              const SizedBox(width: SpacingScale.s12),
-              Text(
-                l10n.recording_replaceAudio,
-                style: TextStyle(color: colors.error),
-              ),
-            ],
-          ),
-        ),
-        PopupMenuItem(
-          value: 'delete',
-          child: Row(
-            children: [
-              Icon(LucideIcons.trash2, size: 18, color: colors.error),
-              const SizedBox(width: SpacingScale.s12),
-              Text(l10n.common_delete, style: TextStyle(color: colors.error)),
-            ],
+          const PopupMenuDivider(height: _lineHeight),
+          _row(w.onDelete, Sign.trash, l10n.common_delete, danger: true),
+        ],
+      ],
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.sign, required this.word, this.danger = false});
+
+  final Sign sign;
+  final String word;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = danger ? AppColors.of(context).error : null;
+    return Row(
+      children: [
+        BrushSign(sign, size: 18, color: ink),
+        const SizedBox(width: SpacingScale.s12),
+        Expanded(
+          child: Text(
+            word,
+            style: DefaultTextStyle.of(context).style.copyWith(color: ink),
           ),
         ),
       ],

@@ -12,6 +12,7 @@ class UploadResult {
   final String? responseBody;
   final String? errorReason;
   final bool cancelled;
+  final bool lostConnection;
   final Map<String, String> responseHeaders;
 
   const UploadResult({
@@ -19,6 +20,7 @@ class UploadResult {
     this.responseBody,
     this.errorReason,
     this.cancelled = false,
+    this.lostConnection = false,
     this.responseHeaders = const {},
   });
 }
@@ -122,11 +124,23 @@ class HttpInlineUploader implements UploadDownloader {
         responseHeaders: response.headers,
       );
     } on TimeoutException {
-      return const UploadResult(statusCode: 0, errorReason: 'timeout');
+      return const UploadResult(
+        statusCode: 0,
+        errorReason: 'timeout',
+        lostConnection: true,
+      );
     } on http.ClientException catch (e) {
-      return UploadResult(statusCode: 0, errorReason: e.message);
+      return UploadResult(
+        statusCode: 0,
+        errorReason: e.message,
+        lostConnection: true,
+      );
     } on SocketException catch (e) {
-      return UploadResult(statusCode: 0, errorReason: e.message);
+      return UploadResult(
+        statusCode: 0,
+        errorReason: e.message,
+        lostConnection: true,
+      );
     }
   }
 
@@ -234,6 +248,7 @@ class BackgroundDownloaderUploader implements UploadDownloader {
           statusCode: effectiveStatus,
           responseBody: responseBody,
           errorReason: exception?.description ?? status.name,
+          lostConnection: exception is TaskConnectionException,
         );
     }
   }

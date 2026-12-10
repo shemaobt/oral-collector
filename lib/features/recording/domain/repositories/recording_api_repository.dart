@@ -1,6 +1,8 @@
+import '../entities/recording_filter.dart';
 import '../entities/review_flag.dart';
 import '../entities/server_recording.dart';
 import '../entities/split_segment_request.dart';
+import '../entities/split_status.dart';
 import '../entities/update_recording_request.dart';
 
 /// What a recording write answers with: whether the server accepted it, and
@@ -17,26 +19,37 @@ typedef UpdateRecordingOutcome = ({
   List<ReviewFlag>? reviewFlags,
 });
 
+typedef SignedDownload = ({String url, String filename});
+
 abstract class RecordingApiRepository {
   Future<ServerRecording> getRecording(String serverId);
+  Future<SignedDownload> downloadUrl(String serverId);
   Future<List<ServerRecording>> listRecordings(
     String projectId, {
     int offset = 0,
     int limit = 50,
-    String? userId,
-    String? storytellerId,
-    String? uploadStatus,
     String? title,
-    String? reviewFlag,
+    String? uploadStatus,
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
   });
-  Future<bool> deleteRecording(String serverId);
+  Future<int> countRecordings(
+    String projectId, {
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  });
+  Future<void> deleteRecording(String serverId);
   Future<UpdateRecordingOutcome> updateRecording(
     String serverId,
     UpdateRecordingRequest request,
   );
 
-  Future<List<String>> splitRecording({
+  Future<void> splitRecording({
     required String serverId,
     required List<SplitSegmentRequest> segments,
   });
+
+  Future<SplitStatus> splitStatus(String serverId);
 }

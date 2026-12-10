@@ -43,11 +43,15 @@ class TrimEditDecision {
     required this.gainDb,
     required this.totalDuration,
     this.excludedRanges = const [],
+    this.startFraction = 0.0,
+    this.endFraction = 1.0,
   });
 
   final List<double> splitPoints;
   final Set<int> excludedSegments;
   final List<ExcludedRange> excludedRanges;
+  final double startFraction;
+  final double endFraction;
   final double gainDb;
   final Duration totalDuration;
 
@@ -56,7 +60,7 @@ class TrimEditDecision {
   bool get hasSplits => splitPoints.isNotEmpty;
   bool get hasGainChange => isAudibleGain(gainDb);
   bool get hasExclusion => excludedSegments.isNotEmpty || hasRanges;
-  bool get hasRanges => excludedRanges.isNotEmpty;
+  bool get hasRanges => removedRanges.isNotEmpty;
   bool get hasCuts => hasSplits || hasRanges;
   bool get hasEdits => hasCuts || hasGainChange;
   bool get isAudioLongEnough => totalDuration.inMilliseconds > _minDurationMs;
@@ -65,12 +69,24 @@ class TrimEditDecision {
   List<KeptPart> get keptParts => keptPartsOf(
     splitPoints: splitPoints,
     excludedSegments: excludedSegments,
-    excludedRanges: excludedRanges,
+    excludedRanges: removedRanges,
   );
+  List<ExcludedRange> get removedRanges => [
+    if (startFraction > 0)
+      ExcludedRange(startFraction: 0, endFraction: startFraction),
+    ...excludedRanges,
+    if (endFraction < 1)
+      ExcludedRange(startFraction: endFraction, endFraction: 1),
+  ];
   int get keptCount => keptParts.length;
 
   TrimSaveMode get mode =>
       hasCuts ? TrimSaveMode.split : TrimSaveMode.boostOnly;
+
+  TrimSaveMode localModeFor(TrimSaveMode requested) =>
+      requested == TrimSaveMode.split && keptCount < 2
+      ? TrimSaveMode.removeStretch
+      : requested;
 
   bool offersJoinChoice({required bool isWeb}) =>
       !isWeb && hasExclusion && keptCount > 0;

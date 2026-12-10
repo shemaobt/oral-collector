@@ -1,17 +1,53 @@
 import 'package:intl/intl.dart' as intl;
 
-String defaultRecordingTitle({String? locale}) {
-  final now = DateTime.now();
-  final day = intl.DateFormat.EEEE(locale).format(now);
-  final h = now.hour.toString().padLeft(2, '0');
-  final m = now.minute.toString().padLeft(2, '0');
-  final s = now.second.toString().padLeft(2, '0');
-  return '$day $h:$m:$s';
+const _monthWithDayMark = {'zh', 'ko'};
+
+String defaultRecordingTitle({
+  String? locale,
+  DateTime? now,
+  Iterable<String?> existing = const [],
+}) {
+  final at = now ?? DateTime.now();
+  final known = intl.Intl.verifiedLocale(
+    locale,
+    intl.DateFormat.localeExists,
+    onFailure: (_) => 'en',
+  );
+  final title =
+      '${recordingDayAndMonth(known, at)}${_two(at.hour)}:${_two(at.minute)}';
+  if (!isTitleTaken(existing, title)) return title;
+  return recordingTitleWithSeconds(title, at);
 }
 
-String resolveRecordingTitle(String? input, {String? locale}) {
+String recordingTitleWithSeconds(String title, DateTime at) =>
+    '$title:${_two(at.second)}';
+
+bool isAutomaticTitle(String title, String automatic) =>
+    title == automatic ||
+    RegExp('^${RegExp.escape(automatic)}:[0-9]{2}\$').hasMatch(title);
+
+String _two(int n) => n.toString().padLeft(2, '0');
+
+String recordingDayAndMonth(String? locale, DateTime at) {
+  final language = intl.Intl.shortLocale(locale ?? 'en');
+  if (_monthWithDayMark.contains(language)) {
+    return '${intl.DateFormat.MMMd(locale).format(at)} ';
+  }
+  final month = intl.DateFormat.MMM(locale).format(at).replaceAll('.', '');
+  final comma = language == 'ar' ? '،' : ',';
+  return '${at.day} $month$comma ';
+}
+
+String resolveRecordingTitle(
+  String? input, {
+  String? locale,
+  DateTime? now,
+  Iterable<String?> existing = const [],
+}) {
   final trimmed = input?.trim() ?? '';
-  if (trimmed.isEmpty) return defaultRecordingTitle(locale: locale);
+  if (trimmed.isEmpty) {
+    return defaultRecordingTitle(locale: locale, now: now, existing: existing);
+  }
   return trimmed;
 }
 

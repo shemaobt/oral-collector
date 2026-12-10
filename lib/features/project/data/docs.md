@@ -87,7 +87,9 @@ Path: @/lib/features/project/data
   `{}`). `ProjectUpdate.toJson` encodes the partial-update distinction: a `null`
   field is omitted (left untouched) while a `clearDescription` flag emits an
   explicit `null` to clear it — the wire cannot otherwise tell "leave alone"
-  from "clear". `ProjectStats.fromJson` reads its totals through the
+  from "clear". The PATCH answer has no language name, code or counts, so
+  `ProjectNotifier.updateProject` takes only the name and the description
+  from it. `ProjectStats.fromJson` reads its totals through the
   safe-readers
   ([/lib/core/serialization](../../../core/serialization/docs.md)) and its fields
   are nullable so a caller can fall back to the project's own counts. The two
@@ -100,7 +102,14 @@ Path: @/lib/features/project/data
   both — one strict field would lose the payload regardless of the other.
 - The notifier hydrates from `ProjectCache.read()` on build (fire-and-forget, so
   cached data appears before the network returns) and persists the enriched
-  project list via `ProjectCache.write()` after a successful fetch.
+  project list via `ProjectCache.write()` after a successful fetch. The
+  router's guard on `/record` and `/import-file` awaits that hydration; a read
+  that fails, with any error (browser storage throws ones that are not an
+  `Exception`), is reported and answers as nothing saved.
+- The saved projects and the active-project id belong to the person who last
+  signed in. A sign-in or sign-up by someone else removes them and resets the
+  notifier, and a fetch asked before that is dropped. Sign-out and an expired
+  session leave them for the same person to come back to.
 
 ### Things to Know
 
@@ -112,29 +121,10 @@ Path: @/lib/features/project/data
   summing the map to answer "how many recordings need attention" over-reports —
   by a plausible amount, which is the kind nobody catches. Anything showing a
   recording count reads `recordings_with_review_flags` and nothing else; the
-  map is only ever a per-code annotation — as of ENG-381 each line of it on
-  the settings screen is also a tap target that opens the recordings list
-  filtered to that one code (server-side; see
-  [/lib/features/recording/presentation/notifiers/docs.md](../../recording/presentation/notifiers/docs.md)),
-  but the headline `recordings_with_review_flags` count stays untappable,
-  since there is no server filter that answers to it. ENG-377 is an open bug
-  of exactly this shape elsewhere in the repo, so treat the trap as recurring
-  rather than hypothetical. The tap first switches the active project when
-  settings were opened for a non-active one, and a failed switch stops there —
-  snackbar plus `ErrorReporter`, no navigation, since the list only ever reads
-  the active project and pushing anyway would answer with the wrong project's
-  recordings (ENG-383). Nothing else would catch that failure: the callback's
-  type is `void Function(PendencyKind)`, so the `Future` is dropped and
-  `unawaited_futures` stays quiet.
-- **A code's presence in `review_flag_counts` means nothing; only its count
-  does (ENG-385).** The server seeds every known code at zero, so a project
-  with nothing pending arrives as a full map rather than an empty one. It used
-  to omit codes nobody carried, and `_breakdownByKind` was written against
-  that: it kept any code present in the map. The result was three lines reading
-  zero on a clean project, each of them a tap target into an empty list. The
-  breakdown now drops zero counts, which is what restores the property the
-  tap targets rely on — every line that renders leads to at least one
-  recording.
+  project page's «sem ficha» is that count. A code's presence in the map means
+  nothing, only its count does: the server seeds every known code at zero.
+  ENG-377 is an open bug of exactly this shape elsewhere in the repo, so treat
+  the trap as recurring rather than hypothetical.
 - **Server-wins-after-fetch invariant.** Build kicks off cache hydration without
   awaiting it, so a slow `read()` can resolve after a fast `fetchProjects()` has
   already populated fresh server data. Hydration bails when the fetch has
@@ -151,11 +141,11 @@ Path: @/lib/features/project/data
   project (`active_project_id`) has its own lifecycle and is read/written
   directly in `SharedPreferences` by the notifier, deliberately kept out of
   `ProjectCache`. The cache carries only the project/language reference data.
-- **`fetchProjects` does not de-duplicate.** Whereas the genre notifier short-
-  circuits a redundant fetch once data is loaded, project fetch always re-hits
-  the server because it backs pull-to-refresh on multiple screens (home and
-  projects). Here `lastFetched` serves exclusively the hydration guard, never
-  fetch de-duplication.
+- **`fetchProjects` joins a read already under way.** The app shell asks for the
+  projects once the person is inside, and Home asks again on opening; the second
+  call shares the first read instead of making another. Once a read ends, the
+  next call hits the server again, so pull-to-refresh on multiple screens still
+  refreshes. `lastFetched` serves exclusively the hydration guard.
 - **`getProjectStats` now throws on non-200; "best-effort" lives at the call
   site, not the repository.** It previously returned an empty `Map` on any
   non-200, silently hiding the failure. It now routes non-200 through
@@ -163,8 +153,9 @@ Path: @/lib/features/project/data
   the other reads. The settings screen
   ([../presentation/project_settings_screen.dart](../presentation/project_settings_screen.dart))
   is the only caller and wraps the stats fetch in its own `try`/`catch`,
-  falling back to the project's own counts so a stats failure no longer fails
-  the whole screen load. Note this stats endpoint lives on
+  falling back to the held project's counts (`GET /api/projects/{id}` carries
+  none, nor a language name) so a stats failure no longer fails the whole screen
+  load. The page writes the server's answer back into the held list and cache. Note this stats endpoint lives on
   `ProjectRepositoryImpl`, distinct from `StatsRepositoryImpl`.
 - **Provider override is the supported injection point.** Tests and any
   alternate backend swap the cache by overriding `projectCacheProvider`; nothing

@@ -19,18 +19,21 @@ final refusalStatuses = [
   for (final reason in UploadRefusalReason.values) reason.status,
 ];
 
+const willSendStatuses = {'local', 'uploading', 'failed'};
+
+final stoppedUploadStatuses = {
+  'failed_conflict',
+  'failed_description',
+  'failed_exhausted',
+  'failed_missing_file',
+  ...refusalStatuses,
+};
+
 String refusalStatusFor(String? code) {
   for (final reason in UploadRefusalReason.values) {
     if (reason.code == code) return reason.status;
   }
   return refusedWithoutReasonStatus;
-}
-
-UploadRefusalReason? refusalReasonOf(String uploadStatus) {
-  for (final reason in UploadRefusalReason.values) {
-    if (reason.status == uploadStatus) return reason;
-  }
-  return null;
 }
 
 bool isRefusalStatus(String uploadStatus) =>

@@ -8,6 +8,7 @@ class ProjectState {
   final bool isLoading;
   final Object? error;
   final DateTime? lastFetched;
+  final bool cacheRead;
 
   const ProjectState({
     this.projects = const [],
@@ -16,6 +17,7 @@ class ProjectState {
     this.isLoading = false,
     this.error,
     this.lastFetched,
+    this.cacheRead = false,
   });
 
   ProjectState copyWith({
@@ -25,6 +27,7 @@ class ProjectState {
     bool? isLoading,
     Object? error,
     DateTime? lastFetched,
+    bool? cacheRead,
     bool clearActiveProject = false,
     bool clearError = false,
   }) {
@@ -37,6 +40,7 @@ class ProjectState {
       isLoading: isLoading ?? this.isLoading,
       error: clearError ? null : (error ?? this.error),
       lastFetched: lastFetched ?? this.lastFetched,
+      cacheRead: cacheRead ?? this.cacheRead,
     );
   }
 }

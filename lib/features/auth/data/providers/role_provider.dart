@@ -37,6 +37,16 @@ final roleNotifierProvider = NotifierProvider<RoleNotifier, RoleState>(
   RoleNotifier.new,
 );
 
+final canManageProjectProvider = Provider.family<bool, String>((
+  ref,
+  projectId,
+) {
+  ref
+    ..watch(isPlatformAdminProvider)
+    ..watch(roleNotifierProvider);
+  return ref.read(roleNotifierProvider.notifier).canManageProject(projectId);
+});
+
 final canCreateProjectProvider = Provider<bool>(
   (ref) =>
       ref.watch(isPlatformAdminProvider) ||
@@ -45,7 +55,10 @@ final canCreateProjectProvider = Provider<bool>(
 
 class RoleNotifier extends Notifier<RoleState> {
   @override
-  RoleState build() => const RoleState();
+  RoleState build() {
+    ref.watch(authNotifierProvider.select((s) => s.currentUser?.id));
+    return const RoleState();
+  }
 
   bool canManageProject(String projectId) {
     if (ref.read(isPlatformAdminProvider)) return true;
@@ -72,6 +85,7 @@ class RoleNotifier extends Notifier<RoleState> {
       final client = ref.read(authenticatedClientProvider);
       final response = await client.get('/api/auth/my-project-roles');
 
+      if (ref.read(authNotifierProvider).currentUser?.id != user.id) return;
       if (response.statusCode == 200) {
         final data = decodeObject(response);
         final rolesMap =
@@ -85,9 +99,5 @@ class RoleNotifier extends Notifier<RoleState> {
       // Best-effort: roles are optional UI enrichment — never let a fetch or
       // parse failure break the app.
     }
-  }
-
-  void invalidate() {
-    state = const RoleState();
   }
 }

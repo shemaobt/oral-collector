@@ -23,6 +23,9 @@ Path: @/lib/core/router
   reaches the router only through `context.go` / `context.push` /
   `GoRouterState.of(context)`, never by holding a `Navigator` reference
   directly.
+- On the web the browser tab is titled by `ScreenTitle` from the top page's
+  location, never by a screen's own build, because the shell keeps hidden tabs
+  mounted. A screen named after its content hands that name to `PageName`.
 - The auth gate reads `authNotifierProvider.isAuthenticated`
   ([../auth/docs.md](../auth/docs.md)) through `_RouterNotifier`, a
   `ChangeNotifier` that forwards `ref.listen` into `refreshListenable`. This is
@@ -33,19 +36,62 @@ Path: @/lib/core/router
   (`appStartupProvider`, [../startup/docs.md](../startup/docs.md)), so it
   never sees a transient logged-out flash while `restoreSession` is still
   running.
+- An address opened while signed out travels to the sign-in as
+  `/login?from=…` and opens after it (ENG-2812). Only a path inside the app is
+  honoured. A session that ends while the app is open carries no address: the
+  next sign-in goes Home. An address opened again while signed out, in a
+  freshly loaded app (reload then Back, another tab), is an opened address
+  like any other and opens after the sign-in.
+- While a recording is in course or paused, the import and trim addresses
+  wait (ENG-3124): the redirect keeps the person where they were and shows
+  «Você está gravando. Termine antes.» with «Voltar» to the recording. A
+  redirect cannot cancel a `push` in go_router 14 (it pushes a copy of the
+  current screen), so every in-app tap that opens them refuses first too.
+  From another tab it lands on the list or the recording, not there.
 - `AppShell` ([../../shared/widgets/docs.md](../../shared/widgets/docs.md))
-  wraps every route inside the `ShellRoute`; per-tab navigation
-  (`_navigateToTab` in `app_shell.dart`) calls `context.go`, which — unlike
-  `push` — replaces the shell's nested stack rather than growing it, so the
-  bottom nav / web sidebar never accumulates history.
+  wraps a `StatefulShellRoute`: each tab is a branch with its own
+  Navigator, kept alive while another tab shows. Its container is `TabFade`,
+  not go_router's `IndexedStack`: a tab change fades the tab that leaves out,
+  then the one that arrives in (a cut under less motion). A tab that is not in
+  use is out of reach, as in go_router's own container, and the arriving tab
+  takes taps only once it starts to show. A tab tap is `goBranch`: it
+  returns to the branch's last screen, or to its first when the tab is already
+  in use. On a device the Record tab is the exception: it pushes `/record`
+  outside the shell; on the web it is `goBranch`, and the shell hides the bar
+  on `/record`, and while a `PinnedFoot` screen is shown. Below 1024 px the
+  web hides it on every page that is not Início, Gravar or Gravações, as the
+  phone does, without moving a route (ENG-3615). On the web a take
+  starts only from the person's tap: the shell's record action asks for it, and
+  `/record` reached any other way (reload, address, sign-in, browser Back or
+  Forward) waits ready (ENG-2813). On a phone the screen starts at once.
+- **A tab's screen outlives its visit, so it refreshes on return.** The shell
+  counts the entries into each tab (`TabVisits`), whether by a tap or by a `go`
+  that lands in another tab (a save goes to `/home`). Home, Recordings
+  and Profile refresh when that count rises past the one they were
+  built at, so a first visit fetches once. The shell also counts the entries
+  that were not a tab tap (arrivals): a screen whose address carries a filter
+  (Recordings' genre) applies it only on an arrival. Record is the exception: its pages
+  are keyed by that count and by their address, so every entry starts a fresh
+  flow, as it did when every tab change built a new page.
 - Several routes gate on `projectNotifierProvider.activeProject` in their own
-  `redirect` (record flow, quick-record, recovery-confirm, import-file):
+  `redirect` (record, recovery-confirm, import-file):
   reading Riverpod state directly inside a `GoRoute.redirect`, rather than
   threading a guard widget, is how this router expresses "you need an active
   project to be here."
-- The `/admin` route always redirects to `/profile`; `AdminDashboardScreen`
-  is reached from a widget inside the profile screen, not by landing on
-  `/admin` directly — the route exists so a stale deep link doesn't 404.
+  `/recovery-confirm` also sends Home when nothing is pending, in the redirect
+  and not from its screen: a page left in the Record branch must never navigate.
+- On the phone `/profile` is an inner screen like the others: top-level, over
+  Home, with a back disc and no bar; its doors open it with `openScreen`, never
+  `context.go`, or it would have nothing to go back to. On the web it stays in
+  its tab's branch, beside the menu.
+- A page's door to Recordings goes to the tab and remembers the pages to go
+  back through (`recordingsBackToProvider`, outermost first). The system back
+  rebuilds them over Home, so a storyteller's page still closes to the list.
+- The storyteller form closes to the list, or to the project's page when its
+  address says it was opened from there (`?from=project`).
+- On the phone `/admin` is an inner screen too, opened from Profile's row.
+  The route has no redirect: `AdminDashboardScreen` itself sends anyone who is
+  not a platform admin to `/profile`.
 
 ### Core Implementation
 
@@ -55,40 +101,59 @@ Path: @/lib/core/router
   scheme as a path — the Live Activity's deep link exists only to bring the
   app to the foreground, not to navigate anywhere, so this redirect is a
   no-op with a fallback.
+- **No route defines its own transition.** Routes use `builder:`, so each page
+  asks the theme's `pageTransitionsTheme` (see
+  [/lib/core/theme/docs.md](/lib/core/theme/docs.md)); a route edited to carry
+  its own would bypass the per-platform map.
 - **Every route is declared exactly once conceptually, but appears twice in
-  the file.** `/genre/:id`, `/recording/:id`, `/recording/:id/trim`,
-  `/import-file`, `/project/:id/settings`, the storyteller routes, and
-  `/admin` are each declared under `if (!kIsWeb)` **outside** the
-  `ShellRoute`, and again under `if (kIsWeb)` **inside** it. (`/record-flow`
-  is *not* one of these: it is the device-only top-level twin of `/record`,
-  which lives in the shell on every platform — same screen, different path
-  and different Navigator, so grepping for the screen finds both.)
+  the file.** `/recording/:id`, `/recording/:id/trim`,
+  `/import-file`, `/project/:id/settings`, `/project/:id/hours`, the storyteller routes, and
+  `/admin` are each declared under `if (!isWeb)` **outside** the
+  shell, and again under `if (isWeb)` **inside** a branch, where `isWeb` is
+  `isWebPlatformProvider` (so a test can run the web table). So is `/record`,
+  the only address that records.
   Only one branch compiles into the running app for a given platform — this
   is not dead code, it is two different Navigator placements for the same
   path, chosen by `kIsWeb` at route-table construction time:
 
   | Platform | Where `/recording/:id` (and siblings) live | Navigator |
   | --- | --- | --- |
-  | Device (`!kIsWeb`) | top-level `GoRoute`, sibling of the `ShellRoute` | root `Navigator`, one level above the shell |
-  | Web (`kIsWeb`) | `GoRoute` inside the `ShellRoute`'s `routes` | the shell's nested `Navigator` |
+  | Device (`!kIsWeb`) | top-level `GoRoute`, sibling of the shell | root `Navigator`, one level above the shell |
+  | Web (`kIsWeb`) | `GoRoute` inside its tab's branch | that branch's `Navigator` |
 
   This split is deliberate and intentionally not unified as part of any single
   ticket — flattening it would change which `Navigator` these screens push
   onto, and that Navigator placement is exactly what governs system-back
   behaviour (below). A reader who edits one branch without checking `kIsWeb`
   will silently change behaviour on only one platform.
-- Routes that need an active project (`/record`, `/record-flow`,
-  `/quick-record`, `/recovery-confirm`, and the device-side `/import-file`)
-  repeat the same `redirect` body — read
-  `projectNotifierProvider.activeProject`, fall back to `/home` if null —
-  inline at each declaration rather than as a shared helper. The web
-  `/import-file` inside the shell carries no such guard.
+- **The shell's routes are one list per tab** (home, record, recordings,
+  and on the web profile and admin), one branch each, in the order of
+  `ShellTab` and of the tabs. A web-only route sits in the list of the tab it
+  belongs to, under `isWeb`. There is no list of projects (ENG-3103): the
+  project's page and its storytellers open from Home's «Trocar projeto», so
+  on the web they sit in Home's list. The project's page falls back to
+  `/home`, its storytellers and its hours to the project's page.
+- Routes that need an active project (`/record`, `/recovery-confirm`,
+  `/import-file`): no active project, back to `/home`. `/record` and
+  `/import-file` first wait for the saved project to be read, so a refresh
+  stays put (ENG-2813); `/recovery-confirm` does not wait. The web `/record`
+  lets a recording in progress through without one (ENG-3108).
+- **On the web a screen opens with `go`, so its address is its own.**
+  `openScreen` (`go` on the web, `push` on a phone) and `popOrGo` (pop when
+  something can, else `go` to the parent) live in `navigation.dart`; a back
+  button that only calls `Navigator.pop` is dead after a refresh or a `go`.
+- **The storyteller picker's «new storyteller» row stays a `push`.** It only
+  shows inside a task in progress (the recording's save step, the
+  classification field), whose take lives in the flow screen's state; a `go`
+  would drop it. The form opened that way keeps the address of the screen under
+  it. From the phone sheet it pushes `/new-storyteller/:projectId`, a route
+  outside the shell, so the form lands over every open sheet.
 
 ### Things to Know
 
 - **System back on a device pops the root Navigator, and the root falls
   through to leaving the app.** Because `/recording/:id` and its siblings are
-  top-level routes outside the `ShellRoute` on a device, pushing one of them
+  top-level routes outside the shell on a device, pushing one of them
   (e.g. from `recordings_list_screen.dart`'s `context.push('/recording/${id}')`)
   stacks on the root `Navigator`. A system back there pops that route
   normally. At the root of the stack — nothing left to pop — a system back

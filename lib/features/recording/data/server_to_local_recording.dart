@@ -31,6 +31,7 @@ LocalRecording serverRecordingToLocal(ServerRecording server) {
     uploadStatus: server.uploadStatus,
     serverId: server.id,
     gcsUrl: server.gcsUrl,
+    uploadedAt: server.uploadedAt,
     cleaningStatus: server.cleaningStatus,
     recordedAt: server.recordedAt.toLocal(),
     createdAt: server.recordedAt.toLocal(),

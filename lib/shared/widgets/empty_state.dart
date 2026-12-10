@@ -2,20 +2,36 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
+import 'app_disc.dart';
+import 'brush_sign.dart';
+
+enum EmptyTone { calm, failed }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({
+  const EmptyState.sign({
     super.key,
-    required this.icon,
+    required this.sign,
+    this.signColor,
     required this.title,
     this.description,
     this.action,
+    this.tone = EmptyTone.calm,
+    this.padding = _padding,
+    this.titleGap = _gap,
+    this.textGap = _gap,
   });
 
-  final IconData icon;
+  final Sign sign;
+  final Color? signColor;
   final String title;
   final String? description;
   final Widget? action;
+  final EmptyTone tone;
+  final EdgeInsets padding;
+  final double titleGap;
+  final double textGap;
+  static const _gap = 14.0;
+  static const _padding = EdgeInsets.all(SpacingScale.s32);
 
   @override
   Widget build(BuildContext context) {
@@ -25,54 +41,49 @@ class EmptyState extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          constraints: BoxConstraints(
+            minWidth: constraints.maxWidth,
+            minHeight: constraints.hasBoundedHeight
+                ? constraints.maxHeight
+                : constraints.minHeight,
+          ),
           child: IntrinsicHeight(
             child: Padding(
-              padding: const EdgeInsets.all(SpacingScale.s32),
+              padding: padding,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 96,
-                    height: 96,
-                    decoration: BoxDecoration(
-                      color: colors.accent.withValues(alpha: 0.08),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      icon,
-                      size: 40,
-                      color: colors.accent.withValues(alpha: 0.6),
-                    ),
+                  AppDisc(
+                    size: DiscSize.empty,
+                    tone: tone == EmptyTone.failed
+                        ? DiscTone.failed
+                        : DiscTone.onCard,
+                    child: BrushSign(sign, color: signColor),
                   ),
-                  const SizedBox(height: SpacingScale.s20),
+                  SizedBox(height: titleGap),
                   Text(
                     title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontSize: description == null ? 16 : 17,
+                      fontWeight: description == null
+                          ? FontWeight.w500
+                          : FontWeight.w600,
                     ),
                     textAlign: TextAlign.center,
                   ),
                   if (description != null) ...[
-                    const SizedBox(height: SpacingScale.s8),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: SpacingScale.s16,
-                      ),
-                      child: Text(
-                        description!,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colors.secondary,
-                          height: 1.4,
-                        ),
+                    SizedBox(height: textGap),
+                    Text(
+                      description!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontSize: 15,
+                        color: colors.secondary,
+                        height: 1.45,
                       ),
                     ),
                   ],
-                  if (action != null) ...[
-                    const SizedBox(height: SpacingScale.s24),
-                    action!,
-                  ],
+                  if (action != null) ...[SizedBox(height: textGap), action!],
                 ],
               ),
             ),

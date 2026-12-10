@@ -84,6 +84,7 @@ void main() {
     newFilePath: newFilePath,
     newDurationSeconds: newDurationSeconds,
     newFileSizeBytes: newFileSizeBytes,
+    editedBy: 'user-a',
   );
 
   test('the row points at the boosted audio', () async {
@@ -120,13 +121,14 @@ void main() {
     expect(row.retryCount, 0);
   });
 
-  test('owes the server the new duration and size', () async {
+  test('owes the server the new duration and size, as who boosted', () async {
     final recording = await seed(serverId: 'srv-1');
 
     await applyBoost(persisterFor(), recording);
 
     final row = (await repo.getRecordingById('rec-1'))!;
     expect(row.metadataSyncStatus, MetadataSyncStatus.pending);
+    expect(row.metadataEditedByUserId, 'user-a');
     expect(
       decodePendingMetadataFields(row.pendingMetadataJson),
       contains(PendingMetadataField.audio),

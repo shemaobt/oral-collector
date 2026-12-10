@@ -42,6 +42,7 @@ void main() {
         pendingMetadataJson: '["title","cleaning_status"]',
         metadataRetryCount: 2,
         metadataLastRetryAt: DateTime(2026, 3, 5),
+        uploadedAt: DateTime(2026, 3, 6, 7, 8),
       );
 
       final entity = localRecordingToEntity(row);
@@ -74,6 +75,7 @@ void main() {
       expect(entity.splitFromId, 'split-1');
       expect(entity.splitIndex, 3);
       expect(entity.splitSegmentCount, 9);
+      expect(entity.uploadedAt, DateTime(2026, 3, 6, 7, 8));
       // ENG-405 reads the outbox off the entity, not the row, so the marker on
       // the list has to survive this projection (ENG-403).
       expect(entity.metadataSyncStatus, MetadataSyncStatus.pending);

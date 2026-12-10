@@ -1,8 +1,8 @@
 /// ENG-410: the clear-cache dialog has to speak the reader's language too.
 ///
-/// Three keys, not one: the confirmation body, the settings subtitle, and the
-/// plural result line that ENG-407 added when clearing the cache stopped
-/// deleting everything and started keeping what has not been uploaded yet.
+/// Two keys, not one: the confirmation body and the plural result line that
+/// ENG-407 added when clearing the cache stopped deleting everything and started
+/// keeping what has not been uploaded yet.
 ///
 /// The plural key is exercised at more than one count because a translation
 /// can define one branch and leave another in English, and nothing about that
@@ -10,7 +10,7 @@
 /// distinguishes (zero, one, two, few, many, other), so a locale that copied
 /// the English two-branch structure is caught at the count where it matters.
 ///
-/// What this file cannot check: whether the two rewritten keys actually
+/// What this file cannot check: whether the rewritten texts actually
 /// describe the post-ENG-407 behaviour — that they delete only the local
 /// copies the server already has, and keep the rest. No test knows that; it is
 /// human review, and the PR lists the texts so it can happen.
@@ -25,7 +25,6 @@ const _counts = [0, 1, 2, 3, 11, 100];
 
 final _plain = <String, String Function(AppLocalizations)>{
   'profile_clearCacheMessage': (l) => l.profile_clearCacheMessage,
-  'profile_clearCacheSubtitle': (l) => l.profile_clearCacheSubtitle,
 };
 
 void main() {

@@ -24,8 +24,10 @@ import 'package:oral_collector/features/recording/data/local_recording_to_entity
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_split_persister.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/entities/split_segment_request.dart';
+import 'package:oral_collector/features/recording/domain/entities/split_status.dart';
 import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 
@@ -50,6 +52,7 @@ void main() {
   Future<LocalRecordingEntity> seedParent({
     String id = 'parent-1',
     String? serverId,
+    String? owner,
   }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
@@ -63,6 +66,7 @@ void main() {
         localFilePath: const Value('/local/parent.m4a'),
         uploadStatus: const Value('verified'),
         serverId: Value(serverId),
+        userId: Value(owner),
         gcsUrl: serverId != null
             ? Value('https://gcs.example/$serverId.m4a')
             : const Value(null),
@@ -81,6 +85,32 @@ void main() {
     fileSizeBytes: 50000,
   );
 
+  test('the pieces belong to who cut them, not to the author', () async {
+    final parent = await seedParent(serverId: 'srv-1', owner: 'B');
+    final persister = RecordingSplitPersister(
+      localRepo: repo,
+      apiRepo: _FakeApiRepo(),
+      triggerUpload: () async {},
+    );
+
+    await persister.persist(
+      maker: 'A',
+      parent: parent,
+      segments: [
+        spec(id: 'c1'),
+        spec(id: 'c2'),
+      ],
+    );
+
+    expect(
+      [
+        for (final id in ['c1', 'c2'])
+          (await repo.getRecordingById(id))!.userId,
+      ],
+      ['A', 'A'],
+    );
+  });
+
   test('persists children with uploadStatus=local, deletes the parent row, '
       'and kicks the upload queue exactly once', () async {
     final parent = await seedParent();
@@ -95,6 +125,7 @@ void main() {
     );
 
     await persister.persist(
+      maker: 'A',
       parent: parent,
       segments: [
         spec(id: 'c1'),
@@ -125,7 +156,7 @@ void main() {
         triggerUpload: () async {},
       );
 
-      await persister.persist(parent: parent, segments: [spec()]);
+      await persister.persist(parent: parent, segments: [spec()], maker: 'A');
 
       expect(api.deleteCalls, ['server-parent']);
     },
@@ -142,7 +173,7 @@ void main() {
         triggerUpload: () async {},
       );
 
-      await persister.persist(parent: parent, segments: [spec()]);
+      await persister.persist(parent: parent, segments: [spec()], maker: 'A');
 
       expect(api.deleteCalls, isEmpty);
     },
@@ -162,6 +193,7 @@ void main() {
     );
 
     await persister.persist(
+      maker: 'A',
       parent: parent,
       segments: [spec(id: 'c1')],
     );
@@ -192,6 +224,7 @@ void main() {
     );
 
     await persister.persist(
+      maker: 'A',
       parent: parent,
       segments: [spec(id: 'c1')],
     );
@@ -212,6 +245,7 @@ void main() {
     );
 
     final ids = await persister.persist(
+      maker: 'A',
       parent: parent,
       segments: [
         spec(id: 'first'),
@@ -258,6 +292,7 @@ void main() {
 
     await expectLater(
       persister.persist(
+        maker: 'A',
         parent: parent,
         segments: [
           spec(id: 'c1'),
@@ -280,10 +315,9 @@ class _FakeApiRepo implements RecordingApiRepository {
   final List<String> deleteCalls = [];
 
   @override
-  Future<bool> deleteRecording(String serverId) async {
+  Future<void> deleteRecording(String serverId) async {
     deleteCalls.add(serverId);
     if (deleteThrows) throw Exception('remote delete failed');
-    return true;
   }
 
   @override
@@ -291,15 +325,27 @@ class _FakeApiRepo implements RecordingApiRepository {
       throw UnimplementedError();
 
   @override
+  Future<SignedDownload> downloadUrl(String serverId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<int> countRecordings(
+    String projectId, {
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
+  }) => throw UnimplementedError();
+
+  @override
   Future<List<ServerRecording>> listRecordings(
     String projectId, {
     int offset = 0,
     int limit = 50,
-    String? userId,
-    String? storytellerId,
-    String? uploadStatus,
     String? title,
-    String? reviewFlag,
+    String? uploadStatus,
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) => throw UnimplementedError();
 
   @override
@@ -309,10 +355,14 @@ class _FakeApiRepo implements RecordingApiRepository {
   ) => throw UnimplementedError();
 
   @override
-  Future<List<String>> splitRecording({
+  Future<void> splitRecording({
     required String serverId,
     required List<SplitSegmentRequest> segments,
   }) => throw UnimplementedError();
+
+  @override
+  Future<SplitStatus> splitStatus(String serverId) =>
+      throw UnimplementedError();
 }
 
 /// Forces every delete against `local_recordings` to throw, so a test can

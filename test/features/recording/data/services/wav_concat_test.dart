@@ -124,14 +124,21 @@ void main() {
     expect(outBytes.length, 44 + expectedDataSize);
   });
 
-  test('skips missing segments after the first', () async {
+  test('skips later pieces that hold no audio: missing, shorter than a '
+      'header, or a bare header of another format', () async {
     final samples1 = [1, 2, 3];
     final f1 = '${tmp.path}/s1.wav';
+    final tiny = '${tmp.path}/tiny.wav';
+    final bare = '${tmp.path}/bare.wav';
+    final f3 = '${tmp.path}/s3.wav';
     await File(f1).writeAsBytes(_buildWavFile(samples1));
+    await File(tiny).writeAsBytes(Uint8List(10));
+    await File(bare).writeAsBytes(_buildWavFile([], sampleRate: 44100));
+    await File(f3).writeAsBytes(_buildWavFile([7, 8]));
 
     final output = '${tmp.path}/out.wav';
     final ok = await concatWavFilesInDart(
-      segments: [f1, '${tmp.path}/missing.wav'],
+      segments: [f1, '${tmp.path}/missing.wav', tiny, bare, f3],
       outputPath: output,
     );
     expect(ok, isTrue);
@@ -141,7 +148,8 @@ void main() {
       40,
       Endian.little,
     );
-    expect(reportedDataSize, samples1.length * 2);
+    expect(reportedDataSize, (samples1.length + 2) * 2);
+    expect(outBytes.sublist(44), [1, 0, 2, 0, 3, 0, 7, 0, 8, 0]);
   });
 
   test('returns false when first file is not a WAV', () async {
@@ -155,69 +163,48 @@ void main() {
     expect(ok, isFalse);
   });
 
-  test('skips segments whose sample rate differs from the first', () async {
-    final f1 = '${tmp.path}/s1.wav';
-    final f2 = '${tmp.path}/s2_wrong_rate.wav';
-    // Same canonical format
-    await File(f1).writeAsBytes(_buildWavFile([1, 2]));
-    // Mismatched sample rate
-    await File(f2).writeAsBytes(_buildWavFile([3, 4], sampleRate: 44100));
+  Future<void> expectFailedJoinLeavesPiecesUntouched(Uint8List second) async {
+    final pieces = {
+      '${tmp.path}/s1.wav': _buildWavFile([1, 2]),
+      '${tmp.path}/s2.wav': second,
+      '${tmp.path}/s3.wav': _buildWavFile([5, 6]),
+    };
+    for (final MapEntry(:key, :value) in pieces.entries) {
+      await File(key).writeAsBytes(value);
+    }
 
     final output = '${tmp.path}/out.wav';
     final ok = await concatWavFilesInDart(
-      segments: [f1, f2],
+      segments: pieces.keys.toList(),
       outputPath: output,
     );
-    expect(ok, isTrue);
 
-    // Output should contain only the first segment's samples.
-    final outBytes = await File(output).readAsBytes();
-    final reportedDataSize = outBytes.buffer.asByteData().getUint32(
-      40,
-      Endian.little,
+    expect(ok, isFalse);
+    expect(File(output).existsSync(), isFalse);
+    for (final MapEntry(:key, :value) in pieces.entries) {
+      expect(await File(key).readAsBytes(), value);
+    }
+  }
+
+  test('a later piece at another sample rate fails the join', () async {
+    await expectFailedJoinLeavesPiecesUntouched(
+      _buildWavFile([3, 4], sampleRate: 44100),
     );
-    expect(reportedDataSize, 2 * 2);
   });
 
-  test('skips segments whose bit depth differs from the first', () async {
-    final f1 = '${tmp.path}/s1.wav';
-    final f2 = '${tmp.path}/s2_wrong_bits.wav';
-    await File(f1).writeAsBytes(_buildWavFile([1, 2, 3]));
-    await File(f2).writeAsBytes(_buildWavFile([4, 5, 6], bitsPerSample: 8));
-
-    final output = '${tmp.path}/out.wav';
-    final ok = await concatWavFilesInDart(
-      segments: [f1, f2],
-      outputPath: output,
+  test('a later piece at another bit depth fails the join', () async {
+    await expectFailedJoinLeavesPiecesUntouched(
+      _buildWavFile([3, 4], bitsPerSample: 8),
     );
-    expect(ok, isTrue);
-
-    final outBytes = await File(output).readAsBytes();
-    final reportedDataSize = outBytes.buffer.asByteData().getUint32(
-      40,
-      Endian.little,
-    );
-    expect(reportedDataSize, 3 * 2);
   });
 
-  test('skips segments whose channel count differs from the first', () async {
-    final f1 = '${tmp.path}/s1.wav';
-    final f2 = '${tmp.path}/s2_wrong_channels.wav';
-    await File(f1).writeAsBytes(_buildWavFile([1, 2]));
-    await File(f2).writeAsBytes(_buildWavFile([3, 4], numChannels: 2));
-
-    final output = '${tmp.path}/out.wav';
-    final ok = await concatWavFilesInDart(
-      segments: [f1, f2],
-      outputPath: output,
+  test('a later piece with another channel count fails the join', () async {
+    await expectFailedJoinLeavesPiecesUntouched(
+      _buildWavFile([3, 4], numChannels: 2),
     );
-    expect(ok, isTrue);
+  });
 
-    final outBytes = await File(output).readAsBytes();
-    final reportedDataSize = outBytes.buffer.asByteData().getUint32(
-      40,
-      Endian.little,
-    );
-    expect(reportedDataSize, 2 * 2);
+  test('a later piece of 200 bytes that is not a WAV fails the join', () async {
+    await expectFailedJoinLeavesPiecesUntouched(Uint8List(200));
   });
 }

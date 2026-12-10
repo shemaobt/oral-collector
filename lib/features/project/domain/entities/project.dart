@@ -1,4 +1,6 @@
 import '../../../../core/serialization/safe_read.dart';
+import 'language.dart';
+import 'project_stats.dart';
 
 class Project {
   final String id;
@@ -26,6 +28,46 @@ class Project {
     this.storytellerCount = 0,
     this.createdAt,
   });
+
+  Project withDetails({required String name, required String? description}) {
+    return Project(
+      id: id,
+      name: name,
+      languageId: languageId,
+      languageName: languageName,
+      languageCode: languageCode,
+      description: description,
+      memberCount: memberCount,
+      recordingCount: recordingCount,
+      totalDurationSeconds: totalDurationSeconds,
+      storytellerCount: storytellerCount,
+      createdAt: createdAt,
+    );
+  }
+
+  Project filledFrom(Project? held, {ProjectStats? stats, Language? language}) {
+    final spoken = held?.languageId == languageId ? held : null;
+    return Project(
+      id: id,
+      name: name,
+      languageId: languageId,
+      languageName: language?.name ?? languageName ?? spoken?.languageName,
+      languageCode: language?.code ?? languageCode ?? spoken?.languageCode,
+      description: description,
+      memberCount: held?.memberCount ?? memberCount,
+      recordingCount:
+          stats?.totalRecordings ?? held?.recordingCount ?? recordingCount,
+      totalDurationSeconds:
+          stats?.totalDurationSeconds ??
+          held?.totalDurationSeconds ??
+          totalDurationSeconds,
+      storytellerCount:
+          stats?.totalStorytellers ??
+          held?.storytellerCount ??
+          storytellerCount,
+      createdAt: createdAt,
+    );
+  }
 
   factory Project.fromJson(Map<String, dynamic> json) {
     return Project(

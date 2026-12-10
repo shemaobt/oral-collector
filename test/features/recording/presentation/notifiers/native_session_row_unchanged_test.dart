@@ -32,6 +32,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 /// O gravador que o aparelho usaria. Só os métodos que a captura toca; o resto
 /// grita, para um caminho novo não passar despercebido.
 class _FakeRecordPlatform implements RecordPlatform {
@@ -110,7 +112,10 @@ void main() {
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        signedInAs('user-a'),
         isWebPlatformProvider.overrideWithValue(false),
+        webStorageProbeProvider.overrideWithValue(() async => false),
+        webFreeBytesProvider.overrideWithValue(() async => 0),
       ],
     );
   });
@@ -147,6 +152,7 @@ void main() {
     expect(active.single.projectId, 'project-1');
     expect(active.single.genreId, 'gen_narrative');
     expect(active.single.subcategoryId, 'sub_genealogy');
+    expect(active.single.userId, 'user-a', reason: 'quem gravou');
     expect(
       container.read(recordingSessionNotifierProvider).sessionId,
       active.single.id,

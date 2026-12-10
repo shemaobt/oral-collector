@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_tile.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/section_header.dart';
+import '../../../../shared/widgets/still_rows.dart';
+import '../storyteller_form.dart';
+import 'project_storytellers.dart';
+import 'storyteller_card.dart';
+
+class StorytellersSection extends StatelessWidget {
+  const StorytellersSection({super.key, required this.projectId});
+
+  final String projectId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ProjectStorytellers(
+      projectId: projectId,
+      builder: (context, view) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          SectionHeader(
+            title: l10n.storyteller_title,
+            trailing: AppButton(
+              label: l10n.storyteller_createTitle,
+              sign: Sign.plus,
+              tone: HandCutButtonTone.quiet,
+              size: HandCutButtonSize.small,
+              onPressed: () =>
+                  showStorytellerWindow(context, projectId: projectId),
+            ),
+          ),
+          if (view.waiting)
+            const AppTile(padding: EdgeInsets.all(18), child: StillRows())
+          else if (view.held.isEmpty)
+            EmptyState.sign(
+              sign: Sign.people,
+              title: l10n.storyteller_empty,
+              description: l10n.storyteller_emptyDescription,
+              padding: const EdgeInsets.all(26),
+            )
+          else
+            StorytellerCard(
+              projectId: projectId,
+              storytellers: view.held,
+              arriving: view.arriving,
+              onProjectPage: true,
+            ),
+        ],
+      ),
+    );
+  }
+}

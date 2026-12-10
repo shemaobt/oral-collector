@@ -64,6 +64,7 @@ void main() {
         sex: StorytellerSex.male,
         externalAcceptanceConfirmed: true,
         createdAt: DateTime(2026, 1, 1),
+        createdByUserId: 'user-a',
       ),
       syncStatus: 'local',
     );
@@ -80,6 +81,7 @@ void main() {
       LocalRecordingsCompanion(
         id: Value(recordingId),
         projectId: const Value('proj-1'),
+        userId: const Value('user-a'),
         genreId: const Value('g-1'),
         title: const Value('Rec'),
         // Long enough for the create-time description rule (ENG-354), which
@@ -108,6 +110,7 @@ void main() {
       connectivity: mockConnectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
+      signedInUserId: () => 'user-a',
     );
   }
 
@@ -323,6 +326,7 @@ void main() {
             'a recording blocked on an unsynced storyteller must revert to '
             'local (re-enqueueable), not stay stranded in uploading',
       );
+      expect(blocked.storytellerId, localId);
 
       httpClient.close();
     },

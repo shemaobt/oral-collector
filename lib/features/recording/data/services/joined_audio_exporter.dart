@@ -57,7 +57,8 @@ Future<EditedAudio> exportJoinedKeptRanges(
   final outputPath = '$dirPath/joined_${clock().millisecondsSinceEpoch}.m4a';
   final ok = await runner(
     '-y -i "${request.sourceFilePath}" '
-    '-filter_complex "${_joinFilter(request)}" -map "[out]" '
+    '-filter_complex "${keptRangesFilter(request.keptRanges, request.gainDb)}" '
+    '-map "[out]" '
     '-c:a aac -b:a 128k "$outputPath"',
   );
   if (!ok) throw Exception('FFmpeg failed joining the kept parts');
@@ -95,16 +96,15 @@ Future<double?> _measureSeconds(String path) async {
   }
 }
 
-String _joinFilter(JoinKeptRangesRequest request) {
-  final ranges = request.keptRanges;
+String keptRangesFilter(List<KeptRange> ranges, double gainDb) {
   final trims = [
     for (var i = 0; i < ranges.length; i++)
       '[0:a]atrim=start=${ranges[i].startSeconds}:end=${ranges[i].endSeconds},'
           'asetpts=PTS-STARTPTS[k$i]',
   ];
   final inputs = [for (var i = 0; i < ranges.length; i++) '[k$i]'].join();
-  final gain = isAudibleGain(request.gainDb)
-      ? ',volume=${request.gainDb.toStringAsFixed(2)}dB'
+  final gain = isAudibleGain(gainDb)
+      ? ',volume=${gainDb.toStringAsFixed(2)}dB'
       : '';
   return '${trims.join(';')};'
       '${inputs}concat=n=${ranges.length}:v=0:a=1$gain[out]';

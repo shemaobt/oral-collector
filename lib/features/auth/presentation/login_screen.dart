@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/auth/auth_state.dart';
+import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/preview_helpers.dart';
-import '../../../shared/widgets/error_snack_bar.dart';
-import 'widgets/hero_panel.dart';
+import '../../../shared/widgets/app_mark.dart';
+import '../../../shared/widgets/app_shell.dart';
+import '../../../shared/widgets/entrance_glass.dart';
+import 'entrance_failure.dart';
 import 'widgets/login_form.dart';
-import 'widgets/login_mobile_hero.dart';
 
 @Preview(name: 'Login Screen', wrapper: previewWrapper)
 Widget loginScreenPreview() => const LoginScreen();
@@ -27,7 +28,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
+  Object? _failure;
 
   @override
   void dispose() {
@@ -38,35 +39,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _failure = null);
 
-    await ref
-        .read(authNotifierProvider.notifier)
-        .login(_emailController.text.trim(), _passwordController.text);
+    final auth = ref.read(authNotifierProvider.notifier);
+    await auth.login(_emailController.text.trim(), _passwordController.text);
+    if (!mounted) return;
+    setState(() => _failure = ref.read(authNotifierProvider).error);
   }
 
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
-    final isWide = MediaQuery.of(context).size.width >= 720;
+    final isWide = MediaQuery.of(context).size.width >= AppShell.wideBreakpoint;
     final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context);
 
-    ref.listen<AuthState>(authNotifierProvider, (previous, next) {
-      if (next.error != null && previous?.error != next.error) {
-        showErrorSnackBar(context, next.error!);
-      }
-    });
-
     if (isWide) {
       return Scaffold(
-        body: Row(
-          children: [
-            const Expanded(flex: 4, child: HeroPanel()),
-            Expanded(
-              flex: 5,
-              child: _buildDesktopForm(authState, colors, l10n),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(SpacingScale.s16),
+            child: Row(
+              spacing: SpacingScale.s28,
+              children: [
+                const EntrancePhotoPanel(),
+                Expanded(child: _buildDesktopForm(authState, colors, l10n)),
+              ],
             ),
-          ],
+          ),
         ),
       );
     }
@@ -74,66 +74,69 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Scaffold(body: _buildMobileLayout(authState, colors, l10n));
   }
 
+  Widget? _band(AppLocalizations l10n) {
+    final failure = _failure;
+    if (failure == null) return null;
+    return EntranceBand(
+      key: ObjectKey(failure),
+      words: entranceFailure(failure, l10n),
+    );
+  }
+
   Widget _buildMobileLayout(
     AuthState authState,
     AppColorSet colors,
     AppLocalizations l10n,
   ) {
-    final theme = Theme.of(context);
-    final screenHeight = MediaQuery.of(context).size.height;
-    final topPadding = MediaQuery.of(context).padding.top;
-
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LoginMobileHero(
-            screenHeight: screenHeight,
-            topPadding: topPadding,
-            theme: theme,
-          ),
-
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              SpacingScale.s28,
-              SpacingScale.s28,
-              SpacingScale.s28,
-              SpacingScale.s24,
-            ),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.auth_signInSubtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.secondary,
-                    ),
-                  ),
-                  const SizedBox(height: SpacingScale.s28),
-                  LoginForm(
-                    emailController: _emailController,
-                    passwordController: _passwordController,
-                    obscurePassword: _obscurePassword,
-                    onToggleObscure: () {
-                      setState(() {
-                        _obscurePassword = !_obscurePassword;
-                      });
-                    },
-                    onLogin: _handleLogin,
-                    isLoading: authState.isLoading,
-                    colors: colors,
-                    theme: theme,
-                    onGoToSignup: () => context.go('/signup'),
-                    onForgotPassword: () => context.go('/forgot-password'),
-                  ),
-                ],
+    final text = Theme.of(context).textTheme;
+    final band = _band(l10n);
+    return EntranceGlass(
+      sheetTop: 178,
+      children: [
+        Row(
+          spacing: 10,
+          children: [
+            const AppMark(),
+            Flexible(
+              child: Text(
+                l10n.auth_oralCollector,
+                style: text.titleLarge?.copyWith(color: colors.foreground),
               ),
             ),
+          ],
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: SpacingScale.s8,
+          children: [
+            Semantics(
+              header: true,
+              headingLevel: 1,
+              child: Text(
+                l10n.auth_welcomeBack,
+                style: text.displayMedium?.copyWith(color: colors.foreground),
+              ),
+            ),
+            Text(
+              l10n.auth_signInSubtitle,
+              style: text.bodyMedium?.copyWith(color: colors.secondary),
+            ),
+          ],
+        ),
+        ?band,
+        Form(
+          key: _formKey,
+          child: LoginForm(
+            emailController: _emailController,
+            passwordController: _passwordController,
+            onLogin: _handleLogin,
+            isLoading: authState.isLoading,
+            onGoToSignup: () => openScreen(context, ref, '/signup'),
+            onForgotPassword: () =>
+                openScreen(context, ref, '/forgot-password'),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -142,74 +145,50 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     AppColorSet colors,
     AppLocalizations l10n,
   ) {
-    final theme = Theme.of(context);
-    return SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s48),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(RadiusScale.r16),
-                    child: Image.asset(
-                      'assets/app_icon.png',
-                      width: 52,
-                      height: 52,
-                    ),
-                  ),
-                  const SizedBox(height: SpacingScale.s32),
-
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: l10n.auth_welcome,
-                          style: theme.textTheme.displayLarge?.copyWith(
-                            color: colors.foreground,
-                          ),
+    final text = Theme.of(context).textTheme;
+    final band = _band(l10n);
+    return Center(
+      child: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 18,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: SpacingScale.s8,
+                  children: [
+                    Semantics(
+                      header: true,
+                      headingLevel: 1,
+                      child: Text(
+                        l10n.auth_welcomeBack,
+                        style: text.displayMedium?.copyWith(
+                          color: colors.foreground,
                         ),
-                        TextSpan(
-                          text: l10n.auth_back,
-                          style: theme.textTheme.displayLarge?.copyWith(
-                            color: colors.accent,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: SpacingScale.s8),
-                  Text(
-                    l10n.auth_signInSubtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.secondary,
+                    Text(
+                      l10n.auth_signInSubtitle,
+                      style: text.bodyMedium?.copyWith(color: colors.secondary),
                     ),
-                  ),
-                  const SizedBox(height: SpacingScale.s40),
-
-                  LoginForm(
-                    emailController: _emailController,
-                    passwordController: _passwordController,
-                    obscurePassword: _obscurePassword,
-                    onToggleObscure: () {
-                      setState(() {
-                        _obscurePassword = !_obscurePassword;
-                      });
-                    },
-                    onLogin: _handleLogin,
-                    isLoading: authState.isLoading,
-                    colors: colors,
-                    theme: theme,
-                    onGoToSignup: () => context.go('/signup'),
-                    onForgotPassword: () => context.go('/forgot-password'),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+                ?band,
+                LoginForm(
+                  emailController: _emailController,
+                  passwordController: _passwordController,
+                  onLogin: _handleLogin,
+                  isLoading: authState.isLoading,
+                  buttonsTop: wideButtonsTop,
+                  onGoToSignup: () => openScreen(context, ref, '/signup'),
+                  onForgotPassword: () =>
+                      openScreen(context, ref, '/forgot-password'),
+                ),
+              ],
             ),
           ),
         ),

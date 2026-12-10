@@ -7,6 +7,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/data/services/upload_foreground_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
@@ -20,6 +22,14 @@ class MockConnectivity extends Mock implements ConnectivityService {}
 class MockSyncEngine extends Mock implements SyncEngine {}
 
 class MockRecordingRepo extends Mock implements LocalRecordingRepository {}
+
+class _Session extends RecordingSessionNotifier {
+  _Session(this._state);
+  final RecordingState _state;
+
+  @override
+  RecordingState build() => _state;
+}
 
 class _FakeUploadForegroundService implements UploadForegroundService {
   int startCount = 0;
@@ -105,11 +115,14 @@ void main() {
       () => mockConnectivity.onConnectivityChanged,
     ).thenAnswer((_) => const Stream.empty());
     when(
-      () => mockRecordingRepo.getPendingUploads(),
+      () => mockRecordingRepo.getPendingUploadsOf(any()),
     ).thenAnswer((_) async => []);
     when(
-      () => mockRecordingRepo.getPendingMetadataSyncs(),
+      () => mockRecordingRepo.getPendingMetadataSyncsOf(any()),
     ).thenAnswer((_) async => []);
+    when(
+      () => mockRecordingRepo.watchChanges(),
+    ).thenAnswer((_) => const Stream.empty());
     when(
       () => mockSyncEngine.processQueue(
         deleteAfterUpload: any(named: 'deleteAfterUpload'),
@@ -160,6 +173,7 @@ void main() {
 
       final state = container.read(syncNotifierProvider);
       expect(state.isOnline, true);
+      expect(state.connectivityKnown, true);
     });
 
     test('build sets isOnline to false when offline', () async {
@@ -170,6 +184,7 @@ void main() {
 
       final state = container.read(syncNotifierProvider);
       expect(state.isOnline, false);
+      expect(state.connectivityKnown, true);
     });
   });
 
@@ -212,7 +227,7 @@ void main() {
 
         final pending = [makeRecording()];
         when(
-          () => mockRecordingRepo.getPendingUploads(),
+          () => mockRecordingRepo.getPendingUploadsOf(any()),
         ).thenAnswer((_) async => pending);
         when(
           () => mockSyncEngine.processQueue(
@@ -290,8 +305,10 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         // The device comes online WHILE the initial snapshot is still pending.
+        expect(container.read(syncNotifierProvider).connectivityKnown, false);
         connChanges.add(true);
         await Future<void>.delayed(Duration.zero);
+        expect(container.read(syncNotifierProvider).connectivityKnown, true);
 
         // The snapshot resolves stale (offline) only afterwards; it must not
         // clobber the fresher event the listener already observed.
@@ -472,48 +489,94 @@ void main() {
   });
 
   group('processQueue', () {
-    test('a concurrent call does not stop the foreground service while the '
-        'first run is still uploading', () async {
-      final fakeFgs = _FakeUploadForegroundService();
-      final engineGate = Completer<void>();
+    for (final (name, session) in [
+      ('in course', const RecordingState(isRecording: true)),
+      ('paused', const RecordingState(isRecording: true, isPaused: true)),
+    ]) {
+      test('with a recording $name it waits: no upload takes the foreground '
+          'service', () async {
+        final fakeFgs = _FakeUploadForegroundService();
+        when(
+          () => mockRecordingRepo.getPendingUploadsOf(any()),
+        ).thenAnswer((_) async => [makeRecording()]);
+        final c = ProviderContainer(
+          overrides: [
+            connectivityServiceProvider.overrideWithValue(mockConnectivity),
+            syncEngineProvider.overrideWithValue(mockSyncEngine),
+            localRecordingRepositoryProvider.overrideWithValue(
+              mockRecordingRepo,
+            ),
+            uploadForegroundServiceProvider.overrideWithValue(fakeFgs),
+            recordingSessionNotifierProvider.overrideWith(
+              () => _Session(session),
+            ),
+          ],
+        );
+        addTearDown(c.dispose);
 
-      when(
-        () => mockRecordingRepo.getPendingUploads(),
-      ).thenAnswer((_) async => [makeRecording()]);
-      when(
-        () => mockSyncEngine.processQueue(
-          deleteAfterUpload: any(named: 'deleteAfterUpload'),
-          wifiOnly: any(named: 'wifiOnly'),
-          maxConcurrency: any(named: 'maxConcurrency'),
-          onProgress: any(named: 'onProgress'),
-        ),
-      ).thenAnswer((_) => engineGate.future);
+        final notifier = c.read(syncNotifierProvider.notifier);
+        await Future<void>.delayed(Duration.zero);
+        await notifier.processQueue();
 
-      final c = ProviderContainer(
-        overrides: [
-          connectivityServiceProvider.overrideWithValue(mockConnectivity),
-          syncEngineProvider.overrideWithValue(mockSyncEngine),
-          localRecordingRepositoryProvider.overrideWithValue(mockRecordingRepo),
-          uploadForegroundServiceProvider.overrideWithValue(fakeFgs),
-        ],
-      );
-      addTearDown(c.dispose);
+        expect(fakeFgs.startCount, 0);
+      });
+    }
 
-      final notifier = c.read(syncNotifierProvider.notifier);
-      await Future<void>.delayed(Duration.zero);
+    test(
+      'a concurrent call does not stop the foreground service while the '
+      'first run is still uploading, and gets its own run after it',
+      () async {
+        final fakeFgs = _FakeUploadForegroundService();
+        final engineGate = Completer<void>();
 
-      final first = notifier.processQueue();
-      await Future<void>.delayed(Duration.zero);
-      await notifier.processQueue();
+        when(
+          () => mockRecordingRepo.getPendingUploadsOf(any()),
+        ).thenAnswer((_) async => [makeRecording()]);
+        when(
+          () => mockSyncEngine.processQueue(
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            wifiOnly: any(named: 'wifiOnly'),
+            maxConcurrency: any(named: 'maxConcurrency'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) => engineGate.future);
 
-      expect(fakeFgs.startCount, 1);
-      expect(fakeFgs.stopCount, 0);
+        final c = ProviderContainer(
+          overrides: [
+            connectivityServiceProvider.overrideWithValue(mockConnectivity),
+            syncEngineProvider.overrideWithValue(mockSyncEngine),
+            localRecordingRepositoryProvider.overrideWithValue(
+              mockRecordingRepo,
+            ),
+            uploadForegroundServiceProvider.overrideWithValue(fakeFgs),
+          ],
+        );
+        addTearDown(c.dispose);
 
-      engineGate.complete();
-      await first;
+        final notifier = c.read(syncNotifierProvider.notifier);
+        await Future<void>.delayed(Duration.zero);
 
-      expect(fakeFgs.stopCount, 1);
-    });
+        final first = notifier.processQueue();
+        await Future<void>.delayed(Duration.zero);
+        await notifier.processQueue();
+
+        expect(fakeFgs.startCount, 1);
+        expect(fakeFgs.stopCount, 0);
+
+        engineGate.complete();
+        await first;
+
+        expect([fakeFgs.startCount, fakeFgs.stopCount], [2, 2]);
+        verify(
+          () => mockSyncEngine.processQueue(
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            wifiOnly: any(named: 'wifiOnly'),
+            maxConcurrency: any(named: 'maxConcurrency'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).called(2);
+      },
+    );
 
     test('returns early when offline', () async {
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => false);
@@ -545,7 +608,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(container.read(syncNotifierProvider).pendingCount, 0);
 
-      when(() => mockRecordingRepo.getPendingUploads()).thenAnswer(
+      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer(
         (_) async => [
           makeRecording(id: 'r-1', fileSizeBytes: 100),
           makeRecording(id: 'r-2', fileSizeBytes: 200),
@@ -562,7 +625,7 @@ void main() {
     test('delegates to engine even when no recordings are pending '
         '(storytellers may need sync)', () async {
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => []);
 
       container.read(syncNotifierProvider);
@@ -587,7 +650,7 @@ void main() {
       ];
 
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => recordings);
 
       late SyncState capturedState;
@@ -618,7 +681,9 @@ void main() {
     test('uses concurrency 3 on WiFi', () async {
       final recordings = [makeRecording()];
       int callCount = 0;
-      when(() => mockRecordingRepo.getPendingUploads()).thenAnswer((_) async {
+      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer((
+        _,
+      ) async {
         callCount++;
         if (callCount <= 2) return recordings;
         return [];
@@ -651,7 +716,9 @@ void main() {
     test('uses concurrency 1 when not on WiFi', () async {
       final recordings = [makeRecording()];
       int callCount = 0;
-      when(() => mockRecordingRepo.getPendingUploads()).thenAnswer((_) async {
+      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer((
+        _,
+      ) async {
         callCount++;
         if (callCount <= 2) return recordings;
         return [];
@@ -696,7 +763,9 @@ void main() {
     test('passes settings to processQueue', () async {
       final recordings = [makeRecording()];
       int callCount = 0;
-      when(() => mockRecordingRepo.getPendingUploads()).thenAnswer((_) async {
+      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer((
+        _,
+      ) async {
         callCount++;
         if (callCount <= 2) return recordings;
         return [];
@@ -737,7 +806,9 @@ void main() {
     test('sets lastSyncAt and progress 100 after completion', () async {
       final recordings = [makeRecording(fileSizeBytes: 500)];
       int callCount = 0;
-      when(() => mockRecordingRepo.getPendingUploads()).thenAnswer((_) async {
+      when(() => mockRecordingRepo.getPendingUploadsOf(any())).thenAnswer((
+        _,
+      ) async {
         callCount++;
         if (callCount <= 2) return recordings;
         return [];
@@ -766,61 +837,109 @@ void main() {
   });
 
   group('upload guard', () {
-    test('syncOne bails while processQueue is in flight', () async {
-      final fakeFgs = _FakeUploadForegroundService();
-      final engineGate = Completer<void>();
+    test(
+      'syncOne waits for the processQueue in flight, then a pass follows',
+      () async {
+        final fakeFgs = _FakeUploadForegroundService();
+        final engineGate = Completer<void>();
 
-      when(
-        () => mockRecordingRepo.getPendingUploads(),
-      ).thenAnswer((_) async => [makeRecording()]);
-      when(
-        () => mockSyncEngine.processQueue(
-          deleteAfterUpload: any(named: 'deleteAfterUpload'),
-          wifiOnly: any(named: 'wifiOnly'),
-          maxConcurrency: any(named: 'maxConcurrency'),
-          onProgress: any(named: 'onProgress'),
-        ),
-      ).thenAnswer((_) => engineGate.future);
-      // syncOne's path is stubbed so RED fails on the verifyNever assertion
-      // rather than on a missing stub.
-      when(
-        () => mockRecordingRepo.getRecordingById('rec-1'),
-      ).thenAnswer((_) async => makeRecording(id: 'rec-1'));
-      when(
-        () => mockSyncEngine.uploadSingle(
-          any(),
-          deleteAfterUpload: any(named: 'deleteAfterUpload'),
-          onProgress: any(named: 'onProgress'),
-        ),
-      ).thenAnswer((_) async {});
+        when(
+          () => mockRecordingRepo.getPendingUploadsOf(any()),
+        ).thenAnswer((_) async => [makeRecording()]);
+        when(
+          () => mockSyncEngine.processQueue(
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            wifiOnly: any(named: 'wifiOnly'),
+            maxConcurrency: any(named: 'maxConcurrency'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) => engineGate.future);
+        // syncOne's path is stubbed so RED fails on the verifyNever assertion
+        // rather than on a missing stub.
+        when(
+          () => mockRecordingRepo.getRecordingById('rec-1'),
+        ).thenAnswer((_) async => makeRecording(id: 'rec-1'));
+        when(
+          () => mockSyncEngine.uploadSingle(
+            any(),
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) async {});
 
-      final c = ProviderContainer(
-        overrides: [
-          connectivityServiceProvider.overrideWithValue(mockConnectivity),
-          syncEngineProvider.overrideWithValue(mockSyncEngine),
-          localRecordingRepositoryProvider.overrideWithValue(mockRecordingRepo),
-          uploadForegroundServiceProvider.overrideWithValue(fakeFgs),
-        ],
-      );
-      addTearDown(c.dispose);
+        final c = ProviderContainer(
+          overrides: [
+            connectivityServiceProvider.overrideWithValue(mockConnectivity),
+            syncEngineProvider.overrideWithValue(mockSyncEngine),
+            localRecordingRepositoryProvider.overrideWithValue(
+              mockRecordingRepo,
+            ),
+            uploadForegroundServiceProvider.overrideWithValue(fakeFgs),
+          ],
+        );
+        addTearDown(c.dispose);
 
-      final notifier = c.read(syncNotifierProvider.notifier);
-      await Future<void>.delayed(Duration.zero);
+        final notifier = c.read(syncNotifierProvider.notifier);
+        await Future<void>.delayed(Duration.zero);
 
-      final first = notifier.processQueue();
-      await notifier.syncOne('rec-1');
+        final first = notifier.processQueue();
+        await notifier.syncOne('rec-1');
 
-      verifyNever(
-        () => mockSyncEngine.uploadSingle(
-          any(),
-          deleteAfterUpload: any(named: 'deleteAfterUpload'),
-          onProgress: any(named: 'onProgress'),
-        ),
-      );
+        verifyNever(
+          () => mockSyncEngine.uploadSingle(
+            any(),
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        );
 
-      engineGate.complete();
-      await first;
-    });
+        engineGate.complete();
+        await first;
+
+        verify(
+          () => mockSyncEngine.processQueue(
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            wifiOnly: any(named: 'wifiOnly'),
+            maxConcurrency: any(named: 'maxConcurrency'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).called(2);
+      },
+    );
+
+    test(
+      'a second syncOne is followed by a pass once the first ends',
+      () async {
+        final uploadGate = Completer<void>();
+        when(
+          () => mockRecordingRepo.getRecordingById('rec-1'),
+        ).thenAnswer((_) async => makeRecording());
+        when(
+          () => mockSyncEngine.uploadSingle(
+            any(),
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) => uploadGate.future);
+        final notifier = container.read(syncNotifierProvider.notifier);
+        await pumpEventQueue();
+
+        final first = notifier.syncOne('rec-1');
+        await notifier.syncOne('rec-2');
+        uploadGate.complete();
+        await first;
+        await pumpEventQueue();
+
+        verify(
+          () => mockSyncEngine.processQueue(
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            wifiOnly: any(named: 'wifiOnly'),
+            maxConcurrency: any(named: 'maxConcurrency'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).called(1);
+      },
+    );
 
     test('processQueue bails while syncOne is in flight', () async {
       final fakeFgs = _FakeUploadForegroundService();
@@ -837,7 +956,7 @@ void main() {
         ),
       ).thenAnswer((_) => uploadGate.future);
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [makeRecording()]);
 
       final c = ProviderContainer(
@@ -871,6 +990,9 @@ void main() {
 
       uploadGate.complete();
       await first;
+      await pumpEventQueue();
+
+      expect(fakeFgs.startCount, 1);
     });
   });
 
@@ -946,6 +1068,7 @@ void main() {
           any(),
           deleteAfterUpload: any(named: 'deleteAfterUpload'),
           onProgress: any(named: 'onProgress'),
+          onNameAnswered: any(named: 'onNameAnswered'),
         ),
       ).thenAnswer((_) async {});
 
@@ -962,9 +1085,47 @@ void main() {
           'rec-1',
           deleteAfterUpload: any(named: 'deleteAfterUpload'),
           onProgress: any(named: 'onProgress'),
+          onNameAnswered: any(named: 'onNameAnswered'),
         ),
       ).called(1);
     });
+
+    test(
+      'returns once the name is answered, not when the audio ends',
+      () async {
+        final audio = Completer<void>();
+        when(
+          () => mockRecordingRepo.resetRetryCount('rec-1'),
+        ).thenAnswer((_) async => true);
+        when(
+          () => mockRecordingRepo.getRecordingById('rec-1'),
+        ).thenAnswer((_) async => makeRecording(id: 'rec-1'));
+        when(
+          () => mockSyncEngine.uploadSingle(
+            any(),
+            deleteAfterUpload: any(named: 'deleteAfterUpload'),
+            onProgress: any(named: 'onProgress'),
+            onNameAnswered: any(named: 'onNameAnswered'),
+          ),
+        ).thenAnswer((call) async {
+          (call.namedArguments[#onNameAnswered] as void Function())();
+          await audio.future;
+        });
+
+        container.read(syncNotifierProvider);
+        await Future<void>.delayed(Duration.zero);
+
+        await container
+            .read(syncNotifierProvider.notifier)
+            .resetAndRetry('rec-1')
+            .timeout(const Duration(seconds: 5));
+
+        expect(container.read(syncNotifierProvider).uploadingId, 'rec-1');
+        audio.complete();
+        await Future<void>.delayed(Duration.zero);
+        expect(container.read(syncNotifierProvider).uploadingId, isNull);
+      },
+    );
 
     test('refreshes pending count before syncing', () async {
       final recording = makeRecording(id: 'rec-5', retryCount: 3);
@@ -975,13 +1136,14 @@ void main() {
         () => mockRecordingRepo.getRecordingById('rec-5'),
       ).thenAnswer((_) async => recording);
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [recording]);
       when(
         () => mockSyncEngine.uploadSingle(
           any(),
           deleteAfterUpload: any(named: 'deleteAfterUpload'),
           onProgress: any(named: 'onProgress'),
+          onNameAnswered: any(named: 'onNameAnswered'),
         ),
       ).thenAnswer((_) async {});
 
@@ -994,7 +1156,7 @@ void main() {
 
       verify(() => mockRecordingRepo.resetRetryCount('rec-5')).called(1);
       verify(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).called(greaterThan(1));
     });
   });
@@ -1104,7 +1266,7 @@ void main() {
     setUp(() {
       when(() => mockConnectivity.isOnWifi).thenAnswer((_) async => false);
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [makeRecording()]);
     });
 
@@ -1227,6 +1389,7 @@ void main() {
 
       uploadGate.complete();
       await inFlight;
+      await pumpEventQueue();
     });
 
     test('clears the block once the device is back on Wi-Fi', () async {
@@ -1245,6 +1408,39 @@ void main() {
       final state = container.read(syncNotifierProvider);
       expect(state.blockReason, isNull);
       expect(state.lastSyncAt, isNotNull);
+    });
+
+    test('clears the block when the device joins Wi-Fi while online', () async {
+      final controller = StreamController<bool>();
+      when(
+        () => mockConnectivity.onConnectivityChanged,
+      ).thenAnswer((_) => controller.stream);
+      addTearDown(controller.close);
+      container.read(syncNotifierProvider);
+      await Future<void>.delayed(Duration.zero);
+      await container.read(syncNotifierProvider.notifier).syncAll();
+
+      when(() => mockConnectivity.isOnWifi).thenAnswer((_) async => true);
+      controller.add(true);
+      await pumpEventQueue();
+
+      expect(container.read(syncNotifierProvider).blockReason, isNull);
+    });
+
+    test('clears the block when Wi-Fi only is switched off', () async {
+      container.read(syncNotifierProvider);
+      await Future<void>.delayed(Duration.zero);
+      final notifier = container.read(syncNotifierProvider.notifier);
+      await notifier.syncAll();
+
+      await notifier.updateSettings(
+        const SyncSettings(
+          autoUploadWifiOnly: false,
+          autoRemoveAfterUpload: false,
+        ),
+      );
+
+      expect(container.read(syncNotifierProvider).blockReason, isNull);
     });
   });
 
@@ -1267,7 +1463,7 @@ void main() {
     test('wifi-only stays off after a relaunch', () async {
       when(() => mockConnectivity.isOnWifi).thenAnswer((_) async => false);
       when(
-        () => mockRecordingRepo.getPendingUploads(),
+        () => mockRecordingRepo.getPendingUploadsOf(any()),
       ).thenAnswer((_) async => [makeRecording()]);
 
       await container

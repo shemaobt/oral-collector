@@ -34,6 +34,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/interru
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 class _MockAudioRecorder extends Mock implements AudioRecorder {}
 
 class _FakeRecordConfig extends Fake implements RecordConfig {}
@@ -85,6 +87,7 @@ void main() {
     sessions = RecordingSessionRepository(db);
     container = ProviderContainer(
       overrides: [
+        signedInAs('user-a'),
         appDatabaseProvider.overrideWithValue(db),
         recoveryCoordinatorProvider.overrideWith(
           (ref) => RecoveryCoordinator(
@@ -155,6 +158,7 @@ void main() {
     await sessions.insertSession(
       RecordingSessionsCompanion.insert(
         id: sessionId,
+        userId: const Value('user-a'),
         projectId: 'proj-1',
         genreId: 'genre-1',
         subcategoryId: const Value('sub-1'),
@@ -251,6 +255,7 @@ void main() {
       await sessions.insertSession(
         RecordingSessionsCompanion.insert(
           id: 'sess-fresh',
+          userId: const Value('user-a'),
           projectId: 'proj-1',
           genreId: 'genre-1',
           startedAt: DateTime(2026, 8, 12),

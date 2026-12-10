@@ -2,9 +2,11 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/auth_notifier.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/network/authenticated_client.dart';
 import '../../../core/observability/error_reporter.dart';
+import '../../../core/platform/ffmpeg_ops.dart' as ffmpeg_ops;
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/platform/file_source.dart';
 import '../../../core/platform/web_file_picker.dart' as web_picker;
@@ -15,6 +17,7 @@ import '../domain/repositories/recording_api_repository.dart';
 import 'repositories/local_recording_repository.dart';
 import 'repositories/recording_api_repository_impl.dart';
 import 'repositories/recording_session_repository.dart';
+import 'services/audio_probe.dart';
 import 'services/direct_recording_uploader.dart';
 
 final recordingApiRepositoryProvider = Provider<RecordingApiRepository>((ref) {
@@ -23,6 +26,10 @@ final recordingApiRepositoryProvider = Provider<RecordingApiRepository>((ref) {
     reporter: ref.watch(errorReporterProvider),
   );
 });
+
+final splitWaitProvider = Provider<({Duration every, int asks})>(
+  (_) => (every: const Duration(seconds: 2), asks: 90),
+);
 
 final localRecordingRepositoryProvider = Provider<LocalRecordingRepository>((
   ref,
@@ -50,10 +57,25 @@ final directRecordingUploaderProvider = Provider<DirectRecordingUploader>((
 ) {
   return DirectRecordingUploader(
     client: ref.watch(authenticatedClientProvider),
+    recordingApi: ref.watch(recordingApiRepositoryProvider),
     resumableUploadService: ref.watch(resumableUploadServiceProvider),
     recordingRepo: ref.watch(localRecordingRepositoryProvider),
+    busy: ref.read(webSendsBusyProvider.notifier),
   );
 });
+
+final webSendsBusyProvider = NotifierProvider<WebSendsBusy, Set<String>>(
+  WebSendsBusy.new,
+);
+
+class WebSendsBusy extends Notifier<Set<String>> implements WebSendsHolder {
+  @override
+  Set<String> build() => const {};
+
+  void hold(String id) => state = {...state, id};
+
+  void release(String id) => state = {...state}..remove(id);
+}
 
 /// Every recording that still owes the server a metadata write, keyed by local
 /// id and by server id (ENG-405).
@@ -62,19 +84,30 @@ final directRecordingUploaderProvider = Provider<DirectRecordingUploader>((
 /// almost always an empty map, and a subscription per row would pay a Drift
 /// query each for it.
 final metadataOutboxProvider = StreamProvider<Map<String, MetadataOutboxEntry>>(
-  (ref) => ref.watch(localRecordingRepositoryProvider).watchMetadataOutbox(),
+  (ref) => ref
+      .watch(localRecordingRepositoryProvider)
+      .watchMetadataOutbox(
+        ref.watch(authNotifierProvider.select((s) => s.currentUser?.id)),
+      ),
 );
 
 /// The device's resend of every recording whose new audio the server has not
 /// confirmed, keyed by local id and by server id.
 final unsettledUploadsProvider = StreamProvider<Map<String, UnsettledUpload>>(
-  (ref) => ref.watch(localRecordingRepositoryProvider).watchUnsettledUploads(),
+  (ref) => ref
+      .watch(localRecordingRepositoryProvider)
+      .watchUnsettledUploads(
+        ref.watch(authNotifierProvider.select((s) => s.currentUser?.id)),
+      ),
 );
 
 final localRecordingStreamProvider =
     StreamProvider.family<LocalRecordingEntity?, String>((ref, id) {
       final repo = ref.watch(localRecordingRepositoryProvider);
-      return repo.watchRecordingEntityById(id);
+      return repo.watchRecordingEntityById(
+        id,
+        ref.watch(authNotifierProvider.select((s) => s.currentUser?.id)),
+      );
     });
 
 /// Injectable file-existence probe so the trim editor's load path can be driven
@@ -107,3 +140,10 @@ typedef AudioFilePicker =
 final audioFilePickerProvider = Provider<AudioFilePicker>(
   (_) => web_picker.pickSingleAudioFile,
 );
+
+final compressToM4aProvider =
+    Provider<Future<bool> Function(String input, String output)>(
+      (_) => ffmpeg_ops.compressToM4a,
+    );
+
+final audioProbeProvider = Provider<AudioProbe>((_) => const AudioProbe());

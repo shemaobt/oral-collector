@@ -23,7 +23,7 @@ Both joining options produce one file from one ffmpeg re-encode over the kept ra
 | | Remove the stretch | Save as a new recording |
 |---|---|---|
 | Persister | `RecordingBoostPersister`, as for gain only | `RecordingSaveAsNewPersister` |
-| Recording | same row: same id, title, `serverId`, classification and metadata; new audio, duration and size | one new row, inserted through the split's child insert, so every field follows the table below with N=1 |
+| Recording | same row: same id, title, `serverId`, classification and metadata; new audio, duration and size | one new row, inserted through the split's child insert, so every field follows the table below with N=1, except the title (below) and the lineage, which stays unset: it is not a part |
 | Title | unchanged | `{original} (2)`, or the next free number among the project's local recordings (same exact-match rule as `isTitleTaken`) |
 | Classification | unchanged | the original's; per-segment overrides set in the editor do not apply to a join |
 | Format | unchanged when the server has the recording, because the server confirms the upload against the blob its format names; the joined file's (`m4a`) when it was never uploaded | the joined file's (`m4a`) |
@@ -45,7 +45,7 @@ Two implementations write child rows independently — the Flutter client (`_sav
 | `id` | new value per child | UUID generated for the child |
 | `projectId` / `project_id` | inherit | parent.projectId |
 | `genreId` / `genre_id` | segment override OR inherit | spec.genreId (if non-empty) else parent.genreId |
-| `subcategoryId` / `subcategory_id` | segment override OR inherit | spec.subcategoryId (if non-empty) else parent.subcategoryId |
+| `subcategoryId` / `subcategory_id` | segment override OR inherit | spec.subcategoryId (if non-empty). Else, on the client, none when the spec names a genre, and parent.subcategoryId when it does not (ENG-3553); the server still inherits (ENG-3570) |
 | `registerId` / `register_id` | segment override OR inherit | spec.registerId (if non-empty) else parent.registerId |
 | `secondaryGenreId` / `secondary_genre_id` | **inherit** | parent.secondaryGenreId |
 | `secondarySubcategoryId` / `secondary_subcategory_id` | **inherit** | parent.secondarySubcategoryId |
@@ -53,7 +53,7 @@ Two implementations write child rows independently — the Flutter client (`_sav
 | `storytellerId` / `storyteller_id` | **inherit** | parent.storytellerId |
 | `userId` / `user_id` | **inherit** | parent.userId |
 | `description` | **inherit** | parent.description |
-| `title` | segment-specific | original title if N=1, otherwise `"{original} ({k+1}/{N})"` |
+| `title` | inherited from parent | the original's title, whatever N (ENG-2984 on the server, ENG-3189 on the client) |
 | `durationSeconds` / `duration_seconds` | segment-specific | end - start (from ffmpeg) |
 | `fileSizeBytes` / `file_size_bytes` | segment-specific | size of the cut file |
 | `format` | inherit | parent.format (typically `m4a`) |
@@ -68,9 +68,9 @@ Two implementations write child rows independently — the Flutter client (`_sav
 | `cleaning_status` / `cleaningStatus` | **reset** | `'none'` / `CleaningStatus.NONE` — split children must be re-cleaned |
 | `cleaning_error` (server) | reset | `null` |
 | `splitting_status` (server-only column) | reset | `SplittingStatus.NONE` (children are not themselves being split). The client schema has no equivalent column. |
-| `splitFromId` / `split_from_id` | lineage | `parent.id` on server; **not set** on client (client deletes parent, so the link would dangle) |
-| `splitIndex` / `split_index` | lineage | `k` (zero-based index) on server; not set on client |
-| `splitSegmentCount` / `split_segment_count` | lineage | `N` (total kept segments) on server; not set on client |
+| `splitFromId` / `split_from_id` | lineage | `parent.id` on server; on client the parent's `serverId`, else its local id. It may name a recording the server no longer has, or never had: the client deletes the parent. The create request sends it, which keeps the part out of the server's one-title-per-project rule (ENG-3117) |
+| `splitIndex` / `split_index` | lineage | `k` (zero-based index), on both |
+| `splitSegmentCount` / `split_segment_count` | lineage | `N` (total kept segments), on both |
 | `recordedAt` / `recorded_at` | inherit | parent.recordedAt |
 | `retryCount` (client) | reset | `0` |
 | `lastRetryAt` (client) | reset | `null` |
@@ -119,16 +119,16 @@ The client mirrors the invariant locally so we never POST/PATCH a body the serve
 
 Enforcement points on the client:
 
-- `SecondaryClassificationFields` (the shared secondary picker behind `ClassifyRecordingDialog`, `MoveCategoryDialog` and the detail screen's `_SecondaryEditDialog`) receives the full primary triple — `primaryGenreId`, `primarySubcategoryId`, `primaryRegisterId`. Each of its three dropdowns hides the primary's value for that field, and only when the other two fields already match the primary. When a value becomes hidden — because the primary moved, or because the widget was **constructed** on a legacy row that already collides — that field resets and re-emits, so the form never holds a value it does not display. Call sites must pass the whole triple, which the `required` parameters enforce: passing only the genre id would let a colliding triple through.
-- The three dialogs additionally gate their submit button on `secondaryEqualsPrimary` as a backstop; under normal editing it never fires.
+- `SecondClassificationFields` («Outra classificação») hides, in each of its three pickers, the primary's value for that field, and only when the other two fields already match the primary.
+- The «Outra classificação» window also holds «Salvar» off for a colliding triple.
 - `SegmentTaxonomySheet` (trim editor's per-segment override picker) receives the parent's primary *and* secondary triples and hides options the same way, comparing the segment's **effective** triple (override falling back to the parent's value) against the parent's secondary triple. Its "Inherit" option is withheld when the value it would apply is the hidden one. Save is never disabled.
-- `TrimEditorScreen` refuses to open at all for a parent that already violates the invariant, showing the same "primary and secondary are the same" message the detail banner uses. Such a parent cannot be split under any selection — every child inherits the colliding triple — and the export runs *before* the persist, so opening the editor would cost a full FFmpeg export before the failure surfaced.
+- `TrimEditorScreen` refuses to open at all for a parent that already violates the invariant, showing a "primary and secondary are the same" message. Such a parent cannot be split under any selection — every child inherits the colliding triple — and the export runs *before* the persist, so opening the editor would cost a full FFmpeg export before the failure surfaced.
 - `LocalRecordingRepository.splitRecordingReplacingParent` throws `SegmentClassificationCollisionException` when a child's effective primary triple would equal the secondary triple it inherits from the parent. This is defense in depth — reaching it means a UI path slipped past prevention and the regression should be fixed at the UI layer.
-- `RecordingDetailScreen` shows a red banner with a "Clear secondary" button when a row already on the device violates the invariant (rows persisted before this enforcement landed). The user resolves manually; the client never auto-strips data the user once entered.
+- `RecordingDetailScreen` says it in «Falta», with the button that removes the secondary, when a row already on the device violates the invariant (rows persisted before this enforcement landed). The user resolves manually; the client never auto-strips data the user once entered.
 
 ## Upload trigger after split (client)
 
-The upload pipeline is pull-based: `SyncNotifier.processQueue` reads `getPendingUploads()` via `.get()`, not `.watch()`, so inserting rows with `uploadStatus='local'` does not by itself wake the sync engine. Every call site that creates local recordings is responsible for kicking the queue explicitly afterwards (`unawaited(syncNotifier.processQueue())`) — see `confirmation_step.dart`, `file_import_screen.dart`, and the trim editor.
+The upload pipeline is pull-based: `SyncNotifier.processQueue` reads `getPendingUploadsOf()` via `.get()`, not `.watch()`, so inserting rows with `uploadStatus='local'` does not by itself wake the sync engine. Every call site that creates local recordings is responsible for kicking the queue explicitly afterwards (`unawaited(syncNotifier.processQueue())`) — see `save_recording_notifier.dart`, `file_import_screen.dart`, and the trim editor.
 
 A `boostOnly` save is in the same position and kicks the queue the same way, from `RecordingBoostPersister` — its row goes back to `uploadStatus='local'` rather than being inserted, but the queue is just as pull-based about it.
 

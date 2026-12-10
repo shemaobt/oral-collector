@@ -18,6 +18,8 @@ import 'package:oral_collector/features/recording/data/services/recovery_disk.da
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 /// ffmpeg never runs in the VM, so the concat is emulated by byte-copying the
 /// segments. Everything else on the path is the real production code.
 class _ByteCopyConcat implements RecordingConcatService {
@@ -97,6 +99,7 @@ void main() {
     repo = RecordingSessionRepository(db);
     container = ProviderContainer(
       overrides: [
+        signedInAs('user-a'),
         appDatabaseProvider.overrideWithValue(db),
         recoveryCoordinatorProvider.overrideWith(
           (ref) => RecoveryCoordinator(
@@ -130,6 +133,7 @@ void main() {
     await repo.insertSession(
       RecordingSessionsCompanion.insert(
         id: sessionId,
+        userId: const Value('user-a'),
         projectId: 'proj-1',
         genreId: 'genre-1',
         startedAt: DateTime(2026, 8, 11),
@@ -256,50 +260,31 @@ void main() {
       expect(File(outcome!.result.filePath).existsSync(), isTrue);
     });
 
-    test(
-      'when both concat paths fail, finalize deletes NOTHING — every segment '
-      'is leaked, and the degraded result keeps being offered on every launch',
-      () async {
-        final paths = await seedRecordedSession();
-        // A rotation cut short by a full disk leaves a truncated segment; the
-        // pure-Dart fallback rejects it, so both concat paths are out.
-        await File(paths.first).writeAsBytes(Uint8List(20));
+    test('when both concat paths fail, finalize throws and keeps every '
+        'segment, and the session is offered again on every launch', () async {
+      final paths = await seedRecordedSession();
+      // A rotation cut short by a full disk leaves a truncated segment; the
+      // pure-Dart fallback rejects it, so both concat paths are out.
+      await File(paths.first).writeAsBytes(Uint8List(20));
 
-        final outcome = await finalizeAndComplete(
+      await expectLater(
+        finalizeAndComplete(
           paths,
           deleteFn: file_ops.deleteFile,
           concat: _FailingConcat(),
-        );
+        ),
+        throwsA(isA<JoinFailed>()),
+      );
 
-        await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
 
-        expect(outcome, isNotNull);
-        expect(outcome!.degraded, isTrue);
-        final prefix = SegmentPaths.prefixFor(docs.path, sessionId);
-        final leaked = docs
-            .listSync()
-            .whereType<File>()
-            .where((f) => SegmentPaths.parseIndex(f.path, prefix) != null)
-            .length;
-        expect(
-          leaked,
-          segmentCount,
-          reason: 'no source was cleaned up on this branch',
-        );
-
-        for (var launch = 0; launch < 2; launch++) {
-          await repo.markCompleted(sessionId);
-          await container.read(recoveryCoordinatorProvider).scanOnStartup();
-          expect(
-            (await repo.getById(sessionId))?.status,
-            'crashed',
-            reason:
-                'launch $launch still finds audio no recording saved — the '
-                'leaked segments are no longer what decides it',
-          );
-        }
-      },
-    );
+      await repo.markCrashed(sessionId);
+      for (var launch = 0; launch < 2; launch++) {
+        await container.read(recoveryCoordinatorProvider).scanOnStartup();
+        expect((await repo.getById(sessionId))?.status, 'crashed');
+        expect(paths.where((p) => File(p).existsSync()), paths);
+      }
+    });
 
     test('a source deletion that permanently fails no longer changes the '
         'classification — the offer stands on the anchor either way', () async {

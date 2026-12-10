@@ -32,7 +32,8 @@ Path: @/lib/core/network
   is provided via `authenticatedClientProvider` and consumed by **every** feature
   repository under `lib/features/*/data/repositories/` — with one deliberate,
   permanent exception, the auth repository (below). It injects the bearer
-  token, JSON-encodes bodies, and retries once after a 401 **only when** the
+  token, except while a refused «Sair» left it behind (ENG-3294, see
+  [../auth/docs.md](../auth/docs.md)), JSON-encodes bodies, and retries once after a 401 **only when** the
   `TokenRefresher` callback (wired to `handleUnauthorized` in
   [../auth/auth_notifier.dart](../auth/auth_notifier.dart)) reports a successful
   refresh. Every 401 invokes the refresher — there is no per-client guard
@@ -65,7 +66,7 @@ Path: @/lib/core/network
   [../../shared/utils/error_helpers.dart](../../shared/utils/error_helpers.dart).
   These leaves travel **untranslated** all the way to that UI boundary: feature
   notifiers store the raw exception in their `Object?` `error` field and only the
-  UI calls `friendlyErrorFor` / `showErrorSnackBar` (ENG-173), so the type the
+  UI calls `friendlyErrorFor` / `showErrorNotice` (ENG-173), so the type the
   boundary picks here is the type that reaches `messageForException`. See
   [../errors/docs.md](../errors/docs.md) for the hierarchy and its invariants, and
   [the ADR](../../../docs/adr/0001-sealed-app-exception.md) for the rationale.
@@ -106,7 +107,8 @@ Path: @/lib/core/network
   standardized).
 - `guard<T>(body)` wraps an async operation: it rethrows any `AppException`
   unchanged (so a boundary that already mapped a status is not re-wrapped),
-  maps `SocketException` -> `NetworkException`, and maps
+  maps `SocketException` and `http.ClientException` (how the web client, and a
+  connection dropped mid-response, fail) -> `NetworkException`, and maps
   `dart:async` `TimeoutException` -> the domain `TimeoutException`.
 - `guardResponse(response)` in
   [./api_error_handler.dart](api_error_handler.dart) throws **only** on 401 and
@@ -138,6 +140,9 @@ Path: @/lib/core/network
 
 ### Things to Know
 
+- **`get`/`post`/`patch`/`delete` wait 30 s for an answer (ENG-3543)**, each
+  try on its own, then throw the typed `TimeoutException` and never resend; the
+  server may still receive a write. `put` and `rawClient` (audio) are not limited.
 - **`guard` preserves the original stack trace.** It rethrows via
   `Error.throwWithStackTrace(leaf, st)` rather than a bare `throw`, so the
   domain exception surfaces with the stack of the underlying
@@ -172,16 +177,13 @@ Path: @/lib/core/network
 - **The decoder applies the *full* status table; conservative sites must guard
   status before calling it.** Because `decodeObject` / `decodeList` route any
   non-2xx through `throwForResponse`, a site that needs a non-exceptional status
-  outcome (404 → `null`, non-200 → empty/`{}`, or a login 401 that must read as
-  "bad credentials" rather than `UnauthorizedException`) checks the status and
+  outcome (such as 404 → `null`) checks the status and
   returns/throws **before** calling the decoder, then uses the decoder only for
   the 2xx safe decode. The known conservative callers are `auth_repository_impl`
-  (login/signup keep `Exception('… failed')` so a 401 is not an
-  `UnauthorizedException` — and note this repository is also the one that runs on
+  (login and signup throw the status table's types, read by the entrance
+  screens' band — and note this repository is also the one that runs on
   a **raw** `http.Client`, not `AuthenticatedClient`; see "How it fits"),
-  `user_lookup_provider` (404 → `null`), and the stats reads
-  (`StatsRepositoryImpl`, `ProjectRepositoryImpl.getProjectStats`) which return
-  `{}` on non-200.
+  and `user_lookup_provider` (404 → `null`).
 - **The 401 retry in `AuthenticatedClient` happens before `guardResponse`,
   and the `TokenRefresher` contract decides between three outcomes.**
   `_withRefresh` calls the refresher on every 401 and, on success, re-issues the

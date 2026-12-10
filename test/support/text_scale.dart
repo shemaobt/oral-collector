@@ -15,12 +15,14 @@ const Size kPhoneSize = Size(390, 844);
 /// otherwise resets the text scaler to the platform default.
 Future<void> pumpAtTextScale(
   WidgetTester tester, {
-  required Widget child,
+  Widget child = const SizedBox(),
+  RouterConfig<Object>? routerConfig,
   double scale = 1.0,
   List<Override> overrides = const [],
   Size size = kPhoneSize,
   double devicePixelRatio = 3.0,
   Locale locale = const Locale('en'),
+  ThemeData? theme,
 }) async {
   tester.view.physicalSize = size * devicePixelRatio;
   tester.view.devicePixelRatio = devicePixelRatio;
@@ -32,26 +34,35 @@ Future<void> pumpAtTextScale(
   await tester.pumpWidget(
     ProviderScope(
       overrides: overrides,
-      child: MaterialApp(
-        locale: locale,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(scale)),
-              child: child,
+      child: routerConfig != null
+          ? MaterialApp.router(
+              locale: locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              builder: (_, page) => Scaffold(body: page),
+              routerConfig: routerConfig,
+            )
+          : MaterialApp(
+              theme: theme,
+              locale: locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => MediaQuery(
+                    data: MediaQuery.of(
+                      context,
+                    ).copyWith(textScaler: TextScaler.linear(scale)),
+                    child: child,
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
     ),
   );
 }

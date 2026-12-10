@@ -7,6 +7,7 @@
 /// once during review, and 53 green tests said nothing.
 library;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:oral_collector/core/errors/app_exception.dart';
@@ -20,9 +21,11 @@ import 'package:oral_collector/features/project/presentation/notifiers/member_st
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/project/presentation/project_settings_screen.dart';
+import 'package:oral_collector/features/project/presentation/widgets/project_doors.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations_en.dart';
+import 'package:oral_collector/shared/utils/format.dart';
 
 import '../../../support/text_scale.dart';
 
@@ -34,6 +37,10 @@ const _project = Project(
   languageId: 'l1',
   languageName: 'English',
   languageCode: 'en',
+  description: 'What this project is for',
+  recordingCount: 7,
+  totalDurationSeconds: 4200,
+  storytellerCount: 4,
 );
 
 class _FakeProjectRepository implements ProjectRepository {
@@ -102,8 +109,14 @@ Future<void> _pumpScreen(
   }
 }
 
+Finder _text(String data) =>
+    find.byWidgetPredicate((w) => w is Text && w.data == data);
+
+String _withoutRecord(int count) => _l10n.projectPage_incompleteSpoken(count);
+
 void main() {
   testWidgets('what the server counted reaches the screen', (tester) async {
+    final semantics = tester.ensureSemantics();
     await _pumpScreen(
       tester,
       _FakeProjectRepository(
@@ -115,13 +128,15 @@ void main() {
       ),
     );
 
-    expect(find.text(_l10n.projectStats_needsDetails), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
+    expect(find.bySemanticsLabel(_withoutRecord(3)), findsOneWidget);
+    expect(find.bySemanticsLabel('12'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('the screen shows recordings, not the sum of their gaps', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await _pumpScreen(
       tester,
       _FakeProjectRepository(
@@ -138,13 +153,15 @@ void main() {
       ),
     );
 
-    expect(find.text('3'), findsOneWidget);
-    expect(find.text('4'), findsNothing);
+    expect(find.bySemanticsLabel(_withoutRecord(3)), findsOneWidget);
+    expect(find.bySemanticsLabel(_withoutRecord(4)), findsNothing);
+    semantics.dispose();
   });
 
-  testWidgets('a project with nothing outstanding still renders the row', (
+  testWidgets('with nothing outstanding the number still shows, at 0', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await _pumpScreen(
       tester,
       _FakeProjectRepository(
@@ -155,16 +172,39 @@ void main() {
       ),
     );
 
-    expect(find.text(_l10n.projectStats_needsDetails), findsOneWidget);
+    expect(find.bySemanticsLabel(_withoutRecord(0)), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('a failed stats call costs the counter, not the screen', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await _pumpScreen(tester, _FakeProjectRepository(throwOnStats: true));
 
-    // Best-effort: the counter is the only thing that depends on the fetch.
-    expect(find.text(_l10n.projectStats_needsDetails), findsNothing);
-    expect(find.text(_l10n.projectSettings_saveChanges), findsOneWidget);
+    expect(find.bySemanticsLabel('7'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(spokenHoursMinutes(_l10n, 4200)),
+      findsOneWidget,
+    );
+    expect(find.text(_l10n.projectPage_incomplete), findsNothing);
+    expect(find.text(_l10n.projectSettings_edit), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('the page opens on the project and a door to its storytellers', (
+    tester,
+  ) async {
+    await _pumpScreen(tester, _FakeProjectRepository());
+
+    expect(_text('Original Name'), findsOneWidget);
+    expect(_text('English'), findsOneWidget);
+    expect(_text('What this project is for'), findsOneWidget);
+    final door = find.byType(ProjectDoors);
+    expect(
+      find.descendant(of: door, matching: _text(_l10n.storyteller_title)),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: door, matching: _text('4')), findsOneWidget);
   });
 }

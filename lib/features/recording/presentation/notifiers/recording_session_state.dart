@@ -1,9 +1,16 @@
 enum StorageBannerSeverity { none, critical, forceStopped }
 
+class StorageBand {
+  const StorageBand(this.severity, [this.minutesLeft = 0]);
+
+  final StorageBannerSeverity severity;
+  final int minutesLeft;
+}
+
 enum FinalizationStage { idle, finalizing, combiningSegments, compressingAudio }
 
 enum FinalizationErrorKind {
-  /// `recorder.finish()` returned no segments and on-disk recovery found none.
+  /// On the device: the stop failed and «para salvar» does not list it.
   noSegments,
 
   /// Web-only: the MediaRecorder produced no blob URL.
@@ -20,7 +27,7 @@ enum FinalizationErrorKind {
   /// there was never a blob to keep.
   captureInterrupted,
 
-  /// The finalization service threw mid-pipeline (concat, compress, file IO).
+  /// On the device: the stop failed and «para salvar» lists the session.
   finalizationFailed,
 }
 
@@ -47,14 +54,15 @@ class RecordingState {
   final Stream<double>? amplitudeStream;
   final String? sessionId;
   final Duration? lastCheckpointAt;
-  final bool showCheckpointToast;
-  final StorageBannerSeverity storageBannerSeverity;
+  final StorageBand storageBand;
   final RecordingResult? autoStoppedResult;
   final FinalizationStage finalizationStage;
   final FinalizationErrorKind? finalizationErrorKind;
   final bool finalizationDegraded;
   final bool isPendingResume;
   final bool wasResumedSession;
+  final bool microphoneRefused;
+  final bool browserCannotKeepAudio;
   final String? currentGenreName;
   final String? currentSubcategoryName;
   final RecordingStopError? lastStopError;
@@ -70,14 +78,15 @@ class RecordingState {
     this.amplitudeStream,
     this.sessionId,
     this.lastCheckpointAt,
-    this.showCheckpointToast = false,
-    this.storageBannerSeverity = StorageBannerSeverity.none,
+    this.storageBand = const StorageBand(StorageBannerSeverity.none),
     this.autoStoppedResult,
     this.finalizationStage = FinalizationStage.idle,
     this.finalizationErrorKind,
     this.finalizationDegraded = false,
     this.isPendingResume = false,
     this.wasResumedSession = false,
+    this.microphoneRefused = false,
+    this.browserCannotKeepAudio = false,
     this.currentGenreName,
     this.currentSubcategoryName,
     this.lastStopError,
@@ -95,8 +104,7 @@ class RecordingState {
     Stream<double>? amplitudeStream,
     String? sessionId,
     Duration? lastCheckpointAt,
-    bool? showCheckpointToast,
-    StorageBannerSeverity? storageBannerSeverity,
+    StorageBand? storageBand,
     RecordingResult? autoStoppedResult,
     FinalizationStage? finalizationStage,
     FinalizationErrorKind? finalizationErrorKind,
@@ -132,9 +140,7 @@ class RecordingState {
       lastCheckpointAt: clearLastCheckpoint
           ? null
           : (lastCheckpointAt ?? this.lastCheckpointAt),
-      showCheckpointToast: showCheckpointToast ?? this.showCheckpointToast,
-      storageBannerSeverity:
-          storageBannerSeverity ?? this.storageBannerSeverity,
+      storageBand: storageBand ?? this.storageBand,
       autoStoppedResult: clearAutoStoppedResult
           ? null
           : (autoStoppedResult ?? this.autoStoppedResult),
@@ -172,11 +178,14 @@ class RecordingResult {
   /// capture that produced no durable audio has nothing to park.
   final String? sessionId;
 
+  final bool degraded;
+
   const RecordingResult({
     required this.filePath,
     required this.durationSeconds,
     this.format = 'm4a',
     this.sessionId,
+    this.degraded = false,
   });
 }
 

@@ -37,8 +37,6 @@ class RecordingLiveActivity {
 
   Future<bool> start({
     required String activityId,
-    required String genre,
-    required String subcategory,
     required String localizedRecordingStatus,
     required String localizedRecordingPausedStatus,
     required String localizedStopAction,
@@ -46,8 +44,6 @@ class RecordingLiveActivity {
     if (!await isSupported()) return false;
     try {
       final id = await _plugin.createActivity(activityId, {
-        'genre': genre,
-        'subcategory': subcategory,
         'elapsedLabel': '00:00',
         'startedAtEpoch': DateTime.now().millisecondsSinceEpoch.toString(),
         'isPaused': 'false',

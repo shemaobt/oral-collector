@@ -24,12 +24,14 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_n
 import 'package:oral_collector/features/project/presentation/notifiers/project_state.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/storyteller_names_provider.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
-import 'package:oral_collector/features/recording/presentation/widgets/recording_card.dart';
+import 'package:oral_collector/features/recording/presentation/widgets/recording_row.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -61,11 +63,11 @@ class _CountingApi implements RecordingApiRepository {
     String projectId, {
     int offset = 0,
     int limit = 50,
-    String? userId,
-    String? storytellerId,
-    String? uploadStatus,
     String? title,
-    String? reviewFlag,
+    String? uploadStatus,
+    bool anyReviewFlag = false,
+    RecordingFilter filter = noRecordingFilter,
+    String search = '',
   }) async {
     listCalls++;
     return [_flagged];
@@ -147,6 +149,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          storytellerNamesProvider.overrideWith((ref) => const {}),
           recordingApiRepositoryProvider.overrideWithValue(api),
           localRecordingRepositoryProvider.overrideWithValue(_FakeLocal()),
           projectNotifierProvider.overrideWith(_FakeProjectNotifier.new),
@@ -167,17 +170,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(RecordingCard), findsOneWidget);
+    expect(find.byType(RecordingRow), findsOneWidget);
     final asksBeforeOpening = api.listCalls;
 
-    await tester.tap(find.byType(RecordingCard));
+    await tester.tap(find.byType(RecordingRow));
     await tester.pumpAndSettle();
     expect(find.text('done'), findsOneWidget);
 
     await tester.tap(find.text('done'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(RecordingCard), findsOneWidget);
+    expect(find.byType(RecordingRow), findsOneWidget);
     expect(api.listCalls, greaterThan(asksBeforeOpening));
   });
 }

@@ -38,7 +38,7 @@ Path: @/lib/features/recording/data
 - The sync feature
   ([/lib/features/sync/](../../sync/)) reads
   `localRecordingRepositoryProvider` to enumerate pending uploads
-  (`getPendingUploads`, `getPendingWebUploads`) and to mark rows as
+  (`getPendingUploadsOf`, `getPendingWebUploads`) and to mark rows as
   `uploading` / `uploaded` / `failed`. Those two queries also define the
   **order the upload queue is drained in** (`createdAt ASC, id ASC`, FIFO by
   enqueue time); the sync engine consumes the list in that order (applying its
@@ -67,6 +67,15 @@ Path: @/lib/features/recording/data
 
 ### Core Implementation
 
+- **What was not sent shows only to who made it (ENG-3308).** `shownTo`
+  (`shown_to.dart`): a device row shows to its owner, and to all once the
+  server accepted an audio for it (settled, or a server id with a `gcsUrl`,
+  which only the confirmation writes; a server id alone comes at create). A
+  resend stays visible to all, its marks only to who made it (hidden if no
+  `gcsUrl`). The deletion sweep reads the stored row, never the shown one.
+  The title checks still read every row: a title taken by another person's
+  unsent recording would still clash on the server.
+
 - `providers.dart` registers all data-layer providers and stays free of
   business logic. `localRecordingStreamProvider` is a family stream keyed
   by recording id; as of ENG-199/ENG-200 it is a
@@ -76,7 +85,9 @@ Path: @/lib/features/recording/data
   `metadataOutboxProvider` (ENG-405) is the second stream here: a
   non-family `StreamProvider<Map<String, MetadataOutboxEntry>>` over
   `LocalRecordingRepository.watchMetadataOutbox`, carrying every recording that
-  still owes the server a metadata write, keyed by **both** the local id and
+  still owes the server a metadata write the signed-in person made (ENG-3308;
+  `unsettledUploadsProvider` likewise carries only that person's unconfirmed
+  sends, first ones included), keyed by **both** the local id and
   the server id so a caller can look one up whichever it holds. One stream for
   the whole list rather than one per card — the answer is almost always an
   empty map, and a subscription per row would pay a Drift query each. The entry
@@ -178,21 +189,37 @@ Path: @/lib/features/recording/data
   `storytellerId=null`) survives a refresh. Server-controlled fields
   (`gcsUrl`, `uploadStatus`) are adopted whenever the server reports a
   `gcsUrl`, independent of the corruption marker.
+- `pick_audio_files.dart` is the one way to open the device's picker for audio.
+  On Android it asks for any file, because the extension filter greys out every
+  `.m4a`; the caller names what it does not take.
+- `recording_file_path.dart` finds a recording's file where the app keeps them, for the sync pass and the requeue of a missing file (ENG-1483).
 - `supported_audio_formats.dart` is a static list of mime types and file
-  extensions used by the file-import flow, plus `kMaxImportFileBytesWeb` (the
-  10 GB web import ceiling enforced in
+  extensions used by the file-import flow, plus `kImportFileByteLimit` (the
+  2,000,000,000-byte ceiling, on the phone and the web, enforced in
   [../presentation/file_import_screen.dart](../presentation/file_import_screen.dart)).
+  It is also the one place a recording's format becomes its mime type, and a
+  browser storage key its format (ENG-3508). Which format the web records is
+  chosen by the recording session notifier.
 - The `repositories/` subfolder hosts `LocalRecordingRepository`,
   `RecordingApiRepositoryImpl`, and `RecordingSessionRepository`. See
   [./repositories/docs.md](repositories/docs.md).
+- `services/stopped_web_send.dart` discards a stopped web send: for each of
+  its shadow rows still there when the discard runs, it asks the server for
+  the recording and deletes it unless the server holds it complete (the save
+  path's `isFinishedRecording`: a finished recording is never deleted), then
+  the row. Any refusal or failure (unreachable, 403, 409, 5xx, or no answer
+  within 30 s) stops it, so nothing more leaves the browser; a 404 counts as
+  deleted.
 - `services/direct_recording_uploader.dart` (`DirectRecordingUploader`) is
   the web file-import upload path: it creates the server metadata, then
   branches on a 5 MB threshold. Files under the threshold PUT in a single
-  shot with **no Drift row**. Files at or above it go resumable via
+  shot, also under the shadow row below. Files at or above it go resumable via
   `ResumableUploadService.uploadFromSource`, and for the duration of that
   upload a `web_<serverId>` shadow row (`uploadStatus='web_uploading'`)
   exists in Drift to carry resume state; it is deleted on success and left
-  in place on failure for the resume banner. Its `localFilePath` holds where
+  in place on failure for the resume banner. While it runs, its shadow id is
+  held in `webSendsBusyProvider`, so a send running in this tab is never
+  listed as stopped (`stoppedWebSendsProvider`). Its `localFilePath` holds where
   the bytes can be read back from — `FileSource.filePath` on native,
   `FileSource.storageKey` on web — or the empty string when the source has
   neither, which is the row saying it does not know where the audio is
@@ -220,7 +247,16 @@ Path: @/lib/features/recording/data
   private `_UploaderException` remains only for failures that are *not* an
   API status: the GCS PUT, a CRC32C mismatch, a non-https upload URL, and a
   failed resumable transfer — all genuinely transient, all correctly retried.
-  **A 409 is only a taken title when it comes from the create call.** The
+  **A create 409 held by this same recording is not a taken title
+  (ENG-3288):** the uploader adopts the holder `findOwnServerRecording` finds
+  and sends the audio into it. Since ENG-3381 that holder may also be one a
+  cut send left `uploading` or `upload_failed` with no audio, as on the phone
+  (`@/lib/features/sync/docs.md`). After its audio is confirmed, the details
+  of this attempt that differ from it go up through the same edit call the
+  detail screen uses; a refused edit leaves the recording sent and calls
+  `onDetailsNotSaved`, which the screens show as a failed notice.
+  **A 409 is only a taken title when it comes from the create call, or from the
+  web save's rename of a recording already sent.** The
   backend deduplicates `POST /api/oc/recordings` on `(project_id, title)`, so
   that one 409 is a name clash the user can resolve by renaming; it is tagged
   inline at that call site with `code: kDuplicateRecordingTitleCode` and read
@@ -233,8 +269,8 @@ Path: @/lib/features/recording/data
   the same call site, and for the same reason
   ([/lib/features/sync/docs.md](../../sync/docs.md)); routing all three calls
   through `throwForResponse` briefly erased it, because it made every 409 a
-  `ConflictException` and `ConfirmationStep._saveWebDirect` caught that type
-  around the whole upload. Callers must use the predicate, never
+  `ConflictException`, and the web save (`SaveRecordingNotifier`) catches that
+  type around the whole upload. Callers must use the predicate, never
   `on ConflictException`.
   The scheme policy and
   the app-wide no-cleartext-PUT invariant are documented in
@@ -302,6 +338,9 @@ Path: @/lib/features/recording/data
     which sends the single resulting spec to `RecordingBoostPersister` for a
     gain-only save and the specs to `RecordingSplitPersister` for a split
     (ENG-402); the two joining saves of ENG-1187 do not use this exporter.
+    A spec with `removed` ranges (a part with a stretch taken out from
+    inside it) is one file of what is left, joined and re-encoded with the
+    joiner's `keptRangesFilter`; its duration is what is left.
     Its per-call data inputs (source path, the `SegmentExportSpec`s, gain,
     boost-only flag, original title, parent genre id) are grouped into a
     single `ExportLocalSegmentsRequest` value object passed as the lone
@@ -319,7 +358,8 @@ Path: @/lib/features/recording/data
     `waveformLoaderProvider`) wraps `WaveformExtractor.extractPeaks`. The
     widget calls it during load so the ffmpeg-backed peak extraction can
     be faked in widget tests (which cannot run ffmpeg); an empty result
-    lets the caller fall back to a synthetic waveform.
+    lets the caller fall back to a synthetic waveform. The decoded file is
+    read and reduced to bars through `compute`, off the UI isolate.
   - `services/recording_split_persister.dart` additionally exposes a
     `RecordingSplitPersisterFactory` typedef + `recordingSplitPersisterProvider`
     so the notifier hands off to a fake persister in tests. The persister
@@ -336,28 +376,39 @@ Path: @/lib/features/recording/data
   direct `dart:io` import so the web bundle still compiles — all filesystem
   access goes through the `file_ops` facade
   ([/lib/core/platform/file_ops.dart](../../../core/platform/file_ops.dart)):
-  - `services/audio_downloader.dart` exposes two function-typedef providers —
-    `audioCacheDownloaderProvider` (`AudioCacheDownloader`) and
-    `audioExportDownloaderProvider` (`AudioExportDownloader`). Each wraps the
-    package-global `http.get` the screen used to call inline (which cannot be
-    intercepted in a unit test) plus the `file_ops` write: the cache downloader
-    fetches the GCS audio and writes it under the app documents dir (for
-    `cacheDownloadedAudio`); the export downloader fetches to a temp file for
-    sharing. Both throw on a non-200 response.
+  - `services/audio_downloader.dart` exposes two providers.
+    `audioCacheDownloaderProvider` (`AudioCacheDownloader`) fetches the GCS
+    audio, writes it under the app documents dir (for `cacheDownloadedAudio`)
+    and throws on a non-200 response. The web fetches the signed `download-url`
+    and `browserSaveProvider` saves the bytes under the server's `filename`.
   - `services/recording_file_importer.dart` exposes
     `recordingFileImporterProvider` (`RecordingFileImporter`). It copies a
-    picked file into the docs `recordings/` dir and returns `(path, sizeBytes)`;
+    picked file into the docs `recordings/` dir and returns `(path, sizeBytes, trashedPath)`;
     when an `oldPath` is supplied it also trashes the previous file via
     `RecordingTrash` (`services/recording_trash.dart`) and invalidates its
     waveform cache via `WaveformExtractor.invalidate`
     (`services/waveform_extractor.dart`). It backs the notifier's `replaceAudio`.
+- `RecordingTrash.putRecordingInTrash` moves a discarded session's segments and
+  finalized file to `.trash` for 24 h, with the row's prior status beside
+  them; `giveBackRecording` restores files and status, all or nothing (ENG-3120).
+  Discards of one session that overlap share a single run, so a second tap
+  can neither write an empty note nor delete the first one's.
+  The row is the commit mark: at launch `tidyAtLaunch` moves back every trashed
+  session whose row is not `discarded`, prunes, then runs the recovery scan; a
+  kill mid-discard or mid-give-back loses nothing. A filesystem error there is
+  reported and skips the prune and the scan, never the rest of the boot.
+- `RecordingTrash.putInTrash` writes its note before it moves the file; a
+  move that fails, or a file that cannot be dated, is undone (ENG-3160).
+- `RecordingTrash.putInTrash` returns where the file went; `giveBackFile` moves
+  it back to a path that is free, never over a file (ENG-3161). Reuse it to
+  undo any single-file trash.
 - `services/web_audio_sweeper.dart` exposes `sweepOrphanWebAudio`, the
   browser's counterpart to `RecordingTrash.pruneOldTrash` — same 24-hour
   window, same unawaited call from the startup microtask in
   [/lib/main.dart](../../../main.dart), opposite side of its `kIsWeb` branch
   (ENG-426). It exists because on web the audio is written to browser storage
   when capture stops while the `LocalRecordings` row is only written after a
-  successful upload, so a reload on the confirmation step, a closed tab, or a
+  successful upload, so a reload on the save form, a closed tab, or a
   failed upload leaves bytes nothing will ever ask for again. It takes the
   store's enumerate and delete as parameters (`file_ops.listStoredKeys` and
   `file_ops.deleteFile` in production) rather than importing the web facade, so
@@ -370,28 +421,30 @@ Path: @/lib/features/recording/data
   [/lib/core/platform/docs.md](../../../core/platform/docs.md) for the cutoff's
   consequences and for why keys it cannot parse are left alone.
 - `services/confirmation_draft_store.dart` exposes `ConfirmationDraft` (title,
-  description, storyteller id) and `ConfirmationDraftStore`, which keeps what
-  was typed on the confirmation screen alive across the death of the process
-  (ENG-518, slice 1). **The key is the recording's audio path**, not a session
-  and not a single global slot: that path is the only identity the confirmation
-  form and
+  description, storyteller id, classification, and the titles sent to the
+  server) and `ConfirmationDraftStore`, which keeps what was typed in the save
+  form alive across the death of the process
+  (ENG-518, slice 1). **The key is the signed-in person and the recording's audio
+  path**, not a session and not a single global slot; a draft stored before
+  drafts had a person is adopted by whoever reads it first. The path is the only
+  identity the save form and
   [../presentation/recovery_confirm_screen.dart](../presentation/recovery_confirm_screen.dart)
   already share, on both platforms, and it carries the instant of creation so it
   is never reused. A global key would survive process death just as well and be
   strictly worse — the next recording would open wearing the previous one's
   title, which is the failure
-  [/test/features/recording/presentation/widgets/confirmation_step_draft_test.dart](../../../../test/features/recording/presentation/widgets/confirmation_step_draft_test.dart)
-  test 3 exists to catch. It is `SharedPreferences`, not a table: a draft is
+  [/test/features/recording/presentation/save_recording_form_test.dart](../../../../test/features/recording/presentation/save_recording_form_test.dart)
+  test "3 —" exists to catch. It is `SharedPreferences`, not a table: a draft is
   never queried, never synced, and dies with the recording's decision, so a
   schema migration would buy nothing, and `shared_preferences_web` backs the
   same API with `localStorage`, which outlives the browser tab exactly as the
   native store outlives the process. Unreadable stored text reads back as
   `null` rather than throwing — a disposable draft must never take the screen
   down with it. **Drafts can be orphaned by design.** A recording that leaves
-  by any route other than the confirmation form's own save or discard (the
-  ENG-426 web sweeper, a cache clear, a file removed from outside, and the
-  tab-switch discard in `AppShell`, which deletes the file without going
-  through `_closeDraft`) leaves its draft behind; there is no
+  by any route other than the save form's own save (a discard, which can be
+  undone, the ENG-426 web sweeper, a cache clear, a file removed from outside,
+  and the tab-switch discard in `AppShell` of a recording with no session)
+  leaves its draft behind; there is no
   reaper, because the cost is a few bytes of text and the key can never collide
   with a new recording. **Keeping a recording for later (ENG-518, slice 2) is
   the opposite case and deliberately does not clear the draft**: the person is
@@ -540,7 +593,11 @@ Path: @/lib/features/recording/data
   the codec but no duration, so the `hasDuration && playable` gate fails and
   the platform player still runs. This preserves native playback of formats
   the browser refuses, and lets `file_import_screen.dart` distinguish
-  `unsupportedCodec` from `unreadableContainer` in its rejection message.
+  `unsupportedCodec` from `unreadableContainer` in its rejection message. The WAV header
+  does the same for anything but PCM and float, so only the platform's player
+  keeps such a file out; there is no list of codecs taken as unplayable.
+  On the phone a WAV the player does not open is converted at the choosing
+  (`durationOnceConverted`) and enters if the player opens the result.
 - **The ffmpeg concat scratch list path is per-invocation unique (ENG-139
   F7).** `RecordingConcatService.concatSegments` writes the ffmpeg
   `-f concat` input list to a temp file named `concat_<ms>_<rand>.txt` — a
@@ -660,8 +717,23 @@ Path: @/lib/features/recording/data
   the next launch. The full rationale — why once, why both legs of the
   predicate, why no migration — lives with the anchor invariant in
   [repositories/docs.md](repositories/docs.md).
+- **The startup scan touches only what an earlier run left (ENG-3382).** On the
+  phone the scan runs after the first screen is up, so a recording can start
+  or go on before it. Both native start paths hand the session id to
+  `RecoveryCoordinator.spareFromStartupScan` before the row turns active, and
+  the scan's repair and its finished-session sweep skip those ids. Nothing waits on the scan, so a scan
+  that fails or never runs cannot keep a recording from starting.
+- **A session belongs to who recorded it (ENG-3302).** Both start paths write
+  the signed-in person into `userId`. `refresh()` lists only that person's
+  crashed sessions (none with nobody signed in), re-runs when the signed-in
+  person changes and again once the ENG-3299 claim of unowned rows settles, and
+  drops a result computed for someone who has since left. Refreshes run one
+  after another, never side by side, so two repairs never attach the same
+  segment twice.
+  The startup sweeps stay unfiltered: another person's session and audio are
+  left on the device untouched.
 - **`RecoveryCoordinator.refresh()` never touches a torn-down ref (ENG-140
-  F22).** `refresh()` reads `findCrashedSessions()` and other providers across
+  F22).** `refresh()` reads `findCrashedSessions(userId)` and other providers across
   several awaits, then writes the derived list to
   `interruptedSessionsProvider.notifier.state`. Because the coordinator's
   backing provider can be disposed mid-await (the recovery UI unmounts), the
@@ -696,12 +768,12 @@ Path: @/lib/features/recording/data
   what every browser upload stored — including microphone captures that were
   no import at all. Nothing could read those bytes back from it. It is now
   `source.filePath ?? source.storageKey ?? ''`, which on web resolves to the
-  `WebFileStore` key the capture wrote and the confirmation step read from.
+  `WebFileStore` key the capture wrote and the save form read from.
   The empty string is load-bearing: a resume has to tell "I still have the
   audio" from "I have to ask for the file again", and a browser `File` from a
   picker genuinely falls in the second case because its bytes die with the
-  page — the same empty string the successful `_saveWebDirect` path already
-  writes for a row whose audio lives only on the server. Rows written by
+  page — the same empty string a successful web save already writes for a row
+  whose audio lives only on the server. Rows written by
   earlier builds still carry the old invented name; they are left alone rather
   than treated as corrupt, and reading them back simply finds nothing. Native
   is untouched: `filePath` still wins there. The resume banner is what reads it
@@ -731,5 +803,20 @@ Path: @/lib/features/recording/data
   hand-picked insert is still dangerous — the stream re-pushes an entity with
   missing fields into the displayed state, blanking the UI even if the user did
   not change anything (the heal companion fills, never blanks).
+
+- **Going on from a finished recording keeps the finished file as the session's
+  first piece (ENG-3382).** The row keeps its anchor on the finished file and
+  lists it first, followed by the new pieces; `isContinued` names that shape,
+  and every reader takes the finished file from the anchor, never from a file
+  name (a short finished WAV is named like a piece). The stop joins them into a
+  new file: an M4A by copy after the new pieces are compressed once (up to
+  ~200 ms of added silence at the join, no second compression of the old
+  audio), a WAV losslessly then compressed once. The finished file is never
+  written over, and is deleted only after the row points at the joined file;
+  a failed join throws and changes nothing. «Descartar» while it goes on drops only the
+  new part: its pieces go to the trash under a `.part.json` note that the
+  launch reconcile ignores, the row returns to what it was before «Continuar
+  gravando», and «Desfazer» moves the pieces back and lists them after it
+  again. A continued interrupted recording still goes whole to the trash.
 
 Created and maintained by Nori.

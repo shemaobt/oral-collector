@@ -1,8 +1,15 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:idb_shim/idb.dart' show DatabaseError;
 import 'package:just_audio/just_audio.dart';
 import 'package:logging/logging.dart';
 
+import '../../data/providers.dart';
 import '../../data/services/audio_path_resolver.dart';
+import '../../data/services/audio_probe.dart'
+    show createPlayableBlobUrl, revokePlayableBlobUrl;
+import '../../data/supported_audio_formats.dart';
 import 'recording_player_state.dart';
 
 final audioPlayerFactoryProvider = Provider<AudioPlayer Function()>(
@@ -12,6 +19,19 @@ final audioPlayerFactoryProvider = Provider<AudioPlayer Function()>(
 final audioPathResolverProvider = Provider<Future<String?> Function(String)>(
   (_) => resolveRecordingPath,
 );
+
+final playableUrlProvider = Provider<String Function(Uint8List, String)>(
+  (_) => createPlayableBlobUrl,
+);
+
+bool _isAtEnd(AudioPlayer player, Duration position) {
+  final length = player.duration;
+  return length == null ||
+      position >= length - const Duration(milliseconds: 500);
+}
+
+bool hasPlayedToEnd(AudioPlayer player) =>
+    player.playerState.processingState == ProcessingState.completed;
 
 final recordingPlayerProvider = NotifierProvider.autoDispose
     .family<RecordingPlayerNotifier, RecordingPlayerState, String>(
@@ -24,6 +44,7 @@ class RecordingPlayerNotifier
 
   late final AudioPlayer _player;
   String? _lastKey;
+  String? _playingFile;
   Future<void>? _inFlight;
   bool _disposed = false;
 
@@ -45,12 +66,10 @@ class RecordingPlayerNotifier
   AudioPlayer audioPlayer() => _player;
 
   Future<void> load({String? filePath, String? url}) async {
+    if (filePath != null && filePath == _playingFile && state.hasAudio) return;
     final key = '${filePath ?? ''}|${url ?? ''}';
 
-    if (_lastKey == key) {
-      if (_inFlight != null) return _inFlight;
-      if (state.hasAudio || state.errorKind != null) return;
-    }
+    if (_lastKey == key) return _inFlight;
     _lastKey = key;
 
     final future = _doLoad(filePath: filePath, url: url);
@@ -67,6 +86,7 @@ class RecordingPlayerNotifier
     final hasUrl = url != null && url.isNotEmpty;
 
     state = const RecordingPlayerState(isLoading: true);
+    _playingFile = null;
 
     if (!hasFilePath && !hasUrl) {
       state = const RecordingPlayerState(isLoading: false, hasAudio: false);
@@ -74,6 +94,7 @@ class RecordingPlayerNotifier
     }
 
     try {
+      await _player.pause();
       if (hasFilePath) {
         final resolver = ref.read(audioPathResolverProvider);
         final resolved = await resolver(filePath);
@@ -81,6 +102,7 @@ class RecordingPlayerNotifier
         if (resolved != null) {
           await _player.setFilePath(resolved);
           if (_disposed) return;
+          _playingFile = filePath;
           state = const RecordingPlayerState(isLoading: false, hasAudio: true);
           return;
         }
@@ -111,12 +133,76 @@ class RecordingPlayerNotifier
     }
   }
 
+  Future<void> loadFiles(List<String> paths) async {
+    state = const RecordingPlayerState(isLoading: true);
+    _playingFile = null;
+    try {
+      await _player.setAudioSource(
+        ConcatenatingAudioSource(
+          children: [for (final path in paths) AudioSource.file(path)],
+        ),
+      );
+      if (_disposed) return;
+      state = RecordingPlayerState(
+        isLoading: false,
+        hasAudio: paths.isNotEmpty,
+      );
+    } on Object catch (e, st) {
+      if (_disposed) return;
+      _log.warning('load failed', e, st);
+      state = const RecordingPlayerState(
+        isLoading: false,
+        hasAudio: false,
+        errorKind: RecordingPlayerError.loadFailed,
+      );
+    }
+  }
+
+  Future<void> loadStored(String key) async {
+    final Uint8List bytes;
+    try {
+      bytes = await ref.read(readFileBytesProvider)(key);
+    } on DatabaseError catch (e, st) {
+      if (_disposed) return;
+      _log.warning('storage read failed', e, st);
+      state = const RecordingPlayerState(
+        isLoading: false,
+        hasAudio: false,
+        errorKind: RecordingPlayerError.loadFailed,
+      );
+      return;
+    }
+    if (_disposed) return;
+    if (bytes.isEmpty) {
+      state = const RecordingPlayerState(
+        isLoading: false,
+        hasAudio: false,
+        errorKind: RecordingPlayerError.fileNotFound,
+      );
+      return;
+    }
+    final url = ref.read(playableUrlProvider)(
+      bytes,
+      audioMimeTypeOf(audioFormatOfKey(key)),
+    );
+    ref.onDispose(() => revokePlayableBlobUrl(url));
+    await load(url: url);
+  }
+
+  Future<void> _reloadAt(Duration position, {int? index}) async {
+    await _player.pause();
+    await _player.setAudioSource(
+      _player.audioSource!,
+      initialIndex: index,
+      initialPosition: position,
+    );
+  }
+
   Future<void> togglePlay() async {
-    final current = _player.playerState;
-    if (current.processingState == ProcessingState.completed) {
-      await _player.seek(Duration.zero);
+    if (hasPlayedToEnd(_player)) {
+      await _reloadAt(Duration.zero, index: 0);
       await _player.play();
-    } else if (current.playing) {
+    } else if (_player.playerState.playing) {
       await _player.pause();
     } else {
       await _player.play();
@@ -124,7 +210,9 @@ class RecordingPlayerNotifier
   }
 
   Future<void> seek(Duration position) async {
-    await _player.seek(position);
+    if (!hasPlayedToEnd(_player)) return _player.seek(position);
+    if (_isAtEnd(_player, position)) return;
+    await _reloadAt(position, index: _player.currentIndex);
   }
 
   Future<void> stop() async {

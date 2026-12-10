@@ -19,8 +19,11 @@ Future<SegmentedRecordingResult?> recoverSessionFromDisk({
     sessionId: sessionId,
   );
 
-  final merged = <String>{...dbPaths, ...orphans}.where(exists).toList()
+  final head = isContinued(session) ? dbPaths.first : null;
+  final pieces = <String>{...dbPaths, ...orphans}.where(exists).toList()
+    ..remove(head)
     ..sort(_byIndexThenName);
+  final merged = [if (head != null && exists(head)) head, ...pieces];
 
   if (merged.isEmpty) return null;
 

@@ -5,15 +5,19 @@ on:
     branches: [main, dev]
 
 jobs:
-  test:
+  test-shard:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.41.5"
+          flutter-version: "3.44.9"
           channel: "stable"
           cache: true
 
@@ -21,14 +25,70 @@ jobs:
         run: flutter pub get
 
       - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        env:
+          FFMPEG_TAG: autobuild-2026-07-31-14-10
+          FFMPEG_BUILD: ffmpeg-n7.1.5-12-g1fdbca85aa-linux64-gpl-7.1
+          FFMPEG_SHA256: c1e6caf48923dd8e6bc5e54d51ba70c321175b8162ae9c414c392990e72f0e79
+        run: |
+          static_ffmpeg() {
+            dir=$(mktemp -d) &&
+            curl -fsSL --max-time 120 -o "$dir/ffmpeg.tar.xz" "https://github.com/BtbN/FFmpeg-Builds/releases/download/$FFMPEG_TAG/$FFMPEG_BUILD.tar.xz" &&
+            echo "$FFMPEG_SHA256  $dir/ffmpeg.tar.xz" | sha256sum -c - &&
+            tar -xJf "$dir/ffmpeg.tar.xz" -C "$dir" --strip-components=2 "$FFMPEG_BUILD/bin/ffmpeg" "$FFMPEG_BUILD/bin/ffprobe" &&
+            sudo install -m 0755 "$dir/ffmpeg" "$dir/ffprobe" /usr/local/bin
+          }
+          if ! static_ffmpeg; then
+            echo "::warning::the pinned static ffmpeg was not installed, so apt is installing it"
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -1
 
       - name: Run tests with coverage
-        run: flutter test --coverage
+        run: |
+          files=$(find test -name '*_test.dart' | LC_ALL=C sort | awk -v s=${{ matrix.shard }} '(NR - 1) % 4 == s')
+          flutter test --coverage $files
 
       - name: Upload coverage report (advisory)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coverage
+          name: coverage-${{ matrix.shard }}
           path: coverage/lcov.info
+
+  test:
+    needs: test-shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all shards green
+        run: test "${{ needs.test-shard.result }}" = "success"
+
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.9"
+          channel: "stable"
+          cache: true
+
+      - name: Build web
+        run: |
+          flutter pub get
+          APP_VERSION=$(sed -n 's/^version:[[:space:]]*\([^+]*\).*/\1/p' pubspec.yaml)
+          flutter build web --release --no-wasm-dry-run --dart-define=APP_VERSION="$APP_VERSION"
+
+  web-headers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify security headers
+        run: docker/verify-security-headers.sh
+
+      - name: Verify cache headers
+        run: docker/verify-cache-headers.sh

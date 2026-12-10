@@ -15,12 +15,14 @@ import 'package:oral_collector/features/recording/data/services/local_segment_ex
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/entities/split_segment_request.dart';
+import 'package:oral_collector/features/recording/domain/entities/split_status.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 
+import '../../../../support/signed_in.dart';
 import '../../../../support/system_ffmpeg.dart';
 
 const _recordingId = 'rec-1';
@@ -45,19 +47,23 @@ class _ServerCallLog implements RecordingApiRepository {
   );
 
   @override
-  Future<bool> deleteRecording(String serverId) async {
+  Future<void> deleteRecording(String serverId) async {
     calls.add('deleteRecording');
-    return true;
   }
 
   @override
-  Future<List<String>> splitRecording({
+  Future<void> splitRecording({
     required String serverId,
     required List<SplitSegmentRequest> segments,
   }) async {
     calls.add('splitRecording');
     splitSegments = segments;
-    return segments.map((_) => 'child').toList();
+  }
+
+  @override
+  Future<SplitStatus> splitStatus(String serverId) async {
+    calls.add('splitStatus');
+    return const SplitStatus(state: SplitState.done);
   }
 
   @override
@@ -87,9 +93,11 @@ void main() {
   late LocalRecordingRepository repo;
   late _ServerCallLog server;
   late int uploadKicks;
+  JoinKeptRangesRequest? joinRequest;
 
   setUp(() async {
     uploadKicks = 0;
+    joinRequest = null;
     docs = Directory.systemTemp.createTempSync('trim_join_save_');
     const channel = MethodChannel('plugins.flutter.io/path_provider');
     final messenger =
@@ -117,6 +125,7 @@ void main() {
   }) => repo.insertRecording(
     LocalRecordingsCompanion(
       id: const Value(_recordingId),
+      userId: const Value('user-a'),
       projectId: const Value('proj'),
       genreId: const Value('g0'),
       subcategoryId: const Value('sub0'),
@@ -155,12 +164,15 @@ void main() {
       overrides: [
         localRecordingRepositoryProvider.overrideWithValue(repo),
         recordingApiRepositoryProvider.overrideWithValue(server),
+        splitWaitProvider.overrideWithValue((every: Duration.zero, asks: 1)),
+        signedInAs('user-a'),
         syncNotifierProvider.overrideWith(
           () => _CountingSyncNotifier(() => uploadKicks++),
         ),
-        joinedAudioExporterProvider.overrideWithValue(
-          (request) => exportJoinedKeptRanges(request, runner: joinRunner),
-        ),
+        joinedAudioExporterProvider.overrideWithValue((request) {
+          joinRequest = request;
+          return exportJoinedKeptRanges(request, runner: joinRunner);
+        }),
         localSegmentExporterProvider.overrideWithValue(
           (request) => exportLocalSegments(request, runner: runSystemFFmpeg),
         ),
@@ -177,6 +189,7 @@ void main() {
     bool isWeb = false,
     Duration editorDuration = _total,
   }) async {
+    c.listen(trimEditorProvider(_recordingId), (_, _) {});
     final notifier = c.read(trimEditorProvider(_recordingId).notifier);
     await notifier.load(isWeb: isWeb);
     notifier.completeLoad(totalDuration: editorDuration);
@@ -231,6 +244,7 @@ void main() {
     expect(decodePendingMetadataFields(row.pendingMetadataJson), {
       PendingMetadataField.audio,
     });
+    expect(row.metadataEditedByUserId, 'user-a');
     expect(row.durationSeconds, closeTo(50, 0.1));
     expect(row.fileSizeBytes, File(row.localFilePath).lengthSync());
     expect(row.uploadStatus, 'local');
@@ -274,7 +288,7 @@ void main() {
       await n.saveSplit(isWeb: true, localeTag: 'pt');
 
       expect(decision.offersJoinChoice(isWeb: true), isFalse);
-      expect(server.calls, ['splitRecording']);
+      expect(server.calls, ['splitRecording', 'splitStatus']);
       expect(server.splitSegments!.map((s) => (s.startSeconds, s.endSeconds)), [
         (0.0, 20.0),
         (30.0, 60.0),
@@ -316,10 +330,12 @@ void main() {
         excluded: {1},
       );
 
-      await save(n, TrimSaveMode.saveAsNew);
+      final outcome = await save(n, TrimSaveMode.saveAsNew);
 
       final all = await repo.getAllLocalRecordings();
       expect(all, hasLength(2));
+      final copyId = all.singleWhere((r) => r.id != _recordingId).id;
+      expect((outcome as TrimSaveSucceeded).recordingIds, [copyId]);
       final original = all.singleWhere((r) => r.id == _recordingId);
       expect(original.title, 'Story');
       expect(original.durationSeconds, 60.0);
@@ -340,7 +356,7 @@ void main() {
       expect(copy.uploadStatus, 'local');
       expect(copy.description, 'told by the river');
       expect(
-        (await repo.getPendingUploads()).map((r) => r.id),
+        (await repo.getPendingUploadsOf('user-a')).map((r) => r.id),
         contains(copy.id),
       );
       expect(uploadKicks, 1);
@@ -398,7 +414,6 @@ void main() {
     );
     n.setSegmentTaxonomy(
       index: 0,
-      applyToAll: false,
       genreId: 'g-override',
       subcategoryId: 'sub-override',
       registerId: 'reg-override',
@@ -447,7 +462,7 @@ void main() {
       mode: TrimSaveMode.removeStretch,
     );
 
-    expect(server.calls, ['splitRecording']);
+    expect(server.calls, ['splitRecording', 'splitStatus']);
     final row = (await repo.getRecordingById(_recordingId))!;
     expect(row.localFilePath, sourcePath);
     expect(row.durationSeconds, 60.0);
@@ -511,5 +526,86 @@ void main() {
     expect(row.localFilePath, sourcePath);
     expect(row.durationSeconds, 60.0);
     expect(File(sourcePath).existsSync(), isTrue);
+  });
+
+  group('the discs at the ends of a 192 s recording set at 12 s and 178 s', () {
+    const long = Duration(seconds: 192);
+
+    setUp(() async {
+      await writeToneM4a(sourcePath, seconds: 192);
+      await seed(serverId: 'srv-1', uploadStatus: 'uploaded');
+    });
+
+    Future<TrimEditorNotifier> trimEnds(ProviderContainer c) async {
+      final n = await editWith(
+        c,
+        splitSeconds: const [],
+        excluded: const {},
+        editorDuration: long,
+      );
+      n.setStart(12 / 192);
+      n.setEnd(178 / 192);
+      return n;
+    }
+
+    test('saved over, leave one recording with the same id and serverId '
+        'holding only 12 s to 178 s', () async {
+      final n = await trimEnds(container());
+
+      final outcome = await save(n, TrimSaveMode.removeStretch);
+
+      expect(outcome, isA<TrimSaveSucceeded>());
+      expect(
+        [
+          for (final r in joinRequest!.keptRanges)
+            (r.startSeconds, r.endSeconds),
+        ],
+        [(12.0, 178.0)],
+      );
+      final all = await repo.getAllLocalRecordings();
+      expect(all, hasLength(1));
+      expect((all.single.id, all.single.serverId), (_recordingId, 'srv-1'));
+      expect(
+        await measuredDurationSeconds(all.single.localFilePath),
+        closeTo(166, 0.1),
+      );
+    });
+
+    test('saved as separate parts, still leave the one uploaded recording '
+        'with its id and serverId and delete nothing on the server', () async {
+      final n = await trimEnds(container());
+
+      await save(n, TrimSaveMode.split);
+
+      final all = await repo.getAllLocalRecordings();
+      expect(all, hasLength(1));
+      expect((all.single.id, all.single.serverId), (_recordingId, 'srv-1'));
+      expect(
+        await measuredDurationSeconds(all.single.localFilePath),
+        closeTo(166, 0.1),
+      );
+      expect(server.calls, isEmpty);
+    });
+
+    test('saved as new, leave the original untouched and add one recording '
+        'of 166 s', () async {
+      final originalBytes = File(sourcePath).lengthSync();
+      final n = await trimEnds(container());
+
+      await save(n, TrimSaveMode.saveAsNew);
+
+      final all = await repo.getAllLocalRecordings();
+      expect(all, hasLength(2));
+      final original = all.singleWhere((r) => r.id == _recordingId);
+      expect(original.localFilePath, sourcePath);
+      expect(original.serverId, 'srv-1');
+      expect(File(sourcePath).lengthSync(), originalBytes);
+      expect(await measuredDurationSeconds(sourcePath), closeTo(192, 0.1));
+      final copy = all.singleWhere((r) => r.id != _recordingId);
+      expect(
+        await measuredDurationSeconds(copy.localFilePath),
+        closeTo(166, 0.1),
+      );
+    });
   });
 }

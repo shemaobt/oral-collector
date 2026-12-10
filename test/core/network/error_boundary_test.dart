@@ -106,6 +106,19 @@ void main() {
       },
     );
 
+    test('falha de handshake TLS -> NetworkException', () async {
+      await expectLater(
+        guard(() async => throw const HandshakeException('wrong clock')),
+        throwsA(
+          isA<NetworkException>().having(
+            (e) => e.cause,
+            'cause',
+            HandshakeException,
+          ),
+        ),
+      );
+    });
+
     test(
       'TimeoutException do dart:async -> TimeoutException de domínio',
       () async {
@@ -115,6 +128,13 @@ void main() {
         );
       },
     );
+
+    test('ClientException do http -> NetworkException', () async {
+      await expectLater(
+        guard(() async => throw http.ClientException('Failed to fetch')),
+        throwsA(isA<NetworkException>()),
+      );
+    });
 
     test('AppException é repassada sem reembrulhar', () async {
       await expectLater(

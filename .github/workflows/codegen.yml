@@ -1,7 +1,7 @@
 name: Codegen
 
 # The bare `dart` below is correct HERE and wrong on your machine. This runner
-# has no FVM: subosito/flutter-action puts the pinned 3.41.5 SDK straight on the
+# has no FVM: subosito/flutter-action puts the pinned SDK straight on the
 # PATH. Locally the project's SDK is pinned by FVM, so a bare `dart` resolves to
 # FVM's `stable` channel instead — it rewrites .dart_tool/package_config.json
 # and downgrades the packages the Flutter SDK pins in pubspec.lock (characters,
@@ -27,7 +27,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.41.5"
+          flutter-version: "3.44.9"
           channel: "stable"
           cache: true
 

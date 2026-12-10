@@ -1,4 +1,5 @@
 import '../../../core/database/app_database.dart';
+import '../../recording/domain/entities/classification.dart';
 import '../../recording/domain/entities/pending_metadata_field.dart';
 import '../../recording/domain/entities/update_recording_request.dart';
 
@@ -14,10 +15,9 @@ import '../../recording/domain/entities/update_recording_request.dart';
 /// touched here must not ride along.
 ///
 /// Each field is reproduced exactly as the mutation that owed it would have
-/// sent it, including where `UpdateRecordingRequest` cannot express an explicit
-/// null (a null primary `subcategoryId` is omitted, not cleared). That
-/// limitation is the online path's too; matching it keeps the drained write and
-/// the direct write from disagreeing.
+/// sent it, so the drained write and the direct write never disagree. A null
+/// primary `subcategoryId` goes up as the no-kind sentinel: the server's column
+/// cannot hold a null.
 UpdateRecordingRequest buildPendingMetadataRequest(
   LocalRecording row,
   Set<PendingMetadataField> fields,
@@ -37,7 +37,10 @@ UpdateRecordingRequest buildPendingMetadataRequest(
     title: owed(PendingMetadataField.title, row.title),
     description: owed(PendingMetadataField.description, row.description),
     genreId: owed(PendingMetadataField.genre, row.genreId),
-    subcategoryId: owed(PendingMetadataField.subcategory, row.subcategoryId),
+    subcategoryId: owed(
+      PendingMetadataField.subcategory,
+      row.subcategoryId ?? kUnclassifiedSubcategoryId,
+    ),
     registerId: owed(PendingMetadataField.register, row.registerId),
     secondaryGenreId: owesSecondary ? row.secondaryGenreId : null,
     secondarySubcategoryId: owesSecondary ? row.secondarySubcategoryId : null,
@@ -47,7 +50,7 @@ UpdateRecordingRequest buildPendingMetadataRequest(
       PendingMetadataField.cleaningStatus,
       row.cleaningStatus,
     ),
-    // A removed storyteller leaves a null column, and the wire says "nobody"
+    // A removed storyteller leaves a null column, and the request says "nobody"
     // with an empty id: a null would be omitted from the body and the server
     // would keep the storyteller the user removed. The online path words the
     // clear the same way (ENG-411).

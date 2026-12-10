@@ -1,194 +1,158 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
-import '../../../../shared/utils/format.dart';
+import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_disc.dart';
+import '../../../../shared/widgets/brush_sign.dart';
+import '../../../../shared/widgets/pressable.dart';
+import '../../../../shared/widgets/progress_beads.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../auth/domain/entities/user.dart';
-import 'info_badge.dart';
+
+const double _photo = 88;
+const double _adminSign = 14;
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     super.key,
     required this.user,
-    required this.isUploadingAvatar,
+    required this.uploadShare,
     required this.colors,
     required this.theme,
     required this.onPickAvatar,
     required this.onEditName,
+    this.administers = false,
   });
 
   final User? user;
-  final bool isUploadingAvatar;
+  final int? uploadShare;
   final AppColorSet colors;
   final ThemeData theme;
   final VoidCallback onPickAvatar;
   final VoidCallback onEditName;
+  final bool administers;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        GestureDetector(
-          onTap: isUploadingAvatar ? null : onPickAvatar,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 112,
-                height: 112,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      colors.accent,
-                      colors.accent.withValues(alpha: 0.6),
-                      colors.primary,
-                    ],
-                  ),
-                ),
-                padding: const EdgeInsets.all(3),
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colors.background,
-                  ),
-                  padding: const EdgeInsets.all(3),
-                  child: UserAvatar(
-                    radius: 50,
-                    avatarUrl: user?.avatarUrl,
-                    displayName: user?.displayName,
-                    email: user?.email,
-                  ),
+    final l10n = AppLocalizations.of(context);
+    final name = user?.displayName;
+    final share = uploadShare;
+    final pick = share == null ? onPickAvatar : null;
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 4, 0),
+      child: Row(
+        spacing: SpacingScale.s16,
+        children: [
+          Semantics(
+            label: l10n.profile_changePhoto,
+            button: true,
+            excludeSemantics: true,
+            onTap: pick,
+            child: Pressable(
+              onTap: pick,
+              child: SizedBox(
+                width: _photo + 4,
+                height: _photo + 2,
+                child: Stack(
+                  children: [
+                    PositionedDirectional(
+                      start: 0,
+                      top: 0,
+                      child: UserAvatar(
+                        radius: _photo / 2,
+                        avatarUrl: user?.avatarUrl,
+                        displayName: name,
+                        email: user?.email,
+                        printed: true,
+                      ),
+                    ),
+                    if (share == null)
+                      const PositionedDirectional(
+                        end: 0,
+                        bottom: 0,
+                        child: AppDisc(
+                          size: DiscSize.small,
+                          tone: DiscTone.action,
+                          child: BrushSign(Sign.camera),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-
-              if (isUploadingAvatar)
-                Container(
-                  width: 104,
-                  height: 104,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.black.withValues(alpha: 0.5),
-                  ),
-                  child: const Center(
-                    child: SizedBox(
-                      width: SpacingScale.s28,
-                      height: SpacingScale.s28,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: AppColors.white,
-                      ),
-                    ),
-                  ),
-                ),
-
-              if (!isUploadingAvatar)
-                Positioned(
-                  bottom: 2,
-                  right: 2,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: colors.accent,
-                      border: Border.all(color: colors.background, width: 2.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: colors.accent.withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        LucideIcons.camera,
-                        size: 14,
-                        color: AppColors.white,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+            ),
           ),
-        ),
-
-        const SizedBox(height: SpacingScale.s16),
-
-        GestureDetector(
-          onTap: onEditName,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  user?.displayName ??
-                      AppLocalizations.of(context).profile_setYourName,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: SpacingScale.s4,
+              children: [
+                Text(
+                  name ?? l10n.profile_setYourName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: user?.displayName != null ? null : colors.secondary,
+                  style: AppTheme.innerTitle(
+                    name != null ? colors.foreground : colors.secondary,
                   ),
                 ),
-              ),
-              const SizedBox(width: SpacingScale.s8),
-              Icon(
-                LucideIcons.pencil,
-                size: 16,
-                color: colors.secondary.withValues(alpha: 0.6),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: SpacingScale.s4),
-
-        if (user?.email != null)
-          Text(
-            user!.email,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.secondary,
+                if (user?.email != null)
+                  Text(
+                    user!.email,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.secondary,
+                    ),
+                  ),
+                if (administers)
+                  Row(
+                    spacing: 6,
+                    children: [
+                      BrushSign(
+                        Sign.shield,
+                        size: _adminSign,
+                        color: colors.secondary,
+                      ),
+                      Flexible(
+                        child: Text(
+                          l10n.profile_adminBadge,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 13,
+                            color: colors.secondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                if (share != null)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      ProgressBeads(percent: share),
+                      Text(
+                        l10n.profile_uploadingPhoto,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 13,
+                          color: colors.secondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: SpacingScale.s4),
+                AppButton(
+                  label: l10n.profile_edit,
+                  sign: Sign.pencil,
+                  tone: HandCutButtonTone.quiet,
+                  size: HandCutButtonSize.small,
+                  onPressed: onEditName,
+                ),
+              ],
             ),
           ),
-
-        const SizedBox(height: SpacingScale.s8),
-
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: InfoBadge(
-                icon: LucideIcons.calendar,
-                label: formatMemberSince(
-                  user?.createdAt,
-                  AppLocalizations.of(context),
-                ),
-                colors: colors,
-                theme: theme,
-              ),
-            ),
-            if (user?.isPlatformAdmin ?? false) ...[
-              const SizedBox(width: SpacingScale.s8),
-              Flexible(
-                child: InfoBadge(
-                  icon: LucideIcons.shield,
-                  label: AppLocalizations.of(context).profile_adminBadge,
-                  colors: colors,
-                  theme: theme,
-                  accentColor: colors.accent,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

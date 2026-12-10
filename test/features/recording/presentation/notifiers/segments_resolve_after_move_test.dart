@@ -36,6 +36,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/signed_in.dart';
+
 /// ffmpeg não roda na VM; a concatenação é emulada copiando os bytes. Todo o
 /// resto do caminho é o código de produção.
 class _ByteCopyConcat implements RecordingConcatService {
@@ -82,6 +84,7 @@ void main() {
     sessions = RecordingSessionRepository(db);
     container = ProviderContainer(
       overrides: [
+        signedInAs('user-a'),
         appDatabaseProvider.overrideWithValue(db),
         recoveryCoordinatorProvider.overrideWith(
           (ref) => RecoveryCoordinator(
@@ -148,6 +151,7 @@ void main() {
     await sessions.insertSession(
       RecordingSessionsCompanion.insert(
         id: sessionId,
+        userId: const Value('user-a'),
         projectId: 'proj-1',
         genreId: 'genre-1',
         subcategoryId: const Value('sub-1'),

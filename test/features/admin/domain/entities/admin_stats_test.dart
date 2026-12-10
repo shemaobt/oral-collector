@@ -18,7 +18,6 @@ void main() {
       expect(stats.totalRecordings, 10);
       expect(stats.totalDurationSeconds, 7200.0);
       expect(stats.activeUsers, 5);
-      expect(stats.totalHours, closeTo(2, 1e-9));
     });
 
     test('campos ausentes ou null assumem 0', () {

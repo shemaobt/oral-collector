@@ -69,6 +69,7 @@ void main() {
     age: 41,
     externalAcceptanceConfirmed: true,
     createdAt: DateTime(2026, 11, 18),
+    createdByUserId: 'user-a',
   );
 
   Future<void> storytellerCreatedOnThePhoneAndSynced() async {
@@ -84,6 +85,7 @@ void main() {
       LocalRecordingsCompanion(
         id: const Value('parent'),
         projectId: const Value('proj-1'),
+        userId: const Value('user-a'),
         genreId: const Value('g-1'),
         title: const Value('Ruth: the sons marry'),
         description: const Value('Ruth 1:4, told aloud in Hawaiian.'),
@@ -104,7 +106,7 @@ void main() {
       ..writeAsBytesSync(Uint8List(1024));
     return SplitSegmentSpec(
       id: 'part-$index',
-      title: 'Ruth: the sons marry ($index/2)',
+      title: 'Ruth: the sons marry',
       localFilePath: file.path,
       durationSeconds: 5.4,
       fileSizeBytes: 1024,
@@ -116,14 +118,25 @@ void main() {
     await recordingRepo.splitRecordingReplacingParent(
       parent: localRecordingToEntity(parent!),
       segments: [part(1), part(2)],
+      owner: 'user-a',
     );
   }
 
-  MockClient serverThatKnowsOnly(String knownStorytellerId, List<String?> log) {
+  MockClient serverThatKnowsOnly(
+    String knownStorytellerId,
+    List<String?> log, {
+    List<Map<String, dynamic>>? created,
+  }) {
+    final titlesOutsideParts = <String>{};
     return MockClient((request) async {
       final path = request.url.path;
       if (request.method == 'POST' && path == '/api/oc/recordings') {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
+        created?.add(body);
+        if (body['split_from_id'] == null &&
+            !titlesOutsideParts.add(body['title'] as String)) {
+          return http.Response(jsonEncode({'detail': 'Title taken'}), 409);
+        }
         final storytellerId = body['storyteller_id'] as String?;
         log.add(storytellerId);
         if (storytellerId != null && storytellerId != knownStorytellerId) {
@@ -167,6 +180,7 @@ void main() {
       connectivity: connectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
+      signedInUserId: () => 'user-a',
     );
   }
 
@@ -250,6 +264,41 @@ void main() {
           isNull,
           reason: 'the part kept an id nothing resolves: «Unknown storyteller»',
         );
+      }
+      client.close();
+    },
+  );
+
+  test(
+    'two parts of one recording, under its title, both go up as parts of it',
+    () async {
+      await storytellerCreatedOnThePhoneAndSynced();
+      await seedUploadedParent();
+      await storytellersRefreshedFromTheServer();
+      await splitTheParent();
+
+      final created = <Map<String, dynamic>>[];
+      final client = serverThatKnowsOnly(serverId, [], created: created);
+      await buildEngine(client).processQueue();
+
+      expect(
+        created.map(
+          (b) => (
+            b['title'],
+            b['split_from_id'],
+            b['split_index'],
+            b['split_segment_count'],
+            b['client_key'],
+          ),
+        ),
+        [
+          ('Ruth: the sons marry', 'srv-parent', 0, 2, 'part-1'),
+          ('Ruth: the sons marry', 'srv-parent', 1, 2, 'part-2'),
+        ],
+      );
+      for (final id in ['part-1', 'part-2']) {
+        final row = await recordingRepo.getRecordingById(id);
+        expect(row!.uploadStatus, 'uploaded');
       }
       client.close();
     },

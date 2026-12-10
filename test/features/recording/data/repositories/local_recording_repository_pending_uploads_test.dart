@@ -31,6 +31,7 @@ void main() {
     required DateTime recordedAt,
     required DateTime createdAt,
     String uploadStatus = 'local',
+    String? userId,
   }) {
     return repo.insertRecording(
       LocalRecordingsCompanion(
@@ -41,25 +42,29 @@ void main() {
         uploadStatus: Value(uploadStatus),
         recordedAt: Value(recordedAt),
         createdAt: Value(createdAt),
+        userId: Value(userId),
       ),
     );
   }
 
-  test('getPendingUploads breaks createdAt ties deterministically by id', () async {
-    // Same recordedAt AND same createdAt (the batch-import case) => only the id
-    // tiebreaker can decide, so the queue order stays stable and deterministic.
-    final t = DateTime.utc(2026, 5, 1, 10);
-    await insertPending(id: 'r3', recordedAt: t, createdAt: t);
-    await insertPending(id: 'r1', recordedAt: t, createdAt: t);
-    await insertPending(id: 'r2', recordedAt: t, createdAt: t);
+  test(
+    'getPendingUploadsOf breaks createdAt ties deterministically by id',
+    () async {
+      // Same recordedAt AND same createdAt (the batch-import case) => only the id
+      // tiebreaker can decide, so the queue order stays stable and deterministic.
+      final t = DateTime.utc(2026, 5, 1, 10);
+      await insertPending(id: 'r3', recordedAt: t, createdAt: t, userId: 'A');
+      await insertPending(id: 'r1', recordedAt: t, createdAt: t, userId: 'A');
+      await insertPending(id: 'r2', recordedAt: t, createdAt: t, userId: 'A');
 
-    final pending = await repo.getPendingUploads();
+      final pending = await repo.getPendingUploadsOf('A');
 
-    expect(pending.map((r) => r.id).toList(), ['r1', 'r2', 'r3']);
-  });
+      expect(pending.map((r) => r.id).toList(), ['r1', 'r2', 'r3']);
+    },
+  );
 
   test(
-    'getPendingUploads orders by enqueue time (createdAt), not recordedAt or id',
+    'getPendingUploadsOf orders by enqueue time (createdAt), not recordedAt or id',
     () async {
       // 'b_first' is enqueued earliest (smallest createdAt) so it must upload
       // first — even though it has the newer recordedAt AND the larger id. The
@@ -69,18 +74,47 @@ void main() {
         id: 'a_second',
         recordedAt: DateTime.utc(2020, 1, 1),
         createdAt: DateTime.utc(2026, 5, 1, 10, 0, 2),
+        userId: 'A',
       );
       await insertPending(
         id: 'b_first',
         recordedAt: DateTime.utc(2026, 1, 1),
         createdAt: DateTime.utc(2026, 5, 1, 10, 0, 1),
+        userId: 'A',
       );
 
-      final pending = await repo.getPendingUploads();
+      final pending = await repo.getPendingUploadsOf('A');
 
       expect(pending.map((r) => r.id).toList(), ['b_first', 'a_second']);
     },
   );
+
+  group('the queue of one person', () {
+    final t = DateTime.utc(2026, 5, 1, 10);
+
+    setUp(() async {
+      await insertPending(id: 'a2', recordedAt: t, createdAt: t, userId: 'A');
+      await insertPending(id: 'b1', recordedAt: t, createdAt: t, userId: 'B');
+      await insertPending(id: 'none', recordedAt: t, createdAt: t);
+      await insertPending(
+        id: 'a1',
+        recordedAt: t,
+        createdAt: t,
+        uploadStatus: 'failed',
+        userId: 'A',
+      );
+    });
+
+    test('holds only that person\'s recordings, in queue order', () async {
+      final pending = await repo.getPendingUploadsOf('A');
+
+      expect(pending.map((r) => r.id).toList(), ['a1', 'a2']);
+    });
+
+    test('is empty when nobody is signed in', () async {
+      expect(await repo.getPendingUploadsOf(null), isEmpty);
+    });
+  });
 
   test(
     'getPendingWebUploads breaks createdAt ties deterministically by id',

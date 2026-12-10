@@ -2,42 +2,54 @@ import 'dart:async';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/auth/auth_notifier.dart';
 import '../../../core/database/app_database.dart';
-import '../../../core/platform/ffmpeg_ops.dart' as ffmpeg_ops;
 import '../../../core/platform/file_ops.dart' as file_ops;
 import '../../../core/platform/file_source.dart';
 import '../../../core/platform/web_file_picker.dart' as web_picker;
+import '../../../core/router/navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../shared/widgets/error_snack_bar.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_disc.dart';
+import '../../../shared/widgets/app_shell.dart';
+import '../../../shared/widgets/app_tile.dart';
+import '../../../shared/widgets/brush_sign.dart';
+import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/screen_header.dart';
+import '../../../shared/widgets/still_rows.dart';
+import '../../../shared/widgets/wide_page_sides.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
-import '../../storyteller/domain/entities/storyteller.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
+import '../data/pick_audio_files.dart';
 import '../data/providers.dart';
 import '../data/repositories/local_recording_repository.dart';
-import '../data/services/audio_probe.dart';
 import '../data/services/direct_recording_uploader.dart';
 import '../data/supported_audio_formats.dart';
+import '../domain/entities/classification.dart';
 import 'file_import_entry.dart';
 import 'file_import_rejection.dart';
 import 'file_import_validation.dart';
 import 'import_save_runner.dart';
+import 'notifiers/imported_together_provider.dart';
+import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/recordings_list_notifier.dart';
-import 'widgets/file_metadata_editor.dart';
 import 'widgets/import_drop_zone.dart';
-import 'widgets/supported_formats_banner.dart';
+import 'widgets/web_import_choice_windows.dart';
+import 'widgets/web_import_drop.dart';
+import 'widgets/web_import_entry.dart';
+import 'widgets/web_import_list.dart';
+
+const double _wideTop = 38;
 
 class FileImportScreen extends ConsumerStatefulWidget {
   const FileImportScreen({super.key, this.initialFiles});
@@ -61,27 +73,26 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   final List<FileImportEntry> _entries = [];
   bool _isAnalyzing = false;
   bool _isSaving = false;
-  int _saveProgress = 0;
-  int _currentFileBytesSent = 0;
-  int _currentFileBytesTotal = 0;
-  bool _compressWav = true;
-  bool _formatsBannerDismissed = false;
-
-  String? _bulkGenreId;
-  String? _bulkSubcategoryId;
-  String? _bulkRegisterId;
-  Storyteller? _bulkStoryteller;
+  int _percent = 0;
+  int _readingCount = 0;
+  bool _picking = false;
 
   final Set<String> _errorEntryIds = {};
   final Set<String> _completedEntryIds = {};
+  final Set<String> _failedEntryIds = {};
+  String? _sendingEntryId;
+  ({QuickNotice notice, String sentence})? _notSent;
+  static const _sendNoticeKey = 'webImportSend';
+  final Map<String, String> _recordingIds = {};
   final Map<String, GlobalKey> _errorKeys = {};
   final ScrollController _scrollController = ScrollController();
-
-  bool get _hasWavFiles => _entries.any((f) => f.format == 'wav');
 
   @override
   void initState() {
     super.initState();
+    final dropped = widget.initialFiles?.length ?? 0;
+    _isAnalyzing = dropped > 0;
+    _readingCount = dropped;
     Future.microtask(() {
       if (!mounted) return;
       if (ref.read(syncNotifierProvider).isOnline) {
@@ -90,14 +101,17 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       final initial = widget.initialFiles;
       if (initial != null && initial.isNotEmpty) {
         _handleDrop(initial);
-      } else {
-        _pickFile();
       }
     });
   }
 
+  bool get _onWeb => ref.read(isWebPlatformProvider);
+
   @override
   void dispose() {
+    if (_notSent != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _dropRetry());
+    }
     for (final e in _entries) {
       e.dispose();
     }
@@ -106,39 +120,29 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
   }
 
   Future<void> _pickFile() async {
+    if (_picking) return;
+    _picking = true;
     try {
       final candidates = <_Candidate>[];
+      final unread = <RejectedFile>[];
 
-      if (kIsWeb) {
+      if (_onWeb) {
         final sources = await web_picker.pickAudioFiles(
           allowedExtensions: kSupportedAudioExtensions.toList(),
           multiple: true,
         );
-        if (sources.isEmpty) {
-          if (mounted && _entries.isEmpty) {
-            unawaited(Navigator.of(context).maybePop());
-          }
-          return;
-        }
         for (final s in sources) {
           candidates.add(_Candidate(source: s));
         }
       } else {
-        final result = await FilePicker.platform.pickFiles(
-          type: FileType.custom,
-          allowedExtensions: kSupportedAudioExtensions.toList(),
-          allowMultiple: true,
-          withData: false,
-        );
-        if (result == null || result.files.isEmpty) {
-          if (mounted && _entries.isEmpty) {
-            unawaited(Navigator.of(context).maybePop());
-          }
-          return;
-        }
+        final result = await pickAudioFilesFromDevice(allowMultiple: true);
+        if (result == null || result.files.isEmpty) return;
         for (final f in result.files) {
           final path = f.path;
-          if (path == null) continue;
+          if (path == null) {
+            unread.add(_unread(f.name));
+            continue;
+          }
           candidates.add(
             _Candidate(
               source: FileSource.fromPath(path, name: f.name, length: f.size),
@@ -147,52 +151,73 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         }
       }
 
-      await _analyzeCandidates(candidates);
+      await _analyzeCandidates(candidates, unread);
     } catch (e, st) {
       _log.severe('_pickFile failed', e, st);
-      if (mounted) {
-        setState(() => _isAnalyzing = false);
-        final l10n = AppLocalizations.of(context);
-        showErrorSnackBar(context, e, template: l10n.import_pickError);
-        if (_entries.isEmpty) {
-          unawaited(Navigator.of(context).maybePop());
-        }
-      }
+      _showOpenFailed(_pickFile);
+    } finally {
+      _picking = false;
     }
   }
 
   Future<void> _handleDrop(List<XFile> files) async {
-    if (!mounted || files.isEmpty) return;
+    if (!mounted || files.isEmpty || _picking) return;
+    _picking = true;
     setState(() => _isAnalyzing = true);
     try {
       final candidates = <_Candidate>[];
+      final unread = <RejectedFile>[];
       for (final f in files) {
-        final source = await FileSource.fromXFile(f);
-        candidates.add(_Candidate(source: source));
-      }
-      await _analyzeCandidates(candidates);
-    } catch (e, st) {
-      _log.severe('_handleDrop failed', e, st);
-      if (mounted) {
-        setState(() => _isAnalyzing = false);
-        final l10n = AppLocalizations.of(context);
-        showErrorSnackBar(context, e, template: l10n.import_pickError);
-        if (_entries.isEmpty) {
-          unawaited(Navigator.of(context).maybePop());
+        try {
+          final source = await FileSource.fromXFile(f);
+          candidates.add(_Candidate(source: source));
+        } on Exception catch (e, st) {
+          _log.warning('cannot read ${f.name}', e, st);
+          unread.add(_unread(f.name));
         }
       }
+      await _analyzeCandidates(candidates, unread);
+    } catch (e, st) {
+      _log.severe('_handleDrop failed', e, st);
+      _showOpenFailed(() => _handleDrop(files));
+    } finally {
+      _picking = false;
     }
   }
 
-  Future<void> _analyzeCandidates(List<_Candidate> candidates) async {
-    if (!mounted || candidates.isEmpty) return;
-    setState(() => _isAnalyzing = true);
+  void _showOpenFailed(Future<void> Function() retry) {
+    if (!mounted) return;
+    setState(() => _isAnalyzing = false);
+    final l10n = AppLocalizations.of(context);
+    showQuickNotice(
+      context,
+      l10n.import_pickFailed,
+      tone: QuickNoticeTone.failed,
+      action: QuickNoticeAction(l10n.common_retry, () {
+        if (mounted) unawaited(retry());
+      }),
+    );
+  }
+
+  RejectedFile _unread(String name) =>
+      RejectedFile(name: name, reason: RejectionReason.missingBytes);
+
+  Future<void> _analyzeCandidates(
+    List<_Candidate> candidates,
+    List<RejectedFile> unread,
+  ) async {
+    if (!mounted || (candidates.isEmpty && unread.isEmpty)) return;
+    setState(() {
+      _isAnalyzing = true;
+      _readingCount = candidates.length;
+    });
 
     final newEntries = <FileImportEntry>[];
-    final rejected = <RejectedFile>[];
-    const probe = AudioProbe();
+    final rejected = [...unread];
+    final probe = ref.read(audioProbeProvider);
+    final compress = ref.read(compressToM4aProvider);
 
-    for (var i = 0; i < candidates.length; i++) {
+    for (var i = 0; i < candidates.length && mounted; i++) {
       final c = candidates[i];
       final ext = p.extension(c.name).replaceFirst('.', '').toLowerCase();
 
@@ -213,7 +238,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         );
         continue;
       }
-      if (kIsWeb && c.size > kMaxImportFileBytesWeb) {
+      if (isImportFileTooLarge(c.size)) {
         c.source.dispose();
         rejected.add(
           RejectedFile(name: c.name, reason: RejectionReason.tooLarge),
@@ -228,7 +253,19 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         mime: mime,
       );
 
-      if (!probeResult.hasDuration) {
+      var duration = probeResult.hasDuration
+          ? probeResult.durationSeconds
+          : null;
+      final path = c.source.filePath;
+      if (duration == null && ext == 'wav' && path != null) {
+        duration = await probe.durationOnceConverted(
+          path,
+          compress: compress,
+          workDir: (await getTemporaryDirectory()).path,
+        );
+      }
+
+      if (duration == null) {
         _log.info(
           'Import rejected ${c.name} (.$ext, ${c.size}B): '
           '${probeResult.diagnostic ?? "no diagnostic"}',
@@ -237,9 +274,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             ? RejectionReason.unsupportedCodec
             : RejectionReason.unreadableContainer;
         c.source.dispose();
-        rejected.add(
-          RejectedFile(name: c.name, reason: reason, codec: probeResult.codec),
-        );
+        rejected.add(RejectedFile(name: c.name, reason: reason));
         continue;
       }
 
@@ -253,26 +288,21 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         fileName: c.name,
         sizeBytes: c.size,
         format: ext,
-        durationSeconds: probeResult.durationSeconds!,
+        durationSeconds: duration,
         source: c.source,
       );
-      // The description has no onChanged of its own in either layout, so the
-      // controller is where typing reaches the screen. Dropped when the entry
-      // disposes its controllers.
       entry.descriptionController.addListener(
         () => _onDescriptionChanged(entry),
       );
       newEntries.add(entry);
     }
 
-    if (!mounted) return;
-
-    if (newEntries.isEmpty) {
-      _showRejectedSnack(rejected);
-      if (_entries.isEmpty) {
-        unawaited(Navigator.of(context).maybePop());
-      } else {
-        setState(() => _isAnalyzing = false);
+    if (!mounted) {
+      for (final e in newEntries) {
+        e.dispose();
+      }
+      for (final c in candidates) {
+        c.source.dispose();
       }
       return;
     }
@@ -281,22 +311,27 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _entries.addAll(newEntries);
       _isAnalyzing = false;
     });
-    if (rejected.isNotEmpty) _showRejectedSnack(rejected);
+    _showRejections(rejected);
+    if (!_onWeb && newEntries.isNotEmpty) await _save();
   }
 
-  void _showRejectedSnack(List<RejectedFile> rejected) {
-    if (rejected.isEmpty) return;
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(localizeRejectionGroup(l10n, rejected)),
-        behavior: SnackBarBehavior.floating,
-      ),
+  void _showRejections(List<RejectedFile> rejected) {
+    final sentences = rejectionSentences(
+      AppLocalizations.of(context),
+      rejected,
+      onWeb: ref.read(isWebPlatformProvider),
     );
+    for (final sentence in sentences) {
+      showQuickNotice(
+        context,
+        sentence,
+        tone: QuickNoticeTone.failed,
+        uncut: true,
+      );
+    }
   }
 
-  bool _isEntryValid(FileImportEntry e) =>
-      isImportEntryValid(e, ref.read(genreNotifierProvider).genres);
+  bool _isEntryValid(FileImportEntry e) => isImportEntryValid(e);
 
   void _clearErrorIfResolved(FileImportEntry e) {
     if (!_errorEntryIds.contains(e.id)) return;
@@ -312,38 +347,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     setState(() => _clearErrorIfResolved(entry));
   }
 
-  void _updateEntryGenre(String id, String? value) {
-    setState(() {
-      final e = _entries.firstWhere((x) => x.id == id);
-      e.genreId = value;
-      e.subcategoryId = null;
-      _clearErrorIfResolved(e);
-    });
-  }
-
-  void _updateEntrySubcategory(String id, String? value) {
-    setState(() {
-      final e = _entries.firstWhere((x) => x.id == id);
-      e.subcategoryId = value;
-      _clearErrorIfResolved(e);
-    });
-  }
-
-  void _updateEntryRegister(String id, String? value) {
-    setState(() {
-      final e = _entries.firstWhere((x) => x.id == id);
-      e.registerId = value;
-      _clearErrorIfResolved(e);
-    });
-  }
-
-  void _updateEntryStoryteller(String id, Storyteller? value) {
-    setState(() {
-      final e = _entries.firstWhere((x) => x.id == id);
-      e.storyteller = value;
-    });
-  }
-
   void _removeEntry(String id) {
     setState(() {
       final idx = _entries.indexWhere((x) => x.id == id);
@@ -352,52 +355,71 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _entries.removeAt(idx);
       _errorEntryIds.remove(id);
       _completedEntryIds.remove(id);
+      _failedEntryIds.remove(id);
       _errorKeys.remove(id);
     });
-    if (_entries.isEmpty && mounted) {
-      Navigator.of(context).maybePop();
+    if (_entries.every((e) => _completedEntryIds.contains(e.id))) {
+      _dropRetry();
     }
   }
 
-  void _applyBulkToAll() {
-    if (_bulkGenreId == null &&
-        _bulkSubcategoryId == null &&
-        _bulkRegisterId == null &&
-        _bulkStoryteller == null) {
-      return;
+  void _dropRetry() {
+    if (_notSent case (:final notice, :final sentence)) {
+      notice.show(sentence, tone: QuickNoticeTone.failed, key: _sendNoticeKey);
     }
+    _notSent = null;
+  }
+
+  String get _projectId =>
+      ref.read(projectNotifierProvider).activeProject?.id ?? '';
+
+  Future<void> _pickFor(FileImportEntry entry, ImportField field) async {
+    switch (field) {
+      case ImportField.genre:
+        final chosen = await showImportGenreWindow(context, (
+          genreId: entry.genreId,
+          subcategoryId: entry.subcategoryId,
+        ));
+        if (chosen == null || !mounted) return;
+        setState(() {
+          entry.genreId = chosen.genreId;
+          entry.subcategoryId = chosen.subcategoryId;
+        });
+      case ImportField.speech:
+        final chosen = await showImportSpeechWindow(context, (
+          registerId: entry.registerId,
+        ));
+        if (chosen == null || !mounted) return;
+        setState(() => entry.registerId = chosen.registerId);
+      case ImportField.storyteller:
+        final chosen = await showImportStorytellerWindow(
+          context,
+          projectId: _projectId,
+          chosenId: entry.storytellerId,
+        );
+        if (chosen == null || !mounted) return;
+        setState(() => entry.storyteller = chosen.storyteller);
+    }
+  }
+
+  Future<void> _pickForAll() async {
+    final genre = await showImportGenreWindow(context, (
+      genreId: null,
+      subcategoryId: null,
+    ));
+    if (genre == null || !mounted) return;
+    final teller = await showImportStorytellerWindow(
+      context,
+      projectId: _projectId,
+    );
+    if (teller == null || !mounted) return;
     setState(() {
-      final genres = ref.read(genreNotifierProvider).genres;
-      for (final e in _entries) {
-        if (_bulkGenreId != null) {
-          e.genreId = _bulkGenreId;
-          if (_bulkSubcategoryId != null) {
-            final g = genres.where((g) => g.id == _bulkGenreId).firstOrNull;
-            final valid =
-                g?.subcategories.any((s) => s.id == _bulkSubcategoryId) ??
-                false;
-            e.subcategoryId = valid ? _bulkSubcategoryId : null;
-          } else {
-            e.subcategoryId = null;
-          }
-        } else if (_bulkSubcategoryId != null) {
-          final g = genres.where((g) => g.id == e.genreId).firstOrNull;
-          final valid =
-              g?.subcategories.any((s) => s.id == _bulkSubcategoryId) ?? false;
-          if (valid) e.subcategoryId = _bulkSubcategoryId;
-        }
-        if (_bulkRegisterId != null) {
-          e.registerId = _bulkRegisterId;
-        }
-        if (_bulkStoryteller != null) {
-          e.storyteller = _bulkStoryteller;
-        }
-        _clearErrorIfResolved(e);
+      for (final entry in _entries) {
+        if (_completedEntryIds.contains(entry.id)) continue;
+        entry.genreId = genre.genreId;
+        entry.subcategoryId = genre.subcategoryId;
+        entry.storyteller = teller.storyteller;
       }
-      _bulkGenreId = null;
-      _bulkSubcategoryId = null;
-      _bulkRegisterId = null;
-      _bulkStoryteller = null;
     });
   }
 
@@ -419,7 +441,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         if (ctx != null) {
           Scrollable.ensureVisible(
             ctx,
-            duration: DurationScale.ms300,
+            duration: context.motion.base,
             alignment: 0.1,
             alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
           );
@@ -428,11 +450,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
       if (mounted) {
         final l10n = AppLocalizations.of(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.import_validationBanner(invalid.length)),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showQuickNotice(
+          context,
+          l10n.import_undescribed(invalid.length),
+          tone: QuickNoticeTone.failed,
         );
       }
       return;
@@ -444,53 +465,157 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     await _save();
   }
 
+  void _tellNotSent(
+    QuickNotice notice,
+    AppLocalizations l10n,
+    List<FileImportEntry> entries,
+  ) {
+    final failed = entries.where((e) => _failedEntryIds.contains(e.id));
+    final sentence = failed.length == 1
+        ? l10n.import_notSentName(
+            failed.single.fileName.replaceAll(RegExp(r'\.[^.]+$'), ''),
+          )
+        : l10n.import_notSentCount(failed.length);
+    final here = mounted;
+    _notSent = here ? (notice: notice, sentence: sentence) : null;
+    notice.show(
+      sentence,
+      tone: QuickNoticeTone.failed,
+      key: _sendNoticeKey,
+      action: here
+          ? QuickNoticeAction(l10n.common_retry, () => unawaited(_retrySend()))
+          : null,
+    );
+  }
+
+  Future<void> _retrySend() async {
+    if (mounted) await _onSavePressed();
+  }
+
   Future<void> _save() async {
     if (_entries.isEmpty) return;
+    await _saveRun()();
+  }
 
-    setState(() {
-      _isSaving = true;
-      _saveProgress = _completedEntryIds.length;
-    });
+  void _setSaving(bool saving) {
+    _isSaving = saving;
+    _showProgress(0);
+  }
 
-    final projectState = ref.read(projectNotifierProvider);
-    final projectId = projectState.activeProject?.id ?? '';
+  void _showProgress(int sent, [int total = 0]) {
+    if (!mounted) return;
+    setState(() => _percent = total > 0 ? sent * 100 ~/ total : 0);
+  }
+
+  Future<void> Function() _saveRun() {
+    final projectId = _projectId;
     final currentUserId = ref.read(authNotifierProvider).currentUser?.id;
     final repo = ref.read(localRecordingRepositoryProvider);
     final uploader = ref.read(directRecordingUploaderProvider);
+    final compress = ref.read(compressToM4aProvider);
+    final sync = ref.read(syncNotifierProvider.notifier);
+    final recordings = ref.read(recordingsListNotifierProvider.notifier);
+    final l10n = AppLocalizations.of(context);
+    final notice = quickNoticeOf(context);
+    final router = GoRouter.of(context);
+    final onWeb = ref.read(isWebPlatformProvider);
+    final entries = _entries.toList();
+    final together = ref.read(importedTogetherProvider.notifier);
 
-    try {
-      await runImportSave(
-        _entries.toList(),
-        _completedEntryIds,
-        (entry) => _saveEntry(
-          entry,
-          projectId: projectId,
-          currentUserId: currentUserId,
-          repo: repo,
-          uploader: uploader,
+    late final Future<void> Function() run;
+    run = () async {
+      if (_isSaving) return;
+      _notSent = null;
+      final sentBefore = _completedEntryIds.length;
+      _setSaving(true);
+      try {
+        await runImportSave(
+          entries,
+          _completedEntryIds,
+          (entry) {
+            _sendingEntryId = entry.id;
+            _failedEntryIds.remove(entry.id);
+            _showProgress(0);
+            return _saveEntry(
+              entry,
+              projectId: projectId,
+              currentUserId: currentUserId,
+              repo: repo,
+              uploader: uploader,
+              compress: compress,
+              onWeb: onWeb,
+              onDetailsNotSaved: () => notice.show(
+                l10n.recording_updateFailed,
+                tone: QuickNoticeTone.failed,
+                uncut: true,
+              ),
+            );
+          },
+          onProgress: (_) => _showProgress(0),
+          onRefused: onWeb
+              ? (entry, e, st) {
+                  _log.severe('import refused ${entry.fileName}', e, st);
+                  _failedEntryIds.add(entry.id);
+                  _showProgress(0);
+                }
+              : null,
+        );
+      } catch (e, st) {
+        _log.severe('import save failed', e, st);
+        final failed = entries.firstWhere(
+          (entry) => entry.id == _sendingEntryId,
+        );
+        _failedEntryIds.add(failed.id);
+        _setSaving(false);
+        if (onWeb) {
+          _tellNotSent(notice, l10n, entries);
+          return;
+        }
+        notice.show(
+          l10n.import_writeFailed(failed.fileName),
+          tone: QuickNoticeTone.failed,
+          action: QuickNoticeAction(l10n.common_retry, () => unawaited(run())),
+        );
+        return;
+      }
+
+      unawaited(recordings.fetchRecordings());
+      if (onWeb) {
+        _setSaving(false);
+        if (entries.any((e) => _failedEntryIds.contains(e.id))) {
+          _tellNotSent(notice, l10n, entries);
+          return;
+        }
+        notice.show(
+          l10n.import_sentCount(_completedEntryIds.length - sentBefore),
+          key: _sendNoticeKey,
+          action: QuickNoticeAction(
+            l10n.import_view,
+            () => router.go('/recordings'),
+          ),
+        );
+        return;
+      }
+      unawaited(sync.processQueue());
+      if (entries.length > 1) {
+        together.update(
+          (batches) => [
+            ...batches,
+            [for (final entry in entries) _recordingIds[entry.id]!],
+          ],
+        );
+      }
+      final firstId = _recordingIds[entries.first.id];
+      notice.show(
+        l10n.import_importedCount(entries.length),
+        action: QuickNoticeAction(
+          l10n.recording_completeFicha,
+          () => router.push('/recording/$firstId?open=ficha'),
         ),
-        onProgress: (count) {
-          if (mounted) setState(() => _saveProgress = count);
-        },
       );
-
-      if (!kIsWeb) {
-        unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
-      }
-      unawaited(
-        ref.read(recordingsListNotifierProvider.notifier).fetchRecordings(),
-      );
-
-      if (mounted) {
-        unawaited(Navigator.of(context).maybePop());
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isSaving = false);
-        final l10n = AppLocalizations.of(context);
-        showErrorSnackBar(context, e, template: l10n.import_saveError);
-      }
-    }
+      if (mounted) popOrGo(context, '/recordings');
+    };
+    return run;
   }
 
   Future<void> _saveEntry(
@@ -499,12 +624,15 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     required String? currentUserId,
     required LocalRecordingRepository repo,
     required DirectRecordingUploader uploader,
+    required Future<bool> Function(String input, String output) compress,
+    required bool onWeb,
+    required void Function() onDetailsNotSaved,
   }) async {
     String savedFilePath = entry.path;
     int fileSizeBytes = entry.sizeBytes;
     String format = entry.format;
 
-    if (kIsWeb) {
+    if (onWeb) {
       final source = entry.source;
       if (source == null || source.length <= 0) {
         throw Exception('Import "${entry.fileName}" has no source');
@@ -513,22 +641,16 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       final title = entry.fileName.replaceAll(RegExp(r'\.[^.]+$'), '');
       final description = entry.descriptionController.text.trim();
 
-      if (mounted) {
-        setState(() {
-          _currentFileBytesSent = 0;
-          _currentFileBytesTotal = source.length;
-        });
-      }
-
       await uploader.upload(
         source: source,
+        onDetailsNotSaved: onDetailsNotSaved,
         meta: DirectUploadMetadata(
           projectId: projectId,
-          genreId: entry.genreId!,
+          genreId: entry.genreId ?? kUnclassifiedGenreId,
           subcategoryId:
               entry.subcategoryId != null && entry.subcategoryId!.isNotEmpty
               ? entry.subcategoryId!
-              : 'unclassified',
+              : kUnclassifiedSubcategoryId,
           registerId: entry.registerId,
           storytellerId: entry.storytellerId,
           userId: currentUserId,
@@ -537,23 +659,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           durationSeconds: entry.durationSeconds,
           fileSizeBytes: source.length,
           format: format,
-          recordedAt: DateTime.now(),
+          recordedAt: entry.recordedAt,
         ),
-        onProgress: (sent, total) {
-          if (!mounted) return;
-          setState(() {
-            _currentFileBytesSent = sent;
-            _currentFileBytesTotal = total;
-          });
-        },
+        onProgress: _showProgress,
       );
-
-      if (mounted) {
-        setState(() {
-          _currentFileBytesSent = 0;
-          _currentFileBytesTotal = 0;
-        });
-      }
       return;
     }
 
@@ -568,12 +677,12 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     await file_ops.copyFile(entry.path, destPath);
     savedFilePath = destPath;
 
-    if (_compressWav && format == 'wav') {
+    if (format == 'wav') {
       final m4aPath = destPath.replaceAll(
         RegExp(r'\.wav$', caseSensitive: false),
         '.m4a',
       );
-      final success = await ffmpeg_ops.compressToM4a(destPath, m4aPath);
+      final success = await compress(destPath, m4aPath);
       if (success) {
         await file_ops.deleteFile(destPath);
         savedFilePath = m4aPath;
@@ -585,30 +694,17 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
     final id = '${DateTime.now().microsecondsSinceEpoch}_${entry.id}';
     final title = entry.fileName.replaceAll(RegExp(r'\.[^.]+$'), '');
-    final description = entry.descriptionController.text.trim();
 
     await repo.insertRecording(
       LocalRecordingsCompanion(
         id: Value(id),
         projectId: Value(projectId),
-        genreId: Value(entry.genreId!),
-        subcategoryId:
-            entry.subcategoryId != null && entry.subcategoryId!.isNotEmpty
-            ? Value(entry.subcategoryId!)
-            : const Value.absent(),
-        registerId: entry.registerId != null && entry.registerId!.isNotEmpty
-            ? Value(entry.registerId!)
-            : const Value.absent(),
-        storytellerId: entry.storytellerId != null
-            ? Value(entry.storytellerId!)
-            : const Value.absent(),
+        genreId: const Value(kUnclassifiedGenreId),
+        subcategoryId: const Value(kUnclassifiedSubcategoryId),
         userId: currentUserId != null
             ? Value(currentUserId)
             : const Value.absent(),
         title: Value(title),
-        description: description.isNotEmpty
-            ? Value(description)
-            : const Value.absent(),
         durationSeconds: Value(entry.durationSeconds),
         fileSizeBytes: Value(fileSizeBytes),
         format: Value(format),
@@ -616,117 +712,184 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         recordedAt: Value(DateTime.now()),
       ),
     );
+    _recordingIds[entry.id] = id;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final genreState = ref.watch(genreNotifierProvider);
+    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+    final header = ScreenHeader(
+      title: l10n.import_title,
+      onBack: () => popOrGo(context, '/recordings'),
+    );
 
     return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(onPressed: () => Navigator.of(context).maybePop()),
-        title: Text(l10n.import_title),
-      ),
+      appBar: wide
+          ? PreferredSize(
+              preferredSize: Size.fromHeight(
+                header.preferredSize.height + _wideTop,
+              ),
+              child: WidePageSides(
+                start: SpacingScale.s20,
+                end: SpacingScale.s20,
+                builder: (context, start, end) => Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    start - SpacingScale.s20,
+                    _wideTop,
+                    end - SpacingScale.s20,
+                    0,
+                  ),
+                  child: header,
+                ),
+              ),
+            )
+          : header,
       body: ImportDropZone(
         onFilesDropped: _handleDrop,
         enabled: !_isSaving && !_isAnalyzing,
         hoverLabel: l10n.import_dropHint,
-        child: _entries.isEmpty || _isAnalyzing
-            ? _buildPickingState()
-            : FileMetadataEditor(
-                entries: _entries,
-                projectId:
-                    ref.read(projectNotifierProvider).activeProject?.id ?? '',
-                genres: genreState.genres,
-                genresLoading: genreState.isLoading,
-                errorEntryIds: _errorEntryIds,
-                errorKeys: _errorKeys,
-                bulkGenreId: _bulkGenreId,
-                bulkSubcategoryId: _bulkSubcategoryId,
-                bulkRegisterId: _bulkRegisterId,
-                bulkStoryteller: _bulkStoryteller,
-                onBulkGenreChanged: (v) => setState(() {
-                  _bulkGenreId = v;
-                  _bulkSubcategoryId = null;
-                }),
-                onBulkSubcategoryChanged: (v) =>
-                    setState(() => _bulkSubcategoryId = v),
-                onBulkRegisterChanged: (v) =>
-                    setState(() => _bulkRegisterId = v),
-                onBulkStorytellerChanged: (v) =>
-                    setState(() => _bulkStoryteller = v),
-                onApplyBulk: _applyBulkToAll,
-                onEntryGenreChanged: _updateEntryGenre,
-                onEntrySubcategoryChanged: _updateEntrySubcategory,
-                onEntryRegisterChanged: _updateEntryRegister,
-                onEntryStorytellerChanged: _updateEntryStoryteller,
-                onRemoveEntry: _removeEntry,
-                isSaving: _isSaving,
-                saveProgress: _saveProgress,
-                currentFileBytesSent: _currentFileBytesSent,
-                currentFileBytesTotal: _currentFileBytesTotal,
-                hasWavFiles: _hasWavFiles,
-                compressWav: _compressWav,
-                onCompressWavChanged: (v) => setState(() => _compressWav = v),
-                onCancel: () => Navigator.of(context).maybePop(),
-                onSave: _onSavePressed,
-                showFormatsBanner: !_formatsBannerDismissed,
-                onDismissFormatsBanner: () =>
-                    setState(() => _formatsBannerDismissed = true),
-              ),
+        child: wide
+            ? Padding(
+                padding: const EdgeInsets.only(top: SpacingScale.s24),
+                child: _body(),
+              )
+            : _body(),
       ),
+    );
+  }
+
+  Widget _body() {
+    if (!_onWeb || _isAnalyzing) return _buildPickingState();
+    if (_entries.isEmpty) {
+      return WidePageSides(
+        start: SpacingScale.s20,
+        end: SpacingScale.s20,
+        builder: (context, start, end) => SingleChildScrollView(
+          padding: EdgeInsetsDirectional.fromSTEB(start, 0, end, 40),
+          child: SizedBox(
+            width: double.infinity,
+            child: WebImportDrop(onChoose: _pickFile),
+          ),
+        ),
+      );
+    }
+    return WebImportList(
+      entries: _entries,
+      genres: ref.watch(genreNotifierProvider).genres,
+      errorEntryIds: _errorEntryIds,
+      sentEntryIds: _completedEntryIds,
+      failedEntryIds: _failedEntryIds,
+      sendingEntryId: _sendingEntryId,
+      errorKeys: _errorKeys,
+      scrollController: _scrollController,
+      onRemove: _removeEntry,
+      onPick: _pickFor,
+      onPickForAll: _pickForAll,
+      onChoose: _pickFile,
+      onSend: _onSavePressed,
+      sending: _isSaving,
+      percent: _percent,
     );
   }
 
   Widget _buildPickingState() {
     final l10n = AppLocalizations.of(context);
-    final colors = AppColors.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(SpacingScale.s24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (_isAnalyzing) ...[
-              const CircularProgressIndicator(),
-              const SizedBox(height: SpacingScale.s16),
-              Text(
-                l10n.import_analyzing,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: colors.foreground.withValues(alpha: 0.6),
-                ),
-              ),
-            ] else ...[
-              Icon(LucideIcons.fileAudio, size: 64, color: colors.border),
-              const SizedBox(height: SpacingScale.s16),
-              Text(
-                l10n.import_selectFile,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: colors.foreground.withValues(alpha: 0.6),
-                ),
-              ),
-              const SizedBox(height: SpacingScale.s20),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: const SupportedFormatsBanner(),
-              ),
-              const SizedBox(height: SpacingScale.s24),
-              ElevatedButton.icon(
-                onPressed: _pickFile,
-                icon: const Icon(LucideIcons.folderOpen),
-                label: Text(l10n.import_chooseFile),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: colors.primary,
-                  foregroundColor: AppColors.white,
-                  minimumSize: const Size(160, 48),
-                ),
-              ),
-            ],
-          ],
+    final reading = _isAnalyzing || _isSaving;
+    return WidePageSides(
+      start: SpacingScale.s12,
+      end: SpacingScale.s12,
+      builder: (context, start, end) => Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(start, 0, end, 90),
+        child: Center(
+          child: SingleChildScrollView(
+            child: reading
+                ? AppTile(
+                    padding: const EdgeInsets.all(18),
+                    child: Semantics(
+                      image: true,
+                      label: l10n.import_readingLabel,
+                      excludeSemantics: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.import_reading(_readingCount),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  fontSize: 15,
+                                  color: AppColors.of(context).foreground,
+                                ),
+                          ),
+                          const SizedBox(height: SpacingScale.s16),
+                          StillRows(count: _readingCount),
+                        ],
+                      ),
+                    ),
+                  )
+                : _ImportIntro(onChoose: _pickFile),
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _ImportIntro extends StatelessWidget {
+  const _ImportIntro({required this.onChoose});
+
+  final VoidCallback onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final muted = AppColors.of(context).secondary;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const AppDisc(
+          size: DiscSize.empty,
+          tone: DiscTone.onCard,
+          child: BrushSign(Sign.file),
+        ),
+        const SizedBox(height: 14),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            l10n.import_introTitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          l10n.import_introNote,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: 15,
+            color: muted,
+          ),
+        ),
+        const SizedBox(height: 22),
+        SizedBox(
+          width: double.infinity,
+          child: AppButton(
+            label: l10n.import_chooseFiles,
+            sign: Sign.folder,
+            onPressed: onChoose,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          l10n.import_formatsLine,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(color: muted),
+        ),
+      ],
     );
   }
 }

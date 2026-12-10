@@ -14,6 +14,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 
@@ -25,6 +26,8 @@ void main() {
     String? description = 'Uma descrição longa o bastante para o piso da regra',
     String? storytellerId = 'st-1',
     List<ReviewFlag> reviewFlags = const [],
+    String metadataSyncStatus = MetadataSyncStatus.synced,
+    Set<PendingMetadataField> owed = const {},
   }) => LocalRecordingEntity(
     id: 'rec-1',
     projectId: 'proj-1',
@@ -44,6 +47,8 @@ void main() {
     retryCount: 0,
     uploadedBytes: 0,
     reviewFlags: reviewFlags,
+    metadataSyncStatus: metadataSyncStatus,
+    pendingMetadataFields: owed,
   );
 
   group('a recording the server knows about', () {
@@ -208,23 +213,208 @@ void main() {
         expect(pendencyKindForCode(code), kind);
       });
     });
+  });
 
-    test('every kind has a code the server accepts, and it comes back the '
-        'same kind', () {
-      // The filter sent to the server travels this way round (ENG-381), and
-      // the route that reads it back travels the other. A kind whose code the
-      // server does not recognise is a 422 on a tap, so both directions have
-      // to agree for every member of the enum — including one added later.
-      for (final kind in PendencyKind.values) {
-        final code = reviewFlagCodeFor(kind);
-        expect(
-          vocabulary[code],
-          kind,
-          reason: '$kind maps to "$code", which is not a code the API takes',
-        );
-        expect(pendencyKindForCode(code), kind);
-      }
+  group('what is missing', () {
+    test('a never-sent recording with a genre and no register lacks only '
+        'how it was spoken', () {
+      expect(whatIsMissing(recording(registerId: null)), [
+        MissingDetail.register,
+      ]);
     });
+
+    test('a never-sent recording with neither lacks both', () {
+      expect(
+        whatIsMissing(recording(genreId: 'unclassified', registerId: null)),
+        [MissingDetail.genre, MissingDetail.register],
+      );
+    });
+
+    test('a never-sent recording names all four in reading order', () {
+      expect(
+        whatIsMissing(
+          recording(
+            genreId: 'unclassified',
+            registerId: null,
+            description: 'curta',
+            storytellerId: null,
+          ),
+        ),
+        [
+          MissingDetail.genre,
+          MissingDetail.register,
+          MissingDetail.storyteller,
+          MissingDetail.description,
+        ],
+      );
+    });
+
+    test('a sent recording flagged missing_classification, with a genre and no '
+        'register, lacks only how it was spoken', () {
+      expect(
+        whatIsMissing(
+          recording(
+            serverId: 'srv-1',
+            registerId: null,
+            reviewFlags: const [
+              ReviewFlag(code: 'missing_classification', origin: 'system'),
+            ],
+          ),
+        ),
+        [MissingDetail.register],
+      );
+    });
+
+    test(
+      'a sent recording flagged missing_classification whose fields look complete '
+      'lacks both genre and how it was spoken',
+      () {
+        expect(
+          whatIsMissing(
+            recording(
+              serverId: 'srv-1',
+              reviewFlags: const [
+                ReviewFlag(code: 'missing_classification', origin: 'system'),
+              ],
+            ),
+          ),
+          [MissingDetail.genre, MissingDetail.register],
+        );
+      },
+    );
+
+    test('a sent recording flagged missing_classification with no genre and '
+        'a register lacks only the genre', () {
+      expect(
+        whatIsMissing(
+          recording(
+            serverId: 'srv-1',
+            genreId: 'unclassified',
+            reviewFlags: const [
+              ReviewFlag(code: 'missing_classification', origin: 'system'),
+            ],
+          ),
+        ),
+        [MissingDetail.genre],
+      );
+    });
+
+    test('an empty serverId answers from its fields', () {
+      expect(whatIsMissing(recording(serverId: '', storytellerId: null)), [
+        MissingDetail.storyteller,
+      ]);
+    });
+
+    test('a sent recording lacks the storyteller and description the server '
+        'names, whatever its fields', () {
+      expect(
+        whatIsMissing(
+          recording(
+            serverId: 'srv-1',
+            reviewFlags: const [
+              ReviewFlag(code: 'insufficient_description', origin: 'system'),
+              ReviewFlag(code: 'missing_storyteller', origin: 'system'),
+            ],
+          ),
+        ),
+        [MissingDetail.storyteller, MissingDetail.description],
+      );
+    });
+
+    test('a sent recording with no flags lacks nothing, whatever its '
+        'fields', () {
+      expect(
+        whatIsMissing(
+          recording(
+            serverId: 'srv-1',
+            genreId: 'unclassified',
+            registerId: null,
+            description: '',
+            storytellerId: null,
+          ),
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  group('an answer waiting to be sent', () {
+    ReviewFlag flag(String code) => ReviewFlag(code: code, origin: 'system');
+    final missingStoryteller = flag('missing_storyteller');
+    final missingClassification = flag('missing_classification');
+    final insufficientDescription = flag('insufficient_description');
+
+    LocalRecordingEntity sent(
+      List<ReviewFlag> flags,
+      Set<PendingMetadataField> owed, {
+      String status = MetadataSyncStatus.pending,
+      String genreId = 'genre-1',
+      String? registerId = 'reg-1',
+    }) => recording(
+      serverId: 'srv-1',
+      reviewFlags: flags,
+      owed: owed,
+      metadataSyncStatus: status,
+      genreId: genreId,
+      registerId: registerId,
+    );
+
+    test('the owed storyteller and description are not listed', () {
+      final r = sent(
+        [missingStoryteller, insufficientDescription],
+        {PendingMetadataField.storyteller, PendingMetadataField.description},
+      );
+
+      expect(recordingPendencies(r), isEmpty);
+      expect(whatIsMissing(r), isEmpty);
+    });
+
+    test('genre and way of speaking given and owed: neither is listed', () {
+      const owed = {PendingMetadataField.genre, PendingMetadataField.register};
+      final r = sent([missingClassification], owed);
+
+      expect(recordingPendencies(r), isEmpty);
+      expect(whatIsMissing(r), isEmpty);
+    });
+
+    for (final owed in [
+      {PendingMetadataField.genre},
+      {
+        PendingMetadataField.genre,
+        PendingMetadataField.subcategory,
+        PendingMetadataField.register,
+        PendingMetadataField.secondary,
+      },
+    ]) {
+      test('a way of speaking nobody gave is not answered: $owed', () {
+        final r = sent([missingClassification], owed, registerId: null);
+
+        expect(recordingPendencies(r), [PendencyKind.classification]);
+        expect(whatIsMissing(r), [MissingDetail.register]);
+      });
+    }
+
+    const both = [PendencyKind.description, PendencyKind.storyteller];
+    const pending = MetadataSyncStatus.pending;
+    const storyteller = {PendingMetadataField.storyteller};
+    for (final (status, owed, listed) in [
+      (pending, <PendingMetadataField>{}, both),
+      (pending, {PendingMetadataField.title}, both),
+      (pending, storyteller, [PendencyKind.description]),
+      (MetadataSyncStatus.failedForbidden, storyteller, both),
+      (MetadataSyncStatus.failedConflict, storyteller, both),
+      (MetadataSyncStatus.failedExhausted, storyteller, both),
+    ]) {
+      test('flags for description and storyteller, $status, owing $owed', () {
+        final r = sent(
+          [missingStoryteller, insufficientDescription],
+          owed,
+          status: status,
+        );
+
+        expect(recordingPendencies(r), listed);
+      });
+    }
   });
 
   test('the order is stable, so the steps do not shuffle between reads', () {

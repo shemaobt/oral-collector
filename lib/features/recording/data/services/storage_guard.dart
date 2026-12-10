@@ -17,7 +17,12 @@ class StorageCheck<S> {
 }
 
 class StorageGuard {
-  static const int kBytesPerSec = 24 * 1024;
+  StorageGuard({Future<int> Function()? freeBytes})
+    : _freeBytes = freeBytes ?? disk_space.getFreeBytes;
+
+  final Future<int> Function() _freeBytes;
+
+  static const int kBytesPerSec = 32000;
 
   static const int kWarnThresholdBytes = 500 * 1024 * 1024;
   static const int kRefuseThresholdBytes = 50 * 1024 * 1024;
@@ -25,7 +30,7 @@ class StorageGuard {
   static const int kForceStopThresholdBytes = 20 * 1024 * 1024;
 
   Future<StorageCheck<PreStartSeverity>> checkBeforeStart() async {
-    final free = await disk_space.getFreeBytes();
+    final free = await _freeBytes();
     final severity = free < kRefuseThresholdBytes
         ? PreStartSeverity.refuse
         : free < kWarnThresholdBytes
@@ -39,7 +44,7 @@ class StorageGuard {
   }
 
   Future<StorageCheck<DuringSeverity>> checkDuring() async {
-    final free = await disk_space.getFreeBytes();
+    final free = await _freeBytes();
     final severity = free < kForceStopThresholdBytes
         ? DuringSeverity.forceStop
         : free < kCriticalThresholdBytes
@@ -53,7 +58,7 @@ class StorageGuard {
   }
 
   int _estimateSeconds(int freeBytes) {
-    if (freeBytes <= 0) return 0;
-    return freeBytes ~/ kBytesPerSec;
+    final usable = freeBytes - kForceStopThresholdBytes;
+    return usable <= 0 ? 0 : usable ~/ kBytesPerSec;
   }
 }

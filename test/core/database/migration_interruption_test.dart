@@ -25,6 +25,7 @@ import 'package:path/path.dart' as p;
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v12.dart' as v12;
+import 'generated/schema_v14.dart' as v14;
 
 void main() {
   late Directory tempDir;
@@ -53,12 +54,44 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase(dbFile));
       try {
-        expect(await _userVersionOf(db), 14);
+        expect(await _userVersionOf(db), 18);
 
         final rows = await db.select(db.localRecordings).get();
         expect(rows, hasLength(1));
         expect(rows.single.title, 'My narration');
         expect(rows.single.localFilePath, '/audio/rec-1.m4a');
+      } finally {
+        await db.close();
+      }
+    },
+  );
+
+  test(
+    'a v14 database whose upgrade to v15 was killed halfway finishes it at the next start',
+    () async {
+      await _seedAtV14(dbFile);
+
+      await _killMigration(
+        dbFile,
+        at: _nthAddColumnOn('local_storytellers', 1),
+      );
+
+      final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+      try {
+        expect(await _userVersionOf(db), 18);
+
+        final recording = await db.select(db.localRecordings).getSingle();
+        expect(recording.id, 'rec-1');
+        expect(recording.title, 'My narration');
+        expect(recording.localFilePath, '/audio/rec-1.m4a');
+        expect(recording.uploadStatus, 'local');
+        expect(recording.metadataEditedByUserId, isNull);
+
+        final storyteller = await db.select(db.localStorytellers).getSingle();
+        expect(storyteller.id, 'st-1');
+        expect(storyteller.name, 'Ada');
+        expect(storyteller.syncStatus, 'local');
+        expect(storyteller.createdByUserId, isNull);
       } finally {
         await db.close();
       }
@@ -80,7 +113,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase(dbFile));
       try {
-        expect(await _userVersionOf(db), 14);
+        expect(await _userVersionOf(db), 18);
 
         final rows = await db.select(db.localRecordings).get();
         expect(rows, hasLength(1));
@@ -133,6 +166,37 @@ Future<void> _seedAtV12(File file) async {
             localFilePath: '/audio/rec-1.m4a',
             recordedAt: DateTime.fromMillisecondsSinceEpoch(1700000000000),
             title: const Value('My narration'),
+          ),
+        );
+  } finally {
+    await db.close();
+  }
+}
+
+Future<void> _seedAtV14(File file) async {
+  final db = v14.DatabaseAtV14(NativeDatabase(file));
+  try {
+    await db
+        .into(db.localRecordings)
+        .insert(
+          v14.LocalRecordingsCompanion.insert(
+            id: 'rec-1',
+            projectId: 'proj-1',
+            genreId: 'genre-1',
+            localFilePath: '/audio/rec-1.m4a',
+            recordedAt: DateTime.fromMillisecondsSinceEpoch(1700000000000),
+            title: const Value('My narration'),
+          ),
+        );
+    await db
+        .into(db.localStorytellers)
+        .insert(
+          v14.LocalStorytellersCompanion.insert(
+            id: 'st-1',
+            projectId: 'proj-1',
+            name: 'Ada',
+            sex: 'F',
+            syncStatus: const Value('local'),
           ),
         );
   } finally {

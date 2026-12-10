@@ -85,6 +85,39 @@ hits an external resource (network/server), cap concurrency with `mapBounded`
 requests. Local, fast operations (file stat/delete) may use an unbounded
 `Future.wait`.
 
+### A reload never empties the screen
+
+A screen's state tells «loading» from «refreshing»:
+
+- «Loading» means there is nothing to show yet. A reload of something already
+  shown is «refreshing»: the content stays and only the thin line of the
+  `UpdatingLine` shows.
+- With nothing in memory, the state reads the device first and shows that, then
+  asks the server.
+- A new question holds nothing: another project, or another filter that the
+  server applies. It starts as a first load.
+- What the state holds after the answer, after a failure or without internet
+  does not change.
+
+The recordings list is the first screen to follow this rule; the others take it
+in their own stages.
+
+### A change a person makes shows before the server answers
+
+- The state marks the item in the same turn as the tap, then asks the server.
+- On a refusal or a failure the mark is removed and the screen says why.
+- Nothing on the device is deleted or overwritten before the server accepts.
+- A reload that lands in between keeps the mark. A reload that began before
+  the server accepted, and lands after, does not bring the item back.
+
+Deleting a recording from the recordings list is the first change to follow
+this rule; saving details and marking for cleaning take it with their screens.
+
+A recording only on the phone has no server to wait for (ENG-3160): it is
+deleted at once, with no question, and its audio waits in the trash for a day
+so «Desfazer» can give it back whole. A send that had started is stopped
+first, so nothing goes on with a row that is gone.
+
 ## Consequences
 
 - The app gains its first background-isolate usage; `compute` is the sanctioned

@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/auth_state.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/domain/repositories/storyteller_repository.dart';
@@ -24,6 +27,17 @@ class _FakeSyncNotifier extends SyncNotifier {
   SyncState build() => SyncState(isOnline: _initialOnline);
 }
 
+class _SignedInAsA extends AuthNotifier {
+  @override
+  AuthState build() => const AuthState(
+    currentUser: User(id: 'user-a', email: 'a@x.org', isPlatformAdmin: false),
+  );
+
+  void signInAsB() => state = const AuthState(
+    currentUser: User(id: 'user-b', email: 'b@x.org', isPlatformAdmin: false),
+  );
+}
+
 void main() {
   late AppDatabase db;
   late MockStorytellerApi mockApi;
@@ -40,6 +54,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        authNotifierProvider.overrideWith(_SignedInAsA.new),
         storytellerApiRepositoryProvider.overrideWithValue(mockApi),
         syncNotifierProvider.overrideWith(
           () => _FakeSyncNotifier(initialOnline: true),
@@ -51,6 +66,103 @@ void main() {
   tearDown(() async {
     container.dispose();
     await db.close();
+  });
+
+  test(
+    'the count of the last list outlives the cache, a failed refetch and an edit',
+    () async {
+      Storyteller maria({int? count, String name = 'Maria'}) => Storyteller(
+        id: 's1',
+        projectId: 'proj-1',
+        name: name,
+        sex: StorytellerSex.female,
+        externalAcceptanceConfirmed: true,
+        createdAt: DateTime(2026),
+        recordingCount: count,
+      );
+      final notifier = container.read(
+        projectStorytellersNotifierProvider.notifier,
+      );
+      int? held() => container
+          .read(projectStorytellersNotifierProvider)
+          .storytellers
+          .single
+          .recordingCount;
+
+      when(
+        () => mockApi.listByProject('proj-1'),
+      ).thenAnswer((_) async => [maria(count: 14)]);
+      await notifier.fetch('proj-1');
+      expect(held(), 14);
+
+      when(
+        () => mockApi.listByProject('proj-1'),
+      ).thenThrow(Exception('no answer'));
+      await notifier.fetch('proj-1');
+      expect(held(), 14);
+
+      when(
+        () => mockApi.update('s1', name: 'Maria Rosa'),
+      ).thenAnswer((_) async => maria(name: 'Maria Rosa'));
+      await notifier.update('s1', name: 'Maria Rosa');
+      expect(held(), 14);
+
+      when(
+        () => mockApi.listByProject('proj-1'),
+      ).thenAnswer((_) async => [maria()]);
+      await notifier.fetch('proj-1');
+      expect(held(), isNull);
+    },
+  );
+
+  group('edit a storyteller not yet sent', () {
+    Future<Storyteller> createMaria() async {
+      final created = await container
+          .read(projectStorytellersNotifierProvider.notifier)
+          .create(
+            projectId: 'proj-1',
+            name: 'Maria',
+            sex: StorytellerSex.female,
+            age: 42,
+            externalAcceptanceConfirmed: true,
+          );
+      return created!;
+    }
+
+    test('the new name is kept on the phone and waits to be sent', () async {
+      final maria = await createMaria();
+
+      await container
+          .read(projectStorytellersNotifierProvider.notifier)
+          .update(maria.id, name: 'Maria Rosa');
+
+      final state = container.read(projectStorytellersNotifierProvider);
+      expect(state.error, isNull);
+      expect(state.storytellers.single.name, 'Maria Rosa');
+      final waiting = await container
+          .read(localStorytellerRepositoryProvider)
+          .getPendingSyncs();
+      expect(waiting.single.name, 'Maria Rosa');
+      expect(waiting.single.age, 42);
+      verifyZeroInteractions(mockApi);
+    });
+
+    test('an edit while it is being sent fails and changes nothing', () async {
+      final maria = await createMaria();
+      final local = container.read(localStorytellerRepositoryProvider);
+      await local.markUploading(maria.id);
+
+      final updated = await container
+          .read(projectStorytellersNotifierProvider.notifier)
+          .update(maria.id, name: 'Maria Rosa');
+
+      expect(updated, isNull);
+      final state = container.read(projectStorytellersNotifierProvider);
+      expect(state.error, isNotNull);
+      expect(state.storytellers.single.name, 'Maria');
+      expect((await local.getById(maria.id))!.name, 'Maria');
+      verifyZeroInteractions(mockApi);
+    });
   });
 
   group('create offline (local-first)', () {
@@ -108,6 +220,27 @@ void main() {
       expect(state.storytellers.single.name, 'Carlos');
     });
 
+    test(
+      'after another person signs in, the list no longer holds the first one\'s unsent storyteller',
+      () async {
+        final notifier = container.read(
+          projectStorytellersNotifierProvider.notifier,
+        );
+        await notifier.create(
+          projectId: 'proj-1',
+          name: 'Of A',
+          sex: StorytellerSex.male,
+          externalAcceptanceConfirmed: true,
+        );
+
+        (container.read(authNotifierProvider.notifier) as _SignedInAsA)
+            .signInAsB();
+
+        final state = container.read(projectStorytellersNotifierProvider);
+        expect(state.storytellers.map((s) => s.name), isEmpty);
+      },
+    );
+
     test('created storyteller is persisted in local DB as pending', () async {
       final notifier = container.read(
         projectStorytellersNotifierProvider.notifier,
@@ -125,6 +258,9 @@ void main() {
       expect(pending.length, 1);
       expect(pending.single.name, 'Ana');
       expect(pending.single.syncStatus, 'local');
+      expect(pending.single.createdByUserId, 'user-a');
+      final listed = await repo.getByProject('proj-1', 'user-a');
+      expect(listed.map((s) => s.name), ['Ana']);
     });
 
     test(
@@ -185,7 +321,7 @@ void main() {
         expect(state.storytellers.any((s) => s.id == created.id), isFalse);
 
         final repo = container.read(localStorytellerRepositoryProvider);
-        final remaining = await repo.getByProject('proj-1');
+        final remaining = await repo.getByProject('proj-1', 'user-a');
         expect(remaining.any((s) => s.id == created.id), isFalse);
       },
     );

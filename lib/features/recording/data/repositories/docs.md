@@ -27,8 +27,7 @@ Path: @/lib/features/recording/data/repositories
   `LocalRecordings` table declared in
   [/lib/core/database/app_database.dart](../../../../core/database/app_database.dart).
   All UI code paths that mutate a recording row go through this class
-  (detail screen, trim editor, classify dialog, confirmation step, file
-  import).
+  (detail screen, trim editor, classify dialog, save form, file import).
 - It is consumed by:
   - The recording presentation layer — increasingly through the feature's
     notifiers rather than from screens directly: `RecordingDetailNotifier` (the
@@ -38,7 +37,7 @@ Path: @/lib/features/recording/data/repositories
     (`getAllRecordings`, the hard delete) under
     [../../presentation/notifiers/](../../presentation/notifiers/), plus the
     screens still calling it directly
-    ([../../presentation/widgets/confirmation_step.dart](../../presentation/widgets/confirmation_step.dart),
+    ([../../presentation/save_recording/save_recording_notifier.dart](../../presentation/save_recording/save_recording_notifier.dart),
     [../../presentation/file_import_screen.dart](../../presentation/file_import_screen.dart)).
   - The upload pipeline:
     [../services/direct_recording_uploader.dart](../services/direct_recording_uploader.dart)
@@ -68,7 +67,7 @@ Path: @/lib/features/recording/data/repositories
   `getRecordingByServerId`, their row-decoupled entity siblings
   `getRecordingEntityById`/`getRecordingEntityByServerId` and
   `watchRecordingEntityById` (the entity stream behind
-  `localRecordingStreamProvider`), `getPendingUploads`, `getPendingWebUploads`,
+  `localRecordingStreamProvider`), `getPendingUploadsOf`, `getPendingWebUploads`,
   and the aggregate helpers
   `countRecordings`/`totalDuration`/`getLocalUnclassifiedStats`/`getLocalOnlyStats`.
 - `getRecordingEntityById`/`getRecordingEntityByServerId` are the **one-shot,
@@ -91,13 +90,17 @@ Path: @/lib/features/recording/data/repositories
   [../services/web_audio_sweeper.dart](../services/web_audio_sweeper.dart) can
   skip audio a resume still needs, and it is one query per sweep rather than
   one per key.
-- `getPendingUploads` / `getPendingWebUploads` define the **upload queue
-  order**: they sort `createdAt ASC, id ASC`, and
+- `getPendingUploadsOf` / `getPendingWebUploads` define
+  the **upload queue order**: they sort `createdAt ASC, id ASC`, and
   [the sync engine](../../../sync/data/repositories/sync_engine.dart) drains
-  the returned list in that order (FIFO). `createdAt` is the row-insertion
+  the list `getPendingUploadsOf` returns for the signed-in person in that
+  order (FIFO). `getPendingUploadsOf` selects one
+  owner's rows (`userId`) that leaves out a resend owed by another person's edit
+  (the row belongs to the editor's queue); for nobody (null) it returns none
+  (ENG-3300, ENG-3305). `createdAt` is the row-insertion
   timestamp (true enqueue order); `id` is a stable tiebreaker. This is a
   load-bearing ordering invariant — see Things to Know.
-- `getPendingUploads` matches `uploadStatus IN ('local', 'failed',
+- `getPendingUploadsOf` matches `uploadStatus IN ('local', 'failed',
   'uploading')` — it intentionally still surfaces `uploading` rows so the
   upload-queue UI can show in-flight work. The sync engine, however, excludes
   `uploading` from its own eligibility filter so it never re-dispatches a row
@@ -110,29 +113,36 @@ Path: @/lib/features/recording/data/repositories
   the user renames the recording, a description the create rule rejects is
   terminal until the user lengthens it, an upload that spent its retry budget
   is terminal until the user asks for it again, and audio that is no longer on
-  the device is terminal outright. The first three exits route through
+  the device is parked until its file resolves again (ENG-1483). The first three exits route through
   `resetRetryCount`, which flips the row back to `local` and so back into this
   query. `requeueFailedUploads` (ENG-404) is the bulk counterpart: it matches
   `failed` and `failed_exhausted` and, like `resetRetryCount`, writes the row
   back to `local` — but as one project-wide `UPDATE` instead of a per-row call.
   `failed_conflict` and `failed_description` stay outside its scope because a
   bare retry would repeat the same rejected request; `failed_missing_file`
-  because there is no file left to resend. See Things to Know for the
+  joins only when its file resolves again (`requeueFilesBackOf`, which the
+  sync engine also calls at the start of each audio pass). See Things to Know for the
   batch-write and three-column rationale.
   The generic `failed` therefore means one thing only: a retry is still coming.
   Before ENG-377 it also covered rows whose budget was spent, which this query
   called pending and the engine's eligibility filter refused — a recording no
-  pass would ever move, counted by every badge that reads this query.
-- `getLocalOnlyStats(projectId)` (ENG-355) is a single count/duration query
+  pass would ever move, counted by every pending count that reads this query.
+- `getLocalOnlyStats(projectId, userId)` (ENG-355) is a single count/duration query
   for `uploadStatus NOT IN ('uploaded', 'verified')` — every recording of a
-  project the server does not have yet, counted exactly once. It exists so the
+  project, owned by one person, that the server does not have yet, counted
+  exactly once. It exists so the
   home screen's device-only addend
   ([../../../home/presentation/notifiers/docs.md](../../../home/presentation/notifiers/docs.md))
   can be one non-overlapping set; it deliberately differs from
   `getLocalUnclassifiedStats` (genre/register-scoped) and from
-  `getPendingUploads` (a `List<LocalRecording>` scoped to the retryable subset
+  `getPendingUploadsOf` (a `List<LocalRecording>` scoped to the retryable subset
   `local`/`failed`/`uploading`, used to drive the actual upload queue, not to
-  total a badge).
+  total a pending count).
+- `getStoppedUploadIds(projectId, userId)` (ENG-3090) returns the ids of one person's
+  rows in a project whose `uploadStatus` is in `stoppedUploadStatuses`
+  (`@/lib/features/recording/domain/upload_refusal.dart`): sending stopped for
+  good and only the user can move them. It feeds the home screen's «não
+  enviou» row; ids, not a count, because one stopped recording opens directly.
 - `watchRecordingEntityById` is the **single detail watch stream** (ENG-195
   introduced it; ENG-199/ENG-200 made it the sole one by deleting the former
   row stream `watchRecordingById`). It is a `watchSingleOrNull` query that
@@ -178,8 +188,8 @@ Path: @/lib/features/recording/data/repositories
   and delegates the result to `insertRecording`. Persisted columns are identical
   to the prior named-parameter version (ENG-192); the mapper reproduces that
   inline construction exactly. The sole caller is
-  [../../presentation/widgets/confirmation_step.dart](../../presentation/widgets/confirmation_step.dart),
-  which now constructs the entity on both its native and web-direct save paths.
+  [../../presentation/save_recording/save_recording_notifier.dart](../../presentation/save_recording/save_recording_notifier.dart),
+  which constructs the entity on the phone and in the browser.
   The mapper owns the column semantics — see the next bullet and Things to Know.
 - `localRecordingEntityToCompanion(entity)` is the **insert/save** companion
   projection, the inverse of `localRecordingToEntity`
@@ -240,10 +250,11 @@ Path: @/lib/features/recording/data/repositories
   uploaded — which already has a local row and so always takes the update
   branch — keeps the `'[]'` default no matter what the server later reports.
   That write path is a follow-up (see Things to Know).
-- `splitRecordingReplacingParent({parent, segments})` is the **atomic**
+- `splitRecordingReplacingParent({parent, segments, owner})` is the **atomic**
   replace used by the trim/split save (ENG-125): it inserts one child row per
   segment and deletes the parent row in **one** Drift transaction, so a partial
-  failure can never strand orphaned children beside a surviving parent. As of
+  failure can never strand orphaned children beside a surviving parent. The
+  children belong to `owner`, who made the cut (ENG-3308). As of
   ENG-198 `parent` is a `LocalRecordingEntity`
   ([../../domain/entities/local_recording_entity.dart](../../domain/entities/local_recording_entity.dart)),
   not the Drift `LocalRecording` row — so the entity's reach now extends past
@@ -284,14 +295,19 @@ Path: @/lib/features/recording/data/repositories
   reject every ordinary split. The predicate is the shared
   `secondaryEqualsPrimary(...)` in
   [../../domain/entities/classification.dart](../../domain/entities/classification.dart).
+  Every child is a part (ENG-3189): it keeps the parent's title and records
+  `splitFromId` (the parent's `serverId`, else its local id), `splitIndex` and
+  `splitSegmentCount`, which the sync engine sends on create so the server
+  leaves it out of its one-title-per-project rule. `insertRecordingFromEdit`
+  («Salvar como nova») shares the insert but writes no lineage: its row is not
+  a part.
   The child-insert loop and the collision
   check live in the private helpers `_insertSplitChildren` and
   `_assertNoSecondaryCollision`, which likewise take the entity `parent`. The
   persister
   ([../services/recording_split_persister.dart](../services/recording_split_persister.dart))
   calls this — see Things to Know and [../docs.md](../docs.md).
-- `replaceAudio` is used by the "replace audio" flow on the detail screen
-  to swap the file and reset upload state (`md5Hash`, `uploadedBytes`,
+- `replaceAudio` swaps the file and resets upload state (`md5Hash`, `uploadedBytes`,
   `resumableSessionUri`, `retryCount` → defaults; `uploadStatus` →
   `'local'`).
 - `replaceAudioAndQueueResend({recordingId, newFilePath, newDurationSeconds,
@@ -300,8 +316,7 @@ Path: @/lib/features/recording/data/repositories
   row already has a `serverId`. It backs the trim editor's gain-only
   ("boost") save path
   ([../services/recording_boost_persister.dart](../services/recording_boost_persister.dart))
-  rather than the detail screen's manual replace-audio flow, which uses the
-  plain `replaceAudio` and its own `resetAndRetry` call instead. The two
+  and the detail screen's «Trocar o áudio» and its undo (ENG-3161). The two
   writes are one intent: the server confirms an uploaded blob against the
   `duration_seconds`/`file_size_bytes` it already has on file, so a row
   re-queued for upload without also owing the new duration/size would upload
@@ -316,23 +331,24 @@ Path: @/lib/features/recording/data/repositories
   row delete, and the physical audio-file delete is orchestrated by
   `RecordingsListNotifier.deleteRecording` (ENG-120), not here — see
   [../../presentation/notifiers/docs.md](../../presentation/notifiers/docs.md).
-  The same row-delete is also the one `RecordingsListNotifier`'s
-  whole-project-sweep reconciliation and `RecordingDetailNotifier`'s
-  metadata-heal 404 branch call to erase a row the server hard-deleted
+  `deleteRecordingIfSent(id, serverId)` is its conditional twin: one
+  `DELETE` that removes the row only while it still has that `serverId` and
+  is `uploaded`/`verified`, and returns whether a row went. It is what
+  `RecordingsListNotifier`'s whole-project-sweep reconciliation and
+  `RecordingDetailNotifier`'s metadata-heal 404 branch call to erase a row
+  the server hard-deleted, so a cut saved after the row was read is never
+  erased (ENG-3552); both delete the audio file only when it returns true
   (ENG-45, gated by `serverHasRecording` — see
   [../../domain/docs.md](../../domain/docs.md)).
-  `requeueFailedUploads(projectId)` (ENG-404) is the separate user-triggered
-  bulk retry over the same project: one `UPDATE` that writes `uploadStatus`,
-  `retryCount`, and `lastRetryAt` for every `failed`/`failed_exhausted` row —
+  `requeueFailedUploads(projectId, userId)` (ENG-404) is the separate
+  user-triggered bulk retry over the same project: one `UPDATE` that writes
+  `uploadStatus`, `retryCount`, and `lastRetryAt` for every
+  `failed`/`failed_exhausted` row the signed-in person made (ENG-3308) —
   see Things to Know for why those two statuses and why all three columns. It
   replaced a hard delete of the same idea (ENG-46's `deleteStaleRecordings`,
   removed by ENG-404): the rows it touches are never deleted, only requeued.
-  The list's bulk-retry button only shows when `hasRetryableFailedUploads`
-  ([../../domain/docs.md](../../domain/docs.md)) finds a matching row, which
-  mirrors this same filter.
 - **The metadata-outbox lifecycle helpers (ENG-403)** — `markMetadataPending`,
-  `clearPendingMetadataFields`, `getPendingMetadataSyncs`,
-  `markMetadataSyncFailed`, `markMetadataSyncTerminal` — are
+  `clearPendingMetadataFields`, `getPendingMetadataSyncsOf`, `markMetadataSyncFailed`, `markMetadataSyncTerminal` — are
   `RecordingDetailNotifier`'s and the sync engine's only way to touch the four
   ENG-403 columns on `local_recordings`
   ([/lib/core/database/docs.md](../../../../core/database/docs.md)), and each
@@ -343,16 +359,14 @@ Path: @/lib/features/recording/data/repositories
   the same exit `resetRetryCount` gives a `failed_conflict` upload.
   `clearPendingMetadataFields` removes fields (the server just took them) and
   only flips the row back to `synced` once nothing remains, so a partial push
-  never reads as complete. `getPendingMetadataSyncs` is what the sync engine
-  drains: it matches `metadataSyncStatus = 'pending'` **and** a non-empty
+  never reads as complete. `getPendingMetadataSyncsOf(userId)` is what the
+  sync engine drains: only the edits `userId` made (`metadataEditedByUserId`,
+  none for a null `userId`, ENG-3303). It matches `metadataSyncStatus = 'pending'` **and** a non-empty
   `serverId` — the `serverId` clause is a correctness condition, not a
   defence, because a recording with no server copy has nothing to PATCH; its
-  metadata rides along on the eventual create call instead. Since ENG-418 it
-  has a second caller, `SyncNotifier._refreshPendingCount`
-  ([../../../sync/docs.md](../../../sync/docs.md)), which unions it with
-  `getPendingUploads` for the header badge — sharing this query rather than
-  writing a second condition is what makes the badge count exactly the edits
-  the drain will pick up.
+  metadata rides along on the eventual create call instead. Since ENG-418
+  the pending count unions it with `getPendingUploadsOf`
+  ([../../../sync/docs.md](../../../sync/docs.md)).
   `markMetadataSyncFailed` spends one retry and owns the ceiling
   (`kMaxUploadRetries`, the same constant `markAsFailed` reads), mirroring
   that method's shape; `markMetadataSyncTerminal` parks the row outside the
@@ -378,8 +392,13 @@ Path: @/lib/features/recording/data/repositories
   one level up instead: the caller passes only the ids whose *file* it managed
   to delete, so a row whose file survived survives with it rather than being
   orphaned.
+- `renameAutomaticTitle(id, title)` (ENG-3289) is the send queue's only write
+  of a name: it writes `title` only while `automaticTitle` is still set, and
+  returns whether it did. A rename by hand clears the mark, so a rename that
+  lands while a send is in flight is never overwritten by the next automatic
+  name.
 - Lifecycle helpers: `markAsUploading`, `markAsUploaded(id, serverId,
-  gcsUrl)`, `markAsFailed`, `resetRetryCount`, `resetStuckUploading`, and
+  gcsUrl, uploadedAt)`, `markAsFailed`, `resetRetryCount`, `resetStuckUploading`, and
   `normalizeExhaustedUploads`. These mutate only upload-state columns; they
   never touch user-content metadata, which is the contract that makes the
   offline-edit story safe. `markAsFailed(id)` records one failed attempt **and
@@ -387,7 +406,12 @@ Path: @/lib/features/recording/data/repositories
   `retryCount`, and writes `failed_exhausted` instead of `failed` when the new
   count reaches `kMaxUploadRetries`. It takes no `incrementRetry` flag — that
   branch existed for the missing-file case, which now writes its own terminal
-  status. `resetStuckUploading` is the startup crash-recovery
+  status. It also stores the attempt's `uploadStopCause` (ENG-3380, default
+  `other`), so a stopped row keeps the cause of its last attempt; the cause
+  never moves the retry decision. `markAsUploading`, `markAsUploaded` and the
+  requeues that write `_requeueCompanion` clear it; a row `replaceAudio` sends
+  again loses it at its next `markAsUploading`. `resetStuckUploading` is the
+  startup crash-recovery
   helper: it flips every row orphaned in `uploading` back to `local`,
   rewriting **only** `uploadStatus` so `retryCount`, `lastRetryAt`,
   `resumableSessionUri`, `serverId`, and `uploadedBytes` survive and the
@@ -416,7 +440,7 @@ Path: @/lib/features/recording/data/repositories
   write the refused title into the local row and report success — device and
   server silently diverging. The body shape now lives on
   [`UpdateRecordingRequest`](../../domain/entities/update_recording_request.dart)
-  (the rationale and the genre `GenreUpdate` precedent are in
+  (the rationale is in
   [../../domain/docs.md](../../domain/docs.md)). The
   [`saveRecordingTitle`](../use_cases/save_recording_title.dart) use-case and
   `RecordingDetailNotifier`
@@ -468,6 +492,27 @@ Path: @/lib/features/recording/data/repositories
   an unfinished session cannot switch the sweep off forever.
 
 ### Things to Know
+
+- **`findCrashedSessions(userId)` (ENG-3302) answers for one person.** Only
+  what feeds that person's screens filters by owner; the sweep queries
+  (`findActiveSessions`, `findFinishedSessions`, `findDiscardedSessions`,
+  `getLiveAudioAnchors`) still see every person's sessions.
+- **`countUnsentOf(userId)` (ENG-3309) is what «Sair» warns about.** One
+  person's rows the queue will still send plus their terminal failures;
+  `web_uploading` rows and pending edits are not counted.
+- **`claimUnowned` (ENG-3299) fills an empty owner with the signed-in
+  person.** It never overwrites a set owner, and it skips rows the server
+  holds, whose author the heal path fills from the server instead.
+- **`requeueExhaustedOf(userId)` (ENG-3301) is the sign-in sibling of
+  `requeueFailedUploads`.** One `UPDATE` over one person's
+  `failed_exhausted` rows, for the same reason the bulk retry is one; it
+  leaves draining to the next pass. See
+  [/lib/features/sync/data/services/docs.md](../../../sync/data/services/docs.md).
+- **A pending edit belongs to who made it (ENG-3303).** `markMetadataPending`
+  and `replaceAudioAndQueueResend` take `editedBy`, the signed-in person, and
+  write it over any earlier maker: the fields owed keep accumulating, and the
+  edit is now the last editor's. It is not the recording's author, since a
+  manager or an admin may edit too.
 
 - **`cacheDownloadedAudio` is transactional and idempotent.** Repeated
   calls with different `localFilePath` values converge to the latest
@@ -655,7 +700,7 @@ Path: @/lib/features/recording/data/repositories
   above the row's `lastSegmentIndex`. That assumed the counter and the names
   move together, and `appendSegment` breaks the assumption: it *increments*
   `lastSegmentIndex` rather than reading the index out of the name it is given.
-  `RecoveryCoordinator._repairInFlightSegments` attaches the orphans it finds
+  `RecoveryCoordinator._repairInFlightSegments` attached the orphans it found
   through that same call, so one unrepairable file in the middle leaves every
   later name above the counter. Reproduced end to end: a session declaring
   `[rec_x_000]` at `lastSegmentIndex = 0`, with `000` valid, `001` corrupt and
@@ -733,6 +778,31 @@ Path: @/lib/features/recording/data/repositories
   flows over a session whose segments are gone from everywhere, which is still
   written off, and over a session whose stored paths resolve literally, which is
   unchanged.
+- **The repair decides by the declared list too (ENG-3382).** The recovery
+  attached only the segment files whose name carried an index above
+  `lastSegmentIndex`, which counts appends. When one append failed while
+  recording (a full disk) and a later one worked, the count fell behind the
+  names: the failed segment was skipped and then swept away as an orphan, and
+  the one after it was attached a second time. The repair now attaches every
+  segment file with audio whose name the session does not declare, and places
+  it by the index in its name, so the list stays in recording order.
+  `lastSegmentIndex` still decides for a session with a finished file, as
+  before: a leftover already joined into that file carries a name no
+  different from a piece recorded after it went on, and nothing tells the two
+  apart for sure. The old rule (only a name above the counter) is kept there
+  as it was; it is a guess, not a guarantee: a continued recording can still
+  lose a piece whose append failed, or take back a leftover numbered above
+  the counter. A file the list names twice (as the old
+  repair left it) is listed once, and its time counted once. For the same
+  reason a resumed
+  recording numbers its next segment after the highest index among the files
+  it continues, not after their count: a list with a gap would otherwise
+  reopen, and empty, a file it already holds.
+  Loading a recording to continue it, and saving it from «Para salvar»,
+  run the same repair first, so a piece
+  whose append failed in this run, or that an older build left unlisted, is
+  attached before the sweep could delete it. Only for a session with no
+  finished file, for the reason above.
 - **What the sweep spares is the *resolved* list, not the declared one
   (ENG-529 over ENG-531).** ENG-529 surfaced the sweep bug that ENG-531 then
   fixed (the bullet above), and the two land on the same call: the resume passes
@@ -776,22 +846,18 @@ Path: @/lib/features/recording/data/repositories
   The pre-v14 era is deliberately out of scope: those files have no session row
   and no metadata at all, so recovering them would mean offering anonymous
   audio to classify from scratch.
-- **The anchored duration overstates the audio on the degraded path.** When
-  both concat routes fail, `RecordingFinalizationService` returns the whole
-  session's duration alongside a `filePath` that is only the first segment, so
-  `finalizedDurationSeconds` describes a recording longer than the file it
-  names. `LocalRecordings` has carried the same overstatement since before
-  these slices, and slice 3 inherits it: a recovery served from the anchor
-  reports `finalizedDurationSeconds`. Re-deriving reports the same number from
-  `totalDurationSeconds`, so this is not a cost of preferring the anchor — it
-  is the pre-existing overstatement, now reached one step earlier.
+- **A failed join leaves the session in «Para salvar» (ENG-3550).** When
+  both concat routes fail, `RecordingFinalizationService` throws `JoinFailed`
+  instead of returning the first segment as the whole recording; the caller
+  marks the session `crashed` with every segment kept, to be saved or
+  continued once there is space.
 - **`crashed` is now also reached on purpose, not only by failure (ENG-518,
   slice 2).** `markCrashed` used to have two callers, and both meant something
   went wrong: the startup scan finding an `active` row, and
   `_sweepFinishedSessionsWithUnsavedAudio` finding a finished row whose audio
   nobody saved. It has a third now —
-  `InterruptedSessionsNotifier.keepForLater`, which the confirmation form and
-  the tab bar call when the person chooses to leave without saving. The status
+  `InterruptedSessionsNotifier.keepForLater`, which the save form's «Depois»
+  and the menu call when the person leaves a recording unsaved. The status
   is reused rather than added to, because what it already means to every reader
   is "there is anchored audio nobody saved", and that is precisely what a
   deliberate exit leaves behind: the same row the sweep would promote on the
@@ -821,8 +887,9 @@ Path: @/lib/features/recording/data/repositories
   constructor. This keeps them testable with an in-memory
   `AppDatabase.forTesting(NativeDatabase.memory())`, which is how the
   repository test suites are wired.
-- **`markAsUploaded` writes `serverId` and `gcsUrl` but not other
-  metadata.** After upload, server-side enrichment (e.g. `user_id`
+- **`markAsUploaded` writes `serverId`, `gcsUrl` and `uploadedAt` but not
+  other metadata.** `uploadedAt` is the confirm answer's `uploaded_at`, or the
+  device clock when the answer carries none (ENG-3379). After upload, server-side enrichment (e.g. `user_id`
   resolution) is reconciled later by the detail screen's heal path
   (`buildHealMetadataCompanion`), not by the upload pipeline.
 - **`resetStuckUploading` is the non-destructive crash-recovery path, and it
@@ -834,7 +901,7 @@ Path: @/lib/features/recording/data/repositories
   all because the sync engine's own eligibility filter skips that status (see
   [/lib/features/sync/docs.md](../../../sync/docs.md)) — a row left there
   would never be re-dispatched. It targets `local`, not `failed`: `failed` is
-  the status `requeueFailedUploads`/`hasRetryableFailedUploads` (ENG-404, see
+  the status `requeueFailedUploads` (ENG-404, see
   Things to Know and [../../domain/docs.md](../../domain/docs.md)) treat as a
   retryable failure, and a crash mid-transfer is not one — landing on `failed`
   would expose a resumable row to the bulk retry, which would reset the very
@@ -847,7 +914,7 @@ Path: @/lib/features/recording/data/repositories
   (ENG-377).** The sync engine used to read the row, add one, and pick
   between `markAsFailed` and a terminal write itself. That only worked when
   the engine had got far enough to read the row: a failure raised earlier —
-  the platform-channel call inside `_resolveFilePath`, the `updateRecording`
+  the platform-channel call inside `resolveRecordingFile`, the `updateRecording`
   that rewrites a relocated path, the `getRecordingById` itself — reached the
   decision with no row in hand, counted from zero, and chose `markAsFailed`,
   which then incremented from the **database** value. A row at `retryCount: 4`
@@ -858,8 +925,8 @@ Path: @/lib/features/recording/data/repositories
 - **`normalizeExhaustedUploads` is a one-time data fix, run on every
   launch, not a schema migration (ENG-377).** Before ENG-377 the writers
   wrote a spent retry budget as `(uploadStatus: 'failed', retryCount:
-  kMaxUploadRetries)` — a shape `getPendingUploads` still calls pending and the
-  sync engine's own eligibility filter refuses, so the row sat in the badge
+  kMaxUploadRetries)` — a shape `getPendingUploadsOf` still calls pending and the
+  sync engine's own eligibility filter refuses, so the row sat in the pending count
   count forever with nothing able to move it. Fixing the writers (see
   [/lib/features/sync/docs.md](../../../sync/docs.md)) stops new rows from
   taking that shape but does nothing for rows already in it, so this method
@@ -880,11 +947,9 @@ Path: @/lib/features/recording/data/repositories
   Each already has its own banner routing to its own fix (rename, edit the
   description; there is no fix for a missing file but delete). Requeueing
   them would only spend the user's tap on a request the server is going to
-  reject the same way. This is exactly what
-  `isRetryableFailure`/`hasRetryableFailedUploads` in
+  reject the same way, unless a missing file resolves again (ENG-1483). This is exactly what `isRetryableFailure` in
   [../../domain/upload_status_actions.dart](../../domain/upload_status_actions.dart)
-  (see [../../domain/docs.md](../../domain/docs.md)) encode, so the list's
-  bulk-retry button never appears over a row this write will not touch.
+  (see [../../domain/docs.md](../../domain/docs.md)) encodes.
 - **One `UPDATE`, not a loop over `resetAndRetry` (ENG-404).** The per-row
   alternative, `SyncNotifier.resetAndRetry`, ends in `syncOne`, which takes
   the same `_isProcessing` guard `processQueue` does (see
@@ -892,14 +957,14 @@ Path: @/lib/features/recording/data/repositories
   arrives first wins the guard and every other call returns immediately, so
   calling `resetAndRetry` in a loop over N failed rows would fan out N passes
   against a guard built to admit exactly one, and silently drop the rest.
-  `requeueFailedUploads` instead writes every matching row in the project
-  with a single `UPDATE`; the caller
+  `requeueFailedUploads` instead writes every matching row of that person in
+  the project with a single `UPDATE`; the caller
   (`RecordingsListNotifier.retryFailedUploads`, see
   [../../presentation/notifiers/docs.md](../../presentation/notifiers/docs.md))
   then calls `processQueue()` once for the batch rather than N times. One
   call is the whole claim — it is **not** a promise that the batch drains.
   The same guard applies to this call: if a pass is already in flight it
-  returns immediately, and that pass read its `getPendingUploads()` snapshot
+  returns immediately, and that pass read its `getPendingUploadsOf()` snapshot
   before the `UPDATE`, so the requeued rows wait for the next trigger (a
   later `processQueue`, the offline→online transition, app start). That is
   acceptable because the requeue is what the action actually promises — the

@@ -96,11 +96,7 @@ void installGlobalErrorHandlers(ErrorReporter reporter) {
       error: details.exception,
       stackTrace: details.stack,
     );
-    reporter.reportError(
-      details.exception,
-      details.stack,
-      level: ErrorLevel.fatal,
-    );
+    reporter.reportError(details.exception, details.stack);
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {

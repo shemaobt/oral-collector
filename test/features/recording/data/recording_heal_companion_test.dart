@@ -42,6 +42,7 @@ void main() {
     String? secondaryRegisterId,
     String? gcsUrl,
     String uploadStatus = 'verified',
+    DateTime? uploadedAt,
   }) {
     return ServerRecording(
       id: id,
@@ -60,6 +61,7 @@ void main() {
       uploadStatus: uploadStatus,
       cleaningStatus: 'cleaned',
       recordedAt: DateTime.utc(2026, 5, 1, 10),
+      uploadedAt: uploadedAt,
     );
   }
 
@@ -236,6 +238,20 @@ void main() {
     final after = (await repo.getRecordingById('rec-1'))!;
     expect(after.gcsUrl, 'https://gcs.example/rec-1.m4a');
     expect(after.uploadStatus, 'verified');
+  });
+
+  test('takes the time the server last accepted the audio', () async {
+    await seedHealthyRow();
+    final local = (await repo.getRecordingById('rec-1'))!;
+    final server = buildServer(uploadedAt: DateTime.utc(2026, 5, 2, 8));
+
+    await repo.updateRecording(
+      'rec-1',
+      buildHealMetadataCompanion(local: local, server: server),
+    );
+
+    final after = (await repo.getRecordingById('rec-1'))!;
+    expect(after.uploadedAt!.toUtc(), DateTime.utc(2026, 5, 2, 8));
   });
 
   test(

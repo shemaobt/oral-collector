@@ -6,6 +6,7 @@
 /// deduping under `.distinct()` (which compares by `==`). See ENG-195.
 library;
 
+import '../upload_stop_cause.dart';
 import 'pending_metadata_field.dart';
 import 'review_flag.dart';
 
@@ -15,6 +16,10 @@ class LocalRecordingEntity {
   final String genreId;
   final String? subcategoryId;
   final String? title;
+
+  /// Written on save only, never read back, so a copy of a row is never
+  /// automatic.
+  final String? automaticTitle;
   final String? description;
   final double durationSeconds;
   final int fileSizeBytes;
@@ -26,6 +31,8 @@ class LocalRecordingEntity {
   final String uploadStatus;
   final String? serverId;
   final String? gcsUrl;
+  final DateTime? uploadedAt;
+  final UploadStopCause? uploadStopCause;
   final String? registerId;
   final String? secondaryGenreId;
   final String? secondarySubcategoryId;
@@ -69,6 +76,8 @@ class LocalRecordingEntity {
   /// that id, not by the copy's.
   final String? deviceId;
 
+  final String? storytellerName;
+
   bool get hasPendingMetadata => pendingMetadataFields.isNotEmpty;
 
   const LocalRecordingEntity({
@@ -77,6 +86,7 @@ class LocalRecordingEntity {
     required this.genreId,
     this.subcategoryId,
     this.title,
+    this.automaticTitle,
     this.description,
     required this.durationSeconds,
     required this.fileSizeBytes,
@@ -85,6 +95,8 @@ class LocalRecordingEntity {
     required this.uploadStatus,
     this.serverId,
     this.gcsUrl,
+    this.uploadedAt,
+    this.uploadStopCause,
     this.registerId,
     this.secondaryGenreId,
     this.secondarySubcategoryId,
@@ -105,6 +117,7 @@ class LocalRecordingEntity {
     this.pendingMetadataFields = const {},
     this.serverUploadStatus,
     this.deviceId,
+    this.storytellerName,
   });
 
   static const Object _sentinel = Object();
@@ -124,6 +137,7 @@ class LocalRecordingEntity {
     String? genreId,
     Object? subcategoryId = _sentinel,
     Object? title = _sentinel,
+    Object? automaticTitle = _sentinel,
     Object? description = _sentinel,
     double? durationSeconds,
     int? fileSizeBytes,
@@ -132,6 +146,8 @@ class LocalRecordingEntity {
     String? uploadStatus,
     Object? serverId = _sentinel,
     Object? gcsUrl = _sentinel,
+    Object? uploadedAt = _sentinel,
+    Object? uploadStopCause = _sentinel,
     Object? registerId = _sentinel,
     Object? secondaryGenreId = _sentinel,
     Object? secondarySubcategoryId = _sentinel,
@@ -152,6 +168,7 @@ class LocalRecordingEntity {
     Set<PendingMetadataField>? pendingMetadataFields,
     Object? serverUploadStatus = _sentinel,
     Object? deviceId = _sentinel,
+    Object? storytellerName = _sentinel,
   }) {
     return LocalRecordingEntity(
       id: id ?? this.id,
@@ -159,6 +176,7 @@ class LocalRecordingEntity {
       genreId: genreId ?? this.genreId,
       subcategoryId: _orKeep(subcategoryId, this.subcategoryId),
       title: _orKeep(title, this.title),
+      automaticTitle: _orKeep(automaticTitle, this.automaticTitle),
       description: _orKeep(description, this.description),
       durationSeconds: durationSeconds ?? this.durationSeconds,
       fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
@@ -167,6 +185,8 @@ class LocalRecordingEntity {
       uploadStatus: uploadStatus ?? this.uploadStatus,
       serverId: _orKeep(serverId, this.serverId),
       gcsUrl: _orKeep(gcsUrl, this.gcsUrl),
+      uploadedAt: _orKeep(uploadedAt, this.uploadedAt),
+      uploadStopCause: _orKeep(uploadStopCause, this.uploadStopCause),
       registerId: _orKeep(registerId, this.registerId),
       secondaryGenreId: _orKeep(secondaryGenreId, this.secondaryGenreId),
       secondarySubcategoryId: _orKeep(
@@ -197,6 +217,7 @@ class LocalRecordingEntity {
           pendingMetadataFields ?? this.pendingMetadataFields,
       serverUploadStatus: _orKeep(serverUploadStatus, this.serverUploadStatus),
       deviceId: _orKeep(deviceId, this.deviceId),
+      storytellerName: _orKeep(storytellerName, this.storytellerName),
     );
   }
 
@@ -219,6 +240,7 @@ class LocalRecordingEntity {
       other.id == id &&
       other.projectId == projectId &&
       other.title == title &&
+      other.automaticTitle == automaticTitle &&
       other.description == description &&
       other.storytellerId == storytellerId &&
       other.userId == userId;
@@ -243,8 +265,11 @@ class LocalRecordingEntity {
       other.uploadStatus == uploadStatus &&
       other.serverUploadStatus == serverUploadStatus &&
       other.deviceId == deviceId &&
+      other.storytellerName == storytellerName &&
       other.serverId == serverId &&
       other.gcsUrl == gcsUrl &&
+      other.uploadedAt == uploadedAt &&
+      other.uploadStopCause == uploadStopCause &&
       other.cleaningStatus == cleaningStatus &&
       other.retryCount == retryCount &&
       other.resumableSessionUri == resumableSessionUri &&
@@ -287,6 +312,7 @@ class LocalRecordingEntity {
     genreId,
     subcategoryId,
     title,
+    automaticTitle,
     description,
     durationSeconds,
     fileSizeBytes,
@@ -295,8 +321,11 @@ class LocalRecordingEntity {
     uploadStatus,
     serverUploadStatus,
     deviceId,
+    storytellerName,
     serverId,
     gcsUrl,
+    uploadedAt,
+    uploadStopCause,
     registerId,
     secondaryGenreId,
     secondarySubcategoryId,

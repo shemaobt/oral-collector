@@ -7,34 +7,48 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/l10n/content_l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../shared/utils/error_helpers.dart';
 import '../../../shared/utils/format.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_link.dart';
+import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/brush_sign.dart';
+import '../../../shared/widgets/needs_you_block.dart';
+import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/row_group.dart';
+import '../../../shared/widgets/section_header.dart';
 import '../../genre/presentation/notifiers/genre_notifier.dart';
 import '../data/providers.dart';
 import '../data/services/waveform_loader.dart';
 import '../domain/entities/classification.dart';
-import '../domain/entities/register.dart';
+import '../domain/volume_step.dart';
 import 'exclude_range_draft.dart';
-import 'excluded_range.dart';
-import 'notifiers/recording_player_notifier.dart';
+import 'notifiers/recording_session_notifier.dart' show isWebPlatformProvider;
 import 'notifiers/trim_editor_notifier.dart';
 import 'notifiers/trim_editor_state.dart';
+import 'notifiers/trim_player_provider.dart';
+import 'notifiers/what_stays_playback.dart';
+import 'part_classification.dart';
 import 'trim_edit_decision.dart';
-import 'widgets/edit_transport_bar.dart';
-import 'widgets/edit_volume_control.dart';
-import 'widgets/exclude_range_handles.dart';
+import 'widgets/cut_header.dart';
+import 'widgets/cut_phone_body.dart';
+import 'widgets/cut_saving_row.dart';
+import 'widgets/cut_top.dart';
+import 'widgets/cut_waiting.dart';
+import 'widgets/divide_where_listening.dart';
+import 'widgets/leave_cut_guard.dart';
+import 'widgets/leave_cut_question.dart';
 import 'widgets/playback_key_handler.dart';
-import 'widgets/segment_card.dart';
-import 'widgets/segment_taxonomy_sheet.dart';
-import 'widgets/trim_action_bar.dart';
+import 'widgets/save_without_parts_question.dart';
 import 'widgets/trim_save_choice_dialog.dart';
 import 'widgets/trim_waveform_panel.dart';
+import 'widgets/trim_web_columns.dart';
+import 'widgets/volume_section.dart';
+import 'widgets/web_part_panel.dart';
+import 'widgets/web_part_row.dart';
 
 class TrimEditorScreen extends ConsumerStatefulWidget {
   const TrimEditorScreen({super.key, required this.recordingId});
@@ -51,9 +65,10 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   AudioPlayer? _player;
 
   int? _playingSegment;
-  List<double> _waveformBars = [];
 
   StreamSubscription<Duration>? _previewSub;
+  StreamSubscription<Duration>? _keptSub;
+  bool _dividing = false;
   StreamSubscription<Duration>? _transportPositionSub;
   StreamSubscription<PlayerState>? _transportStateSub;
 
@@ -64,9 +79,11 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
 
   ExcludeRangeDraft? _excludeDraft;
 
-  double _zoom = 1.0;
-  double _panFraction = 0.0;
   bool _saving = false;
+  final Object _failedSave = Object();
+  QuickNotice? _failedSaveOn;
+
+  int? _openPart;
 
   TrimEditorNotifier get _notifier =>
       ref.read(trimEditorProvider(widget.recordingId).notifier);
@@ -76,17 +93,28 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
   @override
   void initState() {
     super.initState();
-    _player = ref.read(audioPlayerFactoryProvider)();
+    _player = ref
+        .listenManual(trimPlayerProvider(widget.recordingId), (_, _) {})
+        .read();
     Future.microtask(_load);
   }
 
   @override
   void dispose() {
     _previewSub?.cancel();
+    _keptSub?.cancel();
     _transportPositionSub?.cancel();
     _transportStateSub?.cancel();
-    _player?.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) ?? true) return;
+    final on = _failedSaveOn;
+    _failedSaveOn = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) => on?.drop(_failedSave));
   }
 
   /// The notifier resolves the recording row; the widget owns the player, the
@@ -110,18 +138,14 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       secondaryGenreId: recording.secondaryGenreId,
       secondarySubcategoryId: recording.secondarySubcategoryId,
     )) {
-      _notifier.setUnavailable(
-        AppLocalizations.of(context).recording_secondaryCollisionBanner,
-      );
+      _notifier.setUnavailable(TrimUnavailable.secondaryEqualsPrimary);
       return;
     }
 
     try {
       if (kIsWeb) {
         if (recording.gcsUrl == null) {
-          _notifier.setUnavailable(
-            'Audio URL not available for this recording.',
-          );
+          _notifier.setUnavailable(TrimUnavailable.noAudio);
           return;
         }
         try {
@@ -130,9 +154,7 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       } else {
         if (recording.localFilePath.isEmpty ||
             !await ref.read(fileExistsProvider)(recording.localFilePath)) {
-          _notifier.setUnavailable(
-            'Local audio file not available. Download the recording first.',
-          );
+          _notifier.setUnavailable(TrimUnavailable.noAudio);
           return;
         }
         await _player!.setFilePath(recording.localFilePath);
@@ -165,11 +187,15 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       }
       if (!mounted) return;
 
-      setState(() => _waveformBars = bars);
-      _notifier.completeLoad(totalDuration: duration);
+      _notifier.completeLoad(totalDuration: duration, bars: bars);
       _attachTransportListeners();
     } catch (_) {
-      if (mounted) _notifier.loadFailed();
+      if (!mounted) return;
+      if (kIsWeb) {
+        _notifier.loadFailed();
+      } else {
+        _notifier.setUnavailable(TrimUnavailable.noAudio);
+      }
     }
   }
 
@@ -180,7 +206,6 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     _transportPositionSub?.cancel();
     _transportPositionSub = player.positionStream.listen((pos) {
       if (!mounted) return;
-      if (_playingSegment != null) return;
       if (_sinceLocalSeek.isRunning &&
           _sinceLocalSeek.elapsedMilliseconds < 250) {
         return;
@@ -210,90 +235,14 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     });
   }
 
-  String? _subcategoryNameFor(
-    AppLocalizations l10n,
-    String? subcategoryId,
-    String? genreId,
-  ) {
-    if (subcategoryId == null || subcategoryId.isEmpty) return null;
-    final genres = ref.read(genreNotifierProvider).genres;
-    final genre = genres
-        .where((g) => g.id == (genreId ?? _state.recording?.genreId))
-        .firstOrNull;
-    final sub = genre?.subcategories
-        .where((s) => s.id == subcategoryId)
-        .firstOrNull;
-    if (sub == null) return null;
-    return localizedSubcategoryName(l10n, sub.name, id: sub.id);
-  }
-
-  String? _genreNameFor(AppLocalizations l10n, String? genreId) {
-    if (genreId == null || genreId.isEmpty) return null;
-    final genres = ref.read(genreNotifierProvider).genres;
-    final genre = genres.where((g) => g.id == genreId).firstOrNull;
-    if (genre == null) return null;
-    return localizedGenreName(l10n, genre.name, id: genre.id);
-  }
-
-  String? _registerNameFor(AppLocalizations l10n, String? registerId) {
-    if (registerId == null || registerId.isEmpty) return null;
-    final reg = kRegisters.where((r) => r.id == registerId).firstOrNull;
-    if (reg == null) return null;
-    return localizedRegisterName(l10n, reg.name);
-  }
-
-  Future<void> _openTaxonomySheet(int index) async {
-    final recording = _state.recording;
-    if (recording == null) return;
-
-    final sig = _state.sigForSegment(index);
-    final initialGenre = _state.segGenreBySig.containsKey(sig)
-        ? _state.segGenreBySig[sig]
-        : null;
-    final initialSub = _state.segSubcatBySig.containsKey(sig)
-        ? _state.segSubcatBySig[sig]
-        : recording.subcategoryId;
-    final initialReg = _state.segRegisterBySig.containsKey(sig)
-        ? _state.segRegisterBySig[sig]
-        : recording.registerId;
-
-    final result = await showModalBottomSheet<SegmentTaxonomyResult>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: false,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(RadiusScale.r20),
-        ),
-      ),
-      builder: (ctx) => SegmentTaxonomySheet(
-        parentGenreId: recording.genreId,
-        parentSubcategoryId: recording.subcategoryId,
-        parentRegisterId: recording.registerId,
-        parentSecondaryGenreId: recording.secondaryGenreId,
-        parentSecondarySubcategoryId: recording.secondarySubcategoryId,
-        parentSecondaryRegisterId: recording.secondaryRegisterId,
-        initialGenreId: initialGenre,
-        initialSubcategoryId: initialSub,
-        initialRegisterId: initialReg,
-      ),
-    );
-
-    if (result == null || !mounted) return;
-
-    _notifier.setSegmentTaxonomy(
-      index: index,
-      applyToAll: result.applyToAll,
-      genreId: result.genreId,
-      subcategoryId: result.subcategoryId,
-      registerId: result.registerId,
-    );
-  }
-
-  void _copyFromPrevious(int index) {
-    HapticFeedback.lightImpact();
-    _notifier.copyFromPrevious(index);
-  }
+  String _classification(AppLocalizations l10n, TrimEditorState state, int i) =>
+      state.hasOwnClassification(i)
+      ? describePart(
+          l10n,
+          ref.read(genreNotifierProvider).genres,
+          state.part(i),
+        )
+      : l10n.trim_partSameAsRecording;
 
   void _seekPlayheadTo(double fraction) {
     final player = _player;
@@ -349,8 +298,29 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
       }
     } else {
       await _applyPreviewVolume();
+      if (!mounted) return;
+      if (!ref.read(isWebPlatformProvider) && !await _cueWhatStays(player)) {
+        return;
+      }
       await player.play();
     }
+  }
+
+  Future<bool> _cueWhatStays(AudioPlayer player) async {
+    if (!await seekToWhatStays(player, _state) || !mounted) return false;
+    _watchWhatStays(player);
+    return true;
+  }
+
+  void _watchWhatStays(AudioPlayer player) {
+    _keptSub ??= watchPlayhead(player, _keepToWhatStays);
+  }
+
+  void _keepToWhatStays(Duration position) {
+    final player = _player;
+    if (player == null || _dividing) return;
+    final stop = keepToWhatStays(player, _state, position);
+    if (stop != null) setState(() => _transportPosition = stop);
   }
 
   Future<void> _applyPreviewVolume() async {
@@ -365,67 +335,28 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     }
   }
 
-  double _visiblePeak() {
-    if (_waveformBars.isEmpty) return 0.0;
-    final viewportStart = _panFraction;
-    final viewportEnd = _panFraction + 1.0 / _zoom;
-    final first = (viewportStart * _waveformBars.length).floor().clamp(
-      0,
-      _waveformBars.length - 1,
+  void _leave() => context.canPop()
+      ? context.pop()
+      : context.go('/recording/${widget.recordingId}');
+
+  Future<void> _close() async {
+    if (_saving || _state.isSaving) return;
+    if (_state.decision.hasEdits && !await askToLeaveCut(context)) return;
+    if (mounted) _leave();
+  }
+
+  Future<void> _openDivide() async {
+    _dividing = true;
+    final left = await context.push<bool>(
+      '/recording/${widget.recordingId}/trim/divide',
     );
-    final last = (viewportEnd * _waveformBars.length).ceil().clamp(
-      first,
-      _waveformBars.length,
-    );
-    var peak = 0.0;
-    for (var i = first; i < last; i++) {
-      if (_waveformBars[i] > peak) peak = _waveformBars[i];
-    }
-    return peak;
-  }
-
-  void _addSplitAtPlayhead() {
-    if (!_canSplitAtPlayhead) return;
-    final fraction =
-        _transportPosition.inMilliseconds / _state.totalDuration.inMilliseconds;
-    HapticFeedback.lightImpact();
-    _notifier.setSplitPoints([..._state.splitPoints, fraction]);
-  }
-
-  bool get _canSplitAtPlayhead {
-    final totalMs = _state.totalDuration.inMilliseconds;
-    if (totalMs <= 0) return false;
-    final fraction = _transportPosition.inMilliseconds / totalMs;
-    final minGap = minSplitGapFraction(_state.totalDuration);
-    if (fraction <= minGap || fraction >= 1.0 - minGap) return false;
-    if (isNearRangeEdge(fraction, _state.excludedRanges, minGap)) return false;
-    for (final p in _state.splitPoints) {
-      if ((fraction - p).abs() < minGap) return false;
-    }
-    return true;
-  }
-
-  void _startExcludeRange() {
-    final total = _state.totalDuration;
-    if (total <= Duration.zero) return;
-    setState(
-      () => _excludeDraft = initialExcludeDraft(
-        playhead: _transportPosition,
-        total: total,
-        boundaryPoints: boundaryPointsOf(
-          _state.splitPoints,
-          _state.excludedRanges,
-        ),
-      ),
-    );
-  }
-
-  void _leave() {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go('/recordings');
-    }
+    _dividing = false;
+    if (!mounted) return;
+    if (left == true) return _leave();
+    final player = _player;
+    if (player == null || !player.playing) return;
+    _watchWhatStays(player);
+    _keepToWhatStays(player.position);
   }
 
   void _confirmExcludeRange() {
@@ -438,10 +369,10 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (accepted) {
       setState(() => _excludeDraft = null);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).trim_atLeastOneSegment),
-        ),
+      showQuickNotice(
+        context,
+        AppLocalizations.of(context).trim_somethingMustRemain,
+        tone: QuickNoticeTone.failed,
       );
     }
   }
@@ -450,9 +381,13 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     HapticFeedback.lightImpact();
     if (!_notifier.toggleExclude(index)) {
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(
+      showQuickNotice(
         context,
-      ).showSnackBar(SnackBar(content: Text(l10n.trim_atLeastOneSegment)));
+        l10n.trim_atLeastOneSegment,
+        tone: QuickNoticeTone.failed,
+      );
+    } else if (_playingSegment == index) {
+      unawaited(_stopPreview());
     }
   }
 
@@ -489,6 +424,18 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     await _player!.play();
   }
 
+  void _divideWhereListening() {
+    final position = _transportPosition;
+    if (_playingSegment != null) unawaited(_stopPreview());
+    _notifier.divideAt(position);
+  }
+
+  void _joinAll() {
+    HapticFeedback.lightImpact();
+    if (_playingSegment != null) unawaited(_stopPreview());
+    _notifier.joinAll();
+  }
+
   Future<void> _stopPreview() async {
     unawaited(_previewSub?.cancel());
     _previewSub = null;
@@ -496,95 +443,185 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     if (mounted) setState(() => _playingSegment = null);
   }
 
-  Future<void> _saveSplit() async {
-    if (_saving) return;
+  Future<void> _saveSplit({bool partsAsked = false}) async {
+    if (_saving || !mounted) return;
     final recording = _state.recording;
     if (recording == null) return;
-    if (!_state.decision.canSave) return;
+    final withDivisions = ref.read(isWebPlatformProvider);
+    final decision = withDivisions ? _state.decision : _state.cutDecision;
+    if (!decision.canSave) return;
+    final losesParts = !withDivisions && _state.countedSplits.isNotEmpty;
+    if (losesParts && !partsAsked && !await askToSaveWithoutParts(context)) {
+      return;
+    }
+    if (!mounted) return;
 
-    final l10n = AppLocalizations.of(context);
-    final chosenMode = await (_state.decision.offersJoinChoice(isWeb: kIsWeb)
+    final chosenMode = await (decision.offersJoinChoice(isWeb: withDivisions)
         ? showTrimSaveChoiceDialog(context)
-        : _confirmSave(l10n));
+        : withDivisions
+        ? _askBeforeServerSave(decision)
+        : Future.value(decision.mode));
     if (chosenMode == null || !mounted) return;
+    await _runSave(chosenMode, withDivisions: withDivisions);
+  }
 
-    // Block re-entry during the stop window before the notifier flips isSaving
-    // (the original disabled the save button via setState before stopping).
+  Future<void> _retryServerSave() async {
+    if (_saving || !mounted) return;
     _saving = true;
-    await _stopPreview();
-    await _player?.stop();
+    final outcome = await _notifier.resumeServerSave();
+    _saving = false;
     if (!mounted) return;
-
-    final localeTag = Localizations.localeOf(context).toString();
-    final outcome = await _notifier.saveSplit(
-      isWeb: kIsWeb,
-      localeTag: localeTag,
-      mode: chosenMode,
+    if (outcome == null) return _saveSplit();
+    _endSave(
+      AppLocalizations.of(context),
+      outcome,
+      withDivisions: true,
+      retry: _retryServerSave,
     );
-    if (!mounted) return;
+  }
 
+  Future<void> _retryLocalSave(TrimSaveMode chosenMode) {
+    final cuts = _state.cutDecision.mode != TrimSaveMode.boostOnly;
+    return cuts == (chosenMode != TrimSaveMode.boostOnly)
+        ? _runSave(chosenMode, withDivisions: false)
+        : _saveSplit(partsAsked: true);
+  }
+
+  Future<void> _runSave(
+    TrimSaveMode chosenMode, {
+    required bool withDivisions,
+  }) async {
+    if (_saving || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await _stopPreview();
+      await _player?.stop();
+      if (!mounted) return;
+
+      final l10n = AppLocalizations.of(context);
+      final localeTag = Localizations.localeOf(context).toString();
+      final outcome = await _notifier.saveSplit(
+        isWeb: kIsWeb,
+        localeTag: localeTag,
+        mode: chosenMode,
+        withDivisions: withDivisions,
+      );
+      if (!mounted) return;
+      _endSave(
+        l10n,
+        outcome,
+        withDivisions: withDivisions,
+        retry: withDivisions
+            ? _retryServerSave
+            : () => _retryLocalSave(chosenMode),
+      );
+    } finally {
+      _saving = false;
+      if (mounted) setState(() {});
+    }
+  }
+
+  void _endSave(
+    AppLocalizations l10n,
+    TrimSaveOutcome outcome, {
+    required bool withDivisions,
+    required Future<void> Function() retry,
+  }) {
     switch (outcome) {
-      case TrimSaveSucceeded(
-        :final mode,
-        :final keptCount,
-        :final excludedCount,
-      ):
-        // The local save path haptic-confirms; the server path never did.
-        if (!kIsWeb) unawaited(HapticFeedback.mediumImpact());
-        final msg = switch (mode) {
-          TrimSaveMode.boostOnly => l10n.trim_boostApplied,
-          TrimSaveMode.removeStretch => l10n.trim_stretchRemoved,
-          TrimSaveMode.saveAsNew => l10n.trim_savedAsNewRecording,
-          TrimSaveMode.split when excludedCount > 0 => l10n.trim_savedSegments(
-            keptCount,
-            excludedCount,
+      case TrimSaveSucceeded() when withDivisions:
+        _landOnRecordings(l10n, outcome);
+      case TrimSaveSucceeded(:final mode, :final recordingIds):
+        unawaited(HapticFeedback.mediumImpact());
+        final router = GoRouter.of(context);
+        final newId = recordingIds.firstOrNull;
+        showQuickNotice(
+          context,
+          switch (mode) {
+            TrimSaveMode.boostOnly => l10n.trim_volumeAdjusted,
+            TrimSaveMode.saveAsNew => l10n.trim_savedAsNewRecording,
+            _ => l10n.trim_cutSaved,
+          },
+          action: mode == TrimSaveMode.saveAsNew && newId != null
+              ? QuickNoticeAction(
+                  l10n.common_see,
+                  () => unawaited(router.push('/recording/$newId')),
+                )
+              : null,
+        );
+        _leave();
+      case TrimSaveFailed():
+        final notices = quickNoticeOf(context);
+        _failedSaveOn = withDivisions ? null : notices;
+        notices.show(
+          l10n.trim_notSaved,
+          tone: QuickNoticeTone.failed,
+          action: QuickNoticeAction(
+            l10n.common_retry,
+            () => unawaited(retry()),
           ),
-          TrimSaveMode.split => l10n.trim_splitInto(keptCount),
-        };
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(msg)));
-        if (context.canPop()) {
-          context.pop(true);
-        } else {
-          context.go('/recordings');
-        }
-      case TrimSaveFailed(:final error):
-        final friendly = friendlyErrorFor(error, l10n);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.trim_splitError(friendly))));
+          key: _failedSave,
+        );
+      case TrimSaveStillRunning():
+        showQuickNotice(context, l10n.trim_stillRunning);
+        context.go('/recordings');
       case TrimSaveAborted():
         break;
     }
-    _saving = false;
   }
 
-  Future<TrimSaveMode?> _confirmSave(AppLocalizations l10n) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.trim_saveConfirmTitle),
-        content: Text(l10n.trim_saveConfirmBody(_state.keptCount)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.common_save),
-          ),
-        ],
-      ),
+  void _landOnRecordings(AppLocalizations l10n, TrimSaveSucceeded outcome) {
+    final router = GoRouter.of(context);
+    final divided = outcome.mode == TrimSaveMode.split;
+    final first = outcome.recordingIds.firstOrNull;
+    showQuickNotice(
+      context,
+      divided
+          ? l10n.trim_dividedInto(outcome.keptCount)
+          : l10n.trim_volumeSaved,
+      action: divided && first != null
+          ? QuickNoticeAction(
+              l10n.common_see,
+              () => router.go('/recording/$first'),
+            )
+          : null,
     );
-    return confirmed == true ? _state.decision.mode : null;
+    router.go('/recordings');
   }
 
-  String _fmtShort(Duration d) {
-    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$m:$s';
+  Future<TrimSaveMode?> _askBeforeServerSave(TrimEditDecision decision) async {
+    final l10n = AppLocalizations.of(context);
+    final divides = decision.mode == TrimSaveMode.split;
+    final kept = decision.keptCount;
+    final out = _state.excludedSegments.toList()..sort();
+    final yes = await showAppQuestion<bool>(
+      context: context,
+      title: divides
+          ? l10n.trim_divideQuestion(kept)
+          : l10n.trim_saveVolumeQuestion,
+      message: !divides
+          ? l10n.trim_saveVolumeBody
+          : out.isEmpty
+          ? l10n.trim_webDivideBody(kept)
+          : l10n.trim_webDivideBodyTakenOut(
+              kept,
+              out.length,
+              out.map((i) => '${i + 1}').join(', '),
+            ),
+      actionsBuilder: (ctx) => [
+        AppButton(
+          label: l10n.common_cancel,
+          tone: HandCutButtonTone.quiet,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+        AppButton(
+          label: divides ? l10n.trim_divide : l10n.common_save,
+          size: HandCutButtonSize.small,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+      ],
+    );
+    return yes == true ? decision.mode : null;
   }
 
   @override
@@ -592,66 +629,22 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final state = ref.watch(trimEditorProvider(widget.recordingId));
+    ref.listen(
+      trimEditorProvider(widget.recordingId).select((s) => s.splitPoints),
+      (_, _) => setState(() => _openPart = null),
+    );
+    final isWeb = ref.watch(isWebPlatformProvider);
 
-    if (state.isLoading) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: const BackButton(),
-          title: Text(l10n.trim_title),
-        ),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    // Error takes precedence over not-found: a failed load leaves the recording
-    // null, so checking not-found first would mask the real error (ENG-140 F21).
-    final errorText =
-        state.errorMessage ??
-        (state.loadError != null
-            ? friendlyErrorFor(state.loadError!, l10n)
-            : null);
-    if (errorText != null) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: const BackButton(),
-          title: Text(l10n.trim_title),
-        ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(SpacingScale.s32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  LucideIcons.downloadCloud,
-                  size: 48,
-                  color: theme.colorScheme.secondary,
-                ),
-                const SizedBox(height: SpacingScale.s16),
-                Text(
-                  errorText,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (state.recording == null) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: const BackButton(),
-          title: Text(l10n.trim_title),
-        ),
-        body: Center(child: Text(l10n.trim_notFound)),
-      );
+    if (state.isLoading ||
+        state.unavailable != null ||
+        state.loadError != null ||
+        state.recording == null) {
+      return isWeb
+          ? _webWaitingScaffold(l10n, state)
+          : _phoneWaitingScaffold(l10n, state);
     }
 
     final colors = AppColors.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final hasSplits = state.splitPoints.isNotEmpty;
 
     final totalMs = state.totalDuration.inMilliseconds;
@@ -661,304 +654,310 @@ class _TrimEditorScreenState extends ConsumerState<TrimEditorScreen> {
         ? (_transportPosition.inMilliseconds / totalMs).clamp(0.0, 1.0)
         : null;
 
-    final hasExclusion = state.decision.hasExclusion;
-    final restoreAll = GestureDetector(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        _notifier.restoreAllExcluded();
-      },
-      child: Text(
-        l10n.trim_restoreAll,
-        style: theme.textTheme.labelSmall?.copyWith(color: colors.accent),
-      ),
-    );
+    if (!isWeb) {
+      return _phoneScaffold(state, playheadFraction ?? 0);
+    }
 
-    final actionBar = TrimActionBar(
-      state: state,
-      onCancel: _leave,
-      onSave: _saveSplit,
-      onConfirmRange: _excludeDraft == null || state.isSaving
-          ? null
-          : _confirmExcludeRange,
-      onCancelRange: () => setState(() => _excludeDraft = null),
-    );
-    final segmentsList = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final partsColumn = Column(
+      spacing: 22,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (hasSplits) ...[
-          Row(
+          Column(
+            spacing: 6,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  l10n.trim_segments,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              SectionHeader(
+                title: l10n.trim_partsHeading,
+                trailing: AppLink(
+                  label: l10n.trim_joinAll,
+                  onPressed: state.isSaving ? null : _joinAll,
+                  flush: true,
                 ),
               ),
-              if (hasExclusion) restoreAll,
+              RowGroup(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SpacingScale.s16,
+                ),
+                children: [
+                  for (var i = 0; i < state.segmentCount; i++)
+                    WebPartRow(
+                      number: i + 1,
+                      times:
+                          '${formatClock(state.segmentStart(i))}'
+                          ' – ${formatClock(state.segmentEnd(i))}',
+                      classification: _classification(l10n, state, i),
+                      out: state.excludedSegments.contains(i),
+                      playing: _playingSegment == i,
+                      onOpen: () => setState(() => _openPart = i),
+                      onListen: () => _previewSegment(i),
+                      onTakeOut: state.isSaving
+                          ? null
+                          : () => _toggleExclude(i),
+                      onBringBack: state.isSaving
+                          ? null
+                          : () => _toggleExclude(i),
+                    ),
+                ],
+              ),
             ],
           ),
-          const SizedBox(height: SpacingScale.s8),
-          ...List.generate(state.segmentCount, (i) {
-            final isPlaying = _playingSegment == i;
-            final isExcluded = state.excludedSegments.contains(i);
-            final effGenre = state.effectiveGenre(i);
-            final effSubcat = state.effectiveSubcategory(i);
-            final effRegister = state.effectiveRegister(i);
-            final subName = _subcategoryNameFor(l10n, effSubcat, effGenre);
-            final regName = _registerNameFor(l10n, effRegister);
-            final sig = state.sigForSegment(i);
-            final hasSubcatOverride = state.segSubcatBySig.containsKey(sig);
-            final hasRegOverride = state.segRegisterBySig.containsKey(sig);
-            final hasGenreOverride = state.segGenreBySig.containsKey(sig);
-            final genreName = hasGenreOverride
-                ? _genreNameFor(l10n, effGenre)
-                : null;
-            final subDisplay = genreName != null
-                ? (subName != null
-                      ? '$genreName · $subName'
-                      : '$genreName · ${l10n.trim_inheritLabel}')
-                : subName;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: SpacingScale.s8),
-              child: SegmentCard(
-                index: i,
-                total: state.segmentCount,
-                start: formatPositionCentis(state.segmentStart(i)),
-                end: formatPositionCentis(state.segmentEnd(i)),
-                duration: _fmtShort(state.segmentDuration(i)),
-                isPlaying: isPlaying,
-                isExcluded: isExcluded,
-                onPlayPause: () => _previewSegment(i),
-                onToggleExclude: () => _toggleExclude(i),
-                colors: colors,
-                isDark: isDark,
-                subcategoryLabel: subDisplay,
-                registerLabel: regName,
-                inheritLabel: l10n.trim_inheritLabel,
-                copyFromPreviousLabel: l10n.trim_copyFromPrevious,
-                hasSubcategoryOverride: hasSubcatOverride || hasGenreOverride,
-                hasRegisterOverride: hasRegOverride,
-                canCopyFromPrevious: i > 0,
-                onClassify: () => _openTaxonomySheet(i),
-                onCopyFromPrevious: i > 0 ? () => _copyFromPrevious(i) : null,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s4),
+            child: Text(
+              l10n.trim_partsHint,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 15,
+                height: 1.45,
+                color: colors.secondary,
               ),
-            );
-          }),
-        ] else ...[
-          if (hasExclusion)
-            Align(alignment: Alignment.centerRight, child: restoreAll),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: SpacingScale.s24,
-              vertical: SpacingScale.s32,
-            ),
-            decoration: BoxDecoration(
-              border: Border.all(color: colors.border.withValues(alpha: 0.2)),
-              borderRadius: BorderRadius.circular(RadiusScale.r16),
-            ),
-            child: Column(
-              children: [
-                Icon(
-                  LucideIcons.splitSquareHorizontal,
-                  size: 36,
-                  color: colors.foreground.withValues(alpha: 0.2),
-                ),
-                const SizedBox(height: SpacingScale.s12),
-                Text(
-                  l10n.trim_instructions,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.foreground.withValues(alpha: 0.4),
-                    height: 1.5,
-                  ),
-                ),
-              ],
             ),
           ),
         ],
+        Padding(
+          padding: EdgeInsets.only(top: hasSplits ? 6 : 0),
+          child: _webActions(l10n, state),
+        ),
       ],
     );
 
     return Scaffold(
-      appBar: AppBar(
-        leading: const BackButton(),
-        title: Text(l10n.trim_title),
-        actions: [
-          TextButton(
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/recordings');
-              }
-            },
-            child: Text(
-              l10n.common_cancel,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.foreground.withValues(alpha: 0.6),
+      body: SafeArea(
+        bottom: false,
+        child: PlaybackKeyHandler(
+          onSpace: state.isSaving ? () {} : _toggleTransport,
+          child: AbsorbPointer(
+            absorbing: state.isSaving,
+            child: ExcludeFocus(
+              excluding: state.isSaving,
+              child: TrimWebColumns(
+                first: _webWaveColumn(l10n, state, playheadFraction),
+                second: _openPart != null
+                    ? WebPartPanel(
+                        recordingId: widget.recordingId,
+                        index: _openPart!,
+                        onClose: () => setState(() => _openPart = null),
+                      )
+                    : partsColumn,
               ),
             ),
           ),
-        ],
-      ),
-      body: PlaybackKeyHandler(
-        onSpace: _toggleTransport,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 700;
-
-            if (isWide) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(SpacingScale.s24),
-                      child: _buildWaveformPanel(
-                        l10n,
-                        state,
-                        hasSplits,
-                        playheadFraction,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(
-                              0,
-                              SpacingScale.s24,
-                              SpacingScale.s24,
-                              SpacingScale.s16,
-                            ),
-                            child: segmentsList,
-                          ),
-                        ),
-                        actionBar,
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            }
-
-            return Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: SpacingScale.s16,
-                      vertical: SpacingScale.s16,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildWaveformPanel(
-                          l10n,
-                          state,
-                          hasSplits,
-                          playheadFraction,
-                        ),
-                        const SizedBox(height: SpacingScale.s20),
-                        segmentsList,
-                      ],
-                    ),
-                  ),
-                ),
-                actionBar,
-              ],
-            );
-          },
         ),
       ),
     );
   }
 
-  ExcludeRangeEditing? get _excludeEditing {
-    final draft = _excludeDraft;
-    if (draft == null) return null;
-    return ExcludeRangeEditing(
-      draft: draft,
-      onChanged: (d) => setState(() => _excludeDraft = d),
+  Widget _webActions(AppLocalizations l10n, TrimEditorState state) {
+    if (state.isSaving) {
+      final divides = state.decision.mode == TrimSaveMode.split;
+      return CutSavingRow(
+        heard: divides ? l10n.trim_splitting : l10n.trim_saving,
+        label: divides
+            ? l10n.trim_dividingDontClose
+            : l10n.trim_savingDontClose,
+      );
+    }
+    final divided = state.splitPoints.isNotEmpty;
+    return Row(
+      spacing: SpacingScale.s12,
+      children: [
+        Expanded(
+          flex: 2,
+          child: AppButton(
+            label: l10n.common_cancel,
+            tone: HandCutButtonTone.quiet,
+            onPressed: _leave,
+          ),
+        ),
+        Expanded(
+          flex: 3,
+          child: AppButton(
+            label: divided
+                ? l10n.trim_saveParts(state.keptCount)
+                : l10n.common_save,
+            sign: divided ? Sign.scissors : null,
+            onPressed: state.decision.canSave ? _saveSplit : null,
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildWaveformPanel(
+  Widget _webWaitingScaffold(AppLocalizations l10n, TrimEditorState state) {
+    final Widget card;
+    if (state.isLoading) {
+      card = const CutOpeningCard.web();
+    } else if (state.unavailable == TrimUnavailable.secondaryEqualsPrimary) {
+      card = NeedsYouBlock(
+        title: l10n.sendState_needsYou,
+        text: l10n.trim_secondaryEqualsPrimary,
+        action: AppButton(
+          label: l10n.common_fix,
+          size: HandCutButtonSize.small,
+          onPressed: _leave,
+        ),
+      );
+    } else if (state.unavailable != null || state.loadError != null) {
+      card = CutNotOpenedCard(
+        message: l10n.trim_audioUrlNotAvailable,
+        onRetry: _load,
+      );
+    } else {
+      card = CutNotOpenedCard(message: l10n.trim_notFound);
+    }
+    return Scaffold(
+      body: SafeArea(
+        child: TrimWebColumns(
+          first: Column(
+            spacing: 22,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CutTop(
+                back: true,
+                title: l10n.recording_editAudio,
+                recording: state.recording,
+                onLeave: _leave,
+              ),
+              card,
+            ],
+          ),
+          second: const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+
+  Widget _phoneWaitingScaffold(AppLocalizations l10n, TrimEditorState state) {
+    final Widget card;
+    if (state.isLoading) {
+      card = const CutOpeningCard();
+    } else if (state.unavailable == TrimUnavailable.secondaryEqualsPrimary) {
+      card = CutNotOpenedCard(message: l10n.recording_secondaryCollisionBanner);
+    } else if (state.unavailable != null || state.loadError != null) {
+      card = CutNotOpenedCard(message: l10n.trim_openFailed, onRetry: _load);
+    } else {
+      card = CutNotOpenedCard(message: l10n.trim_notFound);
+    }
+    return Scaffold(
+      body: SafeArea(
+        child: CutWaitingBody(
+          recording: state.recording,
+          onLeave: _leave,
+          card: card,
+        ),
+      ),
+    );
+  }
+
+  Widget _phoneScaffold(TrimEditorState state, double playheadFraction) {
+    final busy = _saving || state.isSaving;
+    return LeaveCutGuard(
+      guarding: state.decision.hasEdits,
+      onLeave: () => unawaited(_close()),
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: PlaybackKeyHandler(
+            onSpace: _toggleTransport,
+            child: CutPhoneBody(
+              recording: state.recording!,
+              total: state.totalDuration,
+              position: _transportPosition,
+              playing: _isTransportPlaying,
+              bars: state.bars,
+              playheadFraction: playheadFraction,
+              volume: _volumeSection(state, busy: busy),
+              saving: state.isSaving,
+              onLeave: state.isSaving ? null : () => unawaited(_close()),
+              onToggle: _toggleTransport,
+              onSeek: _seekPlayheadTo,
+              onSave: state.cutDecision.canSave ? _saveSplit : null,
+              start: state.startFraction,
+              end: state.endFraction,
+              kept: state.keptShown,
+              onStartChanged: busy ? (_) {} : _notifier.setStart,
+              onEndChanged: busy ? (_) {} : _notifier.setEnd,
+              marking: _excludeDraft,
+              markedLength: _excludeDraft == null
+                  ? Duration.zero
+                  : state.shownLength(_excludeDraft!),
+              onMarkingChanged: (d) => setState(() => _excludeDraft = d),
+              takenOut: state.takenOut,
+              onTakeOut: busy
+                  ? null
+                  : () => setState(
+                      () => _excludeDraft = state.offeredStretch(
+                        _transportPosition,
+                      ),
+                    ),
+              divided: state.countedSplits.isNotEmpty,
+              onDivide: busy ? null : _openDivide,
+              onCancelMarking: () => setState(() => _excludeDraft = null),
+              onConfirmMarking: busy ? null : _confirmExcludeRange,
+              onBringBack: busy ? null : _notifier.bringBack,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _volumeSection(TrimEditorState state, {bool busy = false}) =>
+      VolumeSection(
+        step: VolumeStep.values.firstWhere(
+          (step) => step.gainDb == state.gainDb,
+        ),
+        onChanged: (step) {
+          if (busy) return;
+          _notifier.setGain(step);
+          _applyPreviewVolume();
+        },
+      );
+
+  Widget _webWaveColumn(
     AppLocalizations l10n,
     TrimEditorState state,
-    bool hasSplits,
     double? playheadFraction,
   ) {
     return Column(
+      spacing: 22,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        EditTransportBar(
-          isPlaying: _isTransportPlaying,
+        CutHeader(
+          back: true,
+          title: l10n.recording_editAudio,
+          recording: state.recording!,
+          total: state.totalDuration,
           position: _transportPosition,
-          duration: state.totalDuration,
-          onPlayPause: _toggleTransport,
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        Padding(
-          padding: const EdgeInsets.only(bottom: SpacingScale.s8),
-          child: EditVolumeControl(
-            gainDb: state.gainDb,
-            peakAmplitude: _visiblePeak(),
-            volumeLabel: l10n.trim_volume,
-            clippingLabel: l10n.trim_peakClip,
-            boostOnSaveLabel: l10n.trim_boostOnSave,
-            onChanged: (v) {
-              _notifier.setGain(v);
-              _applyPreviewVolume();
-            },
-          ),
+          playing: _isTransportPlaying,
+          onLeave: state.isSaving ? null : _leave,
+          onToggle: _toggleTransport,
         ),
         TrimWaveformPanel(
-          waveformBars: _waveformBars,
+          waveformBars: state.bars,
           splitPoints: state.splitPoints,
           totalDuration: state.totalDuration,
           onSplitPointsChanged: _notifier.setSplitPoints,
-          playingSegment: _playingSegment,
           excludedSegments: state.excludedSegments,
           excludedRanges: state.excludedRanges,
-          excludeEditing: _excludeEditing,
-          playheadPosition: _transportPosition,
-          canSplitAtPosition:
-              _canSplitAtPlayhead &&
-              !_isTransportPlaying &&
-              !state.isSaving &&
-              _excludeDraft == null,
-          onSplitAtPosition: _addSplitAtPlayhead,
-          isWeb: kIsWeb,
-          onExcludeRange: _excludeDraft == null && !state.isSaving
-              ? _startExcludeRange
-              : null,
-          hasSplits: hasSplits,
-          keptCount: state.keptCount,
-          segmentCount: state.totalPartCount,
-          totalDurationLabel: formatPositionCentis(state.totalDuration),
-          totalDurationShortLabel: _fmtShort(state.totalDuration),
+          keptDuration: state.keptDuration,
           playheadFraction: playheadFraction,
           onPlayheadSeek: _seekPlayheadTo,
           onSeekAndPlay: _seekAndPlay,
-          zoom: _zoom,
-          panFraction: _panFraction,
-          onZoomPanChanged: (v) => setState(() {
-            _zoom = v.zoom;
-            _panFraction = v.panFraction;
-          }),
-          onResetZoom: () => setState(() {
-            _zoom = 1.0;
-            _panFraction = 0.0;
-          }),
-          onClearAll: () => _notifier.clearAllSplits(),
+          chosenPart: _openPart,
+        ),
+        DivideWhereListening(
+          position: _transportPosition,
+          onDivide: !state.isSaving && state.canDivideAt(_transportPosition)
+              ? _divideWhereListening
+              : null,
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: _volumeSection(state),
+          ),
         ),
       ],
     );

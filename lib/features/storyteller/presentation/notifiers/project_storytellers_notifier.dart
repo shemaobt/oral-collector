@@ -2,8 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/errors/api_exception.dart';
+import '../../../../core/auth/auth_notifier.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/observability/error_reporter.dart';
+import '../../../recording/data/providers.dart';
+import '../../../recording/presentation/notifiers/recording_session_notifier.dart'
+    show isWebPlatformProvider;
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/local_storyteller_repository.dart';
@@ -20,6 +24,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   StorytellerRepository get _api => ref.read(storytellerApiRepositoryProvider);
   LocalStorytellerRepository get _local =>
       ref.read(localStorytellerRepositoryProvider);
+  String? get _userId => ref.read(authNotifierProvider).currentUser?.id;
 
   // Dedupe concurrent fetch() calls for the same project — when both
   // StorytellersListScreen and StorytellerPicker are mounted, both register
@@ -27,8 +32,15 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   // We don't want two API hits for that. Project switches bypass.
   String? _inflightProjectId;
 
+  final _savedOnWeb = <Storyteller>[];
+  final _counts = <String, int?>{};
+
   @override
-  ProjectStorytellersState build() => const ProjectStorytellersState();
+  ProjectStorytellersState build() {
+    ref.watch(authNotifierProvider.select((s) => s.currentUser?.id));
+    _counts.clear();
+    return const ProjectStorytellersState();
+  }
 
   Future<void> fetch(String projectId) async {
     if (_inflightProjectId == projectId) return;
@@ -40,8 +52,9 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
         clearError: true,
       );
 
-      final cached = await _local.getByProject(projectId);
-      state = state.copyWith(storytellers: cached);
+      final cached = await _local.getByProject(projectId, _userId);
+      if (state.projectId != projectId) return;
+      state = state.copyWith(storytellers: _counted(cached));
 
       if (!ref.read(syncNotifierProvider).isOnline) {
         state = state.copyWith(isLoading: false);
@@ -49,16 +62,35 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       }
 
       try {
+        final savedBefore = _savedOnWeb.length;
         final items = await _api.listByProject(projectId);
+        _counts.addAll({for (final s in items) s.id: s.recordingCount});
         await _local.upsertAll(items, projectId);
-        final merged = await _local.getByProject(projectId);
-        state = state.copyWith(storytellers: merged, isLoading: false);
+        await _keepSavedSince(savedBefore, projectId);
+        final merged = await _local.getByProject(projectId, _userId);
+        if (state.projectId != projectId) return;
+        state = state.copyWith(
+          storytellers: _counted(merged),
+          isLoading: false,
+        );
       } on Exception catch (e, st) {
         _reportUnexpected(e, st);
+        if (state.projectId != projectId) return;
         state = state.copyWith(isLoading: false, error: e);
       }
     } finally {
       _inflightProjectId = null;
+    }
+  }
+
+  List<Storyteller> _counted(List<Storyteller> storytellers) => [
+    for (final s in storytellers) s.copyWith(recordingCount: _counts[s.id]),
+  ];
+
+  Future<void> _keepSavedSince(int count, String projectId) async {
+    for (final saved in _savedOnWeb.skip(count).toList()) {
+      if (saved.projectId != projectId) continue;
+      await _local.insertLocal(saved, syncStatus: 'synced');
     }
   }
 
@@ -73,23 +105,42 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   }) async {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
-      final localId = _newLocalStorytellerId();
-      final local = Storyteller(
-        id: localId,
-        projectId: projectId,
-        name: name,
-        sex: sex,
-        age: age,
-        location: location,
-        dialect: dialect,
-        externalAcceptanceConfirmed: externalAcceptanceConfirmed,
-        createdAt: DateTime.now(),
+      final onWeb = ref.read(isWebPlatformProvider);
+      final created = onWeb
+          ? await _api.create(
+              projectId: projectId,
+              name: name,
+              sex: sex,
+              age: age,
+              location: location,
+              dialect: dialect,
+              externalAcceptanceConfirmed: externalAcceptanceConfirmed,
+            )
+          : Storyteller(
+              id: _newLocalStorytellerId(),
+              projectId: projectId,
+              name: name,
+              sex: sex,
+              age: age,
+              location: location,
+              dialect: dialect,
+              externalAcceptanceConfirmed: externalAcceptanceConfirmed,
+              createdAt: DateTime.now(),
+              createdByUserId: _userId,
+            );
+      if (onWeb) _savedOnWeb.add(created);
+      await _local.insertLocal(created, syncStatus: onWeb ? 'synced' : 'local');
+      final next = [
+        ...state.storytellers.where((s) => s.id != created.id),
+        created,
+      ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      final shown = state.projectId == null || state.projectId == projectId;
+      state = state.copyWith(
+        storytellers: shown ? next : null,
+        isMutating: false,
+        clearError: true,
       );
-      await _local.insertLocal(local, syncStatus: 'local');
-      final next = [...state.storytellers, local]
-        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-      state = state.copyWith(storytellers: next, isMutating: false);
-      return local;
+      return created;
     } on Exception catch (e, st) {
       _reportUnexpected(e, st);
       state = state.copyWith(isMutating: false, error: e);
@@ -116,24 +167,42 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
   }) async {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
-      final updated = await _api.update(
-        id,
-        name: name,
-        sex: sex,
-        age: age,
-        location: location,
-        dialect: dialect,
-      );
+      final row = await _local.getRowById(id);
+      final Storyteller updated;
+      if (row != null && row.syncStatus != 'synced') {
+        final kept = await _local.updateUnsent(
+          id,
+          name: name,
+          sex: sex,
+          age: age,
+          location: location,
+          dialect: dialect,
+        );
+        if (!kept) {
+          state = state.copyWith(
+            isMutating: false,
+            error: const ConflictException(),
+          );
+          return null;
+        }
+        updated = (await _local.getById(id))!;
+      } else {
+        updated = await _api.update(
+          id,
+          name: name,
+          sex: sex,
+          age: age,
+          location: location,
+          dialect: dialect,
+        );
+        await _local.insertLocal(updated, syncStatus: 'synced');
+      }
       final next =
           state.storytellers.map((s) => s.id == id ? updated : s).toList()
             ..sort(
               (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
             );
-      final pid = state.projectId;
-      if (pid != null) {
-        await _local.upsertAll(next, pid);
-      }
-      state = state.copyWith(storytellers: next, isMutating: false);
+      state = state.copyWith(storytellers: _counted(next), isMutating: false);
       return updated;
     } on Exception catch (e, st) {
       _reportUnexpected(e, st);
@@ -146,12 +215,21 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
       final row = await _local.getRowById(id);
-      final isLocalOnly = row != null && row.syncStatus != 'synced';
-      if (!isLocalOnly) {
-        await _api.delete(id);
+      final renamed = row == null && id.startsWith(localStorytellerIdPrefix);
+      final unsent = row != null && row.syncStatus != 'synced';
+      if (renamed || (unsent && !await _local.deleteUnsent(id))) {
+        state = state.copyWith(isMutating: false);
+        return false;
       }
+      if (!unsent) {
+        await _api.delete(row?.serverId ?? id);
+        await _local.delete(id);
+      }
+      await ref.read(localRecordingRepositoryProvider).clearStoryteller([
+        id,
+        ?row?.serverId,
+      ]);
       final next = state.storytellers.where((s) => s.id != id).toList();
-      await _local.delete(id);
       state = state.copyWith(storytellers: next, isMutating: false);
       return true;
     } on Exception catch (e, st) {

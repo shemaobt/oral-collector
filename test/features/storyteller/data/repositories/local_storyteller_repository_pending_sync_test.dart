@@ -22,16 +22,57 @@ void main() {
     required String id,
     String projectId = 'proj-1',
     String name = 'João Silva',
+    String createdByUserId = 'user-a',
+    int? age,
   }) {
     return Storyteller(
       id: id,
       projectId: projectId,
       name: name,
       sex: StorytellerSex.male,
+      age: age,
       externalAcceptanceConfirmed: true,
       createdAt: DateTime(2026, 1, 1),
+      createdByUserId: createdByUserId,
     );
   }
+
+  group('reading rows back', () {
+    test('a storyteller keeps who created it', () async {
+      await repo.insertLocal(
+        makeStoryteller(id: 's1', createdByUserId: 'user-a'),
+      );
+
+      final listed = await repo.getByProject('proj-1', 'user-a');
+      final found = await repo.getById('s1');
+
+      expect(listed.single.createdByUserId, 'user-a');
+      expect(found?.createdByUserId, 'user-a');
+    });
+  });
+
+  group('editing before the send', () {
+    test('a row that failed to send takes the edit', () async {
+      await repo.insertLocal(makeStoryteller(id: 'stl_1', age: 30));
+      await repo.markFailed('stl_1');
+
+      expect(await repo.updateUnsent('stl_1', name: 'Rosa'), isTrue);
+
+      final row = (await repo.getPendingSyncs()).single;
+      expect(row.name, 'Rosa');
+      expect(row.age, 30);
+      expect(row.syncStatus, 'failed');
+    });
+
+    test('a send cut short by the app closing can be edited again', () async {
+      await repo.insertLocal(makeStoryteller(id: 'stl_1'));
+      await repo.markUploading('stl_1');
+
+      await repo.resetStuckUploading();
+
+      expect(await repo.updateUnsent('stl_1', name: 'Rosa'), isTrue);
+    });
+  });
 
   group('insertLocal + getPendingSyncs', () {
     test(
@@ -46,6 +87,75 @@ void main() {
         expect(pending.single.id, 'stl_local_1');
         expect(pending.single.syncStatus, 'local');
         expect(pending.single.serverId, isNull);
+      },
+    );
+
+    test('a storyteller created offline records who created it', () async {
+      await repo.insertLocal(
+        makeStoryteller(id: 'stl_of_a', createdByUserId: 'user-a'),
+        syncStatus: 'local',
+      );
+
+      final row = await repo.getRowById('stl_of_a');
+      expect(row!.createdByUserId, 'user-a');
+    });
+
+    test(
+      'each person sees the server storytellers and only their own unsent ones',
+      () async {
+        await repo.upsertAll([
+          makeStoryteller(id: 'srv-1', name: 'Server', createdByUserId: 'x'),
+        ], 'proj-1');
+        await repo.insertLocal(
+          makeStoryteller(id: 'stl_a', name: 'Of A', createdByUserId: 'user-a'),
+          syncStatus: 'local',
+        );
+        await repo.insertLocal(
+          makeStoryteller(id: 'stl_b', name: 'Of B', createdByUserId: 'user-b'),
+          syncStatus: 'local',
+        );
+
+        Future<Set<String>> listedFor(String userId) async => {
+          for (final s in await repo.getByProject('proj-1', userId)) s.id,
+        };
+        expect(await listedFor('user-a'), {'srv-1', 'stl_a'});
+        expect(await listedFor('user-b'), {'srv-1', 'stl_b'});
+        expect(await repo.namesByProject('proj-1', 'user-a'), {
+          'srv-1': 'Server',
+          'stl_a': 'Of A',
+        });
+        expect(await repo.namesByProject('proj-1', null), {'srv-1': 'Server'});
+      },
+    );
+
+    test(
+      'a server refresh keeps another person\'s unsent storyteller and its values',
+      () async {
+        await repo.insertLocal(
+          makeStoryteller(
+            id: 'stl_a',
+            name: 'Of A',
+            age: 70,
+            createdByUserId: 'user-a',
+          ),
+          syncStatus: 'local',
+        );
+
+        await repo.upsertAll([
+          makeStoryteller(
+            id: 'srv-1',
+            name: 'Server',
+            createdByUserId: 'user-b',
+          ),
+        ], 'proj-1');
+
+        final ofA = (await repo.getByProject(
+          'proj-1',
+          'user-a',
+        )).singleWhere((s) => s.id == 'stl_a');
+        expect((ofA.name, ofA.age), ('Of A', 70));
+        final row = await repo.getRowById('stl_a');
+        expect((row!.syncStatus, row.createdByUserId), ('local', 'user-a'));
       },
     );
   });
@@ -157,7 +267,7 @@ void main() {
         );
         await repo.upsertAll([serverItem], 'proj-1');
 
-        final list = await repo.getByProject('proj-1');
+        final list = await repo.getByProject('proj-1', 'user-a');
         final ids = list.map((s) => s.id).toSet();
         expect(ids, containsAll(['stl_pending', 'srv-100']));
       },
@@ -186,7 +296,7 @@ void main() {
         );
         await repo.upsertAll([updated], 'proj-1');
 
-        final list = await repo.getByProject('proj-1');
+        final list = await repo.getByProject('proj-1', 'user-a');
         final names = {for (final s in list) s.id: s.name};
         expect(names['srv-existing'], 'New Name');
         expect(names['stl_keep'], 'João Silva');
@@ -205,7 +315,7 @@ void main() {
         makeStoryteller(id: 's3', name: 'Cida'),
       ], 'proj-1');
 
-      final list = await repo.getByProject('proj-1');
+      final list = await repo.getByProject('proj-1', 'user-a');
       expect(list.map((s) => s.id).toSet(), {'s1', 's2', 's3'});
     });
   });

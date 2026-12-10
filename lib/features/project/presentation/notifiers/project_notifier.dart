@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/api_exception.dart';
+import '../../../../core/errors/app_exception.dart' as app;
+import '../../../../core/network/error_boundary.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../data/project_cache.dart';
 import '../../data/providers.dart';
@@ -19,37 +21,64 @@ final projectNotifierProvider = NotifierProvider<ProjectNotifier, ProjectState>(
 );
 
 class ProjectNotifier extends Notifier<ProjectState> {
-  static const _activeProjectIdKey = 'active_project_id';
+  ({String name, String languageId, Set<String> listedBefore})? _unanswered;
+  Future<void> _cacheLoaded = Future.value();
+  int _owner = 0;
+  Future<void>? _reading;
 
   ProjectRepository get _repo => ref.read(projectRepositoryProvider);
   ProjectCache get _cache => ref.read(projectCacheProvider);
 
+  Future<void> waitForCache() => _cacheLoaded;
+
   @override
   ProjectState build() {
-    _hydrateFromCache();
+    ref.onDispose(() => _owner++);
+    _unanswered = null;
+    _reading = null;
+    _cacheLoaded = _hydrateFromCache().onError<Object>(
+      (e, st) => ref.read(errorReporterProvider).reportError(e, st),
+    );
     return const ProjectState();
   }
 
   Future<void> _hydrateFromCache() async {
+    final owner = _owner;
     final cached = await _cache.read();
-    if (cached == null) return;
+    if (owner != _owner) return;
+    if (cached == null) {
+      state = state.copyWith(cacheRead: true);
+      return;
+    }
     // A completed fetch is authoritative: never let a late hydration clobber it.
     if (state.lastFetched != null) return;
 
     final active = await _restoreActiveProject(cached.projects);
     // _restoreActiveProject awaits prefs; a fetch can complete during that gap.
     // Re-check so the late hydration still can't clobber fresh server data.
-    if (state.lastFetched != null) return;
+    if (owner != _owner || state.lastFetched != null) return;
 
     state = state.copyWith(
       projects: cached.projects,
       languages: cached.languages,
       activeProject: active,
       clearActiveProject: active == null,
+      cacheRead: true,
     );
   }
 
-  Future<void> fetchProjects() async {
+  Future<void> fetchProjects() {
+    final running = _reading;
+    if (running != null) return running;
+    late final Future<void> reading;
+    reading = _readProjects().whenComplete(() {
+      if (identical(_reading, reading)) _reading = null;
+    });
+    return _reading = reading;
+  }
+
+  Future<void> _readProjects() async {
+    final owner = _owner;
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
@@ -59,11 +88,10 @@ class ProjectNotifier extends Notifier<ProjectState> {
       ]);
       final projects = results[0] as List<Project>;
       final languages = results[1] as List<Language>;
+      if (owner != _owner) return;
 
       final enriched = _enrichWithLanguageNames(projects, languages);
       final active = await _restoreActiveProject(enriched);
-
-      await _cache.write(enriched, languages);
 
       state = state.copyWith(
         projects: enriched,
@@ -73,6 +101,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
         clearActiveProject: active == null,
         lastFetched: DateTime.now(),
       );
+      await _cache.write(enriched, languages);
     } on UnauthorizedException {
       state = state.copyWith(isLoading: false);
       // Fire-and-forget: handleUnauthorized pode propagar uma falha transitória
@@ -86,13 +115,14 @@ class ProjectNotifier extends Notifier<ProjectState> {
       );
     } on Exception catch (e, st) {
       ref.read(errorReporterProvider).reportError(e, st);
+      if (owner != _owner) return;
       state = state.copyWith(isLoading: false, error: e);
     }
   }
 
   Future<void> setActiveProject(Project project) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_activeProjectIdKey, project.id);
+    await prefs.setString(activeProjectIdKey, project.id);
     state = state.copyWith(activeProject: project);
   }
 
@@ -110,27 +140,114 @@ class ProjectNotifier extends Notifier<ProjectState> {
     }
   }
 
-  Future<void> createProject({
+  Future<Object?> createProject({
     required String name,
     required String languageId,
     String? description,
   }) async {
+    final unanswered = _unanswered;
+    final retried =
+        unanswered != null &&
+            unanswered.name == name &&
+            unanswered.languageId == languageId
+        ? unanswered.listedBefore
+        : null;
+    final listedBefore = retried ?? _listedFromServer;
     state = state.copyWith(isLoading: true, clearError: true);
 
+    if (retried != null) {
+      try {
+        final created = await _createdWithoutAnswer(
+          name: name,
+          languageId: languageId,
+          listedBefore: retried,
+        );
+        if (created != null) return _adopt(created);
+      } on Exception catch (e, st) {
+        return _fail(e, st);
+      }
+    }
+
     try {
-      final project = await _repo.createProject(
-        name: name,
-        languageId: languageId,
-        description: description,
-      );
-      state = state.copyWith(
-        projects: [...state.projects, project],
-        isLoading: false,
+      return await _adopt(
+        await _repo.createProject(
+          name: name,
+          languageId: languageId,
+          description: description,
+        ),
       );
     } on Exception catch (e, st) {
-      ref.read(errorReporterProvider).reportError(e, st);
-      state = state.copyWith(isLoading: false, error: e);
+      final noAnswer = e is app.TimeoutException || e is app.NetworkException;
+      if (noAnswer && listedBefore != null) {
+        _unanswered = (
+          name: name,
+          languageId: languageId,
+          listedBefore: listedBefore,
+        );
+        try {
+          final created = await _createdWithoutAnswer(
+            name: name,
+            languageId: languageId,
+            listedBefore: listedBefore,
+          );
+          if (created != null) return _adopt(created);
+        } on Exception catch (lookError, lookStack) {
+          ref.read(errorReporterProvider).reportError(lookError, lookStack);
+        }
+      }
+      return _fail(e, st);
     }
+  }
+
+  Set<String>? get _listedFromServer =>
+      state.lastFetched == null ? null : {for (final p in state.projects) p.id};
+
+  Future<Object?> _adopt(Project project) async {
+    _unanswered = null;
+    state = state.copyWith(
+      projects: [
+        for (final p in state.projects)
+          if (p.id != project.id) p,
+        project,
+      ],
+      isLoading: false,
+    );
+    await setActiveProject(project);
+    return null;
+  }
+
+  Object _fail(Exception e, StackTrace st) {
+    ref.read(errorReporterProvider).reportError(e, st);
+    state = state.copyWith(isLoading: false, error: e);
+    return e;
+  }
+
+  Future<Project?> _createdWithoutAnswer({
+    required String name,
+    required String languageId,
+    required Set<String> listedBefore,
+  }) async {
+    final onServer = await guard(_repo.listProjects);
+    return onServer
+        .where(
+          (p) =>
+              !listedBefore.contains(p.id) &&
+              p.name == name &&
+              p.languageId == languageId,
+        )
+        .firstOrNull;
+  }
+
+  Future<void> holdFromServer(Project project) async {
+    if (!state.projects.any((p) => p.id == project.id)) return;
+    Project latest(Project p) => p.id == project.id ? project : p;
+    final projects = state.projects.map(latest).toList();
+    final active = state.activeProject;
+    state = state.copyWith(
+      projects: projects,
+      activeProject: active == null ? null : latest(active),
+    );
+    await _cache.write(projects, state.languages);
   }
 
   Future<void> updateProject(String id, ProjectUpdate update) async {
@@ -138,13 +255,12 @@ class ProjectNotifier extends Notifier<ProjectState> {
 
     try {
       final updated = await _repo.updateProject(id, update);
-      final updatedList = state.projects.map((p) {
-        return p.id == id ? updated : p;
-      }).toList();
-
-      final activeUpdated = state.activeProject?.id == id
-          ? updated
-          : state.activeProject;
+      Project edited(Project p) => p.id == id
+          ? p.withDetails(name: updated.name, description: updated.description)
+          : p;
+      final updatedList = state.projects.map(edited).toList();
+      final active = state.activeProject;
+      final activeUpdated = active == null ? null : edited(active);
 
       state = state.copyWith(
         projects: updatedList,
@@ -185,14 +301,14 @@ class ProjectNotifier extends Notifier<ProjectState> {
 
   Future<Project?> _restoreActiveProject(List<Project> projects) async {
     final prefs = await SharedPreferences.getInstance();
-    final savedId = prefs.getString(_activeProjectIdKey);
+    final savedId = prefs.getString(activeProjectIdKey);
     Project? active;
     if (savedId != null) {
       active = projects.where((p) => p.id == savedId).firstOrNull;
     }
     if (active == null && projects.isNotEmpty) {
       active = projects.first;
-      await prefs.setString(_activeProjectIdKey, active.id);
+      await prefs.setString(activeProjectIdKey, active.id);
     }
     return active;
   }

@@ -1,12 +1,11 @@
-import 'dart:async';
+import 'dart:async' as async;
 import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:http/http.dart' as http show ClientException, Response;
 import 'package:logging/logging.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/config/upload_retry_policy.dart';
 import '../../../../core/database/app_database.dart';
@@ -15,17 +14,25 @@ import '../../../../core/errors/app_exception.dart'
         AppException,
         ConflictException,
         ForbiddenException,
+        NetworkException,
+        ParseException,
+        TimeoutException,
         UnauthorizedException;
 import '../../../../core/network/authenticated_client.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/serialization/safe_read.dart';
 import '../../../../shared/utils/recording_description.dart';
+import '../../../../shared/utils/recording_title.dart';
+import '../../../recording/data/recording_file_path.dart';
 import '../../../recording/data/repositories/local_recording_repository.dart';
 import '../../../recording/domain/entities/pending_metadata_field.dart';
 import '../../../recording/domain/entities/review_flag.dart';
+import '../../../recording/domain/entities/server_recording.dart';
+import '../../../recording/domain/own_server_recording.dart';
 import '../../../recording/domain/repositories/recording_api_repository.dart';
 import '../../../recording/domain/upload_refusal.dart';
+import '../../../recording/domain/upload_stop_cause.dart';
 import '../../../storyteller/data/repositories/local_storyteller_repository.dart';
 import '../../../storyteller/domain/entities/storyteller.dart';
 import '../../domain/repositories/connectivity_service.dart';
@@ -60,6 +67,19 @@ Duration backoffWithJitter(int attempt, Random random) {
 /// decide whether to re-probe connectivity (only on [failed]).
 enum _UploadOutcome { uploaded, skipped, failed }
 
+class _StorytellerListUnread implements Exception {
+  const _StorytellerListUnread(this.cause);
+
+  final Exception cause;
+
+  @override
+  String toString() => '_StorytellerListUnread(${cause.runtimeType})';
+}
+
+class _UploadStopped {
+  const _UploadStopped();
+}
+
 class SyncEngineImpl implements SyncEngine {
   static final _log = Logger('SyncEngine');
 
@@ -67,6 +87,8 @@ class SyncEngineImpl implements SyncEngine {
   final LocalStorytellerRepository _storytellerRepo;
   final ConnectivityService _connectivity;
   final AuthenticatedClient _client;
+  final String? Function() _signedInUserId;
+  final DateTime Function() _now;
 
   /// The metadata drain goes through the API repository rather than [_client]
   /// so it inherits the one place that knows what `PATCH /recordings/{id}`
@@ -76,9 +98,13 @@ class SyncEngineImpl implements SyncEngine {
   late final ResumableUploadService _uploadService;
 
   static const Duration _apiTimeout = Duration(seconds: 30);
+  static const int _automaticTitleRefusals = 3;
 
   final Random _random = Random();
   bool _isProcessing = false;
+  bool _createLeftEditsOwed = false;
+  final _attempts = <String, Object>{};
+  DateTime? _lastSentAt;
 
   SyncEngineImpl({
     required LocalRecordingRepository recordingRepo,
@@ -86,8 +112,12 @@ class SyncEngineImpl implements SyncEngine {
     required ConnectivityService connectivity,
     required AuthenticatedClient client,
     required RecordingApiRepository recordingApi,
+    required String? Function() signedInUserId,
     UploadDownloader? uploadDownloader,
+    DateTime Function() now = DateTime.now,
   }) : _recordingRepo = recordingRepo,
+       _now = now,
+       _signedInUserId = signedInUserId,
        _storytellerRepo = storytellerRepo,
        _connectivity = connectivity,
        _client = client,
@@ -102,10 +132,14 @@ class SyncEngineImpl implements SyncEngine {
   @override
   bool get isProcessing => _isProcessing;
 
+  @override
+  DateTime? get lastSentAt => _lastSentAt;
+
   bool _isWithinBackoffWindow(int retryCount, DateTime? lastRetryAt) {
     if (retryCount <= 0 || lastRetryAt == null) return false;
-    final backoff = backoffWithJitter(retryCount, _random);
-    return DateTime.now().difference(lastRetryAt) < backoff;
+    final elapsed = DateTime.now().difference(lastRetryAt);
+    return !elapsed.isNegative &&
+        elapsed < backoffWithJitter(retryCount, _random);
   }
 
   @override
@@ -122,6 +156,7 @@ class SyncEngineImpl implements SyncEngine {
     // flag, doubling the work and racing the coordinator's resume.
     if (_isProcessing) return;
     _isProcessing = true;
+    _createLeftEditsOwed = false;
     try {
       final online = await _connectivity.isOnline;
       if (!online) return;
@@ -130,16 +165,20 @@ class SyncEngineImpl implements SyncEngine {
       // keep megabytes of audio off a metered connection, and a metadata PATCH
       // is a few hundred bytes. The product rule is that an edit goes up when
       // the connection returns, not when Wi-Fi does.
-      await _processPendingMetadata();
+      final audioAllowed = !wifiOnly || await _connectivity.isOnWifi;
+      await _processPendingMetadata(
+        audioAllowed: audioAllowed,
+        deleteAfterUpload: deleteAfterUpload,
+      );
 
-      if (wifiOnly) {
-        final onWifi = await _connectivity.isOnWifi;
-        if (!onWifi) return;
-      }
+      if (!audioAllowed) return;
 
       await _processPendingStorytellers();
 
-      final pending = await _recordingRepo.getPendingUploads();
+      await _recordingRepo.requeueFilesBackOf(_signedInUserId());
+      final pending = await _recordingRepo.getPendingUploadsOf(
+        _signedInUserId(),
+      );
 
       final eligible = <LocalRecording>[];
       for (final recording in pending) {
@@ -175,6 +214,12 @@ class SyncEngineImpl implements SyncEngine {
           onProgress: onProgress,
         );
       }
+      if (_createLeftEditsOwed) {
+        await _processPendingMetadata(
+          audioAllowed: audioAllowed,
+          deleteAfterUpload: deleteAfterUpload,
+        );
+      }
     } finally {
       _isProcessing = false;
     }
@@ -197,8 +242,8 @@ class SyncEngineImpl implements SyncEngine {
       if (wifiOnly && !await _connectivity.isOnWifi) break;
 
       final outcome = await _uploadRecording(
-        recording.id,
-        recording.localFilePath,
+        recording,
+        senderOf: uploadSenderOf,
         deleteAfterUpload: deleteAfterUpload,
         onProgress: onProgress,
       );
@@ -237,8 +282,8 @@ class SyncEngineImpl implements SyncEngine {
         late final Future<void> entry;
         entry =
             _uploadRecording(
-                  recording.id,
-                  recording.localFilePath,
+                  recording,
+                  senderOf: uploadSenderOf,
                   deleteAfterUpload: deleteAfterUpload,
                   onProgress: onProgress,
                 )
@@ -266,6 +311,7 @@ class SyncEngineImpl implements SyncEngine {
     bool deleteAfterUpload = false,
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
+    void Function()? onNameAnswered,
   }) async {
     final recording = await _recordingRepo.getRecordingById(recordingId);
     if (recording == null) return;
@@ -274,45 +320,76 @@ class SyncEngineImpl implements SyncEngine {
     if (!online) return;
 
     await _uploadRecording(
-      recording.id,
-      recording.localFilePath,
+      recording,
+      senderOf: uploadSenderOf,
       deleteAfterUpload: deleteAfterUpload,
       onProgress: onProgress,
+      onNameAnswered: onNameAnswered ?? _noOp,
     );
   }
 
-  Future<String?> _resolveFilePath(String storedPath) async {
-    if (kIsWeb) return storedPath;
+  static void _noOp() {}
 
-    if (await file_ops.fileExists(storedPath)) return storedPath;
+  @override
+  void stopUpload(String recordingId) => _attempts.remove(recordingId);
 
-    final docsDir = await getApplicationDocumentsDirectory();
-    final fileName = p.basename(storedPath);
+  void _throwIfStopped(String id, Object attempt) {
+    if (!identical(_attempts[id], attempt)) throw const _UploadStopped();
+  }
 
-    final resolved = '${docsDir.path}/$fileName';
-    if (await file_ops.fileExists(resolved)) return resolved;
-
-    final inSubdir = '${docsDir.path}/recordings/$fileName';
-    if (await file_ops.fileExists(inSubdir)) return inSubdir;
-
-    return null;
+  Future<({String path, String sender})?> _pathToSend(
+    String id,
+    String? Function(LocalRecording row) senderOf,
+  ) async {
+    final fresh = await _recordingRepo.getRecordingById(id);
+    if (fresh == null) return null;
+    final sender = senderOf(fresh);
+    if (sender == null || sender != _signedInUserId()) return null;
+    return (path: fresh.localFilePath, sender: sender);
   }
 
   Future<_UploadOutcome> _uploadRecording(
-    String id,
-    String localFilePath, {
+    LocalRecording queued, {
+    required String? Function(LocalRecording row) senderOf,
     bool deleteAfterUpload = false,
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
+    void Function() onNameAnswered = _noOp,
   }) async {
+    final id = queued.id;
+    final attempt = _attempts[id] = Object();
     try {
-      final resolvedPath = await _resolveFilePath(localFilePath);
+      return await _sendRecording(
+        queued,
+        attempt,
+        senderOf: senderOf,
+        deleteAfterUpload: deleteAfterUpload,
+        onProgress: onProgress,
+        onNameAnswered: onNameAnswered,
+      );
+    } on _UploadStopped {
+      return _UploadOutcome.skipped;
+    } finally {
+      if (identical(_attempts[id], attempt)) _attempts.remove(id);
+    }
+  }
+
+  Future<_UploadOutcome> _sendRecording(
+    LocalRecording queued,
+    Object attempt, {
+    required String? Function(LocalRecording row) senderOf,
+    required bool deleteAfterUpload,
+    void Function(String recordingId, int bytesSent, int totalBytes)?
+    onProgress,
+    required void Function() onNameAnswered,
+  }) async {
+    final id = queued.id;
+    final toSend = await _pathToSend(id, senderOf);
+    if (toSend == null) return _UploadOutcome.skipped;
+    final (path: localFilePath, :sender) = toSend;
+    try {
+      final resolvedPath = await resolveRecordingFile(localFilePath);
       if (resolvedPath == null) {
-        // Terminal, not a retry: _resolveFilePath has already looked in all
-        // three places the app ever puts a recording, and deletion is a hard
-        // delete, so no later pass will find what this one could not. Marking
-        // it failed without spending a retry (as this used to) left the row
-        // pending forever — reselected on every drain, skipped on every drain.
         _log.warning('local audio file missing for $id');
         await _markPermanentlyFailed(id, status: 'failed_missing_file');
         return _UploadOutcome.skipped;
@@ -361,6 +438,7 @@ class SyncEngineImpl implements SyncEngine {
           'file_size_bytes': recording.fileSizeBytes,
           'format': recording.format,
           'recorded_at': recording.recordedAt.toUtc().toIso8601String(),
+          'client_key': recording.id,
         };
         _addOptionalCreateFields(createBody, recording);
         final storytellerId = await _withoutLostTemporaryStoryteller(recording);
@@ -384,28 +462,30 @@ class SyncEngineImpl implements SyncEngine {
           }
           createBody['storyteller_id'] = resolvedStorytellerId;
         }
-        final createResponse = await _client
-            .post('/api/oc/recordings', body: createBody)
-            .timeout(_apiTimeout);
-
         // Only *this* call deduplicates on (project_id, title), so only a 409
         // here is a name clash. Handled inline rather than in a catch arm: a
         // 409 raised anywhere else below (confirm-upload) has no rename that
         // could clear it, and parking those rows in failed_conflict would offer
         // the user an exit that leads straight back here.
-        if (createResponse.statusCode == 409) {
-          _log.warning('title conflict for $id');
-          await _markPermanentlyFailed(id, status: 'failed_conflict');
+        final created = await _createOnServer(
+          recording,
+          createBody,
+          sender,
+          attempt,
+        );
+        if (created == null) {
+          onNameAnswered();
           return _UploadOutcome.failed;
         }
+        _throwIfStopped(id, attempt);
+        serverId = created.id;
+        final createdFlags = created.flags;
 
-        final createData = decodeObject(createResponse);
-        serverId = readString(createData, 'id');
-
-        // The create response is the first and only time the server states what
-        // this recording still owes, and it recomputes before answering
-        // (ENG-373). Stored in the same write as the `serverId` on purpose: the
-        // two facts arrive together, and from the moment the `serverId` lands
+        // The create response, or the server's own copy adopted after a lost
+        // answer (ENG-3288), is the first time the server states what this
+        // recording still owes, and it recomputes before answering (ENG-373).
+        // Stored in the same write as the `serverId` on purpose: the two facts
+        // arrive together, and from the moment the `serverId` lands
         // the flags are what the pendency rule reads (ENG-379) — a second,
         // later write would leave a window where an uploaded recording reads as
         // complete. Extending `markAsUploaded` would open exactly that window,
@@ -414,18 +494,25 @@ class SyncEngineImpl implements SyncEngine {
         //
         // `readReviewFlagsOrNull` cannot throw, so joining it to the `serverId`
         // write adds no way for this to cost the upload.
-        final createdFlags = readReviewFlagsOrNull(createData);
         await _recordingRepo.updateRecording(
           id,
           LocalRecordingsCompanion(
             serverId: Value(serverId),
-            reviewFlagsJson: createdFlags == null
-                ? const Value.absent()
-                : Value(encodeReviewFlags(createdFlags)),
+            reviewFlagsJson: _storedFlags(createdFlags),
           ),
         );
+        _createLeftEditsOwed |= await _recordingRepo.oweEditsSince(
+          created.sent,
+          editedBy: sender,
+        );
+        if (await _audioOwed(id)) {
+          await _putBack(queued);
+          return _UploadOutcome.skipped;
+        }
+        onNameAnswered();
       }
 
+      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
       final uploadResult = await _uploadService.upload(
         recordingId: id,
         serverId: serverId,
@@ -445,10 +532,9 @@ class SyncEngineImpl implements SyncEngine {
         return _UploadOutcome.skipped;
       }
 
-      if (!uploadResult.success) {
-        throw Exception('Upload failed: ${uploadResult.error}');
-      }
+      if (!uploadResult.success) throw uploadResult.failure;
 
+      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
       final confirmBody = <String, dynamic>{};
       if (uploadResult.clientCrc32c != null) {
         confirmBody['crc32c'] = uploadResult.clientCrc32c;
@@ -473,24 +559,34 @@ class SyncEngineImpl implements SyncEngine {
       final confirmData = decodeObject(confirmResponse);
       final gcsUrl = readStringOrNull(confirmData, 'gcs_url');
 
-      await _recordingRepo.markAsUploaded(id, serverId, gcsUrl);
+      await _recordingRepo.markAsUploaded(
+        id,
+        serverId,
+        gcsUrl,
+        _sendTimeOf(confirmData) ?? _now(),
+      );
+      _lastSentAt = _now();
 
       if (deleteAfterUpload && !kIsWeb) {
         await file_ops.deleteFile(resolvedPath);
       }
       return _UploadOutcome.uploaded;
+    } on UnauthorizedException catch (e) {
+      _log.info('upload of $id waits for a session', e);
+      await _putBack(queued);
+      return _UploadOutcome.skipped;
     } on AppException catch (e, st) {
       // Retry decision by the typed flag (ENG-103), not by exception subtype.
       if (e.retryable) {
         _log.warning('retryable upload failure for $id', e);
-        await _recordingRepo.markAsFailed(id);
+        await _recordingRepo.markAsFailed(id, cause: _stopCauseOf(e));
       } else {
         // Warning, not severe: non-retryable here is dominated by expected
-        // conditions (expired-session 401/403, server validation/conflict), so
-        // keep it off the reporter. Genuinely malformed payloads surface via the
+        // conditions (a 403, server validation/conflict), so keep it off the
+        // reporter. Genuinely malformed payloads surface via the
         // FormatException arm below.
         _log.warning('permanent upload failure for $id', e, st);
-        await _markPermanentlyFailed(id);
+        await _markPermanentlyFailed(id, cause: _stopCauseOf(e));
       }
     } on FormatException catch (e, st) {
       // Server returned a non-JSON body. Retrying won't help; mark terminal.
@@ -501,35 +597,218 @@ class SyncEngineImpl implements SyncEngine {
       // Exception subtypes → retry. Programmer errors (Error subtypes like
       // TypeError, StateError) are NOT caught here — they propagate as bugs.
       _log.warning('unexpected error uploading $id', e, st);
-      await _recordingRepo.markAsFailed(id);
+      await _recordingRepo.markAsFailed(id, cause: _stopCauseOf(e));
     }
     return _UploadOutcome.failed;
   }
 
+  static UploadStopCause _stopCauseOf(Exception e) => switch (e) {
+    NetworkException() ||
+    TimeoutException() ||
+    SocketException() ||
+    TlsException() ||
+    http.ClientException() ||
+    async.TimeoutException() => UploadStopCause.noNetwork,
+    ForbiddenException() ||
+    UploadAddressRefused() => UploadStopCause.projectRefused,
+    _ => UploadStopCause.other,
+  };
+
+  static DateTime? _sendTimeOf(Map<String, dynamic> confirmData) =>
+      switch (confirmData['uploaded_at']) {
+        final String at => DateTime.tryParse(at),
+        _ => null,
+      };
+
+  /// Each new automatic name is stored before it is sent, so a lost answer is
+  /// still found as this device's own recording.
+  Future<({String id, List<ReviewFlag>? flags, LocalRecording sent})?>
+  _createOnServer(
+    LocalRecording recording,
+    Map<String, dynamic> body,
+    String sender,
+    Object attempt,
+  ) async {
+    final namedStoryteller = body.containsKey('storyteller_id');
+    LocalRecording sentAs(String? title) => recording.copyWith(
+      title: Value(title),
+      storytellerId: namedStoryteller && !body.containsKey('storyteller_id')
+          ? const Value(null)
+          : const Value.absent(),
+    );
+    var title = recording.title;
+    for (var refusals = 1; ; refusals++) {
+      body['title'] = title;
+      final response = await _postCreate(recording, body, attempt);
+      if (response.statusCode != 409) {
+        final data = decodeObject(response);
+        if (response.statusCode == 200) {
+          final held = ServerRecording.fromJson(data);
+          if (await _recordingRepo.getRecordingByServerId(held.id) != null) {
+            _log.warning('recording of ${recording.id} held by another row');
+            await _recordingRepo.markAsFailed(recording.id);
+            return null;
+          }
+          await _oweDetails(recording.id, detailsToResend(body, held), sender);
+        }
+        return (
+          id: readString(data, 'id'),
+          flags: readReviewFlagsOrNull(data),
+          sent: sentAs(title),
+        );
+      }
+      final own = await findOwnServerRecording(
+        _recordingApi,
+        OwnRecordingClaim(
+          projectId: recording.projectId,
+          title: title,
+          userId: sender,
+          recordedAt: recording.recordedAt,
+          fileSizeBytes: recording.fileSizeBytes,
+        ),
+      );
+      _throwIfStopped(recording.id, attempt);
+      if (own != null &&
+          await _recordingRepo.getRecordingByServerId(own.id) == null) {
+        await _oweDetails(recording.id, detailsToChange(body, own), sender);
+        return (id: own.id, flags: own.reviewFlags, sent: sentAs(title));
+      }
+      final automatic = recording.automaticTitle;
+      if (automatic == null) {
+        _log.warning('title conflict for ${recording.id}');
+        await _markPermanentlyFailed(recording.id, status: 'failed_conflict');
+        return null;
+      }
+      final renamed = recordingTitleWithSeconds(
+        automatic,
+        title == automatic ? recording.recordedAt : _now(),
+      );
+      if (refusals == _automaticTitleRefusals ||
+          !await _recordingRepo.renameAutomaticTitle(recording.id, renamed)) {
+        _log.warning('automatic title not resent for ${recording.id}');
+        await _recordingRepo.markAsFailed(recording.id);
+        return null;
+      }
+      title = renamed;
+    }
+  }
+
+  Future<bool> _audioOwed(String id) async {
+    final row = await _recordingRepo.getRecordingById(id);
+    return row != null && owesAudio(row);
+  }
+
+  Future<void> _oweDetails(
+    String id,
+    Set<PendingMetadataField> owed,
+    String sender,
+  ) async {
+    await _recordingRepo.markMetadataPending(id, owed, editedBy: sender);
+    _createLeftEditsOwed |= owed.isNotEmpty;
+  }
+
+  Future<http.Response> _postCreate(
+    LocalRecording recording,
+    Map<String, dynamic> body,
+    Object attempt,
+  ) async {
+    Future<http.Response> post() async {
+      _throwIfStopped(recording.id, attempt);
+      try {
+        return await _client
+            .post('/api/oc/recordings', body: body)
+            .timeout(_apiTimeout);
+      } finally {
+        _throwIfStopped(recording.id, attempt);
+      }
+    }
+
+    final response = await post();
+    final storytellerId = body['storyteller_id'];
+    if (response.statusCode != 404 ||
+        storytellerId is! String ||
+        await _projectHasStoryteller(recording.projectId, storytellerId)) {
+      return response;
+    }
+    await _recordingRepo.dropStoryteller(recording.id, {
+      storytellerId,
+      ?recording.storytellerId,
+    });
+    body.remove('storyteller_id');
+    return post();
+  }
+
+  Future<bool> _projectHasStoryteller(String projectId, String id) async {
+    try {
+      final response = await _client
+          .get('/api/oc/projects/$projectId/storytellers')
+          .timeout(_apiTimeout);
+      final ids = [
+        for (final item in decodeList(response))
+          switch (item) {
+            {'id': final String id} => id,
+            _ => throw const ParseException(field: 'id', expected: 'String'),
+          },
+      ];
+      return ids.contains(id);
+    } on AppException catch (e) {
+      if (e is UnauthorizedException || e.retryable) rethrow;
+      throw _StorytellerListUnread(e);
+    } on FormatException catch (e) {
+      throw _StorytellerListUnread(e);
+    }
+  }
+
+  Value<String> _storedFlags(List<ReviewFlag>? flags) =>
+      flags == null ? const Value.absent() : Value(encodeReviewFlags(flags));
+
+  Future<bool> _senderLeft(LocalRecording queued, String sender) async {
+    if (sender == _signedInUserId()) return false;
+    await _putBack(queued);
+    return true;
+  }
+
+  Future<void> _putBack(LocalRecording queued) =>
+      _recordingRepo.updateRecording(
+        queued.id,
+        LocalRecordingsCompanion(
+          uploadStatus: Value(queued.uploadStatus),
+          retryCount: Value(queued.retryCount),
+          lastRetryAt: Value(queued.lastRetryAt),
+        ),
+      );
+
   Future<void> _processPendingStorytellers() async {
+    final userId = _signedInUserId();
+    if (userId == null) return;
     final pending = await _storytellerRepo.getPendingSyncs();
-    for (final row in pending) {
+    for (final row in pending.where((r) => r.createdByUserId == userId)) {
       if (_isWithinBackoffWindow(row.retryCount, row.lastRetryAt)) continue;
 
       final stillOnline = await _connectivity.isOnline;
-      if (!stillOnline) return;
+      if (!stillOnline || _signedInUserId() != userId) return;
 
       try {
-        await _storytellerRepo.markUploading(row.id);
+        if (!await _storytellerRepo.markUploading(row.id)) continue;
+        final current = await _storytellerRepo.getRowById(row.id);
+        if (current == null) continue;
 
         final body = <String, dynamic>{
-          'name': row.name,
-          'sex': row.sex,
-          'external_acceptance_confirmed': row.externalAcceptanceConfirmed,
-          if (row.age != null) 'age': row.age,
-          if (row.location != null && row.location!.isNotEmpty)
-            'location': row.location,
-          if (row.dialect != null && row.dialect!.isNotEmpty)
-            'dialect': row.dialect,
+          'name': current.name,
+          'sex': current.sex,
+          'external_acceptance_confirmed': current.externalAcceptanceConfirmed,
+          if (current.age != null) 'age': current.age,
+          if (current.location != null && current.location!.isNotEmpty)
+            'location': current.location,
+          if (current.dialect != null && current.dialect!.isNotEmpty)
+            'dialect': current.dialect,
         };
 
         final response = await _client
-            .post('/api/oc/projects/${row.projectId}/storytellers', body: body)
+            .post(
+              '/api/oc/projects/${current.projectId}/storytellers',
+              body: body,
+            )
             .timeout(_apiTimeout);
 
         if (response.statusCode != 201 && response.statusCode != 200) {
@@ -548,7 +827,7 @@ class SyncEngineImpl implements SyncEngine {
           fromId: row.id,
           toId: serverId,
         );
-      } on TimeoutException catch (e) {
+      } on async.TimeoutException catch (e) {
         _log.warning('timeout syncing storyteller ${row.id}', e);
         await _storytellerRepo.markFailed(row.id);
       } on SocketException catch (e) {
@@ -570,7 +849,10 @@ class SyncEngineImpl implements SyncEngine {
     _isProcessing = true;
     try {
       if (!await _connectivity.isOnline) return;
-      await _processPendingMetadata();
+      await _processPendingMetadata(
+        audioAllowed: false,
+        deleteAfterUpload: false,
+      );
     } finally {
       _isProcessing = false;
     }
@@ -583,8 +865,12 @@ class SyncEngineImpl implements SyncEngine {
   /// predicate, the shared [_isWithinBackoffWindow], and no schedule of its own:
   /// the reconnect hook that already calls `processQueue` is what makes an
   /// offline edit go up by itself.
-  Future<void> _processPendingMetadata() async {
-    final pending = await _recordingRepo.getPendingMetadataSyncs();
+  Future<void> _processPendingMetadata({
+    required bool audioAllowed,
+    required bool deleteAfterUpload,
+  }) async {
+    final userId = _signedInUserId();
+    final pending = await _recordingRepo.getPendingMetadataSyncsOf(userId);
     for (final row in pending) {
       if (_isWithinBackoffWindow(
         row.metadataRetryCount,
@@ -592,17 +878,26 @@ class SyncEngineImpl implements SyncEngine {
       )) {
         continue;
       }
+      if (!audioAllowed && owesAudio(row)) continue;
 
       final stillOnline = await _connectivity.isOnline;
-      if (!stillOnline) return;
+      if (!stillOnline || _signedInUserId() != userId) return;
 
-      if (await _pushPendingMetadata(row)) return;
+      if (await _pushPendingMetadata(
+        row,
+        deleteAfterUpload: deleteAfterUpload,
+      )) {
+        return;
+      }
     }
   }
 
   /// Sends one row's owed fields. Returns true when the metadata queue must
   /// give up for this pass; the rest of [processQueue] carries on regardless.
-  Future<bool> _pushPendingMetadata(LocalRecording row) async {
+  Future<bool> _pushPendingMetadata(
+    LocalRecording row, {
+    required bool deleteAfterUpload,
+  }) async {
     final fields = decodePendingMetadataFields(row.pendingMetadataJson);
     if (fields.isEmpty) {
       // Queued but owing nothing: a row written by a build whose field names
@@ -629,10 +924,14 @@ class SyncEngineImpl implements SyncEngine {
       // that landed while the PATCH was in flight must stay owed, or the server
       // keeps the older value and the device the newer one with nothing left to
       // reconcile them.
-      await _recordingRepo.clearPushedMetadataFields(row.id, fields, row);
+      final settled = fields.difference({PendingMetadataField.audio});
+      await _recordingRepo.clearPushedMetadataFields(row.id, settled, row);
       final flags = outcome.reviewFlags;
       if (flags != null) {
         await _recordingRepo.updateReviewFlags(row.id, flags);
+      }
+      if (fields.contains(PendingMetadataField.audio)) {
+        await _sendOwedAudio(row, deleteAfterUpload: deleteAfterUpload);
       }
     } on ForbiddenException catch (e) {
       // Insisting cannot grant permission, and offering a retry would advertise
@@ -659,8 +958,8 @@ class SyncEngineImpl implements SyncEngine {
       // would burn the budget of an edit that was never refused.
       //
       // It ends this queue only. `processQueue` carries on to the Wi-Fi gate,
-      // the storyteller drain and the uploads, which meet the same 401 and do
-      // spend their own retries — that is their existing policy, untouched.
+      // the storyteller drain and the uploads, which meet the same 401 and
+      // leave each recording pending without spending a retry (ENG-3300).
       _log.info('metadata queue paused, session not accepted', e);
       return true;
     } on AppException catch (e, st) {
@@ -681,6 +980,41 @@ class SyncEngineImpl implements SyncEngine {
       await _recordingRepo.markMetadataSyncFailed(row.id);
     }
     return false;
+  }
+
+  Future<void> _sendOwedAudio(
+    LocalRecording sent, {
+    required bool deleteAfterUpload,
+  }) async {
+    final row = await _recordingRepo.getRecordingById(sent.id);
+    if (row == null) return;
+    if ((row.durationSeconds, row.fileSizeBytes) !=
+        (sent.durationSeconds, sent.fileSizeBytes)) {
+      return;
+    }
+    final outcome = await _uploadRecording(
+      row,
+      senderOf: (_) => sent.metadataEditedByUserId,
+      deleteAfterUpload: deleteAfterUpload,
+    );
+    if (outcome == _UploadOutcome.uploaded) {
+      await _recordingRepo.clearPushedMetadataFields(sent.id, {
+        PendingMetadataField.audio,
+      }, sent);
+      return;
+    }
+    final after = await _recordingRepo.getRecordingById(sent.id);
+    if (after == null || after.uploadStatus == row.uploadStatus) return;
+    await _putBack(row);
+    if (after.localFilePath != row.localFilePath) return;
+    if (after.uploadStatus == 'failed') {
+      await _recordingRepo.markMetadataSyncFailed(sent.id);
+    } else {
+      await _recordingRepo.markMetadataSyncTerminal(
+        sent.id,
+        status: MetadataSyncStatus.failedExhausted,
+      );
+    }
   }
 
   Future<String?> _withoutLostTemporaryStoryteller(
@@ -724,10 +1058,20 @@ class SyncEngineImpl implements SyncEngine {
     put('secondary_genre_id', recording.secondaryGenreId);
     put('secondary_subcategory_id', recording.secondarySubcategoryId);
     put('secondary_register_id', recording.secondaryRegisterId);
+    if ((
+          recording.splitFromId,
+          recording.splitIndex,
+          recording.splitSegmentCount,
+        )
+        case (final from?, final index?, final count?)) {
+      body['split_from_id'] = from;
+      body['split_index'] = index;
+      body['split_segment_count'] = count;
+    }
   }
 
-  /// Writes a status the drain will never pick up again, with the retry budget
-  /// spent to match. Every such status is its own — the generic `failed` is
+  /// Writes a status the drain does not pick up, with the retry budget spent
+  /// to match. Every such status is its own — the generic `failed` is
   /// reserved for a row that still has attempts left — so the detail screen can
   /// name what happened and offer the way out. The budget path does not come
   /// through here: [LocalRecordingRepository.markAsFailed] owns it, because it
@@ -735,11 +1079,13 @@ class SyncEngineImpl implements SyncEngine {
   Future<void> _markPermanentlyFailed(
     String id, {
     String status = 'failed_exhausted',
+    UploadStopCause? cause,
   }) async {
     await _recordingRepo.updateRecording(
       id,
       LocalRecordingsCompanion(
         uploadStatus: Value(status),
+        uploadStopCause: Value(cause?.stored),
         retryCount: const Value(kMaxUploadRetries),
         lastRetryAt: Value(DateTime.now()),
       ),

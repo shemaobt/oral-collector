@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart' show Locale, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/platform/disk_space.dart' as disk_space;
@@ -14,6 +15,7 @@ import '../../../recording/data/providers.dart';
 import '../../../recording/data/repositories/local_recording_repository.dart';
 import '../../../recording/domain/entities/pending_metadata_field.dart';
 import '../../../recording/domain/server_deletion_policy.dart';
+import '../../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/services/upload_foreground_service.dart';
 import '../../domain/repositories/connectivity_service.dart';
@@ -63,6 +65,7 @@ final syncNotifierProvider = NotifierProvider<SyncNotifier, SyncState>(
 
 class SyncNotifier extends Notifier<SyncState> {
   StreamSubscription<bool>? _connectivitySub;
+  StreamSubscription<void>? _recordingsSub;
   bool _sawConnectivityEvent = false;
   bool _settingsTouched = false;
   DateTime? _speedSampleTime;
@@ -89,6 +92,13 @@ class SyncNotifier extends Notifier<SyncState> {
     ref.onDispose(_cleanup);
     _loadSettings();
     _initConnectivity();
+    _recordingsSub = _recordingRepo.watchChanges().listen(
+      (_) => _refreshPendingCount(),
+    );
+    ref.listen(
+      authNotifierProvider.select((s) => s.currentUser?.id),
+      (_, _) => _refreshPendingCount(),
+    );
     return const SyncState();
   }
 
@@ -117,7 +127,7 @@ class SyncNotifier extends Notifier<SyncState> {
     // A live event during the await already set a fresher value; don't let the
     // now-stale snapshot clobber it.
     if (!_sawConnectivityEvent) {
-      state = state.copyWith(isOnline: online);
+      state = state.copyWith(isOnline: online, connectivityKnown: true);
     }
 
     await _refreshPendingCount();
@@ -126,9 +136,9 @@ class SyncNotifier extends Notifier<SyncState> {
   void _onConnectivityChanged(bool online) {
     _sawConnectivityEvent = true;
     final wasOffline = !state.isOnline;
-    state = state.copyWith(isOnline: online);
+    state = state.copyWith(isOnline: online, connectivityKnown: true);
 
-    if (online && wasOffline) {
+    if (online && (wasOffline || _heldForWifi)) {
       processQueue();
     }
   }
@@ -137,14 +147,21 @@ class SyncNotifier extends Notifier<SyncState> {
     await processQueue();
   }
 
-  Future<void> syncOne(String recordingId) async {
+  Future<void> syncOne(
+    String recordingId, {
+    void Function()? onNameAnswered,
+  }) async {
     // Shared upload guard: syncOne and processQueue are mutually exclusive so
     // they cannot interleave shared state or start/stop the foreground service
     // concurrently. Bail if an upload op is already running. resetAndRetry must
     // NOT acquire this guard — it calls syncOne, and a re-entrant acquire would
     // make the inner syncOne bail and silently skip the upload.
-    if (_isProcessing) return;
+    if (_isProcessing) {
+      _askedWhileBusy = true;
+      return;
+    }
     _isProcessing = true;
+    _askedWhileBusy = false;
     try {
       // An upload is running, so no verdict from an earlier blocked pass is
       // still true. processQueue bails on the shared guard without recomputing
@@ -174,6 +191,7 @@ class SyncNotifier extends Notifier<SyncState> {
           recordingId,
           deleteAfterUpload: state.autoRemoveAfterUpload,
           onProgress: _onUploadProgress,
+          onNameAnswered: onNameAnswered,
         );
 
         state = state.copyWith(
@@ -181,6 +199,7 @@ class SyncNotifier extends Notifier<SyncState> {
           clearUploadingId: true,
           clearCurrentFileName: true,
           lastSyncAt: DateTime.now(),
+          lastSentAt: _syncEngine.lastSentAt,
         );
       } on Exception {
         state = state.copyWith(
@@ -193,6 +212,7 @@ class SyncNotifier extends Notifier<SyncState> {
       await _refreshPendingCount();
     } finally {
       _isProcessing = false;
+      if (_askedWhileBusy) unawaited(processQueue());
     }
   }
 
@@ -203,7 +223,14 @@ class SyncNotifier extends Notifier<SyncState> {
   Future<void> resetAndRetry(String recordingId) async {
     await _recordingRepo.resetRetryCount(recordingId);
     await _refreshPendingCount();
-    await syncOne(recordingId);
+    final answered = Completer<void>();
+    void answer() {
+      if (!answered.isCompleted) answered.complete();
+    }
+
+    final send = syncOne(recordingId, onNameAnswered: answer);
+    unawaited(send.whenComplete(answer));
+    await answered.future;
   }
 
   /// Both flags are persisted: they were state-only, so a device parked on
@@ -222,6 +249,7 @@ class SyncNotifier extends Notifier<SyncState> {
       _kAutoRemoveAfterUploadKey,
       settings.autoRemoveAfterUpload,
     );
+    if (_heldForWifi && !settings.autoUploadWifiOnly) await processQueue();
   }
 
   Future<int> getLocalStorageUsed() async {
@@ -321,8 +349,12 @@ class SyncNotifier extends Notifier<SyncState> {
   }
 
   bool _isProcessing = false;
+  bool _askedWhileBusy = false;
+
+  bool get _heldForWifi => state.blockReason == SyncBlockReason.wifiOnly;
 
   Future<void> processQueue() async {
+    if (ref.read(recordingSessionNotifierProvider).isInProgress) return;
     if (!state.isOnline) {
       // Being offline is its own (already visible) condition; don't leave a
       // stale Wi-Fi-only verdict behind to be reported instead.
@@ -336,13 +368,18 @@ class SyncNotifier extends Notifier<SyncState> {
     }
     // Shared upload guard (see syncOne): bail if an upload op is already in
     // flight so concurrent runs can't stop the foreground service mid-upload.
-    if (_isProcessing) return;
+    if (_isProcessing) {
+      _askedWhileBusy = true;
+      return;
+    }
     _isProcessing = true;
+    _askedWhileBusy = false;
     try {
       await _runQueue();
     } finally {
       _isProcessing = false;
     }
+    if (_askedWhileBusy) await processQueue();
   }
 
   Future<void> _runQueue() async {
@@ -370,7 +407,9 @@ class SyncNotifier extends Notifier<SyncState> {
     }
     state = state.copyWith(clearBlockReason: true);
 
-    final pending = await _recordingRepo.getPendingUploads();
+    final pending = await _recordingRepo.getPendingUploadsOf(
+      ref.read(authNotifierProvider).currentUser?.id,
+    );
     final totalBytes = pending.fold(0, (sum, r) => sum + r.fileSizeBytes);
 
     _fileProgress.clear();
@@ -419,6 +458,7 @@ class SyncNotifier extends Notifier<SyncState> {
       clearCurrentFileName: true,
       syncProgress: 100,
       lastSyncAt: DateTime.now(),
+      lastSentAt: _syncEngine.lastSentAt,
       totalUploadedBytes: totalBytes,
       uploadSpeedBps: 0,
     );
@@ -457,7 +497,7 @@ class SyncNotifier extends Notifier<SyncState> {
   ///
   /// Only `pending` edits count, which is exactly what the drain will pick up.
   /// A terminal edit needs the user, not another pass, and the upload queue
-  /// already draws that line the same way: `getPendingUploads` leaves its own
+  /// already draws that line the same way: `getPendingUploadsOf` leaves its own
   /// terminal states out so the badge never counts work no drain can move
   /// (ENG-377). The card's metadata mark is what surfaces those.
   ///
@@ -465,17 +505,13 @@ class SyncNotifier extends Notifier<SyncState> {
   /// the "how much is left to transfer" figure, and a metadata PATCH is a few
   /// hundred bytes — adding the audio size of a recording the server already
   /// holds would inflate it by a file that is never going up.
-  ///
-  /// [SyncState.pendingUploadCount] is the uploads counted on their own, for the
-  /// upload-queue sheet, which shows a number directly above the list it
-  /// describes (ENG-422). It comes from this same query rather than a second
-  /// one, so the number and the rows cannot disagree about what a pending
-  /// upload is.
   Future<void> _refreshPendingCount() async {
+    final userId = ref.read(authNotifierProvider).currentUser?.id;
     final (pending, owingEdits) = await (
-      _recordingRepo.getPendingUploads(),
-      _recordingRepo.getPendingMetadataSyncs(),
+      _recordingRepo.getPendingUploadsOf(userId),
+      _recordingRepo.getPendingMetadataSyncsOf(userId),
     ).wait;
+    if (ref.read(authNotifierProvider).currentUser?.id != userId) return;
     final totalBytes = pending.fold(0, (sum, r) => sum + r.fileSizeBytes);
     final owing = {...pending.map((r) => r.id), ...owingEdits.map((r) => r.id)};
     state = state.copyWith(
@@ -487,5 +523,6 @@ class SyncNotifier extends Notifier<SyncState> {
 
   void _cleanup() {
     _connectivitySub?.cancel();
+    _recordingsSub?.cancel();
   }
 }

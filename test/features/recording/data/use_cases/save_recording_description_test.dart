@@ -15,6 +15,8 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/api_exception.dart';
+import 'package:oral_collector/core/errors/app_exception.dart'
+    show NetworkException;
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/use_cases/save_recording_description.dart';
 import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
@@ -163,5 +165,36 @@ void main() {
     verify(() => apiRepo.updateRecording('srv-1', any())).called(1);
     verifyNever(() => localRepo.updateDescription(any(), any()));
     expect(result, SaveDescriptionResult.saved);
+  });
+
+  for (final isWeb in [false, true]) {
+    test('a write the server does not take is rejected, web: $isWeb', () async {
+      when(
+        () => apiRepo.updateRecording(any(), any()),
+      ).thenAnswer((_) async => (success: false, reviewFlags: null));
+
+      expect(await save(isWeb: isWeb), SaveDescriptionResult.rejected);
+      if (isWeb) {
+        verifyNever(() => localRepo.updateDescription('rec-1', any()));
+      } else {
+        verify(() => localRepo.updateDescription('rec-1', any())).called(1);
+      }
+    });
+  }
+
+  test('on the web, a refusal is not swallowed', () async {
+    when(
+      () => apiRepo.updateRecording(any(), any()),
+    ).thenThrow(const ForbiddenException());
+
+    await expectLater(save(isWeb: true), throwsA(isA<ForbiddenException>()));
+  });
+
+  test('on the web, a write that does not get through is rejected', () async {
+    when(
+      () => apiRepo.updateRecording(any(), any()),
+    ).thenThrow(const NetworkException());
+
+    expect(await save(isWeb: true), SaveDescriptionResult.rejected);
   });
 }

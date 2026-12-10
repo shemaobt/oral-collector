@@ -21,7 +21,9 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
+import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/shared/utils/format.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -80,6 +82,7 @@ void main() {
   late ProviderContainer container;
   late StreamController<Uint8List> pcm;
   late StreamController<RecordState> recorderState;
+  var freeBytes = 1 << 30;
   late RecordPlatform realPlatform;
   final stubbed = <MethodChannel>[];
   final messenger =
@@ -115,6 +118,9 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         isWebPlatformProvider.overrideWithValue(false),
+        storageGuardProvider.overrideWithValue(
+          StorageGuard(freeBytes: () async => freeBytes),
+        ),
       ],
     );
   });
@@ -218,6 +224,40 @@ void main() {
     expect(shown(), '00:00:12');
   });
 
+  for (final (stored, level) in [('high', 0.625), ('low', 0.25)]) {
+    test('a resumed session maps the sound by the stored sensitivity '
+        '($stored)', () async {
+      SharedPreferences.setMockInitialValues({'noise_sensitivity': stored});
+      const sessionId = 'sess-resume';
+      final segment = SegmentPaths.forSegment(docs.path, sessionId, 0);
+      await File(segment).writeAsString('segment 0');
+      await container
+          .read(recordingSessionRepositoryProvider)
+          .insertSession(
+            RecordingSessionsCompanion.insert(
+              id: sessionId,
+              projectId: 'proj-1',
+              genreId: 'gen_narrative',
+              subcategoryId: const Value('sub_genealogy'),
+              startedAt: DateTime(2026, 10, 8),
+              segmentPathsJson: Value(jsonEncode([segment])),
+              totalDurationSeconds: const Value(10),
+              lastSegmentIndex: const Value(0),
+            ),
+          );
+
+      expect(await notifier().loadInterruptedSession(sessionId), isTrue);
+      await notifier().resumeRecording();
+
+      final heard = await container
+          .read(recordingSessionNotifierProvider)
+          .amplitudeStream!
+          .first
+          .timeout(const Duration(seconds: 5));
+      expect(heard, closeTo(level, 0.001));
+    });
+  }
+
   test('the screen\'s time does not dip when a segment closes', () async {
     await startNative();
 
@@ -229,5 +269,25 @@ void main() {
 
     await feed(1);
     expect(shown(), '00:01:01');
+  });
+
+  test('a segment closing on 60 MB free puts the minutes that fit on the '
+      'band', () async {
+    freeBytes = 60 << 20;
+    await startNative();
+    final bandChanged = Completer<StorageBand>();
+    final listening = container.listen(
+      recordingSessionNotifierProvider.select((s) => s.storageBand),
+      (_, next) {
+        if (!bandChanged.isCompleted) bandChanged.complete(next);
+      },
+    );
+    addTearDown(listening.close);
+
+    await feed(60);
+    final shownBand = await bandChanged.future;
+
+    expect(shownBand.severity, StorageBannerSeverity.critical);
+    expect(shownBand.minutesLeft, 21);
   });
 }

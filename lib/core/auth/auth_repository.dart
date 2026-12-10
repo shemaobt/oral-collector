@@ -1,3 +1,5 @@
+import 'package:cross_file/cross_file.dart';
+
 import '../../features/auth/domain/entities/user.dart';
 
 abstract class AuthRepository {
@@ -16,6 +18,8 @@ abstract class AuthRepository {
     String token,
   );
 
+  Future<void> logout(String refreshToken);
+
   Future<User> getMe(String accessToken);
 
   Future<User> updateMe(
@@ -24,15 +28,13 @@ abstract class AuthRepository {
     String? avatarUrl,
   });
 
-  Future<String> uploadImage(
-    String accessToken,
-    String filePath, {
-    String folder,
-  });
+  Future<String> uploadImage(String accessToken, XFile file, {String folder});
 
   Future<void> deleteAccount(String accessToken);
 
   Future<void> requestPasswordReset(String email);
+
+  Future<bool> checkResetLink(String token);
 
   Future<void> resetPassword(String token, String newPassword);
 }

@@ -42,7 +42,7 @@ void main() {
     test('a taxonomy category is still translated by name', () {
       expect(
         localizedGenreName(l10n, 'Narrative', id: 'gen_narrative'),
-        l10n.genre_narrative,
+        'Narrativa',
       );
     });
 
@@ -57,10 +57,7 @@ void main() {
     );
 
     test('an empty id does not claim to be the unclassified category', () {
-      expect(
-        localizedGenreName(l10n, 'Narrative', id: ''),
-        l10n.genre_narrative,
-      );
+      expect(localizedGenreName(l10n, 'Narrative', id: ''), 'Narrativa');
     });
   });
 
@@ -160,46 +157,6 @@ void main() {
       expect(
         localizedSubcategoryName(l10n, 'Genealogy', id: ''),
         l10n.sub_genealogy,
-      );
-    });
-  });
-
-  group('subcategory description', () {
-    test(
-      'the unclassified subcategory description reads in the user language',
-      () {
-        final description = localizedSubcategoryDescription(
-          l10n,
-          'Unclassified',
-          id: kUnclassifiedSubcategoryId,
-        );
-
-        expect(description, l10n.recording_unclassifiedSubcategoryDesc);
-      },
-    );
-
-    test('the unclassified subcategory description is recognised by id, not by '
-        'text', () {
-      final description = localizedSubcategoryDescription(
-        l10n,
-        'Uncategorized',
-        id: kUnclassifiedSubcategoryId,
-      );
-
-      expect(description, l10n.recording_unclassifiedSubcategoryDesc);
-    });
-
-    test('a taxonomy subcategory description is still translated by text', () {
-      expect(
-        localizedSubcategoryDescription(l10n, 'Genealogy', id: 'sub_genealogy'),
-        l10n.sub_genealogyDesc,
-      );
-    });
-
-    test('an unknown subcategory still has no description at all', () {
-      expect(
-        localizedSubcategoryDescription(l10n, 'Fishing Chant', id: 'sub_new'),
-        isNull,
       );
     });
   });

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,8 @@ import 'package:oral_collector/core/config/upload_retry_policy.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
+import 'package:oral_collector/features/recording/domain/upload_stop_cause.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/data/services/upload_downloader.dart';
@@ -63,6 +67,7 @@ LocalRecording makeRecording({
   String genreId = 'genre-1',
   String? subcategoryId,
   String? title = 'Test Recording',
+  String? automaticTitle,
   // Long enough to satisfy the create-time description rule (ENG-354), which is
   // what every recording the app saves carries.
   String? description = 'A description with enough substance to be accepted',
@@ -85,6 +90,7 @@ LocalRecording makeRecording({
 }) {
   return LocalRecording(
     id: id,
+    userId: 'user-a',
     reviewFlagsJson: '[]',
     // The metadata outbox defaults (ENG-403): this row owes the server no edit.
     metadataSyncStatus: 'synced',
@@ -94,6 +100,7 @@ LocalRecording makeRecording({
     genreId: genreId,
     subcategoryId: subcategoryId,
     title: title,
+    automaticTitle: automaticTitle,
     description: description,
     durationSeconds: durationSeconds,
     fileSizeBytes: fileSizeBytes,
@@ -129,15 +136,20 @@ void main() {
   /// nothing — and "wrote nothing" is exactly what several of these tests are
   /// asserting.
   late Map<String, List<LocalRecordingsCompanion>> recordedUpdates;
+  late List<String> renamedTitles;
 
   setUpAll(() {
     registerFallbackValue(FakeLocalRecordingsCompanion());
+    registerFallbackValue(makeRecording(id: 'fallback', localFilePath: ''));
     registerFallbackValue('');
+    registerFallbackValue(<PendingMetadataField>{});
+    registerFallbackValue(UploadStopCause.other);
   });
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     recordedUpdates = {};
+    renamedTitles = [];
     tempDir = Directory.systemTemp.createTempSync('sync_engine_test');
     mockRepo = MockRecordingRepo();
     mockStorytellerRepo = MockStorytellerRepo();
@@ -153,20 +165,39 @@ void main() {
     // Nothing owes the server a metadata edit in these tests; the drain is
     // covered end to end in sync_engine_metadata_outbox_test.dart (ENG-403).
     when(
-      () => mockRepo.getPendingMetadataSyncs(),
+      () => mockRepo.getPendingMetadataSyncsOf(any()),
     ).thenAnswer((_) async => <LocalRecording>[]);
     when(
       () => mockStorytellerRepo.getRowById(any()),
     ).thenAnswer((_) async => null);
+    when(
+      () => mockRepo.oweEditsSince(any(), editedBy: any(named: 'editedBy')),
+    ).thenAnswer((_) async => false);
+    when(
+      () => mockRepo.markMetadataPending(
+        any(),
+        any(),
+        editedBy: any(named: 'editedBy'),
+      ),
+    ).thenAnswer((_) async {});
+    when(
+      () => mockRepo.getRecordingByServerId(any()),
+    ).thenAnswer((_) async => null);
+    when(() => mockRepo.requeueFilesBackOf(any())).thenAnswer((_) async => 0);
   });
 
   tearDown(() {
     tempDir.deleteSync(recursive: true);
   });
 
+  void stubQueue(List<LocalRecording> recordings) => when(
+    () => mockRepo.getPendingUploadsOf('user-a'),
+  ).thenAnswer((_) async => recordings);
+
   SyncEngineImpl buildEngine(
     MockClient httpClient, {
     UploadDownloader? downloader,
+    DateTime Function() now = DateTime.now,
   }) {
     final authClient = AuthenticatedClient(
       client: httpClient,
@@ -178,73 +209,79 @@ void main() {
       connectivity: mockConnectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
+      signedInUserId: () => 'user-a',
       uploadDownloader: downloader ?? const _AlwaysOkDownloader(),
+      now: now,
     );
   }
 
-  MockClient buildSuccessClient() {
-    return MockClient((request) async {
-      final path = request.url.path;
+  Future<http.Response> answerSuccess(http.Request request) async {
+    final path = request.url.path;
 
-      if (request.method == 'POST' && path == '/api/oc/recordings') {
-        return http.Response(jsonEncode({'id': 'srv-1'}), 201);
-      }
+    if (request.method == 'POST' && path == '/api/oc/recordings') {
+      return http.Response(jsonEncode({'id': 'srv-1'}), 201);
+    }
 
-      if (request.method == 'POST' && path == '/api/oc/recordings/upload-url') {
-        return http.Response(
-          jsonEncode({
-            'upload_url': 'https://storage.googleapis.com/test',
-            'content_type': 'audio/mp4',
-          }),
-          200,
-        );
-      }
+    if (request.method == 'POST' && path == '/api/oc/recordings/upload-url') {
+      return http.Response(
+        jsonEncode({
+          'upload_url': 'https://storage.googleapis.com/test',
+          'content_type': 'audio/mp4',
+        }),
+        200,
+      );
+    }
 
-      if (request.url.host == 'storage.googleapis.com') {
-        return http.Response('', 200);
-      }
+    if (request.url.host == 'storage.googleapis.com') {
+      return http.Response('', 200);
+    }
 
-      if (request.method == 'POST' && path.contains('/confirm-upload')) {
-        return http.Response(
-          jsonEncode({
-            'gcs_url': 'https://storage.googleapis.com/bucket/file.m4a',
-          }),
-          200,
-        );
-      }
+    if (request.method == 'POST' && path.contains('/confirm-upload')) {
+      return http.Response(
+        jsonEncode({
+          'gcs_url': 'https://storage.googleapis.com/bucket/file.m4a',
+        }),
+        200,
+      );
+    }
 
-      if (request.method == 'GET' &&
-          path.startsWith('/api/oc/recordings/srv-')) {
-        return http.Response(
-          jsonEncode({
-            'upload_status': 'verified',
-            'gcs_url': 'https://storage.googleapis.com/bucket/file.m4a',
-          }),
-          200,
-        );
-      }
+    if (request.method == 'GET' && path.startsWith('/api/oc/recordings/srv-')) {
+      return http.Response(
+        jsonEncode({
+          'upload_status': 'verified',
+          'gcs_url': 'https://storage.googleapis.com/bucket/file.m4a',
+        }),
+        200,
+      );
+    }
 
-      return http.Response('Not Found', 404);
-    });
+    return http.Response('Not Found', 404);
   }
+
+  MockClient buildSuccessClient() => MockClient(answerSuccess);
 
   void stubRepoForUpload(
     String filePath, {
     String id = 'rec-1',
     String? description = 'A description with enough substance to be accepted',
+    LocalRecording? row,
   }) {
-    final rec = makeRecording(
-      id: id,
-      localFilePath: filePath,
-      description: description,
-    );
+    final rec =
+        row ??
+        makeRecording(
+          id: id,
+          localFilePath: filePath,
+          description: description,
+        );
 
     when(() => mockRepo.getRecordingById(id)).thenAnswer((_) async => rec);
     when(() => mockRepo.markAsUploading(id)).thenAnswer((_) async => true);
     when(
-      () => mockRepo.markAsUploaded(id, any(), any()),
+      () => mockRepo.markAsUploaded(id, any(), any(), any()),
     ).thenAnswer((_) async => true);
-    when(() => mockRepo.markAsFailed(id)).thenAnswer((_) async => true);
+    when(
+      () => mockRepo.markAsFailed(id, cause: any(named: 'cause')),
+    ).thenAnswer((_) async => true);
     when(() => mockRepo.updateRecording(id, any())).thenAnswer((
       invocation,
     ) async {
@@ -254,6 +291,12 @@ void main() {
       return true;
     });
     when(() => mockRepo.resetRetryCount(id)).thenAnswer((_) async => true);
+    when(() => mockRepo.renameAutomaticTitle(id, any())).thenAnswer((
+      invocation,
+    ) async {
+      renamedTitles.add(invocation.positionalArguments[1] as String);
+      return true;
+    });
   }
 
   // A permanent (non-retryable) failure routes through _markPermanentlyFailed,
@@ -303,7 +346,7 @@ void main() {
       testFile.writeAsBytesSync(Uint8List(1024));
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async {
+      when(() => mockRepo.getPendingUploadsOf('user-a')).thenAnswer((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 200));
         return [];
       });
@@ -318,7 +361,7 @@ void main() {
       await first;
       await second;
 
-      verify(() => mockRepo.getPendingUploads()).called(1);
+      verify(() => mockRepo.getPendingUploadsOf('user-a')).called(1);
       httpClient.close();
     });
 
@@ -330,7 +373,7 @@ void main() {
 
       await engine.processQueue();
 
-      verifyNever(() => mockRepo.getPendingUploads());
+      verifyNever(() => mockRepo.getPendingUploadsOf('user-a'));
       httpClient.close();
     });
 
@@ -343,20 +386,20 @@ void main() {
 
       await engine.processQueue(wifiOnly: true);
 
-      verifyNever(() => mockRepo.getPendingUploads());
+      verifyNever(() => mockRepo.getPendingUploadsOf('user-a'));
       httpClient.close();
     });
 
     test('processes empty queue', () async {
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => []);
+      stubQueue([]);
 
       final httpClient = buildSuccessClient();
       final engine = buildEngine(httpClient);
 
       await engine.processQueue();
 
-      verify(() => mockRepo.getPendingUploads()).called(1);
+      verify(() => mockRepo.getPendingUploadsOf('user-a')).called(1);
       expect(engine.isProcessing, isFalse);
       httpClient.close();
     });
@@ -368,7 +411,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = buildSuccessClient();
@@ -377,7 +420,9 @@ void main() {
       await engine.processQueue();
 
       verify(() => mockRepo.markAsUploading('rec-1')).called(1);
-      verify(() => mockRepo.markAsUploaded('rec-1', 'srv-1', any())).called(1);
+      verify(
+        () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+      ).called(1);
       expect(engine.isProcessing, isFalse);
       httpClient.close();
     });
@@ -395,7 +440,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = buildSuccessClient();
@@ -405,7 +450,7 @@ void main() {
 
       verify(() => mockRepo.markAsUploading('rec-1')).called(1);
       // No markAsUploaded and no markAsFailed — the row reverts to local.
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       verifyNever(() => mockRepo.markAsFailed(any()));
       httpClient.close();
     });
@@ -425,7 +470,7 @@ void main() {
           makeRecording(id: 'rec-2', localFilePath: testFile.path),
           makeRecording(id: 'rec-3', localFilePath: testFile.path),
         ];
-        when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => recs);
+        stubQueue(recs);
         for (final id in ['rec-1', 'rec-2', 'rec-3']) {
           stubRepoForUpload(testFile.path, id: id);
         }
@@ -436,9 +481,15 @@ void main() {
         await engine.processQueue();
 
         // All three eligible recordings are still uploaded ...
-        verify(() => mockRepo.markAsUploaded('rec-1', any(), any())).called(1);
-        verify(() => mockRepo.markAsUploaded('rec-2', any(), any())).called(1);
-        verify(() => mockRepo.markAsUploaded('rec-3', any(), any())).called(1);
+        verify(
+          () => mockRepo.markAsUploaded('rec-1', any(), any(), any()),
+        ).called(1);
+        verify(
+          () => mockRepo.markAsUploaded('rec-2', any(), any(), any()),
+        ).called(1);
+        verify(
+          () => mockRepo.markAsUploaded('rec-3', any(), any(), any()),
+        ).called(1);
         // ... while connectivity is probed a single time for the whole pass,
         // not once per item.
         verify(() => mockConnectivity.isOnline).called(1);
@@ -465,7 +516,7 @@ void main() {
         makeRecording(id: 'rec-2', localFilePath: testFile.path),
         makeRecording(id: 'rec-3', localFilePath: testFile.path),
       ];
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => recs);
+      stubQueue(recs);
       for (final id in ['rec-1', 'rec-2', 'rec-3']) {
         stubRepoForUpload(testFile.path, id: id);
       }
@@ -506,7 +557,7 @@ void main() {
           makeRecording(id: 'rec-2', localFilePath: testFile.path),
           makeRecording(id: 'rec-3', localFilePath: testFile.path),
         ];
-        when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => recs);
+        stubQueue(recs);
         for (final id in ['rec-1', 'rec-2', 'rec-3']) {
           stubRepoForUpload(testFile.path, id: id);
         }
@@ -544,7 +595,7 @@ void main() {
         return wifiCalls <= 4;
       });
 
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => recs);
+      stubQueue(recs);
       for (var i = 0; i < 5; i++) {
         stubRepoForUpload(files[i].path, id: 'rec-$i');
       }
@@ -587,7 +638,7 @@ void main() {
       );
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
 
       final httpClient = buildSuccessClient();
       final engine = buildEngine(httpClient);
@@ -609,7 +660,7 @@ void main() {
       );
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
 
       final httpClient = buildSuccessClient();
       final engine = buildEngine(httpClient);
@@ -631,7 +682,7 @@ void main() {
       );
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = buildSuccessClient();
@@ -653,7 +704,7 @@ void main() {
       );
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
 
       final httpClient = buildSuccessClient();
       final engine = buildEngine(httpClient);
@@ -662,7 +713,7 @@ void main() {
 
       // The queue ran and saw the row, but left it untouched — proving the row
       // was skipped specifically, not that the whole pass no-op'd.
-      verify(() => mockRepo.getPendingUploads()).called(1);
+      verify(() => mockRepo.getPendingUploadsOf('user-a')).called(1);
       verifyNever(() => mockRepo.markAsUploading(any()));
       verifyNever(() => mockRepo.updateRecording(any(), any()));
       httpClient.close();
@@ -685,9 +736,7 @@ void main() {
         }
 
         when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-        when(
-          () => mockRepo.getPendingUploads(),
-        ).thenAnswer((_) async => recordings);
+        stubQueue(recordings);
 
         for (var i = 0; i < 5; i++) {
           stubRepoForUpload(files[i].path, id: 'rec-$i');
@@ -754,38 +803,6 @@ void main() {
   });
 
   group('error handling', () {
-    test('401 response marks as non-retryable', () async {
-      final testFile = File('${tempDir.path}/auth_fail.m4a');
-      testFile.writeAsBytesSync(Uint8List(1024));
-
-      final rec = makeRecording(localFilePath: testFile.path);
-
-      when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
-      stubRepoForUpload(testFile.path);
-
-      final httpClient = MockClient((request) async {
-        if (request.method == 'POST' &&
-            request.url.path == '/api/oc/recordings') {
-          return http.Response('Unauthorized', 401);
-        }
-        return http.Response('Not Found', 404);
-      });
-
-      final engine = buildEngine(httpClient);
-
-      await engine.processQueue();
-
-      verify(
-        () => mockRepo.updateRecording(
-          'rec-1',
-          any(that: isA<LocalRecordingsCompanion>()),
-        ),
-      ).called(greaterThanOrEqualTo(1));
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
-      httpClient.close();
-    });
-
     test('500 response marks as retryable failure', () async {
       final testFile = File('${tempDir.path}/server_err.m4a');
       testFile.writeAsBytesSync(Uint8List(1024));
@@ -793,7 +810,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -809,7 +826,7 @@ void main() {
       await engine.processQueue();
 
       verify(() => mockRepo.markAsFailed('rec-1')).called(1);
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       httpClient.close();
     });
 
@@ -820,7 +837,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -835,8 +852,10 @@ void main() {
 
       await engine.processQueue();
 
-      verify(() => mockRepo.markAsFailed('rec-1')).called(1);
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verify(
+        () => mockRepo.markAsFailed('rec-1', cause: any(named: 'cause')),
+      ).called(1);
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       httpClient.close();
     });
 
@@ -847,7 +866,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(429);
@@ -856,7 +875,7 @@ void main() {
       await engine.processQueue();
 
       verify(() => mockRepo.markAsFailed('rec-1')).called(1);
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       httpClient.close();
     });
 
@@ -867,7 +886,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(403);
@@ -876,7 +895,7 @@ void main() {
       await engine.processQueue();
 
       verifyNever(() => mockRepo.markAsFailed('rec-1'));
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       expectPermanentFailRec1();
       httpClient.close();
     });
@@ -888,7 +907,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(409);
@@ -897,7 +916,7 @@ void main() {
       await engine.processQueue();
 
       verifyNever(() => mockRepo.markAsFailed('rec-1'));
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
 
       final written =
           verify(() => mockRepo.updateRecording('rec-1', captureAny())).captured
@@ -921,6 +940,279 @@ void main() {
       httpClient.close();
     });
 
+    group('409 on an automatic name', () {
+      final recordedAt = DateTime(2026, 11, 23, 14, 32, 7);
+      final clock = DateTime(2026, 11, 25, 9, 10, 41);
+
+      Future<List<String>> sendAnswering(
+        List<int> creates, {
+        String title = '23 Nov, 14:32',
+        bool renamedByHand = false,
+        Map<String, dynamic>? holder,
+      }) async {
+        final testFile = File('${tempDir.path}/automatic.m4a');
+        testFile.writeAsBytesSync(Uint8List(1024));
+        final row = makeRecording(
+          localFilePath: testFile.path,
+          title: title,
+          automaticTitle: '23 Nov, 14:32',
+          recordedAt: recordedAt,
+        );
+        when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
+        stubQueue([row]);
+        stubRepoForUpload(testFile.path, row: row);
+        if (renamedByHand) {
+          when(
+            () => mockRepo.renameAutomaticTitle('rec-1', any()),
+          ).thenAnswer((_) async => false);
+        }
+        final sent = <String>[];
+        final httpClient = MockClient((request) async {
+          if (request.url.path != '/api/oc/recordings') {
+            return answerSuccess(request);
+          }
+          if (request.method == 'GET') {
+            return http.Response(jsonEncode([?holder]), 200);
+          }
+          sent.add((jsonDecode(request.body) as Map)['title'] as String);
+          final status = creates[sent.length - 1];
+          if (status == 409) return http.Response('{}', 409);
+          return answerSuccess(request);
+        });
+        await buildEngine(httpClient, now: () => clock).processQueue();
+        httpClient.close();
+        return sent;
+      }
+
+      String? storedTitle() => renamedTitles.lastOrNull;
+
+      test(
+        'refused once, it takes the seconds of the recording instant',
+        () async {
+          final sent = await sendAnswering([409, 201]);
+
+          expect(sent, ['23 Nov, 14:32', '23 Nov, 14:32:07']);
+          expect(storedTitle(), '23 Nov, 14:32:07');
+          verify(
+            () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+          ).called(1);
+        },
+      );
+
+      test('refused again, it takes the second of the clock', () async {
+        final sent = await sendAnswering([409, 409, 201]);
+
+        expect(sent, ['23 Nov, 14:32', '23 Nov, 14:32:07', '23 Nov, 14:32:41']);
+        expect(storedTitle(), '23 Nov, 14:32:41');
+        verify(
+          () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+        ).called(1);
+      });
+
+      test(
+        'three refusals put the row back in the queue with its retries',
+        () async {
+          final sent = await sendAnswering([409, 409, 409]);
+
+          expect(sent, hasLength(3));
+          expect(capturedStatusesForRec1(), isNot(contains('failed_conflict')));
+          verify(() => mockRepo.markAsFailed('rec-1')).called(1);
+          verifyNever(
+            () => mockRepo.markAsUploaded(any(), any(), any(), any()),
+          );
+        },
+      );
+
+      test('the next send goes on with the second of the clock', () async {
+        final sent = await sendAnswering([409, 201], title: '23 Nov, 14:32:07');
+
+        expect(sent, ['23 Nov, 14:32:07', '23 Nov, 14:32:41']);
+        expect(storedTitle(), '23 Nov, 14:32:41');
+      });
+
+      test('a name renamed by hand during the send is not replaced', () async {
+        final sent = await sendAnswering([409, 201], renamedByHand: true);
+
+        expect(sent, ['23 Nov, 14:32']);
+        expect(capturedStatusesForRec1(), isNot(contains('failed_conflict')));
+        verify(() => mockRepo.markAsFailed('rec-1')).called(1);
+      });
+
+      test(
+        'its own recording holding the name is adopted, not renamed',
+        () async {
+          final sent = await sendAnswering(
+            [409],
+            holder: {
+              'id': 'srv-own',
+              'project_id': 'proj-1',
+              'genre_id': 'genre-1',
+              'user_id': 'user-a',
+              'title': '23 Nov, 14:32',
+              'duration_seconds': 60.0,
+              'file_size_bytes': 1024,
+              'format': 'm4a',
+              'gcs_url': null,
+              'upload_status': 'local',
+              'cleaning_status': 'none',
+              'recorded_at': recordedAt.toUtc().toIso8601String(),
+            },
+          );
+
+          expect(sent, ['23 Nov, 14:32']);
+          expect(renamedTitles, isEmpty);
+          verify(
+            () => mockRepo.markAsUploaded('rec-1', 'srv-own', any(), any()),
+          ).called(1);
+        },
+      );
+    });
+
+    group('409 de um pedido cuja resposta se perdeu', () {
+      Map<String, dynamic> holder({
+        String projectId = 'proj-1',
+        String title = 'Test Recording',
+        String userId = 'user-a',
+        DateTime? recordedAt,
+        int fileSizeBytes = 1024,
+        String? gcsUrl,
+        String uploadStatus = 'local',
+      }) => {
+        'id': 'srv-own',
+        'project_id': projectId,
+        'genre_id': 'genre-1',
+        'user_id': userId,
+        'title': title,
+        'duration_seconds': 60.0,
+        'file_size_bytes': fileSizeBytes,
+        'format': 'm4a',
+        'gcs_url': gcsUrl,
+        'upload_status': uploadStatus,
+        'cleaning_status': 'none',
+        'recorded_at': (recordedAt ?? DateTime(2024, 1, 1))
+            .toUtc()
+            .toIso8601String(),
+        'review_flags': [
+          {'code': 'missing_storyteller', 'origin': 'server'},
+        ],
+      };
+
+      Future<List<String>> drainAgainst(
+        Map<String, dynamic> held, {
+        int listStatus = 200,
+      }) async {
+        final testFile = File('${tempDir.path}/lost_answer.m4a');
+        testFile.writeAsBytesSync(Uint8List(1024));
+        when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
+        stubQueue([makeRecording(localFilePath: testFile.path)]);
+        stubRepoForUpload(testFile.path);
+        final calls = <String>[];
+        final httpClient = MockClient((request) async {
+          calls.add('${request.method} ${request.url.path}');
+          if (request.url.path != '/api/oc/recordings') {
+            return answerSuccess(request);
+          }
+          if (request.method == 'POST') {
+            return http.Response(jsonEncode({'code': 'CONFLICT'}), 409);
+          }
+          if (listStatus != 200) return http.Response('error', listStatus);
+          final inState =
+              request.url.queryParameters['upload_status'] ==
+              held['upload_status'];
+          return http.Response(jsonEncode(inState ? [held] : []), 200);
+        });
+        await buildEngine(httpClient).processQueue();
+        httpClient.close();
+        return calls;
+      }
+
+      final sameRecording = <String, Map<String, dynamic>>{
+        'local': holder(),
+        'uploading': holder(
+          uploadStatus: 'uploading',
+          recordedAt: DateTime(2024, 1, 2, 9, 30),
+        ),
+        'upload_failed': holder(
+          uploadStatus: 'upload_failed',
+          recordedAt: DateTime(2024, 1, 2, 9, 30),
+        ),
+      };
+      for (final MapEntry(key: state, value: held) in sameRecording.entries) {
+        test(
+          'a gravação do servidor em $state que é esta continua a ser enviada',
+          () async {
+            final calls = await drainAgainst(held);
+
+            final written = recordedUpdates['rec-1']!;
+            final adopted = written.firstWhere((c) => c.serverId.present);
+            expect(adopted.serverId.value, 'srv-own');
+            expect(
+              adopted.reviewFlagsJson.value,
+              jsonEncode([
+                {'code': 'missing_storyteller', 'origin': 'server'},
+              ]),
+            );
+            expect(
+              calls,
+              contains('POST /api/oc/recordings/srv-own/confirm-upload'),
+            );
+            expect(
+              calls.where((c) => c == 'POST /api/oc/recordings'),
+              hasLength(1),
+            );
+            verify(
+              () => mockRepo.markAsUploaded('rec-1', any(), any(), any()),
+            ).called(1);
+            expect(
+              capturedStatusesForRec1(),
+              isNot(contains('failed_conflict')),
+            );
+          },
+        );
+      }
+
+      final others = <String, Map<String, dynamic>>{
+        'outro projeto': holder(projectId: 'proj-2'),
+        'outro nome': holder(title: 'test recording'),
+        'outra pessoa': holder(userId: 'user-b'),
+        'outro instante': holder(recordedAt: DateTime(2024, 1, 1, 0, 0, 1)),
+        'outro milissegundo': holder(
+          recordedAt: DateTime(2024, 1, 1, 0, 0, 0, 5),
+        ),
+        'outro tamanho': holder(fileSizeBytes: 2048),
+        'áudio já enviado': holder(
+          gcsUrl: 'https://storage.googleapis.com/b/x',
+        ),
+        'áudio já enviado em uploading': holder(
+          uploadStatus: 'uploading',
+          gcsUrl: 'https://storage.googleapis.com/b/x',
+        ),
+        'outra pessoa em uploading': holder(
+          uploadStatus: 'uploading',
+          userId: 'user-b',
+        ),
+        'outro tamanho em upload_failed': holder(
+          uploadStatus: 'upload_failed',
+          fileSizeBytes: 2048,
+        ),
+      };
+      for (final MapEntry(key: difference, value: held) in others.entries) {
+        test('com $difference é outra gravação: conflito de título', () async {
+          final calls = await drainAgainst(held);
+
+          expect(capturedStatusesForRec1(), contains('failed_conflict'));
+          expect(calls.where((c) => c.contains('confirm-upload')), isEmpty);
+        });
+      }
+
+      test('a consulta que falha conta como outra gravação', () async {
+        final calls = await drainAgainst(holder(), listStatus: 500);
+
+        expect(capturedStatusesForRec1(), contains('failed_conflict'));
+        expect(calls.where((c) => c.contains('confirm-upload')), isEmpty);
+      });
+    });
+
     test('409 no confirm-upload não vira conflito de título', () async {
       // Only the create call deduplicates on (project_id, title). The row is
       // already created by the time confirm-upload runs, so a rename would skip
@@ -932,7 +1224,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -963,7 +1255,7 @@ void main() {
 
       await engine.processQueue();
 
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
 
       final written =
           verify(() => mockRepo.updateRecording('rec-1', captureAny())).captured
@@ -998,7 +1290,7 @@ void main() {
         );
 
         when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-        when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+        stubQueue([rec]);
         stubRepoForUpload(testFile.path, description: 'too short');
 
         var createCalls = 0;
@@ -1018,7 +1310,7 @@ void main() {
           0,
           reason: 'o create é recusado localmente, sem round-trip',
         );
-        verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+        verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
 
         final written = capturedStatusesForRec1();
         expect(written, contains('failed_description'));
@@ -1040,7 +1332,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       var createCalls = 0;
@@ -1076,7 +1368,9 @@ void main() {
       await engine.processQueue();
 
       expect(createCalls, 1);
-      verify(() => mockRepo.markAsUploaded('rec-1', 'srv-1', any())).called(1);
+      verify(
+        () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+      ).called(1);
       expect(capturedStatusesForRec1(), isNot(contains('failed_description')));
       httpClient.close();
     });
@@ -1090,7 +1384,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(422);
@@ -1098,7 +1392,7 @@ void main() {
 
       await engine.processQueue();
 
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       final written = capturedStatusesForRec1();
       expect(written, contains('failed_exhausted'));
       expect(written, isNot(contains('failed_description')));
@@ -1112,7 +1406,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(400);
@@ -1121,7 +1415,7 @@ void main() {
       await engine.processQueue();
 
       verifyNever(() => mockRepo.markAsFailed('rec-1'));
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       expectPermanentFailRec1();
       httpClient.close();
     });
@@ -1133,7 +1427,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -1147,7 +1441,7 @@ void main() {
 
       await engine.processQueue();
 
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       expectPermanentFailRec1();
       httpClient.close();
     });
@@ -1164,7 +1458,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = createStatusOnCreate(400);
@@ -1197,7 +1491,7 @@ void main() {
       );
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
       when(
         () => mockRepo.getRecordingById('rec-1'),
@@ -1231,7 +1525,7 @@ void main() {
         final rec = makeRecording(localFilePath: missingPath);
 
         when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-        when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+        stubQueue([rec]);
         stubRepoForUpload(missingPath);
 
         final httpClient = buildSuccessClient();
@@ -1257,7 +1551,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -1298,7 +1592,9 @@ void main() {
 
       await engine.processQueue();
 
-      verify(() => mockRepo.markAsUploaded('rec-1', 'srv-1', any())).called(1);
+      verify(
+        () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+      ).called(1);
       httpClient.close();
     });
 
@@ -1315,7 +1611,7 @@ void main() {
         final rec = makeRecording(localFilePath: testFile.path);
 
         when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-        when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+        stubQueue([rec]);
         stubRepoForUpload(testFile.path);
 
         final httpClient = MockClient((request) async {
@@ -1352,7 +1648,7 @@ void main() {
 
         await engine.processQueue();
 
-        verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+        verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
         // Verify the permanently-failed update happened.
         final captured = verify(
           () => mockRepo.updateRecording('rec-1', captureAny()),
@@ -1381,7 +1677,7 @@ void main() {
       final rec = makeRecording(localFilePath: testFile.path);
 
       when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
-      when(() => mockRepo.getPendingUploads()).thenAnswer((_) async => [rec]);
+      stubQueue([rec]);
       stubRepoForUpload(testFile.path);
 
       final httpClient = MockClient((request) async {
@@ -1418,12 +1714,78 @@ void main() {
       await engine.processQueue();
 
       verify(() => mockRepo.markAsFailed('rec-1')).called(1);
-      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any()));
+      verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
       httpClient.close();
     });
   });
 
   group('uploadSingle', () {
+    test(
+      'says the name is answered once the server took it, audio still going',
+      () async {
+        final testFile = File('${tempDir.path}/answered.m4a');
+        testFile.writeAsBytesSync(Uint8List(1024));
+        stubRepoForUpload(testFile.path);
+        when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
+        final audio = Completer<http.Response>();
+        final httpClient = MockClient((request) {
+          if (request.url.host == 'storage.googleapis.com') return audio.future;
+          return answerSuccess(request);
+        });
+        final engine = buildEngine(httpClient);
+        final answered = Completer<void>();
+        Set<String?> serverIdsThen = {};
+
+        final send = engine.uploadSingle(
+          'rec-1',
+          onNameAnswered: () {
+            serverIdsThen = {
+              for (final c
+                  in recordedUpdates['rec-1'] ?? <LocalRecordingsCompanion>[])
+                if (c.serverId.present) c.serverId.value,
+            };
+            answered.complete();
+          },
+        );
+
+        await answered.future.timeout(const Duration(seconds: 5));
+        expect(serverIdsThen, {'srv-1'});
+        verifyNever(() => mockRepo.markAsUploaded(any(), any(), any(), any()));
+        audio.complete(http.Response('', 200));
+        await send;
+        verify(
+          () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+        ).called(1);
+        httpClient.close();
+      },
+    );
+
+    test(
+      'says the name is answered only after a refused name is parked',
+      () async {
+        final testFile = File('${tempDir.path}/refused.m4a');
+        testFile.writeAsBytesSync(Uint8List(1024));
+        stubRepoForUpload(testFile.path);
+        when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
+        final httpClient = createStatusOnCreate(409);
+        final engine = buildEngine(httpClient);
+        final statusesThen = <List<String?>>[];
+
+        await engine.uploadSingle(
+          'rec-1',
+          onNameAnswered: () => statusesThen.add([
+            for (final c
+                in recordedUpdates['rec-1'] ?? <LocalRecordingsCompanion>[])
+              if (c.uploadStatus.present) c.uploadStatus.value,
+          ]),
+        );
+
+        expect(statusesThen, hasLength(1));
+        expect(statusesThen.single, contains('failed_conflict'));
+        httpClient.close();
+      },
+    );
+
     test('uploads only the specified recording', () async {
       final testFile = File('${tempDir.path}/single.m4a');
       testFile.writeAsBytesSync(Uint8List(1024));
@@ -1440,8 +1802,10 @@ void main() {
         () => mockRepo.getRecordingById('rec-1'),
       ).called(greaterThanOrEqualTo(1));
       verify(() => mockRepo.markAsUploading('rec-1')).called(1);
-      verify(() => mockRepo.markAsUploaded('rec-1', 'srv-1', any())).called(1);
-      verifyNever(() => mockRepo.getPendingUploads());
+      verify(
+        () => mockRepo.markAsUploaded('rec-1', 'srv-1', any(), any()),
+      ).called(1);
+      verifyNever(() => mockRepo.getPendingUploadsOf('user-a'));
       httpClient.close();
     });
 
@@ -1480,6 +1844,193 @@ void main() {
       verify(() => mockConnectivity.isOnline).called(1);
       verifyNever(() => mockRepo.markAsUploading(any()));
       httpClient.close();
+    });
+  });
+
+  group('whose recordings are sent', () {
+    late AppDatabase db;
+    late LocalRecordingRepository repo;
+    late List<String> postedTitles;
+    late List<String> postedPaths;
+    late http.Response Function(http.Request) answer;
+    late MockClient client;
+    String? signedIn;
+
+    setUp(() async {
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      repo = LocalRecordingRepository(db);
+      postedTitles = [];
+      postedPaths = [];
+      answer = (_) => http.Response('bad request', 400);
+      client = MockClient((request) async {
+        if (request.method == 'POST') postedPaths.add(request.url.path);
+        if (request.method == 'POST' &&
+            request.url.path == '/api/oc/recordings') {
+          postedTitles.add(jsonDecode(request.body)['title'] as String);
+        }
+        return answer(request);
+      });
+      when(() => mockConnectivity.isOnline).thenAnswer((_) async => true);
+      when(() => mockConnectivity.isOnWifi).thenAnswer((_) async => true);
+      for (final (id, owner) in [('a', 'A'), ('b', 'B'), ('none', null)]) {
+        final file = File('${tempDir.path}/$id.m4a')..writeAsBytesSync([0]);
+        await repo.insertRecording(
+          LocalRecordingsCompanion(
+            id: Value(id),
+            projectId: const Value('proj-1'),
+            genreId: const Value('genre-1'),
+            title: Value(id),
+            description: const Value(
+              'A description with enough substance to be accepted',
+            ),
+            localFilePath: Value(file.path),
+            recordedAt: Value(DateTime(2024)),
+            userId: Value(owner),
+          ),
+        );
+      }
+    });
+
+    tearDown(() => db.close());
+
+    SyncEngineImpl engineFor(String? person) {
+      signedIn = person;
+      final authClient = AuthenticatedClient(
+        client: client,
+        storage: mockStorage,
+      );
+      return SyncEngineImpl(
+        recordingRepo: repo,
+        storytellerRepo: LocalStorytellerRepository(db),
+        connectivity: mockConnectivity,
+        client: authClient,
+        recordingApi: apiRepoFor(authClient),
+        signedInUserId: () => signedIn,
+        uploadDownloader: const _AlwaysOkDownloader(),
+      );
+    }
+
+    test('a pass sends only the signed-in person\'s recording', () async {
+      final b = await repo.getRecordingById('b');
+      final none = await repo.getRecordingById('none');
+
+      await engineFor('A').processQueue();
+
+      expect(postedTitles, ['a']);
+      expect(await repo.getRecordingById('b'), b);
+      expect(await repo.getRecordingById('none'), none);
+    });
+
+    test('with nobody signed in, no trigger sends or changes a row', () async {
+      final before = await db.select(db.localRecordings).get();
+      final engine = engineFor(null);
+
+      await engine.processQueue();
+      await engine.uploadSingle('a');
+      await engine.uploadSingle('none');
+
+      expect(postedTitles, isEmpty);
+      expect(await db.select(db.localRecordings).get(), before);
+    });
+
+    for (final refused in [
+      '/api/oc/recordings',
+      '/api/oc/recordings/upload-url',
+      '/api/oc/recordings/resumable-upload-url',
+      '/api/oc/recordings/srv-a/confirm-upload',
+    ]) {
+      test('a 401 at $refused leaves the recording pending', () async {
+        await repo.updateRecording(
+          'a',
+          LocalRecordingsCompanion(
+            uploadStatus: const Value('failed'),
+            retryCount: const Value(2),
+            lastRetryAt: Value(DateTime(2024)),
+            fileSizeBytes: Value(refused.contains('resumable') ? 5 << 20 : 1),
+          ),
+        );
+        answer = (request) => http.Response(
+          jsonEncode({
+            'id': 'srv-a',
+            'upload_url': 'https://gcs.test/a',
+            'session_uri': 'https://gcs.test/s',
+          }),
+          switch (request.url.path) {
+            final path when path == refused => 401,
+            '/api/oc/recordings' => 201,
+            _ => 200,
+          },
+        );
+
+        await engineFor('A').processQueue();
+
+        final a = await repo.getRecordingById('a');
+        expect(postedPaths, contains(refused));
+        expect(
+          (a!.uploadStatus, a.retryCount, a.lastRetryAt),
+          ('failed', 2, DateTime(2024)),
+        );
+      });
+    }
+
+    test(
+      'a person change between recordings sends no more of theirs',
+      () async {
+        await repo.updateRecording(
+          'b',
+          const LocalRecordingsCompanion(userId: Value('A')),
+        );
+        final b = await repo.getRecordingById('b');
+        answer = (_) {
+          signedIn = 'B';
+          return http.Response('bad request', 400);
+        };
+
+        await engineFor('A').processQueue();
+
+        expect(postedTitles, ['a']);
+        expect(await repo.getRecordingById('b'), b);
+      },
+    );
+
+    for (final (step, next) in [
+      ('/api/oc/recordings', '/api/oc/recordings/upload-url'),
+      (
+        '/api/oc/recordings/upload-url',
+        '/api/oc/recordings/srv-a/confirm-upload',
+      ),
+    ]) {
+      test('a person change at $step leaves the recording pending', () async {
+        answer = (request) {
+          if (request.url.path == step) signedIn = 'B';
+          return http.Response(
+            jsonEncode({'id': 'srv-a', 'upload_url': 'https://gcs.test/a'}),
+            switch (request.url.path) {
+              final path when path == next => 403,
+              '/api/oc/recordings' => 201,
+              _ => 200,
+            },
+          );
+        };
+
+        await engineFor('A').processQueue();
+
+        final a = await repo.getRecordingById('a');
+        expect(postedPaths, isNot(contains(next)));
+        expect((a!.uploadStatus, a.retryCount), ('local', 0));
+      });
+    }
+
+    test('one recording by id is sent only for its owner', () async {
+      final b = await repo.getRecordingById('b');
+      final engine = engineFor('A');
+
+      await engine.uploadSingle('b');
+      await engine.uploadSingle('none');
+      await engine.uploadSingle('a');
+
+      expect(postedTitles, ['a']);
+      expect(await repo.getRecordingById('b'), b);
     });
   });
 }

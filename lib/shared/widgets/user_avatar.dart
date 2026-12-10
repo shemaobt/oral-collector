@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_shadows.dart';
+import 'hand_cut_disc.dart';
 
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
@@ -9,12 +11,14 @@ class UserAvatar extends StatelessWidget {
     this.avatarUrl,
     this.displayName,
     this.email,
+    this.printed = false,
   });
 
   final double radius;
   final String? avatarUrl;
   final String? displayName;
   final String? email;
+  final bool printed;
 
   String get _initials {
     if (displayName != null && displayName!.isNotEmpty) {
@@ -37,29 +41,45 @@ class UserAvatar extends StatelessWidget {
     return true;
   }
 
+  static double _initialsSize(double diameter) {
+    if (diameter <= 32) return 13;
+    if (diameter <= 44) return 15;
+    if (diameter <= 56) return 17;
+    return 24;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final diameter = radius * 2;
 
-    if (_isRasterUrl) {
-      return CircleAvatar(
-        radius: radius,
-        backgroundImage: NetworkImage(avatarUrl!),
-        backgroundColor: colors.accent.withValues(alpha: 0.15),
-        onBackgroundImageError: (_, _) {},
-      );
-    }
-
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: colors.accent.withValues(alpha: 0.15),
-      child: Text(
-        _initials,
-        style: TextStyle(
-          fontSize: radius * 0.65,
-          fontWeight: FontWeight.w800,
-          color: colors.accent,
+    return SizedBox.square(
+      dimension: diameter,
+      child: CustomPaint(
+        painter: HandCutDiscPainter(
+          fill: printed ? colors.card : colors.pale,
+          shadow: printed ? PrintedShadows.of(context).paper : null,
         ),
+        child: _isRasterUrl
+            ? ClipPath(
+                clipper: const HandCutDiscClipper(),
+                child: Image.network(
+                  avatarUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              )
+            : Center(
+                child: Text(
+                  _initials,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.02 * _initialsSize(diameter),
+                    fontSize: _initialsSize(diameter),
+                    color: colors.foreground,
+                  ),
+                ),
+              ),
       ),
     );
   }

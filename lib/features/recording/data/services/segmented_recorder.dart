@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
@@ -112,7 +113,11 @@ class SegmentedRecorder {
     _paths
       ..clear()
       ..addAll(resumeFromPaths);
-    _segIdx = resumeFromPaths.length - 1;
+    _segIdx = [
+      resumeFromPaths.length - 1,
+      for (final path in resumeFromPaths)
+        SegmentPaths.indexInName(path, sessionId) ?? -1,
+    ].reduce(max);
     _cumulativeFinalized = resumeFromDuration;
     _resumedFrom = resumeFromDuration;
     _bytesWritten = 0;

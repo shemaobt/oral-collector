@@ -1,50 +1,81 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_word_button.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../domain/entities/project_member.dart';
 
 class MemberTile extends StatelessWidget {
-  const MemberTile({super.key, required this.member, this.onRemove});
+  const MemberTile({
+    super.key,
+    required this.member,
+    this.isSelf = false,
+    this.onRemove,
+  });
 
   final ProjectMember member;
+  final bool isSelf;
   final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final name = member.displayName ?? member.email;
+    final name = member.name;
 
-    return ListTile(
-      leading: UserAvatar(
-        radius: 20,
-        avatarUrl: member.avatarUrl,
-        displayName: member.displayName,
-        email: member.email,
-      ),
-      title: Text(
-        name,
-        style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-      ),
-      subtitle: member.displayName != null
-          ? Text(
-              member.email,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.secondary,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 64),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
+        child: Row(
+          spacing: 14,
+          children: [
+            UserAvatar(
+              radius: 22,
+              displayName: member.givenName,
+              email: member.email,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 1,
+                children: [
+                  Text(
+                    isSelf ? l10n.projectSettings_memberYou(name) : name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodyLarge?.copyWith(fontSize: 17, height: 1.25),
+                  ),
+                  if (member.givenName != null)
+                    Text(
+                      member.email,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        fontSize: 13,
+                        color: AppColors.of(context).secondary,
+                      ),
+                    ),
+                ],
               ),
-            )
-          : null,
-      trailing: onRemove != null
-          ? IconButton(
-              icon: Icon(LucideIcons.userMinus, size: 18, color: colors.error),
-              onPressed: onRemove,
-              tooltip: l10n.projectSettings_removeMember,
-            )
-          : null,
+            ),
+            if (onRemove != null)
+              AppWordButton(
+                label: l10n.projectSettings_takeOut,
+                semanticLabel: l10n.projectSettings_takeOutLabel(name),
+                small: true,
+                padding: const EdgeInsetsDirectional.only(
+                  start: SpacingScale.s12,
+                  end: SpacingScale.s4,
+                ),
+                onPressed: onRemove,
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

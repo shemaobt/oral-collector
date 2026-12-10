@@ -24,6 +24,7 @@ import 'package:oral_collector/features/sync/domain/repositories/connectivity_se
 import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../support/signed_in.dart';
 
 class _MockConnectivity extends Mock implements ConnectivityService {}
 
@@ -55,6 +56,7 @@ void main() {
     ).thenAnswer((_) => const Stream.empty());
 
     baseOverrides = [
+      signedInAs('u1'),
       connectivityServiceProvider.overrideWithValue(connectivity),
       syncEngineProvider.overrideWithValue(_MockSyncEngine()),
       localRecordingRepositoryProvider.overrideWithValue(repo),
@@ -89,6 +91,8 @@ void main() {
         recordedAt: Value(DateTime.utc(2026, 8, 1)),
         metadataSyncStatus: Value(metadataSyncStatus),
         pendingMetadataJson: Value(encodePendingMetadataFields(owes)),
+        userId: const Value('u1'),
+        metadataEditedByUserId: Value(owes.isEmpty ? null : 'u1'),
       ),
     );
     return (id: id, file: file);

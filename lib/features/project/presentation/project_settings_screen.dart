@@ -2,28 +2,41 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/observability/error_reporter.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/router/navigation.dart';
+import '../../../core/router/screen_title.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_shell.dart';
+import '../../../shared/widgets/brush_sign.dart';
 import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/error_snack_bar.dart';
-import '../../../shared/widgets/invite_dialog.dart';
+import '../../../shared/widgets/error_notice.dart';
+import '../../../shared/widgets/quick_notice.dart';
+import '../../../shared/widgets/round_button.dart';
+import '../../../shared/widgets/updating_line.dart';
+import '../../../shared/widgets/wide_page_sides.dart';
 import '../../auth/data/providers/role_provider.dart';
-import '../../recording/domain/entities/review_pendency.dart';
+import '../../home/presentation/widgets/home_not_loaded.dart';
+import '../../recording/presentation/notifiers/recordings_list_notifier.dart';
+import '../../recording/presentation/notifiers/recordings_list_state.dart';
+import '../../storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../data/providers.dart';
 import '../domain/entities/project.dart';
-import '../domain/entities/project_member.dart';
 import '../domain/entities/project_stats.dart';
-import '../domain/entities/project_update.dart';
 import 'notifiers/member_notifier.dart';
 import 'notifiers/project_notifier.dart';
+import 'notifiers/stats_notifier.dart';
+import 'open_with_project_active.dart';
+import 'widgets/edit_project_sheet.dart';
+import 'widgets/invite_sheet.dart';
 import 'widgets/member_list.dart';
-import 'widgets/project_settings_header.dart';
+import 'widgets/project_doors.dart';
+import 'widgets/project_numbers.dart';
+import 'widgets/project_page_head.dart';
+import 'widgets/project_still_shapes.dart';
+import 'widgets/project_wide_columns.dart';
 
 class ProjectSettingsScreen extends ConsumerStatefulWidget {
   const ProjectSettingsScreen({super.key, required this.projectId});
@@ -36,21 +49,19 @@ class ProjectSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
-  final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
-
-  bool _isEdited = false;
-  bool _isSaving = false;
   Project? _project;
 
   /// Kept apart from [_project] because the review-flag counters have no home
   /// on a [Project] and stay null when the best-effort stats fetch fails.
   ProjectStats? _stats;
+  bool _numbersUnknown = false;
 
-  bool get _isManager => ref
-      .read(roleNotifierProvider.notifier)
-      .canManageProject(widget.projectId);
+  int _load = 0;
+  bool _asking = false;
+  bool _failed = false;
+
+  Project? _heldIn(List<Project> projects) =>
+      projects.where((p) => p.id == widget.projectId).firstOrNull;
 
   @override
   void initState() {
@@ -59,8 +70,11 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
   }
 
   void _fetchAll() {
-    if (!ref.read(syncNotifierProvider).isOnline) return;
-    _loadProject();
+    if (ref.read(syncNotifierProvider).isOnline) _askServer();
+  }
+
+  void _askServer() {
+    unawaited(_loadProject());
     ref
         .read(roleNotifierProvider.notifier)
         .fetchRoleForProject(widget.projectId)
@@ -73,10 +87,15 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
   }
 
   Future<void> _loadProject() async {
+    final load = ++_load;
+    setState(() {
+      _asking = true;
+      _failed = false;
+    });
     final repo = ref.read(projectRepositoryProvider);
     try {
       final project = await repo.getProject(widget.projectId);
-      if (!mounted) return;
+      if (!mounted || load != _load) return;
 
       // Stats are best-effort: a stats failure falls back to the project's own
       // counts instead of failing the whole screen load.
@@ -86,217 +105,49 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
       } on Exception {
         stats = null;
       }
-      if (!mounted) return;
+      if (!mounted || load != _load) return;
 
-      final recordingCount = stats?.totalRecordings ?? project.recordingCount;
-      final totalDuration =
-          stats?.totalDurationSeconds ?? project.totalDurationSeconds;
-      final storytellerCount =
-          stats?.totalStorytellers ?? project.storytellerCount;
-
-      final languages = ref.read(projectNotifierProvider).languages;
-      final lang = languages
-          .where((l) => l.id == project.languageId)
-          .firstOrNull;
-
-      final enriched = Project(
-        id: project.id,
-        name: project.name,
-        languageId: project.languageId,
-        languageName: lang?.name ?? project.languageName,
-        languageCode: lang?.code ?? project.languageCode,
-        description: project.description,
-        memberCount: project.memberCount,
-        recordingCount: recordingCount,
-        totalDurationSeconds: totalDuration,
-        storytellerCount: storytellerCount,
-        createdAt: project.createdAt,
+      final projects = ref.read(projectNotifierProvider);
+      final held = _heldIn(projects.projects);
+      final before = _numbersUnknown ? held : _project ?? held;
+      final enriched = project.filledFrom(
+        before,
+        stats: stats,
+        language: projects.languages
+            .where((l) => l.id == project.languageId)
+            .firstOrNull,
       );
 
       setState(() {
         _project = enriched;
-        _stats = stats;
-        _nameController.text = enriched.name;
-        _descriptionController.text = enriched.description ?? '';
+        _stats = stats ?? _stats;
+        _numbersUnknown = stats == null && before == null;
+        _asking = false;
       });
+      await ref.read(projectNotifierProvider.notifier).holdFromServer(enriched);
     } on Exception catch (e) {
-      if (!mounted) return;
-      showErrorSnackBar(context, e);
+      if (!mounted || load != _load) return;
+      setState(() {
+        _asking = false;
+        _failed = true;
+      });
+      showErrorNotice(context, e);
     }
   }
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _descriptionController.dispose();
-    super.dispose();
+  void _showEveryMissing() {
+    final list = ref.read(recordingsListNotifierProvider.notifier);
+    unawaited(list.setView(RecordingsView.missing, refresh: false));
+    unawaited(list.clearAllFilters(clearSearch: true));
   }
 
-  void _onFieldChanged() {
-    if (_project == null) return;
-    final nameChanged = _nameController.text.trim() != _project!.name;
-    final descChanged =
-        _descriptionController.text.trim() != (_project!.description ?? '');
-    setState(() {
-      _isEdited = nameChanged || descChanged;
-    });
-  }
-
-  Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _isSaving = true);
-
-    final newName = _nameController.text.trim();
-    final newDesc = _descriptionController.text.trim();
-    final descChanged = newDesc != (_project!.description ?? '');
-
-    final update = ProjectUpdate(
-      name: newName != _project!.name ? newName : null,
-      description: descChanged && newDesc.isNotEmpty ? newDesc : null,
-      clearDescription: descChanged && newDesc.isEmpty,
-    );
-
-    if (update.isEmpty) {
-      setState(() => _isSaving = false);
-      return;
-    }
-
-    try {
-      await ref
-          .read(projectNotifierProvider.notifier)
-          .updateProject(widget.projectId, update);
-      if (!mounted) return;
-
-      final updatedState = ref.read(projectNotifierProvider);
-      if (updatedState.error != null) {
-        showErrorSnackBar(context, updatedState.error!);
-        return;
-      }
-
-      final updated = updatedState.projects
-          .where((p) => p.id == widget.projectId)
-          .firstOrNull;
-      if (updated != null) {
-        setState(() {
-          _project = updated;
-          _isEdited = false;
-        });
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).projectSettings_updated),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
-    }
-  }
-
-  Future<void> _confirmRemoveMember(ProjectMember member) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.projectSettings_removeMember),
-        content: Text(
-          l10n.projectSettings_removeMemberConfirm(
-            member.displayName ?? member.email,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.common_cancel),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.of(context).error,
-              foregroundColor: AppColors.white,
-            ),
-            child: Text(l10n.common_remove),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    final success = await ref
-        .read(memberNotifierProvider.notifier)
-        .removeMember(widget.projectId, member.userId);
-
-    if (!mounted) return;
-
-    if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.projectSettings_memberRemoved)),
-      );
-    } else {
-      final error = ref.read(memberNotifierProvider).error;
-      showErrorSnackBar(
-        context,
-        error ?? l10n.projectSettings_memberRemoveFailed,
-      );
-    }
-  }
-
-  /// Opens the recordings list narrowed to [kind] (ENG-381).
-  ///
-  /// Settings can be opened for any project in the list, but the recordings
-  /// list only ever reads the active one, so pushing straight there from
-  /// another project's settings would answer with the wrong project's
-  /// recordings. The switch happens first, and only when it is needed.
-  ///
-  /// The code travels as a query parameter rather than as `extra`: go_router's
-  /// own documentation warns against `extra`, and it is dropped on a back
-  /// navigation, which would silently widen the list.
-  ///
-  /// A failed switch stops here rather than pushing anyway: the list reads the
-  /// active project, so navigating would answer with another project's
-  /// recordings. Nothing else would notice — the caller's type is
-  /// `void Function(PendencyKind)`, so the Future is dropped and the tap would
-  /// simply do nothing.
-  Future<void> _openPendencyFilter(PendencyKind kind) async {
-    final project = _project;
-    if (project == null) return;
-
-    final active = ref.read(projectNotifierProvider).activeProject;
-    if (active?.id != project.id) {
-      try {
-        await ref
-            .read(projectNotifierProvider.notifier)
-            .setActiveProject(project);
-      } on Exception catch (e, st) {
-        ref.read(errorReporterProvider).reportError(e, st);
-        if (!mounted) return;
-        showErrorSnackBar(context, e);
-        return;
-      }
-    }
-    if (!mounted) return;
-    unawaited(
-      context.push<void>('/recordings?reviewFlag=${reviewFlagCodeFor(kind)}'),
-    );
-  }
-
-  Future<void> _showInviteDialog() async {
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (_) => InviteDialog(projectId: widget.projectId),
-    );
+  Future<void> _invite() async {
+    final result = await showInviteSheet(context, projectId: widget.projectId);
 
     if (result == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).projectSettings_inviteSent,
-          ),
-        ),
+      showQuickNotice(
+        context,
+        AppLocalizations.of(context).projectSettings_inviteSent,
       );
       unawaited(
         ref
@@ -306,238 +157,225 @@ class _ProjectSettingsScreenState extends ConsumerState<ProjectSettingsScreen> {
     }
   }
 
+  void _edit(Project shown) {
+    unawaited(
+      showEditProjectSheet(
+        context,
+        project: shown,
+        onSaved: (name, description) {
+          if (!mounted) return;
+          setState(
+            () => _project = (_project ?? shown).withDetails(
+              name: name,
+              description: description,
+            ),
+          );
+          if (_asking) unawaited(_loadProject());
+        },
+      ),
+    );
+  }
+
+  Widget _backRow(BuildContext context, {bool wide = false}) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: 4, vertical: wide ? 0 : 4),
+    child: SizedBox(
+      height: 48,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: RoundButton.sign(
+          sign: Sign.back,
+          semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () => popOrGo(context, '/home'),
+          size: RoundButtonSize.small,
+          tone: RoundButtonTone.resting,
+        ),
+      ),
+    ),
+  );
+
+  Widget _noInternet(BuildContext context, bool wide) {
+    final l10n = AppLocalizations.of(context);
+    final empty = EmptyState.sign(
+      sign: Sign.offline,
+      tone: EmptyTone.failed,
+      title: l10n.projectSettings_noInternet,
+      description: l10n.projectSettings_noInternetDescription,
+      padding: const EdgeInsets.fromLTRB(26, 0, 26, 60),
+      titleGap: 20,
+      action: AppButton(
+        label: l10n.common_retry,
+        sign: Sign.again,
+        tone: HandCutButtonTone.quiet,
+        size: HandCutButtonSize.small,
+        onPressed: _askServer,
+      ),
+    );
+    if (wide) {
+      return WidePageSides(
+        builder: (context, start, end) => ListView(
+          padding: projectWidePadding(start, end),
+          children: [
+            _backRow(context, wide: true),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 560),
+              child: empty,
+            ),
+          ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+          child: _backRow(context),
+        ),
+        Expanded(child: empty),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final syncState = ref.watch(syncNotifierProvider);
     final l10n = AppLocalizations.of(context);
+    final isManager = ref.watch(canManageProjectProvider(widget.projectId));
+    final projects = ref.watch(projectNotifierProvider);
+    final shown = _project ?? _heldIn(projects.projects);
+    final noInternet =
+        shown == null &&
+        (projects.cacheRead || projects.lastFetched != null) &&
+        ref.watch(
+          syncNotifierProvider.select(
+            (s) => s.connectivityKnown && !s.isOnline,
+          ),
+        );
+    final loadingTeam = ref.watch(
+      memberNotifierProvider.select((s) => s.isLoading),
+    );
+
+    final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
+    final loadingColumns =
+        wide &&
+        (ref.watch(
+              projectStorytellersNotifierProvider.select((s) => s.isLoading),
+            ) ||
+            ref.watch(statsNotifierProvider.select((s) => s.isLoading)));
+    final failed = shown == null && _failed;
+    final parts = [
+      _backRow(context, wide: wide),
+      SizedBox(height: wide ? 10 : 18),
+      if (failed)
+        HomeNotLoaded(onRetry: _askServer)
+      else ...[
+        if (shown == null) ...[
+          const ProjectStillHead(),
+          SizedBox(height: wide ? 22 : 18),
+          ProjectStillNumbers(wide: wide),
+        ] else
+          ..._held(context, l10n, shown, isManager, wide),
+        SizedBox(height: wide ? 22 : SpacingScale.s28),
+        MemberList(
+          projectId: widget.projectId,
+          canManage: isManager,
+          onInvite: _invite,
+        ),
+      ],
+    ];
 
     ref.listen(syncNotifierProvider.select((s) => s.isOnline), (prev, next) {
       if (next && prev == false) _fetchAll();
     });
 
-    final memberState = ref.watch(memberNotifierProvider);
-    final memberCount = memberState.members.isNotEmpty
-        ? memberState.members.length
-        : _project?.memberCount ?? 0;
-
-    if (_project == null) {
-      final isOffline = !syncState.isOnline;
-      return Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(LucideIcons.arrowLeft),
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/projects');
-              }
-            },
-          ),
-          title: Text(l10n.projectSettings_title),
-        ),
-        body: isOffline
-            ? EmptyState(
-                icon: LucideIcons.wifiOff,
-                title: l10n.projectSettings_offlineTitle,
-                description: l10n.projectSettings_offlineDescription,
-              )
-            : const Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    final detailsColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (_isManager) ...[
-          Text(
-            l10n.projectSettings_details,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s12),
-          TextFormField(
-            controller: _nameController,
-            decoration: InputDecoration(
-              labelText: l10n.project_projectName,
-              prefixIcon: const Icon(LucideIcons.folderOpen, size: 18),
-            ),
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return l10n.project_projectNameRequired;
-              }
-              return null;
-            },
-            onChanged: (_) => _onFieldChanged(),
-          ),
-          const SizedBox(height: SpacingScale.s12),
-          TextFormField(
-            controller: _descriptionController,
-            decoration: InputDecoration(
-              labelText: l10n.project_description,
-              prefixIcon: const Icon(LucideIcons.fileText, size: 18),
-              alignLabelWithHint: true,
-            ),
-            maxLines: 3,
-            onChanged: (_) => _onFieldChanged(),
-          ),
-          const SizedBox(height: SpacingScale.s16),
-          AnimatedOpacity(
-            opacity: _isEdited ? 1.0 : 0.0,
-            duration: DurationScale.ms200,
-            child: SizedBox(
-              height: 44,
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _isEdited && !_isSaving ? _save : null,
-                icon: _isSaving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.white,
-                        ),
-                      )
-                    : const Icon(LucideIcons.save, size: 16),
-                label: Text(
-                  _isSaving
-                      ? l10n.projectSettings_saving
-                      : l10n.projectSettings_saveChanges,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-
-    final teamColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              l10n.projectSettings_team,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.2,
-              ),
-            ),
-            if (_isManager)
-              TextButton.icon(
-                onPressed: _showInviteDialog,
-                icon: const Icon(LucideIcons.userPlus, size: 15),
-                label: Text(l10n.common_invite),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: SpacingScale.s12,
-                    vertical: SpacingScale.s8,
+    return PageName(
+      location: '/project/${widget.projectId}/settings',
+      name: shown?.name,
+      child: UpdatingLine(
+        checking: _asking || loadingTeam || loadingColumns,
+        child: Scaffold(
+          body: SafeArea(
+            child: noInternet
+                ? _noInternet(context, wide)
+                : wide && !failed
+                ? ProjectWideColumns(projectId: widget.projectId, parts: parts)
+                : WidePageSides(
+                    builder: (context, start, end) => ListView(
+                      padding: wide
+                          ? projectWidePadding(start, end)
+                          : const EdgeInsets.fromLTRB(
+                              16,
+                              6,
+                              16,
+                              SpacingScale.s48,
+                            ),
+                      children: parts,
+                    ),
                   ),
-                  textStyle: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: SpacingScale.s8),
-        MemberList(
-          projectId: widget.projectId,
-          onRemove: _isManager ? _confirmRemoveMember : null,
-        ),
-        const SizedBox(height: SpacingScale.s16),
-        OutlinedButton.icon(
-          onPressed: () =>
-              context.push('/project/${widget.projectId}/storytellers'),
-          icon: const Icon(LucideIcons.users, size: 16),
-          label: Text(l10n.storyteller_manageAction),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(44),
           ),
-        ),
-      ],
-    );
-
-    return Scaffold(
-      body: Form(
-        key: _formKey,
-        child: CustomScrollView(
-          slivers: [
-            ProjectSettingsHeader(
-              project: _project!,
-              memberCount: memberCount,
-              onBack: () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go('/projects');
-                }
-              },
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                SpacingScale.s20,
-                SpacingScale.s20,
-                SpacingScale.s20,
-                SpacingScale.s40,
-              ),
-              sliver: SliverLayoutBuilder(
-                builder: (context, constraints) {
-                  final isWide = constraints.crossAxisExtent >= 700;
-
-                  if (isWide) {
-                    return SliverToBoxAdapter(
-                      child: Column(
-                        children: [
-                          ProjectSettingsStatsSection(
-                            project: _project!,
-                            memberCount: memberCount,
-                            storytellerCount: _project!.storytellerCount,
-                            stats: _stats,
-                            onPendencyTap: _openPendencyFilter,
-                          ),
-                          const SizedBox(height: SpacingScale.s28),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: detailsColumn),
-                              const SizedBox(width: SpacingScale.s32),
-                              Expanded(child: teamColumn),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-
-                  return SliverList(
-                    delegate: SliverChildListDelegate([
-                      ProjectSettingsStatsSection(
-                        project: _project!,
-                        memberCount: memberCount,
-                        storytellerCount: _project!.storytellerCount,
-                        stats: _stats,
-                        onPendencyTap: _openPendencyFilter,
-                      ),
-                      if (_isManager) ...[
-                        const SizedBox(height: SpacingScale.s28),
-                        detailsColumn,
-                      ],
-                      const SizedBox(height: SpacingScale.s28),
-                      teamColumn,
-                    ]),
-                  );
-                },
-              ),
-            ),
-          ],
         ),
       ),
     );
+  }
+
+  List<Widget> _held(
+    BuildContext context,
+    AppLocalizations l10n,
+    Project project,
+    bool isManager,
+    bool wide,
+  ) {
+    return [
+      ProjectPageHead(project: project, wide: wide),
+      if (isManager) ...[
+        SizedBox(height: wide ? SpacingScale.s12 : SpacingScale.s4),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              label: l10n.projectSettings_edit,
+              sign: Sign.pencil,
+              tone: HandCutButtonTone.quiet,
+              size: HandCutButtonSize.small,
+              onPressed: () => _edit(project),
+            ),
+          ),
+        ),
+      ],
+      SizedBox(height: wide ? 22 : 18),
+      ProjectNumbers(
+        wide: wide,
+        project: project,
+        withoutRecord: _stats?.recordingsWithReviewFlags,
+        waiting: _asking,
+        unknown: _numbersUnknown,
+        onIncomplete: () => unawaited(
+          openWithProjectActive(
+            context,
+            ref,
+            project,
+            '/recordings?view=missing',
+            backTo: ['/project/${project.id}/settings'],
+            beforeOpen: _showEveryMissing,
+          ),
+        ),
+      ),
+      if (!wide) ...[
+        const SizedBox(height: 18),
+        ProjectDoors(
+          storytellerCount: _numbersUnknown ? null : project.storytellerCount,
+          onStorytellers: () => openScreen<void>(
+            context,
+            ref,
+            '/project/${widget.projectId}/storytellers',
+          ),
+          onHours: () => openScreen<void>(
+            context,
+            ref,
+            '/project/${widget.projectId}/hours',
+          ),
+        ),
+      ],
+    ];
   }
 }

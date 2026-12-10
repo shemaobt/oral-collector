@@ -20,7 +20,7 @@ Path: @/lib/features/sync/data/services
 - Pending work comes from the recording feature: services here read
   `localRecordingRepositoryProvider`
   ([/lib/features/recording/data/repositories/local_recording_repository.dart](../../../recording/data/repositories/local_recording_repository.dart))
-  to enumerate `getPendingUploads` and to flip rows
+  to enumerate `getPendingUploadsOf` and to flip rows
   `uploading` / `uploaded` / `failed`. The actual queue walk lives in the
   `SyncEngine` ([/lib/features/sync/domain/repositories/sync_engine.dart](../../domain/repositories/sync_engine.dart)),
   which drains that list **in the order the repository returns it** —
@@ -53,6 +53,23 @@ Path: @/lib/features/sync/data/services
 
 ### Core Implementation
 
+- `unownedPendingClaimProvider` (ENG-3299) gives every pending item with no
+  owner to whoever is signed in, at the app's opening and at each sign-in: a
+  recording not on the server (`userId`), any recording session (`userId`), a
+  storyteller not yet sent (`createdByUserId`) and a pending edit
+  (`metadataEditedByUserId`). Each kind's `claimUnowned` writes only rows whose
+  owner is `null`, so an owned item never changes hands, and a recording the
+  server holds (`uploaded` / `verified`) keeps its author. Nobody signed in
+  writes nothing. `main.dart` keeps it alive with `listenManual` and reports a
+  failed claim.
+- The same step then hands the signed-in person's `failed_exhausted`
+  recordings back to the queue with a fresh retry budget (ENG-3301). Before
+  ENG-3300 a pass with nobody, or somebody else, signed in parked pending
+  recordings there, and the app stores no cause that tells those apart. It
+  runs once per sign-in or opening, never per pass, so a recording that
+  spends its budget again stays parked until the next sign-in. Refusals with
+  a known cause (`failed_conflict`, `failed_refused_*`, `failed_description`)
+  are left alone: resending would be refused the same way.
 - `UploadForegroundService.start` calls `FlutterForegroundTask.init` before
   every start because recording and upload use different notification
   channels (`upload_foreground` vs `recording_foreground`); the active
@@ -72,6 +89,10 @@ Path: @/lib/features/sync/data/services
   the arbiter, it is safe in any ordering relative to recording taking over:
   if recording already owns the service, the upload release no-ops rather
   than killing the recording notification.
+- `SyncNotifier.processQueue` does nothing while a recording is in course or
+  paused: a minimised recording can reach the list, whose refresh would
+  otherwise take the recording's foreground service and then stop it
+  (ENG-3123). The coordinator's resume runs the queue once recording ends.
 - The transport itself (`resumable_upload_service.dart`,
   `upload_downloader.dart`) validates CRC32C and resumes from the saved GCS
   offset; the foreground service / Live Activity are lifecycle and UI
@@ -127,6 +148,17 @@ Path: @/lib/features/sync/data/services
   no-cleartext-PUT invariant whose policy and rationale live in
   [/lib/core/network/docs.md](../../../../core/network/docs.md); the
   config/contract half throws instead.
+
+- **A transfer that lost the connection says so (ENG-3380).** The uploaders
+  set `UploadResult.lostConnection` when no answer came back (socket, client
+  or timeout error; `TaskConnectionException` on iOS), and the service
+  carries it out as `ResumableUploadResult.failedForNetwork`; the engine then
+  stores the stop cause `noNetwork`. A 403 from the app's server on the
+  upload address or session throws `UploadAddressRefused` (stored as
+  «the project refused», still retried); a 403 from the storage itself is a
+  plain failed transfer. `_requestResumableSession` returns `null` only for a
+  malformed answer and lets transport errors through, so the engine's
+  `guard()` classifies them; the retry decision is the same either way.
 
 - **A malformed upload-response body now also fails closed instead of crashing
   (ENG-153).** The transport reads the server's `upload_url` / `session_uri` /

@@ -1,5 +1,8 @@
 abstract class SyncEngine {
   bool get isProcessing;
+
+  /// When the last recording this engine sent reached the project.
+  DateTime? get lastSentAt;
   Future<void> processQueue({
     bool deleteAfterUpload = false,
     bool wifiOnly = false,
@@ -22,5 +25,11 @@ abstract class SyncEngine {
     bool deleteAfterUpload = false,
     void Function(String recordingId, int bytesSent, int totalBytes)?
     onProgress,
+
+    /// Called once the server has answered about the recording's name, with
+    /// the audio not yet sent.
+    void Function()? onNameAnswered,
   });
+
+  void stopUpload(String recordingId);
 }

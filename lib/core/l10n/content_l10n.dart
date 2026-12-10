@@ -20,10 +20,10 @@ String localizedGenreName(
   // O servidor semeia a sentinela com o nome inglês "Unclassified" e é dono
   // dessa string; só o id é estável, então é por ele que a tradução é escolhida.
   if (id == kUnclassifiedGenreId) return l10n.recording_unclassified;
-  final direct = _genreNames[fallback]?.call(l10n);
-  if (direct != null) return direct;
   final titleCase = _slugToTitleCase(fallback);
-  return _genreNames[titleCase]?.call(l10n) ?? titleCase;
+  final short = (_genreNames[fallback] ?? _genreNames[titleCase])?.call(l10n);
+  if (short == null) return titleCase;
+  return '${short[0].toUpperCase()}${short.substring(1)}';
 }
 
 String localizedGenreDescription(
@@ -55,33 +55,19 @@ String localizedSubcategoryName(
   return titleCase;
 }
 
-String? localizedSubcategoryDescription(
-  AppLocalizations l10n,
-  String name, {
-  required String id,
-}) {
-  // O nome pelo qual esta função procura é o do servidor, e mudá-lo é
-  // prerrogativa dele; o id é a metade estável do contrato, então é por ele que
-  // a descrição da sentinela é escolhida.
-  if (id == kUnclassifiedSubcategoryId) {
-    return l10n.recording_unclassifiedSubcategoryDesc;
-  }
-  final direct = _subcategoryDescriptions[name]?.call(l10n);
-  if (direct != null) return direct;
-
-  final titleCase = _slugToTitleCase(name);
-  return _subcategoryDescriptions[titleCase]?.call(l10n);
-}
+String? localizedSubcategoryDescription(AppLocalizations l10n, String name) =>
+    _subcategoryDescriptions[name]?.call(l10n) ??
+    _subcategoryDescriptions[_slugToTitleCase(name)]?.call(l10n);
 
 String localizedRegisterName(AppLocalizations l10n, String fallback) {
   return _registerNames[fallback]?.call(l10n) ?? fallback;
 }
 
 final _genreNames = <String, String Function(AppLocalizations)>{
-  'Narrative': (l10n) => l10n.genre_narrative,
-  'Poetic / Song': (l10n) => l10n.genre_poeticSong,
-  'Instructional / Regulatory': (l10n) => l10n.genre_instructional,
-  'Oral Discourse': (l10n) => l10n.genre_oralDiscourse,
+  'Narrative': (l10n) => l10n.genre_narrativeShort,
+  'Poetic / Song': (l10n) => l10n.genre_poeticSongShort,
+  'Instructional / Regulatory': (l10n) => l10n.genre_instructionalShort,
+  'Oral Discourse': (l10n) => l10n.genre_oralDiscourseShort,
 };
 
 final _genreDescriptions = <String, String Function(AppLocalizations)>{

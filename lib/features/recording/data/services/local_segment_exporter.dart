@@ -5,6 +5,7 @@ import '../../../../core/platform/ffmpeg_ops.dart' as ffmpeg;
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../domain/audible_gain.dart';
 import '../repositories/local_recording_repository.dart';
+import 'joined_audio_exporter.dart';
 
 /// One kept segment's geometry + per-child taxonomy, resolved by the caller
 /// before any platform IO. Times are in seconds; a boost-only save passes a
@@ -16,6 +17,7 @@ class SegmentExportSpec {
     this.genreOverride,
     this.subcategoryOverride,
     this.registerOverride,
+    this.removed = const [],
   });
 
   final double startSeconds;
@@ -23,6 +25,20 @@ class SegmentExportSpec {
   final String? genreOverride;
   final String? subcategoryOverride;
   final String? registerOverride;
+  final List<KeptRange> removed;
+
+  List<KeptRange> get kept {
+    final pieces = <KeptRange>[];
+    var from = startSeconds;
+    for (final r in removed) {
+      pieces.add(KeptRange(startSeconds: from, endSeconds: r.startSeconds));
+      from = r.endSeconds;
+    }
+    return pieces..add(KeptRange(startSeconds: from, endSeconds: endSeconds));
+  }
+
+  double get keptSeconds =>
+      kept.fold(0, (sum, r) => sum + r.endSeconds - r.startSeconds);
 }
 
 /// Bundles the per-call inputs to [exportLocalSegments] (everything the caller
@@ -98,7 +114,7 @@ Future<List<SplitSegmentSpec>> exportLocalSegments(
   final specs = <SplitSegmentSpec>[];
   for (var k = 0; k < keptTotal; k++) {
     final seg = segments[k];
-    final segDuration = seg.endSeconds - seg.startSeconds;
+    final segDuration = seg.keptSeconds;
     final outputPath = '$dirPath/split_${now.millisecondsSinceEpoch}_$k.m4a';
 
     final String command;
@@ -107,6 +123,11 @@ Future<List<SplitSegmentSpec>> exportLocalSegments(
           '-y -i "$sourceFilePath" '
           '-af "volume=${gainDb.toStringAsFixed(2)}dB" '
           '-c:a aac -b:a 128k "$outputPath"';
+    } else if (seg.removed.isNotEmpty) {
+      command =
+          '-y -i "$sourceFilePath" '
+          '-filter_complex "${keptRangesFilter(seg.kept, gainDb)}" '
+          '-map "[out]" -c:a aac -b:a 128k "$outputPath"';
     } else if (segmentNeedsReencode(
       segmentSeconds: segDuration,
       gainDb: gainDb,
@@ -131,9 +152,7 @@ Future<List<SplitSegmentSpec>> exportLocalSegments(
     specs.add(
       SplitSegmentSpec(
         id: '${now.millisecondsSinceEpoch}_${k}_${parentGenreId.hashCode}',
-        title: keptTotal == 1
-            ? originalTitle
-            : '$originalTitle (${k + 1}/$keptTotal)',
+        title: originalTitle,
         localFilePath: outputPath,
         durationSeconds: segDuration,
         fileSizeBytes: fileSize,

@@ -13,15 +13,13 @@ import 'package:oral_collector/l10n/app_localizations.dart';
 
 const double _kWidth = 400;
 
-/// Monta o widget com a duração e o zoom dados, realimentando as emissões no
+/// Monta o widget com a duração dada, realimentando as emissões no
 /// próprio `splitPoints` — é assim que a tela real se comporta (o notifier
 /// devolve a lista nova e o widget reconstrói).
 Widget _harness({
   required Duration totalDuration,
   required List<double> initialSplits,
   required List<List<double>> emissions,
-  double zoom = 1.0,
-  double panFraction = 0.0,
   List<ExcludedRange> excludedRanges = const [],
 }) {
   var splits = initialSplits;
@@ -38,8 +36,6 @@ Widget _harness({
               splitPoints: splits,
               excludedRanges: excludedRanges,
               totalDuration: totalDuration,
-              zoom: zoom,
-              panFraction: panFraction,
               onSplitPointsChanged: (next) {
                 emissions.add(next);
                 setInner(() => splits = next);
@@ -57,17 +53,11 @@ Rect _waveformRect(WidgetTester tester) {
   return box.localToGlobal(Offset.zero) & box.size;
 }
 
-/// Ponto na tela correspondente a [seconds] da gravação, respeitando zoom/pan.
-Offset _atSeconds(
-  WidgetTester tester,
-  Duration total,
-  double seconds, {
-  double zoom = 1.0,
-  double panFraction = 0.0,
-}) {
+/// Ponto na tela correspondente a [seconds] da gravação.
+Offset _atSeconds(WidgetTester tester, Duration total, double seconds) {
   final rect = _waveformRect(tester);
   final fullFraction = seconds / (total.inMilliseconds / 1000.0);
-  final localX = (fullFraction - panFraction) * zoom * rect.width;
+  final localX = fullFraction * rect.width;
   return Offset(rect.left + localX, rect.center.dy);
 }
 
@@ -245,38 +235,6 @@ void main() {
   );
 
   testWidgets(
-    'com zoom suficiente, um corte a meio segundo de outro corte é aceito',
-    (tester) async {
-      // Numa gravação de 33 s a 400 dp e zoom 8, meio segundo vale ~48 px —
-      // mais que o raio de toque da alça (36 px), então o toque longo cai fora
-      // do marcador vizinho e exercita a cláusula de vizinhança de verdade.
-      const zoom = 8.0;
-      const pan = 0.4375;
-      final emissions = <List<double>>[];
-      await tester.pumpWidget(
-        _harness(
-          totalDuration: thirtyThree,
-          initialSplits: const [0.5],
-          emissions: emissions,
-          zoom: zoom,
-          panFraction: pan,
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.longPressAt(
-        _atSeconds(tester, thirtyThree, 17.0, zoom: zoom, panFraction: pan),
-      );
-      await tester.pumpAndSettle();
-
-      expect(emissions, hasLength(1));
-      final added = emissions.single.where((p) => p != 0.5).toList();
-      expect(added, hasLength(1));
-      expect(_seconds(added.single, thirtyThree), closeTo(17.0, 0.1));
-    },
-  );
-
-  testWidgets(
     'toque longo a 100 ms da borda de um trecho excluído não cria corte',
     (tester) async {
       final emissions = <List<double>>[];
@@ -387,8 +345,6 @@ void main() {
       await tester.pumpWidget(
         _harness(
           totalDuration: total,
-          zoom: 4.0,
-          panFraction: 0.2,
           initialSplits: const [0.3, 0.8],
           emissions: emissions,
           excludedRanges: const [
@@ -399,8 +355,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final from = _atSeconds(tester, total, 3.0, zoom: 4.0, panFraction: 0.2);
-      final to = _atSeconds(tester, total, 3.2, zoom: 4.0, panFraction: 0.2);
+      final from = _atSeconds(tester, total, 3.0);
+      final to = _atSeconds(tester, total, 3.2);
       await tester.dragFrom(from, to - from);
       await tester.pumpAndSettle();
 
@@ -411,4 +367,31 @@ void main() {
       ]);
     },
   );
+
+  for (final (dragged, to, stop) in [
+    (45.0, 150.0, 134.75),
+    (135.0, 30.0, 45.25),
+  ]) {
+    testWidgets('arrastar o corte de $dragged s para além do vizinho o segura '
+        'a 250 ms dele', (tester) async {
+      final emissions = <List<double>>[];
+      await tester.pumpWidget(
+        _harness(
+          totalDuration: threeMinutes,
+          initialSplits: const [0.25, 0.75],
+          emissions: emissions,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final from = _atSeconds(tester, threeMinutes, dragged);
+      await tester.dragFrom(from, _atSeconds(tester, threeMinutes, to) - from);
+      await tester.pumpAndSettle();
+
+      expect(
+        emissions.last.map((m) => _seconds(m, threeMinutes)),
+        contains(closeTo(stop, 0.01)),
+      );
+    });
+  }
 }

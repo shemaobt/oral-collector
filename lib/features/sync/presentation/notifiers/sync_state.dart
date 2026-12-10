@@ -6,16 +6,13 @@ enum SyncBlockReason { wifiOnly }
 
 class SyncState {
   final bool isOnline;
+  final bool connectivityKnown;
   final int pendingCount;
-
-  /// The uploads alone, for the one surface that shows a number beside the list
-  /// it counts (ENG-422). [pendingCount] is every kind of outstanding work and
-  /// is what the header chip and the profile card read; the upload-queue sheet
-  /// lists uploads, so its number has to be uploads too.
   final int pendingUploadCount;
   final String? uploadingId;
   final int syncProgress;
   final DateTime? lastSyncAt;
+  final DateTime? lastSentAt;
   final bool autoUploadWifiOnly;
   final bool autoRemoveAfterUpload;
   final int totalQueueSizeBytes;
@@ -26,11 +23,13 @@ class SyncState {
 
   const SyncState({
     this.isOnline = false,
+    this.connectivityKnown = false,
     this.pendingCount = 0,
     this.pendingUploadCount = 0,
     this.uploadingId,
     this.syncProgress = 0,
     this.lastSyncAt,
+    this.lastSentAt,
     this.autoUploadWifiOnly = true,
     this.autoRemoveAfterUpload = true,
     this.totalQueueSizeBytes = 0,
@@ -49,11 +48,13 @@ class SyncState {
 
   SyncState copyWith({
     bool? isOnline,
+    bool? connectivityKnown,
     int? pendingCount,
     int? pendingUploadCount,
     String? uploadingId,
     int? syncProgress,
     DateTime? lastSyncAt,
+    DateTime? lastSentAt,
     bool? autoUploadWifiOnly,
     bool? autoRemoveAfterUpload,
     int? totalQueueSizeBytes,
@@ -68,11 +69,13 @@ class SyncState {
   }) {
     return SyncState(
       isOnline: isOnline ?? this.isOnline,
+      connectivityKnown: connectivityKnown ?? this.connectivityKnown,
       pendingCount: pendingCount ?? this.pendingCount,
       pendingUploadCount: pendingUploadCount ?? this.pendingUploadCount,
       uploadingId: clearUploadingId ? null : (uploadingId ?? this.uploadingId),
       syncProgress: syncProgress ?? this.syncProgress,
       lastSyncAt: clearLastSyncAt ? null : (lastSyncAt ?? this.lastSyncAt),
+      lastSentAt: lastSentAt ?? this.lastSentAt,
       autoUploadWifiOnly: autoUploadWifiOnly ?? this.autoUploadWifiOnly,
       autoRemoveAfterUpload:
           autoRemoveAfterUpload ?? this.autoRemoveAfterUpload,

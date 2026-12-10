@@ -14,10 +14,6 @@ void main() {
   late _MockClient client;
   late ProjectRepositoryImpl repo;
 
-  setUpAll(() {
-    registerFallbackValue(<String, dynamic>{});
-  });
-
   setUp(() {
     client = _MockClient();
     repo = ProjectRepositoryImpl(

@@ -6,14 +6,22 @@ import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/observability/error_reporter.dart';
+import '../../../../core/providers/active_project_provider.dart';
+import '../../../project/domain/entities/project.dart';
+import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../data/providers.dart';
+import '../../data/repositories/recording_session_repository.dart'
+    show isContinued;
 import '../../data/services/audio_path_resolver.dart';
 import '../../data/services/recording_finalization_service.dart';
+import '../../data/services/recording_trash.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../../data/services/segment_paths.dart';
 import '../../data/services/session_audio.dart';
+import '../../data/supported_audio_formats.dart';
 import 'recording_session_notifier.dart';
 import 'recording_session_state.dart';
 
@@ -41,6 +49,15 @@ class PendingRecovery {
   final String genreId;
   final String? subcategoryId;
 }
+
+final keptProjectProvider = Provider.family<Project?, String>((ref, id) {
+  final active = ref.watch(activeProjectProvider)?.id;
+  if (id.isEmpty || id == active) return null;
+  return ref
+      .watch(projectNotifierProvider.select((s) => s.projects))
+      .where((p) => p.id == id)
+      .firstOrNull;
+});
 
 final pendingRecoveryProvider = StateProvider<PendingRecovery?>((_) => null);
 
@@ -73,6 +90,8 @@ class InterruptedSessionsNotifier extends Notifier<void> {
       final finalized = session.finalizedAudioPath;
       final resolved = finalized == null
           ? null
+          : ref.read(isWebPlatformProvider)
+          ? finalized
           : await resolveRecordingPath(finalized);
       if (resolved != null) await _deleteFileSafe(resolved);
       await _cleanupOrphanedSegments(session.id, const <String>{});
@@ -86,6 +105,67 @@ class InterruptedSessionsNotifier extends Notifier<void> {
       }
     }
     await ref.read(recoveryCoordinatorProvider).refresh();
+  }
+
+  Future<void> settleSendOf(String audioKey) async {
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    for (final kept in await sessions.findKeptByAudio(audioKey)) {
+      await sessions.markRecovered(kept.id);
+    }
+    await ref.read(recoveryCoordinatorProvider).refresh();
+  }
+
+  Future<void> putInTrash(String sessionId) async {
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    if (ref.read(isWebPlatformProvider)) {
+      await sessions.markDiscarded(sessionId);
+    } else {
+      await RecordingTrash.putRecordingInTrash(sessions, sessionId);
+    }
+    await ref.read(recoveryCoordinatorProvider).refresh();
+  }
+
+  Future<bool> giveBack(String sessionId) async {
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    final bool given;
+    if (ref.read(isWebPlatformProvider)) {
+      final key = await ref
+          .read(recordingSessionNotifierProvider.notifier)
+          .discardedWebAudio(sessionId);
+      given = key != null && await ref.read(fileExistsProvider)(key);
+      if (given) await sessions.markCrashed(sessionId);
+    } else {
+      given = await RecordingTrash.giveBackRecording(sessions, sessionId);
+    }
+    await ref.read(recoveryCoordinatorProvider).refresh();
+    return given;
+  }
+
+  Future<void> letGo(List<String> sessionIds) async {
+    final recording = ref.read(recordingSessionNotifierProvider.notifier);
+    await Future.wait([
+      for (final id in sessionIds) recording.forgetDiscarded(id),
+    ]);
+  }
+
+  Future<List<String>> audioOf(String sessionId) async {
+    final sessions = ref.read(recordingSessionRepositoryProvider);
+    final session = await sessions.getById(sessionId);
+    if (session == null) return const [];
+    if (ref.read(isWebPlatformProvider)) {
+      return [?session.finalizedAudioPath];
+    }
+    final finished = isContinued(session)
+        ? null
+        : await resolveRecordingPath(session.finalizedAudioPath ?? '');
+    if (finished != null) return [finished];
+    return resolveSegmentPaths(sessions.decodeSegmentPaths(session));
+  }
+
+  Future<void> discardAll(List<String> sessionIds) async {
+    for (final id in sessionIds) {
+      await discard(id);
+    }
   }
 
   /// Parks a finished recording the person walked away from without saving,
@@ -112,16 +192,22 @@ class InterruptedSessionsNotifier extends Notifier<void> {
 
   Future<RecordingResult?> save(String sessionId) async {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
-    final session = await sessionRepo.getById(sessionId);
-    if (session == null) return null;
+    final stored = await sessionRepo.getById(sessionId);
+    if (stored == null) return null;
+    final userId = ref.read(authNotifierProvider).currentUser?.id;
+    if (userId == null || stored.userId != userId) return null;
 
     // Pelo provider, não por `kIsWeb`: um ramo decidido pela constante de
     // compilação é, por construção, um ramo que nenhum teste na VM percorre —
     // foi assim que o caso da fatia 2 ficou verde afirmando algo que no
     // navegador era falso (ENG-519, fatia 3).
-    if (ref.read(isWebPlatformProvider)) return _saveWeb(session);
+    if (ref.read(isWebPlatformProvider)) return _saveWeb(stored);
+    final session = await ref
+        .read(recoveryCoordinatorProvider)
+        .attachUnlistedSegments(stored);
 
-    final finished = await _finishedAudio(session);
+    final continued = isContinued(session);
+    final finished = continued ? null : await _finishedAudio(session);
     if (finished != null) return finished;
 
     // Resolvidos pelo mesmo critério da âncora: depois de o contêiner mudar de
@@ -142,6 +228,9 @@ class InterruptedSessionsNotifier extends Notifier<void> {
       return null;
     }
 
+    final head = continued
+        ? await resolveRecordingPath(session.finalizedAudioPath!)
+        : null;
     FinalizationOutcome? outcome;
     try {
       outcome = await ref
@@ -153,6 +242,7 @@ class InterruptedSessionsNotifier extends Notifier<void> {
               milliseconds: (session.totalDurationSeconds * 1000).round(),
             ),
             deleteSources: false,
+            finishedHead: head,
           );
     } catch (e, st) {
       _log.severe('finalize failed for ${session.id}', e, st);
@@ -161,6 +251,18 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     if (outcome == null) {
       await ref.read(recoveryCoordinatorProvider).refresh();
       return null;
+    }
+    if (head != null) {
+      final joined = outcome.result;
+      await sessionRepo.keepJoined(
+        session.id,
+        filePath: joined.filePath,
+        durationSeconds: joined.durationSeconds,
+      );
+      for (final source in {head, ...validPaths}..remove(joined.filePath)) {
+        await _deleteFileSafe(source);
+      }
+      await ref.read(recoveryCoordinatorProvider).refresh();
     }
 
     // markRecovered + segment cleanup are deferred to confirmRecovery(), which
@@ -189,7 +291,7 @@ class InterruptedSessionsNotifier extends Notifier<void> {
         durationSeconds:
             session.finalizedDurationSeconds ?? session.totalDurationSeconds,
         sessionId: session.id,
-        format: _formatOfKey(anchor),
+        format: audioFormatOfKey(anchor),
       );
     }
 
@@ -198,15 +300,6 @@ class InterruptedSessionsNotifier extends Notifier<void> {
         .markDiscarded(session.id);
     await ref.read(recoveryCoordinatorProvider).refresh();
     return null;
-  }
-
-  /// O formato vem da extensão da chave, que a captura escreveu (`webm` hoje,
-  /// ver `_stopWeb`). Ele viaja até o MIME do upload, então errar aqui é
-  /// rotular o arquivo errado no servidor.
-  String _formatOfKey(String key) {
-    final extension = p.extension(key);
-    if (extension.length <= 1) return 'webm';
-    return extension.substring(1).toLowerCase();
   }
 
   /// The audio this session already finished, when the row points at a file
@@ -246,19 +339,20 @@ class InterruptedSessionsNotifier extends Notifier<void> {
   }) async {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
     final session = await sessionRepo.getById(sessionId);
-    if (session != null) {
-      for (final p in sessionRepo.decodeSegmentPaths(session)) {
-        if (p != keepPath) await _deleteFileSafe(p);
-      }
-    }
     // [keepPath] is the finalized recording, so the row can point at it
     // (ENG-420) instead of leaving a recovered session that finished with
-    // audio look identical to one that never finalized.
+    // audio look identical to one that never finalized. It points there before
+    // any source goes: a source may be a finished recording's only copy.
     await sessionRepo.recoverWithFinalizedAudio(
       sessionId,
       filePath: keepPath,
       durationSeconds: durationSeconds,
     );
+    if (session != null) {
+      for (final p in sessionRepo.decodeSegmentPaths(session)) {
+        if (p != keepPath) await _deleteFileSafe(p);
+      }
+    }
     await ref.read(recoveryCoordinatorProvider).refresh();
   }
 
@@ -268,10 +362,10 @@ class InterruptedSessionsNotifier extends Notifier<void> {
   /// **The criterion is the session's declared list, never the index in the
   /// file name** (ENG-531). The old rule — delete everything above
   /// `lastSegmentIndex` — assumed the recorded counter and the names move
-  /// together, and they do not: `_repairInFlightSegments` attaches the orphans
-  /// it finds by *incrementing* the counter rather than reading the name's
-  /// index, so a single unrepairable file in the middle leaves every later
-  /// name above the counter. The segment the repair had just accepted then
+  /// together, and they did not: before ENG-3382 `_repairInFlightSegments`
+  /// attached the orphans it found by *incrementing* the counter rather than
+  /// reading the name's index, so a single unrepairable file in the middle
+  /// left every later name above the counter. The segment the repair had just accepted then
   /// landed in the deletion range and was erased by the same flow that
   /// accepted it. The declared list is the truth about what belongs to the
   /// session; the index was a guess.

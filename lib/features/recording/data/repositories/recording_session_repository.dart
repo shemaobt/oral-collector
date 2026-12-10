@@ -1,8 +1,18 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../../core/database/app_database.dart';
+
+bool isContinued(RecordingSession session) {
+  final anchor = session.finalizedAudioPath;
+  if (anchor == null) return false;
+  final segments = jsonDecode(session.segmentPathsJson);
+  return segments is List &&
+      segments.isNotEmpty &&
+      p.basename('${segments.first}') == p.basename(anchor);
+}
 
 class RecordingSessionRepository {
   final AppDatabase _db;
@@ -25,10 +35,35 @@ class RecordingSessionRepository {
     )..where((t) => t.status.equals('active'))).get();
   }
 
-  Future<List<RecordingSession>> findCrashedSessions() {
+  Future<List<RecordingSession>> findCrashedSessions(
+    String userId, {
+    String? activeProjectId,
+  }) {
+    final audio = _db.recordingSessions.finalizedAudioPath;
+    final stopped = _db.selectOnly(_db.localRecordings)
+      ..addColumns([_db.localRecordings.localFilePath])
+      ..where(
+        _db.localRecordings.uploadStatus.equals('web_uploading') &
+            _db.localRecordings.userId.equals(userId) &
+            _db.localRecordings.projectId.equals(activeProjectId ?? ''),
+      );
     return (_db.select(_db.recordingSessions)
-          ..where((t) => t.status.equals('crashed'))
+          ..where(
+            (t) =>
+                t.status.equals('crashed') &
+                t.userId.equals(userId) &
+                (audio.isNull() | audio.isNotInQuery(stopped)),
+          )
           ..orderBy([(t) => OrderingTerm.desc(t.startedAt)]))
+        .get();
+  }
+
+  Future<List<RecordingSession>> findKeptByAudio(String audioKey) {
+    return (_db.select(_db.recordingSessions)..where(
+          (t) =>
+              t.status.equals('crashed') &
+              t.finalizedAudioPath.equals(audioKey),
+        ))
         .get();
   }
 
@@ -173,10 +208,57 @@ class RecordingSessionRepository {
     await _setStatus(sessionId, 'discarded');
   }
 
+  Future<void> restoreStatus(String sessionId, String status) async {
+    await _setStatus(sessionId, status);
+  }
+
+  Future<void> restore(RecordingSession session) async {
+    await _db.update(_db.recordingSessions).replace(session);
+  }
+
+  Future<void> keepJoined(
+    String sessionId, {
+    required String filePath,
+    required double durationSeconds,
+  }) async {
+    await (_db.update(
+      _db.recordingSessions,
+    )..where((t) => t.id.equals(sessionId))).write(
+      RecordingSessionsCompanion(
+        finalizedAudioPath: Value(filePath),
+        finalizedDurationSeconds: Value(durationSeconds),
+        segmentPathsJson: const Value('[]'),
+        totalDurationSeconds: Value(durationSeconds),
+        lastSegmentIndex: const Value(-1),
+      ),
+    );
+  }
+
+  Future<void> continueFrom(
+    String sessionId,
+    List<String> segmentPaths,
+    double durationSeconds,
+  ) async {
+    await (_db.update(
+      _db.recordingSessions,
+    )..where((t) => t.id.equals(sessionId))).write(
+      RecordingSessionsCompanion(
+        segmentPathsJson: Value(jsonEncode(segmentPaths)),
+        totalDurationSeconds: Value(durationSeconds),
+        lastSegmentIndex: Value(segmentPaths.length - 1),
+      ),
+    );
+  }
+
   Future<void> _setStatus(String sessionId, String status) async {
     await (_db.update(_db.recordingSessions)
           ..where((t) => t.id.equals(sessionId)))
         .write(RecordingSessionsCompanion(status: Value(status)));
+  }
+
+  Future<void> claimUnowned(String userId) async {
+    await (_db.update(_db.recordingSessions)..where((t) => t.userId.isNull()))
+        .write(RecordingSessionsCompanion(userId: Value(userId)));
   }
 
   Future<void> deleteSession(String sessionId) async {

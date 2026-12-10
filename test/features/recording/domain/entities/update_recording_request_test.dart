@@ -3,6 +3,12 @@ import 'package:oral_collector/features/recording/domain/entities/update_recordi
 
 void main() {
   group('UpdateRecordingRequest.toJson', () {
+    test('clearing the register sends it as an explicit null', () {
+      expect(const UpdateRecordingRequest(clearRegister: true).toJson(), {
+        'register_id': null,
+      });
+    });
+
     test('omits every field when nothing is set', () {
       expect(const UpdateRecordingRequest().toJson(), isEmpty);
     });
@@ -87,11 +93,10 @@ void main() {
       });
     });
 
-    test('keeps an empty storyteller id as an explicit value', () {
-      // setStoryteller(... ?? '') clears the storyteller with an empty string,
-      // which must reach the wire because it is not null.
+    test('sends an empty storyteller id as the null that clears it', () {
+      // The server validates any other value as an id and answers 404 to ''.
       expect(const UpdateRecordingRequest(storytellerId: '').toJson(), {
-        'storyteller_id': '',
+        'storyteller_id': null,
       });
     });
 

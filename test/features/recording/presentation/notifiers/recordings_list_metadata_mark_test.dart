@@ -32,6 +32,9 @@ import 'package:oral_collector/features/project/presentation/notifiers/project_s
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
+import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_flag.dart';
+import 'package:oral_collector/features/recording/domain/entities/review_pendency.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
@@ -41,6 +44,8 @@ import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dar
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../support/signed_in.dart';
 
 class _MockApi extends Mock implements RecordingApiRepository {}
 
@@ -136,6 +141,8 @@ LocalRecordingsCompanion _pendingRow() => LocalRecordingsCompanion.insert(
   uploadStatus: const Value('uploaded'),
   serverId: const Value(_serverId),
   cleaningStatus: const Value('none'),
+  userId: const Value('A'),
+  metadataEditedByUserId: const Value('A'),
   // The shape ENG-403 leaves behind after an edit the server could not be
   // told about: the new title is on the row, and the row remembers it is owed.
   metadataSyncStatus: const Value(MetadataSyncStatus.pending),
@@ -144,10 +151,15 @@ LocalRecordingsCompanion _pendingRow() => LocalRecordingsCompanion.insert(
   ),
 );
 
-ServerRecording _serverCopy({String id = _serverId}) => ServerRecording(
+ServerRecording _serverCopy({
+  String id = _serverId,
+  String genreId = 'genre-1',
+  List<ReviewFlag> reviewFlags = const [],
+}) => ServerRecording(
   id: id,
   projectId: _project.id,
-  genreId: 'genre-1',
+  genreId: genreId,
+  reviewFlags: reviewFlags,
   // The server still holds the name from before the offline rename.
   title: 'Original name',
   durationSeconds: 30,
@@ -166,6 +178,8 @@ Future<void> _pumpUntil(bool Function() done, {int maxTurns = 200}) async {
 }
 
 void main() {
+  setUpAll(() => registerFallbackValue(noRecordingFilter));
+
   late AppDatabase db;
   late LocalRecordingRepository repo;
   late _MockApi api;
@@ -185,11 +199,13 @@ void main() {
         any(),
         offset: any(named: 'offset'),
         limit: any(named: 'limit'),
-        userId: any(named: 'userId'),
-        storytellerId: any(named: 'storytellerId'),
-        reviewFlag: any(named: 'reviewFlag'),
+        filter: any(named: 'filter'),
       ),
     ).thenAnswer((_) async => [_serverCopy()]);
+    when(
+      () => api.countRecordings(any(), anyReviewFlag: true),
+    ).thenAnswer((_) async => 0);
+    when(() => api.countRecordings(any())).thenAnswer((_) async => 0);
 
     connectivity = _MockConnectivity();
     // Online, but on mobile data — which is what arms the Wi-Fi gate.
@@ -203,6 +219,7 @@ void main() {
 
     container = ProviderContainer(
       overrides: [
+        signedInAs('A'),
         appDatabaseProvider.overrideWithValue(db),
         recordingApiRepositoryProvider.overrideWithValue(api),
         connectivityServiceProvider.overrideWithValue(connectivity),
@@ -280,9 +297,7 @@ void main() {
         any(),
         offset: 0,
         limit: any(named: 'limit'),
-        userId: any(named: 'userId'),
-        storytellerId: any(named: 'storytellerId'),
-        reviewFlag: any(named: 'reviewFlag'),
+        filter: any(named: 'filter'),
       ),
     ).thenAnswer((_) async => firstPage);
     when(
@@ -290,9 +305,7 @@ void main() {
         any(),
         offset: 50,
         limit: any(named: 'limit'),
-        userId: any(named: 'userId'),
-        storytellerId: any(named: 'storytellerId'),
-        reviewFlag: any(named: 'reviewFlag'),
+        filter: any(named: 'filter'),
       ),
     ).thenAnswer((_) async => [_serverCopy()]);
 
@@ -360,4 +373,51 @@ void main() {
     expect(sync.syncProgress, 0);
     expect(sync.blockReason, SyncBlockReason.wifiOnly);
   });
+  test(
+    'a classification owed to the server reads as given, not missing',
+    () async {
+      when(
+        () => api.listRecordings(
+          any(),
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+          filter: any(named: 'filter'),
+        ),
+      ).thenAnswer(
+        (_) async => [
+          _serverCopy(
+            id: 'srv-2',
+            genreId: 'unclassified',
+            reviewFlags: const [
+              ReviewFlag(code: 'missing_classification', origin: 'system'),
+            ],
+          ),
+        ],
+      );
+
+      await loadList();
+      await repo.insertRecording(
+        _pendingRow().copyWith(
+          id: const Value('rec-2'),
+          serverId: const Value('srv-2'),
+          genreId: const Value('genre-2'),
+          registerId: const Value('reg-2'),
+          pendingMetadataJson: Value(
+            encodePendingMetadataFields(const {
+              PendingMetadataField.genre,
+              PendingMetadataField.register,
+            }),
+          ),
+        ),
+      );
+      await _pumpUntil(
+        () => whatIsMissing(
+          container
+              .read(recordingsListNotifierProvider)
+              .recordings
+              .firstWhere((r) => r.serverId == 'srv-2'),
+        ).isEmpty,
+      );
+    },
+  );
 }

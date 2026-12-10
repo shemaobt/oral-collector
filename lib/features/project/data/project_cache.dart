@@ -5,6 +5,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/entities/language.dart';
 import '../domain/entities/project.dart';
 
+const activeProjectIdKey = 'active_project_id';
+const _cachedProjectsKey = 'cached_projects';
+const _cachedLanguagesKey = 'cached_languages';
+const _ownerKey = 'cached_projects_owner';
+
+Future<bool> claimSavedProjects(String userId) async {
+  final prefs = await SharedPreferences.getInstance();
+  if (prefs.getString(_ownerKey) == userId) return false;
+  await prefs.remove(_cachedProjectsKey);
+  await prefs.remove(_cachedLanguagesKey);
+  await prefs.remove(activeProjectIdKey);
+  await prefs.setString(_ownerKey, userId);
+  return true;
+}
+
 /// Snapshot of the cached projects + languages. Null from [ProjectCache.read]
 /// means nothing is cached or the cache is unreadable.
 class ProjectCacheSnapshot {
@@ -21,9 +36,6 @@ abstract class ProjectCache {
 }
 
 class SharedPreferencesProjectCache implements ProjectCache {
-  static const _cachedProjectsKey = 'cached_projects';
-  static const _cachedLanguagesKey = 'cached_languages';
-
   @override
   Future<ProjectCacheSnapshot?> read() async {
     final prefs = await SharedPreferences.getInstance();

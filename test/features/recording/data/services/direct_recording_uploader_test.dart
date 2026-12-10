@@ -17,6 +17,8 @@ import 'package:oral_collector/features/recording/data/repositories/local_record
 import 'package:oral_collector/features/recording/data/services/direct_recording_uploader.dart';
 import 'package:oral_collector/features/sync/data/services/resumable_upload_service.dart';
 
+import '../../../../support/sync_engine_api.dart';
+
 class MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
 class MockResumableUploadService extends Mock
@@ -45,6 +47,14 @@ class FakeResumableUploadService extends Fake
   }
 }
 
+class _NoHold implements WebSendsHolder {
+  @override
+  void hold(String id) {}
+
+  @override
+  void release(String id) {}
+}
+
 void main() {
   late MockSecureStorage storage;
   late MockResumableUploadService resumable;
@@ -57,6 +67,12 @@ void main() {
     ).thenAnswer((_) async => 'test-token');
     resumable = MockResumableUploadService();
     repo = MockLocalRecordingRepository();
+    registerFallbackValue(const LocalRecordingsCompanion());
+    when(() => repo.upsertRecording(any())).thenAnswer((_) async {});
+    when(() => repo.deleteRecording(any())).thenAnswer((_) async => true);
+    when(
+      () => repo.updateRecording(any(), any()),
+    ).thenAnswer((_) async => true);
   });
 
   DirectUploadMetadata sampleMeta() => DirectUploadMetadata(
@@ -125,7 +141,9 @@ void main() {
 
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -155,7 +173,9 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -166,28 +186,192 @@ void main() {
     );
   });
 
-  test('a 409 from create is reported as a taken title', () async {
-    final bytes = Uint8List(10);
-    final httpClient = MockClient((request) async {
-      if (request.url.path == '/api/oc/recordings') {
-        return http.Response('title already used', 409);
-      }
-      return http.Response('unexpected', 500);
-    });
-    final auth = AuthenticatedClient(client: httpClient, storage: storage);
-    final uploader = DirectRecordingUploader(
-      client: auth,
-      resumableUploadService: resumable,
-      recordingRepo: repo,
-    );
+  Map<String, dynamic> holder({
+    String userId = 'user-1',
+    String uploadStatus = 'local',
+    String recordedAt = '2026-04-15T10:00:00.000Z',
+    String? gcsUrl,
+    String genreId = 'unclassified',
+    String storytellerId = 'st-1',
+  }) => {
+    'id': 'srv-own',
+    'project_id': 'proj-1',
+    'genre_id': genreId,
+    'subcategory_id': 'unclassified',
+    'storyteller_id': storytellerId,
+    'user_id': userId,
+    'title': 'Web recording',
+    'duration_seconds': 12.3,
+    'file_size_bytes': 10,
+    'format': 'm4a',
+    'gcs_url': gcsUrl,
+    'upload_status': uploadStatus,
+    'cleaning_status': 'none',
+    'recorded_at': recordedAt,
+  };
 
-    await expectLater(
-      uploader.upload(source: sampleSource(bytes), meta: sampleMeta()),
-      throwsA(
-        allOf(isA<ConflictException>(), predicate(isDuplicateRecordingTitle)),
-      ),
-    );
+  MockClient conflictHeldBy(
+    Map<String, dynamic> held,
+    List<String> calls, {
+    List<Object?>? patches,
+    int patchStatus = 200,
+  }) => MockClient((request) async {
+    final path = request.url.path;
+    calls.add('${request.method} $path');
+    if (request.method == 'PATCH' && path == '/api/oc/recordings/srv-own') {
+      patches?.add(jsonDecode(request.body));
+      return http.Response('{}', patchStatus);
+    }
+    if (path == '/api/oc/recordings') {
+      return request.method == 'POST'
+          ? http.Response('title already used', 409)
+          : http.Response(
+              jsonEncode(
+                request.url.queryParameters['upload_status'] ==
+                        held['upload_status']
+                    ? [held]
+                    : [],
+              ),
+              200,
+            );
+    }
+    if (path == '/api/oc/recordings/upload-url') {
+      return http.Response(
+        jsonEncode({
+          'upload_url': 'https://storage.googleapis.com/bucket/object',
+        }),
+        200,
+      );
+    }
+    if (request.method == 'PUT') return http.Response('', 200);
+    if (path == '/api/oc/recordings/srv-own/confirm-upload') {
+      return http.Response('{}', 200);
+    }
+    return http.Response('unexpected', 500);
   });
+
+  DirectRecordingUploader uploaderAgainst(
+    MockClient client, {
+    LocalRecordingRepository? rows,
+  }) {
+    final auth = AuthenticatedClient(client: client, storage: storage);
+    return DirectRecordingUploader(
+      busy: _NoHold(),
+      client: auth,
+      recordingApi: apiRepoFor(auth),
+      resumableUploadService: resumable,
+      recordingRepo: rows ?? repo,
+    );
+  }
+
+  final sameRecording = <String, Map<String, dynamic>>{
+    'local': holder(),
+    'uploading': holder(
+      uploadStatus: 'uploading',
+      recordedAt: '2026-04-16T08:00:00.000Z',
+    ),
+  };
+  for (final MapEntry(key: state, value: held) in sameRecording.entries) {
+    test(
+      'a 409 held by this same recording in $state continues into it',
+      () async {
+        final calls = <String>[];
+
+        final serverId = await uploaderAgainst(
+          conflictHeldBy(held, calls),
+        ).upload(source: sampleSource(Uint8List(10)), meta: sampleMeta());
+
+        expect(serverId, 'srv-own');
+        expect(
+          calls,
+          contains('POST /api/oc/recordings/srv-own/confirm-upload'),
+        );
+        expect(
+          calls.where((c) => c == 'POST /api/oc/recordings'),
+          hasLength(1),
+        );
+        expect(calls.where((c) => c.startsWith('PATCH')), isEmpty);
+      },
+    );
+  }
+
+  final cutAttempt = holder(
+    uploadStatus: 'uploading',
+    genreId: 'g-old',
+    storytellerId: 'st-old',
+  );
+
+  for (final patchStatus in [200, 503, 403, 409]) {
+    test('a continued recording sends this attempt\'s details after its '
+        'audio, answered $patchStatus', () async {
+      final calls = <String>[];
+      final patches = <Object?>[];
+      var told = 0;
+
+      final serverId =
+          await uploaderAgainst(
+            conflictHeldBy(
+              cutAttempt,
+              calls,
+              patches: patches,
+              patchStatus: patchStatus,
+            ),
+          ).upload(
+            source: sampleSource(Uint8List(10)),
+            meta: sampleMeta(),
+            onDetailsNotSaved: () => told++,
+          );
+
+      expect(serverId, 'srv-own');
+      expect(patches.single, {
+        'genre_id': 'unclassified',
+        'storyteller_id': 'st-1',
+      });
+      expect(
+        calls.indexOf('PATCH /api/oc/recordings/srv-own'),
+        greaterThan(
+          calls.indexOf('POST /api/oc/recordings/srv-own/confirm-upload'),
+        ),
+      );
+      expect(calls.where((c) => c.contains('confirm-upload')), hasLength(1));
+      expect(told, patchStatus == 200 ? 0 : 1);
+    });
+  }
+
+  final takenBy = <String, Map<String, dynamic>>{
+    'another person': holder(userId: 'user-2'),
+    'a recording that has audio': holder(
+      uploadStatus: 'uploading',
+      gcsUrl: 'https://storage.googleapis.com/bucket/object',
+    ),
+  };
+  for (final MapEntry(key: who, value: held) in takenBy.entries) {
+    test('a 409 held by $who is reported as a taken title', () async {
+      final calls = <String>[];
+      final auth = AuthenticatedClient(
+        client: conflictHeldBy(held, calls),
+        storage: storage,
+      );
+      final uploader = DirectRecordingUploader(
+        busy: _NoHold(),
+        client: auth,
+        recordingApi: apiRepoFor(auth),
+        resumableUploadService: resumable,
+        recordingRepo: repo,
+      );
+
+      await expectLater(
+        uploader.upload(
+          source: sampleSource(Uint8List(10)),
+          meta: sampleMeta(),
+        ),
+        throwsA(
+          allOf(isA<ConflictException>(), predicate(isDuplicateRecordingTitle)),
+        ),
+      );
+      expect(calls.where((c) => c.contains('confirm-upload')), isEmpty);
+    });
+  }
 
   // ENG-354 regression: a 409 on confirm-upload means the recording is already
   // registered and its bytes are already in GCS. Reporting it as a taken title
@@ -218,7 +402,9 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -244,7 +430,9 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -271,7 +459,9 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -296,7 +486,9 @@ void main() {
       });
       final auth = AuthenticatedClient(client: httpClient, storage: storage);
       final uploader = DirectRecordingUploader(
+        busy: _NoHold(),
         client: auth,
+        recordingApi: apiRepoFor(auth),
         resumableUploadService: resumable,
         recordingRepo: repo,
       );
@@ -330,7 +522,9 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );
@@ -338,6 +532,39 @@ void main() {
     expect(
       () => uploader.upload(source: sampleSource(bytes), meta: sampleMeta()),
       throwsA(isA<Exception>()),
+    );
+  });
+
+  test('a large send that loses the connection says so', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final rows = LocalRecordingRepository(db);
+    final auth = AuthenticatedClient(
+      client: MockClient((request) async {
+        if (request.method == 'PUT') throw http.ClientException('offline');
+        return request.url.path == '/api/oc/recordings'
+            ? http.Response('{"id": "srv-A"}', 201)
+            : http.Response('{"session_uri": "https://gcs.test/s/1"}', 200);
+      }),
+      storage: storage,
+    );
+    final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
+      client: auth,
+      recordingApi: apiRepoFor(auth),
+      resumableUploadService: ResumableUploadService(
+        client: auth,
+        recordingRepo: rows,
+      ),
+      recordingRepo: rows,
+    );
+
+    await expectLater(
+      uploader.upload(
+        source: sampleSource(Uint8List(5 * 1024 * 1024 + 1)),
+        meta: sampleMeta(),
+      ),
+      throwsA(isA<NetworkException>()),
     );
   });
 
@@ -362,7 +589,9 @@ void main() {
 
     final fakeResumable = FakeResumableUploadService();
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: fakeResumable,
       recordingRepo: realRepo,
     );
@@ -399,6 +628,188 @@ void main() {
     expect(await realRepo.getRecordingById('web_srv-A'), isNull);
   });
 
+  test('a small send cut short after the create keeps a row that leads back '
+      'to its stored audio, and one sent leaves none', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final rows = LocalRecordingRepository(db);
+    var putFails = true;
+    final auth = AuthenticatedClient(
+      client: MockClient(
+        (request) async => switch (request.url.path) {
+          '/api/oc/recordings' => http.Response('{"id": "srv-abc"}', 201),
+          '/api/oc/recordings/upload-url' => http.Response(
+            '{"upload_url": "https://storage.googleapis.com/b/o"}',
+            200,
+          ),
+          _ when request.method == 'PUT' => http.Response(
+            '',
+            putFails ? 503 : 200,
+          ),
+          _ => http.Response('{}', 200),
+        },
+      ),
+      storage: storage,
+    );
+    final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
+      client: auth,
+      recordingApi: apiRepoFor(auth),
+      resumableUploadService: resumable,
+      recordingRepo: rows,
+    );
+    FileSource stored() => FileSource.fromBytes(
+      Uint8List(10),
+      name: 'web_record_1.m4a',
+      storageKey: 'web_record_1.m4a',
+    );
+
+    await expectLater(
+      uploader.upload(source: stored(), meta: sampleMeta()),
+      throwsA(isA<Exception>()),
+    );
+    final row = await rows.getRecordingById('web_srv-abc');
+    expect(
+      [row?.uploadStatus, row?.serverId, row?.localFilePath, row?.userId],
+      ['web_uploading', 'srv-abc', 'web_record_1.m4a', 'user-1'],
+    );
+
+    putFails = false;
+    await uploader.upload(source: stored(), meta: sampleMeta());
+
+    expect(await rows.getRecordingById('web_srv-abc'), isNull);
+  });
+
+  test('a small send that stops at the confirm has sent all of it', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final rows = LocalRecordingRepository(db);
+    final progress = <int>[];
+    final uploader = uploaderAgainst(
+      MockClient(
+        (request) async => switch (request.url.path) {
+          '/api/oc/recordings' => http.Response('{"id": "srv-abc"}', 201),
+          '/api/oc/recordings/upload-url' => http.Response(
+            '{"upload_url": "https://storage.googleapis.com/b/o"}',
+            200,
+          ),
+          '/api/oc/recordings/srv-abc/confirm-upload' => http.Response('', 503),
+          _ => http.Response('', 200),
+        },
+      ),
+      rows: rows,
+    );
+
+    await expectLater(
+      uploader.upload(
+        source: sampleSource(Uint8List(10)),
+        meta: sampleMeta(),
+        onProgress: (sent, total) => progress.add(sent * 100 ~/ total),
+      ),
+      throwsA(isA<Exception>()),
+    );
+
+    final row = await rows.getRecordingById('web_srv-abc');
+    expect(
+      [progress, row?.uploadedBytes],
+      [
+        [100],
+        10,
+      ],
+    );
+  });
+
+  test('a large send cut short is sent again from where it stopped, on the '
+      'same session', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final rows = LocalRecordingRepository(db);
+    const cut = 8 * 1024 * 1024;
+    const size = cut + 1024;
+    final held = {
+      ...holder(uploadStatus: 'uploading'),
+      'file_size_bytes': size,
+    };
+    var created = false;
+    var cutNext = true;
+    final sessions = <String>[];
+    final ranges = <String>[];
+    final auth = AuthenticatedClient(
+      client: MockClient((request) async {
+        final path = request.url.path;
+        if (path == '/api/oc/recordings' && request.method == 'POST') {
+          if (created) return http.Response('title already used', 409);
+          created = true;
+          return http.Response('{"id": "srv-own"}', 201);
+        }
+        if (path == '/api/oc/recordings') {
+          final uploading =
+              request.url.queryParameters['upload_status'] == 'uploading';
+          return http.Response(jsonEncode(uploading ? [held] : []), 200);
+        }
+        if (path == '/api/oc/recordings/resumable-upload-url') {
+          sessions.add(path);
+          return http.Response('{"session_uri": "https://gcs.test/s/1"}', 200);
+        }
+        if (request.method == 'PUT') {
+          final range = request.headers['content-range']!;
+          ranges.add(range);
+          if (range.startsWith('bytes */') || range.startsWith('bytes 0-')) {
+            return http.Response(
+              '',
+              308,
+              headers: {'range': 'bytes=0-${cut - 1}'},
+            );
+          }
+          if (cutNext) {
+            cutNext = false;
+            return http.Response('', 503);
+          }
+          return http.Response('', 200);
+        }
+        return http.Response('{}', 200);
+      }),
+      storage: storage,
+    );
+    final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
+      client: auth,
+      recordingApi: apiRepoFor(auth),
+      resumableUploadService: ResumableUploadService(
+        client: auth,
+        recordingRepo: rows,
+      ),
+      recordingRepo: rows,
+    );
+    FileSource stored() => FileSource.fromBytes(
+      Uint8List(size),
+      name: 'web_record_1.m4a',
+      storageKey: 'web_record_1.m4a',
+    );
+    final meta = DirectUploadMetadata(
+      projectId: 'proj-1',
+      genreId: 'unclassified',
+      subcategoryId: 'unclassified',
+      storytellerId: 'st-1',
+      userId: 'user-1',
+      title: 'Web recording',
+      durationSeconds: 12.3,
+      fileSizeBytes: size,
+      format: 'm4a',
+      recordedAt: DateTime.utc(2026, 4, 15, 10),
+    );
+
+    await expectLater(
+      uploader.upload(source: stored(), meta: meta),
+      throwsA(isA<Exception>()),
+    );
+    ranges.clear();
+    await uploader.upload(source: stored(), meta: meta);
+
+    expect(sessions, hasLength(1));
+    expect(ranges, ['bytes */$size', 'bytes $cut-${size - 1}/$size']);
+  });
+
   test('recusa upload-url http inseguro sem fazer PUT', () async {
     final bytes = Uint8List(10);
     final calls = <String>[];
@@ -421,7 +832,9 @@ void main() {
     });
     final auth = AuthenticatedClient(client: httpClient, storage: storage);
     final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
       client: auth,
+      recordingApi: apiRepoFor(auth),
       resumableUploadService: resumable,
       recordingRepo: repo,
     );

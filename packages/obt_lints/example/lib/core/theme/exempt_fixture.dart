@@ -6,3 +6,5 @@ abstract class FixtureTokens {
   static const Color brand = Color(0xFF89AAA3);
   static const Color white = Colors.white;
 }
+
+const rawPieceInCore = Card(child: Text(''));

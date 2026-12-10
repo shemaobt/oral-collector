@@ -40,6 +40,12 @@ void main() {
   });
 
   group('Storyteller.fromJson', () {
+    test('recording_count é lido; sem a chave não há contagem', () {
+      final counted = Storyteller.fromJson({..._json(), 'recording_count': 14});
+      expect(counted.recordingCount, 14);
+      expect(Storyteller.fromJson(_json()).recordingCount, isNull);
+    });
+
     test('sex desconhecido não lança e resulta em unknown', () {
       final s = Storyteller.fromJson(_json(sex: 'alien'));
       expect(s.sex, StorytellerSex.unknown);

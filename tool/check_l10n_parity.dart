@@ -30,98 +30,55 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     reason: 'Nome do produto; não se traduz.',
   ),
 
-  // Endônimos: o seletor mostra cada idioma escrito na própria língua, então o
-  // valor é por definição o mesmo em todos os arquivos.
-  'locale_arabic': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (العربية).',
-  ),
-  'locale_bahasa': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua.',
-  ),
-  'locale_chinese': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (中文).',
-  ),
-  'locale_english': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua.',
-  ),
-  'locale_french': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (Français).',
-  ),
-  'locale_hindi': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (हिन्दी).',
-  ),
-  'locale_korean': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (한국어).',
-  ),
-  'locale_portuguese': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (Português).',
-  ),
-  'locale_spanish': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (Español).',
-  ),
-  'locale_swahili': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua (Kiswahili).',
-  ),
-  'locale_tokPisin': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Endônimo: o idioma escrito na própria língua.',
+  'recording_fichaOf': (
+    locales: ['ar', 'es', 'fr', 'id', 'ko', 'pt', 'sw', 'tpi'],
+    reason:
+        'Só o nome da gravação e o ponto final, que a língua escreve assim.',
   ),
 
-  // Subtítulos do seletor: o nome do idioma na língua de quem lê.
-  'locale_hindiSub': (
-    locales: ['es', 'fr', 'id', 'pt'],
-    reason: '"Hindi" se escreve assim nestas quatro línguas.',
-  ),
-  'locale_swahiliSub': (
-    locales: ['fr', 'id'],
-    reason:
-        '"Swahili" se escreve assim em francês e indonésio '
-        '(es "Suajili" e pt "Suaíli" diferem, como se espera).',
-  ),
-  'locale_tokPisinSub': (
-    locales: ['es', 'fr', 'id', 'pt', 'sw', 'tpi'],
-    reason: 'Nome próprio do idioma; não tem exônimo nestas línguas.',
+  'profile_defaultMicrophone': (
+    locales: ['fr'],
+    reason: '"Microphone" é a palavra francesa.',
   ),
 
-  // Sem palavra a traduzir.
-  'recording_serviceNotificationBody': (
-    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
-    reason: 'Só marcadores e um bullet: "{elapsed} • {genre}".',
+  'recording_editAudio': (
+    locales: ['id'],
+    reason: '"Edit" e "audio" são palavras indonésias (KBBI).',
   ),
-  'home_greetingWithName': (
-    locales: ['es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi'],
+  'import_audioCount': (
+    locales: ['es', 'fr'],
     reason:
-        'Só marcadores e a vírgula ASCII; ar e zh usam a própria '
-        'pontuação e por isso diferem.',
+        '"audio(s)" é a palavra espanhola e francesa, e o plural é o mesmo.',
   ),
-  'recording_uploadSpeed': (
-    locales: ['es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi'],
-    reason: '"s" é o símbolo SI de segundo; ar e zh optaram por localizar.',
+  'recordings_missingGenre': (
+    locales: ['fr'],
+    reason: '"genre" é a palavra francesa para gênero.',
+  ),
+  'project_languageCode': (
+    locales: ['fr'],
+    reason: '"Code" é a palavra francesa para código.',
+  ),
+  'recordings_missingDescription': (
+    locales: ['fr'],
+    reason: '"description" é a palavra francesa para descrição.',
+  ),
+
+  'auth_emailLabel': (
+    locales: ['id'],
+    reason: 'Indonésio escreve "Email" como o inglês.',
   ),
 
   // Cognatos e empréstimos.
-  'action_actions': (locales: ['fr'], reason: '"Actions" é a grafia francesa.'),
-  'admin_cleaningActions': (
+  'admin_title': (
     locales: ['fr'],
-    reason: '"Actions" é a grafia francesa.',
+    reason: '"Administration" é a grafia francesa.',
   ),
-  'admin_genres': (locales: ['fr'], reason: '"Genres" é a grafia francesa.'),
   'home_genres': (locales: ['fr'], reason: '"Genres" é a grafia francesa.'),
   'filters_sectionGenre': (
     locales: ['fr', 'id'],
     reason: '"Genre" é palavra francesa e empréstimo dicionarizado no KBBI.',
   ),
-  'genre_title': (
+  'saveForm_genre': (
     locales: ['fr', 'id'],
     reason: '"Genre" é palavra francesa e empréstimo dicionarizado no KBBI.',
   ),
@@ -133,21 +90,13 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr', 'id'],
     reason: '"Format" é palavra francesa e empréstimo dicionarizado no KBBI.',
   ),
-  'detail_format': (
-    locales: ['fr', 'id'],
-    reason: '"Format" é palavra francesa e empréstimo dicionarizado no KBBI.',
+  'profile_version': (
+    locales: ['fr'],
+    reason: '"Version" é a grafia francesa.',
   ),
   'profile_administration': (
     locales: ['fr'],
     reason: '"Administration" é a grafia francesa.',
-  ),
-  'profile_invitations': (
-    locales: ['fr'],
-    reason: '"Invitations" é a grafia francesa.',
-  ),
-  'project_description': (
-    locales: ['fr'],
-    reason: '"Description" é a grafia francesa.',
   ),
   'recording_description': (
     locales: ['fr'],
@@ -159,68 +108,28 @@ const Map<String, ({List<String> locales, String reason})> _accepted = {
     locales: ['fr'],
     reason: '"Exhortation" e "Sermon" são as grafias francesas.',
   ),
-  'trim_segments': (locales: ['fr'], reason: '"Segments" é a grafia francesa.'),
   'register_ceremonial': (
     locales: ['es'],
     reason: '"Ceremonial" é a grafia espanhola.',
-  ),
-  'nav_admin': (
-    locales: ['es', 'fr', 'id', 'pt', 'tpi'],
-    reason: '"Admin" é a abreviação corrente nestas cinco línguas.',
-  ),
-  'profile_adminBadge': (
-    locales: ['es', 'fr', 'id', 'pt', 'tpi'],
-    reason: '"Admin" é a abreviação corrente nestas cinco línguas.',
-  ),
-  'common_ok': (
-    locales: ['fr', 'id', 'pt'],
-    reason:
-        '"OK" é interjeição internacional; es/sw/tpi traduziram, o que '
-        'não torna "OK" errado nestas três.',
-  ),
-  'recording_statusLocal': (
-    locales: ['es', 'fr', 'pt'],
-    reason: '"Local" é palavra destas três línguas.',
   ),
   'trim_volume': (
     locales: ['fr', 'id', 'pt'],
     reason: '"Volume" é palavra destas três línguas.',
   ),
-  'detail_status': (
-    locales: ['id', 'pt'],
-    reason: '"Status" é dicionarizado em português e está no KBBI.',
+  'trim_zoomLevel': (
+    locales: ['ar', 'es', 'fr', 'hi', 'id', 'ko', 'pt', 'sw', 'tpi', 'zh'],
+    reason: 'Só o sinal de vezes e o número; não há palavra a traduzir.',
   ),
-  'profile_status': (
-    locales: ['id', 'pt'],
-    reason: '"Status" é dicionarizado em português e está no KBBI.',
-  ),
-  'profile_offline': (
-    locales: ['id', 'pt'],
-    reason: 'Empréstimo corrente em português e indonésio.',
-  ),
-  'profile_online': (
-    locales: ['id', 'pt'],
-    reason: 'Empréstimo corrente em português e indonésio.',
+  'trim_volumeNormal': (
+    locales: ['es', 'fr', 'pt'],
+    reason: '"Normal" é palavra destas três línguas.',
   ),
 
-  // Ambíguas, declaradas como tal (ENG-524). Todas em indonésio: o empréstimo
-  // já é ortograficamente indonésio, então adaptá-lo como sw e tpi fizeram
-  // produziria a mesma palavra. A alternativa nativa fica registrada.
-  'classify_register': (
-    locales: ['id'],
+  'paraSalvar_when': (
+    locales: ['es', 'fr', 'hi', 'id', 'pt', 'sw', 'tpi'],
     reason:
-        'Ambígua: o KBBI registra "register" como termo de linguística '
-        '(ragam bahasa). Alternativa nativa: "Ragam".',
-  ),
-  'recording_inputSource': (
-    locales: ['id'],
-    reason: 'Ambígua: "input" está no KBBI. Alternativa nativa: "Masukan".',
-  ),
-  'action_split': (
-    locales: ['id'],
-    reason:
-        'Ambígua: "edit" está no KBBI e é o rótulo padrão nas UIs '
-        'indonésias. Alternativa nativa: "Sunting".',
+        'Só os marcadores do dia e da hora, separados pela vírgula que '
+        'essas línguas usam; não há palavra a traduzir.',
   ),
 };
 

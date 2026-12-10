@@ -13,6 +13,7 @@ import 'package:oral_collector/core/providers/secure_storage_provider.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockStorage extends Mock implements FlutterSecureStorage {}
 
@@ -21,6 +22,8 @@ class _MockConnectivity extends Mock implements ConnectivityService {}
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   late _MockStorage storage;
   late _MockConnectivity connectivity;
   late _MockAuthRepository repo;

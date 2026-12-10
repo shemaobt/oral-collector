@@ -5,31 +5,38 @@ import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'core/auth/auth_notifier.dart';
 import 'core/database/database_provider.dart';
 import 'core/l10n/locale_provider.dart';
+import 'core/l10n/localizations_delegates.dart';
 import 'core/l10n/supported_locales.dart';
 import 'core/observability/app_logger.dart';
 import 'core/observability/error_reporter.dart';
 import 'core/platform/file_ops.dart' as platform;
 import 'core/router/app_router.dart';
+import 'core/router/screen_title.dart';
+import 'core/startup/app_frame.dart';
 import 'core/startup/app_startup.dart';
+import 'core/startup/font_licenses.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/screen_transition.dart';
+import 'core/theme/theme_mode_provider.dart';
 import 'features/recording/data/providers.dart';
 import 'features/recording/data/services/recording_live_activity.dart';
 import 'features/recording/data/services/recording_notification.dart';
 import 'features/recording/data/services/recording_trash.dart';
 import 'features/recording/data/services/recovery_coordinator.dart';
 import 'features/recording/data/services/web_audio_sweeper.dart';
+import 'features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'features/storyteller/data/providers.dart';
 import 'features/sync/data/providers.dart';
 import 'features/sync/data/services/background_upload_coordinator.dart';
+import 'features/sync/data/services/unowned_pending_claim.dart';
 import 'features/sync/data/services/upload_progress_visualizer.dart';
 import 'features/sync/presentation/notifiers/sync_notifier.dart';
-import 'l10n/app_localizations.dart';
 import 'shared/preview_helpers.dart';
 
 @Preview(name: 'Oral Collector App', wrapper: previewWrapper)
@@ -49,6 +56,7 @@ void main() {
 
       installGlobalErrorHandlers(reporter);
       installLogging(reporter: reporter);
+      registerFontLicenses();
 
       if (!kIsWeb && platform.isAndroidPlatform) {
         try {
@@ -58,19 +66,10 @@ void main() {
         }
       }
 
-      if (!kIsWeb) {
-        try {
-          await RecordingNotification.instance.init();
-        } on Exception {
-          // noop
-        }
-      }
-
-      runApp(
-        UncontrolledProviderScope(
-          container: container,
-          child: const OralCollectorApp(),
-        ),
+      await startApp(
+        container,
+        const OralCollectorApp(),
+        afterFirstFrame: _startRecordingNotification,
       );
     },
     (error, stack) {
@@ -83,6 +82,15 @@ void main() {
       reporter.reportError(error, stack, level: ErrorLevel.fatal);
     },
   );
+}
+
+Future<void> _startRecordingNotification() async {
+  if (kIsWeb) return;
+  try {
+    await RecordingNotification.instance.init();
+  } on Exception {
+    // noop
+  }
 }
 
 class OralCollectorApp extends ConsumerStatefulWidget {
@@ -98,20 +106,28 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
     super.initState();
 
     ref.read(appDatabaseProvider);
+    ref.read(noiseSensitivityProvider);
 
     Future.microtask(() async {
       // Local session restore is gated by appStartupProvider (the splash waits
       // on it). Once it settles, kick the online refresh and the rest of the
       // post-boot work. Token availability is storage-based, so this ordering
-      // only removes the login flash — it does not gate uploads on auth.
+      // only removes the login flash; the upload queue gates itself on the
+      // signed-in person (ENG-3300).
       await ref.read(appStartupProvider.future);
       unawaited(
         ref.read(authNotifierProvider.notifier).refreshSessionIfOnline(),
       );
+      ref.listenManual(unownedPendingClaimProvider, (_, claim) {
+        if (claim case AsyncError(:final error, :final stackTrace)) {
+          ref.read(errorReporterProvider).reportError(error, stackTrace);
+        }
+      }, fireImmediately: true);
 
       // Reclaim recordings orphaned in `uploading` by a mid-upload crash so the
       // queue drains them again; must run before sync/listeners go live.
       await ref.read(localRecordingRepositoryProvider).resetStuckUploading();
+      await ref.read(localStorytellerRepositoryProvider).resetStuckUploading();
 
       // Retire rows that spent their retry budget under the old generic
       // `failed` status (ENG-377). Fixing the writers only helps recordings
@@ -129,8 +145,11 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
       // first processQueue() trigger reads a stuck-true flag and short-circuits
       // every chunk with pausedByRecording until the next state change.
       if (!kIsWeb) {
-        unawaited(RecordingTrash.pruneOldTrash(maxAgeHours: 24));
-        await ref.read(recoveryCoordinatorProvider).scanOnStartup();
+        await RecordingTrash.tidyAtLaunch(
+          ref.read(recordingSessionRepositoryProvider),
+          thenScan: ref.read(recoveryCoordinatorProvider).scanOnStartup,
+          reporter: ref.read(errorReporterProvider),
+        );
         await RecordingLiveActivity.instance.endAll();
       } else {
         // The browser's counterpart to pruneOldTrash: recordings abandoned
@@ -209,26 +228,23 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
   Widget _buildApp() {
     final router = ref.watch(routerProvider);
     final locale = ref.watch(localeProvider);
+    final isWeb = ref.watch(isWebPlatformProvider);
 
     return MaterialApp.router(
       title: 'Oral Collector',
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      theme: ScreenTransition.pick(AppTheme.lightTheme, isWeb: isWeb),
+      darkTheme: ScreenTransition.pick(AppTheme.darkTheme, isWeb: isWeb),
+      themeMode: ref.watch(themeModeProvider),
       themeAnimationDuration: Duration.zero,
       locale: locale,
       supportedLocales: supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: appLocalizationsDelegates,
       routerConfig: router,
-      // High ceiling only: never lowers the floor, so low-vision users keep
-      // full up-scaling; bounds pathological OS settings (>2x) app-wide.
-      builder: (context, child) =>
-          MediaQuery.withClampedTextScaling(maxScaleFactor: 2.0, child: child!),
+      builder: (context, child) => ScreenTitle(
+        router: router,
+        isWeb: isWeb,
+        child: AppFrame(child: child!),
+      ),
     );
   }
 }

@@ -103,7 +103,9 @@ Path: @/lib/features/recording/presentation/notifiers
   instance field/getter on a notifier, but not methods (see Things to
   Know). Callers obtain the long-lived player via
   `ref.read(recordingPlayerProvider(id).notifier).audioPlayer()` and use
-  the notifier's `load` / `togglePlay` / `seek` / `stop` methods. State is
+  the notifier's `load` / `togglePlay` / `seek` / `stop` methods;
+  `loadStored` plays a browser storage key as a blob URL typed by the key's
+  format, through the injectable `playableUrlProvider` (ENG-3508). State is
   the immutable `RecordingPlayerState` in `recording_player_state.dart`
   (`isLoading`, `errorKind`, `hasAudio`); the error kind is one of
   `fileNotFound` (local missing and no fallback URL) or `loadFailed`
@@ -116,20 +118,31 @@ Path: @/lib/features/recording/presentation/notifiers
   ENG-199/ENG-200 / F5a, completing the detail tree migration —
   [../recording_detail_screen.dart](../recording_detail_screen.dart) and the
   child section widgets type their `recording` as the entity too), an
-  `isLoading` flag, and the `resolvedStoryteller`. The notifier owns:
+  `isLoading` flag (a first load with nothing held), an `isRefreshing` flag (a
+  reload of a recording on screen, ADR-0004), an `isGone` flag (only a 404:
+  the server deleted it), and the `resolvedStoryteller`. `couldNotLoad` is a
+  finished load with no recording and no 404, offline included: the screen
+  offers a retry. The notifier owns:
   - **Load orchestration** (`load`), reproducing the screen's old
     `_loadRecording`. The resolution stays **row-typed internally** because the
     heal path and the server fallback still operate on rows: native resolves a
     `LocalRecording` local-by-id → local-by-server-id, then (online, when the row
-    has a serverId but is missing `gcsUrl`/`userId`) heals it via
+    has a serverId but is missing `gcsUrl`/`userId`, or is sent with no send
+    time) heals it via
     `buildHealMetadataCompanion`
     ([../../data/recording_heal_companion.dart](../../data/recording_heal_companion.dart)),
-    then (online, still no row) falls back to a server fetch mapped through
+    in one transaction that drops the answer when the row changed after the
+    request (an edit saved meanwhile wins); a row without its owner is not
+    shown before that answer. Then (online, still no row) it falls back to a
+    server fetch mapped through
     `serverRecordingToLocal`; web always fetches the server DTO. Since ENG-45,
     if that heal call 404s for a row that `serverHasRecording`
     ([../../domain/server_deletion_policy.dart](../../domain/server_deletion_policy.dart))
     accepts, the row and its audio file are erased and the server-fallback
-    fetch above is skipped for this load — asking again would only re-confirm
+    fetch above is skipped for this load. The erase is one conditional delete
+    (`deleteRecordingIfSent`, ENG-3552): a row changed on this phone since it
+    was read (a cut saved meanwhile) is kept with its audio and shown as
+    local. Skipping the fallback matters because asking again would only re-confirm
     what the 404 already proved. The heal branch is reachable even for a row
     that never finished uploading, because `_needsUserRefresh` (unlike
     `_needsGcsRefresh`) does not check `uploadStatus`: there is a real window
@@ -142,7 +155,7 @@ Path: @/lib/features/recording/presentation/notifiers
     so the entity is the only recording type that leaves the notifier — every
     mutation/IO method (`setStoryteller`, `saveDetails`, `toggleCleaningStatus`,
     `moveCategory`, `classify`, `saveSecondary`, `downloadAndCache`,
-    `downloadForExport`, `replaceAudio`) and the private `_resolveStoryteller`
+    `downloadInBrowser`, `replaceAudio`) and the private `_resolveStoryteller`
     take a `LocalRecordingEntity`. After the row lands it fetches the project
     role, resolves the storyteller (local cache then, online, the API), and warms
     the member cache. The post-fetch role and member steps end with an empty
@@ -182,20 +195,43 @@ Path: @/lib/features/recording/presentation/notifiers
     gets the same fallback through the ENG-380 use-cases
     (`saveRecordingTitle`/`saveRecordingDescription` — see
     [../../data/docs.md](../../data/docs.md)) rather than `_pushMetadata`
-    directly, since it does not call `updateRecording` itself; it tracks a
-    single `localOnly` flag across the title and description halves — either
-    one landing local-only makes the whole edit `savedLocallyOnly` — and binds
+    directly, since it does not call `updateRecording` itself; it answers with
+    the worst outcome of its writes (`RecordingMutationResult` is declared from
+    best to worst) — and binds
     both use-case results before returning, which a prior revision of this
     method did not do for the description half (a bug fixed by ENG-399, not a
-    behavior this doc is describing as new). The four
+    behavior this doc is describing as new).
+    Since ENG-3157, `saveDetails` also sends every field the row still owes,
+    not only the two the sheet wrote, even when nothing changed (offline it
+    queues them):
+    the «Falta» block's «Editar de novo» and «Trocar o nome» are the only way
+    out of a terminal details status, and the sheet cannot reach a field it
+    does not show (the genre). It revives the owed set with a fresh budget,
+    then parks the row under what the server said (403, 409, a non-retryable
+    refusal) or leaves it `pending` for the queue on a transport fault or a
+    401, as the drain does. The four
     that can fail visibly (`toggleCleaningStatus`/`moveCategory`/`classify`/
     `saveSecondary`, plus `saveDetails`) return `RecordingMutationResult` so the
     widget picks the snackbar (see Things to Know). `titleConflict` comes only
     from `saveDetails`: the 409 the backend raises for a title already used in
-    the project (ENG-71). Nothing is written when it fires, so the row keeps its
+    the project (ENG-71). The title is written first, so when it fires neither it
+    nor the storyteller nor the description is written, and the row keeps its
     old title and its `failed_conflict` status, and the rename banner stays up
     for another attempt. The other handlers treat it as a plain failure because
-    only a title edit can produce it. `saveDetails` owns the symmetric exit for
+    only a title edit can produce it. `saveDetails` also answers `failed` when
+    the server takes the request but not the change, and answers for the owed
+    send too (ENG-3158), so the sheet only reports saved when it was. A new
+    storyteller goes through `setStoryteller`, and a `failed_conflict` row is
+    requeued only after every write, since the upload reads them off the row.
+    A name refused again by that requeued upload answers `titleConflict`, with
+    the typed name kept on the row. A recording with no row on this device
+    answers `failed` when the server is out of reach, and nothing is reloaded.
+    A name or description is written when it differs from what the sheet opened
+    with, or when the same sheet already tried it (the caller keeps `tried`).
+    A picked storyteller follows the same rule.
+    The row is the one the page resolved, which may not be the id it was opened
+    by.
+    `saveDetails` owns the symmetric exit for
     `failed_description` (ENG-354): after the description write it calls
     `resetAndRetry` when the row was parked there, so a lengthened description
     puts the recording back in the queue instead of leaving it stuck. Unlike the
@@ -227,10 +263,23 @@ Path: @/lib/features/recording/presentation/notifiers
     storyteller the server had rejected.
   - **Audio mutations** behind the IO seams: `downloadAndCache` (GCS download +
     `cacheDownloadedAudio`, throws on failure so the widget dismisses its
-    progress dialog and shows the error), `downloadForExport` (temp download for
-    share, throws), and `replaceAudio` (import the picked file, update the row,
-    sync new metadata + `resetAndRetry` when the recording was uploaded;
-    returns `false` on failure).
+    progress dialog and shows the error), `downloadInBrowser` (fetches the
+    server's signed address and saves the bytes, throws), and `replaceAudio` (refuse another format or an unreadable
+    file, import the picked file, write the row through
+    `replaceAudioAndQueueResend` and ask for a sync pass without waiting for
+    it; returns a `ReplaceAudioOutcome`). `undoReplaceAudio` gives the
+    trashed audio back and writes it back the same way (ENG-3161).
+    `replaceCannotBeUndone` says when there is nothing to give back: the
+    server has the recording and its old audio is no longer on the phone.
+    It reads the row, so it is asked twice: by the screen before the
+    picker, and by `replaceAudio` right after the pick, which calls
+    `confirmForGood` when an upload ended and cleared the file meanwhile,
+    and once more after the copy when no old file went to the trash: that
+    is the last fact before the new audio is sent (ENG-3161, case 5). The
+    person sees the question at most once per replace. Declined, the copy
+    is removed and nothing changes. A replace and an undo run one at a
+    time: the replace takes the old audio from the row as it is in its
+    turn, and an undo refuses once the row points at another file.
 - `TrimEditorNotifier` (`trim_editor_notifier.dart`) is a
   `NotifierProvider.autoDispose.family<…, String>` keyed by recording id
   (`trimEditorProvider`). State is the immutable `TrimEditorState`
@@ -263,13 +312,49 @@ Path: @/lib/features/recording/presentation/notifiers
   - **Editing mutations**: `setSplitPoints` (re-derives boundaries and
     remaps per-segment taxonomy via the top-level `remapTaxonomyBySig`
     so a small edit keeps a segment's overrides while a re-split drops
-    them), `toggleExclude` and `confirmExcludedRange` (which first snaps
+    them; a part taken out follows the part, not its position: a moved
+    division keeps removals by order, and after a division is added or
+    taken back a part is out only when all the audio it covers was out, so
+    a division never changes which audio is kept), `divideAt` (at the
+    playhead, refused within 250 ms of a division or the kept ends, or
+    inside a stretch taken out) and `undoLastDivision` (the last division
+    that counts), `toggleExclude` and `confirmExcludedRange` (which first snaps
     each range edge to a boundary within 250 ms; both return `false`
     when nothing would be kept, counting excluded ranges as well as excluded
     segments, so the widget surfaces the snackbar),
-    `setSegmentTaxonomy`/`copyFromPrevious`, `setGain`, `clearAllSplits`
-    (marks and excluded segments; excluded ranges stay) and
-    `restoreAllExcluded` (excluded segments and ranges).
+    `setStart`/`setEnd` (the ends of the recording, kept at least 250 ms
+    apart; they join the decision's `removedRanges` only when the save is
+    decided, never `excludedRanges`; an end let go within 250 ms of a
+    division or a stretch's edge lands on it; an end never takes a division
+    away: one on or outside the ends does not count, in `countedSplits` or
+    `divisionParts`, and counts again when the end comes back),
+    `setSegmentTaxonomy`/`copyFromPrevious`, `sameAsRecording` (the part
+    drops its own classification), `classifyAllLike` (every part takes one
+    part's classification, or none), `setGain`, `joinAll` (the web's
+    «Juntar tudo de novo»: no division, nothing taken out, no part
+    classification), and `bringBack`
+    (one merged stretch of `takenOut`). `keptShown` and `shownLength` add up
+    the times cut to the second, as shown; the save keeps the exact times.
+  - **Parts and stretches are different things.** `divisionParts` gives the
+    parts the divisions make; a stretch taken out never makes a part, it
+    removes audio from inside its part, and a part left with no audio is
+    out. On the phone «Cortar» saves `cutDecision`, which leaves the
+    divisions out until the parts are saved on their own screen, so a
+    division never makes «Cortar» savable or changes how it saves
+    (`saveSplit(withDivisions: false)`). The screen asks «Salvar sem as
+    partes?» first when the edit holds a division, once per tap on «Salvar»
+    (a retry does not ask), and from the tap until the save ends nothing on
+    «Cortar» changes the edit.
+  - **A part under a second becomes no recording.** With a division that
+    counts, a part of `divisionParts` with under `kShortestPart` (1 s) of
+    audio left is `out`, like one taken out, so it is listed «Tirada» and
+    never saved; an edit that would leave every part so is refused like
+    one that leaves nothing. A recording not divided keeps its rule.
+  - **`saveParts`** saves «As partes» on the phone: one recording per
+    part of `divisionParts` not taken out, each the part's audio between
+    the ends with its stretches removed and joined, through the split
+    persister, so the original always leaves (even for one part). Its
+    `TrimSaveSucceeded.keptCount` is the parts saved.
   - **`saveSplit`**, which returns a sealed `TrimSaveOutcome`
     (`TrimSaveSucceeded` / `TrimSaveAborted` / `TrimSaveFailed`) so the
     **widget**, not the notifier, picks the snackbar and navigates. Its
@@ -280,7 +365,9 @@ Path: @/lib/features/recording/presentation/notifiers
     path, the `SegmentExportSpec`s, gain, boost-only flag, title, and parent
     genre id in a single `ExportLocalSegmentsRequest` value object (ENG-209;
     see [../../data/docs.md](../../data/docs.md)) — then `_saveLocally`
-    branches on the mode the screen chose, else `TrimEditDecision.mode`
+    branches on the mode the screen chose, else `TrimEditDecision.mode`;
+    a `split` that would keep a single part saves as `removeStretch`, so the
+    recording keeps its id and `serverId`
     (ENG-402, ENG-1187, `TrimSaveMode` in
     [../trim_edit_decision.dart](../trim_edit_decision.dart)): a `boostOnly`
     save (no cut points) hands its single spec to a `RecordingBoostPersister`
@@ -327,7 +414,10 @@ Path: @/lib/features/recording/presentation/notifiers
   through `serverHasRecording` (see
   [../../domain/docs.md](../../domain/docs.md)) and then confirmed with a
   direct `getRecording(serverId)`, and only a 404 — read with the shared
-  `isRecordingNotFound` — erases the row and its audio file. Anything else the
+  `isRecordingNotFound` — erases the row and its audio file, through the same
+  `deleteRecordingIfSent` the detail page uses: a row changed on this phone
+  since the sweep read it is kept, with its file, and not counted as erased
+  (ENG-3552). Anything else the
   server says, including an unreachable one, leaves the row alone. The union
   decides *who gets asked about*, which is why the sweep still refuses to
   close mid-pagination, under a filter, on another project's pages, or on an
@@ -336,7 +426,8 @@ Path: @/lib/features/recording/presentation/notifiers
   trial and turn one listing into a request storm. `_advanceSweep` does not
   re-check the filters itself, and that rests on an invariant that lives in
   this class rather than in it: **every server-side filter setter
-  (`setUserFilter`, `setStorytellerFilter`, `setReviewFlagFilter`,
+  (`setUserFilter`, `setStorytellerFilter`, `setGenreFilter`,
+  `setSubcategoryFilter`, `setView`, `applyFilter`,
   `clearAllFilters`) refetches**, and a fetch installs a fresh sweep — a
   filtered one installs none at all. Break that (a filter that mutates `state`
   without refetching) and a filtered pagination could close a sweep opened
@@ -347,53 +438,56 @@ Path: @/lib/features/recording/presentation/notifiers
   them out; the deletions they authorise stay serial. A project of 50 or more
   recordings now heals as the user pages to the end of the list, which is what
   ENG-400 fixed — before it, only a short first page reconciled and a large
-  project never self-healed at all (see Things to Know). Status / genre /
-  subcategory / search filtering is computed client-side by
-  `RecordingsListState.filteredRecordings` (`StatusFilter.uploaded` matches
-  `uploadStatus` in `{'uploaded', 'verified'}` (ENG-376), not just
-  `'uploaded'` — a `verified` recording already shows the same
-  `recording_statusUploaded` badge on its card, so excluding it from the
-  `filter_uploaded` chip looked like a missing-recording bug rather than a
-  filter bug; `unclassified` reads the entity's
-  `isUnclassified` extension; `missingDescription`, added by ENG-354, negates
-  `isDescriptionSufficient` from
-  [../../../../shared/utils/recording_description.dart](../../../../shared/utils/recording_description.dart)
-  — the same predicate the save gates use, so a recording the filter surfaces
-  is exactly one the editor would reject; recordings predating ENG-354 keep
-  their local row untouched, but they **cannot upload** until the description is
-  fixed — the sync engine pre-flights the same predicate and parks them in
-  `uploadStatus='failed_description'`, so this filter is how the user finds them
-  and the detail banner is how they clear them) and never refetches, so only
-  `setUserFilter`, `setStorytellerFilter`, `setReviewFlagFilter`,
-  `clearAllFilters`, `retryFailedUploads`, and
-  pull-to-refresh re-hit the server. `patchRecordingTitle` rerenders after an
+  project never self-healed at all (see Things to Know). Every filter of
+  «Filtrar» is sent to the server's list, page by page (ENG-3310);
+  `RecordingsListState.filteredRecordings` applies them on the device too,
+  for the unsent rows, «Esperando» and an offline list. A filtered pass joins
+  only the device rows the server cannot answer for: a sent row's stale local
+  values would otherwise keep it listed. «Buscar» (ENG-3311) is sent too, as
+  `search`, 300 ms after the typing pauses or at once when emptied, outside
+  «Esperando»; offline the pass re-reads the device. A searched pass is a
+  filtered one (no sweep). Every pass carries the text and drops the pending
+  wait, so the newest text wins; a text equal to the one asked asks nothing.
+  A device row, in the list and in «Esperando» and its count, follows its send
+  and is read again when the send is confirmed.
+  The device rows are the signed-in person's and the sent ones only
+  (`entityShownTo`, ENG-3308), and the held answer is the person's too: after
+  a person change nothing of the last one shows. `RecordingDetailNotifier.load`
+  reads by id the same way, so another person's unsent recording opens as not
+  found.
+  From the keystroke until the answer the list shows the still shapes.
+  The rows the server answered for the text shown (`searchAnswered`) stay as
+  it sent them; the text sieves only the device's rows (ENG-3172).
+  Offline the text sieves the list as it was without a search (the pages the
+  server answered unsearched plus the device's rows); a list a search
+  narrowed is never that base. Opened offline, the device's rows. Those held
+  pages carry the device's marks as an online answer does.
+  `unnarrowed` holds the rows last read with no filter, search or «Falta algo»,
+  for `filterStorytellersProvider`; a deleted recording is dropped from it, and a
+  project or account change forgets it.
+  `patchRecordingTitle` rerenders after an
   edit without a full refetch, using the entity's sentinel `copyWith(title: …)`
   rather than Drift's `Value(...)` wrapper.
-- `setReviewFlagFilter(PendencyKind?)` (ENG-381) is the one narrowing filter
-  that is **server-side**, unlike genre/status/subcategory/search: the API
-  accepts exactly one `review_flag` code from the closed
-  [`PendencyKind`](../../domain/entities/review_pendency.dart) enum and 422s on
-  anything else, and there is no "has any pendency" filter to ask for — the
-  headline pendency counter on
-  [project settings](../../../project/presentation/project_settings_screen.dart)
-  stays untappable for the same reason (see
-  [../../../project/data/docs.md](../../../project/data/docs.md) for why the
-  two review counters on that screen must never be summed as a substitute).
-  Setting a flag routes through `_reviewFlagCode` into every `listRecordings`
-  call (`fetchRecordings` and `loadMore`), and while it is set: local-only rows
-  are excluded from the merge (the server's counts only cover
-  `uploaded`/`verified` recordings, so a row that never left the device was
-  never part of the number tapped), and the offline fallback returns an empty
-  list instead of the device's local set (`_localFallback`) — the screen at
-  [../recordings_list_screen.dart](../recordings_list_screen.dart) renders a
-  dedicated "not available offline" empty state rather than either the full
-  local set or the ordinary "no recordings" state. `refresh: false` lets the
-  screen's `initState` apply the filter without double-fetching, since
-  `_refreshAll` fetches immediately after.
+- `setView(RecordingsView)` (ENG-3146) picks «Tudo», «Falta algo» or
+  «Esperando». «Falta algo» is the one **server-side** view: every
+  `listRecordings` call asks with `any_review_flag`; offline it lists the
+  device's never-sent rows with something missing. «Esperando» lists the
+  device's own read and never asks the server, not even on a refresh; the web
+  has no «Esperando» (a browser holds nothing that waits), so there the device
+  is not read for it and the view falls to «Tudo». A change of view drops the last
+  view's rows; the device's rows for the new one show at once, or the still
+  shapes wait when there are none. The two numbers on
+  the selector are project totals: the server's count plus the device's own
+  unfiltered read, so search and filters never move them. `refresh: false`
+  lets the screen's `initState` apply the route's view without
+  double-fetching.
+- `viewTotal` (ENG-3151) is the denominator of «2 de 42 gravações» under the
+  list: «Tudo» is the server's unfiltered count plus the device's never-sent
+  rows, asked beside «Falta algo»'s; offline it is unknown and the line says
+  only how many it shows.
 - `RecordingsListState.fetchFailed` (ENG-381) records whether the last
-  `fetchRecordings` ended in the `catch`. It exists because the local fallback
-  returns the same empty list for "offline under a pendency filter" and "the
-  request threw", which left the screen unable to tell *no recordings* from *I
+  `fetchRecordings` ended in the `catch`. It exists because the device's
+  fallback looks the same for "offline" and "the request threw", which left the screen unable to tell *no recordings* from *I
   could not find out* — and it picked the reassuring one, painting "no
   recordings yet / 0 recordings" under a chip saying "No classification" on
   any 5xx, timeout or 401. Set in the `catch`, cleared on a successful fetch
@@ -414,13 +508,24 @@ Path: @/lib/features/recording/presentation/notifiers
   [../../data/repositories/local_recording_repository.dart](../../data/repositories/local_recording_repository.dart),
   best-effort deletes the physical audio file via
   [/lib/core/platform/file_ops.dart](../../../../core/platform/file_ops.dart)'s
-  `deleteFile`, then optimistically removes the item from `state` (no
-  refetch). It returns `DeleteRecordingResult { ok, forbidden, failed }`
-  so the screen picks the snackbar without re-deriving it from an
-  exception. See Things to Know for the web-orphan fix and the
-  remote-failure semantics.
+  `deleteFile`, then removes the item from `state` (no refetch). It marks
+  the item `leaving` first, so the list drops it at once (ENG-3065), and
+  lifts the mark however the call ends, a throw included. Only once the
+  device copy is gone is it hidden from every load begun until then. It
+  returns `DeleteRecordingResult { ok, forbidden, failed }` so the screen
+  picks the snackbar without re-deriving it from an exception. See Things
+  to Know for the web-orphan fix and the remote-failure semantics.
+  A row with no `serverId` takes another path (ENG-3160): its send is
+  stopped (`SyncEngine.stopUpload`), its audio moved to `RecordingTrash`
+  (never erased), then the row is deleted; a trash that cannot be written
+  leaves both and reports `failed`. `undoDelete(id)` puts the file back,
+  then the row as it was (`uploading` as `local`), shows it at once in date
+  order and lets a fetch follow. A row that got a `serverId` in between is
+  left whole and reports `failed`; a second delete of a recording waits for
+  the first and reports `alreadyGone` after it (or the first's failure).
 - `retryFailedUploads()` (ENG-404) is the bulk counterpart the recordings
-  list offers over `failed`/`failed_exhausted` rows. It replaced a hard
+  list offers over the signed-in person's `failed`/`failed_exhausted` rows;
+  another person's failures stay as they are (ENG-3308). It replaced a hard
   delete of the same set (the former `clearStaleRecordings`), which
   destroyed the only copy of audio the server had never received. It calls
   `LocalRecordingRepository.requeueFailedUploads` (one `UPDATE`; see
@@ -481,10 +586,8 @@ Path: @/lib/features/recording/presentation/notifiers
     [`sessionHoldsReachableAudio`](../../data/services/session_audio.dart) still
     answers yes. The session stays in the unsaved list and the person can ask
     again — where before the failure was silent and the row was declared
-    finished over a file still on disk. It is also what the confirmation
-    screen's discard action calls: the finalized file is already gone by then,
-    deleted by the confirmation step itself, so the predicate says no and the
-    discard completes.
+    finished over a file still on disk. «Para salvar»'s discard-all calls it for
+    each session (`discardAll`).
   - Since ENG-518 (slice 1) the confirmation screen the recovery flow hosts
     **opens with whatever had been typed before the crash**, not empty: the
     draft is keyed by the audio path, which `pending.result` already carries,
@@ -493,12 +596,12 @@ Path: @/lib/features/recording/presentation/notifiers
   - `keepForLater(sessionId)` (ENG-518, slice 2) parks a finished recording the
     person walked away from without saving, so it waits in the unsaved list
     instead of being deleted. It writes `crashed` and refreshes, and **both
-    halves are deliberate**. `crashed` is the status every sweep and the banner
+    halves are deliberate**. `crashed` is the status every sweep and «Para salvar»
     already read as "there is anchored audio nobody saved" — which is exactly
     what a deliberate exit produces, and exactly what
     `_sweepFinishedSessionsWithUnsavedAudio` would promote the same row to on
     the next launch anyway; a status of its own would mean teaching
-    `findCrashedSessions`, the sweep and the banner about it for no gain beyond
+    `findCrashedSessions`, the sweep and «Para salvar» about it for no gain beyond
     a better name. The name says failure, the state does not. The refresh is not
     decoration: the sweep only runs at startup, so without it the recording
     surfaces one launch late, and from the person's side a recording that is not
@@ -507,8 +610,10 @@ Path: @/lib/features/recording/presentation/notifiers
     pointing at durable audio never reaches a state no sweep looks at.
   All paths end by calling
   [../../data/services/recovery_coordinator.dart](../../data/services/recovery_coordinator.dart)'s
-  `refresh()`, which re-derives the prompt list from `findCrashedSessions()`;
-  a session left `crashed` therefore re-appears in the banner.
+  `refresh()`, which re-derives the prompt list from `findCrashedSessions(userId)`;
+  a session left `crashed` therefore re-appears in «Para salvar». `save` opens
+  only a session recorded by the signed-in person (ENG-3302), so a recovered
+  recording is saved under who recorded it.
 - `PendingRecovery` + `pendingRecoveryProvider` (a `StateProvider`)
   carry the finalized `RecordingResult` and the session's classification
   from `save` to the confirmation screen. They exist because go_router's
@@ -544,18 +649,18 @@ Path: @/lib/features/recording/presentation/notifiers
   could call `setFilePath` / `setUrl` on the already-disposed player.
 - **`load` is idempotent for the same source.**
   `RecordingPlayerNotifier.load` caches the last `filePath|url` key
-  and skips re-running `setFilePath` / `setUrl` if the same source is
-  requested again while `hasAudio` is true. This is what makes a
-  re-call after a heal, edit, or rotation cheap.
+  and does not load the same source again, whether it ended with audio,
+  an error or no audio at all; a new file or address loads. This is what
+  makes a re-call after a heal, edit, or rotation cheap.
 - **The trim load is deliberately split between notifier and widget
   (ENG-193).** `TrimEditorNotifier.load` resolves the recording and, on
   success, leaves `isLoading` true; the screen then wires the
   `AudioPlayer`, runs the file-availability check
   (`fileExistsProvider`), and resolves the waveform/duration, finishing
   the load by calling back into the notifier — `completeLoad` (player
-  wired, duration known), `setUnavailable` (audio missing; stores one of
-  the two hardcoded "audio unavailable" messages), or `loadFailed`
-  (player/waveform setup threw). `loadFailed` drops `recording` back to
+  wired, duration known), `setUnavailable` (keeps the recording and stores
+  why: audio missing, cannot be split, or, on the phone, player/waveform
+  setup threw), or `loadFailed` (the same throw on the web). `loadFailed` drops `recording` back to
   null, matching the screen's original outer-catch contract that a
   recording was only committed on a fully successful load. The player,
   the file probe, and the ffmpeg-backed waveform are device-bound and do
@@ -620,15 +725,14 @@ Path: @/lib/features/recording/presentation/notifiers
   (ENG-194).** The notifier has no `BuildContext`, so its metadata mutations
   resolve to a `RecordingMutationResult { success, savedLocallyOnly, failed,
   forbidden, titleConflict }` and the screen `switch`es on it to pick the
-  localized message and color (e.g. `forbidden` → `recording_updateNoPermission`
-  in `AppColors.of(context).warning`; `failed` → the action's generic failure;
-  `savedLocallyOnly` → `recording_savedOnDeviceOnly`, also in the warning
-  color, via the shared `_showSavedOnDeviceOnly` helper (ENG-399); `success` →
-  the success snackbar or nothing). This is the same headless →
+  localized message and tone (e.g. `forbidden` → `recording_updateNoPermission`
+  as a `QuickNoticeTone.failed` notice; `failed` → the action's generic failure;
+  `savedLocallyOnly` → `recording_savedOnDeviceOnly` with `Sign.info`, via the
+  shared `_showSavedOnDeviceOnly` helper (ENG-399); `success` → the success
+  notice or nothing). This is the same headless →
   result → widget-owns-UI boundary as the trim editor's `TrimSaveOutcome`. The
-  audio paths instead **throw** (`downloadAndCache`, `downloadForExport`) or
-  return a `bool` (`replaceAudio`) because the screen wraps them in a progress
-  dialog it must dismiss; the screen maps those to its own snackbars too.
+  download paths instead **throw** (`downloadAndCache`, `downloadInBrowser`)
+  and the screen shows the failure.
 - **`RecordingDetailState` has no value `==`/`hashCode` (ENG-194), even though
   it now holds a `LocalRecordingEntity` (ENG-199/ENG-200).** The entity carries
   value equality but the state wrapping it uses identity equality. The dedup that
@@ -700,6 +804,17 @@ Path: @/lib/features/recording/presentation/notifiers
   to delete. The two copies are byte-identical and were left that way
   deliberately: sharing them would mean moving the helper out of the
   presentation layer, which is more reorganisation than this change is worth.
+- **«Descartar» while recording puts the recording in the trash (ENG-3125).**
+  `discardRecording` finishes the recorder and trashes the session, or leaves
+  it in «para salvar» if the trash refuses; `giveBackDiscarded` joins it back
+  like a stop. No «Desfazer» for a loaded-but-not-resumed session.
+- **On the web «Descartar» keeps the audio until its notice closes
+  (ENG-3139).** The browser has no trash: the discard stores the capture like
+  a stop and marks the row discarded; `giveBackDiscarded` restores it, and
+  `forgetDiscarded`, called when the notice closes without «Desfazer», deletes
+  the bytes only while the row is still discarded. A tab closed before that
+  leaves the key to the 24 h sweep. «Para salvar» uses the same trash
+  (ENG-3142): «Desfazer» marks the row `crashed` again.
 - **Neither "resume" nor "leave" may swallow a session's audio (ENG-521).**
   Two paths on `RecordingSessionNotifier` wrote the terminal `discarded` status
   without ever reading the anchor, and both are reached by exactly the session
@@ -708,10 +823,8 @@ Path: @/lib/features/recording/presentation/notifiers
   sweep promotes a *finished* session back to `crashed` with its anchor intact
   precisely when the fire-and-forget deletions took its sources, so the row it
   buried was the one holding the unsaved recording. `discardRecording`'s
-  resumed-session branch is reached from
-  [../widgets/recording_navigation_guard.dart](../widgets/recording_navigation_guard.dart)
-  — leaving the screen or switching tabs mid-recording, not a request to delete
-  anything — and it deleted the pending segments and marked the row discarded,
+  resumed-session branch was reached from a leaving question — not a request
+  to delete the finalized audio — and it deleted the pending segments and marked the row discarded,
   never touching the finalized file it stranded. Both now ask
   [`sessionHoldsReachableAudio`](../../data/services/session_audio.dart) first,
   and the criterion is that the audio is still *there*, not that the anchor
@@ -732,7 +845,7 @@ Path: @/lib/features/recording/presentation/notifiers
   session `crashed` so it stays listed by `recovery_coordinator.dart`'s
   `refresh()` and can be retried. This is why neither caller may surface
   the exception:
-  [../widgets/unsaved_recordings_sheet.dart](../widgets/unsaved_recordings_sheet.dart)'s
+  [../widgets/para_salvar_sheet.dart](../widgets/para_salvar_sheet.dart)'s
   save handler has no try/catch, so an escaping exception (one half of
   the original ENG-80 bug) would crash the recovery UI and half-handle
   the session.
@@ -742,13 +855,14 @@ Path: @/lib/features/recording/presentation/notifiers
   every second — a platform channel call slower than the 1 s interval would
   stack, and any throw became an unhandled async error. Each now runs through a
   `SingleFlightRunner` (`single_flight_runner.dart`), which holds an `_inFlight`
-  bool and **drops** further `run()` calls while a run is outstanding
-  (at-most-one in flight; coalescing), and routes failures to an `onError` sink
+  bool and, while a run is outstanding, marks further `run()` calls as
+  pending: they collapse into **one** re-run right after the flight ends
+  (at-most-one in flight; the action reads state at its start, so a
+  pause/resume during the flight is never lost), and routes failures to an `onError` sink
   wired to `errorReporterProvider`
   ([/lib/core/observability/docs.md](../../../../core/observability/docs.md))
-  instead of dropping them. The runner is deliberately drop-on-busy, not queue:
-  a missed tick is harmless because the next tick re-pushes the current elapsed
-  value.
+  instead of dropping them. The runner coalesces, it does not queue: both
+  consumers are idempotent state pushes, so one trailing re-run is enough.
 - **`stopRecording` is guarded by a synchronous `_isStopping` reentrancy
   flag (ENG-139 F6).** A user-initiated stop and a background stop (the Android
   FGS notification action, or an iOS Live Activity deep-link) can fire
@@ -778,6 +892,11 @@ Path: @/lib/features/recording/presentation/notifiers
   `MediaRecorderDelegate` builds the object URL in a local, completes a null
   `_onStopCompleter`, and resets its chunks *before* the state event reaches
   us — so warning early is the whole mitigation.
+- **In the browser nothing starts unless the browser can keep the audio
+  (ENG-3507).** The audio is written only at stop, so `_startWeb` first asks
+  for a test file to be kept and given back, and for 50 MB free when the
+  browser reports a figure. A refusal comes before the recorder and the session
+  row, and sets `browserCannotKeepAudio`.
 - **`isWebPlatformProvider` and `webAudioRecorderFactoryProvider` exist so the
   browser capture path can be driven in VM tests**, where `kIsWeb` is always
   false. They default to `kIsWeb` and `AudioRecorder.new`; `startRecording`,
@@ -814,27 +933,28 @@ Path: @/lib/features/recording/presentation/notifiers
   tap the item and watch nothing happen, on every launch.
 - **A recovered session is only resolved after the user confirms — no
   silent data loss (ENG-80).** The materialization of a `local_recording`
-  row happens *only* in `ConfirmationStep._save` (see
-  [../widgets/confirmation_step.dart](../widgets/confirmation_step.dart));
+  row happens *only* in the save form (see
+  [../save_recording/save_recording_notifier.dart](../save_recording/save_recording_notifier.dart));
   nothing else creates one. The original recovery "Save" path discarded
   the finalized `RecordingResult` and routed straight to `/recordings`,
   so the assembled audio was left orphaned on disk and no row was ever
   created. The flow now mirrors a normal recording: recovery `save`
-  finalizes and parks the result, the home banner routes to
+  finalizes and parks the result, «Para salvar» routes to
   [../recovery_confirm_screen.dart](../recovery_confirm_screen.dart),
   and only the user's Save there (`confirmRecovery` →
-  `recoverWithFinalizedAudio`, ENG-420 slice 2) or Discard (`discard`
-  → `markDiscarded`) resolves the session. The two preconditions that make this safe live in `save`:
+  `recoverWithFinalizedAudio`, ENG-420 slice 2) or Discard (the trash on the
+  phone, `markDiscarded` on web) resolves the session. The two preconditions
+  that make this safe live in `save`:
   it must **not** resolve the session itself (or the abandoned-confirmation
-  session would vanish from the banner), and it must finalize with
+  session would vanish from «Para salvar»), and it must finalize with
   `deleteSources: false` (or the segments would be gone before the user
   decides). Leaving the confirmation screen without deciding keeps the
   session `crashed` with segments intact, so it simply re-surfaces in
-  the banner on the next open.
+  «Para salvar» on the next open.
 - **The confirmation result is passed via a provider, not go_router
   `extra`.** `pendingRecoveryProvider` holds the finalized
   `RecordingResult` + classification across the
-  [../widgets/unsaved_recordings_sheet.dart](../widgets/unsaved_recordings_sheet.dart)
+  [../widgets/para_salvar_sheet.dart](../widgets/para_salvar_sheet.dart)
   → `/recovery-confirm` navigation. The sheet captures
   `GoRouter.of(context)` **before** `Navigator.pop` (the modal's context
   is defunct after the pop) and the confirmation screen reads the
@@ -863,7 +983,7 @@ Path: @/lib/features/recording/presentation/notifiers
   discards a stale *list* — the `state`/`_serverOffset` assignment after the
   generation check in the caller — but the erase inside `_fetchAndMerge` has
   already run by then, on the way to building that list. This is why
-  `_fetchAndMerge` captures `projectId` and the three filters once, before
+  `_fetchAndMerge` captures `projectId`, the filter and the view once, before
   the `listRecordings` await, instead of re-reading `state` afterwards:
   re-reading let a slow filtered response outlive the user clearing the
   filter and get judged against no filter at all, putting rows the filter had

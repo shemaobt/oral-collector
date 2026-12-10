@@ -42,13 +42,41 @@ class LocalStorytellerRepository {
     });
   }
 
-  Future<List<Storyteller>> getByProject(String projectId) async {
+  Future<List<Storyteller>> getByProject(
+    String projectId,
+    String? userId,
+  ) async {
     final rows =
         await (_db.select(_db.localStorytellers)
-              ..where((tbl) => tbl.projectId.equals(projectId))
+              ..where((tbl) => _visibleTo(tbl, projectId, userId))
               ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
             .get();
     return rows.map(_fromRow).toList();
+  }
+
+  Future<Map<String, String>> namesByProject(
+    String projectId,
+    String? userId,
+  ) async {
+    final rows = await (_db.select(
+      _db.localStorytellers,
+    )..where((tbl) => _visibleTo(tbl, projectId, userId))).get();
+    return {
+      for (final row in rows) ...{
+        row.id: row.name,
+        if (row.serverId case final serverId?) serverId: row.name,
+      },
+    };
+  }
+
+  Expression<bool> _visibleTo(
+    $LocalStorytellersTable tbl,
+    String projectId,
+    String? userId,
+  ) {
+    final sent = tbl.syncStatus.isNotIn(_pendingStatuses);
+    return tbl.projectId.equals(projectId) &
+        (userId == null ? sent : sent | tbl.createdByUserId.equals(userId));
   }
 
   Future<Storyteller?> getById(String id) async {
@@ -70,6 +98,47 @@ class LocalStorytellerRepository {
     )..where((tbl) => tbl.id.equals(id))).go();
   }
 
+  Future<bool> deleteUnsent(String id) async {
+    final rows =
+        await (_db.delete(_db.localStorytellers)..where(
+              (tbl) =>
+                  tbl.id.equals(id) & tbl.syncStatus.isIn(['local', 'failed']),
+            ))
+            .go();
+    return rows > 0;
+  }
+
+  Future<bool> updateUnsent(
+    String id, {
+    String? name,
+    StorytellerSex? sex,
+    int? age,
+    String? location,
+    String? dialect,
+  }) async {
+    final rows =
+        await (_db.update(_db.localStorytellers)..where(
+              (tbl) =>
+                  tbl.id.equals(id) & tbl.syncStatus.isIn(['local', 'failed']),
+            ))
+            .write(
+              LocalStorytellersCompanion(
+                name: Value.absentIfNull(name),
+                sex: Value.absentIfNull(sex?.toWire()),
+                age: Value.absentIfNull(age),
+                location: Value.absentIfNull(location),
+                dialect: Value.absentIfNull(dialect),
+              ),
+            );
+    return rows > 0;
+  }
+
+  Future<void> resetStuckUploading() async {
+    await (_db.update(_db.localStorytellers)
+          ..where((tbl) => tbl.syncStatus.equals('uploading')))
+        .write(const LocalStorytellersCompanion(syncStatus: Value('local')));
+  }
+
   Future<void> insertLocal(
     Storyteller storyteller, {
     String syncStatus = 'local',
@@ -82,6 +151,15 @@ class LocalStorytellerRepository {
         );
   }
 
+  Future<void> claimUnowned(String userId) async {
+    await (_db.update(_db.localStorytellers)..where(
+          (tbl) =>
+              tbl.createdByUserId.isNull() &
+              tbl.syncStatus.isIn(_pendingStatuses),
+        ))
+        .write(LocalStorytellersCompanion(createdByUserId: Value(userId)));
+  }
+
   Future<List<LocalStoryteller>> getPendingSyncs() async {
     return (_db.select(_db.localStorytellers)..where(
           (tbl) =>
@@ -91,12 +169,14 @@ class LocalStorytellerRepository {
         .get();
   }
 
-  Future<void> markUploading(String id) async {
-    await (_db.update(
-      _db.localStorytellers,
-    )..where((tbl) => tbl.id.equals(id))).write(
-      const LocalStorytellersCompanion(syncStatus: Value('uploading')),
-    );
+  Future<bool> markUploading(String id) async {
+    final rows =
+        await (_db.update(
+          _db.localStorytellers,
+        )..where((tbl) => tbl.id.equals(id))).write(
+          const LocalStorytellersCompanion(syncStatus: Value('uploading')),
+        );
+    return rows > 0;
   }
 
   Future<void> markUploaded(String localId, String serverId) async {
@@ -136,6 +216,7 @@ class LocalStorytellerRepository {
       externalAcceptanceConfirmed: Value(s.externalAcceptanceConfirmed),
       createdAt: Value(s.createdAt),
       updatedAt: Value(s.updatedAt),
+      createdByUserId: Value(s.createdByUserId),
     );
   }
 
@@ -149,6 +230,7 @@ class LocalStorytellerRepository {
       location: row.location,
       dialect: row.dialect,
       externalAcceptanceConfirmed: row.externalAcceptanceConfirmed,
+      createdByUserId: row.createdByUserId,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     );

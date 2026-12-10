@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show immutable;
 
 import '../../domain/entities/local_recording_entity.dart';
+import '../exclude_range_draft.dart';
 import '../excluded_range.dart';
 import '../trim_edit_decision.dart';
 
@@ -13,18 +16,33 @@ import '../trim_edit_decision.dart';
 /// No value `==`/`hashCode`: there is no `.distinct()` consumer, and identity
 /// equality reproduces the screen's original `setState` (which rebuilt on every
 /// mutation), so the rebuild cadence is unchanged.
+const Duration kShortestPart = Duration(seconds: 1);
+
+typedef DivisionPart = ({
+  int index,
+  double start,
+  double end,
+  List<KeptPart> kept,
+  bool out,
+});
+
+enum TrimUnavailable { secondaryEqualsPrimary, noAudio }
+
 @immutable
 class TrimEditorState {
   const TrimEditorState({
     this.recording,
     this.isLoading = true,
     this.isSaving = false,
-    this.errorMessage,
+    this.unavailable,
     this.loadError,
     this.totalDuration = Duration.zero,
+    this.bars = const [],
     this.splitPoints = const [],
     this.excludedSegments = const {},
     this.excludedRanges = const [],
+    this.startFraction = 0.0,
+    this.endFraction = 1.0,
     this.gainDb = 0.0,
     this.segGenreBySig = const {},
     this.segSubcatBySig = const {},
@@ -35,16 +53,18 @@ class TrimEditorState {
   final bool isLoading;
   final bool isSaving;
 
-  /// A hardcoded "audio unavailable" message (the screen's two literals).
-  final String? errorMessage;
+  final TrimUnavailable? unavailable;
 
   /// A server-fetch failure; the widget localizes it via `friendlyErrorFor`.
   final Object? loadError;
 
   final Duration totalDuration;
+  final List<double> bars;
   final List<double> splitPoints;
   final Set<int> excludedSegments;
   final List<ExcludedRange> excludedRanges;
+  final double startFraction;
+  final double endFraction;
   final double gainDb;
   final Map<String, String?> segGenreBySig;
   final Map<String, String?> segSubcatBySig;
@@ -53,6 +73,11 @@ class TrimEditorState {
   List<double> get sortedSplits => [...splitPoints]..sort();
 
   List<double> get boundaries => [0.0, ...sortedSplits, 1.0];
+
+  List<double> get countedSplits => [
+    for (final p in sortedSplits)
+      if (p > startFraction && p < endFraction) p,
+  ];
 
   int get segmentCount => boundaries.length - 1;
 
@@ -67,7 +92,83 @@ class TrimEditorState {
   ).length;
 
   int get excludedStretchCount =>
-      excludedSegments.length + mergedRanges(excludedRanges).length;
+      excludedSegments.length + mergedRanges(decision.removedRanges).length;
+
+  Duration get keptDuration => keptParts.fold(
+    Duration.zero,
+    (sum, part) => sum + partEnd(part) - partStart(part),
+  );
+
+  List<ExcludedRange> get takenOut => mergedRanges(excludedRanges);
+
+  Duration get keptShown => takenOut.fold(
+    shownLength((start: startFraction, end: endFraction)),
+    (kept, stretch) =>
+        kept -
+        shownLength((
+          start: stretch.startFraction.clamp(startFraction, endFraction),
+          end: stretch.endFraction.clamp(startFraction, endFraction),
+        )),
+  );
+
+  Duration? staysFrom(Duration at) {
+    for (final part in cutDecision.keptParts) {
+      if (part.endFraction == 1 || at < partEnd(part)) {
+        final start = partStart(part);
+        return at < start ? start : at;
+      }
+    }
+    return null;
+  }
+
+  Duration get lastKeptEnd => partEnd(cutDecision.keptParts.last);
+
+  Duration shownLength(ExcludeRangeDraft draft) =>
+      Duration(seconds: _atFraction(draft.end).inSeconds) -
+      Duration(seconds: _atFraction(draft.start).inSeconds);
+
+  ExcludeRangeDraft offeredStretch(Duration playhead) {
+    final at = playhead.inMilliseconds / totalDuration.inMilliseconds;
+    double distance(KeptPart p) => at < p.startFraction
+        ? p.startFraction - at
+        : math.max(0.0, at - p.endFraction);
+    final nearest = _keptStretches.reduce(
+      (a, b) => distance(b) < distance(a) ? b : a,
+    );
+    return initialExcludeDraft(
+      playhead: playhead,
+      total: totalDuration,
+      boundaryPoints: boundaryPointsOf(splitPoints, excludedRanges),
+      from: nearest.startFraction,
+      to: nearest.endFraction,
+    );
+  }
+
+  bool canDivideAt(Duration playhead) {
+    final at = playhead.inMilliseconds / totalDuration.inMilliseconds;
+    final gap = minSplitGapFraction(totalDuration) - 1e-9;
+    return at >= startFraction + gap &&
+        at <= endFraction - gap &&
+        excludedRanges.every(
+          (r) => at <= r.startFraction || at >= r.endFraction,
+        ) &&
+        boundaryPointsOf(
+          splitPoints,
+          excludedRanges,
+        ).every((point) => (point - at).abs() >= gap);
+  }
+
+  List<KeptPart> get _keptStretches => keptParts.fold([], (joined, part) {
+    if (joined.isNotEmpty && joined.last.endFraction == part.startFraction) {
+      final last = joined.removeLast();
+      part = KeptPart(
+        segmentIndex: last.segmentIndex,
+        startFraction: last.startFraction,
+        endFraction: part.endFraction,
+      );
+    }
+    return joined..add(part);
+  });
 
   List<int> get keptSegmentIndices => [
     for (var i = 0; i < segmentCount; i++)
@@ -118,10 +219,62 @@ class TrimEditorState {
         : recording?.registerId;
   }
 
+  bool hasOwnClassification(int i) {
+    final sig = sigForSegment(i);
+    return segGenreBySig.containsKey(sig) ||
+        segSubcatBySig.containsKey(sig) ||
+        segRegisterBySig.containsKey(sig);
+  }
+
+  List<DivisionPart> get divisionParts {
+    final kept = keptPartsOf(
+      splitPoints: splitPoints,
+      excludedSegments: const {},
+      excludedRanges: decision.removedRanges,
+    );
+    return [
+      for (var i = 0; i < segmentCount; i++)
+        if (boundaries[i] < endFraction && boundaries[i + 1] > startFraction)
+          (
+            index: i,
+            start: math.max(boundaries[i], startFraction),
+            end: math.min(boundaries[i + 1], endFraction),
+            kept: [
+              for (final p in kept)
+                if (p.segmentIndex == i) p,
+            ],
+            out: excludedSegments.contains(i) || _becomesNoRecording(kept, i),
+          ),
+    ];
+  }
+
+  bool becomesNoRecording(DivisionPart part) =>
+      _becomesNoRecording(part.kept, part.index);
+
+  bool _becomesNoRecording(List<KeptPart> kept, int i) {
+    final left = kept
+        .where((p) => p.segmentIndex == i)
+        .fold(Duration.zero, (sum, p) => sum + partEnd(p) - partStart(p));
+    return left == Duration.zero ||
+        (countedSplits.isNotEmpty && left < kShortestPart);
+  }
+
+  TrimEditDecision get cutDecision => TrimEditDecision(
+    splitPoints: const [],
+    excludedSegments: const {},
+    excludedRanges: excludedRanges,
+    startFraction: startFraction,
+    endFraction: endFraction,
+    gainDb: gainDb,
+    totalDuration: totalDuration,
+  );
+
   TrimEditDecision get decision => TrimEditDecision(
     splitPoints: splitPoints,
     excludedSegments: excludedSegments,
     excludedRanges: excludedRanges,
+    startFraction: startFraction,
+    endFraction: endFraction,
     gainDb: gainDb,
     totalDuration: totalDuration,
   );
@@ -131,14 +284,17 @@ class TrimEditorState {
     bool clearRecording = false,
     bool? isLoading,
     bool? isSaving,
-    String? errorMessage,
-    bool clearErrorMessage = false,
+    TrimUnavailable? unavailable,
+    bool clearUnavailable = false,
     Object? loadError,
     bool clearLoadError = false,
     Duration? totalDuration,
+    List<double>? bars,
     List<double>? splitPoints,
     Set<int>? excludedSegments,
     List<ExcludedRange>? excludedRanges,
+    double? startFraction,
+    double? endFraction,
     double? gainDb,
     Map<String, String?>? segGenreBySig,
     Map<String, String?>? segSubcatBySig,
@@ -148,14 +304,15 @@ class TrimEditorState {
       recording: clearRecording ? null : (recording ?? this.recording),
       isLoading: isLoading ?? this.isLoading,
       isSaving: isSaving ?? this.isSaving,
-      errorMessage: clearErrorMessage
-          ? null
-          : (errorMessage ?? this.errorMessage),
+      unavailable: clearUnavailable ? null : (unavailable ?? this.unavailable),
       loadError: clearLoadError ? null : (loadError ?? this.loadError),
       totalDuration: totalDuration ?? this.totalDuration,
+      bars: bars ?? this.bars,
       splitPoints: splitPoints ?? this.splitPoints,
       excludedSegments: excludedSegments ?? this.excludedSegments,
       excludedRanges: excludedRanges ?? this.excludedRanges,
+      startFraction: startFraction ?? this.startFraction,
+      endFraction: endFraction ?? this.endFraction,
       gainDb: gainDb ?? this.gainDb,
       segGenreBySig: segGenreBySig ?? this.segGenreBySig,
       segSubcatBySig: segSubcatBySig ?? this.segSubcatBySig,
@@ -173,6 +330,22 @@ String _sig(double midpointFraction) => midpointFraction.toStringAsFixed(6);
 /// Ceiling on how far a segment midpoint may travel and still keep its
 /// overrides, for segmentations coarse enough that half a segment is wider.
 const double _maxRemapDistance = 0.02;
+
+Set<int> remapExcludedSegments(
+  Set<int> previous,
+  List<double> previousBoundaries,
+  List<double> newBoundaries,
+) {
+  if (previousBoundaries.length == newBoundaries.length) return previous;
+  bool allOut(double start, double end) => [
+    for (var i = 0; i < previousBoundaries.length - 1; i++)
+      if (previousBoundaries[i] < end && previousBoundaries[i + 1] > start) i,
+  ].every(previous.contains);
+  return {
+    for (var j = 0; j < newBoundaries.length - 1; j++)
+      if (allOut(newBoundaries[j], newBoundaries[j + 1])) j,
+  };
+}
 
 /// Remaps per-segment taxonomy overrides from the old segmentation onto the new
 /// one by nearest segment midpoint. Used when split points change so a small

@@ -21,7 +21,7 @@ void main() {
     PlatformDispatcher.instance.onError = originalPlatformOnError;
   });
 
-  test('FlutterError.onError encaminha exception e stack como fatal', () {
+  test('FlutterError.onError encaminha exception e stack como erro', () {
     final reporter = _MockReporter();
     installGlobalErrorHandlers(reporter);
 
@@ -29,9 +29,7 @@ void main() {
     final st = StackTrace.current;
     FlutterError.onError!(FlutterErrorDetails(exception: ex, stack: st));
 
-    verify(
-      () => reporter.reportError(ex, st, level: ErrorLevel.fatal),
-    ).called(1);
+    verify(() => reporter.reportError(ex, st)).called(1);
   });
 
   test('FlutterError.onError com stack nulo ainda encaminha', () {
@@ -41,9 +39,7 @@ void main() {
     final ex = Exception('no stack');
     FlutterError.onError!(FlutterErrorDetails(exception: ex));
 
-    verify(
-      () => reporter.reportError(ex, null, level: ErrorLevel.fatal),
-    ).called(1);
+    verify(() => reporter.reportError(ex, null)).called(1);
   });
 
   test('PlatformDispatcher.onError encaminha e retorna true', () {

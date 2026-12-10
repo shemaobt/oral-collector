@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
 import 'package:oral_collector/features/auth/domain/entities/user.dart';
 import 'package:oral_collector/features/profile/presentation/widgets/profile_header.dart';
+import 'package:oral_collector/shared/widgets/app_disc.dart';
 
 import '../../../../support/text_scale.dart';
 
@@ -18,16 +19,20 @@ final _user = User(
   createdAt: DateTime(2024, 1, 1),
 );
 
-Future<void> _pump(WidgetTester tester, double scale) async {
+Future<void> _pump(
+  WidgetTester tester,
+  double scale, {
+  VoidCallback? onPickAvatar,
+}) async {
   await pumpAtTextScale(
     tester,
     scale: scale,
     child: ProfileHeader(
       user: _user,
-      isUploadingAvatar: false,
+      uploadShare: null,
       colors: AppColors.light,
       theme: ThemeData.light(),
-      onPickAvatar: () {},
+      onPickAvatar: onPickAvatar ?? () {},
       onEditName: () {},
     ),
   );
@@ -48,5 +53,15 @@ void main() {
       tester.widget<Text>(find.text(_longName)).overflow,
       TextOverflow.ellipsis,
     );
+  });
+
+  testWidgets('a tap on the camera disc\'s outer corner picks the photo', (
+    tester,
+  ) async {
+    var picks = 0;
+    await _pump(tester, 1.0, onPickAvatar: () => picks++);
+    final corner = tester.getBottomRight(find.byType(AppDisc));
+    await tester.tapAt(corner - const Offset(1, 1));
+    expect(picks, 1);
   });
 }

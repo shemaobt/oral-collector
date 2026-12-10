@@ -3,7 +3,7 @@
 - Status: Proposed
 - Date: 2026-06-04
 - Epic: E6 (Security)
-- Related: ENG-90, ENG-167, ENG-130, ENG-132, ENG-133, ENG-170, ADR-0000
+- Related: ENG-90, ENG-167, ENG-130, ENG-132, ENG-133, ENG-170, ADR-0000, ADR-0013
 
 ## Context
 

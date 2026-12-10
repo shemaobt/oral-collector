@@ -2,6 +2,7 @@
 
 import '../../../../core/network/api_error_handler.dart';
 import '../../../../core/network/authenticated_client.dart';
+import '../../../../core/network/error_boundary.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../../core/serialization/parse_list.dart';
@@ -55,9 +56,9 @@ class StorytellerApiRepositoryImpl implements StorytellerRepository {
       if (location != null && location.isNotEmpty) 'location': location,
       if (dialect != null && dialect.isNotEmpty) 'dialect': dialect,
     };
-    final response = await _client.post(
-      '/api/oc/projects/$projectId/storytellers',
-      body: body,
+    final response = await guard(
+      () =>
+          _client.post('/api/oc/projects/$projectId/storytellers', body: body),
     );
     return Storyteller.fromJson(decodeObject(response));
   }
@@ -90,6 +91,7 @@ class StorytellerApiRepositoryImpl implements StorytellerRepository {
     final response = await _client.delete(
       '/api/oc/storytellers/$storytellerId',
     );
+    if (response.statusCode == 404) return;
     guardResponse(response);
     if (response.statusCode != 204 && response.statusCode != 200) {
       throw Exception('Failed to delete storyteller: ${response.body}');

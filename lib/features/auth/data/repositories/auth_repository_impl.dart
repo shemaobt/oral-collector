@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:path/path.dart' as p;
@@ -7,11 +8,14 @@ import 'package:path/path.dart' as p;
 import '../../../../core/auth/auth_repository.dart';
 import '../../../../core/config/env.dart';
 import '../../../../core/network/api_error_handler.dart';
+import '../../../../core/network/error_boundary.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/serialization/safe_read.dart';
 import '../../domain/entities/user.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
+  static const Duration _apiTimeout = Duration(seconds: 30);
+
   final http.Client _client;
 
   AuthRepositoryImpl({http.Client? client}) : _client = client ?? http.Client();
@@ -23,15 +27,16 @@ class AuthRepositoryImpl implements AuthRepository {
     String email,
     String password,
   ) async {
-    final response = await _client.post(
-      Uri.parse('$_baseUrl/api/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'password': password}),
+    final response = await guard(
+      () => _client
+          .post(
+            Uri.parse('$_baseUrl/api/auth/login'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email, 'password': password}),
+          )
+          .timeout(_apiTimeout),
     );
-
-    if (response.statusCode != 200) {
-      throw Exception('Login failed: ${response.body}');
-    }
+    if (response.statusCode != 200) throwForResponse(response);
 
     final data = decodeObject(response);
     final tokens = readMap(data, 'tokens');
@@ -57,15 +62,16 @@ class AuthRepositoryImpl implements AuthRepository {
       body['display_name'] = displayName;
     }
 
-    final response = await _client.post(
-      Uri.parse('$_baseUrl/api/auth/signup'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(body),
+    final response = await guard(
+      () => _client
+          .post(
+            Uri.parse('$_baseUrl/api/auth/signup'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(body),
+          )
+          .timeout(_apiTimeout),
     );
-
-    if (response.statusCode != 201) {
-      throw Exception('Signup failed: ${response.body}');
-    }
+    if (response.statusCode != 201) throwForResponse(response);
 
     final data = decodeObject(response);
     final tokens = readMap(data, 'tokens');
@@ -96,6 +102,20 @@ class AuthRepositoryImpl implements AuthRepository {
       accessToken: readString(data, 'access_token'),
       refreshToken: readString(data, 'refresh_token'),
     );
+  }
+
+  @override
+  Future<void> logout(String refreshToken) async {
+    final response = await guard(
+      () => _client
+          .post(
+            Uri.parse('$_baseUrl/api/auth/logout'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'refresh_token': refreshToken}),
+          )
+          .timeout(const Duration(seconds: 10)),
+    );
+    if (response.statusCode != 204) throwForResponse(response);
   }
 
   @override
@@ -148,7 +168,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<String> uploadImage(
     String accessToken,
-    String filePath, {
+    XFile file, {
     String folder = 'avatars',
   }) async {
     final request = http.MultipartRequest(
@@ -157,22 +177,25 @@ class AuthRepositoryImpl implements AuthRepository {
     );
     request.headers['Authorization'] = 'Bearer $accessToken';
 
-    final ext = p.extension(filePath).toLowerCase();
-    final mimeType = switch (ext) {
-      '.png' => MediaType('image', 'png'),
-      '.webp' => MediaType('image', 'webp'),
-      _ => MediaType('image', 'jpeg'),
-    };
+    final declared = file.mimeType;
+    final mimeType = declared != null && declared.isNotEmpty
+        ? MediaType.parse(declared)
+        : switch (p.extension(file.name).toLowerCase()) {
+            '.png' => MediaType('image', 'png'),
+            '.webp' => MediaType('image', 'webp'),
+            _ => MediaType('image', 'jpeg'),
+          };
 
     request.files.add(
-      await http.MultipartFile.fromPath(
+      http.MultipartFile.fromBytes(
         'file',
-        filePath,
+        await file.readAsBytes(),
+        filename: file.name,
         contentType: mimeType,
       ),
     );
 
-    final streamed = await request.send();
+    final streamed = await _client.send(request);
     final response = await http.Response.fromStream(streamed);
 
     if (response.statusCode != 200) {
@@ -201,27 +224,44 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> requestPasswordReset(String email) async {
-    final response = await _client.post(
-      Uri.parse('$_baseUrl/api/auth/forgot-password'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'app_key': 'oral-collector'}),
+    final response = await guard(
+      () => _client
+          .post(
+            Uri.parse('$_baseUrl/api/auth/forgot-password'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email, 'app_key': 'oral-collector'}),
+          )
+          .timeout(_apiTimeout),
     );
+    if (response.statusCode != 200) throwForResponse(response);
+  }
 
-    if (response.statusCode != 200) {
-      throw Exception('Password reset failed: ${response.body}');
-    }
+  @override
+  Future<bool> checkResetLink(String token) async {
+    final response = await guard(
+      () => _client
+          .post(
+            Uri.parse('$_baseUrl/api/auth/reset-password/validate'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'token': token}),
+          )
+          .timeout(_apiTimeout),
+    );
+    if (response.statusCode != 200) throwForResponse(response);
+    return readBool(decodeObject(response), 'valid');
   }
 
   @override
   Future<void> resetPassword(String token, String newPassword) async {
-    final response = await _client.post(
-      Uri.parse('$_baseUrl/api/auth/reset-password'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'token': token, 'password': newPassword}),
+    final response = await guard(
+      () => _client
+          .post(
+            Uri.parse('$_baseUrl/api/auth/reset-password'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'token': token, 'password': newPassword}),
+          )
+          .timeout(_apiTimeout),
     );
-
-    if (response.statusCode != 200) {
-      throw Exception('Reset password failed: ${response.body}');
-    }
+    if (response.statusCode != 200) throwForResponse(response);
   }
 }

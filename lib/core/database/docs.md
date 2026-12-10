@@ -40,6 +40,23 @@ Path: @/lib/core/database
   [RecoveryCoordinator](../../features/recording/data/services/recovery_coordinator.dart)
   stats the anchored file to decide whether a finished session still owes the
   user a recovery offer — see the same repositories doc.
+- ENG-3298 added `LocalStorytellers.createdByUserId` and
+  `LocalRecordings.metadataEditedByUserId` at v15 (additive `from14To15`,
+  nullable, no back-fill): who created a storyteller not yet sent and who made
+  a pending edit. Rows from before v15 come out `null`.
+- ENG-3289 added `LocalRecordings.automaticTitle` at v16 (additive
+  `from15To16`, nullable, no back-fill): the name the app made, without
+  seconds, while the person has not changed it; the send queue renames from it
+  when the server refuses that name. Rows from before v16 come out `null`, so
+  they keep the person's path.
+- ENG-3379 added `LocalRecordings.uploadedAt` at v17 (additive `from16To17`,
+  nullable, no back-fill): the last time the server accepted an audio for the
+  recording. Rows from before v17 come out `null` and the page says «Enviada»
+  alone; the app never invents a time.
+- ENG-3380 added `LocalRecordings.uploadStopCause` at v18 (additive
+  `from17To18`, nullable, no back-fill): why the last upload attempt failed
+  (`no_network`, `project_refused`, `other`). Rows from before v18 come out
+  `null`, and the page says only that the send stopped.
 
 ### How it fits into the larger codebase
 
@@ -74,7 +91,7 @@ Path: @/lib/core/database
 ### Core Implementation
 
 - `AppDatabase` is annotated with `@DriftDatabase(tables: [...])` and exposes
-  the current `schemaVersion` (14). `AppDatabase.forTesting(e)` takes an
+  the current `schemaVersion` (18). `AppDatabase.forTesting(e)` takes an
   explicit executor and is the entry point the migration tests and an in-memory
   `NativeDatabase.memory()` use.
 - `MigrationStrategy` has two callbacks:
@@ -123,20 +140,29 @@ Path: @/lib/core/database
     [/analysis_options.yaml](../../../analysis_options.yaml).
   - [/test/core/database/migration_test.dart](../../../test/core/database/migration_test.dart) —
     drives drift's `SchemaVerifier`. For every historical version it `startAt(k)`
-    and both `migrateAndValidate(db, 14)` (the skip-many-releases path) and
+    and both `migrateAndValidate(db, 15)` (the skip-many-releases path) and
     `migrateAndValidate(db, k + 1)` (a single step lands exactly on the next
     version, exercising that the upgrade honors `to`). Plus data-integrity
     cases that seed an un-uploaded recording at the oldest version, a
     storyteller at v6, and (ENG-420) a `RecordingSessions` row in each of its
     five statuses at v13, asserting the rows and fields survive the upgrade —
     the sessions case is also what proves the new v14 anchor columns come out
-    `null` rather than guessed at.
+    `null` rather than guessed at. (ENG-3298) a v14 database holding pending
+    recordings, a pending edit, an unsent storyteller and a session in each
+    status keeps every value at v15, with both owner columns `null`.
+    (ENG-3289) a v15 database holding a typed name, a minute-only name and a
+    `failed_conflict` row keeps every value at v16, none marked automatic.
+    (ENG-3379) a v16 database holding a local, a sent and a failed row keeps
+    every field at v17, none with a send time.
+    (ENG-3380) a v17 database holding a local, a failed and a stopped row
+    keeps every field at v18, none with a stop cause.
   - [/test/core/database/migration_interruption_test.dart](../../../test/core/database/migration_interruption_test.dart) —
     the durability half (ENG-425). It seeds a real file at an old version, kills
     the migration mid-flight with a `QueryInterceptor` that throws on a chosen
     `ALTER TABLE`, then reopens the same file and asserts it opens, reaches the
     current version, still holds the seeded recording, and still takes writes.
-    It asserts nothing about statements or transactions, so it survives a change
+    (ENG-3298) a v14 seed with an unsent storyteller, killed inside
+    `from14To15`, reaches v15 with its rows intact. It asserts nothing about statements or transactions, so it survives a change
     of approach.
 
 ### Things to Know

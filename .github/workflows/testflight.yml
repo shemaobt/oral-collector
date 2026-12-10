@@ -17,7 +17,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.41.5"
+          flutter-version: "3.44.9"
           channel: "stable"
           cache: true
 
@@ -105,7 +105,7 @@ jobs:
             targets:"RecordingLiveActivityWidgetExtension" profile_name:"OC Widget App Store CI" code_sign_identity:"Apple Distribution"
 
       - name: Generate Flutter Xcode config (no build)
-        run: flutter build ios --release --config-only --build-name="$APP_VERSION" --build-number="$BUILD_NUMBER" --obfuscate --split-debug-info="$GITHUB_WORKSPACE/build/symbols"
+        run: flutter build ios --release --config-only --build-name="$APP_VERSION" --build-number="$BUILD_NUMBER" --obfuscate --split-debug-info="$GITHUB_WORKSPACE/build/symbols" --dart-define=APP_VERSION="$APP_VERSION"
 
       - name: Archive (manual signing with fetched profiles)
         run: |

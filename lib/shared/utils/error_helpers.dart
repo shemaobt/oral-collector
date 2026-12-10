@@ -53,7 +53,7 @@ _Matcher _containsAll(
     (probe, l10n) => tokens.every(probe.lower.contains) ? message(l10n) : null;
 
 /// Ordered, first-match-wins rules. Order is load-bearing: JSON-detail before
-/// the plain login/signup branches; import-no-bytes before upload (ENG-184);
+/// the plain branches; import-no-bytes before upload (ENG-184);
 /// network before secure/timeout; specific `... failed` before the server
 /// bucket. Do not reorder or dedupe tokens.
 final List<_Matcher> _matchers = <_Matcher>[
@@ -75,8 +75,6 @@ final List<_Matcher> _matchers = <_Matcher>[
   ], (l10n) => l10n.error_secureConnection),
   _containsAny(['timeout', 'timed out'], (l10n) => l10n.error_timeout),
   _matchJsonDetail,
-  _containsAny(['login failed'], (l10n) => l10n.error_invalidCredentials),
-  _containsAny(['signup failed'], (l10n) => l10n.error_signupFailed),
   _containsAny(['token refresh failed'], (l10n) => l10n.error_sessionExpired),
   _containsAny(['failed to get user'], (l10n) => l10n.error_profileLoadFailed),
   _containsAny([
@@ -135,7 +133,6 @@ String? _matchServerFailure(_Probe probe, AppLocalizations l10n) {
     'failed to decline invite',
     'failed to trigger cleaning',
     'failed to clear',
-    'password reset failed',
     'reset password failed',
   ];
   const substrings = ['client error', 'server error', 'auth error'];

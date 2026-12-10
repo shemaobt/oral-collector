@@ -1,6 +1,5 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:idb_shim/idb.dart';
 
 /// Durable byte storage for the web build, backed by IndexedDB.
@@ -17,7 +16,7 @@ import 'package:idb_shim/idb.dart';
 /// store instance the same way the browser's does.
 ///
 /// A missing path reads as empty rather than throwing, which is the behaviour
-/// the web callers already branch on (`bytes.isEmpty` in `confirmation_step`).
+/// the web callers already branch on (`bytes.isEmpty` in `save_recording_notifier`).
 class WebFileStore {
   WebFileStore(this._factory);
 
@@ -92,6 +91,17 @@ class WebFileStore {
 
   Future<void> write(String path, Uint8List bytes) =>
       _inTransaction(idbModeReadWrite, (store) => store.put(bytes, path));
+
+  Future<bool> keepsTestFile() async {
+    const path = 'storage_test';
+    final bytes = Uint8List.fromList(const [1, 2, 3, 4]);
+    try {
+      await write(path, bytes);
+      return listEquals(await read(path), bytes);
+    } finally {
+      await delete(path);
+    }
+  }
 
   Future<void> delete(String path) =>
       _inTransaction(idbModeReadWrite, (store) => store.delete(path));

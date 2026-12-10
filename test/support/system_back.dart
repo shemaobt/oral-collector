@@ -1,5 +1,5 @@
-/// Test-side stand-ins for the two things only the platform can do: press the
-/// device's back button, and leave the app.
+/// Test-side stand-ins for what only the platform can do: press the device's or
+/// the browser's back button, and leave the app.
 library;
 
 import 'package:flutter/services.dart';
@@ -22,6 +22,20 @@ Future<void> simulateSystemBack() {
         const JSONMessageCodec().encodeMessage(<String, dynamic>{
           'method': 'popRoute',
         }),
+        (ByteData? _) {},
+      );
+}
+
+Future<void> simulateBrowserBack(String location) {
+  return TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .handlePlatformMessage(
+        'flutter/navigation',
+        const JSONMethodCodec().encodeMethodCall(
+          MethodCall('pushRouteInformation', <String, Object?>{
+            'location': location,
+            'state': null,
+          }),
+        ),
         (ByteData? _) {},
       );
 }

@@ -1,5 +1,5 @@
 import 'dart:async' as async;
-import 'dart:io' show SocketException;
+import 'dart:io' show SocketException, TlsException;
 
 import 'package:http/http.dart' as http;
 
@@ -65,6 +65,10 @@ Future<T> guard<T>(Future<T> Function() body) async {
   } on AppException {
     rethrow;
   } on SocketException catch (e, st) {
+    Error.throwWithStackTrace(NetworkException(cause: e.runtimeType), st);
+  } on TlsException catch (e, st) {
+    Error.throwWithStackTrace(NetworkException(cause: e.runtimeType), st);
+  } on http.ClientException catch (e, st) {
     Error.throwWithStackTrace(NetworkException(cause: e.runtimeType), st);
   } on async.TimeoutException catch (e, st) {
     Error.throwWithStackTrace(TimeoutException(cause: e.runtimeType), st);

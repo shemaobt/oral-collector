@@ -41,6 +41,7 @@ void main() {
     String? registerId = 'register-primary',
     String cleaningStatus = 'cleaned',
     String format = 'm4a',
+    String? serverId = 'server-orig',
   }) async {
     await repo.insertRecording(
       LocalRecordingsCompanion(
@@ -59,7 +60,7 @@ void main() {
         format: Value(format),
         localFilePath: const Value('/orig/path.m4a'),
         uploadStatus: const Value('verified'),
-        serverId: const Value('server-orig'),
+        serverId: Value(serverId),
         gcsUrl: const Value('https://gcs.example/orig.m4a'),
         durationSeconds: const Value(60.0),
         fileSizeBytes: const Value(123456),
@@ -99,6 +100,7 @@ void main() {
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [
         spec(id: 'c1', title: 'Recording (1/3)', localFilePath: '/o/1.m4a'),
         spec(id: 'c2', title: 'Recording (2/3)', localFilePath: '/o/2.m4a'),
@@ -111,7 +113,7 @@ void main() {
       expect(child, isNotNull, reason: 'child $childId should exist');
       expect(child!.description, 'A story told on a Sunday');
       expect(child.storytellerId, 'storyteller-7');
-      expect(child.userId, 'user-42');
+      expect(child.userId, 'maker-1');
       expect(child.secondaryGenreId, 'genre-secondary');
       expect(child.secondarySubcategoryId, 'subcat-secondary');
       expect(child.secondaryRegisterId, 'register-secondary');
@@ -123,6 +125,7 @@ void main() {
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [
         spec(id: 'c1'),
         spec(id: 'c2'),
@@ -141,6 +144,7 @@ void main() {
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [
         spec(
           id: 'c1',
@@ -177,6 +181,7 @@ void main() {
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [spec(id: 'c1')],
     );
 
@@ -191,33 +196,54 @@ void main() {
     expect(c1.lastRetryAt, isNull);
   });
 
-  test('children leave splitFromId / splitIndex / splitSegmentCount unset '
-      '(client deletes parent, so a back-link would dangle)', () async {
-    final parent = await seedParent();
+  test('each part names the original on the server, its position and the '
+      'number of parts', () async {
+    final parent = await seedParent(serverId: 'srv-1');
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [
         spec(id: 'c1'),
         spec(id: 'c2'),
+        spec(id: 'c3'),
       ],
     );
 
-    final c1 = await repo.getRecordingById('c1');
-    final c2 = await repo.getRecordingById('c2');
-    expect(c1!.splitFromId, isNull);
-    expect(c1.splitIndex, isNull);
-    expect(c1.splitSegmentCount, isNull);
-    expect(c2!.splitFromId, isNull);
-    expect(c2.splitIndex, isNull);
-    expect(c2.splitSegmentCount, isNull);
+    final parts = [
+      for (final id in ['c1', 'c2', 'c3']) (await repo.getRecordingById(id))!,
+    ];
+    expect(parts.map((p) => p.splitFromId), ['srv-1', 'srv-1', 'srv-1']);
+    expect(parts.map((p) => p.splitIndex), [0, 1, 2]);
+    expect(parts.map((p) => p.splitSegmentCount), [3, 3, 3]);
   });
+
+  test(
+    'the parts of a recording that never went up name it by its local id',
+    () async {
+      final parent = await seedParent(id: 'local-orig', serverId: null);
+
+      await repo.splitRecordingReplacingParent(
+        parent: parent,
+        owner: 'maker-1',
+        segments: [
+          spec(id: 'c1'),
+          spec(id: 'c2'),
+        ],
+      );
+
+      final c1 = await repo.getRecordingById('c1');
+      final c2 = await repo.getRecordingById('c2');
+      expect([c1!.splitFromId, c2!.splitFromId], ['local-orig', 'local-orig']);
+    },
+  );
 
   test('removes the parent row, leaving only the children', () async {
     final parent = await seedParent();
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [
         spec(id: 'c1'),
         spec(id: 'c2'),
@@ -233,7 +259,6 @@ void main() {
     final parent = await seedParent(
       description: null,
       storytellerId: null,
-      userId: null,
       secondaryGenreId: null,
       secondarySubcategoryId: null,
       secondaryRegisterId: null,
@@ -241,13 +266,13 @@ void main() {
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [spec(id: 'c1')],
     );
 
     final c1 = await repo.getRecordingById('c1');
     expect(c1!.description, isNull);
     expect(c1.storytellerId, isNull);
-    expect(c1.userId, isNull);
     expect(c1.secondaryGenreId, isNull);
     expect(c1.secondarySubcategoryId, isNull);
     expect(c1.secondaryRegisterId, isNull);
@@ -263,6 +288,7 @@ void main() {
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [
         spec(
           id: 'c1',
@@ -294,6 +320,7 @@ void main() {
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [
         spec(id: 'c1'),
         spec(id: 'c2'),
@@ -310,11 +337,66 @@ void main() {
     expect(c2.registerId, 'r');
   });
 
+  test('a part with its own genre and no subcategory is saved with none, '
+      'and its neighbours keep theirs', () async {
+    final parent = await seedParent(
+      genreId: 'narrative',
+      subcategoryId: 'personal-account',
+    );
+
+    await repo.splitRecordingReplacingParent(
+      parent: parent,
+      owner: 'maker-1',
+      segments: [
+        spec(id: 'as-recording'),
+        spec(id: 'other-genre', genreOverride: 'poetic'),
+        spec(
+          id: 'own-subcategory',
+          genreOverride: 'narrative',
+          subcategoryOverride: 'legend',
+        ),
+        spec(id: 'same-genre', genreOverride: 'narrative'),
+      ],
+    );
+
+    final asRecording = await repo.getRecordingById('as-recording');
+    expect(asRecording!.genreId, 'narrative');
+    expect(asRecording.subcategoryId, 'personal-account');
+    final otherGenre = await repo.getRecordingById('other-genre');
+    expect(otherGenre!.genreId, 'poetic');
+    expect(otherGenre.subcategoryId, isNull);
+    final ownSubcategory = await repo.getRecordingById('own-subcategory');
+    expect(ownSubcategory!.genreId, 'narrative');
+    expect(ownSubcategory.subcategoryId, 'legend');
+    final sameGenre = await repo.getRecordingById('same-genre');
+    expect(sameGenre!.subcategoryId, isNull);
+  });
+
+  test('a part with its own genre and no subcategory does not collide with a '
+      'secondary that holds the recording subcategory', () async {
+    final parent = await seedParent(
+      subcategoryId: 'personal-account',
+      secondaryGenreId: 'poetic',
+      secondarySubcategoryId: 'personal-account',
+      secondaryRegisterId: 'register-primary',
+    );
+
+    await repo.splitRecordingReplacingParent(
+      parent: parent,
+      owner: 'maker-1',
+      segments: [spec(id: 'c1', genreOverride: 'poetic')],
+    );
+
+    final c1 = await repo.getRecordingById('c1');
+    expect(c1!.subcategoryId, isNull);
+  });
+
   test('children carry parent recordedAt, projectId, and format', () async {
     final parent = await seedParent(format: 'wav');
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [spec(id: 'c1')],
     );
 
@@ -329,6 +411,7 @@ void main() {
 
     final ids = await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [
         spec(id: 'first'),
         spec(id: 'second'),
@@ -350,6 +433,7 @@ void main() {
     await expectLater(
       repo.splitRecordingReplacingParent(
         parent: parent,
+        owner: 'maker-1',
         segments: [
           spec(
             id: 'c1',
@@ -376,6 +460,7 @@ void main() {
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [
         spec(
           id: 'c1',
@@ -403,6 +488,7 @@ void main() {
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [
         spec(
           id: 'c1',
@@ -425,6 +511,7 @@ void main() {
 
     await repo.splitRecordingReplacingParent(
       parent: parent,
+      owner: 'maker-1',
       segments: [spec(id: 'c1', genreOverride: 'any-genre')],
     );
 

@@ -1,154 +1,164 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' show Theme;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../core/l10n/locale_provider.dart';
 import '../../core/l10n/supported_locales.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/tokens.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../l10n/app_localizations.dart';
+import 'app_choice.dart';
+import 'app_rule.dart';
+import 'app_window.dart';
+import 'brush_sign.dart';
+import 'pressable.dart';
+import 'round_button.dart';
 
 class LocalePickerSheet extends ConsumerWidget {
   const LocalePickerSheet({super.key});
 
-  String _localizedSubName(AppLocalizations l10n, String code) {
-    switch (code) {
-      case 'en':
-        return l10n.locale_englishSub;
-      case 'pt':
-        return l10n.locale_portugueseSub;
-      case 'es':
-        return l10n.locale_spanishSub;
-      case 'fr':
-        return l10n.locale_frenchSub;
-      case 'id':
-        return l10n.locale_bahasaSub;
-      case 'hi':
-        return l10n.locale_hindiSub;
-      case 'sw':
-        return l10n.locale_swahiliSub;
-      case 'ar':
-        return l10n.locale_arabicSub;
-      case 'tpi':
-        return l10n.locale_tokPisinSub;
-      case 'ko':
-        return l10n.locale_koreanSub;
-      case 'zh':
-        return l10n.locale_chineseSub;
-      default:
-        return code;
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
-    final l10n = AppLocalizations.of(context);
-    final currentLocale = ref.watch(localeProvider);
-    final currentCode = currentLocale?.languageCode ?? 'en';
-
+    final currentCode =
+        ref.watch(localeProvider)?.languageCode ??
+        AppLocalizations.of(context).localeName;
+    final window = AppWindow.contains(context);
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Center(
-            child: Container(
-              margin: const EdgeInsets.only(
-                top: SpacingScale.s12,
-                bottom: SpacingScale.s16,
+      top: false,
+      minimum: EdgeInsets.only(bottom: window ? 0 : 54),
+      child: Padding(
+        padding: window
+            ? EdgeInsets.zero
+            : const EdgeInsets.fromLTRB(
+                SpacingScale.s20,
+                SpacingScale.s24,
+                SpacingScale.s20,
+                0,
               ),
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: colors.border.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(2),
-              ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            PickerTitle(
+              title: AppLocalizations.of(context).locale_selectLanguage,
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.locale_selectLanguage,
-                  style: theme.textTheme.titleLarge,
-                ),
-                const SizedBox(height: SpacingScale.s4),
-                Text(
-                  l10n.locale_selectLanguageSubtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.secondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: SpacingScale.s16),
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              children: supportedLocales.map((locale) {
-                final code = locale.languageCode;
-                final nativeName = localeNativeNames[code] ?? code;
-                final subName = _localizedSubName(l10n, code);
-                final isSelected = code == currentCode;
-
-                return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: SpacingScale.s24,
-                  ),
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? colors.accent.withValues(alpha: 0.12)
-                          : colors.surfaceAlt,
-                      borderRadius: BorderRadius.circular(RadiusScale.r8),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                children: [
+                  for (final (index, locale) in supportedLocales.indexed)
+                    PickerRow(
+                      label:
+                          localeNativeNames[locale.languageCode] ??
+                          locale.languageCode,
+                      locale: locale,
+                      chosen: locale.languageCode == currentCode,
+                      last: index == supportedLocales.length - 1,
+                      onTap: () {
+                        ref.read(localeProvider.notifier).setLocale(locale);
+                        Navigator.pop(context);
+                      },
                     ),
-                    child: Center(
-                      child: Text(
-                        code.toUpperCase(),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: isSelected ? colors.accent : colors.secondary,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.3,
-                        ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class PickerTitle extends StatelessWidget {
+  const PickerTitle({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                fontSize: AppWindow.contains(context) ? 30 : 32,
+                height: 1.1,
+              ),
+            ),
+          ),
+          RoundButton.sign(
+            sign: Sign.plus,
+            size: RoundButtonSize.small,
+            turns: 0.125,
+            tone: RoundButtonTone.onCard,
+            semanticLabel: l10n.common_close,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PickerRow extends StatelessWidget {
+  const PickerRow({
+    super.key,
+    required this.label,
+    this.locale,
+    required this.chosen,
+    required this.last,
+    required this.onTap,
+  });
+
+  final String label;
+  final Locale? locale;
+  final bool chosen;
+  final bool last;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: true,
+      selected: chosen,
+      inMutuallyExclusiveGroup: true,
+      localeForSubtree: locale,
+      label: label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onTap,
+        child: Column(
+          children: [
+            Container(
+              constraints: const BoxConstraints(minHeight: 54),
+              padding: const EdgeInsets.symmetric(vertical: SpacingScale.s8),
+              child: Row(
+                spacing: 14,
+                children: [
+                  AppChoice(chosen: chosen, onChosen: onTap),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontSize: 17,
+                        height: 1.25,
+                        fontWeight: chosen ? FontWeight.w600 : FontWeight.w500,
                       ),
                     ),
                   ),
-                  title: Text(
-                    nativeName,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                    ),
-                  ),
-                  subtitle: code != currentCode
-                      ? Text(
-                          subName,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.secondary,
-                          ),
-                        )
-                      : null,
-                  trailing: isSelected
-                      ? Icon(LucideIcons.check, size: 18, color: colors.accent)
-                      : null,
-                  onTap: () {
-                    ref.read(localeProvider.notifier).setLocale(locale);
-                    Navigator.of(context).pop();
-                  },
-                );
-              }).toList(),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: SpacingScale.s16),
-        ],
+            if (!last) const AppRule(),
+          ],
+        ),
       ),
     );
   }

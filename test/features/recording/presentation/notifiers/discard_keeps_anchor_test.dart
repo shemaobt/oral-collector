@@ -15,25 +15,95 @@
 /// change shape without rewriting the tests.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
+import 'package:oral_collector/core/observability/error_reporter.dart';
 import 'package:oral_collector/core/platform/file_ops.dart' as file_ops;
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/recording_session_repository.dart';
+import 'package:oral_collector/features/recording/data/services/recording_concat_service.dart';
+import 'package:oral_collector/features/recording/data/services/recording_finalization_service.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_disk.dart';
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:path/path.dart' as p;
+import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../support/reported_sessions.dart';
+import '../../../../support/signed_in.dart';
+
+class _FakeRecordPlatform implements RecordPlatform {
+  _FakeRecordPlatform(this._pcm);
+
+  final Stream<Uint8List> _pcm;
+
+  @override
+  Future<void> create(String recorderId) async {}
+
+  @override
+  Future<bool> hasPermission(String recorderId, {bool request = true}) async =>
+      true;
+
+  @override
+  Future<Stream<Uint8List>> startStream(
+    String recorderId,
+    RecordConfig config,
+  ) async => _pcm;
+
+  @override
+  Stream<RecordState> onStateChanged(String recorderId) => const Stream.empty();
+
+  @override
+  Future<String?> stop(String recorderId) async => null;
+
+  @override
+  Future<bool> isRecording(String recorderId) async => false;
+
+  @override
+  Future<void> dispose(String recorderId) async {}
+
+  @override
+  Future<void> cancel(String recorderId) async {}
+
+  @override
+  RecordIos? getIos(String recorderId) => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} not expected');
+}
+
+class _ByteCopyConcat implements RecordingConcatService {
+  @override
+  Future<String?> concatSegments({
+    required List<String> segmentPaths,
+    required String outputPath,
+  }) async {
+    final out = File(outputPath).openSync(mode: FileMode.write);
+    try {
+      for (final path in segmentPaths) {
+        out.writeFromSync(await File(path).readAsBytes());
+      }
+    } finally {
+      out.closeSync();
+    }
+    return outputPath;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -45,6 +115,8 @@ void main() {
 
   /// Set inside a test to drive a delete that refuses; null keeps the real one.
   Future<void> Function(String path)? deleteOverride;
+  late bool joinFails;
+  late ReportedSessions reported;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -57,12 +129,25 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (_) async => docs.path);
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    const notifications = MethodChannel(
+      'dexterous.com/flutter/local_notifications',
+    );
+    messenger.setMockMethodCallHandler(
+      notifications,
+      (call) async => call.method == 'initialize' ? true : null,
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(notifications, null));
+    AndroidFlutterLocalNotificationsPlugin.registerWith();
 
     db = AppDatabase.forTesting(NativeDatabase.memory());
     sessions = RecordingSessionRepository(db);
     deleteOverride = null;
+    joinFails = false;
+    reported = ReportedSessions();
     container = ProviderContainer(
       overrides: [
+        signedInAs('user-a'),
+        errorReporterProvider.overrideWithValue(reported),
         appDatabaseProvider.overrideWithValue(db),
         recoveryCoordinatorProvider.overrideWith(
           (ref) => RecoveryCoordinator(
@@ -73,6 +158,19 @@ void main() {
         deleteFileProvider.overrideWithValue(
           (path) => (deleteOverride ?? file_ops.deleteFile)(path),
         ),
+        isWebPlatformProvider.overrideWithValue(false),
+        recordingFinalizationServiceProvider.overrideWithValue(
+          RecordingFinalizationService(
+            concat: _ByteCopyConcat(),
+            documentsDirFn: () async => joinFails
+                ? throw const FileSystemException('no room for the join')
+                : docs,
+            compressFn: (src, dst) async {
+              await File(dst).writeAsBytes(await File(src).readAsBytes());
+              return true;
+            },
+          ),
+        ),
       ],
     );
   });
@@ -80,6 +178,7 @@ void main() {
   tearDown(() async {
     container.dispose();
     await db.close();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
     if (docs.existsSync()) docs.deleteSync(recursive: true);
   });
 
@@ -103,6 +202,7 @@ void main() {
     await sessions.insertSession(
       RecordingSessionsCompanion.insert(
         id: sessionId,
+        userId: const Value('user-a'),
         projectId: 'proj-1',
         genreId: 'genre-1',
         startedAt: DateTime(2026, 8, 20),
@@ -151,7 +251,7 @@ void main() {
         'sess-resume',
       );
 
-      expect(resumed, isFalse, reason: 'there is nothing to resume from');
+      expect(resumed, isTrue, reason: 'it goes on from its finished audio');
       expect(unsavedIds(), contains('sess-resume'));
       expect(File(anchorFor('sess-resume')).existsSync(), isTrue);
     });
@@ -223,5 +323,139 @@ void main() {
         expect(File(anchorFor('sess-stuck')).existsSync(), isTrue);
       },
     );
+  });
+
+  group('ENG-3125: Descartar puts the recording in the trash', () {
+    late StreamController<Uint8List> pcm;
+    late RecordPlatform realPlatform;
+
+    setUp(() {
+      pcm = StreamController<Uint8List>.broadcast();
+      realPlatform = RecordPlatform.instance;
+      RecordPlatform.instance = _FakeRecordPlatform(pcm.stream);
+    });
+
+    tearDown(() async {
+      RecordPlatform.instance = realPlatform;
+      await pcm.close();
+    });
+
+    Future<String> recordThreeTwelve() async {
+      await sessionNotifier().startRecording('gen_narrative', 'sub_genealogy');
+      for (var i = 0; i < 192; i++) {
+        pcm.add(Uint8List(32000)..fillRange(0, 32000, i % 251));
+        await pumpEventQueue();
+      }
+      return container.read(recordingSessionNotifierProvider).sessionId!;
+    }
+
+    List<String> segmentsIn(Directory dir) => [
+      for (final f in dir.listSync())
+        if (f.path.endsWith('.wav')) p.basename(f.path),
+    ];
+
+    String original(File f) => p.basename(f.path).split('_').skip(2).join('_');
+
+    List<File> trashed() => [
+      for (final f in Directory('${docs.path}/.trash').listSync())
+        if (f is File && f.path.endsWith('.wav')) f,
+    ]..sort((a, b) => original(a).compareTo(original(b)));
+
+    Future<void> discardsWholeAndGivesBack({
+      bool paused = false,
+      int taps = 1,
+    }) async {
+      final sessionId = await recordThreeTwelve();
+      if (paused) await sessionNotifier().pauseRecording();
+      final recorded = segmentsIn(docs)..sort();
+      expect(recorded, hasLength(greaterThan(1)));
+
+      final ids = await Future.wait([
+        for (var i = 0; i < taps; i++) sessionNotifier().discardRecording(),
+      ]);
+
+      expect(ids.first, (sessionId: sessionId, newPart: false));
+      expect(
+        container.read(recordingSessionNotifierProvider).isInProgress,
+        isFalse,
+      );
+      expect(segmentsIn(docs), isEmpty);
+      expect(trashed().map(original), recorded);
+      expect(unsavedIds(), isNot(contains(sessionId)));
+      final joined = [for (final f in trashed()) ...f.readAsBytesSync()];
+
+      final result = (await sessionNotifier().giveBackDiscarded(
+        sessionId,
+      )).form;
+
+      expect(result?.durationSeconds, closeTo(192, 0.5));
+      expect(
+        listEquals(File(result!.filePath).readAsBytesSync(), joined),
+        isTrue,
+        reason: 'every recorded segment, once and in order',
+      );
+      expect(container.read(pendingRecordingDecisionProvider), same(result));
+      expect(trashed(), isEmpty);
+    }
+
+    test('while recording, Descartar keeps every segment in the trash and '
+        'Desfazer gives back the whole 3:12 waiting for its form', () async {
+      await discardsWholeAndGivesBack();
+    });
+
+    test('a double tap on Descartar gives the recording back once', () async {
+      await discardsWholeAndGivesBack(taps: 2);
+    });
+
+    test('while paused, Descartar and Desfazer behave the same', () async {
+      await discardsWholeAndGivesBack(paused: true);
+    });
+
+    test('Desfazer while a second recording goes keeps the first in para '
+        'salvar with every segment, and the second records on', () async {
+      final first = await recordThreeTwelve();
+      final recorded = segmentsIn(docs)..sort();
+      await sessionNotifier().discardRecording();
+      await sessionNotifier().startRecording('gen_narrative', 'sub_genealogy');
+      final second = container.read(recordingSessionNotifierProvider).sessionId;
+
+      final back = await sessionNotifier().giveBackDiscarded(first);
+
+      expect(back.form, isNull);
+      expect(back.keptForLater, isTrue);
+      expect(container.read(pendingRecordingDecisionProvider), isNull);
+      expect(unsavedIds(), contains(first));
+      expect(segmentsIn(docs), containsAll(recorded));
+      final going = container.read(recordingSessionNotifierProvider);
+      expect(going.isRecording, isTrue);
+      expect(going.sessionId, second);
+      await sessionNotifier().stopRecording();
+    });
+
+    test('Desfazer whose join fails keeps the recording in para salvar and '
+        'reports it', () async {
+      final sessionId = await recordThreeTwelve();
+      await sessionNotifier().discardRecording();
+      joinFails = true;
+
+      final back = await sessionNotifier().giveBackDiscarded(sessionId);
+
+      expect(back.form, isNull);
+      expect(unsavedIds(), contains(sessionId));
+      expect(reported.errors, [isA<FileSystemException>()]);
+    });
+
+    test('without Desfazer the recording stays in the trash and out of '
+        'para salvar', () async {
+      final sessionId = await recordThreeTwelve();
+      final recorded = segmentsIn(docs)..sort();
+
+      await sessionNotifier().discardRecording();
+      await container.read(recoveryCoordinatorProvider).refresh();
+
+      expect(trashed().map(original), recorded);
+      expect(container.read(pendingRecordingDecisionProvider), isNull);
+      expect(unsavedIds(), isNot(contains(sessionId)));
+    });
   });
 }

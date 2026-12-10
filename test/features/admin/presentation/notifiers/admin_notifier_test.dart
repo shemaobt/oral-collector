@@ -9,7 +9,7 @@ import 'package:oral_collector/features/admin/data/providers.dart';
 import 'package:oral_collector/features/admin/domain/entities/admin_stats.dart';
 import 'package:oral_collector/features/admin/domain/repositories/admin_repository.dart';
 import 'package:oral_collector/features/admin/presentation/notifiers/admin_notifier.dart';
-import 'package:oral_collector/features/genre/domain/entities/genre.dart';
+import 'package:oral_collector/features/admin/presentation/notifiers/admin_state.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording.dart';
 
@@ -74,7 +74,8 @@ void main() {
   group('triggerBatchClean', () {
     test('counts successes, skips failures, and refreshes once', () async {
       when(() => repo.triggerClean('ok-1')).thenAnswer((_) async {});
-      when(() => repo.triggerClean('bad')).thenThrow(Exception('nope'));
+      final refused = Exception('nope');
+      when(() => repo.triggerClean('bad')).thenThrow(refused);
       when(() => repo.triggerClean('ok-2')).thenAnswer((_) async {});
 
       final notifier = container.read(adminNotifierProvider.notifier);
@@ -84,6 +85,7 @@ void main() {
       // a failure mid-batch must not abort the remaining items
       verify(() => repo.triggerClean('ok-2')).called(1);
       verify(() => repo.fetchCleaningQueue()).called(1);
+      expect(reporter.reported, [refused]);
     });
 
     test('fans out the triggers concurrently (not one-at-a-time)', () async {
@@ -117,14 +119,12 @@ void main() {
       final projectsFixture = [
         const Project(id: 'p1', name: 'Proj', languageId: 'l1'),
       ];
-      final genresFixture = <Genre>[];
       final queueFixture = <Recording>[];
 
       when(() => repo.fetchStats()).thenAnswer((_) async => statsFixture);
       when(
         () => repo.fetchAllProjects(),
       ).thenAnswer((_) async => projectsFixture);
-      when(() => repo.fetchAllGenres()).thenAnswer((_) async => genresFixture);
       when(
         () => repo.fetchCleaningQueue(),
       ).thenAnswer((_) async => queueFixture);
@@ -135,7 +135,6 @@ void main() {
       final state = container.read(adminNotifierProvider);
       expect(state.stats?.totalProjects, 7);
       expect(state.projects, same(projectsFixture));
-      expect(state.genres, same(genresFixture));
       expect(state.cleaningQueue, same(queueFixture));
       expect(state.isLoading, isFalse);
     });
@@ -147,7 +146,6 @@ void main() {
         final projectsFixture = [
           const Project(id: 'p1', name: 'Proj', languageId: 'l1'),
         ];
-        final genresFixture = <Genre>[];
         final queueFixture = <Recording>[];
 
         final statsErr = Exception('stats down');
@@ -158,9 +156,6 @@ void main() {
           () => repo.fetchAllProjects(),
         ).thenAnswer((_) async => projectsFixture);
         when(
-          () => repo.fetchAllGenres(),
-        ).thenAnswer((_) async => genresFixture);
-        when(
           () => repo.fetchCleaningQueue(),
         ).thenAnswer((_) async => queueFixture);
 
@@ -169,7 +164,6 @@ void main() {
 
         final state = container.read(adminNotifierProvider);
         expect(state.projects, same(projectsFixture));
-        expect(state.genres, same(genresFixture));
         expect(state.cleaningQueue, same(queueFixture));
         expect(state.stats, isNull);
         expect(state.isLoading, isFalse);
@@ -187,7 +181,6 @@ void main() {
         when(
           () => repo.fetchAllProjects(),
         ).thenAnswer((_) => Future<List<Project>>.error(boom));
-        when(() => repo.fetchAllGenres()).thenAnswer((_) async => <Genre>[]);
         when(
           () => repo.fetchCleaningQueue(),
         ).thenAnswer((_) async => <Recording>[]);
@@ -201,5 +194,37 @@ void main() {
         );
       },
     );
+
+    test('names each part that failed until a later fetch loads it', () async {
+      when(
+        () => repo.fetchStats(),
+      ).thenAnswer((_) async => const AdminStats(totalProjects: 7));
+      when(
+        () => repo.fetchAllProjects(),
+      ).thenAnswer((_) => Future<List<Project>>.error(Exception('down')));
+
+      final notifier = container.read(adminNotifierProvider.notifier);
+      await notifier.fetchAll();
+
+      var state = container.read(adminNotifierProvider);
+      expect(state.stats?.totalProjects, 7);
+      expect(state.failedParts, {AdminPart.projects});
+
+      when(() => repo.fetchAllProjects()).thenAnswer((_) async => []);
+      await notifier.fetchAll();
+
+      expect(container.read(adminNotifierProvider).failedParts, isEmpty);
+
+      when(
+        () => repo.fetchStats(),
+      ).thenAnswer((_) => Future<AdminStats>.error(Exception('down')));
+      when(
+        () => repo.fetchCleaningQueue(),
+      ).thenAnswer((_) => Future<List<Recording>>.error(Exception('down')));
+      await notifier.fetchAll();
+
+      state = container.read(adminNotifierProvider);
+      expect(state.failedParts, {AdminPart.stats, AdminPart.cleaningQueue});
+    });
   });
 }

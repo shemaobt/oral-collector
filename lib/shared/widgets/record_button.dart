@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import 'app_disc.dart';
+import 'brush_sign.dart';
+import 'call_ring.dart';
+import 'pressable.dart';
+import 'sound_strokes.dart';
 
 enum RecordButtonState { ready, recording, paused }
 
@@ -11,11 +15,15 @@ class RecordButton extends StatefulWidget {
   const RecordButton({
     super.key,
     this.state = RecordButtonState.ready,
+    this.size = DiscSize.huge,
+    this.calling = false,
     this.onTap,
     this.onLongPress,
   });
 
   final RecordButtonState state;
+  final DiscSize size;
+  final bool calling;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
@@ -33,11 +41,16 @@ class _RecordButtonState extends State<RecordButton>
     super.initState();
     _pulseController = AnimationController(
       vsync: this,
-      duration: DurationScale.ms1200,
+      duration: MotionScale.recordPulse,
     );
     _pulseAnimation = Tween<double>(begin: 1.0, end: 1.12).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+      CurvedAnimation(parent: _pulseController, curve: MotionScale.loop),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _syncAnimation();
   }
 
@@ -50,12 +63,11 @@ class _RecordButtonState extends State<RecordButton>
   }
 
   void _syncAnimation() {
-    if (widget.state == RecordButtonState.recording) {
-      _pulseController.repeat(reverse: true);
-    } else {
-      _pulseController.stop();
-      _pulseController.reset();
-    }
+    _pulseController.loopUnless(
+      still:
+          widget.state != RecordButtonState.recording || context.motion.still,
+      reverse: true,
+    );
   }
 
   @override
@@ -66,30 +78,8 @@ class _RecordButtonState extends State<RecordButton>
 
   @override
   Widget build(BuildContext context) {
-    const double size = 80.0;
-
-    return SizedBox(
-      width: size,
-      height: size,
-      child: AnimatedBuilder(
-        animation: _pulseAnimation,
-        builder: (context, child) {
-          final isRecording = widget.state == RecordButtonState.recording;
-          final scale = isRecording ? _pulseAnimation.value : 1.0;
-
-          return Transform.scale(scale: scale, child: child);
-        },
-        child: _buildButton(size),
-      ),
-    );
-  }
-
-  Widget _buildButton(double size) {
-    final colors = AppColors.of(context);
     final isRecording = widget.state == RecordButtonState.recording;
     final isPaused = widget.state == RecordButtonState.paused;
-
-    final buttonColor = colors.accent;
 
     final l10n = AppLocalizations.of(context);
     final String semanticLabel;
@@ -101,45 +91,38 @@ class _RecordButtonState extends State<RecordButton>
       semanticLabel = l10n.a11y_startRecording;
     }
 
-    return Semantics(
-      label: semanticLabel,
-      button: true,
-      child: Material(
-        color: AppColors.transparent,
-        shape: const CircleBorder(),
-        child: InkWell(
-          onTap: widget.onTap,
-          onLongPress: widget.onLongPress,
-          customBorder: const CircleBorder(),
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: buttonColor,
-              border: isRecording
-                  ? Border.all(color: colors.error, width: 3.0)
-                  : null,
-              boxShadow: [
-                BoxShadow(
-                  color: buttonColor.withValues(alpha: 0.3),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Center(
-              child: isPaused
-                  ? const Icon(
-                      LucideIcons.pause,
-                      color: AppColors.white,
-                      size: 34,
-                    )
-                  : const Icon(
-                      LucideIcons.mic,
-                      color: AppColors.white,
-                      size: 34,
-                    ),
+    final colors = AppColors.of(context);
+    final size = widget.size.diameter;
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CallRing(
+        diameter: size,
+        color: colors.accent,
+        calling: widget.calling && widget.state == RecordButtonState.ready,
+        child: SoundStrokes(
+          diameter: size,
+          color: colors.mic,
+          sounding: isRecording,
+          child: AnimatedBuilder(
+            animation: _pulseAnimation,
+            builder: (context, child) {
+              final scale = isRecording ? _pulseAnimation.value : 1.0;
+
+              return Transform.scale(scale: scale, child: child);
+            },
+            child: Pressable(
+              label: semanticLabel,
+              onTap: widget.onTap,
+              onLongPress: widget.onLongPress,
+              customBorder: const CircleBorder(),
+              child: AppDisc(
+                size: widget.size,
+                tone: DiscTone.record,
+                pressable: true,
+                child: BrushSign(isRecording ? Sign.stop : Sign.mic),
+              ),
             ),
           ),
         ),

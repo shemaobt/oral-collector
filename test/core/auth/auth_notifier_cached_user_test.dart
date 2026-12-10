@@ -6,6 +6,7 @@ import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/providers/secure_storage_provider.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockStorage extends Mock implements FlutterSecureStorage {}
 
@@ -16,6 +17,7 @@ void main() {
   late _MockConnectivity connectivity;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     storage = _MockStorage();
     connectivity = _MockConnectivity();
     when(() => connectivity.isOnline).thenAnswer((_) async => false);

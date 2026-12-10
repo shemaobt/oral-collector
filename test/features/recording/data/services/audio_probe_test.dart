@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -108,7 +109,7 @@ void main() {
       expect(result.playable, isTrue);
     });
 
-    test('µ-law WAV gets duration but marked not playable', () async {
+    test('a µ-law WAV the player cannot open has no duration', () async {
       final sampleRate = 8000;
       final channels = 1;
       final byteRate = sampleRate * channels;
@@ -127,12 +128,12 @@ void main() {
         extension: 'wav',
         mime: 'audio/wav',
       );
-      expect(result.durationSeconds, closeTo(3.0, 1e-6));
+      expect(result.hasDuration, isFalse);
       expect(result.codec, 'mulaw');
       expect(result.playable, isFalse);
     });
 
-    test('A-law WAV gets duration but marked not playable', () async {
+    test('an A-law WAV the player cannot open has no duration', () async {
       final header = buildWavHeader(
         formatTag: 0x0006,
         channels: 1,
@@ -146,7 +147,7 @@ void main() {
         extension: 'wav',
         mime: 'audio/wav',
       );
-      expect(result.durationSeconds, closeTo(2.0, 1e-6));
+      expect(result.hasDuration, isFalse);
       expect(result.codec, 'alaw');
       expect(result.playable, isFalse);
     });
@@ -256,29 +257,89 @@ void main() {
       },
     );
 
-    test('µ-law WAV source keeps codec info + marks unplayable', () async {
-      final header = buildWavHeader(
-        formatTag: 0x0007,
-        channels: 1,
-        sampleRate: 8000,
-        bitsPerSample: 8,
-        dataSize: 8000 * 4,
-      );
-      final full = Uint8List.fromList([
-        ...header,
-        ...List<int>.filled(8000 * 4, 0),
-      ]);
-      final source = FileSource.fromBytes(full, name: 'voice.wav');
+    test(
+      'a µ-law source the player cannot open keeps only its codec',
+      () async {
+        final header = buildWavHeader(
+          formatTag: 0x0007,
+          channels: 1,
+          sampleRate: 8000,
+          bitsPerSample: 8,
+          dataSize: 8000 * 4,
+        );
+        final full = Uint8List.fromList([
+          ...header,
+          ...List<int>.filled(8000 * 4, 0),
+        ]);
+        final source = FileSource.fromBytes(full, name: 'voice.wav');
 
-      final result = await probe.probeFromSource(
-        source: source,
-        extension: 'wav',
-        mime: 'audio/wav',
-      );
+        final result = await probe.probeFromSource(
+          source: source,
+          extension: 'wav',
+          mime: 'audio/wav',
+        );
 
-      expect(result.durationSeconds, closeTo(4.0, 1e-6));
-      expect(result.codec, 'mulaw');
-      expect(result.playable, isFalse);
-    });
+        expect(result.hasDuration, isFalse);
+        expect(result.codec, 'mulaw');
+        expect(result.playable, isFalse);
+      },
+    );
+
+    test(
+      'a µ-law source the player opens takes the player\'s answer',
+      () async {
+        final header = buildWavHeader(
+          formatTag: 0x0007,
+          channels: 1,
+          sampleRate: 8000,
+          bitsPerSample: 8,
+          dataSize: 8000,
+        );
+        final opening = AudioProbe(
+          player:
+              ({required source, required extension, required mime}) async =>
+                  const AudioProbeResult(durationSeconds: 1, playable: true),
+        );
+
+        final result = await opening.probeFromSource(
+          source: FileSource.fromBytes(header, name: 'voice.wav'),
+          extension: 'wav',
+          mime: 'audio/wav',
+        );
+
+        expect(result.durationSeconds, 1);
+        expect(result.playable, isTrue);
+      },
+    );
+
+    for (final (name, converts, opens, expected) in [
+      ('plays once converted', true, true, 1.5),
+      ('cannot be converted', false, true, null),
+      ('still does not open once converted', true, false, null),
+    ]) {
+      test('a file that $name', () async {
+        final dir = Directory.systemTemp.createTempSync('eng3192_');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final probe = AudioProbe(
+          player:
+              ({required source, required extension, required mime}) async =>
+                  opens
+                  ? const AudioProbeResult(durationSeconds: 1.5, playable: true)
+                  : const AudioProbeResult(),
+        );
+
+        final duration = await probe.durationOnceConverted(
+          '${dir.path}/voice.wav',
+          workDir: dir.path,
+          compress: (input, output) async {
+            File(output).writeAsStringSync('m4a');
+            return converts;
+          },
+        );
+
+        expect(duration, expected);
+        expect(dir.listSync(), isEmpty);
+      });
+    }
   });
 }

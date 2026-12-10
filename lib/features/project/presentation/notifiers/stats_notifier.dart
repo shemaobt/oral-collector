@@ -19,11 +19,18 @@ class StatsNotifier extends Notifier<StatsState> {
   StatsState build() => const StatsState();
 
   Future<void> fetchGenreStats(String projectId) async {
-    state = state.copyWith(isLoading: true);
+    state = state.answeredFor == projectId
+        ? state.copyWith(isLoading: true)
+        : const StatsState(isLoading: true);
 
     try {
       final genreStats = await _repo.fetchGenreStats(projectId);
-      state = state.copyWith(genreStats: genreStats, isLoading: false);
+      state = state.copyWith(
+        genreStats: genreStats,
+        isLoading: false,
+        answeredFor: projectId,
+        failed: false,
+      );
     } on UnauthorizedException {
       state = state.copyWith(isLoading: false);
       // Fire-and-forget: handleUnauthorized pode propagar uma falha transitória
@@ -36,7 +43,10 @@ class StatsNotifier extends Notifier<StatsState> {
             .catchError((_) => false, test: (e) => e is Exception),
       );
     } on Exception {
-      state = state.copyWith(isLoading: false);
+      state = state.copyWith(
+        isLoading: false,
+        failed: state.answeredFor != projectId,
+      );
     }
   }
 }

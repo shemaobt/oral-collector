@@ -1,6 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/utils/recording_title.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
@@ -15,7 +19,9 @@ import '../../data/services/recording_trash.dart';
 import '../../domain/audible_gain.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/entities/split_segment_request.dart';
+import '../../domain/entities/split_status.dart';
 import '../../domain/repositories/recording_api_repository.dart';
+import '../../domain/volume_step.dart';
 import '../exclude_range_draft.dart';
 import '../excluded_range.dart';
 import '../trim_edit_decision.dart';
@@ -34,11 +40,17 @@ class TrimSaveSucceeded extends TrimSaveOutcome {
     required this.mode,
     required this.keptCount,
     required this.excludedCount,
+    this.recordingIds = const [],
   });
 
   final TrimSaveMode mode;
   final int keptCount;
   final int excludedCount;
+  final List<String> recordingIds;
+}
+
+class TrimSaveStillRunning extends TrimSaveOutcome {
+  const TrimSaveStillRunning();
 }
 
 class TrimSaveAborted extends TrimSaveOutcome {
@@ -86,7 +98,7 @@ class TrimEditorNotifier
   Future<void> load({required bool isWeb}) async {
     state = state.copyWith(
       isLoading: true,
-      clearErrorMessage: true,
+      clearUnavailable: true,
       clearLoadError: true,
     );
 
@@ -135,15 +147,22 @@ class TrimEditorNotifier
   }
 
   /// The widget's player/availability check found the audio missing.
-  void setUnavailable(String message) {
+  void setUnavailable(TrimUnavailable why) {
     if (_disposed) return;
-    state = state.copyWith(errorMessage: message, isLoading: false);
+    state = state.copyWith(unavailable: why, isLoading: false);
   }
 
   /// The widget finished wiring the player and resolved the total duration.
-  void completeLoad({required Duration totalDuration}) {
+  void completeLoad({
+    required Duration totalDuration,
+    List<double> bars = const [],
+  }) {
     if (_disposed) return;
-    state = state.copyWith(totalDuration: totalDuration, isLoading: false);
+    state = state.copyWith(
+      totalDuration: totalDuration,
+      bars: bars,
+      isLoading: false,
+    );
   }
 
   /// Player/waveform setup threw after the row resolved; drop back to the
@@ -155,8 +174,6 @@ class TrimEditorNotifier
   }
 
   void setSplitPoints(List<double> points) {
-    final newSegCount = points.length + 1;
-    final pruned = state.excludedSegments.where((i) => i < newSegCount).toSet();
     final previousBoundaries = state.boundaries;
     final newBoundaries = [
       0.0,
@@ -165,7 +182,11 @@ class TrimEditorNotifier
     ];
     state = state.copyWith(
       splitPoints: points,
-      excludedSegments: pruned,
+      excludedSegments: remapExcludedSegments(
+        state.excludedSegments,
+        previousBoundaries,
+        newBoundaries,
+      ),
       segGenreBySig: remapTaxonomyBySig(
         state.segGenreBySig,
         previousBoundaries,
@@ -184,6 +205,21 @@ class TrimEditorNotifier
     );
   }
 
+  void divideAt(Duration playhead) {
+    if (!state.canDivideAt(playhead)) return;
+    setSplitPoints([
+      ...state.splitPoints,
+      playhead.inMilliseconds / state.totalDuration.inMilliseconds,
+    ]);
+  }
+
+  void undoLastDivision() {
+    final counted = state.countedSplits;
+    final last = state.splitPoints.lastIndexWhere(counted.contains);
+    if (last < 0) return;
+    setSplitPoints([...state.splitPoints]..removeAt(last));
+  }
+
   /// Returns false when the "at least one segment" guard blocks the exclusion
   /// (the widget surfaces the snackbar); state is mutated only when it returns
   /// true.
@@ -200,7 +236,11 @@ class TrimEditorNotifier
     required double endFraction,
   }) {
     final minGap = minSplitGapFraction(state.totalDuration);
-    final points = boundaryPointsOf(state.splitPoints, state.excludedRanges);
+    final points = [
+      ...boundaryPointsOf(state.splitPoints, state.excludedRanges),
+      state.startFraction,
+      state.endFraction,
+    ];
     final start = snapToBoundary(startFraction, points, minGap);
     final end = snapToBoundary(endFraction, points, minGap);
     if (end <= start) return true;
@@ -214,42 +254,64 @@ class TrimEditorNotifier
     );
   }
 
+  void bringBack(ExcludedRange stretch) {
+    state = state.copyWith(
+      excludedRanges: [
+        for (final r in state.excludedRanges)
+          if (r.endFraction < stretch.startFraction ||
+              r.startFraction > stretch.endFraction)
+            r,
+      ],
+    );
+  }
+
+  void setStart(double fraction) {
+    final latest = state.endFraction - minSplitGapFraction(state.totalDuration);
+    _applyIfSomethingStaysKept(
+      state.copyWith(
+        startFraction: _snapToRangeEdge(
+          fraction,
+        ).clamp(0.0, math.max(0.0, latest)),
+      ),
+    );
+  }
+
+  void setEnd(double fraction) {
+    final earliest =
+        state.startFraction + minSplitGapFraction(state.totalDuration);
+    _applyIfSomethingStaysKept(
+      state.copyWith(
+        endFraction: _snapToRangeEdge(
+          fraction,
+        ).clamp(math.min(1.0, earliest), 1.0),
+      ),
+    );
+  }
+
+  double _snapToRangeEdge(double fraction) => snapToBoundary(
+    fraction,
+    boundaryPointsOf(state.splitPoints, state.excludedRanges),
+    minSplitGapFraction(state.totalDuration),
+  );
+
   bool _applyIfSomethingStaysKept(TrimEditorState next) {
-    if (next.keptParts.isEmpty) return false;
+    if (next.divisionParts.every((p) => p.out)) return false;
     state = next;
     return true;
   }
 
   void setSegmentTaxonomy({
     required int index,
-    required bool applyToAll,
     required String? genreId,
     required String? subcategoryId,
     required String? registerId,
   }) {
-    if (applyToAll) {
-      state = state.copyWith(
-        segGenreBySig: {
-          for (var i = 0; i < state.segmentCount; i++)
-            state.sigForSegment(i): genreId,
-        },
-        segSubcatBySig: {
-          for (var i = 0; i < state.segmentCount; i++)
-            state.sigForSegment(i): subcategoryId,
-        },
-        segRegisterBySig: {
-          for (var i = 0; i < state.segmentCount; i++)
-            state.sigForSegment(i): registerId,
-        },
-      );
-    } else {
-      final sig = state.sigForSegment(index);
-      state = state.copyWith(
-        segGenreBySig: {...state.segGenreBySig, sig: genreId},
-        segSubcatBySig: {...state.segSubcatBySig, sig: subcategoryId},
-        segRegisterBySig: {...state.segRegisterBySig, sig: registerId},
-      );
-    }
+    final sig = state.sigForSegment(index);
+    state = state.copyWith(
+      segGenreBySig: {...state.segGenreBySig, sig: genreId},
+      segSubcatBySig: {...state.segSubcatBySig, sig: subcategoryId},
+      segRegisterBySig: {...state.segRegisterBySig, sig: registerId},
+    );
   }
 
   void copyFromPrevious(int index) {
@@ -274,18 +336,43 @@ class TrimEditorNotifier
     );
   }
 
-  void setGain(double gainDb) {
-    state = state.copyWith(gainDb: gainDb);
-  }
-
-  void clearAllSplits() {
-    state = state.copyWith(splitPoints: const [], excludedSegments: const {});
-  }
-
-  void restoreAllExcluded() {
+  void sameAsRecording(int index) {
+    final sig = state.sigForSegment(index);
     state = state.copyWith(
+      segGenreBySig: {...state.segGenreBySig}..remove(sig),
+      segSubcatBySig: {...state.segSubcatBySig}..remove(sig),
+      segRegisterBySig: {...state.segRegisterBySig}..remove(sig),
+    );
+  }
+
+  void classifyAllLike(int index) {
+    final source = state.sigForSegment(index);
+    final sigs = [
+      for (var i = 0; i < state.segmentCount; i++) state.sigForSegment(i),
+    ];
+    Map<String, String?> spread(Map<String, String?> bySig) => {
+      if (bySig.containsKey(source))
+        for (final sig in sigs) sig: bySig[source],
+    };
+    state = state.copyWith(
+      segGenreBySig: spread(state.segGenreBySig),
+      segSubcatBySig: spread(state.segSubcatBySig),
+      segRegisterBySig: spread(state.segRegisterBySig),
+    );
+  }
+
+  void setGain(VolumeStep step) {
+    state = state.copyWith(gainDb: step.gainDb);
+  }
+
+  void joinAll() {
+    state = state.copyWith(
+      splitPoints: const [],
       excludedSegments: const {},
       excludedRanges: const [],
+      segGenreBySig: const {},
+      segSubcatBySig: const {},
+      segRegisterBySig: const {},
     );
   }
 
@@ -293,31 +380,164 @@ class TrimEditorNotifier
     required bool isWeb,
     required String localeTag,
     TrimSaveMode? mode,
+    bool withDivisions = true,
   }) async {
     final recording = state.recording;
     if (recording == null) return const TrimSaveAborted();
-    if (!state.decision.canSave) return const TrimSaveAborted();
+    final decision = withDivisions ? state.decision : state.cutDecision;
+    if (!decision.canSave) return const TrimSaveAborted();
 
-    final saveMode = isWeb ? state.decision.mode : mode ?? state.decision.mode;
-    final keptCount = state.keptCount;
-    final excludedCount = state.excludedStretchCount;
+    final saveMode = isWeb
+        ? decision.mode
+        : decision.localModeFor(mode ?? decision.mode);
+    final parts = decision.keptParts;
+    final keptCount = parts.length;
+    final excludedCount = withDivisions
+        ? state.excludedStretchCount
+        : mergedRanges(decision.removedRanges).length;
 
+    final awaitSplit = _splitAwaiter(recording, saveMode, excludedCount);
     state = state.copyWith(isSaving: true);
     try {
       if (isWeb) {
         await _saveServerSide(recording);
-      } else {
-        await _saveLocally(recording, localeTag, saveMode);
+        return await awaitSplit();
       }
+      final recordingIds = await _saveLocally(
+        recording,
+        localeTag,
+        saveMode,
+        parts,
+      );
       return TrimSaveSucceeded(
         mode: saveMode,
         keptCount: keptCount,
         excludedCount: excludedCount,
+        recordingIds: recordingIds,
       );
     } on Object catch (e) {
       if (!_disposed) state = state.copyWith(isSaving: false);
       return TrimSaveFailed(e);
     }
+  }
+
+  Future<TrimSaveOutcome> saveParts({required String localeTag}) async {
+    final recording = state.recording;
+    final parts = state.divisionParts;
+    final kept = [
+      for (final part in parts)
+        if (!part.out) _partSpec(part),
+    ];
+    if (recording == null || kept.isEmpty) return const TrimSaveAborted();
+
+    state = state.copyWith(isSaving: true);
+    try {
+      final save = _localSave(recording, localeTag);
+      final specs = await _exporter(
+        _exportRequest(save, kept, boostOnly: false),
+      );
+      await save.splitInto(specs);
+      return TrimSaveSucceeded(
+        mode: TrimSaveMode.split,
+        keptCount: kept.length,
+        excludedCount: parts.length - kept.length,
+      );
+    } on Object catch (e) {
+      if (!_disposed) state = state.copyWith(isSaving: false);
+      return TrimSaveFailed(e);
+    }
+  }
+
+  SegmentExportSpec _partSpec(DivisionPart part) {
+    final pieces = part.kept;
+    return _keptSpec(
+      KeptPart(
+        segmentIndex: pieces.first.segmentIndex,
+        startFraction: pieces.first.startFraction,
+        endFraction: pieces.last.endFraction,
+      ),
+      removed: [
+        for (var i = 1; i < pieces.length; i++)
+          KeptRange(
+            startSeconds: _seconds(state.partEnd(pieces[i - 1])),
+            endSeconds: _seconds(state.partStart(pieces[i])),
+          ),
+      ],
+    );
+  }
+
+  SegmentExportSpec _keptSpec(
+    KeptPart part, {
+    List<KeptRange> removed = const [],
+  }) => SegmentExportSpec(
+    startSeconds: _seconds(state.partStart(part)),
+    endSeconds: _seconds(state.partEnd(part)),
+    genreOverride: state.effectiveGenre(part.segmentIndex),
+    subcategoryOverride: state.effectiveSubcategory(part.segmentIndex),
+    registerOverride: state.effectiveRegister(part.segmentIndex),
+    removed: removed,
+  );
+
+  Future<TrimSaveOutcome?> resumeServerSave() async {
+    final recording = state.recording;
+    if (recording == null) return null;
+    final awaitSplit = _splitAwaiter(
+      recording,
+      state.decision.mode,
+      state.excludedStretchCount,
+    );
+    try {
+      final status = await _apiRepo.splitStatus(
+        recording.serverId ?? recording.id,
+      );
+      if (status.state case SplitState.failed || SplitState.notStarted) {
+        return null;
+      }
+      if (!_disposed) state = state.copyWith(isSaving: true);
+      return await awaitSplit();
+    } on Object catch (e) {
+      if (!_disposed) state = state.copyWith(isSaving: false);
+      return TrimSaveFailed(e);
+    }
+  }
+
+  Future<TrimSaveOutcome> Function() _splitAwaiter(
+    LocalRecordingEntity recording,
+    TrimSaveMode mode,
+    int excludedCount,
+  ) {
+    final serverId = recording.serverId ?? recording.id;
+    final read = _apiRepo.splitStatus;
+    final wait = ref.read(splitWaitProvider);
+    return () async {
+      for (var asked = 0; asked < wait.asks; asked++) {
+        await Future<void>.delayed(wait.every);
+        if (_disposed) return const TrimSaveAborted();
+        final SplitStatus status;
+        try {
+          status = await read(serverId);
+        } on AppException catch (e, st) {
+          if (!e.retryable) rethrow;
+          _log.warning('split status of $serverId unread', e, st);
+          continue;
+        }
+        switch (status.state) {
+          case SplitState.done:
+            return TrimSaveSucceeded(
+              mode: mode,
+              keptCount: status.partIds.length,
+              excludedCount: excludedCount,
+              recordingIds: status.partIds,
+            );
+          case SplitState.failed:
+            if (!_disposed) state = state.copyWith(isSaving: false);
+            return TrimSaveFailed(StateError('split of $serverId failed'));
+          case SplitState.running || SplitState.notStarted:
+            continue;
+        }
+      }
+      return const TrimSaveStillRunning();
+    };
   }
 
   Future<void> _saveServerSide(LocalRecordingEntity recording) async {
@@ -347,34 +567,28 @@ class TrimEditorNotifier
     await apiRepo.splitRecording(serverId: serverId, segments: segments);
   }
 
-  Future<void> _saveLocally(
+  Future<List<String>> _saveLocally(
     LocalRecordingEntity recording,
     String localeTag,
     TrimSaveMode mode,
+    List<KeptPart> parts,
   ) async {
     // Capture every dependency before the first await: the notifier is
     // autoDispose, so reading ref after a suspension could throw, yet the save
     // must still commit even if the user navigates away mid-export.
-    final save = _LocalSave(
-      recording: recording,
-      originalTitle:
-          recording.title ?? defaultRecordingTitle(locale: localeTag),
-      localRepo: _localRepo,
-      triggerUpload: ref.read(syncNotifierProvider.notifier).processQueue,
-      boostPersisterFactory: _boostPersisterFactory,
-      saveAsNewPersisterFactory: ref.read(recordingSaveAsNewPersisterProvider),
-      splitPersisterFactory: _persisterFactory,
-      apiRepo: _apiRepo,
-    );
+    final save = _localSave(recording, localeTag);
+    final specs = [for (final part in parts) _keptSpec(part)];
     switch (mode) {
       case TrimSaveMode.removeStretch:
-        final joined = await _joiner(_joinRequest(recording));
+        final joined = await _joiner(_joinRequest(recording, parts));
         await save.replaceAudio(joined);
       case TrimSaveMode.saveAsNew:
-        final joined = await _joiner(_joinRequest(recording));
-        await save.addAsNewRecording(joined);
+        final joined = await _joiner(_joinRequest(recording, parts));
+        return [await save.addAsNewRecording(joined)];
       case TrimSaveMode.boostOnly:
-        final boosted = await _exporter(_exportRequest(save, boostOnly: true));
+        final boosted = await _exporter(
+          _exportRequest(save, specs, boostOnly: true),
+        );
         await save.replaceAudio(
           EditedAudio(
             localFilePath: boosted.single.localFilePath,
@@ -383,39 +597,51 @@ class TrimEditorNotifier
           ),
         );
       case TrimSaveMode.split:
-        final specs = await _exporter(_exportRequest(save, boostOnly: false));
-        await save.splitInto(specs);
+        final exported = await _exporter(
+          _exportRequest(save, specs, boostOnly: false),
+        );
+        await save.splitInto(exported);
     }
+    return const [];
   }
 
-  JoinKeptRangesRequest _joinRequest(LocalRecordingEntity recording) =>
-      JoinKeptRangesRequest(
-        sourceFilePath: recording.localFilePath,
-        keptRanges: [
-          for (final part in state.keptParts)
-            KeptRange(
-              startSeconds: state.partStart(part).inMilliseconds / 1000.0,
-              endSeconds: state.partEnd(part).inMilliseconds / 1000.0,
-            ),
-        ],
-        gainDb: state.gainDb,
-      );
+  _LocalSave _localSave(
+    LocalRecordingEntity recording,
+    String localeTag,
+  ) => _LocalSave(
+    recording: recording,
+    originalTitle: recording.title ?? defaultRecordingTitle(locale: localeTag),
+    localRepo: _localRepo,
+    editedBy: ref.read(authNotifierProvider).currentUser?.id,
+    triggerUpload: ref.read(syncNotifierProvider.notifier).processQueue,
+    boostPersisterFactory: _boostPersisterFactory,
+    saveAsNewPersisterFactory: ref.read(recordingSaveAsNewPersisterProvider),
+    splitPersisterFactory: _persisterFactory,
+    apiRepo: _apiRepo,
+  );
+
+  JoinKeptRangesRequest _joinRequest(
+    LocalRecordingEntity recording,
+    List<KeptPart> parts,
+  ) => JoinKeptRangesRequest(
+    sourceFilePath: recording.localFilePath,
+    keptRanges: [
+      for (final part in parts)
+        KeptRange(
+          startSeconds: state.partStart(part).inMilliseconds / 1000.0,
+          endSeconds: state.partEnd(part).inMilliseconds / 1000.0,
+        ),
+    ],
+    gainDb: state.gainDb,
+  );
 
   ExportLocalSegmentsRequest _exportRequest(
-    _LocalSave save, {
+    _LocalSave save,
+    List<SegmentExportSpec> segments, {
     required bool boostOnly,
   }) => ExportLocalSegmentsRequest(
     sourceFilePath: save.recording.localFilePath,
-    segments: [
-      for (final part in state.keptParts)
-        SegmentExportSpec(
-          startSeconds: state.partStart(part).inMilliseconds / 1000.0,
-          endSeconds: state.partEnd(part).inMilliseconds / 1000.0,
-          genreOverride: state.effectiveGenre(part.segmentIndex),
-          subcategoryOverride: state.effectiveSubcategory(part.segmentIndex),
-          registerOverride: state.effectiveRegister(part.segmentIndex),
-        ),
-    ],
+    segments: segments,
     gainDb: state.gainDb,
     boostOnly: boostOnly,
     originalTitle: save.originalTitle,
@@ -423,11 +649,14 @@ class TrimEditorNotifier
   );
 }
 
+double _seconds(Duration d) => d.inMilliseconds / 1000.0;
+
 class _LocalSave {
   const _LocalSave({
     required this.recording,
     required this.originalTitle,
     required this.localRepo,
+    required this.editedBy,
     required this.triggerUpload,
     required this.boostPersisterFactory,
     required this.saveAsNewPersisterFactory,
@@ -438,6 +667,7 @@ class _LocalSave {
   final LocalRecordingEntity recording;
   final String originalTitle;
   final LocalRecordingRepository localRepo;
+  final String? editedBy;
   final Future<void> Function() triggerUpload;
   final RecordingBoostPersisterFactory boostPersisterFactory;
   final RecordingSaveAsNewPersisterFactory saveAsNewPersisterFactory;
@@ -461,6 +691,7 @@ class _LocalSave {
         newDurationSeconds: audio.durationSeconds,
         newFileSizeBytes: audio.fileSizeBytes,
         newFormat: audio.format,
+        editedBy: editedBy,
       );
 
   Future<void> splitInto(List<SplitSegmentSpec> segments) =>
@@ -472,9 +703,9 @@ class _LocalSave {
           sourcePath: parent.localFilePath,
           metadata: _trashMetadata(parent),
         ),
-      ).persist(parent: recording, segments: segments);
+      ).persist(parent: recording, segments: segments, maker: editedBy);
 
-  Future<void> addAsNewRecording(EditedAudio audio) =>
+  Future<String> addAsNewRecording(EditedAudio audio) =>
       saveAsNewPersisterFactory(
         localRepo: localRepo,
         triggerUpload: triggerUpload,

@@ -71,7 +71,7 @@ Path: @/lib/core/auth
   (`ref.read(errorReporterProvider).reportError(e, st)`,
   [../observability/docs.md](../observability/docs.md)); the UI layer translates the
   stored exception at display time via `friendlyErrorFor` /
-  `showErrorSnackBar(context, Object)`
+  `showErrorNotice(context, Object)`
   ([../../shared/utils/error_helpers.dart](../../shared/utils/error_helpers.dart)).
   This keeps a typed `AppException` intact end-to-end so it hits the exhaustive
   `messageForException` switch instead of degrading to the string fallback.
@@ -79,13 +79,22 @@ Path: @/lib/core/auth
 ### Core Implementation
 
 - **Single-flight refresh (ENG-136).** `_tryRefresh` is deliberately **not**
-  `async`: it assigns `_inFlightRefresh ??= _doTryRefresh().whenComplete(...)`
-  before any `await`, so N concurrent callers share one in-flight `Future<bool>`
-  and trigger exactly one token rotation. The slot clears on completion (success,
-  `false`, or throw) to allow the next refresh. The real logic is in
+  `async`: it fills `_inFlightRefresh` before any `await`, so N concurrent
+  callers share one in-flight `Future<bool>` and trigger exactly one token
+  rotation. The slot clears on completion (success, `false`, or throw) only if
+  it still holds that same refresh, and `logout` drops it, so a refresh from
+  before «Sair» is never joined by the next session. The real logic is in
   `_doTryRefresh`. Every refresh path funnels through `_tryRefresh`: the
   `AuthenticatedClient` callback, the three feature notifiers, and
   `refreshSessionIfOnline` (the network half of `tryAutoLogin`).
+- **A request from before «Sair» never touches the next session (ENG-3086).**
+  Every method that awaits and then writes tokens, the user or the state captures
+  the session counter before its first `await` and writes only while it is still
+  current, checked inside one queue it shares with the clear, so the clear runs
+  after any write that already passed the check. `logout` bumps the counter once
+  the device is cleared, and no session is current while a sign-out is clearing
+  it, so neither a request started before «Sair» nor one started during the
+  clear can sign the person back in.
 - **Why single-flight.** The backend rotates the refresh token on first use and
   invalidates the old one. Concurrent 401s previously each launched their own
   refresh reading the same (soon-stale) refresh token; the first won and the rest
@@ -135,6 +144,23 @@ Path: @/lib/core/auth
   `AuthenticatedClient` ([../network/docs.md](../network/docs.md)), independent of
   auto-login, so deferring `refreshSessionIfOnline` past first frame never gates
   uploads or any other authenticated call on auto-login completing.
+- **Sign-out ends the session on the server too, and never waits for it
+  (ENG-3086).** `logout` clears the device and the state first, so the router
+  shows sign-in at once, then asks `POST /api/auth/logout` to revoke the refresh
+  token. Offline or a timeout stays silent; any other failure, a keychain that
+  fails to clear included, is reported, and none is thrown to the callers.
+- **A «Sair» the keychain refused never signs the person back in (ENG-3294).**
+  The refusal is marked in SharedPreferences. While the mark stands, nothing
+  restores, refreshes or sends the leftover tokens. The next opening clears them
+  first and drops the mark once they are gone; a sign-in drops it too, and fails
+  if it cannot. A mark that cannot be written is reported and «Sair» still signs
+  out; unreadable preferences at an opening restore as before.
+- **Only the project roles follow the signed-in user, not a sign-out call
+  (ENG-3088).** `RoleNotifier` watches `currentUser?.id` and rebuilds empty
+  when it changes, and a fetch that returns after the user changed is dropped.
+  Until the new person's roles arrive, or if their fetch fails, they have the
+  lesser permission. The other per-person state (project list, active project,
+  invitations, recordings list, Home, storytellers) is not tied to the user yet.
 - **A real 401 on refresh logs the user out everywhere.** `handleUnauthorized`
   resetting state to `const AuthState()` clears `currentUser`, which the router
   and shells observe to redirect to login — there is no separate "session expired"
