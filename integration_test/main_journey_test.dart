@@ -95,7 +95,10 @@ void main() {
       },
     };
     for (final MapEntry(key: step, value: walk) in steps.entries) {
-      await binding.watchPerformance(walk, reportKey: step);
+      await binding.watchPerformance(() async {
+        await walk();
+        await tester.pump(const Duration(seconds: 1));
+      }, reportKey: step);
     }
 
     binding.reportData = {
