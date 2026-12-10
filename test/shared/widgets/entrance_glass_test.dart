@@ -53,46 +53,57 @@ void main() {
     expect(fade.stops!.first, (59 + 178) / EntranceGlass.photoHeight);
   });
 
-  testWidgets(
-    'the photo panel is 540 wide and names the app on a ringed glass card',
-    (tester) async {
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+  for (final (window, panel) in const [
+    (1024.0, 540.0),
+    (1280.0, 576.0),
+    (1440.0, 648.0),
+    (1920.0, 760.0),
+  ]) {
+    testWidgets(
+      'on a $window wide window the photo panel is $panel wide and names the app '
+      'on a ringed glass card',
+      (tester) async {
+        tester.view.physicalSize = Size(window, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: Locale('en'),
-          home: Scaffold(
-            body: Row(
-              children: [
-                EntrancePhotoPanel(),
-                Expanded(child: SizedBox()),
-              ],
+        await tester.pumpWidget(
+          const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale('en'),
+            home: Scaffold(
+              body: Row(
+                children: [
+                  EntrancePhotoPanel(),
+                  Expanded(child: SizedBox()),
+                ],
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(
-        tester.getSize(find.byType(EntrancePhotoPanel)),
-        const Size(540, 800),
-      );
-      expect(find.text('Oral Collector'), findsOneWidget);
-      expect(find.text(AppLocalizationsEn().auth_heroTagline), findsOneWidget);
-      final card = find.byWidgetPredicate(
-        (w) =>
-            w is DecoratedBox &&
-            w.decoration ==
-                BoxDecoration(
-                  color: AppColors.glassCard,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.glassRing),
-                ),
-      );
-      expect(card, findsOneWidget);
-    },
-  );
+        expect(
+          tester.getSize(find.byType(EntrancePhotoPanel)),
+          Size(panel, 800),
+        );
+        expect(find.text('Oral Collector'), findsOneWidget);
+        expect(
+          find.text(AppLocalizationsEn().auth_heroTagline),
+          findsOneWidget,
+        );
+        final card = find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              w.decoration ==
+                  BoxDecoration(
+                    color: AppColors.glassCard,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.glassRing),
+                  ),
+        );
+        expect(card, findsOneWidget);
+      },
+    );
+  }
 }

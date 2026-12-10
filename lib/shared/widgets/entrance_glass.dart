@@ -177,7 +177,9 @@ class EntrancePhotoPanel extends StatelessWidget {
 
   final EntrancePhoto photo;
 
-  static const double width = 540;
+  static const double _minWidth = 540;
+  static const double _maxWidth = 760;
+  static const double _windowShare = 0.45;
   static const double _corner = 22;
   static const double _blur = 14;
   static const double _taglineWidth = 380;
@@ -195,8 +197,9 @@ class EntrancePhotoPanel extends StatelessWidget {
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
+    final window = MediaQuery.sizeOf(context).width;
     return SizedBox(
-      width: width,
+      width: (window * _windowShare).clamp(_minWidth, _maxWidth),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(_corner),
         child: Stack(
