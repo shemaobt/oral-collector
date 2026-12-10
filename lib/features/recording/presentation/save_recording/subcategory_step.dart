@@ -41,7 +41,7 @@ class SubcategoryStep extends ConsumerWidget {
       onBack: onBack,
       recording: recording,
       title: l10n.saveForm_subcategoryOf(
-        localizedGenreHeadingName(l10n, genre.name, id: genre.id),
+        localizedGenreName(l10n, genre.name, id: genre.id),
       ),
       later: later,
       body: RowGroup(

@@ -2196,28 +2196,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get genre_narrative => 'Narratif';
-
-  @override
   String get genre_narrativeDesc =>
       'Histoires, récits et formes narratives de la tradition orale';
-
-  @override
-  String get genre_poeticSong => 'Poétique / Chant';
 
   @override
   String get genre_poeticSongDesc =>
       'Traditions orales musicales et poétiques, incluant hymnes, lamentations et poésie de sagesse';
 
   @override
-  String get genre_instructional => 'Instructif / Réglementaire';
-
-  @override
   String get genre_instructionalDesc =>
       'Lois, rituels, procédures et formes instructives';
-
-  @override
-  String get genre_oralDiscourse => 'Discours Oral';
 
   @override
   String get genre_oralDiscourseDesc =>

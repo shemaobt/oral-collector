@@ -4,38 +4,38 @@ import 'package:oral_collector/l10n/app_localizations_en.dart';
 import 'package:oral_collector/l10n/app_localizations_pt.dart';
 
 void main() {
-  test('the four genres have one short word each', () {
+  test('the four genres have one short name each', () {
     final pt = AppLocalizationsPt();
 
     expect(
       [
-        localizedGenreShortName(pt, 'Narrative', id: 'g1'),
-        localizedGenreShortName(pt, 'Poetic / Song', id: 'g2'),
-        localizedGenreShortName(pt, 'Instructional / Regulatory', id: 'g3'),
-        localizedGenreShortName(pt, 'Oral Discourse', id: 'g4'),
+        localizedGenreName(pt, 'Narrative', id: 'g1'),
+        localizedGenreName(pt, 'Poetic / Song', id: 'g2'),
+        localizedGenreName(pt, 'Instructional / Regulatory', id: 'g3'),
+        localizedGenreName(pt, 'oral-discourse', id: 'g4'),
       ],
-      ['narrativa', 'poético', 'instrucional', 'discurso'],
+      ['Narrativa', 'Poético', 'Instrucional', 'Discurso'],
     );
   });
 
-  test('English asks with nouns', () {
+  test('English names with nouns', () {
     final en = AppLocalizationsEn();
 
     expect(
       [
-        localizedGenreShortName(en, 'Narrative', id: 'g1'),
-        localizedGenreShortName(en, 'Poetic / Song', id: 'g2'),
-        localizedGenreShortName(en, 'Instructional / Regulatory', id: 'g3'),
-        localizedGenreShortName(en, 'Oral Discourse', id: 'g4'),
+        localizedGenreName(en, 'Narrative', id: 'g1'),
+        localizedGenreName(en, 'Poetic / Song', id: 'g2'),
+        localizedGenreName(en, 'Instructional / Regulatory', id: 'g3'),
+        localizedGenreName(en, 'Oral Discourse', id: 'g4'),
       ],
-      ['narrative', 'poetry', 'instruction', 'discourse'],
+      ['Narrative', 'Poetry', 'Instruction', 'Discourse'],
     );
   });
 
-  test('a genre with no short name falls back to its name in lower case', () {
+  test('a genre with no short name reads as the server wrote it', () {
     expect(
-      localizedGenreShortName(AppLocalizationsPt(), 'Myth Cycle', id: 'g9'),
-      'myth cycle',
+      localizedGenreName(AppLocalizationsPt(), 'Myth Cycle', id: 'g9'),
+      'Myth Cycle',
     );
   });
 }

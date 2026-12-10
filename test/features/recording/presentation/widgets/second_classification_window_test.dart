@@ -25,6 +25,7 @@ void main() {
     WidgetTester tester, [
     (String, String, String)? second,
     String title = 'The river',
+    String genreId = 'narrative',
   ]) async {
     closed = false;
     await pumpAtTextScale(
@@ -36,7 +37,11 @@ void main() {
           onTap: () async {
             choice = await showSecondClassificationWindow(
               context,
-              narrativeRecording(second: second, title: title),
+              narrativeRecording(
+                second: second,
+                title: title,
+                genreId: genreId,
+              ),
             );
             closed = true;
           },
@@ -87,6 +92,14 @@ void main() {
       expect(closed, isFalse);
     });
   }
+
+  testWidgets('the first classification is named by the genre\'s short name', (
+    tester,
+  ) async {
+    await open(tester, null, 'The river', 'poetic');
+
+    expect(find.text('The river. Besides Poetry.'), findsOneWidget);
+  });
 
   testWidgets('a title ending in a full stop is not given another', (
     tester,

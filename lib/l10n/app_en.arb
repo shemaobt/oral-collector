@@ -1250,13 +1250,9 @@
       }
     }
   },
-  "genre_narrative": "Narrative",
   "genre_narrativeDesc": "Stories, accounts, and narrative forms of oral tradition",
-  "genre_poeticSong": "Poetic / Song",
   "genre_poeticSongDesc": "Musical and poetic oral traditions including hymns, laments, and wisdom poetry",
-  "genre_instructional": "Instructional / Regulatory",
   "genre_instructionalDesc": "Laws, rituals, procedures, and instructional forms",
-  "genre_oralDiscourse": "Oral Discourse",
   "genre_oralDiscourseDesc": "Speeches, teachings, prayers, and discursive oral forms",
   "genre_narrativeShort": "narrative",
   "@genre_narrativeShort": {

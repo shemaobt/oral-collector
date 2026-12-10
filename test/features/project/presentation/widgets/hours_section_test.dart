@@ -25,6 +25,7 @@ const _genres = [
     name: 'Narrative',
     subcategories: [Subcategory(id: 's1', genreId: 'g1', name: 'Origin')],
   ),
+  Genre(id: 'g2', name: 'Poetic / Song'),
 ];
 
 Map<String, GenreStat> _recorded(int count) => {
@@ -106,6 +107,14 @@ void main() {
     await _openGenre(tester);
 
     expect(find.text(_l10n.projectHours_recordings(18)), findsOneWidget);
+  });
+
+  testWidgets('a genre card is named by the genre\'s short name', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.text('Poetry'), findsOneWidget);
   });
 
   testWidgets('another project hours never show', (tester) async {

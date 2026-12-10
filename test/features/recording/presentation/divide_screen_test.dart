@@ -561,10 +561,7 @@ void main() {
     await tapText(tester, 'Lamento');
     await tapText(tester, 'Formal / Oficial');
 
-    expect(
-      find.text('Poético / Canção · Lamento · Formal / Oficial'),
-      findsOneWidget,
-    );
+    expect(find.text('Poético · Lamento · Formal / Oficial'), findsOneWidget);
     expect(
       tester.getSemantics(otherClassification()),
       isSemantics(isSelected: true),
@@ -572,14 +569,27 @@ void main() {
 
     await tester.tap(sameAsRecording());
     await tester.pumpAndSettle();
-    expect(
-      find.text('Poético / Canção · Lamento · Formal / Oficial'),
-      findsNothing,
-    );
+    expect(find.text('Poético · Lamento · Formal / Oficial'), findsNothing);
     expect(
       tester.getSemantics(sameAsRecording()),
       isSemantics(isSelected: true),
     );
+  });
+
+  testWidgets('the list of parts names a part\'s genre by its short name', (
+    tester,
+  ) async {
+    await openPartsDividedAt1(tester);
+    await tapPart(tester, 2);
+    await tester.tap(otherClassification());
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Poético');
+    await tapText(tester, 'Lamento');
+    await tapText(tester, 'Formal / Oficial');
+    await tester.tap(find.bySemanticsLabel('Fechar').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Poético · Lamento · Formal / Oficial'), findsOneWidget);
   });
 
   testWidgets('«Outra classificação» hides only the last answer that would '

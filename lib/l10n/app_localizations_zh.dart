@@ -2054,25 +2054,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get genre_narrative => '叙事';
-
-  @override
   String get genre_narrativeDesc => '故事、记述及口头传统的叙事形式';
-
-  @override
-  String get genre_poeticSong => '诗歌 / 歌曲';
 
   @override
   String get genre_poeticSongDesc => '音乐和诗歌口头传统，包括赞美诗、哀歌和智慧诗';
 
   @override
-  String get genre_instructional => '教导 / 规范';
-
-  @override
   String get genre_instructionalDesc => '律法、仪式、程序和教导形式';
-
-  @override
-  String get genre_oralDiscourse => '口头论述';
 
   @override
   String get genre_oralDiscourseDesc => '演讲、教导、祷告和口头论述形式';

@@ -2138,28 +2138,16 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
-  String get genre_narrative => 'Stori';
-
-  @override
   String get genre_narrativeDesc =>
       'Ol stori, tok save, na ol pasin bilong tokim stori long maus';
-
-  @override
-  String get genre_poeticSong => 'Poem / Singsing';
 
   @override
   String get genre_poeticSongDesc =>
       'Ol singsing na poem bilong maus, olsem ol him, singsing sori, na tok piksa bilong save';
 
   @override
-  String get genre_instructional => 'Skulim / Lo';
-
-  @override
   String get genre_instructionalDesc =>
       'Ol lo, pasin bilong lotu, wei bilong mekim, na ol skulim';
-
-  @override
-  String get genre_oralDiscourse => 'Tok bilong Maus';
 
   @override
   String get genre_oralDiscourseDesc =>

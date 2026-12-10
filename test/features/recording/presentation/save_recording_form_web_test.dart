@@ -114,6 +114,13 @@ class _Genres extends GenreNotifier {
           Subcategory(id: 's-prayer', genreId: 'g-discourse', name: 'Prayer'),
         ],
       ),
+      Genre(
+        id: 'g-poetic',
+        name: 'Poetic / Song',
+        subcategories: [
+          Subcategory(id: 's-lament', genreId: 'g-poetic', name: 'Lament'),
+        ],
+      ),
     ],
   );
 }
@@ -1103,6 +1110,15 @@ void main() {
       expect(find.text('Gravação salva e enviada'), findsOneWidget);
     });
 
+    testWidgets('1 — the label under the squares names the genre by its short '
+        'name', (tester) async {
+      await openPage(tester);
+
+      await tap(tester, 'Poético');
+
+      expect(find.text('Subcategoria de Poético'), findsOneWidget);
+    });
+
     testWidgets('1 — a storyteller chosen through Outro, not among the '
         'recent ones, shows on the page as chosen', (tester) async {
       await openPage(tester);
@@ -1330,7 +1346,7 @@ void main() {
 
       await scrollAndTap(tester, 'Discurso');
       expect(find.text('Subcategoria de Narrativa'), findsNothing);
-      expect(find.text('Subcategoria de Discurso Oral'), findsOneWidget);
+      expect(find.text('Subcategoria de Discurso'), findsOneWidget);
       expect(find.text('História de Origem / Criação'), findsNothing);
     });
 

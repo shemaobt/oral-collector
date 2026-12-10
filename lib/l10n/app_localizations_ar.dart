@@ -2265,28 +2265,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get genre_narrative => 'سردي';
-
-  @override
   String get genre_narrativeDesc =>
       'القصص والروايات والأشكال السردية من التراث الشفهي';
-
-  @override
-  String get genre_poeticSong => 'شعر / أغنية';
 
   @override
   String get genre_poeticSongDesc =>
       'التقاليد الشفهية الموسيقية والشعرية بما في ذلك التراتيل والمراثي وشعر الحكمة';
 
   @override
-  String get genre_instructional => 'تعليمي / تنظيمي';
-
-  @override
   String get genre_instructionalDesc =>
       'القوانين والطقوس والإجراءات والأشكال التعليمية';
-
-  @override
-  String get genre_oralDiscourse => 'الخطاب الشفهي';
 
   @override
   String get genre_oralDiscourseDesc =>

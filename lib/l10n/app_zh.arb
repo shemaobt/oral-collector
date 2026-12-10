@@ -573,13 +573,9 @@
       }
     }
   },
-  "genre_narrative": "叙事",
   "genre_narrativeDesc": "故事、记述及口头传统的叙事形式",
-  "genre_poeticSong": "诗歌 / 歌曲",
   "genre_poeticSongDesc": "音乐和诗歌口头传统，包括赞美诗、哀歌和智慧诗",
-  "genre_instructional": "教导 / 规范",
   "genre_instructionalDesc": "律法、仪式、程序和教导形式",
-  "genre_oralDiscourse": "口头论述",
   "genre_oralDiscourseDesc": "演讲、教导、祷告和口头论述形式",
   "genre_narrativeShort": "叙事",
   "genre_poeticSongShort": "诗歌",

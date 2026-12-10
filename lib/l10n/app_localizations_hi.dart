@@ -2147,28 +2147,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get genre_narrative => 'कथा';
-
-  @override
   String get genre_narrativeDesc =>
       'मौखिक परंपरा की कहानियाँ, वृत्तांत और कथात्मक रूप';
-
-  @override
-  String get genre_poeticSong => 'काव्य / गीत';
 
   @override
   String get genre_poeticSongDesc =>
       'भजन, विलाप और ज्ञान काव्य सहित संगीतमय और काव्यात्मक मौखिक परंपराएँ';
 
   @override
-  String get genre_instructional => 'शिक्षाप्रद / नियामक';
-
-  @override
   String get genre_instructionalDesc =>
       'कानून, अनुष्ठान, प्रक्रियाएँ और शिक्षाप्रद रूप';
-
-  @override
-  String get genre_oralDiscourse => 'मौखिक प्रवचन';
 
   @override
   String get genre_oralDiscourseDesc =>

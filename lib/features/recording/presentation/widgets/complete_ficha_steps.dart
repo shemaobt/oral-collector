@@ -285,7 +285,7 @@ class _StepsState extends ConsumerState<_CompleteFichaSteps> {
             _Ask.subcategory => l10n.saveForm_subcategoryOf(
               chosen == null
                   ? ''
-                  : localizedGenreHeadingName(l10n, chosen.name, id: chosen.id),
+                  : localizedGenreName(l10n, chosen.name, id: chosen.id),
             ),
             _Ask.register => l10n.saveForm_howWasSpeech,
             _Ask.storyteller => l10n.saveForm_whoTold,

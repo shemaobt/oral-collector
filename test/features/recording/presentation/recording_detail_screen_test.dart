@@ -148,6 +148,13 @@ class _Genres extends GenreNotifier {
           Subcategory(id: 'assembly', genreId: 'discourse', name: 'Assembly'),
         ],
       ),
+      Genre(
+        id: 'poetic',
+        name: 'Poetic / Song',
+        subcategories: [
+          Subcategory(id: 'lament', genreId: 'poetic', name: 'Lament'),
+        ],
+      ),
     ],
   );
 }
@@ -414,6 +421,27 @@ void main() {
     }
   }
 
+  testWidgets(
+    'the page names both classifications by the genre\'s short name',
+    (tester) async {
+      await seedRecording(secondaryGenreId: 'poetic');
+      await repo.updateRecording(
+        recordingId,
+        const LocalRecordingsCompanion(
+          genreId: Value('poetic'),
+          subcategoryId: Value('lament'),
+        ),
+      );
+      await pumpScreen(tester);
+      await settle(tester);
+
+      expect(find.textContaining('Poetry · Lament'), findsOneWidget);
+      expect(find.textContaining('Poetry'), findsNWidgets(2));
+      expect(find.textContaining('Poetic / Song'), findsNothing);
+      await unmount(tester);
+    },
+  );
+
   testWidgets('a page that could not load says so, and «Tentar de novo» brings '
       'the recording', (tester) async {
     final api = _AnsweringApi(const ServerException(statusCode: 500));
@@ -611,7 +639,7 @@ void main() {
     }
 
     Finder alsoClassified() => find.textContaining(
-      l10n.recording_alsoClassifiedAsLine('Oral Discourse'),
+      l10n.recording_alsoClassifiedAsLine('Discourse'),
       findRichText: true,
     );
 
@@ -2167,7 +2195,7 @@ void main() {
       await choose(tester, l10n.recording_needRemoveSecondary);
 
       expect(api.sent.single.clearSecondary, isTrue);
-      expect(find.textContaining('Oral Discourse'), findsNothing);
+      expect(find.textContaining('Discourse'), findsNothing);
       await unmount(tester);
     });
   });
