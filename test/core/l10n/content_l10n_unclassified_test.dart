@@ -42,7 +42,7 @@ void main() {
     test('a taxonomy category is still translated by name', () {
       expect(
         localizedGenreName(l10n, 'Narrative', id: 'gen_narrative'),
-        l10n.genre_narrative,
+        'Narrativa',
       );
     });
 
@@ -57,10 +57,7 @@ void main() {
     );
 
     test('an empty id does not claim to be the unclassified category', () {
-      expect(
-        localizedGenreName(l10n, 'Narrative', id: ''),
-        l10n.genre_narrative,
-      );
+      expect(localizedGenreName(l10n, 'Narrative', id: ''), 'Narrativa');
     });
   });
 

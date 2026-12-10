@@ -931,7 +931,7 @@ void main() {
 
       await answer(
         tester,
-        l10n.genre_narrative,
+        'Narrative',
         l10n.saveForm_subcategoryOf('Narrative'),
       );
 
@@ -1057,7 +1057,7 @@ void main() {
 
       await answer(
         tester,
-        l10n.genre_narrative,
+        'Narrative',
         l10n.saveForm_subcategoryOf('Narrative'),
       );
       expect((await stored()).genreId, 'narrative');
@@ -1090,7 +1090,7 @@ void main() {
 
       await answer(
         tester,
-        l10n.genre_narrative,
+        'Narrative',
         l10n.saveForm_subcategoryOf('Narrative'),
       );
       await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
@@ -1112,7 +1112,7 @@ void main() {
       final network = Completer<void>();
       await openFicha(tester, unreachableAfter: network.future);
 
-      await tester.tap(find.text(l10n.genre_narrative));
+      await tester.tap(find.text('Narrative'));
       await tester.pump();
       await tester.tap(find.bySemanticsLabel(l10n.common_close).last);
       await pumpUntil(
@@ -1208,7 +1208,7 @@ void main() {
       Future<void> answerAllButTheDescription(WidgetTester tester) async {
         await answer(
           tester,
-          l10n.genre_narrative,
+          'Narrative',
           l10n.saveForm_subcategoryOf('Narrative'),
         );
         await answer(tester, l10n.sub_originStory, l10n.saveForm_howWasSpeech);
@@ -1409,7 +1409,7 @@ void main() {
         await openTogether(tester);
         await answer(
           tester,
-          l10n.genre_narrative,
+          'Narrative',
           l10n.saveForm_subcategoryOf('Narrative'),
         );
 
@@ -1440,7 +1440,7 @@ void main() {
 
       await answer(
         tester,
-        l10n.genre_narrative,
+        'Narrative',
         l10n.saveForm_subcategoryOf('Narrative'),
       );
       await tester.tap(find.bySemanticsLabel(l10n.common_close).last);
@@ -1817,10 +1817,10 @@ void main() {
         isSemantics(isSelected: false),
       );
 
-      nothingChosen(l10n.genre_narrative);
+      nothingChosen('Narrative');
       await answer(
         tester,
-        l10n.genre_narrative,
+        'Narrative',
         l10n.saveForm_subcategoryOf('Narrative'),
       );
       nothingChosen(l10n.sub_originStory);
