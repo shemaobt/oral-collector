@@ -5,10 +5,6 @@ on:
     branches: [main]
   workflow_dispatch:
 
-concurrency:
-  group: release
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
@@ -29,6 +25,10 @@ jobs:
         id: gate
         if: github.event_name == 'push'
         run: bash tool/release_gate.sh "${{ github.event.before }}" "${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse a commit that is no longer main's tip
+        if: steps.gate.outputs.release == 'true' || github.event_name == 'workflow_dispatch'
+        run: test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || { echo "::error::main has moved past this commit: a release is made only from main's tip. Run this workflow again by hand." >&2; exit 1; }
 
       - name: Name the next test release
         id: rc

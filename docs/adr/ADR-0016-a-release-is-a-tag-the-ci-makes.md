@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-10
+- Epic: —
 - Related: ENG-3623
 
 ## Context
@@ -21,4 +22,6 @@ This supersedes the reasoning that put the build number in `pubspec.yaml`: a ver
 ## Consequences
 
 - The tag is pushed by the workflow's own token, which starts no other workflow, so the build and upload run in the same workflow run, after the tag job.
-- Production promotion, the web button and TestFlight in this flow come in later tickets; until then their workflows run only by hand.
+- Two runs that name the same tag cannot both push it: the second push is refused and that run builds nothing.
+- A run is refused when `main` has moved past its commit, so re-running an old run never tags old code.
+- Production promotion, the web button and TestFlight in this flow come in later tickets. Until then the web publishes only by its manual run, and TestFlight publishes nothing: its manual run still needs a `+N` in `pubspec.yaml`.
