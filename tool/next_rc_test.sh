@@ -8,7 +8,7 @@ repo_with_tags() {
   local dir tag
   dir="$(mktemp -d)"
   git -C "$dir" init -q
-  printf 'name: oral_collector\nversion: 2.0.0\n' > "$dir/pubspec.yaml"
+  printf 'name: oral_collector\nversion: %s\n' "${VERSION-2.0.0}" > "$dir/pubspec.yaml"
   git -C "$dir" add pubspec.yaml
   git -C "$dir" -c user.name=rc -c user.email=rc@test commit -q -m first
   for tag in "$@"; do
@@ -49,6 +49,17 @@ if [ "$status" -eq 0 ] || grep -q '^v2' <<< "$output" || ! grep -qF "v2.0.0" <<<
   echo "$output"
   failures=$((failures + 1))
 fi
+
+for version in 1.6.0+240 "" 1.09.0 2.0 v2.0.0; do
+  repo="$(VERSION="$version" repo_with_tags)"
+  output="$(cd "$repo" && bash "$script" 2>&1)"
+  status=$?
+  if [ "$status" -eq 0 ] || grep -q '^v' <<< "$output" || ! grep -qF "«${version}»" <<< "$output"; then
+    echo "FAIL: a pubspec version «${version}» that is not X.Y.Z is refused, got status ${status}:"
+    echo "$output"
+    failures=$((failures + 1))
+  fi
+done
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures failed"
