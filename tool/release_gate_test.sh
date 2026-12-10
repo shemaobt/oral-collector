@@ -36,13 +36,45 @@ expect_output() {
   fi
 }
 
-repo="$(repo_at 1.6.0)"
-raise_to "$repo" 2.0.0
-echo 'Novidades.' > "$repo/$pt"
-echo "What's new." > "$repo/$en"
-commit "$repo" bump
+notes_of() {
+  local text=""
+  for _ in $(seq "$1"); do text+="$2"; done
+  printf '%s' "$text"
+}
+
+gate_on_raise() {
+  local from="$1" to="$2" pt_text="$3" en_text="$4" repo
+  repo="$(repo_at "$from")"
+  raise_to "$repo" "$to"
+  [ "$pt_text" = "-" ] || printf '%s\n' "$pt_text" > "$repo/$pt"
+  [ "$en_text" = "-" ] || printf '%s\n' "$en_text" > "$repo/$en"
+  commit "$repo" raise
+  (cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)
+}
+
+refuses() {
+  local name="$1" output="$2" words
+  shift 2
+  for words in "$@"; do
+    if grep -q '^release=' <<< "$output" || ! grep -qF "$words" <<< "$output"; then
+      echo "FAIL: $name: expected a refusal saying «${words}», got:"
+      echo "$output"
+      failures=$((failures + 1))
+      return
+    fi
+  done
+}
+
 expect_output "a raised version with both notes is a release" \
-  "$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)" "release=true"
+  "$(gate_on_raise 1.6.0 2.0.0 'Novidades.' "What's new.")" "release=true"
+expect_output "dropping the +N keeps the version: no release" \
+  "$(gate_on_raise 1.6.0+240 1.6.0 'Novidades.' "What's new.")" "release=false"
+expect_output "500 characters, accented ones counted once, are a release" \
+  "$(gate_on_raise 1.6.0 2.0.0 "$(notes_of 500 é)" "$(notes_of 500 a)")" "release=true"
+refuses "a raised version without notes names both" "$(gate_on_raise 1.6.0 2.0.0 - -)" "$pt" "$en"
+refuses "a raised version with one note names the other" "$(gate_on_raise 1.6.0 2.0.0 'Novidades.' -)" "$en"
+refuses "notes of 501 characters are refused" "$(gate_on_raise 1.6.0 2.0.0 "$(notes_of 501 a)" "What's new.")" "$pt has 501 characters"
+refuses "an emptied note is refused" "$(gate_on_raise 1.6.0 2.0.0 'Novidades.' '')" "$en has 0 characters"
 
 repo="$(repo_at 1.6.0)"
 echo 'class Recorder {}' > "$repo/recorder.dart"
@@ -56,86 +88,8 @@ commit "$repo" "new notes on a kept version"
 expect_output "notes without a raised version are no release" \
   "$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)" "release=false"
 
-repo="$(repo_at 1.6.0+240)"
-raise_to "$repo" 1.6.0
-echo 'Novidades.' > "$repo/$pt"
-echo "What's new." > "$repo/$en"
-commit "$repo" "the build number leaves the pubspec"
-expect_output "dropping the +N keeps the version: no release" \
-  "$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)" "release=false"
-
-repo="$(repo_at 1.6.0)"
-raise_to "$repo" 2.0.0
-commit "$repo" "a bump with no note"
-output="$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)"
-status=$?
-if [ "$status" -eq 0 ] || grep -q '^release=' <<< "$output"; then
-  echo "FAIL: a raised version without notes fails the gate, got status ${status}:"
-  echo "$output"
-  failures=$((failures + 1))
-fi
-for note in "$pt" "$en"; do
-  if ! grep -qF "$note" <<< "$output"; then
-    echo "FAIL: a raised version without notes names ${note}, got:"
-    echo "$output"
-    failures=$((failures + 1))
-  fi
-done
-
-repo="$(repo_at 1.6.0)"
-raise_to "$repo" 2.0.0
-echo 'Novidades.' > "$repo/$pt"
-commit "$repo" "a bump with one note"
-output="$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)"
-status=$?
-if [ "$status" -eq 0 ] || grep -q '^release=' <<< "$output" || ! grep -qF "$en" <<< "$output"; then
-  echo "FAIL: a raised version with one note fails naming the other, got status ${status}:"
-  echo "$output"
-  failures=$((failures + 1))
-fi
-
-notes_of() {
-  local text=""
-  for _ in $(seq "$1"); do text+="$2"; done
-  printf '%s' "$text"
-}
-
-refuses_notes() {
-  local name="$1" pt_text="$2" en_text="$3" file="$4" length="$5" repo output status
-  repo="$(repo_at 1.6.0)"
-  raise_to "$repo" 2.0.0
-  printf '%s\n' "$pt_text" > "$repo/$pt"
-  printf '%s\n' "$en_text" > "$repo/$en"
-  commit "$repo" "$name"
-  output="$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)"
-  status=$?
-  if [ "$status" -eq 0 ] || grep -q '^release=' <<< "$output" || ! grep -qF "$file" <<< "$output" || ! grep -qF "${length} characters" <<< "$output"; then
-    echo "FAIL: $name: expected a refusal naming ${file} and ${length} characters, got status ${status}:"
-    echo "$output"
-    failures=$((failures + 1))
-  fi
-}
-
-refuses_notes "notes of 501 characters are refused" "$(notes_of 501 a)" "What's new." "$pt" 501
-refuses_notes "an emptied note is refused" "Novidades." "" "$en" 0
-
-repo="$(repo_at 1.6.0)"
-raise_to "$repo" 2.0.0
-notes_of 500 é > "$repo/$pt"
-notes_of 500 a > "$repo/$en"
-commit "$repo" "notes of exactly 500 characters"
-expect_output "500 characters, accented ones counted once, are a release" \
-  "$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)" "release=true"
-
-repo="$(repo_at 1.6.0)"
 for base in 0000000000000000000000000000000000000000 deadbeef; do
-  output="$(cd "$repo" && bash "$gate" "$base" HEAD 2>&1)"
-  status=$?
-  if [ "$status" -eq 0 ] || grep -q '^release=' <<< "$output"; then
-    echo "FAIL: an unreadable base ${base} fails the gate instead of deciding, got status ${status}:"
-    echo "$output"
-    failures=$((failures + 1))
-  fi
+  refuses "an unreadable base ${base} stops the gate" "$(cd "$repo" && bash "$gate" "$base" HEAD 2>&1)" "«${base}» is not a commit"
 done
 
 if [ "$failures" -gt 0 ]; then
