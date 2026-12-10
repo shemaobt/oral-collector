@@ -50,7 +50,7 @@ expect_output "dropping the +N keeps the version: no release" \
 expect_output "500 characters, accented ones counted once, are a release" \
   "$(gate_on_raise 1.6.0 2.0.0 "$(notes_of 500 é)" "$(notes_of 500 a)")" "release=true"
 refuses "a raised version without notes names pt-BR" "$pt" gate_on_raise 1.6.0 2.0.0 - -
-refuses "a raised version without notes names en-US" "$en" gate_on_raise 1.6.0 2.0.0 - -
+refuses "a raised version with only en-US rewritten" "but $pt did not" gate_on_raise 1.6.0 2.0.0 - "What's new."
 refuses "a raised version with one note names the other" "$en" gate_on_raise 1.6.0 2.0.0 'Novidades.' -
 refuses "notes of 501 characters are refused" "$pt has 501 characters" gate_on_raise 1.6.0 2.0.0 "$(notes_of 501 a)" "What's new."
 refuses "an emptied note is refused" "$en has 0 characters" gate_on_raise 1.6.0 2.0.0 'Novidades.' ''

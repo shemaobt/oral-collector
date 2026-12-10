@@ -14,7 +14,7 @@ refuses() {
   shift 2
   output="$("$@" 2>"$errors")"
   status=$?
-  if [ "$status" -eq 0 ] || [ -n "$output" ] || ! grep -qF "$words" "$errors"; then
+  if [ "$status" -eq 0 ] || [ -n "$output" ] || ! grep -F "::error::" "$errors" | grep -qF "$words"; then
     echo "FAIL: $name: expected a refusal saying «${words}» and nothing on stdout, got status ${status}:"
     echo "$output"
     cat "$errors"
