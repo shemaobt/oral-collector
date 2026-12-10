@@ -33,7 +33,8 @@ jobs:
 
       - name: Refuse a manual run that is no longer on main's tip
         if: github.event_name == 'workflow_dispatch'
-        run: test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || { echo "::error::main has moved past this commit: a release is made only from main's tip." >&2; exit 1; }
+        run: |
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || { echo "::error::main has moved past this commit: a release is made only from main's tip." >&2; exit 1; }
 
       - name: Name the next test release
         id: rc
