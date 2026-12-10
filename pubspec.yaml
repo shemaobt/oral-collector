@@ -78,6 +78,8 @@ dependency_overrides:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.3
   drift_dev: 2.29.0 # Pinned to match drift (ENG-165); generates schema fixtures.
