@@ -878,6 +878,7 @@
   "import_view": "Ona",
   "sendState_notSent": "Haijatumwa",
   "import_notSentName": "{name} haikutumwa.",
+  "import_notSentCount": "{count, plural, =1{Sauti 1 haikutumwa.} other{Sauti {count} hazikutumwa.}}",
   "recording_resumeSizeMismatch": "Hiyo ni faili tofauti. Chagua faili ileile kabisa uliyokuwa ukipakia.",
   "recording_continueFailed": "Imeshindwa kutuma. Jaribu tena.",
   "recording_sendStoppedAt": "kutuma kulisimama kwenye {percent}%",

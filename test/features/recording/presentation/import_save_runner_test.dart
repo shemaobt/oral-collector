@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/features/recording/presentation/file_import_entry.dart';
 import 'package:oral_collector/features/recording/presentation/import_save_runner.dart';
 
@@ -40,6 +42,24 @@ void main() {
         expect(completed, {'1', '2'});
       },
     );
+
+    for (final (name, thrown, calls) in <(String, Object, List<String>)>[
+      ('a refused file does not hold', Exception('refused'), ['1', '2']),
+      ('no connection stops', http.ClientException('offline'), ['1']),
+      ('a timeout stops', const TimeoutException(), ['1']),
+      ('an ended session stops', const UnauthorizedException(), ['1']),
+    ]) {
+      test('$name the send', () async {
+        final tried = <String>[];
+
+        await runImportSave([_entry('1'), _entry('2')], <String>{}, (e) async {
+          tried.add(e.id);
+          if (e.id == '1') throw thrown;
+        }, onRefused: (_, _, _) {}).catchError((_) {});
+
+        expect(tried, calls);
+      });
+    }
 
     test('onProgress reporta contagem cumulativa de concluídas', () async {
       final counts = <int>[];

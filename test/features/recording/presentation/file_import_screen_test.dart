@@ -12,6 +12,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
 
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/database/database_provider.dart';
@@ -211,6 +212,8 @@ class _Uploader extends Fake implements DirectRecordingUploader {
   String? failsOnce;
   final String? detailsFail;
   final sent = <DirectUploadMetadata>[];
+  final refuses = <String>{};
+  String? offlineAt;
   final created = <String?, DateTime>{};
 
   @override
@@ -227,6 +230,8 @@ class _Uploader extends Fake implements DirectRecordingUploader {
       throw const ConflictException(code: kDuplicateRecordingTitleCode);
     }
     created[meta.title] = meta.recordedAt;
+    if (meta.title == offlineAt) throw http.ClientException('offline');
+    if (refuses.contains(meta.title)) throw Exception('refused');
     if (meta.title == failsOnce) {
       failsOnce = null;
       throw Exception('refused');
@@ -492,7 +497,8 @@ void main() {
         failed = true;
         throw const FileSystemException('No space left on device');
       });
-      final router = await openImport(tester, [wav, m4a], repo: repo);
+      final third = File(m4a).copySync('${sources.path}/terceiro.m4a').path;
+      final router = await openImport(tester, [wav, m4a, third], repo: repo);
       await waitFor(tester, l10nEn.import_writeFailed('canto-roca.m4a'));
       final kept = (await rows(tester)).single;
       expect(kept.title, 'relato-aldeia');
@@ -504,13 +510,17 @@ void main() {
       await tester.tap(find.text(l10nEn.common_retry));
       await tester.pump();
       expect(find.text(l10nEn.import_chooseFiles), findsNothing);
-      await waitFor(tester, l10nEn.import_importedCount(2));
+      await waitFor(tester, l10nEn.import_importedCount(3));
 
       final written = await rows(tester);
-      expect(written, hasLength(2));
+      expect(written, hasLength(3));
       expect(
         {for (final r in written) r.title: r.id},
-        {'relato-aldeia': kept.id, 'canto-roca': isNotNull},
+        {
+          'relato-aldeia': kept.id,
+          'canto-roca': isNotNull,
+          'terceiro': anything,
+        },
       );
     });
   }
@@ -681,7 +691,7 @@ void main() {
         menu: menu,
         probing: probing,
       );
-      final names = ['relato-aldeia', 'cantiga', 'conversa'];
+      final names = ['relato-aldeia', 'cantiga', 'conversa', 'historia'];
       final dropped = [
         for (final name in names.take(count))
           XFile(File(m4a).copySync('${sources.path}/$name.m4a').path),
@@ -1181,29 +1191,28 @@ void main() {
       }
       await send(tester, 3);
       await waitFor(tester, l10nEn.import_notSentName('cantiga'));
-      expect(uploader.sent.map((m) => m.title), ['relato-aldeia']);
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'conversa']);
       final rows = [
         find.bySemanticsLabel(l10nEn.sendState_sent),
         find.text(l10nEn.sendState_notSent),
       ];
-      expect(rows, everyElement(findsOneWidget));
+      expect(rows.first, findsNWidgets(2));
+      expect(rows.last, findsOneWidget);
       expect(find.text(l10nEn.sendState_queued), findsNothing);
-      final heights = [for (final row in rows) tester.getTopLeft(row).dy];
-      expect(heights, orderedEquals([...heights]..sort()));
       for (final said in [
-        l10nEn.import_toSend(2),
-        l10nEn.import_audioCount(2),
-        l10nEn.import_sendCount(2),
+        l10nEn.import_toSend(1),
+        l10nEn.import_audioCount(1),
+        l10nEn.import_sendCount(1),
       ]) {
         expect(find.text(said), findsOneWidget);
       }
 
       await tester.tap(find.text(l10nEn.common_retry));
-      await waitFor(tester, l10nEn.import_sentCount(2));
+      await waitFor(tester, l10nEn.import_sentCount(1));
       expect(uploader.sent.map((m) => m.title), [
         'relato-aldeia',
-        'cantiga',
         'conversa',
+        'cantiga',
       ]);
     });
 
@@ -1236,20 +1245,81 @@ void main() {
 
     testWidgets('a file taken out after a failure is not sent by trying '
         'again', (tester) async {
-      final uploader = await dropOnWeb(tester, 3, failsOnce: 'cantiga');
+      final uploader = await dropOnWeb(tester, 3);
+      uploader.refuses.addAll({'cantiga', 'conversa'});
       for (var i = 0; i < 3; i++) {
         await describe(tester, i);
       }
       await send(tester, 3);
-      await waitFor(tester, l10nEn.import_notSentName('cantiga'));
+      await waitFor(tester, l10nEn.import_notSentCount(2));
       await press(
         tester,
         find.bySemanticsLabel(l10nEn.import_takeOff('cantiga')),
       );
 
+      uploader.refuses.clear();
       await tester.tap(find.text(l10nEn.common_retry));
       await waitFor(tester, l10nEn.import_sentCount(1));
       expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'conversa']);
+    });
+
+    testWidgets('refused files are counted, none reads queued or sending '
+        'while it waits, and the one refused again is named', (tester) async {
+      final hold = <String, Future<void>>{};
+      final uploader = await dropOnWeb(tester, 4, hold: hold);
+      uploader.refuses.addAll({'cantiga', 'conversa'});
+      for (var i = 0; i < 4; i++) {
+        await describe(tester, i);
+      }
+      final last = Completer<void>();
+      hold['historia'] = last.future;
+      await send(tester, 4);
+      final sending = find.text(l10nEn.sendState_sendingPercent(0));
+      final notSent = find.text(l10nEn.sendState_notSent);
+      await pumpUntil(tester, () => notSent.evaluate().length == 2);
+      expect(
+        tester.getTopLeft(sending).dy,
+        greaterThan(tester.getTopLeft(notSent.last).dy),
+      );
+      last.complete();
+      await waitFor(tester, l10nEn.import_notSentCount(2));
+      expect(uploader.sent.map((m) => m.title), ['relato-aldeia', 'historia']);
+
+      uploader.refuses.remove('cantiga');
+      final release = Completer<void>();
+      hold['cantiga'] = release.future;
+      await tester.tap(find.text(l10nEn.common_retry));
+      await tester.pump();
+      expect(sending, findsOneWidget);
+      expect(notSent, findsOneWidget);
+      expect(find.text(l10nEn.sendState_queued), findsNothing);
+
+      release.complete();
+      await waitFor(tester, l10nEn.import_notSentName('conversa'));
+      expect(uploader.sent.last.title, 'cantiga');
+      await press(
+        tester,
+        find.bySemanticsLabel(l10nEn.import_takeOff('conversa')),
+      );
+    });
+
+    testWidgets('with no connection the send stops at that file', (
+      tester,
+    ) async {
+      final uploader = await dropOnWeb(tester, 3);
+      uploader.offlineAt = 'cantiga';
+      for (var i = 0; i < 3; i++) {
+        await describe(tester, i);
+      }
+      await send(tester, 3);
+      await waitFor(tester, l10nEn.import_notSentName('cantiga'));
+      expect(uploader.created.keys, ['relato-aldeia', 'cantiga']);
+      expect(find.text(l10nEn.sendState_notSent), findsOneWidget);
+      expect(find.text(l10nEn.sendState_queued), findsNothing);
+
+      uploader.offlineAt = null;
+      await tester.tap(find.text(l10nEn.common_retry));
+      await waitFor(tester, l10nEn.import_sentCount(2));
     });
 
     testWidgets('the failure notice gives way once the files go up', (

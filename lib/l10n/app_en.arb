@@ -998,6 +998,14 @@
       }
     }
   },
+  "import_notSentCount": "{count, plural, =1{1 audio wasn't sent.} other{{count} audios weren't sent.}}",
+  "@import_notSentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "moveCategory_genre": "Genre",
   "moveCategory_subcategory": "Subcategory",
   "cleaning_needsCleaning": "Needs Cleaning",

@@ -79,7 +79,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
   final Set<String> _errorEntryIds = {};
   final Set<String> _completedEntryIds = {};
-  String? _failedEntryId;
+  final Set<String> _failedEntryIds = {};
+  String? _sendingEntryId;
   ({QuickNotice notice, String sentence})? _notSent;
   static const _sendNoticeKey = 'webImportSend';
   final Map<String, String> _recordingIds = {};
@@ -354,6 +355,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _entries.removeAt(idx);
       _errorEntryIds.remove(id);
       _completedEntryIds.remove(id);
+      _failedEntryIds.remove(id);
       _errorKeys.remove(id);
     });
     if (_entries.every((e) => _completedEntryIds.contains(e.id))) {
@@ -463,8 +465,17 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     await _save();
   }
 
-  void _tellNotSent(QuickNotice notice, AppLocalizations l10n, String name) {
-    final sentence = l10n.import_notSentName(name);
+  void _tellNotSent(
+    QuickNotice notice,
+    AppLocalizations l10n,
+    List<FileImportEntry> entries,
+  ) {
+    final failed = entries.where((e) => _failedEntryIds.contains(e.id));
+    final sentence = failed.length == 1
+        ? l10n.import_notSentName(
+            failed.single.fileName.replaceAll(RegExp(r'\.[^.]+$'), ''),
+          )
+        : l10n.import_notSentCount(failed.length);
     final here = mounted;
     _notSent = here ? (notice: notice, sentence: sentence) : null;
     notice.show(
@@ -514,7 +525,6 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     late final Future<void> Function() run;
     run = () async {
       if (_isSaving) return;
-      _failedEntryId = null;
       _notSent = null;
       final sentBefore = _completedEntryIds.length;
       _setSaving(true);
@@ -522,35 +532,43 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         await runImportSave(
           entries,
           _completedEntryIds,
-          (entry) => _saveEntry(
-            entry,
-            projectId: projectId,
-            currentUserId: currentUserId,
-            repo: repo,
-            uploader: uploader,
-            compress: compress,
-            onWeb: onWeb,
-            onDetailsNotSaved: () => notice.show(
-              l10n.recording_updateFailed,
-              tone: QuickNoticeTone.failed,
-              uncut: true,
-            ),
-          ),
+          (entry) {
+            _sendingEntryId = entry.id;
+            _failedEntryIds.remove(entry.id);
+            _showProgress(0);
+            return _saveEntry(
+              entry,
+              projectId: projectId,
+              currentUserId: currentUserId,
+              repo: repo,
+              uploader: uploader,
+              compress: compress,
+              onWeb: onWeb,
+              onDetailsNotSaved: () => notice.show(
+                l10n.recording_updateFailed,
+                tone: QuickNoticeTone.failed,
+                uncut: true,
+              ),
+            );
+          },
           onProgress: (_) => _showProgress(0),
+          onRefused: onWeb
+              ? (entry, e, st) {
+                  _log.severe('import refused ${entry.fileName}', e, st);
+                  _failedEntryIds.add(entry.id);
+                  _showProgress(0);
+                }
+              : null,
         );
       } catch (e, st) {
         _log.severe('import save failed', e, st);
         final failed = entries.firstWhere(
-          (entry) => !_completedEntryIds.contains(entry.id),
+          (entry) => entry.id == _sendingEntryId,
         );
-        _failedEntryId = failed.id;
+        _failedEntryIds.add(failed.id);
         _setSaving(false);
         if (onWeb) {
-          _tellNotSent(
-            notice,
-            l10n,
-            failed.fileName.replaceAll(RegExp(r'\.[^.]+$'), ''),
-          );
+          _tellNotSent(notice, l10n, entries);
           return;
         }
         notice.show(
@@ -564,6 +582,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       unawaited(recordings.fetchRecordings());
       if (onWeb) {
         _setSaving(false);
+        if (entries.any((e) => _failedEntryIds.contains(e.id))) {
+          _tellNotSent(notice, l10n, entries);
+          return;
+        }
         notice.show(
           l10n.import_sentCount(_completedEntryIds.length - sentBefore),
           key: _sendNoticeKey,
@@ -757,7 +779,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       genres: ref.watch(genreNotifierProvider).genres,
       errorEntryIds: _errorEntryIds,
       sentEntryIds: _completedEntryIds,
-      failedEntryId: _failedEntryId,
+      failedEntryIds: _failedEntryIds,
+      sendingEntryId: _sendingEntryId,
       errorKeys: _errorKeys,
       scrollController: _scrollController,
       onRemove: _removeEntry,

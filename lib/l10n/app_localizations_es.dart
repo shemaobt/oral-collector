@@ -1723,6 +1723,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String import_notSentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count audios no se enviaron.',
+      one: '1 audio no se envió.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_genre => 'Género';
 
   @override

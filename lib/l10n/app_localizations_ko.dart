@@ -1636,6 +1636,17 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String import_notSentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '오디오 $count개를 보내지 못했습니다.',
+      one: '오디오 1개를 보내지 못했습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_genre => '장르';
 
   @override

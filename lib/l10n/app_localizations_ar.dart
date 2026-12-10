@@ -1780,6 +1780,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String import_notSentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم يُرسل $count مقطع صوتي.',
+      many: 'لم يُرسل $count مقطعًا صوتيًا.',
+      few: 'لم تُرسل $count مقاطع صوتية.',
+      two: 'لم يُرسل مقطعان صوتيان.',
+      one: 'لم يُرسل مقطع صوتي واحد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_genre => 'النوع';
 
   @override
