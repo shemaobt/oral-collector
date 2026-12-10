@@ -255,8 +255,9 @@ Path: @/lib/features/recording/presentation
   and only once both windows are answered. While sending, and once every file
   is sent, `web_import_sending.dart` takes the list's place: one row per file
   reading sent, sending with the current file's percent, or queued. The
-  screen stays after sending, with «N áudios enviados» and «Ver». A failed
-  send names the file («… não foi enviado.») with «Tentar de novo», which
+  screen stays after sending, with «N áudios enviados» and «Ver». A refused
+  file does not hold the others (no connection, a timeout or an ended session
+  do); the page then names or counts what was not sent, with «Tentar de novo», which
   checks the list again and sends only the files not yet up. A file keeps
   one recording instant from the moment it enters the list, so a retry after
   the server made its recording takes that recording back instead of a 409; the list comes

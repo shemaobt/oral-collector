@@ -878,6 +878,7 @@
   "import_view": "عرض",
   "sendState_notSent": "لم يُرسل",
   "import_notSentName": "لم يُرسل {name}.",
+  "import_notSentCount": "{count, plural, =1{لم يُرسل مقطع صوتي واحد.} =2{لم يُرسل مقطعان صوتيان.} few{لم تُرسل {count} مقاطع صوتية.} many{لم يُرسل {count} مقطعًا صوتيًا.} other{لم يُرسل {count} مقطع صوتي.}}",
   "recording_resumeSizeMismatch": "هذا ملف مختلف. اختر الملف نفسه تمامًا الذي كنت ترفعه.",
   "recording_continueFailed": "تعذّر الإرسال. حاول مرة أخرى.",
   "recording_sendStoppedAt": "توقف الإرسال عند {percent}%",

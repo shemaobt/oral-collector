@@ -878,6 +878,7 @@
   "import_view": "Lukim",
   "sendState_notSent": "I no go",
   "import_notSentName": "{name} i no go.",
+  "import_notSentCount": "{count, plural, =1{1 odio i no go.} other{{count} odio i no go.}}",
   "recording_resumeSizeMismatch": "Em narapela fail. Makim stret wankain fail yu bin aplotim.",
   "recording_continueFailed": "I no inap salim. Traim gen.",
   "recording_sendStoppedAt": "salim i bin pas long {percent}%",

@@ -1706,6 +1706,17 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String import_notSentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ऑडियो नहीं भेजे गए।',
+      one: '1 ऑडियो नहीं भेजा गया।',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_genre => 'विधा';
 
   @override

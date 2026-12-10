@@ -341,6 +341,7 @@ class DirectRecordingUploader {
       onProgress: onProgress,
     );
     if (!result.success) {
+      if (result.failedForNetwork) throw result.failure;
       throw _UploaderException(
         'Resumable upload failed: ${result.error ?? 'unknown'}',
       );

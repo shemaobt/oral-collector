@@ -535,6 +535,39 @@ void main() {
     );
   });
 
+  test('a large send that loses the connection says so', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final rows = LocalRecordingRepository(db);
+    final auth = AuthenticatedClient(
+      client: MockClient((request) async {
+        if (request.method == 'PUT') throw http.ClientException('offline');
+        return request.url.path == '/api/oc/recordings'
+            ? http.Response('{"id": "srv-A"}', 201)
+            : http.Response('{"session_uri": "https://gcs.test/s/1"}', 200);
+      }),
+      storage: storage,
+    );
+    final uploader = DirectRecordingUploader(
+      busy: _NoHold(),
+      client: auth,
+      recordingApi: apiRepoFor(auth),
+      resumableUploadService: ResumableUploadService(
+        client: auth,
+        recordingRepo: rows,
+      ),
+      recordingRepo: rows,
+    );
+
+    await expectLater(
+      uploader.upload(
+        source: sampleSource(Uint8List(5 * 1024 * 1024 + 1)),
+        meta: sampleMeta(),
+      ),
+      throwsA(isA<NetworkException>()),
+    );
+  });
+
   test('retrying a failed resumable web import does not hit UNIQUE constraint '
       'and completes', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());

@@ -463,6 +463,7 @@
   "import_view": "Ver",
   "sendState_notSent": "Não enviada",
   "import_notSentName": "{name} não foi enviado.",
+  "import_notSentCount": "{count, plural, =1{1 áudio não foi enviado.} other{{count} áudios não foram enviados.}}",
   "common_undo": "Desfazer",
   "common_undoFailed": "Não deu para desfazer.",
   "common_undoKept": "A gravação voltou. Está em «para salvar».",

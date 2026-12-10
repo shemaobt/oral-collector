@@ -2672,6 +2672,12 @@ abstract class AppLocalizations {
   /// **'{name} wasn\'t sent.'**
   String import_notSentName(String name);
 
+  /// No description provided for @import_notSentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 audio wasn\'t sent.} other{{count} audios weren\'t sent.}}'**
+  String import_notSentCount(int count);
+
   /// No description provided for @moveCategory_genre.
   ///
   /// In en, this message translates to:

@@ -649,9 +649,10 @@ class ResumableUploadService {
           ),
         );
       } else {
-        return const ResumableUploadResult(
+        return ResumableUploadResult(
           success: false,
           error: 'Chunk upload failed',
+          failedForNetwork: chunkOutcome.result == _ChunkResult.lostConnection,
         );
       }
     }
@@ -775,14 +776,16 @@ class ResumableUploadService {
         return const _ChunkOutcome(_ChunkResult.failed);
       }
     } on TimeoutException {
-      return const _ChunkOutcome(_ChunkResult.failed);
+      return const _ChunkOutcome(_ChunkResult.lostConnection);
+    } on http.ClientException {
+      return const _ChunkOutcome(_ChunkResult.lostConnection);
     } on Exception {
       return const _ChunkOutcome(_ChunkResult.failed);
     }
   }
 }
 
-enum _ChunkResult { success, sessionExpired, failed }
+enum _ChunkResult { success, sessionExpired, failed, lostConnection }
 
 class _ChunkOutcome {
   final _ChunkResult result;

@@ -1703,6 +1703,17 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String import_notSentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count odio i no go.',
+      one: '1 odio i no go.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moveCategory_genre => 'Kain';
 
   @override
