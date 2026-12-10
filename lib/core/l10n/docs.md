@@ -47,7 +47,7 @@ Path: @/lib/core/l10n
 
 - **The app writes a genre one way**: `localizedGenreName` gives its short name,
   capitalised, on the genre squares and everywhere else. A genre the catalogue
-  lacks reads as the server wrote it.
+  lacks reads as the server wrote it, a slug title-cased.
 
 - **`unclassified` is a real taxonomy row, not a client-side state.** One
   migration on the server seeds *two* of them — a genre and a subcategory, both
