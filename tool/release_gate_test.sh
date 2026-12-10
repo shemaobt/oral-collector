@@ -94,6 +94,39 @@ if [ "$status" -eq 0 ] || grep -q '^release=' <<< "$output" || ! grep -qF "$en" 
   failures=$((failures + 1))
 fi
 
+notes_of() {
+  local text=""
+  for _ in $(seq "$1"); do text+="$2"; done
+  printf '%s' "$text"
+}
+
+refuses_notes() {
+  local name="$1" pt_text="$2" en_text="$3" file="$4" length="$5" repo output status
+  repo="$(repo_at 1.6.0)"
+  raise_to "$repo" 2.0.0
+  printf '%s\n' "$pt_text" > "$repo/$pt"
+  printf '%s\n' "$en_text" > "$repo/$en"
+  commit "$repo" "$name"
+  output="$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)"
+  status=$?
+  if [ "$status" -eq 0 ] || grep -q '^release=' <<< "$output" || ! grep -qF "$file" <<< "$output" || ! grep -qF "${length} characters" <<< "$output"; then
+    echo "FAIL: $name: expected a refusal naming ${file} and ${length} characters, got status ${status}:"
+    echo "$output"
+    failures=$((failures + 1))
+  fi
+}
+
+refuses_notes "notes of 501 characters are refused" "$(notes_of 501 a)" "What's new." "$pt" 501
+refuses_notes "an emptied note is refused" "Novidades." "" "$en" 0
+
+repo="$(repo_at 1.6.0)"
+raise_to "$repo" 2.0.0
+notes_of 500 é > "$repo/$pt"
+notes_of 500 a > "$repo/$en"
+commit "$repo" "notes of exactly 500 characters"
+expect_output "500 characters, accented ones counted once, are a release" \
+  "$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)" "release=true"
+
 repo="$(repo_at 1.6.0)"
 for base in 0000000000000000000000000000000000000000 deadbeef; do
   output="$(cd "$repo" && bash "$gate" "$base" HEAD 2>&1)"

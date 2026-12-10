@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export LC_ALL=C.UTF-8
 
 base="$1"
 head="$2"
@@ -23,6 +24,11 @@ fi
 for note in "${notes[@]}"; do
   if git diff --quiet "$base" "$head" -- "$note"; then
     echo "::error::The version changed, but ${note} did not. A release rewrites both ${notes[0]} and ${notes[1]}." >&2
+    exit 1
+  fi
+  text="$(git show "$head:$note")"
+  if [ "${#text}" -eq 0 ] || [ "${#text}" -gt 500 ]; then
+    echo "::error::${note} has ${#text} characters. The stores take from 1 to 500." >&2
     exit 1
   fi
 done
