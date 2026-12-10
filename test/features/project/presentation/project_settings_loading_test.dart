@@ -251,16 +251,18 @@ void main() {
     ('offline', false, EmptyState),
     ('failed', true, HomeNotLoaded),
   ]) {
-    testWidgets('at 1920 px the $name page runs from 542 to 1642', (
-      tester,
-    ) async {
-      _repo.unreachable = true;
-      await _pump(tester, online: online, held: false, width: 1920);
+    for (final (width, start, end) in wideFrame) {
+      testWidgets('at $width px the $name page runs from $start to $end', (
+        tester,
+      ) async {
+        _repo.unreachable = true;
+        await _pump(tester, online: online, held: false, width: width);
 
-      final shown = tester.getRect(find.byType(state));
-      expect((shown.left, shown.right), (542, 1642));
-      await tester.pump(const Duration(seconds: 10));
-    });
+        final shown = tester.getRect(find.byType(state));
+        expect((shown.left, shown.right), (start, end));
+        await tester.pump(const Duration(seconds: 10));
+      });
+    }
   }
 
   testWidgets('nothing held: the internet returning loads the page', (

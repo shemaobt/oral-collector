@@ -113,6 +113,7 @@ Future<void> _frames(WidgetTester tester) async {
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   double width = 1024,
+  double height = 998,
   bool web = false,
   bool manager = false,
 }) async {
@@ -120,7 +121,7 @@ Future<ProviderContainer> _pump(
   final app = await pumpApp(
     tester,
     at: '/project/p1/settings',
-    size: Size(width, 998),
+    size: Size(width, height),
     settled: false,
     overrides: [
       isWebPlatformProvider.overrideWithValue(web),
@@ -158,6 +159,15 @@ void main() {
       expect((hours.width, hours.right), (360, end));
     });
   }
+
+  testWidgets('off the web at 1366 x 1024 the page is 1100 px in the middle', (
+    tester,
+  ) async {
+    await _pump(tester, width: 1366, height: 1024);
+
+    expect(tester.getTopLeft(find.byType(ProjectPageHead)).dx, 141);
+    expect(tester.getTopRight(find.byType(HoursSection)).dx, 1241);
+  });
 
   testWidgets('a member opens their own storyteller and no other', (
     tester,
