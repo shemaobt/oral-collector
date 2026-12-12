@@ -19,12 +19,13 @@ env:
   GAR_REPO: oral-collector
 
 jobs:
-  deploy:
-    if: inputs.commit != '' || github.ref == 'refs/heads/main'
+  build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       id-token: write
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
 
     steps:
       - name: Checkout repository
@@ -33,10 +34,10 @@ jobs:
           ref: ${{ inputs.commit || github.sha }}
           fetch-depth: 0
 
-      - name: Refuse a manual run that is no longer on main's tip
+      - name: Refuse a manual run that is not on main's tip
         if: inputs.commit == ''
         run: |
-          test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || { echo "::error::main has moved past this commit: the web is published only from main's tip." >&2; exit 1; }
+          test "$GITHUB_REF" = refs/heads/main && test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || { echo "::error::The web is published only from main's tip." >&2; exit 1; }
 
       - name: Name the commit to publish
         id: source
@@ -83,18 +84,48 @@ jobs:
           docker build -f docker/Dockerfile.web -t us-central1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPO }}/web:${{ steps.source.outputs.commit }} .
           docker push us-central1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPO }}/web:${{ steps.source.outputs.commit }}
 
+  tag:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Create the web tag
+        env:
+          COMMIT: ${{ needs.build.outputs.commit }}
         run: |
           day="$(date -u +%F)"
           tag="$(bash tool/next_web_tag.sh "$day")"
-          git tag "$tag"
+          git tag "$tag" "$COMMIT"
           git push origin "refs/tags/$tag"
           echo "::notice::Publishing $tag"
+
+  deploy:
+    needs: [build, tag]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Google Auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.PROJECT_ID }}
 
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy ${{ env.SERVICE }} \
-            --image us-central1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPO }}/web:${{ steps.source.outputs.commit }} \
+            --image us-central1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPO }}/web:${{ needs.build.outputs.commit }} \
             --project ${{ env.PROJECT_ID }} \
             --region ${{ env.REGION }} \
             --platform managed \
