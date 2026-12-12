@@ -1,7 +1,11 @@
 name: TestFlight
 
 on:
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
 
 jobs:
   build-and-upload:
@@ -9,8 +13,11 @@ jobs:
     env:
       FASTLANE_SKIP_UPDATE_CHECK: "1"
       FASTLANE_HIDE_CHANGELOG: "1"
+      TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -64,21 +71,9 @@ jobs:
 
       - name: Resolve version
         run: |
-          # Both halves come from pubspec.yaml. The build number used to be
-          # `github.run_number`, which meant iOS and Android shipped different
-          # build numbers for the same release (53 and 118 for 1.4.0) and
-          # neither matched the one in the repo.
-          APP_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version:[[:space:]]*//; s/+.*//')
-          BUILD_NUMBER=$(grep '^version:' pubspec.yaml | sed 's/.*+//')
-          # Digits or nothing: with no `+` in the version, the sed above leaves
-          # the whole line untouched, so an unguarded read would hand Xcode
-          # "version: 1.4.0" as a build number.
-          case "$BUILD_NUMBER" in
-            ''|*[!0-9]*)
-              echo "::error::pubspec.yaml version must carry a numeric +buildNumber"
-              exit 1
-              ;;
-          esac
+          APP_VERSION="${TAG#v}"
+          APP_VERSION="${APP_VERSION%-rc.*}"
+          BUILD_NUMBER="$(bash tool/build_number.sh "$TAG")"
           echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
           echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
 
@@ -129,6 +124,7 @@ jobs:
           name: ios-symbols-${{ github.run_number }}
           path: build/symbols/
           if-no-files-found: error
+          overwrite: true
           retention-days: 90
 
       - name: Upload to TestFlight via xcrun altool
