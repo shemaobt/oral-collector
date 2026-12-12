@@ -26,6 +26,7 @@ jobs:
       tagged: ${{ steps.release.outputs.tagged }}
       previous: ${{ steps.release.outputs.previous }}
       web_published: ${{ steps.release.outputs.web_published }}
+      play_promoted: ${{ steps.play.outputs.promoted }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,6 +41,12 @@ jobs:
         env:
           RC: ${{ inputs.rc }}
         run: bash tool/production_release.sh "$RC" >> "$GITHUB_OUTPUT"
+
+      - name: Ask Google Play where the build is
+        id: play
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: bash tool/play_promotion.sh "${{ steps.release.outputs.build_number }}" >> "$GITHUB_OUTPUT"
 
   tag:
     needs: check
@@ -72,9 +79,48 @@ jobs:
           fi
           gh release create "$TAG" --verify-tag --generate-notes ${PREVIOUS:+--notes-start-tag "$PREVIOUS"}
 
-  web:
+  google-play:
     needs: [check, tag]
-    if: needs.check.outputs.web_published != 'true'
+    if: needs.check.outputs.play_promoted != 'true'
+    runs-on: ubuntu-24.04
+    env:
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_HIDE_CHANGELOG: "1"
+      BUILD_NUMBER: ${{ needs.check.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Stage the notes of the release for Google Play
+        env:
+          COMMIT: ${{ needs.check.outputs.commit }}
+        run: |
+          for language in pt-BR en-US; do
+            mkdir -p "$RUNNER_TEMP/play/$language/changelogs"
+            printf '%s' "$(git show "$COMMIT:fastlane/metadata/$language/release_notes.txt")" > "$RUNNER_TEMP/play/$language/changelogs/$BUILD_NUMBER.txt"
+          done
+
+      - name: Promote the closed test's build to production as a draft
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          fastlane supply \
+            --package_name com.shema.oralCollector \
+            --track alpha \
+            --track_promote_to production \
+            --version_code "$BUILD_NUMBER" \
+            --track_promote_release_status draft \
+            --metadata_path "$RUNNER_TEMP/play" \
+            --skip_upload_apk true \
+            --skip_upload_aab true \
+            --skip_upload_metadata true \
+            --skip_upload_images true \
+            --skip_upload_screenshots true
+
+  web:
+    needs: [check, tag, google-play]
+    if: ${{ !failure() && !cancelled() && needs.check.outputs.web_published != 'true' }}
     permissions:
       contents: write
       id-token: write
