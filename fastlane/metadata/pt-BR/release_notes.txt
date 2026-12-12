@@ -1,1 +1,1 @@
-Correções e melhorias.
+Novo visual em todo o app. Gravar e salvar ficou mais direto: a ficha pode ser completada depois, e o que parar de enviar aparece em «Precisa de você». Gravações com abas, busca e filtros. Edição de áudio: cortar, tirar um trecho e ajustar o volume. Modo escuro em Perfil. O app segue o idioma do aparelho.
