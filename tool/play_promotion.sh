@@ -40,6 +40,10 @@ else
   fail "the closed test no longer serves build $build, and Play promotes only the build it serves: promote the newest rc, or cut a new one."
 fi
 
+ask GET "$api/$edit/listings"
+languages="$(jq -r '[.listings[]?.language] | join(" ")' "$work/body")"
+[ -n "$languages" ] || fail "the app has no store listing, so no language can take the notes."
+
 curl -sS --connect-timeout 10 --max-time 60 -X DELETE -H "Authorization: Bearer $token" "$api/$edit" > /dev/null \
   || echo "::warning::Google Play: the read edit $edit could not be deleted; it expires by itself." >&2
-echo "promoted=$promoted"
+printf 'promoted=%s\nlanguages=%s\n' "$promoted" "$languages"

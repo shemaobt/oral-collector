@@ -27,6 +27,7 @@ jobs:
       previous: ${{ steps.release.outputs.previous }}
       web_published: ${{ steps.release.outputs.web_published }}
       play_promoted: ${{ steps.play.outputs.promoted }}
+      play_languages: ${{ steps.play.outputs.languages }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -95,11 +96,10 @@ jobs:
       - name: Stage the notes of the release for Google Play
         env:
           COMMIT: ${{ needs.check.outputs.commit }}
+          PLAY_LANGUAGES: ${{ needs.check.outputs.play_languages }}
         run: |
-          for language in pt-BR en-US; do
-            mkdir -p "$RUNNER_TEMP/play/$language/changelogs"
-            printf '%s' "$(git show "$COMMIT:fastlane/metadata/$language/release_notes.txt")" > "$RUNNER_TEMP/play/$language/changelogs/$BUILD_NUMBER.txt"
-          done
+          read -ra languages <<< "$PLAY_LANGUAGES"
+          bash tool/play_notes.sh "$COMMIT" "$BUILD_NUMBER" "$RUNNER_TEMP/play" "${languages[@]}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Promote the closed test's build to production as a draft
         env:
