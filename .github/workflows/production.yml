@@ -26,6 +26,8 @@ jobs:
       tagged: ${{ steps.release.outputs.tagged }}
       previous: ${{ steps.release.outputs.previous }}
       web_published: ${{ steps.release.outputs.web_published }}
+      play_promoted: ${{ steps.play.outputs.promoted }}
+      play_languages: ${{ steps.play.outputs.languages }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,8 +43,26 @@ jobs:
           RC: ${{ inputs.rc }}
         run: bash tool/production_release.sh "$RC" >> "$GITHUB_OUTPUT"
 
+      - name: Ask Google Play where the build is
+        id: play
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          BUILD_NUMBER: ${{ steps.release.outputs.build_number }}
+        run: bash tool/play_promotion.sh "$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Check the notes Google Play will get
+        if: steps.play.outputs.promoted != 'true'
+        env:
+          COMMIT: ${{ steps.release.outputs.commit }}
+          BUILD_NUMBER: ${{ steps.release.outputs.build_number }}
+          PLAY_LANGUAGES: ${{ steps.play.outputs.languages }}
+        run: |
+          read -ra languages <<< "$PLAY_LANGUAGES"
+          bash tool/play_notes.sh "$COMMIT" "$BUILD_NUMBER" "$RUNNER_TEMP/play" "${languages[@]}" >> "$GITHUB_STEP_SUMMARY"
+
   tag:
-    needs: check
+    needs: [check, google-play]
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -72,9 +92,47 @@ jobs:
           fi
           gh release create "$TAG" --verify-tag --generate-notes ${PREVIOUS:+--notes-start-tag "$PREVIOUS"}
 
+  google-play:
+    needs: check
+    if: needs.check.outputs.play_promoted != 'true'
+    runs-on: ubuntu-24.04
+    env:
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_HIDE_CHANGELOG: "1"
+      BUILD_NUMBER: ${{ needs.check.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Stage the notes of the release for Google Play
+        env:
+          COMMIT: ${{ needs.check.outputs.commit }}
+          PLAY_LANGUAGES: ${{ needs.check.outputs.play_languages }}
+        run: |
+          read -ra languages <<< "$PLAY_LANGUAGES"
+          bash tool/play_notes.sh "$COMMIT" "$BUILD_NUMBER" "$RUNNER_TEMP/play" "${languages[@]}" > /dev/null
+
+      - name: Promote the closed test's build to production as a draft
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          fastlane supply \
+            --package_name com.shema.oralCollector \
+            --track alpha \
+            --track_promote_to production \
+            --version_code "$BUILD_NUMBER" \
+            --track_promote_release_status draft \
+            --metadata_path "$RUNNER_TEMP/play" \
+            --skip_upload_apk true \
+            --skip_upload_aab true \
+            --skip_upload_metadata true \
+            --skip_upload_images true \
+            --skip_upload_screenshots true
+
   web:
-    needs: [check, tag]
-    if: needs.check.outputs.web_published != 'true'
+    needs: [check, tag, google-play]
+    if: ${{ !failure() && !cancelled() && needs.check.outputs.web_published != 'true' }}
     permissions:
       contents: write
       id-token: write
