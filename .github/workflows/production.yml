@@ -61,7 +61,8 @@ jobs:
           bash tool/play_notes.sh "$COMMIT" "$BUILD_NUMBER" "$RUNNER_TEMP/play" "${languages[@]}" >> "$GITHUB_STEP_SUMMARY"
 
   tag:
-    needs: check
+    needs: [check, google-play]
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -92,7 +93,7 @@ jobs:
           gh release create "$TAG" --verify-tag --generate-notes ${PREVIOUS:+--notes-start-tag "$PREVIOUS"}
 
   google-play:
-    needs: [check, tag]
+    needs: check
     if: needs.check.outputs.play_promoted != 'true'
     runs-on: ubuntu-24.04
     env:
