@@ -74,7 +74,7 @@ jobs:
           bash tool/play_notes.sh "$COMMIT" "$BUILD_NUMBER" "$RUNNER_TEMP/play" "${languages[@]}" >> "$GITHUB_STEP_SUMMARY"
 
   tag:
-    needs: [check, google-play]
+    needs: [check, google-play, app-store]
     if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-24.04
     permissions:
@@ -144,7 +144,7 @@ jobs:
             --skip_upload_screenshots true
 
   app-store:
-    needs: [check, tag, google-play]
+    needs: [check, google-play]
     if: ${{ !failure() && !cancelled() && needs.check.outputs.apple_submitted != 'true' }}
     runs-on: ubuntu-24.04
     env:
