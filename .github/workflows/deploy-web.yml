@@ -86,7 +86,7 @@ jobs:
           docker push us-central1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPO }}/web:${{ steps.source.outputs.commit }}
 
   tag:
-    needs: build
+    needs: [build, deploy]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -106,7 +106,7 @@ jobs:
           echo "::notice::Publishing $tag"
 
   deploy:
-    needs: [build, tag]
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: read

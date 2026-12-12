@@ -6,7 +6,9 @@ Everything below requires **your manual action** and cannot be automated through
 
 ## How a release reaches the stores
 
-1. A release PR raises the version in `pubspec.yaml` and rewrites `fastlane/metadata/<language>/release_notes.txt`, one folder per store language, named by its App Store code (`pt-BR`, `en-US`, `es-MX`, `hi`). Its merge tags `vX.Y.Z-rc.1` and sends that build to Google Play's closed test and to TestFlight.
+Before the first production run, in Settings > Environments, create `production`, add yourself as a required reviewer, and limit its deployment branches to `main`. Until then the button runs without asking anyone.
+
+1. A release PR raises the version in `pubspec.yaml` and rewrites `fastlane/metadata/<language>/release_notes.txt`, one folder per store language, named by its App Store code (for example `pt-BR`, `en-US`). Its merge tags `vX.Y.Z-rc.1` and sends that build to Google Play's closed test and to TestFlight.
 2. After testing, Actions > «Publish to production» > Run workflow with the rc tag. Approve the `production` environment when asked. The run tags `vX.Y.Z` on the rc's commit, makes its GitHub Release, and publishes the web from that commit. It refuses an rc whose notes are missing, empty or over 500 characters in any language folder.
 3. If a run fails, run the button again with the same rc: it skips what is already done.
 
