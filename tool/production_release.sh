@@ -22,12 +22,21 @@ if released="$(git rev-parse -q --verify "refs/tags/$tag^{commit}")"; then
   tagged=true
 fi
 
-for language in pt-BR en-US; do
+languages="$(git ls-tree --name-only "$commit" fastlane/metadata/ | sed 's|^fastlane/metadata/||')"
+[ -n "$languages" ] || refuse "$rc has no fastlane/metadata/<language>/release_notes.txt: the stores need notes."
+problems=()
+for language in $languages; do
   note="fastlane/metadata/$language/release_notes.txt"
-  text="$(git show "$commit:$note" 2>/dev/null)" || refuse "$rc has no $note: both stores need notes in pt-BR and en-US."
-  [ "${#text}" -ge 1 ] && [ "${#text}" -le 500 ] \
-    || refuse "$note has ${#text} characters at $rc. The stores take from 1 to 500."
+  if ! text="$(git show "$commit:$note" 2>/dev/null)"; then
+    problems+=("$language has no release_notes.txt")
+  elif [ "${#text}" -lt 1 ] || [ "${#text}" -gt 500 ]; then
+    problems+=("$note has ${#text} characters")
+  fi
 done
+if [ "${#problems[@]}" -gt 0 ]; then
+  printf -v named '%s; ' "${problems[@]}"
+  refuse "At $rc: ${named%; }. The stores take notes of 1 to 500 characters in every language."
+fi
 
 previous="$( { git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; echo "$tag"; } | sort -uV | awk -v tag="$tag" '$0 == tag { print last; exit } { last = $0 }')"
 

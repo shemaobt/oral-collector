@@ -74,7 +74,8 @@ notes_at_rc() {
   repo="$(repo_with_rc)"
   git -C "$repo" tag -d v2.0.0-rc.3 > /dev/null
   write_notes "$repo" "$1" "$2"
-  [ "$3" = keep ] || rm "$repo/fastlane/metadata/$3/release_notes.txt"
+  [ "$3" = keep ] || mv "$repo/fastlane/metadata/$3/release_notes.txt" "$repo/fastlane/metadata/$3/keywords.txt"
+  [ -z "${5:-}" ] || { mkdir -p "$repo/fastlane/metadata/$5"; printf '%s' "${6-}" > "$repo/fastlane/metadata/$5/release_notes.txt"; }
   commit_on "$repo" "rc notes"
   git -C "$repo" tag v2.0.0-rc.3
   write_notes "$repo" "${4-Novidades.}" "What's new."
@@ -83,12 +84,25 @@ notes_at_rc() {
 }
 
 long="$(printf 'a%.0s' $(seq 501))"
-refuses "missing pt-BR notes at the rc are refused" "has no fastlane/metadata/pt-BR/release_notes.txt" notes_at_rc "Novidades." "What's new." pt-BR
-refuses "missing en-US notes at the rc are refused" "has no fastlane/metadata/en-US/release_notes.txt" notes_at_rc "Novidades." "What's new." en-US
+refuses "a language folder without notes at the rc is refused" "pt-BR has no release_notes.txt" notes_at_rc "Novidades." "What's new." pt-BR
+refuses "the en-US folder without notes is refused too" "en-US has no release_notes.txt" notes_at_rc "Novidades." "What's new." en-US
 refuses "empty notes at the rc are refused" "en-US/release_notes.txt has 0 characters" notes_at_rc "Novidades." "" keep
 refuses "notes over 500 at the rc are refused" "pt-BR/release_notes.txt has 501 characters" notes_at_rc "$long" "What's new." keep
 expect_output "500 accented characters pass" \
   "$(notes_at_rc "$(printf 'é%.0s' $(seq 500))" "What's new." keep | sed -n 's/^tag=//p')" "v2.0.0"
+refuses "every language folder is checked, not a fixed list" "es-MX/release_notes.txt has 0 characters" \
+  notes_at_rc "Novidades." "What's new." keep "Novidades." es-MX ""
+refuses "every language without notes is named at once" "hi/release_notes.txt has 0 characters; fastlane/metadata/pt-BR/release_notes.txt has 501 characters" \
+  notes_at_rc "$long" "What's new." keep "Novidades." hi ""
+expect_output "a third language with notes passes" \
+  "$(notes_at_rc "Novidades." "What's new." keep "Novidades." es-MX "Nuevo." | sed -n 's/^tag=//p')" "v2.0.0"
+
+repo="$(mktemp -d)"
+git -C "$repo" init -q -b main
+commit_on "$repo" "no notes"
+git -C "$repo" tag v1.0.0-rc.1
+refuses "an rc without any notes folder is refused" "no fastlane/metadata/<language>/release_notes.txt" release_in "$repo" v1.0.0-rc.1
+
 expect_output "notes broken after the rc do not matter" \
   "$(notes_at_rc "Novidades." "What's new." keep "" | sed -n 's/^tag=//p')" "v2.0.0"
 
