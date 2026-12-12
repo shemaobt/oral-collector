@@ -4,7 +4,6 @@ export LC_ALL=C.UTF-8
 
 base="$1"
 head="$2"
-notes=(fastlane/metadata/pt-BR/release_notes.txt fastlane/metadata/en-US/release_notes.txt)
 
 for commit in "$base" "$head"; do
   if ! git rev-parse --quiet --verify "$commit^{commit}" > /dev/null; then
@@ -21,9 +20,13 @@ if [ "$(version_at "$base")" = "$(version_at "$head")" ]; then
   echo "release=false"
   exit 0
 fi
-for note in "${notes[@]}"; do
+notes="$(
+  printf '%s\n' fastlane/metadata/{pt-BR,en-US}/release_notes.txt
+  git ls-tree -r --name-only "$head" -- fastlane/metadata | grep '^fastlane/metadata/[^/]*/release_notes\.txt$' || true
+)"
+for note in $(awk '!seen[$0]++' <<< "$notes"); do
   if git diff --quiet "$base" "$head" -- "$note"; then
-    echo "::error::The version changed, but ${note} did not. A release rewrites both ${notes[0]} and ${notes[1]}." >&2
+    echo "::error::The version changed, but ${note} did not. A release rewrites the notes of every language under fastlane/metadata/." >&2
     exit 1
   fi
   text="$(git show "$head:$note")"

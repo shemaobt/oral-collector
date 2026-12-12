@@ -5,6 +5,7 @@ gate="$(cd "$(dirname "$0")" && pwd)/release_gate.sh"
 source "$(dirname "$0")/test_helpers.sh"
 pt=fastlane/metadata/pt-BR/release_notes.txt
 en=fastlane/metadata/en-US/release_notes.txt
+es=fastlane/metadata/es-ES/release_notes.txt
 
 repo_at() {
   local dir
@@ -66,6 +67,39 @@ echo 'Correções.' > "$repo/$pt"
 commit "$repo" "new notes on a kept version"
 expect_output "notes without a raised version are no release" \
   "$(cd "$repo" && bash "$gate" HEAD~1 HEAD 2>&1)" "release=false"
+
+gate_with_spanish() {
+  local es_text="$1" repo
+  repo="$(repo_at 1.6.0)"
+  mkdir -p "$repo/$(dirname "$es")"
+  echo 'De la última versión.' > "$repo/$es"
+  commit "$repo" spanish
+  raise_to "$repo" 2.0.0
+  echo 'Novidades.' > "$repo/$pt"
+  echo "What's new." > "$repo/$en"
+  [ "$es_text" = "-" ] || printf '%s\n' "$es_text" > "$repo/$es"
+  commit "$repo" raise
+  (cd "$repo" && bash "$gate" HEAD~1 HEAD)
+}
+
+refuses "a third language left as it was is named" "but $es did not" gate_with_spanish -
+expect_output "every language rewritten is a release" \
+  "$(gate_with_spanish 'Novedades.')" "release=true"
+refuses "a third language emptied is refused" "$es has 0 characters" gate_with_spanish ''
+refuses "a third language of 501 characters is refused" "$es has 501 characters" gate_with_spanish "$(notes_of 501 a)"
+
+gate_without_english() {
+  local repo
+  repo="$(repo_at 1.6.0)"
+  git -C "$repo" rm -q "$en"
+  commit "$repo" "no english"
+  raise_to "$repo" 2.0.0
+  echo 'Novidades.' > "$repo/$pt"
+  commit "$repo" raise
+  (cd "$repo" && bash "$gate" HEAD~1 HEAD)
+}
+
+refuses "a release without the en-US folder is refused" "but $en did not" gate_without_english
 
 for base in 0000000000000000000000000000000000000000 deadbeef; do
   refuses "an unreadable base ${base} stops the gate" "«${base}» is not a commit" bash -c 'cd "$1" && bash "$2" "$3" HEAD' _ "$repo" "$gate" "$base"
