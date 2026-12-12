@@ -7,6 +7,7 @@ commit="$3"
 tool="$(cd "$(dirname "$0")" && pwd)"
 api=https://api.appstoreconnect.apple.com/v1
 work="$(mktemp -d)"
+with_apple='["WAITING_FOR_REVIEW","IN_REVIEW","ACCEPTED","PENDING_DEVELOPER_RELEASE","PENDING_APPLE_RELEASE"]'
 sent='["WAITING_FOR_REVIEW","IN_REVIEW","ACCEPTED","PENDING_DEVELOPER_RELEASE","PENDING_APPLE_RELEASE","PROCESSING_FOR_DISTRIBUTION","READY_FOR_DISTRIBUTION","REPLACED_WITH_NEW_VERSION"]'
 
 fail() {
@@ -39,7 +40,12 @@ if [ -n "$held" ]; then
   exit 0
 fi
 
-newest="$(jq -er '.data | sort_by(.attributes.createdDate) | last | .id' "$work/body")" \
+other="$(jq -r --arg version "$version" --argjson with_apple "$with_apple" '
+  .data[] | select(.attributes.versionString != $version and (.attributes.appVersionState as $state | $with_apple | index($state)))
+  | "\(.attributes.versionString) is \(.attributes.appVersionState)"' "$work/body" | head -1)"
+[ -z "$other" ] || fail "$other: release or withdraw it in App Store Connect before sending $version."
+
+newest="$(jq -er '.data | sort_by(.attributes.versionString | split(".") | map(tonumber? // 0)) | last | .id' "$work/body")" \
   || fail "the app has no App Store version to read its languages from."
 ask "$api/appStoreVersions/$newest/appStoreVersionLocalizations?limit=200&fields[appStoreVersionLocalizations]=locale"
 languages="$(jq -r '.data[].attributes.locale' "$work/body")"

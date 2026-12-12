@@ -63,6 +63,9 @@ older="$(version v15 1.5.0 REPLACED_WITH_NEW_VERSION 2026-08-01T10:00:00Z null)"
 
 expect_output "a new version whose listing languages all have notes is submitted" \
   "$(promotion "$(versions "$older" "$live")" v16 "$(locales pt-BR en-US es-MX)" 2>/dev/null)" "$(printf 'submitted=false\nlanguages=pt-BR en-US es-MX')"
+misdated="$(version v15 1.5.0 REPLACED_WITH_NEW_VERSION 2026-11-01T10:00:00-08:00 null)"
+expect_output "the newest version is the highest, whatever its date says" \
+  "$(promotion "$(versions "$misdated" "$live")" v16 "$(locales pt-BR)" 2>/dev/null)" "$(printf 'submitted=false\nlanguages=pt-BR')"
 expect_output "the languages come from the newest version, not the first listed" \
   "$(promotion "$(versions "$live" "$older")" v16 "$(locales pt-BR en-US)" 2>/dev/null)" "$(printf 'submitted=false\nlanguages=pt-BR en-US')"
 refuses "listing languages without notes are refused, named" "languages without notes: hi, ja" \
@@ -75,6 +78,12 @@ refuses "an editable 2.0.0 is the version whose languages count" "languages with
 waiting="$(version v20 2.0.0 WAITING_FOR_REVIEW 2026-12-12T10:00:00Z '{"type":"builds","id":"b3"}')"
 expect_output "2.0.0 already sent with this build needs nothing more" \
   "$(promotion "$(versions "$live" "$waiting")" v20 "$(locales ja)" 2>/dev/null)" "submitted=true"
+reviewing="$(version v20 2.0.0 IN_REVIEW 2026-12-12T10:00:00Z '{"type":"builds","id":"b3"}')"
+expect_output "2.0.0 in review with this build needs nothing more" \
+  "$(promotion "$(versions "$live" "$reviewing")" v20 "$(locales ja)" 2>/dev/null)" "submitted=true"
+in_flight="$(version v19 1.9.0 PENDING_DEVELOPER_RELEASE 2026-12-01T10:00:00Z '{"type":"builds","id":"b9"}')"
+refuses "another version still with Apple is refused before anything is sent" "1.9.0 is PENDING_DEVELOPER_RELEASE" \
+  promotion "$(versions "$live" "$in_flight")" v19 "$(locales pt-BR)"
 pending="$(version v20 2.0.0 PENDING_DEVELOPER_RELEASE 2026-12-12T10:00:00Z '{"type":"builds","id":"b9"}')"
 refuses "2.0.0 sent with another build is refused" "2.0.0 is already PENDING_DEVELOPER_RELEASE with build 1060009" \
   promotion "$(versions "$live" "$pending")" v20 "$(locales pt-BR)"
