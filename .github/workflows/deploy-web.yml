@@ -1,7 +1,16 @@
-name: Deploy oral-collector web to Cloud Run
+name: Publish the web
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      commit:
+        required: true
+        type: string
+
+concurrency:
+  group: publish-web
+  cancel-in-progress: false
 
 env:
   PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
@@ -11,14 +20,29 @@ env:
 
 jobs:
   deploy:
+    if: inputs.commit != '' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          fetch-depth: 0
+
+      - name: Refuse a manual run that is no longer on main's tip
+        if: inputs.commit == ''
+        run: |
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || { echo "::error::main has moved past this commit: the web is published only from main's tip." >&2; exit 1; }
+
+      - name: Name the commit to publish
+        id: source
+        run: |
+          commit="$(git rev-parse HEAD)"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
       - name: Check required secrets
         run: |
@@ -56,13 +80,21 @@ jobs:
 
       - name: Build and Push image
         run: |
-          docker build -f docker/Dockerfile.web -t us-central1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPO }}/web:${{ github.sha }} .
-          docker push us-central1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPO }}/web:${{ github.sha }}
+          docker build -f docker/Dockerfile.web -t us-central1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPO }}/web:${{ steps.source.outputs.commit }} .
+          docker push us-central1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPO }}/web:${{ steps.source.outputs.commit }}
+
+      - name: Create the web tag
+        run: |
+          day="$(date -u +%F)"
+          tag="$(bash tool/next_web_tag.sh "$day")"
+          git tag "$tag"
+          git push origin "refs/tags/$tag"
+          echo "::notice::Publishing $tag"
 
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy ${{ env.SERVICE }} \
-            --image us-central1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPO }}/web:${{ github.sha }} \
+            --image us-central1-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPO }}/web:${{ steps.source.outputs.commit }} \
             --project ${{ env.PROJECT_ID }} \
             --region ${{ env.REGION }} \
             --platform managed \
