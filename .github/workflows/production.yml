@@ -49,6 +49,16 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: bash tool/play_promotion.sh "${{ steps.release.outputs.build_number }}" >> "$GITHUB_OUTPUT"
 
+      - name: Check the notes Google Play will get
+        if: steps.play.outputs.promoted != 'true'
+        env:
+          COMMIT: ${{ steps.release.outputs.commit }}
+          BUILD_NUMBER: ${{ steps.release.outputs.build_number }}
+          PLAY_LANGUAGES: ${{ steps.play.outputs.languages }}
+        run: |
+          read -ra languages <<< "$PLAY_LANGUAGES"
+          bash tool/play_notes.sh "$COMMIT" "$BUILD_NUMBER" "$RUNNER_TEMP/play" "${languages[@]}" >> "$GITHUB_STEP_SUMMARY"
+
   tag:
     needs: check
     runs-on: ubuntu-24.04
@@ -99,7 +109,7 @@ jobs:
           PLAY_LANGUAGES: ${{ needs.check.outputs.play_languages }}
         run: |
           read -ra languages <<< "$PLAY_LANGUAGES"
-          bash tool/play_notes.sh "$COMMIT" "$BUILD_NUMBER" "$RUNNER_TEMP/play" "${languages[@]}" >> "$GITHUB_STEP_SUMMARY"
+          bash tool/play_notes.sh "$COMMIT" "$BUILD_NUMBER" "$RUNNER_TEMP/play" "${languages[@]}" > /dev/null
 
       - name: Promote the closed test's build to production as a draft
         env:

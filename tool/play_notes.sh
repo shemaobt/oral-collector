@@ -5,6 +5,7 @@ commit="$1"
 build="$2"
 staged="$3"
 shift 3
+tool="$(cd "$(dirname "$0")" && pwd)"
 
 play_code() {
   case "$1" in
@@ -14,16 +15,23 @@ play_code() {
   esac
 }
 
+languages="$(bash "$tool/notes_languages.sh" "$commit")"
+
 folder_for() {
-  local language
-  for language in $(git ls-tree --name-only "$commit" fastlane/metadata/ | sed 's|^fastlane/metadata/||'); do
-    [ "$(play_code "$language")" != "$1" ] || echo "$language"
+  local language folders=()
+  for language in $languages; do
+    [ "$(play_code "$language")" != "$1" ] || folders+=("$language")
   done
+  if [ "${#folders[@]}" -gt 1 ]; then
+    echo "::error::Google Play: ${folders[0]} and ${folders[1]} both go to Google Play's $1: keep one folder." >&2
+    return 1
+  fi
+  echo "${folders[@]:-}"
 }
 
 missing=()
 for play_language in "$@"; do
-  language="$(folder_for "$play_language")"
+  language="$(folder_for "$play_language")" || exit 1
   if [ -z "$language" ] || ! text="$(git show "$commit:fastlane/metadata/$language/release_notes.txt" 2>/dev/null)"; then
     missing+=("$play_language")
     continue

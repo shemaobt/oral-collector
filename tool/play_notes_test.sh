@@ -49,6 +49,9 @@ printf 'Changed after the rc.\n' > "$repo/fastlane/metadata/pt-BR/release_notes.
 stage "$repo" pt-BR > /dev/null
 expect_output "the notes are the commit's, not the working tree's" "$(sent "$repo" pt-BR)" "Notes in pt-BR."
 
+refuses "two folders for one Play language are refused" "es-419 and es-MX both go to Google Play's es-419" \
+  stage "$(repo_with_notes pt-BR es-MX es-419)" pt-BR es-419
+
 refuses "no Play language with notes is refused" "none of Google Play's languages (fr-FR) has notes" \
   stage "$(repo_with_notes pt-BR)" fr-FR
 
