@@ -34,6 +34,12 @@ jobs:
           ref: ${{ inputs.commit || github.sha }}
           fetch-depth: 0
 
+      - name: Checkout the CI files of this workflow's commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .ci
+
       - name: Refuse a manual run that is not on main's tip
         if: inputs.commit == ''
         run: |
@@ -52,7 +58,7 @@ jobs:
           echo "Required secrets are set."
 
       - name: Set up Flutter
-        uses: ./.github/actions/setup-flutter
+        uses: ./.ci/.github/actions/setup-flutter
 
       # Flutter web does not support Dart obfuscation (--obfuscate); the release web
       # compiler minifies instead. See docs/adr/ADR-0009-release-obfuscation.md.

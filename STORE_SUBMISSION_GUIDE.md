@@ -4,6 +4,14 @@ Everything below requires **your manual action** and cannot be automated through
 
 ---
 
+## How a release reaches the stores
+
+1. A release PR raises the version in `pubspec.yaml` and rewrites `fastlane/metadata/pt-BR/release_notes.txt` and `fastlane/metadata/en-US/release_notes.txt`. Its merge tags `vX.Y.Z-rc.1` and sends that build to Google Play's closed test and to TestFlight.
+2. After testing, Actions > «Publish to production» > Run workflow with the rc tag. Approve the `production` environment when asked. The run tags `vX.Y.Z` on the rc's commit, makes its GitHub Release, and publishes the web from that commit. Both consoles must list only pt-BR and en-US.
+3. If a run fails, run the button again with the same rc: it skips what is already done.
+
+---
+
 ## 1. Android Release Keystore (BLOCKING - Google Play)
 
 Google Play requires a release signing key. A `key.properties.example` file has been created.

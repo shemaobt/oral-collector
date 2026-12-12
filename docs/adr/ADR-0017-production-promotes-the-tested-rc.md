@@ -1,0 +1,24 @@
+# ADR-0017: Production promotes the tested rc and waits for the owner
+
+- Status: Accepted
+- Date: 2026-12-12
+- Epic: —
+- Related: ENG-3626, ADR-0016
+
+## Context
+
+ADR-0016 made every release a tag the CI creates and left production to a later ticket. The owner set the rule on 2026-12-10: production is one button, it promotes the build that was tested without building again, and in both stores the release then waits for his own go.
+
+## Decision
+
+1. The «Publish to production» workflow takes a test tag `vX.Y.Z-rc.N`, runs in the GitHub environment `production`, and tags `vX.Y.Z` on the rc's commit. A `vX.Y.Z` already on that commit means a second run, which goes on and skips what is done; on another commit it is refused.
+2. No store build is made. Google Play's production track gets the rc's build from the closed test as a draft; the owner starts the rollout. The App Store gets the rc's build submitted for review with manual release; the owner releases it after approval.
+3. Google Play promotes only the build its closed test serves now, so an older rc is refused before anything is sent: promote the newest rc, or cut a new one.
+4. The notes come from `fastlane/metadata/pt-BR` and `en-US` at the rc's commit; the stores hold only those two languages.
+5. Every CI file the button runs comes from the workflow's own commit, never from the rc's commit, so any rc can be promoted after the CI has changed.
+6. The web is published from the rc's commit by the web workflow, and the tag gets a GitHub Release with generated notes.
+
+## Consequences
+
+- The run works only with fastlane on the runner, so its store jobs pin `ubuntu-24.04`.
+- The button's first real run is the first time these store commands meet the stores; it is watched step by step.
