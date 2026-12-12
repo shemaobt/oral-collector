@@ -82,6 +82,14 @@ jobs:
           APP_VERSION=$(sed -n 's/^version:[[:space:]]*\([^+]*\).*/\1/p' pubspec.yaml)
           flutter build web --release --no-wasm-dry-run --dart-define=APP_VERSION="$APP_VERSION"
 
+  release-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the release scripts
+        run: for test in tool/*_test.sh; do bash "$test" || exit 1; done
+
   web-headers:
     runs-on: ubuntu-latest
     steps:
