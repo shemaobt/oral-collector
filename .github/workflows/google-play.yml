@@ -79,6 +79,7 @@ jobs:
           name: android-symbols-${{ github.run_number }}
           path: build/symbols/
           if-no-files-found: error
+          overwrite: true
           retention-days: 90
 
       - name: Upload to Google Play (closed testing track)
