@@ -28,6 +28,8 @@ jobs:
       web_published: ${{ steps.release.outputs.web_published }}
       play_promoted: ${{ steps.play.outputs.promoted }}
       play_languages: ${{ steps.play.outputs.languages }}
+      apple_submitted: ${{ steps.apple.outputs.submitted }}
+      apple_languages: ${{ steps.apple.outputs.languages }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +44,17 @@ jobs:
         env:
           RC: ${{ inputs.rc }}
         run: bash tool/production_release.sh "$RC" >> "$GITHUB_OUTPUT"
+
+      - name: Ask App Store Connect for the version and its languages
+        id: apple
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+          TAG: ${{ steps.release.outputs.tag }}
+          BUILD_NUMBER: ${{ steps.release.outputs.build_number }}
+          COMMIT: ${{ steps.release.outputs.commit }}
+        run: bash tool/apple_promotion.sh "${TAG#v}" "$BUILD_NUMBER" "$COMMIT" >> "$GITHUB_OUTPUT"
 
       - name: Ask Google Play where the build is
         id: play
@@ -130,8 +143,59 @@ jobs:
             --skip_upload_images true \
             --skip_upload_screenshots true
 
-  web:
+  app-store:
     needs: [check, tag, google-play]
+    if: ${{ !failure() && !cancelled() && needs.check.outputs.apple_submitted != 'true' }}
+    runs-on: ubuntu-24.04
+    env:
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_HIDE_CHANGELOG: "1"
+      TAG: ${{ needs.check.outputs.tag }}
+      BUILD_NUMBER: ${{ needs.check.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Write the App Store Connect key for fastlane
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          jq -n --arg key_id "$APPSTORE_API_KEY_ID" --arg issuer_id "$APPSTORE_ISSUER_ID" --arg key "$APPSTORE_API_PRIVATE_KEY" \
+            '{key_id: $key_id, issuer_id: $issuer_id, key: $key, in_house: false}' > "$RUNNER_TEMP/asc_api_key.json"
+
+      - name: Stage the notes of the release for the App Store
+        env:
+          COMMIT: ${{ needs.check.outputs.commit }}
+          APPLE_LANGUAGES: ${{ needs.check.outputs.apple_languages }}
+        run: |
+          for language in $APPLE_LANGUAGES; do
+            notes="$(git show "$COMMIT:fastlane/metadata/$language/release_notes.txt")"
+            mkdir -p "$RUNNER_TEMP/asc/$language"
+            printf '%s' "$notes" > "$RUNNER_TEMP/asc/$language/release_notes.txt"
+          done
+
+      - name: Submit the tested build for review with manual release
+        run: |
+          fastlane deliver \
+            --api_key_path "$RUNNER_TEMP/asc_api_key.json" \
+            --app_identifier com.shema.oralCollector \
+            --platform ios \
+            --app_version "${TAG#v}" \
+            --build_number "$BUILD_NUMBER" \
+            --metadata_path "$RUNNER_TEMP/asc" \
+            --skip_binary_upload true \
+            --skip_screenshots true \
+            --submit_for_review true \
+            --automatic_release false \
+            --force true \
+            --precheck_include_in_app_purchases false \
+            --submission_information '{"export_compliance_uses_encryption": false}'
+
+  web:
+    needs: [check, tag, google-play, app-store]
     if: ${{ !failure() && !cancelled() && needs.check.outputs.web_published != 'true' }}
     permissions:
       contents: write
