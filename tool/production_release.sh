@@ -22,7 +22,7 @@ if released="$(git rev-parse -q --verify "refs/tags/$tag^{commit}")"; then
   tagged=true
 fi
 
-languages="$(git ls-tree --name-only "$commit" fastlane/metadata/ | sed 's|^fastlane/metadata/||')"
+languages="$(bash "$tool/notes_languages.sh" "$commit")"
 [ -n "$languages" ] || refuse "$rc has no fastlane/metadata/<language>/release_notes.txt: the stores need notes."
 problems=()
 for language in $languages; do

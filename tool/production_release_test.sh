@@ -97,6 +97,14 @@ refuses "every language without notes is named at once" "hi/release_notes.txt ha
 expect_output "a third language with notes passes" \
   "$(notes_at_rc "Novidades." "What's new." keep "Novidades." es-MX "Nuevo." | sed -n 's/^tag=//p')" "v2.0.0"
 
+repo="$(repo_with_rc)"
+git -C "$repo" tag -d v2.0.0-rc.3 > /dev/null
+echo "© Shema" > "$repo/fastlane/metadata/copyright.txt"
+commit_on "$repo" "a file beside the languages"
+git -C "$repo" tag v2.0.0-rc.3
+expect_output "a file beside the language folders is not a language" \
+  "$(release_in "$repo" v2.0.0-rc.3 | sed -n 's/^tag=//p')" "v2.0.0"
+
 repo="$(mktemp -d)"
 git -C "$repo" init -q -b main
 commit_on "$repo" "no notes"
