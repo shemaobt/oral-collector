@@ -25,10 +25,15 @@ jobs:
       commit: ${{ steps.release.outputs.commit }}
       tagged: ${{ steps.release.outputs.tagged }}
       previous: ${{ steps.release.outputs.previous }}
+      web_published: ${{ steps.release.outputs.web_published }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Refuse a run that is not on main
+        run: |
+          test "$GITHUB_REF" = refs/heads/main || { echo "::error::The button runs only from main." >&2; exit 1; }
 
       - name: Name the release and read its notes
         id: release
@@ -69,6 +74,7 @@ jobs:
 
   web:
     needs: [check, tag]
+    if: needs.check.outputs.web_published != 'true'
     permissions:
       contents: write
       id-token: write

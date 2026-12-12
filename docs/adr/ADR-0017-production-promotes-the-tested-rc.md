@@ -20,5 +20,7 @@ ADR-0016 made every release a tag the CI creates and left production to a later 
 
 ## Consequences
 
+- The button runs only from `main`, so no unreviewed CI file runs with the store keys.
+- A second run skips the web when a `web-…` tag already points at the rc's commit, so it never rolls the web back over a newer publish.
 - The run works only with fastlane on the runner, so its store jobs pin `ubuntu-24.04`.
 - The button's first real run is the first time these store commands meet the stores; it is watched step by step.

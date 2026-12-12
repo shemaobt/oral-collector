@@ -35,11 +35,15 @@ release_in() {
 repo="$(repo_with_rc)"
 rc_commit="$(git -C "$repo" rev-parse HEAD)"
 expect_output "rc.3 of 2.0.0 is released as v2.0.0 with its own build number" "$(release_in "$repo" v2.0.0-rc.3)" \
-  "$(printf 'tag=v2.0.0\nbuild_number=2000003\ncommit=%s\ntagged=false\nprevious=v1.6.0' "$rc_commit")"
+  "$(printf 'tag=v2.0.0\nbuild_number=2000003\ncommit=%s\ntagged=false\nprevious=v1.6.0\nweb_published=false' "$rc_commit")"
 
 git -C "$repo" tag v2.0.0
 expect_output "v2.0.0 already on the rc's commit resumes the release" "$(release_in "$repo" v2.0.0-rc.3)" \
-  "$(printf 'tag=v2.0.0\nbuild_number=2000003\ncommit=%s\ntagged=true\nprevious=v1.6.0' "$rc_commit")"
+  "$(printf 'tag=v2.0.0\nbuild_number=2000003\ncommit=%s\ntagged=true\nprevious=v1.6.0\nweb_published=false' "$rc_commit")"
+
+git -C "$repo" tag web-2026-12-12.1 "$rc_commit"
+expect_output "a web tag on the rc's commit means its web is already published" \
+  "$(release_in "$repo" v2.0.0-rc.3 | sed -n 's/^web_published=//p')" "true"
 
 repo="$(repo_with_rc)"
 git -C "$repo" tag v2.0.0 HEAD~1
@@ -51,7 +55,9 @@ refuses "an rc tag that does not exist is refused" "v2.0.0-rc.4 does not exist" 
 repo="$(repo_with_rc)"
 git -C "$repo" tag v3.0.0 HEAD~1
 git -C "$repo" tag v1.9.0-rc.1 HEAD~1
-git -C "$repo" tag web-2026-12-12.1
+git -C "$repo" tag web-2026-12-12.1 HEAD~1
+expect_output "a web tag on another commit does not count as this web" \
+  "$(release_in "$repo" v2.0.0-rc.3 | sed -n 's/^web_published=//p')" "false"
 expect_output "the previous release is the highest vX.Y.Z below this one" \
   "$(release_in "$repo" v2.0.0-rc.3 | sed -n 's/^previous=//p')" "v1.6.0"
 

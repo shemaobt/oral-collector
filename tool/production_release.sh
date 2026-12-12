@@ -31,4 +31,7 @@ done
 
 previous="$( { git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; echo "$tag"; } | sort -uV | awk -v tag="$tag" '$0 == tag { print last; exit } { last = $0 }')"
 
-printf 'tag=%s\nbuild_number=%s\ncommit=%s\ntagged=%s\nprevious=%s\n' "$tag" "$build_number" "$commit" "$tagged" "$previous"
+web_published=false
+[ -z "$(git tag -l 'web-*' --points-at "$commit")" ] || web_published=true
+
+printf 'tag=%s\nbuild_number=%s\ncommit=%s\ntagged=%s\nprevious=%s\nweb_published=%s\n' "$tag" "$build_number" "$commit" "$tagged" "$previous" "$web_published"
