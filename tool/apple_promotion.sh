@@ -40,6 +40,9 @@ if [ -n "$held" ]; then
   exit 0
 fi
 
+unsent="$(jq -r '.data[] | select(.attributes.appVersionState == "READY_FOR_REVIEW") | .attributes.versionString' "$work/body" | head -1)"
+[ -z "$unsent" ] || fail "$unsent is READY_FOR_REVIEW: remove the unsent review submission in App Store Connect, then press again."
+
 other="$(jq -r --arg version "$version" --argjson with_apple "$with_apple" '
   .data[] | select(.attributes.versionString != $version and (.attributes.appVersionState as $state | $with_apple | index($state)))
   | "\(.attributes.versionString) is \(.attributes.appVersionState)"' "$work/body" | head -1)"

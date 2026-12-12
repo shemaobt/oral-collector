@@ -81,6 +81,15 @@ expect_output "2.0.0 already sent with this build needs nothing more" \
 reviewing="$(version v20 2.0.0 IN_REVIEW 2026-12-12T10:00:00Z '{"type":"builds","id":"b3"}')"
 expect_output "2.0.0 in review with this build needs nothing more" \
   "$(promotion "$(versions "$live" "$reviewing")" v20 "$(locales ja)" 2>/dev/null)" "submitted=true"
+released="$(version v20 2.0.0 READY_FOR_DISTRIBUTION 2026-12-12T10:00:00Z '{"type":"builds","id":"b3"}')"
+expect_output "2.0.0 already released with this build needs nothing more" \
+  "$(promotion "$(versions "$live" "$released")" v20 "$(locales ja)" 2>/dev/null)" "submitted=true"
+unsent="$(version v19 1.9.0 READY_FOR_REVIEW 2026-12-01T10:00:00Z '{"type":"builds","id":"b9"}')"
+refuses "a review submission left unsent is refused before anything is sent" "1.9.0 is READY_FOR_REVIEW: remove the unsent review submission" \
+  promotion "$(versions "$live" "$unsent")" v19 "$(locales pt-BR)"
+own_unsent="$(version v20 2.0.0 READY_FOR_REVIEW 2026-12-12T10:00:00Z '{"type":"builds","id":"b3"}')"
+refuses "this version's own unsent submission is refused too" "2.0.0 is READY_FOR_REVIEW: remove the unsent review submission" \
+  promotion "$(versions "$live" "$own_unsent")" v20 "$(locales pt-BR)"
 in_flight="$(version v19 1.9.0 PENDING_DEVELOPER_RELEASE 2026-12-01T10:00:00Z '{"type":"builds","id":"b9"}')"
 refuses "another version still with Apple is refused before anything is sent" "1.9.0 is PENDING_DEVELOPER_RELEASE" \
   promotion "$(versions "$live" "$in_flight")" v19 "$(locales pt-BR)"
