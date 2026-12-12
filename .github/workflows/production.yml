@@ -47,7 +47,8 @@ jobs:
         id: play
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: bash tool/play_promotion.sh "${{ steps.release.outputs.build_number }}" >> "$GITHUB_OUTPUT"
+          BUILD_NUMBER: ${{ steps.release.outputs.build_number }}
+        run: bash tool/play_promotion.sh "$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
 
       - name: Check the notes Google Play will get
         if: steps.play.outputs.promoted != 'true'

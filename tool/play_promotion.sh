@@ -20,7 +20,7 @@ ask() {
   local status
   status="$(curl -sS --connect-timeout 10 --max-time 60 -o "$work/body" -w '%{http_code}' -X "$1" -H "Authorization: Bearer $token" -H 'Content-Length: 0' "$2")" \
     || fail "no answer from $2."
-  [ "$status" -lt 300 ] || fail "$2 answered HTTP $status: $(head -c 300 "$work/body")"
+  [ "$status" -lt 300 ] || fail "$2 answered HTTP $status (a 403 means the service account lacks the right to manage releases; the owner grants it in the Play Console): $(head -c 300 "$work/body")"
 }
 
 holds() {
