@@ -124,6 +124,7 @@ jobs:
           name: ios-symbols-${{ github.run_number }}
           path: build/symbols/
           if-no-files-found: error
+          overwrite: true
           retention-days: 90
 
       - name: Upload to TestFlight via xcrun altool

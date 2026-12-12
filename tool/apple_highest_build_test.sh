@@ -20,7 +20,7 @@ while [ "$#" -gt 0 ]; do
 done
 case "$url" in
   */apps?*) printf '%s' "$APPS" > "$body" ;;
-  */builds?*) printf '%s' "$BUILDS" > "$body" ;;
+  *"filter[app]=6740000000"*) printf '%s' "$BUILDS" > "$body" ;;
 esac
 printf '%s' "${STATUS:-200}"
 STUB
@@ -31,7 +31,7 @@ highest() {
     APPSTORE_API_PRIVATE_KEY="$(cat "$dir/key.p8")" bash "$tool/apple_highest_build.sh"
 }
 
-app='{"data":[{"id":"6740000000"}]}'
+app='{"data":[{"id":"6740000001","attributes":{"bundleId":"com.shema.oralCollector.RecordingLiveActivityWidget"}},{"id":"6740000000","attributes":{"bundleId":"com.shema.oralCollector"}}]}'
 expect_output "the highest build is the only thing on stdout" \
   "$(highest "$app" '{"data":[{"attributes":{"version":"53"}},{"attributes":{"version":"2000001"}},{"attributes":{"version":"240"}}]}' 2>/dev/null)" 2000001
 expect_output "an app with no build holds 0" "$(highest "$app" '{"data":[]}' 2>/dev/null)" 0

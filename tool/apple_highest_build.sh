@@ -21,7 +21,7 @@ ask() {
 }
 
 ask "$api/apps?filter[bundleId]=com.shema.oralCollector"
-app_id="$(jq -er '.data[0].id' "$work/body")" \
+app_id="$(jq -er '[.data[] | select(.attributes.bundleId == "com.shema.oralCollector")][0].id' "$work/body")" \
   || fail "no app with bundle id com.shema.oralCollector is visible to this key."
 
 ask "$api/builds?filter[app]=$app_id&sort=-uploadedDate&limit=200&fields[builds]=version"
