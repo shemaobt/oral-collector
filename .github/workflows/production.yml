@@ -126,22 +126,10 @@ jobs:
           read -ra languages <<< "$PLAY_LANGUAGES"
           bash tool/play_notes.sh "$COMMIT" "$BUILD_NUMBER" "$RUNNER_TEMP/play" "${languages[@]}" > /dev/null
 
-      - name: Promote the closed test's build to production as a draft
+      - name: Promote the closed test's build to production for review
         env:
           SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: |
-          fastlane supply \
-            --package_name com.shema.oralCollector \
-            --track alpha \
-            --track_promote_to production \
-            --version_code "$BUILD_NUMBER" \
-            --track_promote_release_status draft \
-            --metadata_path "$RUNNER_TEMP/play" \
-            --skip_upload_apk true \
-            --skip_upload_aab true \
-            --skip_upload_metadata true \
-            --skip_upload_images true \
-            --skip_upload_screenshots true
+        run: bash tool/play_production.sh "$BUILD_NUMBER" "$RUNNER_TEMP/play"
 
   app-store:
     needs: [check, google-play]
