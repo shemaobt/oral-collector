@@ -103,7 +103,10 @@ jobs:
             echo "::notice::The GitHub Release $TAG already exists."
             exit 0
           fi
-          gh release create "$TAG" --verify-tag --generate-notes ${PREVIOUS:+--notes-start-tag "$PREVIOUS"}
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" \
+            ${PREVIOUS:+-f previous_tag_name="$PREVIOUS"} --jq .body > "$RUNNER_TEMP/list.md"
+          bash tool/release_body.sh "$TAG" "$PREVIOUS" < "$RUNNER_TEMP/list.md" > "$RUNNER_TEMP/body.md"
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/body.md"
 
   google-play:
     needs: check
