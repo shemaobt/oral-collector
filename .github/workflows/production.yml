@@ -1,0 +1,84 @@
+name: Publish to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      rc:
+        description: The tested release, vX.Y.Z-rc.N
+        required: true
+        type: string
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    environment: production
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      build_number: ${{ steps.release.outputs.build_number }}
+      commit: ${{ steps.release.outputs.commit }}
+      tagged: ${{ steps.release.outputs.tagged }}
+      previous: ${{ steps.release.outputs.previous }}
+      web_published: ${{ steps.release.outputs.web_published }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Refuse a run that is not on main
+        run: |
+          test "$GITHUB_REF" = refs/heads/main || { echo "::error::The button runs only from main." >&2; exit 1; }
+
+      - name: Name the release and read its notes
+        id: release
+        env:
+          RC: ${{ inputs.rc }}
+        run: bash tool/production_release.sh "$RC" >> "$GITHUB_OUTPUT"
+
+  tag:
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create the tag
+        if: needs.check.outputs.tagged != 'true'
+        env:
+          COMMIT: ${{ needs.check.outputs.commit }}
+        run: |
+          git tag "$TAG" "$COMMIT"
+          git push origin "refs/tags/$TAG"
+
+      - name: Create the GitHub Release
+        env:
+          PREVIOUS: ${{ needs.check.outputs.previous }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::notice::The GitHub Release $TAG already exists."
+            exit 0
+          fi
+          gh release create "$TAG" --verify-tag --generate-notes ${PREVIOUS:+--notes-start-tag "$PREVIOUS"}
+
+  web:
+    needs: [check, tag]
+    if: needs.check.outputs.web_published != 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/deploy-web.yml
+    with:
+      commit: ${{ needs.check.outputs.commit }}
+    secrets: inherit
