@@ -49,6 +49,17 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
 
+      - name: Ask App Store Connect for its highest build number
+        id: apple
+        if: steps.rc.outputs.tag != ''
+        env:
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          build_number="$(bash tool/apple_highest_build.sh)"
+          echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
+
       - name: Ask Google Play for its highest build number
         id: play
         if: steps.rc.outputs.tag != ''
@@ -58,9 +69,9 @@ jobs:
           build_number="$(bash tool/play_highest_build.sh)"
           echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
 
-      - name: Refuse a build number Google Play already holds
+      - name: Refuse a build number either store already holds
         if: steps.rc.outputs.tag != ''
-        run: bash tool/store_build_floor.sh "${{ steps.rc.outputs.build_number }}" "${{ steps.play.outputs.build_number }}"
+        run: bash tool/store_build_floor.sh "${{ steps.rc.outputs.build_number }}" "${{ steps.apple.outputs.build_number }}" "${{ steps.play.outputs.build_number }}"
 
       - name: Create the tag
         id: pushed
@@ -76,6 +87,14 @@ jobs:
     needs: tag
     if: needs.tag.outputs.tag != ''
     uses: ./.github/workflows/google-play.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+    secrets: inherit
+
+  testflight:
+    needs: tag
+    if: needs.tag.outputs.tag != ''
+    uses: ./.github/workflows/testflight.yml
     with:
       tag: ${{ needs.tag.outputs.tag }}
     secrets: inherit
