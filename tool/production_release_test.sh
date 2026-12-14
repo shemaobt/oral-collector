@@ -29,7 +29,7 @@ repo_with_rc() {
 }
 
 release_in() {
-  (cd "$1" && bash "$script" "$2")
+  (cd "$1" && bash "$script" "$2" main)
 }
 
 repo="$(repo_with_rc)"
@@ -113,5 +113,59 @@ refuses "an rc without any notes folder is refused" "no fastlane/metadata/<langu
 
 expect_output "notes broken after the rc do not matter" \
   "$(notes_at_rc "Novidades." "What's new." keep "" | sed -n 's/^tag=//p')" "v2.0.0"
+
+repo_with_workflow() {
+  local repo
+  repo="$(repo_with_rc)"
+  git -C "$repo" tag -d v2.0.0-rc.3 > /dev/null
+  mkdir -p "$repo/.github/workflows"
+  echo "one" > "$repo/.github/workflows/deploy-web.yml"
+  commit_on "$repo" "workflows of the rc"
+  git -C "$repo" tag v2.0.0-rc.3
+  echo "$repo"
+}
+
+new_rc="Cut a new rc from main with the Release workflow's button, test it, promote it."
+
+repo="$(repo_with_workflow)"
+echo "two" > "$repo/.github/workflows/deploy-web.yml"
+commit_on "$repo" "a workflow changed"
+refuses "a workflow changed on main after the rc is refused by name" ".github/workflows/deploy-web.yml. $new_rc" release_in "$repo" v2.0.0-rc.3
+
+repo="$(repo_with_workflow)"
+echo "new" > "$repo/.github/workflows/extra.yml"
+commit_on "$repo" "a workflow added"
+refuses "a workflow added on main after the rc is refused" ".github/workflows/extra.yml. $new_rc" release_in "$repo" v2.0.0-rc.3
+
+repo="$(repo_with_workflow)"
+git -C "$repo" mv .github/workflows/deploy-web.yml .github/workflows/web.yml
+commit_on "$repo" "a workflow renamed"
+refuses "a workflow removed by a rename counts too" ".github/workflows/deploy-web.yml .github/workflows/web.yml. $new_rc" release_in "$repo" v2.0.0-rc.3
+
+repo="$(repo_with_workflow)"
+rc_commit="$(git -C "$repo" rev-parse HEAD)"
+mkdir -p "$repo/.github/actions/setup" "$repo/lib"
+echo "action" > "$repo/.github/actions/setup/action.yml"
+echo "code" > "$repo/lib/main.dart"
+commit_on "$repo" "outside the workflows"
+expect_output "a difference outside the workflows changes nothing" "$(release_in "$repo" v2.0.0-rc.3)" \
+  "$(printf 'tag=v2.0.0\nbuild_number=2000003\ncommit=%s\ntagged=false\nprevious=v1.6.0\nweb_published=false' "$rc_commit")"
+
+repo="$(repo_with_workflow)"
+git -C "$repo" tag v2.0.0
+git -C "$repo" tag web-2026-12-14.1
+echo "two" > "$repo/.github/workflows/deploy-web.yml"
+commit_on "$repo" "a workflow changed"
+expect_output "with both tags already on the rc's commit nothing is left to tag" \
+  "$(release_in "$repo" v2.0.0-rc.3 | grep -E '^(tagged|web_published)=')" "$(printf 'tagged=true\nweb_published=true')"
+
+git -C "$repo" tag -d web-2026-12-14.1 > /dev/null
+refuses "the web still to tag is refused even with v2.0.0 in place" ".github/workflows/deploy-web.yml. $new_rc" release_in "$repo" v2.0.0-rc.3
+
+repo="$(repo_with_workflow)"
+git -C "$repo" tag web-2026-12-14.1
+echo "two" > "$repo/.github/workflows/deploy-web.yml"
+commit_on "$repo" "a workflow changed"
+refuses "v2.0.0 still to tag is refused even with the web published" ".github/workflows/deploy-web.yml. $new_rc" release_in "$repo" v2.0.0-rc.3
 
 report

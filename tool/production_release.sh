@@ -3,6 +3,7 @@ set -euo pipefail
 export LC_ALL=C.UTF-8
 
 rc="${1:-}"
+main="${2:-}"
 tool="$(cd "$(dirname "$0")" && pwd)"
 
 refuse() {
@@ -42,5 +43,11 @@ previous="$( { git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; ec
 
 web_published=false
 [ -z "$(git tag -l 'web-*' --points-at "$commit")" ] || web_published=true
+
+if [ "$tagged" = false ] || [ "$web_published" = false ]; then
+  changed="$(git diff --name-only --no-renames "$commit" "$main" -- .github/workflows/)"
+  [ -z "$changed" ] \
+    || refuse "GitHub will not let this run tag $rc: these files differ on main: ${changed//$'\n'/ }. Cut a new rc from main with the Release workflow's button, test it, promote it."
+fi
 
 printf 'tag=%s\nbuild_number=%s\ncommit=%s\ntagged=%s\nprevious=%s\nweb_published=%s\n' "$tag" "$build_number" "$commit" "$tagged" "$previous" "$web_published"
