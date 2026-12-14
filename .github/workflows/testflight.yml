@@ -20,11 +20,7 @@ jobs:
           ref: ${{ inputs.tag }}
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.44.9"
-          channel: "stable"
-          cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Cache CocoaPods
         uses: actions/cache@v4
@@ -37,9 +33,7 @@ jobs:
             ${{ runner.os }}-pods-
 
       - name: Install dependencies
-        run: |
-          flutter pub get
-          cd ios && pod install && cd ..
+        run: cd ios && pod install
 
       - name: Import signing certificate
         env:

@@ -97,7 +97,7 @@ This document defines engineering standards and behaviors for LLM agents working
 
 ## 3. Stack and Build
 
-- **Framework**: Flutter 3.44.9, pinned in `.fvmrc` and in the workflows' `flutter-version`; change them together.
+- **Framework**: Flutter 3.44.9, pinned in `.fvmrc`, in `.github/actions/setup-flutter` (CI), and in the two jobs that set up their own SDK (`codegen.yml`, `lint.yml`'s `obt_lints`); change them together.
 - **iOS plugins**: built by CocoaPods; Swift Package Manager stays off in `pubspec.yaml`, because the `Podfile` patches plugin sources that it would bypass.
 - **Language**: Dart 3
 - **State**: **Riverpod** (flutter_riverpod) for app state, auth, and async data
