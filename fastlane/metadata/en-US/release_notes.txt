@@ -1,1 +1,1 @@
-Fixes and improvements.
+A new look across the whole app. Recording and saving is more direct: the details can be filled in later, and anything that stops sending shows under «Needs you». Recordings with tabs, search and filters. Audio editing: trim, remove a stretch and adjust the volume. Dark mode in Profile. The app follows your device's language.
