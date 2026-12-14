@@ -43,7 +43,7 @@ jobs:
         id: release
         env:
           RC: ${{ inputs.rc }}
-        run: bash tool/production_release.sh "$RC" >> "$GITHUB_OUTPUT"
+        run: bash tool/production_release.sh "$RC" origin/main >> "$GITHUB_OUTPUT"
 
       - name: Ask App Store Connect for the version and its languages
         id: apple
