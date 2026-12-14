@@ -46,8 +46,8 @@ jobs:
 
       - name: Run tests with coverage
         run: |
-          files=$(find test -name '*_test.dart' | LC_ALL=C sort | awk -v s=${{ matrix.shard }} '(NR - 1) % 4 == s')
-          flutter test --coverage $files
+          mapfile -t files < <(find test -name '*_test.dart' | LC_ALL=C sort | awk -v s="${{ matrix.shard }}" '(NR - 1) % 4 == s')
+          flutter test --coverage "${files[@]}"
 
       - name: Upload coverage report (advisory)
         if: always()

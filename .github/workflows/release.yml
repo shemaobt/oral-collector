@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.pushed.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Is this push a release
+        id: gate
+        if: github.event_name == 'push'
+        run: bash tool/release_gate.sh "${{ github.event.before }}" "${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse a manual run that is no longer on main's tip
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || { echo "::error::main has moved past this commit: a release is made only from main's tip." >&2; exit 1; }
+
+      - name: Name the next test release
+        id: rc
+        if: steps.gate.outputs.release == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            tag="$(bash tool/next_rc.sh --by-hand)"
+          else
+            tag="$(bash tool/next_rc.sh origin/main)"
+          fi
+          build_number="$(bash tool/build_number.sh "$tag")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
+
+      - name: Ask Google Play for its highest build number
+        id: play
+        if: steps.rc.outputs.tag != ''
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          build_number="$(bash tool/play_highest_build.sh)"
+          echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse a build number Google Play already holds
+        if: steps.rc.outputs.tag != ''
+        run: bash tool/store_build_floor.sh "${{ steps.rc.outputs.build_number }}" "${{ steps.play.outputs.build_number }}"
+
+      - name: Create the tag
+        id: pushed
+        if: steps.rc.outputs.tag != ''
+        env:
+          TAG: ${{ steps.rc.outputs.tag }}
+        run: |
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  google-play:
+    needs: tag
+    if: needs.tag.outputs.tag != ''
+    uses: ./.github/workflows/google-play.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+    secrets: inherit
