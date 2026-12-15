@@ -122,13 +122,17 @@ Future<ServerRecording?> findOwnSentRecording(
   return null;
 }
 
+void _noCheck() {}
+
 /// Null on any doubt: a recording is never taken over on a failed lookup.
 Future<ServerRecording?> findOwnServerRecording(
   RecordingApiRepository api,
-  OwnRecordingClaim claim,
-) async {
+  OwnRecordingClaim claim, {
+  void Function() beforeEach = _noCheck,
+}) async {
   try {
     for (final status in [_unsentStatus, ..._cutShortStatuses]) {
+      beforeEach();
       final holders = await guard(
         () => api.listRecordings(
           claim.projectId,

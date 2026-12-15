@@ -528,7 +528,7 @@ class SyncEngineImpl implements SyncEngine {
         onNameAnswered();
       }
 
-      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
+      _throwIfSenderLeft(sender);
       final uploadResult = await _uploadService.upload(
         recordingId: id,
         serverId: serverId,
@@ -550,7 +550,7 @@ class SyncEngineImpl implements SyncEngine {
 
       if (!uploadResult.success) throw uploadResult.failure;
 
-      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
+      _throwIfSenderLeft(sender);
       final confirmBody = <String, dynamic>{};
       if (uploadResult.clientCrc32c != null) {
         confirmBody['crc32c'] = uploadResult.clientCrc32c;
@@ -673,7 +673,6 @@ class SyncEngineImpl implements SyncEngine {
           sent: sentAs(title),
         );
       }
-      _throwIfSenderLeft(sender);
       final own = await findOwnServerRecording(
         _recordingApi,
         OwnRecordingClaim(
@@ -683,7 +682,9 @@ class SyncEngineImpl implements SyncEngine {
           recordedAt: recording.recordedAt,
           fileSizeBytes: recording.fileSizeBytes,
         ),
+        beforeEach: () => _throwIfSenderLeft(sender),
       );
+      _throwIfSenderLeft(sender);
       _throwIfStopped(recording.id, attempt);
       if (own != null &&
           await _recordingRepo.getRecordingByServerId(own.id) == null) {
@@ -789,12 +790,6 @@ class SyncEngineImpl implements SyncEngine {
 
   Value<String> _storedFlags(List<ReviewFlag>? flags) =>
       flags == null ? const Value.absent() : Value(encodeReviewFlags(flags));
-
-  Future<bool> _senderLeft(LocalRecording queued, String sender) async {
-    if (sender == _signedInUserId()) return false;
-    await _putBack(queued);
-    return true;
-  }
 
   Future<void> _putBack(LocalRecording queued) =>
       _recordingRepo.updateRecording(

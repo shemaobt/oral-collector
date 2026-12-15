@@ -2056,7 +2056,7 @@ void main() {
 
         final a = await repo.getRecordingById('a');
         expect(created, 1);
-        if (changeAt == 'POST') expect(underAnother, isEmpty);
+        expect(underAnother, isEmpty);
         expect((a!.uploadStatus, a.retryCount), ('local', 0));
 
         await engineFor('A').processQueue();
