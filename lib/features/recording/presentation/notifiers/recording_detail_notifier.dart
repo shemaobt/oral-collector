@@ -186,6 +186,7 @@ class RecordingDetailNotifier
     try {
       LocalRecording? recording;
       var deletedOnServer = false;
+      var heldOnPhone = false;
       final isOnline = ref.read(syncNotifierProvider).isOnline;
       final viewer = ref.read(authNotifierProvider).currentUser?.id;
 
@@ -199,6 +200,7 @@ class RecordingDetailNotifier
         if (_disposed) return;
         recording ??= seen(await _localRepo.getRecordingByServerId(arg));
         if (_disposed) return;
+        heldOnPhone = recording != null;
 
         final current = recording;
         if (isOnline &&
@@ -220,7 +222,7 @@ class RecordingDetailNotifier
           deletedOnServer = healed.deletedOnServer;
         }
 
-        if (isOnline && recording == null && !deletedOnServer) {
+        if (recording == null && !deletedOnServer) {
           try {
             (:recording, :deletedOnServer) = await _askServer();
             if (_disposed) return;
@@ -229,11 +231,12 @@ class RecordingDetailNotifier
       }
 
       final entity = recording == null
-          ? null
+          ? (deletedOnServer ? null : state.recording)
           : entityShownTo(recording, viewer);
       state = state.copyWith(
         recording: entity,
         clearRecording: entity == null,
+        heldOnPhone: recording == null ? null : heldOnPhone,
         isLoading: false,
         isRefreshing: false,
         isGone: entity == null && deletedOnServer,

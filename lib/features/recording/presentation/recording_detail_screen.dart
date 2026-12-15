@@ -615,7 +615,7 @@ class _RecordingDetailScreenState extends ConsumerState<RecordingDetailScreen> {
 
     final menuButton = RecordingActionMenu(
       canEdit: _canEditRecording,
-      canReplace: !web,
+      canReplace: !web && state.heldOnPhone,
       onSecondClassification: changeSecond,
       isFlaggedForCleaning:
           recording.cleaningStatus != 'none' &&

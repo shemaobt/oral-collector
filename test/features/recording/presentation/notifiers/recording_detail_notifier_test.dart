@@ -180,6 +180,7 @@ class _SyncNotifier extends SyncNotifier {
   SyncState build() =>
       SyncState(isOnline: _online, autoUploadWifiOnly: _wifiOnly);
   void goOnline() => state = state.copyWith(isOnline: true);
+  void goOffline() => state = state.copyWith(isOnline: false);
   @override
   Future<void> processQueue() async => _spy.processQueueCalls++;
   @override
@@ -657,6 +658,89 @@ void main() {
 
       expect(stateOf(c).isGone, isTrue);
       expect(stateOf(c).couldNotLoad, isFalse);
+    });
+
+    group('a recording that is only on the server', () {
+      ServerRecording onServer() => ServerRecording(
+        id: recordingId,
+        projectId: 'proj',
+        genreId: 'genre-1',
+        title: 'Story',
+        durationSeconds: 30,
+        fileSizeBytes: 1000,
+        format: 'm4a',
+        uploadStatus: 'uploaded',
+        cleaningStatus: 'none',
+        userId: 'u1',
+        recordedAt: DateTime.utc(2026, 5, 1),
+      );
+
+      Future<(ProviderContainer, _FakeApiRepo)> opened({
+        bool online = true,
+      }) async {
+        final api = _FakeApiRepo(getRecordingResult: onServer());
+        final c = makeContainer(isOnline: online, api: api);
+        addTearDown(
+          c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+        );
+        await notifierOf(c).load();
+        expect(stateOf(c).recording?.title, 'Story');
+        return (c, api);
+      }
+
+      test('is not held on the phone, one on the phone is', () async {
+        final (server, _) = await opened();
+        expect(stateOf(server).heldOnPhone, isFalse);
+
+        await seed();
+        final c = makeContainer();
+        await notifierOf(c).load();
+        expect(stateOf(c).heldOnPhone, isTrue);
+      });
+
+      test('a reload that fails leaves it on screen', () async {
+        final (c, api) = await opened();
+        api.getRecordingError = const ServerException(statusCode: 500);
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.title, 'Story');
+        expect(stateOf(c).couldNotLoad, isFalse);
+        expect(stateOf(c).isRefreshing, isFalse);
+      });
+
+      test('a reload with the phone offline leaves it on screen', () async {
+        final (c, api) = await opened();
+        (c.read(syncNotifierProvider.notifier) as _SyncNotifier).goOffline();
+        api.getRecordingError = const ServerException(statusCode: 500);
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.title, 'Story');
+      });
+
+      test('a reload the server answers with 404 takes it off', () async {
+        final (c, api) = await opened();
+        api.getRecordingError = const ValidationException(
+          code: 'client_404',
+          statusCode: 404,
+        );
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording, isNull);
+        expect(stateOf(c).isGone, isTrue);
+      });
+
+      test('opens while the phone has not yet learned it is online', () async {
+        final api = _FakeApiRepo(getRecordingResult: onServer());
+        final c = makeContainer(isOnline: false, api: api);
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.title, 'Story');
+        expect(stateOf(c).couldNotLoad, isFalse);
+      });
     });
 
     test('a reload keeps the recording on screen while it checks', () async {

@@ -427,7 +427,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _serverOffset = 0;
       _answered = question;
       state = state.copyWith(
-        recordings: _withoutDeleted(local ?? state.recordings, gen),
+        recordings: _withoutDeleted(
+          held ? state.recordings : local ?? state.recordings,
+          gen,
+        ),
         isLoading: false,
         isRefreshing: false,
         hasMore: false,

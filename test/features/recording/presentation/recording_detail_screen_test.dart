@@ -1517,6 +1517,20 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('a recording only on the server never offers «Trocar o áudio»', (
+    tester,
+  ) async {
+    final api = _AnsweringApi(null);
+    await pumpScreen(tester, api: api, sync: _OnlineSyncNotifier.new);
+    await settle(tester);
+
+    await openMenu(tester);
+
+    expect(find.text(l10n.recording_menuMarkCleaning), findsOneWidget);
+    expect(find.text(l10n.recording_menuReplaceAudio), findsNothing);
+    await unmount(tester);
+  });
+
   testWidgets('a picker that fails says the audio was not replaced', (
     tester,
   ) async {
