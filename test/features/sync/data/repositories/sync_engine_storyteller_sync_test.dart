@@ -334,6 +334,146 @@ void main() {
       httpClient.close();
     });
 
+    group('a storyteller that failed before', () {
+      Future<void> failedBefore(
+        String id, {
+        required int tries,
+        required Duration ago,
+      }) async {
+        await storytellerRepo.insertLocal(
+          makeStoryteller(id: id, name: id),
+          syncStatus: 'failed',
+        );
+        await (db.update(
+          db.localStorytellers,
+        )..where((t) => t.id.equals(id))).write(
+          LocalStorytellersCompanion(
+            retryCount: Value(tries),
+            lastRetryAt: Value(DateTime.now().subtract(ago)),
+          ),
+        );
+      }
+
+      test('is sent after many failures once the longest wait has passed, '
+          'and its recording follows', () async {
+        await failedBefore(
+          'stl_stuck',
+          tries: 50,
+          ago: const Duration(minutes: 2),
+        );
+        final audio = File('${tempDir.path}/stuck.m4a')
+          ..writeAsBytesSync(Uint8List(1024));
+        await recordingRepo.insertRecording(
+          LocalRecordingsCompanion(
+            id: const Value('rec_stuck'),
+            projectId: const Value('proj-1'),
+            userId: const Value('user-a'),
+            genreId: const Value('g-1'),
+            title: const Value('Told by the stuck storyteller'),
+            description: const Value('A description with enough substance'),
+            durationSeconds: const Value(10.0),
+            fileSizeBytes: const Value(1024),
+            format: const Value('m4a'),
+            localFilePath: Value(audio.path),
+            uploadStatus: const Value('local'),
+            storytellerId: const Value('stl_stuck'),
+            recordedAt: Value(DateTime(2026, 1, 1)),
+          ),
+        );
+        Object? sentStorytellerId;
+        final httpClient = MockClient((request) async {
+          final path = request.url.path;
+          if (path == '/api/oc/projects/proj-1/storytellers') {
+            return http.Response(jsonEncode({'id': 'srv-stuck'}), 201);
+          }
+          if (path == '/api/oc/recordings') {
+            sentStorytellerId =
+                (jsonDecode(request.body) as Map)['storyteller_id'];
+            return http.Response(jsonEncode({'id': 'srv-rec'}), 201);
+          }
+          if (path == '/api/oc/recordings/upload-url') {
+            return http.Response(
+              jsonEncode({
+                'upload_url': 'https://storage.googleapis.com/test',
+                'content_type': 'audio/mp4',
+              }),
+              200,
+            );
+          }
+          if (path.contains('/confirm-upload')) {
+            return http.Response(jsonEncode({'gcs_url': 'https://x/f'}), 200);
+          }
+          if (request.url.host == 'storage.googleapis.com') {
+            return http.Response('', 200);
+          }
+          return http.Response('Not Found', 404);
+        });
+
+        await buildEngine(httpClient).processQueue();
+
+        expect(sentStorytellerId, 'srv-stuck');
+        final storyteller = await storytellerRepo.getRowById('stl_stuck');
+        expect(storyteller!.syncStatus, 'synced');
+        final recording = await recordingRepo.getRecordingById('rec_stuck');
+        expect(recording!.uploadStatus, 'uploaded');
+        httpClient.close();
+      });
+
+      test('is not sent again in the round right after it fails', () async {
+        await failedBefore(
+          'stl_again',
+          tries: 9,
+          ago: const Duration(minutes: 2),
+        );
+        var posts = 0;
+        final httpClient = MockClient((_) async {
+          posts++;
+          return http.Response('boom', 500);
+        });
+        final engine = buildEngine(httpClient);
+
+        await engine.processQueue();
+        await engine.processQueue();
+
+        expect(posts, 1);
+        httpClient.close();
+      });
+    });
+
+    test('a sign-in the server no longer accepts stops the storytellers, '
+        'spends no try, and they are sent once the session is back', () async {
+      await storytellerRepo.insertLocal(
+        makeStoryteller(id: 'stl_expired', name: 'Expired'),
+      );
+      await storytellerRepo.insertLocal(
+        makeStoryteller(id: 'stl_next', name: 'Next'),
+      );
+      var accepted = false;
+      var refused = 0;
+      final httpClient = MockClient((request) async {
+        if (!accepted) {
+          refused++;
+          return http.Response('', 401);
+        }
+        final name = (jsonDecode(request.body) as Map)['name'];
+        return http.Response(jsonEncode({'id': 'srv-$name'}), 201);
+      });
+      final engine = buildEngine(httpClient);
+
+      await engine.processQueue();
+      final waiting = await storytellerRepo.getPendingSyncs();
+      accepted = true;
+      await engine.processQueue();
+
+      expect(refused, 1);
+      expect(
+        {for (final r in waiting) r.id: (r.syncStatus, r.retryCount)},
+        {'stl_expired': ('local', 0), 'stl_next': ('local', 0)},
+      );
+      expect(await storytellerRepo.getPendingSyncs(), isEmpty);
+      httpClient.close();
+    });
+
     test(
       'storyteller failure does NOT abort processing of other storytellers',
       () async {
