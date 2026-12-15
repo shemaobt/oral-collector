@@ -29,6 +29,7 @@ class _KeepingServer {
   _KeepingServer({this.loseAnswerOfCreate, this.answerFirstCreate});
 
   var deletesRefused = false;
+  var gets = 0;
   final int? loseAnswerOfCreate;
   final Future<void>? answerFirstCreate;
   final firstCreateArrived = Completer<void>();
@@ -100,6 +101,7 @@ class _KeepingServer {
     }
     final edited = RegExp(r'^/api/oc/recordings/([^/]+)$').firstMatch(path);
     if (request.method == 'GET' && edited != null) {
+      gets++;
       final held = _byId(edited.group(1)!);
       return held == null ? http.Response('', 404) : _json(held, 200);
     }
@@ -114,6 +116,22 @@ class _KeepingServer {
     }
     return http.Response('Not Found', 404);
   });
+}
+
+class _DeletingOnLookup extends LocalRecordingRepository {
+  _DeletingOnLookup(super.db, this.onFirstLookup);
+
+  final Future<void> Function() onFirstLookup;
+  var _done = false;
+
+  @override
+  Future<LocalRecording?> getRecordingByServerId(String serverId) async {
+    if (!_done) {
+      _done = true;
+      await onFirstLookup();
+    }
+    return super.getRecordingByServerId(serverId);
+  }
 }
 
 void main() {
@@ -147,13 +165,16 @@ void main() {
     await db.close();
   });
 
-  SyncEngineImpl engineOver(_KeepingServer server) {
+  SyncEngineImpl engineOver(
+    _KeepingServer server, {
+    LocalRecordingRepository? repo,
+  }) {
     final authClient = AuthenticatedClient(
       client: server.client,
       storage: storage,
     );
     return SyncEngineImpl(
-      recordingRepo: recordingRepo,
+      recordingRepo: repo ?? recordingRepo,
       storytellerRepo: LocalStorytellerRepository(db),
       connectivity: connectivity,
       client: authClient,
@@ -475,6 +496,45 @@ void main() {
         server.client.close();
       },
     );
+
+    test('is removed too when it was deleted after the server handed back '
+        'the entry it already held', () async {
+      await recordingRepo.insertRecording(
+        recording('rec-1', 'Ruth at the well'),
+      );
+      final server = _KeepingServer(loseAnswerOfCreate: 1);
+      await engineOver(server).processQueue();
+      await pastItsBackoff('rec-1');
+      late final SyncEngineImpl engine;
+      final deletingRepo = _DeletingOnLookup(db, () async {
+        engine.stopUpload('rec-1');
+        await recordingRepo.deleteRecording('rec-1');
+      });
+      engine = engineOver(server, repo: deletingRepo);
+      await engine.processQueue();
+      expect(server.recordings, hasLength(1));
+
+      clock = clock.add(undoWindow);
+      await engine.processQueue();
+
+      expect(server.recordings, isEmpty);
+      server.client.close();
+    });
+
+    test('is let go once the server says the entry is gone', () async {
+      final (server, engine, _) = await deletedOnTheWire(
+        alreadyHasAudio: false,
+      );
+      server.recordings.clear();
+      clock = clock.add(undoWindow);
+      await engine.processQueue();
+      final asked = server.gets;
+
+      await engine.processQueue();
+
+      expect(server.gets, asked);
+      server.client.close();
+    });
 
     test('is removed in a later round, also after a restart, when the '
         'connection fell first', () async {
