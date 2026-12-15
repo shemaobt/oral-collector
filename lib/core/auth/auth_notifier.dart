@@ -55,6 +55,10 @@ class AuthNotifier extends Notifier<AuthState> {
       final prefs = await _readablePreferences();
       _leftovers = prefs?.getBool(_leftoversKey) ?? false;
       if (_leftovers) return await _clearLeftovers();
+      if (await _isFreshInstall()) {
+        await _keepLeftoversReporting();
+        return await _clearLeftovers();
+      }
 
       final accessToken = await _storage.read(key: _accessTokenKey);
       if (accessToken == null) return;
@@ -93,7 +97,7 @@ class AuthNotifier extends Notifier<AuthState> {
       try {
         final refreshed = await _tryRefresh();
         if (!refreshed && _isCurrent(session)) {
-          await _clearTokens();
+          await _clearTokensOrKeepLeftovers();
           state = const AuthState();
         }
       } on Exception {
@@ -194,7 +198,7 @@ class AuthNotifier extends Notifier<AuthState> {
     final session = _session;
     final refreshed = await _tryRefresh();
     if (!refreshed && _isCurrent(session)) {
-      await _clearTokens();
+      await _clearTokensOrKeepLeftovers();
       state = const AuthState();
     }
     return refreshed;
@@ -208,7 +212,7 @@ class AuthNotifier extends Notifier<AuthState> {
       if (accessToken == null) throw Exception('Not authenticated');
 
       await _repo.deleteAccount(accessToken);
-      await _clearTokens();
+      await _clearTokensOrKeepLeftovers();
       state = const AuthState();
       return true;
     } on Exception catch (e, st) {
@@ -225,12 +229,7 @@ class AuthNotifier extends Notifier<AuthState> {
       refreshToken = await _storage
           .read(key: _refreshTokenKey)
           .onError<PlatformException>((_, _) => null);
-      await _serialized(_clearTokens).onError<PlatformException>((e, st) {
-        ref.read(errorReporterProvider).reportError(e, st);
-        return _keepLeftovers().onError<PlatformException>(
-          (e, st) => ref.read(errorReporterProvider).reportError(e, st),
-        );
-      });
+      await _serialized(_clearTokensOrKeepLeftovers);
     } finally {
       _signingOut--;
       _session++;
@@ -277,6 +276,25 @@ class AuthNotifier extends Notifier<AuthState> {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
     await _storage.delete(key: _cachedUserKey);
+  }
+
+  Future<void> _clearTokensOrKeepLeftovers() =>
+      _clearTokens().onError<PlatformException>((e, st) {
+        ref.read(errorReporterProvider).reportError(e, st);
+        return _keepLeftoversReporting();
+      });
+
+  Future<void> _keepLeftoversReporting() =>
+      _keepLeftovers().onError<PlatformException>(
+        (e, st) => ref.read(errorReporterProvider).reportError(e, st),
+      );
+
+  Future<bool> _isFreshInstall() async {
+    try {
+      return !await ref.read(databaseFileExistsProvider)();
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _saved(Future<bool> write) async {
