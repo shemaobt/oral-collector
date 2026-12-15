@@ -48,6 +48,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/interru
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
@@ -65,6 +66,7 @@ import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/hand_cut_rect.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
+import 'package:oral_collector/shared/widgets/recording_countdown.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1334,6 +1336,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(seconds: 5));
+      await tester.pump(const Duration(seconds: 1));
       return app;
     }
 
@@ -1546,10 +1549,11 @@ void main() {
     Future<ProviderContainer> loadedAtRecord(
       WidgetTester tester, {
       Size size = const Size(390, 844),
+      String at = '/record',
     }) async {
       final app = await pumpApp(
         tester,
-        at: '/record',
+        at: at,
         size: size,
         overrides: [
           projectNotifierProvider.overrideWith(() => _Projects(_project)),
@@ -1610,6 +1614,63 @@ void main() {
       expect(await sessions(), hasLength(1));
       await leave(tester, app);
     });
+
+    Future<void> tapGravar(WidgetTester tester) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(WebSidebar),
+          matching: find.byType(AppButton),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('on the web a cancelled count returns to the page it came '
+        'from, with its filter', (tester) async {
+      final app = await loadedAtRecord(
+        tester,
+        size: const Size(1280, 800),
+        at: '/recordings',
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await app
+          .read(recordingsListNotifierProvider.notifier)
+          .setGenreFilter('g1', refresh: false);
+
+      await tapGravar(tester);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.byType(RecordingCountdown));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RecordingsListScreen), findsOneWidget);
+      expect(app.read(recordingsListNotifierProvider).activeFilterCount, 1);
+      expect(await sessions(), isEmpty);
+      await leave(tester, app);
+    });
+
+    for (final cancel in [false, true]) {
+      testWidgets('on a wide window the side bar is out of reach from the '
+          'tap until the recording ${cancel ? 'is cancelled' : 'starts'}', (
+        tester,
+      ) async {
+        final app = await loadedAtRecord(tester, size: const Size(1280, 800));
+        expect(find.byType(WebSidebar).hitTestable(), findsOneWidget);
+
+        await tapGravar(tester);
+        expect(find.byType(WebSidebar).hitTestable(), findsNothing);
+        await tester.pump(const Duration(seconds: 2));
+        expect(find.byType(WebSidebar).hitTestable(), findsNothing);
+
+        if (cancel) await tester.tap(find.byType(RecordingCountdown));
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(WebSidebar).hitTestable(), findsOneWidget);
+        await leave(tester, app);
+      });
+    }
 
     testWidgets('on the web a tap does not carry over to a later address', (
       tester,

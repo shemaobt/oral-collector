@@ -63,11 +63,14 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   late bool _opening = _opensToCount;
   bool _countFromDisc = false;
   bool _leftDuringCheck = false;
+  bool _covering = false;
+  late final StateController<bool> _cover;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _cover = ref.read(countCoverProvider.notifier);
     Future.microtask(() {
       if (!mounted) return;
       ref
@@ -115,6 +118,10 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
 
   @override
   void dispose() {
+    if (_covering) {
+      final cover = _cover;
+      Future.microtask(() => cover.state = false);
+    }
     _backgroundBannerTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -307,7 +314,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go('/home');
+      context.go(ref.read(recordOriginProvider) ?? '/home');
     }
   }
 
@@ -418,6 +425,14 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   @override
   Widget build(BuildContext context) {
     final background = AppColors.of(context).background;
+    final covering =
+        (_opening || _phase != _Phase.idle) && TickerMode.of(context);
+    if (covering != _covering) {
+      _covering = covering;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _cover.state = covering;
+      });
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
