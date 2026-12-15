@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
+import 'package:oral_collector/features/recording/presentation/microphone_blocked_screen.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
@@ -17,6 +21,9 @@ var _starts = 0;
 var _microphone = true;
 var _startTakes = Duration.zero;
 var _initial = const RecordingState();
+var _blocked = false;
+Completer<void>? _gate;
+final _atOnce = ValueNotifier(false);
 
 class _Spy extends RecordingSessionNotifier {
   @override
@@ -33,8 +40,12 @@ class _Spy extends RecordingSessionNotifier {
   @override
   Future<bool> askBeforeStart() async {
     _asks++;
+    await _gate?.future;
     return _microphone;
   }
+
+  @override
+  bool isMicrophoneBlocked() => _blocked;
 
   @override
   Future<bool> startRecording(
@@ -60,33 +71,55 @@ class _NoDevices extends InputDeviceNotifier {
   Future<void> refresh() async {}
 }
 
-Future<void> _open(WidgetTester tester, {required bool startsAtOnce}) =>
-    tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          recordingSessionNotifierProvider.overrideWith(_Spy.new),
-          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
-        ],
-        child: MaterialApp(
-          locale: const Locale('en'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: Scaffold(
-            body: RecordingStep(
+Future<void> _open(WidgetTester tester, {required bool startsAtOnce}) async {
+  _atOnce.value = startsAtOnce;
+  final router = GoRouter(
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const Text('start')),
+      GoRoute(path: '/home', builder: (_, _) => const Text('home')),
+      GoRoute(
+        path: '/record',
+        builder: (_, _) => Scaffold(
+          body: ValueListenableBuilder(
+            valueListenable: _atOnce,
+            builder: (_, atOnce, _) => RecordingStep(
               genreId: 'g',
               subcategoryId: 's',
-              startsAtOnce: startsAtOnce,
+              startsAtOnce: atOnce,
               onRecordingComplete: (_) {},
             ),
           ),
         ),
       ),
-    );
+      GoRoute(
+        path: '/microphone-blocked',
+        builder: (_, _) => const MicrophoneBlockedScreen(),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        recordingSessionNotifierProvider.overrideWith(_Spy.new),
+        inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+        microphoneAllowedProvider.overrideWithValue(() async => _microphone),
+      ],
+      child: MaterialApp.router(
+        routerConfig: router,
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+      ),
+    ),
+  );
+  unawaited(router.push('/record'));
+  await tester.pump();
+}
 
 void main() {
   setUp(() {
@@ -95,6 +128,8 @@ void main() {
     _microphone = true;
     _startTakes = Duration.zero;
     _initial = const RecordingState();
+    _blocked = false;
+    _gate = null;
   });
 
   for (final still in [false, true]) {
@@ -127,6 +162,96 @@ void main() {
       expect(find.byType(RecordingCountdown), findsNothing);
     });
   }
+
+  final cancels = <(String, Future<void> Function(WidgetTester))>[
+    ('a tap on the count', (t) => t.tap(find.byType(RecordingCountdown))),
+    ('the phone back', (t) => t.binding.handlePopRoute()),
+    (
+      'the app going to the background',
+      (t) async {
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        await t.pump(const Duration(seconds: 5));
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      },
+    ),
+  ];
+  for (final (name, cancel) in cancels) {
+    testWidgets('$name cancels the count, records nothing and goes back to '
+        'where the person was', (tester) async {
+      await _open(tester, startsAtOnce: true);
+      await tester.pump(const Duration(milliseconds: 1500));
+
+      await cancel(tester);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 5));
+
+      expect(_starts, 0);
+      expect(find.text('start'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a brief inactive state does not cancel the count', (
+    tester,
+  ) async {
+    await _open(tester, startsAtOnce: true);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump(const Duration(seconds: 4));
+
+    expect(_starts, 1);
+  });
+
+  testWidgets('leaving the app during the check starts no count', (
+    tester,
+  ) async {
+    _gate = Completer();
+    await _open(tester, startsAtOnce: true);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    _gate!.complete();
+    await tester.pump(const Duration(seconds: 5));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 5));
+
+    expect(_starts, 0);
+    expect(find.text('start'), findsOneWidget);
+  });
+
+  testWidgets('allowing the microphone on the blocked screen starts the '
+      'count by itself', (tester) async {
+    _microphone = false;
+    _blocked = true;
+    await _open(tester, startsAtOnce: true);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(MicrophoneBlockedScreen), findsOneWidget);
+
+    _microphone = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(RecordingCountdown), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    expect(_starts, 1);
+  });
+
+  testWidgets('«Gravar» during the check of a disc tap asks once', (
+    tester,
+  ) async {
+    _gate = Completer();
+    await _open(tester, startsAtOnce: false);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byType(RecordButton).hitTestable());
+    await tester.pump();
+
+    _atOnce.value = true;
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(_asks, 1);
+  });
 
   testWidgets('going on after a pause records at once, with no count', (
     tester,

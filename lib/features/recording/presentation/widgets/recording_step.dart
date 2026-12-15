@@ -23,6 +23,7 @@ import '../../../../shared/widgets/recording_countdown.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/status_banner.dart';
 import '../../data/services/storage_guard.dart';
+import '../microphone_blocked_screen.dart';
 import '../notifiers/input_device_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
@@ -60,6 +61,8 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   Timer? _backgroundBannerTimer;
   _Phase _phase = _Phase.idle;
   late bool _opening = _opensToCount;
+  bool _countFromDisc = false;
+  bool _leftDuringCheck = false;
 
   @override
   void initState() {
@@ -102,7 +105,11 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   void _startOnce() {
     final notifier = ref.read(recordingSessionNotifierProvider.notifier);
     unawaited(
-      _handleRecordTap(notifier, ref.read(recordingSessionNotifierProvider)),
+      _handleRecordTap(
+        notifier,
+        ref.read(recordingSessionNotifierProvider),
+        fromDisc: false,
+      ),
     );
   }
 
@@ -124,6 +131,8 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
       _wasBackgrounded = true;
+      _leftDuringCheck = _phase == _Phase.checking;
+      _cancelCount();
     }
     if (state != AppLifecycleState.resumed) return;
     final wasBackgrounded = _wasBackgrounded;
@@ -224,18 +233,23 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
 
   Future<void> _handleRecordTap(
     RecordingSessionNotifier notifier,
-    RecordingState recState,
-  ) async {
+    RecordingState recState, {
+    bool fromDisc = true,
+  }) async {
     _opening = false;
     if (recState.isRecording || recState.isPaused) return;
     if (_phase != _Phase.idle) return;
     setState(() => _phase = _Phase.checking);
+    _countFromDisc = fromDisc;
+    _leftDuringCheck = false;
     var count = false;
     try {
       count = await _canCount(notifier);
     } finally {
       if (mounted) {
-        setState(() => _phase = count ? _Phase.counting : _Phase.idle);
+        final left = count && _leftDuringCheck;
+        setState(() => _phase = count && !left ? _Phase.counting : _Phase.idle);
+        if (left) _goBack();
       }
     }
   }
@@ -256,7 +270,11 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
 
     if (await notifier.askBeforeStart()) return true;
     if (!mounted) return false;
-    _openBlockedScreenIfRefused(notifier);
+    if (notifier.isMicrophoneBlocked()) {
+      await context.push<void>('/microphone-blocked');
+      _leftDuringCheck = false;
+      return mounted && await ref.read(microphoneAllowedProvider)();
+    }
     if (ref.read(recordingSessionNotifierProvider).browserCannotKeepAudio) {
       await _showCannotKeepNotice();
     }
@@ -274,6 +292,21 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     );
     _openBlockedScreenIfRefused(notifier);
     return started;
+  }
+
+  void _cancelCount() {
+    if (_phase != _Phase.counting) return;
+    setState(() => _phase = _Phase.idle);
+    _goBack();
+  }
+
+  void _goBack() {
+    if (_countFromDisc) return;
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home');
+    }
   }
 
   bool _stillWanted() =>
@@ -390,9 +423,13 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
         if (_opening || _phase == _Phase.checking)
           ColoredBox(color: background)
         else if (_phase != _Phase.idle)
-          RecordingCountdown(
-            onStart: _record,
-            onGone: () => setState(() => _phase = _Phase.idle),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _cancelCount,
+            child: RecordingCountdown(
+              onStart: _record,
+              onGone: () => setState(() => _phase = _Phase.idle),
+            ),
           ),
       ],
     );
