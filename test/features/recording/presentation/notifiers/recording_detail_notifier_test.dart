@@ -288,6 +288,11 @@ class _Wifi implements ConnectivityService {
   Stream<bool> get onConnectivityChanged => const Stream.empty();
 }
 
+class _MobileData extends _Wifi {
+  @override
+  Future<bool> get isOnWifi async => false;
+}
+
 class _NoForegroundService implements UploadForegroundService {
   @override
   Future<void> start({
@@ -437,11 +442,13 @@ void main() {
     String signedIn = 'u1',
     bool liveRow = false,
     SyncEngine? engine,
+    ConnectivityService? connectivity,
     RecordingFileImporter? importer,
   }) {
     final container = ProviderContainer(
       overrides: [
         signedInAs(signedIn),
+        connectivityServiceProvider.overrideWithValue(connectivity ?? _Wifi()),
         appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         // Avoid the Drift watch stream's pending Timer under flutter_test.
@@ -456,7 +463,6 @@ void main() {
           )
         else ...[
           syncEngineProvider.overrideWithValue(engine),
-          connectivityServiceProvider.overrideWithValue(_Wifi()),
           uploadForegroundServiceProvider.overrideWithValue(
             _NoForegroundService(),
           ),
@@ -1138,6 +1144,31 @@ void main() {
           expect(spy.processQueueCalls, 0);
         },
       );
+
+      test('on mobile data with Wi-Fi only, is saved on the phone only, from '
+          'the picker and from the details sheet', () async {
+        final recording = await seed(serverId: 'srv-1');
+        await storeStoryteller();
+        final spy = _SyncSpy();
+        final c = makeContainer(
+          isOnline: true,
+          connectivity: _MobileData(),
+          syncSpy: spy,
+        );
+        final notifier = notifierOf(c);
+
+        final picked = await notifier.setStoryteller(recording, leilani());
+        final saved = await notifier.saveDetails(
+          recording,
+          title: 'Story',
+          description: 'initial',
+          storyteller: leilani(),
+        );
+
+        expect(picked, RecordingMutationResult.savedLocallyOnly);
+        expect(saved, RecordingMutationResult.savedLocallyOnly);
+        expect(spy.processQueueCalls, 0);
+      });
 
       test('a details save sends the other edits and holds the link', () async {
         final recording = await seed(

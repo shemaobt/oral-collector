@@ -19,6 +19,7 @@ import '../../../project/presentation/notifiers/stats_notifier.dart';
 import '../../../storyteller/data/providers.dart' as storyteller_providers;
 import '../../../storyteller/domain/entities/storyteller.dart';
 import '../../../sync/data/pending_metadata_request.dart';
+import '../../../sync/data/providers.dart' as sync_providers;
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/recording_heal_companion.dart';
@@ -449,8 +450,8 @@ class RecordingDetailNotifier
               .read(storyteller_providers.localStorytellerRepositoryProvider)
               .sendableId(storytellerId);
     final unsent = storytellerId != null && sendable == null;
-    final isOnline = ref.read(syncNotifierProvider).isOnline;
     final waitsForStoryteller = unsent && hasServerId;
+    final heldBack = waitsForStoryteller && !await _canSendNow();
     if (waitsForStoryteller && await _isServerOnly(recording.id)) {
       return RecordingMutationResult.failed;
     }
@@ -473,7 +474,7 @@ class RecordingDetailNotifier
         return RecordingMutationResult.failed;
       }
     }
-    final saved = localOnly || (waitsForStoryteller && !isOnline)
+    final saved = localOnly || heldBack
         ? RecordingMutationResult.savedLocallyOnly
         : RecordingMutationResult.success;
 
@@ -492,7 +493,7 @@ class RecordingDetailNotifier
         if (_disposed) return saved;
       }
     }
-    if (waitsForStoryteller && isOnline) {
+    if (waitsForStoryteller && !heldBack) {
       unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
     }
     await load();
@@ -642,6 +643,15 @@ class RecordingDetailNotifier
         (tried?.contains(field) ?? false) || typed != (opened ?? '').trim();
     if (changed) tried?.add(field);
     return changed;
+  }
+
+  Future<bool> _canSendNow() async {
+    final sync = ref.read(syncNotifierProvider);
+    return sync.isOnline &&
+        (!sync.autoUploadWifiOnly ||
+            await ref
+                .read(sync_providers.connectivityServiceProvider)
+                .isOnWifi);
   }
 
   Future<bool> _isServerOnly(String id) async =>
