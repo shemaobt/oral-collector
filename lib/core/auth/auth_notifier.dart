@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show FileSystemException;
 
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter/services.dart';
@@ -292,7 +293,7 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<bool> _isFreshInstall() async {
     try {
       return !await ref.read(databaseFileExistsProvider)();
-    } catch (_) {
+    } on FileSystemException {
       return false;
     }
   }

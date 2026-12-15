@@ -16,4 +16,8 @@ QueryExecutor openConnection() {
   });
 }
 
-Future<bool> databaseFileExists() async => (await _databaseFile()).exists();
+Future<bool> databaseFileExists() async {
+  final file = await _databaseFile();
+  await file.parent.list().drain<void>();
+  return file.exists();
+}
