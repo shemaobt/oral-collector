@@ -62,6 +62,9 @@ class _RestartableNotifier extends _MutableRecordingSessionNotifier {
       );
 
   @override
+  Future<bool> askBeforeStart() async => true;
+
+  @override
   Future<bool> startRecording(
     String genreId,
     String subcategoryId, {
@@ -81,15 +84,8 @@ class _RefusingNotifier extends _RestartableNotifier {
   final bool Function() _allowed;
 
   @override
-  Future<bool> startRecording(
-    String genreId,
-    String subcategoryId, {
-    String? projectId,
-    String? genreName,
-    String? subcategoryName,
-    bool Function()? stillWanted,
-  }) async {
-    if (_allowed()) return super.startRecording(genreId, subcategoryId);
+  Future<bool> askBeforeStart() async {
+    if (_allowed()) return true;
     state = const RecordingState(microphoneRefused: true);
     return false;
   }
@@ -490,6 +486,8 @@ void main() {
     await tester.tap(find.text('Record again'));
     await tester.pump();
     await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('Pause'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
@@ -533,6 +531,8 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pump();
     await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('Pause'), findsOne);
     await tester.pumpWidget(const SizedBox());

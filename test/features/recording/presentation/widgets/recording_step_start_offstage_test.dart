@@ -27,6 +27,9 @@ class _StartSpy extends RecordingSessionNotifier {
       );
 
   @override
+  Future<bool> askBeforeStart() async => true;
+
+  @override
   Future<bool> startRecording(
     String genreId,
     String subcategoryId, {
@@ -86,6 +89,8 @@ Future<GlobalKey<NavigatorState>> _pushRecordingScreen(
       ),
     ),
   );
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(seconds: 4));
   await tester.pumpAndSettle();
   return navigator;
 }

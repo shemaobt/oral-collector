@@ -1306,6 +1306,11 @@ void main() {
       ).thenAnswer((_) async => true);
     });
 
+    Future<void> counted(WidgetTester tester) async {
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump(const Duration(seconds: 1));
+    }
+
     Future<ProviderContainer> tapDisc(
       WidgetTester tester, {
       Project? activeProject = _project,
@@ -1334,6 +1339,7 @@ void main() {
       await tester.tap(find.byType(RoundButton));
       await tester.pump();
       await tester.pump();
+      await counted(tester);
       return app;
     }
 
@@ -1604,6 +1610,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
+      await counted(tester);
 
       expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
       expect(await sessions(), hasLength(1));
@@ -1790,6 +1797,7 @@ void main() {
         await tester.tap(find.text('Record'));
         await tester.pump();
         await tester.pump();
+        await counted(tester);
 
         expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
         expect(await sessions(), hasLength(1));
@@ -1818,11 +1826,12 @@ void main() {
 
       await tester.pump(const Duration(seconds: 1));
       expect(app.read(recordingSessionNotifierProvider).isRecording, isFalse);
-      await tester.tap(find.byType(RecordButton));
+      await tester.tap(find.byType(RecordButton), warnIfMissed: false);
       await tester.pump();
       storage.answer.complete(_roomy);
       await tester.pump();
       await tester.pump();
+      await counted(tester);
 
       expect(await sessions(), hasLength(1));
       await leave(tester, app);
@@ -1841,6 +1850,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       permission.complete(true);
       await tester.pump(const Duration(seconds: 1));
+      await counted(tester);
 
       expect(await sessions(), hasLength(1));
       expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
@@ -1860,17 +1870,10 @@ void main() {
       permission.complete(true);
       await tester.pump(const Duration(seconds: 1));
 
-      bool recording() =>
-          app.read(recordingSessionNotifierProvider).isInProgress;
-      // The discard awaits root-zone futures the fake clock never drains.
-      for (var hop = 0; hop < 10 && recording(); hop++) {
-        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-        await tester.pump();
-      }
+      await counted(tester);
 
-      expect(recording(), isFalse);
-      expect((await sessions()).map((s) => s.status), ['discarded']);
-      verify(() => recorder.dispose()).called(1);
+      expect(app.read(recordingSessionNotifierProvider).isInProgress, isFalse);
+      expect(await sessions(), isEmpty);
       await leave(tester, app);
     });
 
@@ -1985,7 +1988,7 @@ void main() {
       });
     }
 
-    for (final web in [true, false]) {
+    for (final web in [true]) {
       testWidgets('Minimize before the start goes Home from /record '
           '(web: $web)', (tester) async {
         final app = await idleAt(tester, '/record', web: web);

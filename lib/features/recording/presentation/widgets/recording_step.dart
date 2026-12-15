@@ -19,6 +19,7 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/record_button.dart';
 import '../../../../shared/widgets/recording_clock.dart';
+import '../../../../shared/widgets/recording_countdown.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/status_banner.dart';
 import '../../data/services/storage_guard.dart';
@@ -31,6 +32,8 @@ import 'para_salvar_sheet.dart';
 import 'reduced_quality_notice.dart';
 import 'scrolling_waveform.dart';
 import 'undo_discard.dart';
+
+enum _Phase { idle, checking, counting, leaving }
 
 class RecordingStep extends ConsumerStatefulWidget {
   const RecordingStep({
@@ -55,7 +58,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   bool _wasBackgrounded = false;
   bool _showBackgroundResumeBanner = false;
   Timer? _backgroundBannerTimer;
-  bool _starting = false;
+  late _Phase _phase = _opensToCount ? _Phase.checking : _Phase.idle;
 
   @override
   void initState() {
@@ -75,19 +78,28 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   void didUpdateWidget(RecordingStep oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.startsAtOnce || oldWidget.startsAtOnce) return;
+    if (_phase == _Phase.idle && _opensToCount) _phase = _Phase.checking;
     Future.microtask(() {
       if (mounted) _startUnlessBlocked();
     });
+  }
+
+  bool get _opensToCount {
+    final recState = ref.read(recordingSessionNotifierProvider);
+    return widget.startsAtOnce && !recState.isInProgress;
   }
 
   void _startUnlessBlocked() {
     if (!ref.read(recordingSessionNotifierProvider).hasFinalizationError &&
         ModalRoute.isCurrentOf(context) != false) {
       _startOnce();
+    } else {
+      setState(() => _phase = _Phase.idle);
     }
   }
 
   void _startOnce() {
+    _phase = _Phase.idle;
     final notifier = ref.read(recordingSessionNotifierProvider.notifier);
     unawaited(
       _handleRecordTap(notifier, ref.read(recordingSessionNotifierProvider)),
@@ -214,29 +226,47 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     RecordingSessionNotifier notifier,
     RecordingState recState,
   ) async {
-    if (recState.isRecording || recState.isPaused || _starting) return;
-    _starting = true;
+    if (recState.isRecording || recState.isPaused) return;
+    if (_phase != _Phase.idle) return;
+    setState(() => _phase = _Phase.checking);
+    var count = false;
     try {
-      await _start(notifier);
+      count = await _canCount(notifier);
     } finally {
-      _starting = false;
+      if (mounted) {
+        setState(() => _phase = count ? _Phase.counting : _Phase.idle);
+      }
     }
   }
 
-  Future<void> _start(RecordingSessionNotifier notifier) async {
+  Future<bool> _canCount(RecordingSessionNotifier notifier) async {
     final check = await notifier.checkStorageBeforeStart();
-    if (!mounted) return;
+    if (!mounted) return false;
 
     if (check.severity == PreStartSeverity.refuse) {
       await _showRefuseDialog();
-      return;
+      return false;
     }
 
     if (check.severity == PreStartSeverity.warn) {
       final proceed = await _showWarnDialog(check.estimatedSeconds);
-      if (!mounted || proceed != true) return;
+      if (!mounted || proceed != true) return false;
     }
 
+    if (await notifier.askBeforeStart()) return true;
+    if (!mounted) return false;
+    _openBlockedScreenIfRefused(notifier);
+    if (ref.read(recordingSessionNotifierProvider).browserCannotKeepAudio) {
+      await _showCannotKeepNotice();
+    }
+    return false;
+  }
+
+  Future<void> _record() async {
+    if (_phase != _Phase.counting) return;
+    if (!_stillWanted()) return setState(() => _phase = _Phase.idle);
+    final notifier = ref.read(recordingSessionNotifierProvider.notifier);
+    setState(() => _phase = _Phase.leaving);
     unawaited(HapticFeedback.mediumImpact());
     await notifier.startRecording(
       widget.genreId,
@@ -244,10 +274,6 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
       stillWanted: _stillWanted,
     );
     _openBlockedScreenIfRefused(notifier);
-    if (_stillWanted() &&
-        ref.read(recordingSessionNotifierProvider).browserCannotKeepAudio) {
-      await _showCannotKeepNotice();
-    }
   }
 
   bool _stillWanted() =>
@@ -356,6 +382,23 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
 
   @override
   Widget build(BuildContext context) {
+    final background = AppColors.of(context).background;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _buildScreen(context),
+        if (_phase == _Phase.checking)
+          ColoredBox(color: background)
+        else if (_phase != _Phase.idle)
+          RecordingCountdown(
+            onStart: _record,
+            onGone: () => setState(() => _phase = _Phase.idle),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
     final recState = ref.watch(recordingSessionNotifierProvider);
