@@ -212,6 +212,7 @@ class RecordingDetailNotifier
           if (!_needsUserRefresh(current)) {
             state = state.copyWith(
               recording: entityShownTo(current, viewer),
+              heldOnPhone: true,
               isLoading: false,
               isRefreshing: true,
             );

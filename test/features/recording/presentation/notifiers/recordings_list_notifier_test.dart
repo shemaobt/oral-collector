@@ -859,7 +859,10 @@ void main() {
 
       expect(read(container).isRefreshing, isFalse);
       expect(read(container).fetchFailed, isTrue);
-      expect(read(container).recordings.map((r) => r.id), ['srv-1']);
+      expect(
+        read(container).recordings.map((r) => r.id),
+        unorderedEquals(['srv-1', 'l-1']),
+      );
     });
   });
 

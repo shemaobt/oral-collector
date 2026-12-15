@@ -428,7 +428,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _answered = question;
       state = state.copyWith(
         recordings: _withoutDeleted(
-          held ? state.recordings : local ?? state.recordings,
+          held ? _heldWithDevice(local) : local ?? state.recordings,
           gen,
         ),
         isLoading: false,
@@ -441,6 +441,19 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         searchAnswered: '',
       );
     }
+  }
+
+  List<LocalRecordingEntity> _heldWithDevice(
+    List<LocalRecordingEntity>? local,
+  ) {
+    final shown = {
+      for (final r in state.recordings) ...[r.id, ?r.serverId],
+    };
+    return [
+      ...state.recordings,
+      for (final r in local ?? const <LocalRecordingEntity>[])
+        if (!shown.contains(r.id) && !shown.contains(r.serverId)) r,
+    ]..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
   }
 
   bool get _onWeb => ref.read(isWebPlatformProvider);
