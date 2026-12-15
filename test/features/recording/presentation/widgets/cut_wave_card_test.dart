@@ -947,6 +947,20 @@ void main() {
       });
     }
 
+    testWidgets('a frame a second long moves the view at most 30 dp', (
+      tester,
+    ) async {
+      await pumpHosted(tester, marking: (start: at(60), end: at(75)));
+      await tester.tap(find.text('4×'));
+      await tester.pumpAndSettle();
+      final before = scrollPosition(tester).pixels;
+
+      final gesture = await holdEndDiscAtRightEdge(tester);
+
+      expect(scrollPosition(tester).pixels - before, inInclusiveRange(1, 30));
+      await gesture.up();
+    });
+
     testWidgets('a disc stopped by a bound stops the view too', (tester) async {
       await pumpHosted(tester, marking: (start: at(60), end: at(75)));
       await tester.tap(find.text('4×'));
