@@ -1086,6 +1086,119 @@ void main() {
       expect(api.lastUpdate['storytellerId'], 'st-9');
     });
 
+    group('a storyteller still on the phone', () {
+      const localId = 'stl_1795065034097_b202a0';
+      const sentId = '4c038139-9d2e-4f6a-b1c4-7e2f0a9d3b51';
+
+      Storyteller leilani() => Storyteller(
+        id: localId,
+        projectId: 'proj',
+        name: 'Leilani Kahale',
+        sex: StorytellerSex.female,
+        externalAcceptanceConfirmed: true,
+        createdAt: DateTime.utc(2026, 1, 1),
+      );
+
+      Future<void> storeStoryteller({String? sentAs}) async {
+        final storytellers = LocalStorytellerRepository(db);
+        await storytellers.insertLocal(leilani());
+        if (sentAs != null) await storytellers.markUploaded(localId, sentAs);
+      }
+
+      test('is never sent to the server, and the link waits', () async {
+        final recording = await seed(serverId: 'srv-1');
+        await storeStoryteller();
+        final api = _FakeApiRepo();
+        final spy = _SyncSpy();
+        final c = makeContainer(isOnline: true, api: api, syncSpy: spy);
+
+        final result = await notifierOf(c).setStoryteller(recording, leilani());
+
+        expect(result, RecordingMutationResult.success);
+        expect(api.updateCalls, 0);
+        final row = (await repo.getRecordingById(recordingId))!;
+        expect(row.storytellerId, localId);
+        expect(row.pendingMetadataJson, contains('storyteller'));
+        expect(spy.processQueueCalls, 1);
+      });
+
+      test(
+        'offline, is saved on the phone only and nothing is kicked',
+        () async {
+          final recording = await seed(serverId: 'srv-1');
+          await storeStoryteller();
+          final spy = _SyncSpy();
+          final c = makeContainer(syncSpy: spy);
+
+          final result = await notifierOf(
+            c,
+          ).setStoryteller(recording, leilani());
+
+          expect(result, RecordingMutationResult.savedLocallyOnly);
+          expect(spy.processQueueCalls, 0);
+        },
+      );
+
+      test('a details save sends the other edits and holds the link', () async {
+        final recording = await seed(
+          serverId: 'srv-1',
+          cleaningStatus: 'needs_cleaning',
+        );
+        await repo.markMetadataPending(recordingId, {
+          PendingMetadataField.cleaningStatus,
+        }, editedBy: 'u1');
+        await storeStoryteller();
+        final api = _FakeApiRepo();
+        final c = makeContainer(isOnline: true, api: api);
+
+        await notifierOf(c).saveDetails(
+          recording,
+          title: 'Story',
+          description: 'a fresh note',
+          storyteller: leilani(),
+        );
+
+        expect(api.lastUpdate['cleaningStatus'], 'needs_cleaning');
+        expect(api.lastUpdate['storytellerId'], isNull);
+        final row = (await repo.getRecordingById(recordingId))!;
+        expect(row.storytellerId, localId);
+        expect(row.pendingMetadataJson, contains('storyteller'));
+      });
+
+      test(
+        'on a recording only the server has, fails and sends nothing',
+        () async {
+          final recording = await seed(serverId: 'srv-1');
+          await repo.deleteRecording(recordingId);
+          await storeStoryteller();
+          final api = _FakeApiRepo();
+          final c = makeContainer(isOnline: true, api: api);
+
+          final result = await notifierOf(
+            c,
+          ).setStoryteller(recording, leilani());
+
+          expect(result, RecordingMutationResult.failed);
+          expect(api.updateCalls, 0);
+        },
+      );
+
+      test('once sent, goes up with its real id', () async {
+        final recording = await seed(serverId: 'srv-1');
+        await storeStoryteller(sentAs: sentId);
+        final api = _FakeApiRepo();
+        final c = makeContainer(isOnline: true, api: api);
+
+        await notifierOf(c).setStoryteller(recording, leilani());
+
+        expect(api.lastUpdate['storytellerId'], sentId);
+        expect(
+          (await repo.getRecordingById(recordingId))!.storytellerId,
+          sentId,
+        );
+      });
+    });
+
     test('clears the storyteller id when deselected', () async {
       final recording = await seed(storytellerId: 'st-1');
       final c = makeContainer();

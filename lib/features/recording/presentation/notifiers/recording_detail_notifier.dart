@@ -443,14 +443,26 @@ class RecordingDetailNotifier
     final hasServerId =
         recording.serverId != null && recording.serverId!.isNotEmpty;
 
+    final sendable = storytellerId == null
+        ? null
+        : await ref
+              .read(storyteller_providers.localStorytellerRepositoryProvider)
+              .sendableId(storytellerId);
+    final unsent = storytellerId != null && sendable == null;
+    final isOnline = ref.read(syncNotifierProvider).isOnline;
+    final waitsForStoryteller = unsent && hasServerId;
+    if (waitsForStoryteller && await _isServerOnly(recording.id)) {
+      return RecordingMutationResult.failed;
+    }
+
     List<ReviewFlag>? serverFlags;
     var localOnly = false;
-    if (kIsWeb || hasServerId) {
+    if ((kIsWeb || hasServerId) && !unsent) {
       final write = await _pushMetadata(
         recording.serverId ?? recording.id,
         // An empty id asks for "no storyteller"; a null would be omitted and
         // leave the server's copy standing.
-        UpdateRecordingRequest(storytellerId: storytellerId ?? ''),
+        UpdateRecordingRequest(storytellerId: sendable ?? ''),
       );
       final refusal = _refusal(write.status);
       if (refusal != null) return refusal;
@@ -461,14 +473,14 @@ class RecordingDetailNotifier
         return RecordingMutationResult.failed;
       }
     }
-    final saved = localOnly
+    final saved = localOnly || (waitsForStoryteller && !isOnline)
         ? RecordingMutationResult.savedLocallyOnly
         : RecordingMutationResult.success;
 
     if (!kIsWeb) {
       await _localRepo.setStoryteller(
         recording.id,
-        storytellerId: storytellerId,
+        storytellerId: sendable ?? storytellerId,
       );
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
@@ -476,9 +488,12 @@ class RecordingDetailNotifier
       if (hasServerId) {
         await _settleOutbox(recording.id, const {
           PendingMetadataField.storyteller,
-        }, owed: localOnly);
+        }, owed: localOnly || waitsForStoryteller);
         if (_disposed) return saved;
       }
+    }
+    if (waitsForStoryteller && isOnline) {
+      unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
     }
     await load();
     return saved;
@@ -675,10 +690,16 @@ class RecordingDetailNotifier
       return RecordingMutationResult.savedLocallyOnly;
     }
     final row = (await _localRepo.getRecordingById(id))!;
+    final (row: sendRow, :fields) = await readyToSend(
+      row,
+      owed,
+      ref.read(storyteller_providers.localStorytellerRepositoryProvider),
+    );
+    if (fields.isEmpty) return null;
     try {
       final outcome = await _apiRepo.updateRecording(
         serverId,
-        buildPendingMetadataRequest(row, owed),
+        buildPendingMetadataRequest(sendRow, fields),
       );
       if (_disposed) return null;
       if (!outcome.success) {
@@ -687,7 +708,7 @@ class RecordingDetailNotifier
       }
       await _localRepo.clearPushedMetadataFields(
         id,
-        owed.difference({PendingMetadataField.audio}),
+        fields.difference({PendingMetadataField.audio}),
         row,
       );
       await _storeReviewFlags(id, outcome.reviewFlags);

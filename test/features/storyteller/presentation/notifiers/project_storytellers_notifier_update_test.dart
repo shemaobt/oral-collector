@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/database/app_database.dart';
+import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/storyteller/data/providers.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
@@ -54,6 +55,9 @@ void main() {
       overrides: [
         storytellerApiRepositoryProvider.overrideWithValue(api),
         localStorytellerRepositoryProvider.overrideWithValue(storytellers),
+        localRecordingRepositoryProvider.overrideWithValue(
+          LocalRecordingRepository(db),
+        ),
         syncNotifierProvider.overrideWith(() => sync),
       ],
     );
@@ -136,6 +140,71 @@ void main() {
       'Leilani Kahale',
       reason: 'the card read «Unknown storyteller» until the next refresh',
     );
+  });
+
+  group('a storyteller the phone just sent', () {
+    setUp(() {
+      when(
+        () => api.update(
+          leilaniServerId,
+          name: any(named: 'name'),
+          sex: any(named: 'sex'),
+          age: any(named: 'age'),
+          location: any(named: 'location'),
+          dialect: any(named: 'dialect'),
+        ),
+      ).thenAnswer(
+        (_) async => storyteller(leilaniServerId, 'Leilani Kahale-Ito'),
+      );
+    });
+
+    Future<void> editLeilani() async {
+      final notifier = container.read(
+        projectStorytellersNotifierProvider.notifier,
+      );
+      await notifier.fetch('proj-1');
+      sync.comeOnline();
+      await notifier.update(temporaryId, name: 'Leilani Kahale-Ito');
+    }
+
+    test('is edited under its server id and shows once', () async {
+      await editLeilani();
+
+      final stored = await storytellers.getByProject('proj-1', null);
+      expect(
+        stored.where((s) => s.name.startsWith('Leilani')).map((s) => s.name),
+        ['Leilani Kahale-Ito'],
+      );
+      expect(await storytellers.getRowById(temporaryId), isNull);
+      expect(
+        container
+            .read(projectStorytellersNotifierProvider)
+            .storytellers
+            .where((s) => s.name.startsWith('Leilani')),
+        hasLength(1),
+      );
+    });
+
+    test('keeps the recordings that named it', () async {
+      final recordings = LocalRecordingRepository(db);
+      await recordings.insertRecording(
+        LocalRecordingsCompanion(
+          id: const Value('ruth-1-4'),
+          projectId: const Value('proj-1'),
+          genreId: const Value('g-1'),
+          title: const Value('Ruth: the sons marry'),
+          localFilePath: const Value('/recordings/ruth-1-4.m4a'),
+          storytellerId: const Value(temporaryId),
+          recordedAt: Value(DateTime(2026, 11, 18)),
+        ),
+      );
+
+      await editLeilani();
+
+      final recording = await recordings.getRecordingById('ruth-1-4');
+      final shown = await storytellers.getById(recording!.storytellerId!);
+      expect(shown?.name, 'Leilani Kahale-Ito');
+    });
   });
 
   test('a storyteller created on the phone and not yet uploaded still waits '
