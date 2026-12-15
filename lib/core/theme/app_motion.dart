@@ -16,6 +16,9 @@ abstract final class MotionScale {
   static const double pressScale = 0.95;
   static const double tabLeaveScale = 1.03;
   static const double tabEnterScale = 0.94;
+  static const double countEnterScale = 0.6;
+  static const double countLeaveScale = 0.45;
+  static const double countRise = 90;
   static const Duration pressIn = Duration(milliseconds: 120);
   static const Duration pressOut = Duration(milliseconds: 320);
   static const Curve pressBack = Cubic(.2, 1.9, .4, 1);

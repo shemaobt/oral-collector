@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/context_tokens.dart';
 import 'brush_number.dart';
 
@@ -13,7 +14,7 @@ class RecordingCountdown extends StatefulWidget {
     required this.onGone,
   });
 
-  final VoidCallback onStart;
+  final Future<bool> Function() onStart;
   final VoidCallback onGone;
 
   @override
@@ -21,14 +22,12 @@ class RecordingCountdown extends StatefulWidget {
 }
 
 class _RecordingCountdownState extends State<RecordingCountdown>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   static const _second = Duration(seconds: 1);
   static const _numberHeight = 240.0;
 
-  late final AnimationController _leave = AnimationController(vsync: this)
-    ..addStatusListener((status) {
-      if (status == AnimationStatus.completed) widget.onGone();
-    });
+  late final AnimationController _rise = AnimationController(vsync: this);
+  late final AnimationController _reveal = AnimationController(vsync: this);
   late Timer _tick;
   int _number = 3;
 
@@ -40,19 +39,27 @@ class _RecordingCountdownState extends State<RecordingCountdown>
 
   void _next() {
     if (_number == 1) {
-      widget.onStart();
-      _leave.duration = context.motion.slow;
-      unawaited(_leave.forward());
+      unawaited(_leave());
       return;
     }
     setState(() => _number--);
     _tick = Timer(_second, _next);
   }
 
+  Future<void> _leave() async {
+    _rise.duration = _reveal.duration = context.motion.slow;
+    final risen = _rise.forward();
+    final started = await widget.onStart();
+    if (!mounted) return;
+    if (started) await Future.wait([risen, _reveal.forward()]);
+    if (mounted) widget.onGone();
+  }
+
   @override
   void dispose() {
     _tick.cancel();
-    _leave.dispose();
+    _rise.dispose();
+    _reveal.dispose();
     super.dispose();
   }
 
@@ -60,24 +67,46 @@ class _RecordingCountdownState extends State<RecordingCountdown>
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final motion = context.motion;
-    final number = BrushNumber(
-      '$_number',
-      key: ValueKey(_number),
-      height: _numberHeight,
-      color: colors.count,
+    final current = ValueKey(_number);
+    final number = TweenAnimationBuilder<double>(
+      key: current,
+      tween: Tween(begin: 0, end: 1),
+      duration: motion.base,
+      curve: motion.enter,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.scale(
+          scale:
+              MotionScale.countEnterScale +
+              (1 - MotionScale.countEnterScale) * t,
+          child: child,
+        ),
+      ),
+      child: BrushNumber(
+        '$_number',
+        height: _numberHeight,
+        color: colors.count,
+      ),
     );
     return AnimatedBuilder(
-      animation: _leave,
+      animation: Listenable.merge([_rise, _reveal]),
       builder: (context, child) {
-        final gone = motion.leave.transform(_leave.value);
+        final risen = motion.enter.transform(_rise.value);
+        final revealed = motion.leave.transform(_reveal.value);
         return Opacity(
-          opacity: 1 - gone,
+          opacity: 1 - revealed,
           child: ColoredBox(
             color: colors.background,
             child: Center(
-              child: Transform.translate(
-                offset: Offset(0, -motion.rise * gone),
-                child: child,
+              child: Opacity(
+                opacity: 1 - risen,
+                child: Transform.translate(
+                  offset: Offset(0, -MotionScale.countRise * risen),
+                  child: Transform.scale(
+                    scale: 1 - (1 - MotionScale.countLeaveScale) * risen,
+                    child: child,
+                  ),
+                ),
               ),
             ),
           ),
@@ -86,19 +115,13 @@ class _RecordingCountdownState extends State<RecordingCountdown>
       child: Semantics(
         liveRegion: true,
         child: AnimatedSwitcher(
-          duration: motion.base,
+          duration: Duration.zero,
           reverseDuration: motion.fast,
-          switchInCurve: motion.enter,
           switchOutCurve: motion.leave,
-          transitionBuilder: (child, animation) => child.key == number.key
-              ? FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(
-                    scale: Tween(begin: 0.6, end: 1.0).animate(animation),
-                    child: child,
-                  ),
-                )
-              : FadeTransition(opacity: animation, child: child),
+          transitionBuilder: (child, animation) => ExcludeSemantics(
+            excluding: child.key != current,
+            child: FadeTransition(opacity: animation, child: child),
+          ),
           child: number,
         ),
       ),
