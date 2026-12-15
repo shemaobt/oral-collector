@@ -217,7 +217,8 @@ void main() {
       );
     });
 
-    test('moveCategory owes the category it moved', () async {
+    test('moveCategory owes the category it moved, not the second '
+        'classification it left alone', () async {
       final recording = await seed();
       final c = makeContainer();
 
@@ -229,7 +230,6 @@ void main() {
       expect(await owed(), {
         PendingMetadataField.genre,
         PendingMetadataField.subcategory,
-        PendingMetadataField.secondary,
       });
     });
 
@@ -252,11 +252,11 @@ void main() {
         PendingMetadataField.genre,
         PendingMetadataField.subcategory,
         PendingMetadataField.register,
-        PendingMetadataField.secondary,
       });
     });
 
-    test('classify owes the whole classification it wrote', () async {
+    test('classify owes the classification it wrote, not the second one it '
+        'left alone', () async {
       final recording = await seed();
       final c = makeContainer();
 
@@ -273,7 +273,6 @@ void main() {
         PendingMetadataField.genre,
         PendingMetadataField.subcategory,
         PendingMetadataField.register,
-        PendingMetadataField.secondary,
       });
     });
 
@@ -295,7 +294,6 @@ void main() {
         PendingMetadataField.genre,
         PendingMetadataField.subcategory,
         PendingMetadataField.register,
-        PendingMetadataField.secondary,
       });
     });
 

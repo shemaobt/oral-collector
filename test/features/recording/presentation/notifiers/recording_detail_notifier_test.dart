@@ -393,6 +393,7 @@ void main() {
     String? subcategoryId = 'sub-1',
     String? registerId = 'reg-1',
     String? secondaryGenreId,
+    String? secondarySubcategoryId,
     String? secondaryRegisterId,
     String? storytellerId,
     String? serverId,
@@ -414,6 +415,7 @@ void main() {
         subcategoryId: Value(subcategoryId),
         registerId: Value(registerId),
         secondaryGenreId: Value(secondaryGenreId),
+        secondarySubcategoryId: Value(secondarySubcategoryId),
         secondaryRegisterId: Value(secondaryRegisterId),
         storytellerId: Value(storytellerId),
         userId: Value(userId),
@@ -1981,6 +1983,7 @@ void main() {
       final recording = await seed(
         registerId: 'casual',
         secondaryGenreId: 'genre-1',
+        secondarySubcategoryId: 'sub-1',
         secondaryRegisterId: 'formal',
         uploadStatus: 'verified',
         serverId: 'srv-1',
@@ -2070,7 +2073,11 @@ void main() {
       );
       expect(
         (api.lastUpdate['registerId'], api.lastUpdate['secondaryGenreId']),
-        (null, 'genre-3'),
+        (null, null),
+      );
+      expect(
+        (await repo.getRecordingById(recordingId))!.secondaryGenreId,
+        'genre-3',
       );
 
       await notifierOf(c).saveClassification(
@@ -2110,6 +2117,33 @@ void main() {
   });
 
   group('classify', () {
+    test('does not send the second classification the person left alone, '
+        'which the server may hold newer', () async {
+      final recording = await seed(
+        serverId: 'srv-1',
+        secondaryGenreId: 'sg-stale',
+        secondaryRegisterId: 'sr-stale',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+
+      await notifierOf(c).classify(
+        recording,
+        const ClassifyResult(
+          genreId: 'genre-2',
+          subcategoryId: 'sub-2',
+          secondaryGenreId: 'sg-stale',
+          secondaryRegisterId: 'sr-stale',
+        ),
+      );
+
+      expect(api.lastBody['genre_id'], 'genre-2');
+      expect(
+        api.lastBody.keys.where((k) => k.startsWith('secondary_')),
+        isEmpty,
+      );
+    });
+
     test('a genre without a kind sends the no-kind sentinel', () async {
       final recording = await seed(subcategoryId: 'sub-1', serverId: 'srv-1');
       final api = _FakeApiRepo();

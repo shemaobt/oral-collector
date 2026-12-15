@@ -906,15 +906,27 @@ class RecordingDetailNotifier
     LocalRecordingEntity recording,
     MoveCategoryResult result,
   ) async {
+    final secondaryChanged = result.clearSecondary
+        ? _hasSecondary(recording)
+        : _secondaryOf(recording) !=
+              (
+                result.secondaryGenreId,
+                result.secondarySubcategoryId,
+                result.secondaryRegisterId,
+              );
     final write = await _pushMetadata(
       recording.serverId ?? recording.id,
       UpdateRecordingRequest(
         genreId: result.genreId,
         subcategoryId: result.subcategoryId ?? kUnclassifiedSubcategoryId,
         registerId: result.registerId,
-        secondaryGenreId: result.secondaryGenreId,
-        secondarySubcategoryId: result.secondarySubcategoryId,
-        secondaryRegisterId: result.secondaryRegisterId,
+        secondaryGenreId: secondaryChanged ? result.secondaryGenreId : null,
+        secondarySubcategoryId: secondaryChanged
+            ? result.secondarySubcategoryId
+            : null,
+        secondaryRegisterId: secondaryChanged
+            ? result.secondaryRegisterId
+            : null,
         clearSecondary: result.clearSecondary,
       ),
     );
@@ -953,7 +965,7 @@ class RecordingDetailNotifier
           PendingMetadataField.genre,
           PendingMetadataField.subcategory,
           if (result.registerId != null) PendingMetadataField.register,
-          PendingMetadataField.secondary,
+          if (secondaryChanged) PendingMetadataField.secondary,
         }, owed: localOnly);
         if (_disposed) return saved;
       }
@@ -1007,6 +1019,13 @@ class RecordingDetailNotifier
         result.secondaryRegisterId == null &&
         (recording.secondaryGenreId != null ||
             recording.secondaryRegisterId != null);
+    final secondaryChanged =
+        _secondaryOf(recording) !=
+        (
+          result.secondaryGenreId,
+          result.secondarySubcategoryId,
+          result.secondaryRegisterId,
+        );
 
     // The gate stays `hasServerId`, not uploadStatus: a recording the server
     // has never seen owes it nothing, so skipping the call is not a fallback
@@ -1020,9 +1039,13 @@ class RecordingDetailNotifier
           genreId: result.genreId,
           subcategoryId: result.subcategoryId ?? kUnclassifiedSubcategoryId,
           registerId: result.registerId,
-          secondaryGenreId: result.secondaryGenreId,
-          secondarySubcategoryId: result.secondarySubcategoryId,
-          secondaryRegisterId: result.secondaryRegisterId,
+          secondaryGenreId: secondaryChanged ? result.secondaryGenreId : null,
+          secondarySubcategoryId: secondaryChanged
+              ? result.secondarySubcategoryId
+              : null,
+          secondaryRegisterId: secondaryChanged
+              ? result.secondaryRegisterId
+              : null,
           clearSecondary: clearSecondary,
         ),
       );
@@ -1052,11 +1075,11 @@ class RecordingDetailNotifier
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
       if (_disposed) return saved;
-      const classification = {
+      final classification = {
         PendingMetadataField.genre,
         PendingMetadataField.subcategory,
         PendingMetadataField.register,
-        PendingMetadataField.secondary,
+        if (secondaryChanged) PendingMetadataField.secondary,
       };
       if (hasServerId) {
         await _settleOutbox(recording.id, classification, owed: localOnly);
@@ -1085,6 +1108,17 @@ class RecordingDetailNotifier
     await load();
     return saved;
   }
+
+  static (String?, String?, String?) _secondaryOf(
+    LocalRecordingEntity recording,
+  ) => (
+    recording.secondaryGenreId,
+    recording.secondarySubcategoryId,
+    recording.secondaryRegisterId,
+  );
+
+  static bool _hasSecondary(LocalRecordingEntity recording) =>
+      _secondaryOf(recording) != (null, null, null);
 
   /// Persists (or clears, when [values] is null) the secondary classification.
   Future<void> _secondaryWrites = Future.value();
