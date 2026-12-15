@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:oral_collector/core/platform/ffmpeg_ops.dart';
+
 Future<bool> runSystemFFmpeg(String command) async {
   final result = await Process.run('sh', [
     '-c',
@@ -8,10 +10,15 @@ Future<bool> runSystemFFmpeg(String command) async {
   return result.exitCode == 0;
 }
 
-Future<void> writeToneM4a(String path, {required int seconds}) async {
+Future<void> writeToneM4a(
+  String path, {
+  required int seconds,
+  int sampleRate = 16000,
+  int channels = 1,
+}) async {
   final ok = await runSystemFFmpeg(
     '-y -f lavfi -i "sine=frequency=440:duration=$seconds" '
-    '-ac 1 -ar 16000 -c:a aac -b:a 128k "$path"',
+    '-ac $channels -ar $sampleRate -c:a aac -b:a 128k "$path"',
   );
   if (!ok) throw StateError('could not generate $path');
 }
@@ -83,4 +90,39 @@ Future<int> largestFrameBytes(String path) async {
       .map((line) => int.tryParse(line.split(',').first.trim()))
       .whereType<int>()
       .reduce((a, b) => a > b ? a : b);
+}
+
+Future<AudioFormat?> readSystemAudioFormat(String path) async {
+  final result = await Process.run('ffprobe', [
+    '-v',
+    'error',
+    '-select_streams',
+    'a:0',
+    '-show_entries',
+    'stream=sample_rate,channels',
+    '-of',
+    'csv=p=0',
+    path,
+  ]);
+  final fields = (result.stdout as String).trim().split(',');
+  if (result.exitCode != 0 || fields.length < 2) return null;
+  final sampleRate = int.tryParse(fields[0]);
+  final channels = int.tryParse(fields[1]);
+  if (sampleRate == null || channels == null) return null;
+  return AudioFormat(sampleRate: sampleRate, channels: channels);
+}
+
+Future<int> measuredBitRate(String path) async {
+  final result = await Process.run('ffprobe', [
+    '-v',
+    'error',
+    '-select_streams',
+    'a:0',
+    '-show_entries',
+    'stream=bit_rate',
+    '-of',
+    'csv=p=0',
+    path,
+  ]);
+  return int.parse((result.stdout as String).trim());
 }

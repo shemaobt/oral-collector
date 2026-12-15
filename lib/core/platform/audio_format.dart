@@ -14,3 +14,9 @@ class AudioFormat {
 }
 
 typedef AudioFormatReader = Future<AudioFormat?> Function(String path);
+
+Future<int> readAacBitRate(String path, AudioFormatReader readFormat) async {
+  final format = await readFormat(path);
+  if (format == null) throw Exception('Could not read the audio of $path');
+  return format.aacBitRate;
+}

@@ -5,9 +5,15 @@
 /// directory are all injected here.
 library;
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/platform/ffmpeg_ops.dart';
+import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/joined_audio_exporter.dart';
 import 'package:oral_collector/features/recording/data/services/local_segment_exporter.dart';
+
+import '../../../../support/system_ffmpeg.dart';
 
 void main() {
   final fixedNow = DateTime.fromMillisecondsSinceEpoch(1700000000000);
@@ -39,13 +45,14 @@ void main() {
         fileLength: (_) async => 4242,
         clock: () => fixedNow,
         documentsDirectoryPath: () async => '/docs',
+        readFormat: _appRecording,
       );
 
       expect(commands, hasLength(1));
       expect(
         commands.single,
         '-y -i "/audio/in.m4a" -af "volume=3.00dB" '
-        '-c:a aac -b:a 128k "/docs/split_${ts}_0.m4a"',
+        '-c:a aac -b:a 56000 "/docs/split_${ts}_0.m4a"',
       );
       expect(specs, hasLength(1));
       final s = specs.single;
@@ -89,13 +96,14 @@ void main() {
         fileLength: (_) async => 100,
         clock: () => fixedNow,
         documentsDirectoryPath: () async => '/docs',
+        readFormat: _appRecording,
       );
 
       expect(commands, [
         '-y -i "/audio/in.m4a" -ss 0.0 -to 5.5 -af "volume=-2.00dB" '
-            '-c:a aac -b:a 128k "/docs/split_${ts}_0.m4a"',
+            '-c:a aac -b:a 56000 "/docs/split_${ts}_0.m4a"',
         '-y -i "/audio/in.m4a" -ss 5.5 -to 10.0 -af "volume=-2.00dB" '
-            '-c:a aac -b:a 128k "/docs/split_${ts}_1.m4a"',
+            '-c:a aac -b:a 56000 "/docs/split_${ts}_1.m4a"',
       ]);
       expect(specs.map((s) => s.title), ['Tale', 'Tale']);
       expect(specs[0].subcategoryOverride, 'sub1');
@@ -124,6 +132,7 @@ void main() {
           fileLength: (_) async => 100,
           clock: () => fixedNow,
           documentsDirectoryPath: () async => '/docs',
+          readFormat: _appRecording,
         );
 
         expect(specs.map((s) => s.title), [
@@ -154,6 +163,7 @@ void main() {
         fileLength: (_) async => 1,
         clock: () => fixedNow,
         documentsDirectoryPath: () async => '/docs',
+        readFormat: _appRecording,
       );
 
       expect(
@@ -187,6 +197,7 @@ void main() {
         fileLength: (_) async => 1,
         clock: () => fixedNow,
         documentsDirectoryPath: () async => '/docs',
+        readFormat: _appRecording,
       );
 
       expect(
@@ -195,7 +206,7 @@ void main() {
         '[0:a]atrim=start=0.0:end=30.0,asetpts=PTS-STARTPTS[k0];'
         '[0:a]atrim=start=50.0:end=90.0,asetpts=PTS-STARTPTS[k1];'
         '[k0][k1]concat=n=2:v=0:a=1[out]" -map "[out]" '
-        '-c:a aac -b:a 128k "/docs/split_${ts}_0.m4a"',
+        '-c:a aac -b:a 56000 "/docs/split_${ts}_0.m4a"',
       );
       expect(specs.single.durationSeconds, 70.0);
     });
@@ -244,9 +255,164 @@ void main() {
           fileLength: (_) async => 1,
           clock: () => fixedNow,
           documentsDirectoryPath: () async => '/docs',
+          readFormat: _appRecording,
         ),
         throwsException,
       );
     });
   });
+
+  group('the files an edit writes', () {
+    late Directory dir;
+    late String recording;
+
+    setUp(() async {
+      dir = Directory.systemTemp.createTempSync('local_segment_exporter_');
+      final voice = '${dir.path}/voice.wav';
+      recording = '${dir.path}/voice.m4a';
+      await writeLoudVoice(voice, seconds: 20);
+      await compressToM4a(voice, recording, runner: runSystemFFmpeg);
+    });
+
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    Future<List<SplitSegmentSpec>> export(
+      String source,
+      List<SegmentExportSpec> segments, {
+      double gainDb = 0,
+      bool boostOnly = false,
+      AudioFormatReader readFormat = readSystemAudioFormat,
+    }) => exportLocalSegments(
+      ExportLocalSegmentsRequest(
+        sourceFilePath: source,
+        segments: segments,
+        gainDb: gainDb,
+        boostOnly: boostOnly,
+        originalTitle: 'X',
+        parentGenreId: 'g',
+      ),
+      runner: runSystemFFmpeg,
+      documentsDirectoryPath: () async => dir.path,
+      readFormat: readFormat,
+    );
+
+    Future<void> expectPlaysToTheEnd(SplitSegmentSpec part) async {
+      expect(
+        await largestFrameBytes(part.localFilePath),
+        lessThanOrEqualTo(768),
+      );
+      expect(
+        await measuredDurationSeconds(part.localFilePath),
+        closeTo(part.durationSeconds, 0.064),
+      );
+    }
+
+    test('a recording made louder plays to its end on an iPhone', () async {
+      final parts = await export(
+        recording,
+        const [SegmentExportSpec(startSeconds: 0, endSeconds: 20)],
+        gainDb: 6,
+        boostOnly: true,
+      );
+
+      await expectPlaysToTheEnd(parts.single);
+    });
+
+    test('a recording with a stretch taken out plays to its end on an '
+        'iPhone', () async {
+      final parts = await export(recording, const [
+        SegmentExportSpec(
+          startSeconds: 0,
+          endSeconds: 20,
+          removed: [KeptRange(startSeconds: 5, endSeconds: 9)],
+        ),
+      ], gainDb: 6);
+
+      await expectPlaysToTheEnd(parts.single);
+    });
+
+    test('a cut shorter than a second plays to its end on an iPhone', () async {
+      final parts = await export(recording, const [
+        SegmentExportSpec(startSeconds: 3, endSeconds: 3.6),
+      ]);
+
+      await expectPlaysToTheEnd(parts.single);
+    });
+
+    test(
+      'the louder parts of a split play to their end on an iPhone',
+      () async {
+        final parts = await export(recording, const [
+          SegmentExportSpec(startSeconds: 0, endSeconds: 8),
+          SegmentExportSpec(startSeconds: 8, endSeconds: 20),
+        ], gainDb: 6);
+
+        for (final part in parts) {
+          await expectPlaysToTheEnd(part);
+        }
+      },
+    );
+
+    test('an imported 44.1 kHz stereo file made louder keeps its sampling '
+        'rate, its channels and its quality', () async {
+      final imported = '${dir.path}/imported.m4a';
+      await writeToneM4a(imported, seconds: 10, sampleRate: 44100, channels: 2);
+
+      final parts = await export(
+        imported,
+        const [SegmentExportSpec(startSeconds: 0, endSeconds: 10)],
+        gainDb: 6,
+        boostOnly: true,
+      );
+
+      expect(
+        await largestFrameBytes(parts.single.localFilePath),
+        lessThanOrEqualTo(768 * 2),
+      );
+      final written = await readSystemAudioFormat(parts.single.localFilePath);
+      expect(written?.sampleRate, 44100);
+      expect(written?.channels, 2);
+      expect(
+        await measuredBitRate(parts.single.localFilePath),
+        closeTo(128000, 16000),
+      );
+      expect(
+        await measuredDurationSeconds(parts.single.localFilePath),
+        closeTo(10, 0.064),
+      );
+    });
+
+    test('an edit whose source cannot be read writes nothing', () async {
+      final before = dir.listSync().map((f) => f.path).toSet();
+
+      await expectLater(
+        export(
+          recording,
+          const [SegmentExportSpec(startSeconds: 0, endSeconds: 20)],
+          gainDb: 6,
+          boostOnly: true,
+          readFormat: _unreadable,
+        ),
+        throwsException,
+      );
+      expect(dir.listSync().map((f) => f.path).toSet(), before);
+    });
+
+    test('a plain cut still works when the source cannot be read', () async {
+      final parts = await export(recording, const [
+        SegmentExportSpec(startSeconds: 0, endSeconds: 8),
+        SegmentExportSpec(startSeconds: 8, endSeconds: 20),
+      ], readFormat: _unreadable);
+
+      expect(
+        await measuredDurationSeconds(parts.last.localFilePath),
+        closeTo(12, 0.25),
+      );
+    });
+  });
 }
+
+Future<AudioFormat?> _appRecording(String _) async =>
+    const AudioFormat(sampleRate: 16000, channels: 1);
+
+Future<AudioFormat?> _unreadable(String _) async => null;
