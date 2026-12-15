@@ -80,6 +80,10 @@ class _UploadStopped {
   const _UploadStopped();
 }
 
+class _SenderLeft {
+  const _SenderLeft();
+}
+
 class SyncEngineImpl implements SyncEngine {
   static final _log = Logger('SyncEngine');
 
@@ -338,6 +342,10 @@ class SyncEngineImpl implements SyncEngine {
   @override
   void stopUpload(String recordingId) => _attempts.remove(recordingId);
 
+  void _throwIfSenderLeft(String sender) {
+    if (sender != _signedInUserId()) throw const _SenderLeft();
+  }
+
   void _throwIfStopped(String id, Object attempt) {
     if (!identical(_attempts[id], attempt)) throw const _UploadStopped();
   }
@@ -373,6 +381,9 @@ class SyncEngineImpl implements SyncEngine {
         onNameAnswered: onNameAnswered,
       );
     } on _UploadStopped {
+      return _UploadOutcome.skipped;
+    } on _SenderLeft {
+      await _putBack(queued);
       return _UploadOutcome.skipped;
     } finally {
       if (identical(_attempts[id], attempt)) _attempts.remove(id);
@@ -517,7 +528,7 @@ class SyncEngineImpl implements SyncEngine {
         onNameAnswered();
       }
 
-      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
+      _throwIfSenderLeft(sender);
       final uploadResult = await _uploadService.upload(
         recordingId: id,
         serverId: serverId,
@@ -539,7 +550,7 @@ class SyncEngineImpl implements SyncEngine {
 
       if (!uploadResult.success) throw uploadResult.failure;
 
-      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
+      _throwIfSenderLeft(sender);
       final confirmBody = <String, dynamic>{};
       if (uploadResult.clientCrc32c != null) {
         confirmBody['crc32c'] = uploadResult.clientCrc32c;
@@ -644,7 +655,7 @@ class SyncEngineImpl implements SyncEngine {
     var title = recording.title;
     for (var refusals = 1; ; refusals++) {
       body['title'] = title;
-      final response = await _postCreate(recording, body, attempt);
+      final response = await _postCreate(recording, body, attempt, sender);
       if (response.statusCode != 409) {
         final data = decodeObject(response);
         if (response.statusCode == 200) {
@@ -671,7 +682,9 @@ class SyncEngineImpl implements SyncEngine {
           recordedAt: recording.recordedAt,
           fileSizeBytes: recording.fileSizeBytes,
         ),
+        beforeEach: () => _throwIfSenderLeft(sender),
       );
+      _throwIfSenderLeft(sender);
       _throwIfStopped(recording.id, attempt);
       if (own != null &&
           await _recordingRepo.getRecordingByServerId(own.id) == null) {
@@ -716,9 +729,11 @@ class SyncEngineImpl implements SyncEngine {
     LocalRecording recording,
     Map<String, dynamic> body,
     Object attempt,
+    String sender,
   ) async {
     Future<http.Response> post() async {
       _throwIfStopped(recording.id, attempt);
+      _throwIfSenderLeft(sender);
       try {
         return await _client
             .post('/api/oc/recordings', body: body)
@@ -732,7 +747,11 @@ class SyncEngineImpl implements SyncEngine {
     final storytellerId = body['storyteller_id'];
     if (response.statusCode != 404 ||
         storytellerId is! String ||
-        await _projectHasStoryteller(recording.projectId, storytellerId)) {
+        await _projectHasStoryteller(
+          recording.projectId,
+          storytellerId,
+          sender,
+        )) {
       return response;
     }
     await _recordingRepo.dropStoryteller(recording.id, {
@@ -743,7 +762,12 @@ class SyncEngineImpl implements SyncEngine {
     return post();
   }
 
-  Future<bool> _projectHasStoryteller(String projectId, String id) async {
+  Future<bool> _projectHasStoryteller(
+    String projectId,
+    String id,
+    String sender,
+  ) async {
+    _throwIfSenderLeft(sender);
     try {
       final response = await _client
           .get('/api/oc/projects/$projectId/storytellers')
@@ -766,12 +790,6 @@ class SyncEngineImpl implements SyncEngine {
 
   Value<String> _storedFlags(List<ReviewFlag>? flags) =>
       flags == null ? const Value.absent() : Value(encodeReviewFlags(flags));
-
-  Future<bool> _senderLeft(LocalRecording queued, String sender) async {
-    if (sender == _signedInUserId()) return false;
-    await _putBack(queued);
-    return true;
-  }
 
   Future<void> _putBack(LocalRecording queued) =>
       _recordingRepo.updateRecording(
