@@ -866,7 +866,7 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       await gesture.up();
 
-      expect(stretch.value.end, closeTo(1, 0.01));
+      expect(stretch.value.end, closeTo(1, 1e-3));
       expect(
         scrollPosition(tester).pixels,
         closeTo(scrollPosition(tester).maxScrollExtent, 0.5),
@@ -968,7 +968,7 @@ void main() {
       await gesture.up();
 
       expect(scrollPosition(tester).pixels, 0);
-      expect(stretch.value.end, greaterThan(at(75)));
+      expect(stretch.value.end, closeTo(1, 1e-3));
     });
 
     testWidgets('on a drag from any point of the start disc, even the '

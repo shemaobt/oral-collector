@@ -186,15 +186,12 @@ class _CutWaveCardState extends State<CutWaveCard>
 
   double _fractionAt(Offset global, bool rtl) {
     final box = _content.currentContext!.findRenderObject()! as RenderBox;
-    final view = _viewport.currentContext!.findRenderObject()! as RenderBox;
-    final left = view.localToGlobal(Offset.zero).dx;
-    final x = global.dx.clamp(left, left + view.size.width);
-    final f = box.globalToLocal(Offset(x, global.dy)).dx / box.size.width;
+    final f = box.globalToLocal(global).dx / box.size.width;
     return rtl ? 1 - f : f;
   }
 
   void _scrollAtEdge(Duration elapsed) {
-    final seconds = (elapsed - _lastTick).inMicroseconds / 1e6;
+    final seconds = math.min((elapsed - _lastTick).inMicroseconds / 1e6, 0.05);
     _lastTick = elapsed;
     final box = _viewport.currentContext!.findRenderObject()! as RenderBox;
     final left = box.localToGlobal(Offset.zero).dx;
@@ -250,8 +247,14 @@ class _CutWaveCardState extends State<CutWaveCard>
     final fromStart = fraction * content - offset;
     final inView = fromStart >= 0 && fromStart <= viewport;
     if (_activeDisc == key) _activeFraction = fraction;
-    void moveDisc() =>
-        onChanged?.call((_fractionAt(_finger, rtl) - _grab).clamp(0.0, 1.0));
+    void moveDisc() {
+      final from = _scroll.offset / content;
+      final to = (_scroll.offset + viewport) / content;
+      onChanged?.call(
+        (_fractionAt(_finger, rtl) - _grab).clamp(from, to).clamp(0.0, 1.0),
+      );
+    }
+
     return Positioned(
       left: spot.left,
       bottom: 0,
