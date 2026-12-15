@@ -215,6 +215,19 @@ void main() {
       },
     );
 
+    test('allowing the microphone after a refusal clears the notice', () async {
+      when(() => recorder.hasPermission()).thenAnswer((_) async => false);
+      expect(await ask(), isFalse);
+
+      when(() => recorder.hasPermission()).thenAnswer((_) async => true);
+      expect(await ask(), isTrue);
+
+      expect(
+        container.read(recordingSessionNotifierProvider).microphoneRefused,
+        isFalse,
+      );
+    });
+
     test(
       'a browser that cannot keep the audio is answered before the count',
       () async {

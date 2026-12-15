@@ -529,6 +529,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       return false;
     }
     _webRecorder = recorder;
+    if (state.microphoneRefused) state = const RecordingState();
     return true;
   }
 
