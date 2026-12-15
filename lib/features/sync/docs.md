@@ -91,5 +91,6 @@ Several Drift columns hold a free-text status string (no DB-level enum). The val
   3. First paint renders from cache (Drift / SharedPreferences) or a meaningful empty/loading state — never block on the network.
   4. Long-lived screens add a reconnect listener: `ref.listen(syncNotifierProvider.select((s) => s.isOnline), ...)` and re-call `fetch*` on offline → online. Mirror the shape in `@/lib/features/home/presentation/home_screen.dart`.
   5. Network-required writes hard-fail offline with a snackbar and do not queue, with the one exception above (recording metadata edits, ENG-403).
+- **A link to a storyteller still on the phone waits for it and spends no try (ENG-3689).** A local id (`stl_…`) never goes to the server, on the drain or on a details save: both ask the storyteller row for the id it was sent as (`readyToSend` in `@/lib/features/sync/data/pending_metadata_request.dart`) and hold the `storyteller` field back while there is none. The Wi-Fi gate still holds the storyteller POST, so on mobile data the link waits.
 
 Created and maintained by Nori.

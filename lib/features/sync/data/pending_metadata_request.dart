@@ -1,7 +1,10 @@
+import 'package:drift/drift.dart' show Value;
+
 import '../../../core/database/app_database.dart';
 import '../../recording/domain/entities/classification.dart';
 import '../../recording/domain/entities/pending_metadata_field.dart';
 import '../../recording/domain/entities/update_recording_request.dart';
+import '../../storyteller/data/repositories/local_storyteller_repository.dart';
 
 /// Rebuilds the PATCH body for what [row] still owes the server (ENG-403).
 ///
@@ -63,4 +66,21 @@ UpdateRecordingRequest buildPendingMetadataRequest(
     durationSeconds: owed(PendingMetadataField.audio, row.durationSeconds),
     fileSizeBytes: owed(PendingMetadataField.audio, row.fileSizeBytes),
   );
+}
+
+Future<({LocalRecording row, Set<PendingMetadataField> fields})> readyToSend(
+  LocalRecording row,
+  Set<PendingMetadataField> owed,
+  LocalStorytellerRepository storytellers,
+) async {
+  final id = row.storytellerId;
+  if (!owed.contains(PendingMetadataField.storyteller) ||
+      id == null ||
+      id.isEmpty) {
+    return (row: row, fields: owed);
+  }
+  final sendable = await storytellers.sendableId(id);
+  return sendable == null
+      ? (row: row, fields: owed.difference({PendingMetadataField.storyteller}))
+      : (row: row.copyWith(storytellerId: Value(sendable)), fields: owed);
 }

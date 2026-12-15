@@ -91,6 +91,14 @@ class LocalStorytellerRepository {
     )..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
   }
 
+  Future<String?> sendableId(String id) async {
+    final row = await getRowById(id);
+    if (row == null) return id.startsWith(localStorytellerIdPrefix) ? null : id;
+    final sentAs = row.serverId;
+    if (sentAs != null && sentAs.isNotEmpty) return sentAs;
+    return row.syncStatus == 'synced' ? id : null;
+  }
+
   Future<void> delete(String id) async {
     await (_db.delete(
       _db.localStorytellers,

@@ -173,7 +173,12 @@ class SyncEngineImpl implements SyncEngine {
 
       if (!audioAllowed) return;
 
-      await _processPendingStorytellers();
+      if (await _processPendingStorytellers()) {
+        await _processPendingMetadata(
+          audioAllowed: audioAllowed,
+          deleteAfterUpload: deleteAfterUpload,
+        );
+      }
 
       await _recordingRepo.requeueFilesBackOf(_signedInUserId());
       final pending = await _recordingRepo.getPendingUploadsOf(
@@ -778,15 +783,16 @@ class SyncEngineImpl implements SyncEngine {
         ),
       );
 
-  Future<void> _processPendingStorytellers() async {
+  Future<bool> _processPendingStorytellers() async {
     final userId = _signedInUserId();
-    if (userId == null) return;
+    if (userId == null) return false;
+    var anySent = false;
     final pending = await _storytellerRepo.getPendingSyncs();
     for (final row in pending.where((r) => r.createdByUserId == userId)) {
       if (_isWithinBackoffWindow(row.retryCount, row.lastRetryAt)) continue;
 
       final stillOnline = await _connectivity.isOnline;
-      if (!stillOnline || _signedInUserId() != userId) return;
+      if (!stillOnline || _signedInUserId() != userId) return anySent;
 
       try {
         if (!await _storytellerRepo.markUploading(row.id)) continue;
@@ -814,7 +820,7 @@ class SyncEngineImpl implements SyncEngine {
         if (response.statusCode == 401) {
           _log.info('storytellers wait for a session');
           await _storytellerRepo.putBack(row);
-          return;
+          return anySent;
         }
         if (response.statusCode != 201 && response.statusCode != 200) {
           _log.warning(
@@ -832,6 +838,7 @@ class SyncEngineImpl implements SyncEngine {
           fromId: row.id,
           toId: serverId,
         );
+        anySent = true;
       } on async.TimeoutException catch (e) {
         _log.warning('timeout syncing storyteller ${row.id}', e);
         await _storytellerRepo.markFailed(row.id);
@@ -843,6 +850,7 @@ class SyncEngineImpl implements SyncEngine {
         await _storytellerRepo.markFailed(row.id);
       }
     }
+    return anySent;
   }
 
   @override
@@ -903,8 +911,8 @@ class SyncEngineImpl implements SyncEngine {
     LocalRecording row, {
     required bool deleteAfterUpload,
   }) async {
-    final fields = decodePendingMetadataFields(row.pendingMetadataJson);
-    if (fields.isEmpty) {
+    final owed = decodePendingMetadataFields(row.pendingMetadataJson);
+    if (owed.isEmpty) {
       // Queued but owing nothing: a row written by a build whose field names
       // this one does not know. Clearing it beats reselecting it every pass.
       await _recordingRepo.clearPendingMetadataFields(
@@ -914,11 +922,18 @@ class SyncEngineImpl implements SyncEngine {
       return false;
     }
 
+    final (row: sendRow, :fields) = await readyToSend(
+      row,
+      owed,
+      _storytellerRepo,
+    );
+    if (fields.isEmpty) return false;
+
     try {
       final outcome = await _recordingApi
           .updateRecording(
             row.serverId!,
-            buildPendingMetadataRequest(row, fields),
+            buildPendingMetadataRequest(sendRow, fields),
           )
           .timeout(_apiTimeout);
       if (!outcome.success) {
