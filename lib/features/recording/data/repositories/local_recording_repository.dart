@@ -188,14 +188,13 @@ class LocalRecordingRepository {
     required String? subcategoryId,
     required bool clearSecondary,
     String? registerId,
-    String? secondaryGenreId,
-    String? secondarySubcategoryId,
-    String? secondaryRegisterId,
-    bool leaveSecondary = false,
+    ({String? genreId, String? subcategoryId, String? registerId})? secondary,
   }) {
-    Value<String?> secondary(String? value) => leaveSecondary
+    Value<String?> write(String? value) => clearSecondary
+        ? const Value(null)
+        : secondary == null
         ? const Value.absent()
-        : Value(clearSecondary ? null : value);
+        : Value(value);
     return updateRecording(
       id,
       LocalRecordingsCompanion(
@@ -204,9 +203,9 @@ class LocalRecordingRepository {
         registerId: registerId != null
             ? Value(registerId)
             : const Value.absent(),
-        secondaryGenreId: secondary(secondaryGenreId),
-        secondarySubcategoryId: secondary(secondarySubcategoryId),
-        secondaryRegisterId: secondary(secondaryRegisterId),
+        secondaryGenreId: write(secondary?.genreId),
+        secondarySubcategoryId: write(secondary?.subcategoryId),
+        secondaryRegisterId: write(secondary?.registerId),
       ),
     );
   }

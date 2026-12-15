@@ -945,19 +945,16 @@ class RecordingDetailNotifier
                 result.secondarySubcategoryId,
                 result.secondaryRegisterId,
               );
+    final changed = secondaryChanged ? result : null;
     final write = await _pushMetadata(
       recording.serverId ?? recording.id,
       UpdateRecordingRequest(
         genreId: result.genreId,
         subcategoryId: result.subcategoryId ?? kUnclassifiedSubcategoryId,
         registerId: result.registerId,
-        secondaryGenreId: secondaryChanged ? result.secondaryGenreId : null,
-        secondarySubcategoryId: secondaryChanged
-            ? result.secondarySubcategoryId
-            : null,
-        secondaryRegisterId: secondaryChanged
-            ? result.secondaryRegisterId
-            : null,
+        secondaryGenreId: changed?.secondaryGenreId,
+        secondarySubcategoryId: changed?.secondarySubcategoryId,
+        secondaryRegisterId: changed?.secondaryRegisterId,
         clearSecondary: result.clearSecondary,
       ),
     );
@@ -981,10 +978,13 @@ class RecordingDetailNotifier
         subcategoryId: result.subcategoryId,
         registerId: result.registerId,
         clearSecondary: result.clearSecondary,
-        secondaryGenreId: result.secondaryGenreId,
-        secondarySubcategoryId: result.secondarySubcategoryId,
-        secondaryRegisterId: result.secondaryRegisterId,
-        leaveSecondary: !secondaryChanged,
+        secondary: secondaryChanged
+            ? (
+                genreId: result.secondaryGenreId,
+                subcategoryId: result.secondarySubcategoryId,
+                registerId: result.secondaryRegisterId,
+              )
+            : null,
       );
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
@@ -1063,6 +1063,7 @@ class RecordingDetailNotifier
           result.secondarySubcategoryId,
           result.secondaryRegisterId,
         );
+    final changed = secondaryChanged ? result : null;
 
     // The gate stays `hasServerId`, not uploadStatus: a recording the server
     // has never seen owes it nothing, so skipping the call is not a fallback
@@ -1076,13 +1077,9 @@ class RecordingDetailNotifier
           genreId: result.genreId,
           subcategoryId: result.subcategoryId ?? kUnclassifiedSubcategoryId,
           registerId: result.registerId,
-          secondaryGenreId: secondaryChanged ? result.secondaryGenreId : null,
-          secondarySubcategoryId: secondaryChanged
-              ? result.secondarySubcategoryId
-              : null,
-          secondaryRegisterId: secondaryChanged
-              ? result.secondaryRegisterId
-              : null,
+          secondaryGenreId: changed?.secondaryGenreId,
+          secondarySubcategoryId: changed?.secondarySubcategoryId,
+          secondaryRegisterId: changed?.secondaryRegisterId,
           clearSecondary: clearSecondary,
         ),
       );
