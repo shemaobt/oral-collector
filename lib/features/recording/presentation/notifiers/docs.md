@@ -311,8 +311,8 @@ Path: @/lib/features/recording/presentation/notifiers
     bullet).
   - **Editing mutations**: `setSplitPoints` (re-derives boundaries and
     remaps per-segment taxonomy via the top-level `remapTaxonomyBySig`
-    so a small edit keeps a segment's overrides while a re-split drops
-    them; a part taken out follows the part, not its position: a moved
+    so a small edit keeps a segment's overrides and a divided part gives
+    both pieces its overrides; a part taken out follows the part, not its position: a moved
     division keeps removals by order, and after a division is added or
     taken back a part is out only when all the audio it covers was out, so
     a division never changes which audio is kept), `divideAt` (at the
