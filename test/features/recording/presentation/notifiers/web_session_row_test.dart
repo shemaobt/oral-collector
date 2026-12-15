@@ -182,6 +182,57 @@ void main() {
     expect(await db.select(db.recordingSessions).get(), isEmpty);
   }
 
+  group('asking before the start', () {
+    Future<bool> ask() => container
+        .read(recordingSessionNotifierProvider.notifier)
+        .askBeforeStart();
+
+    test(
+      'leaves no session, and the start does not ask the browser again',
+      () async {
+        expect(await ask(), isTrue);
+        expect(await db.select(db.recordingSessions).get(), isEmpty);
+
+        await startWebRecording();
+
+        expect(recordersBuilt, 1);
+        verify(() => recorder.hasPermission()).called(1);
+      },
+    );
+
+    test(
+      'a refused microphone is answered before anything is created',
+      () async {
+        when(() => recorder.hasPermission()).thenAnswer((_) async => false);
+
+        expect(await ask(), isFalse);
+
+        expect(
+          container.read(recordingSessionNotifierProvider).microphoneRefused,
+          isTrue,
+        );
+        expect(await db.select(db.recordingSessions).get(), isEmpty);
+      },
+    );
+
+    test(
+      'a browser that cannot keep the audio is answered before the count',
+      () async {
+        freeBytes = 50 * 1024 * 1024 - 1;
+
+        expect(await ask(), isFalse);
+
+        expect(
+          container
+              .read(recordingSessionNotifierProvider)
+              .browserCannotKeepAudio,
+          isTrue,
+        );
+        expect(recordersBuilt, 0);
+      },
+    );
+  });
+
   test('a storage that refuses the test file starts nothing and is not '
       'reported as a fault', () async {
     final reporter = ReportedSessions();

@@ -504,25 +504,42 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     return free == null || free >= StorageGuard.kRefuseThresholdBytes;
   }
 
+  Future<bool> askBeforeStart() async {
+    _microphoneBlocked = false;
+    if (ref.read(isWebPlatformProvider)) return _askWeb();
+    final recorder = AudioRecorder();
+    try {
+      _microphoneBlocked = !await recorder.hasPermission();
+    } finally {
+      await recorder.dispose();
+    }
+    return !_microphoneBlocked;
+  }
+
+  Future<bool> _askWeb() async {
+    if (!await _browserCanKeepAudio()) {
+      state = const RecordingState(browserCannotKeepAudio: true);
+      return false;
+    }
+    await _disposeWebRecorder();
+    final recorder = ref.read(webAudioRecorderFactoryProvider)();
+    if (!await recorder.hasPermission()) {
+      await recorder.dispose();
+      state = const RecordingState(microphoneRefused: true);
+      return false;
+    }
+    _webRecorder = recorder;
+    return true;
+  }
+
   Future<bool> _startWeb(
     String genreId,
     String subcategoryId,
     String? projectId,
     AmplitudeMapper mapper,
   ) async {
-    if (!await _browserCanKeepAudio()) {
-      state = const RecordingState(browserCannotKeepAudio: true);
-      return false;
-    }
-
-    await _disposeWebRecorder();
-    final recorder = ref.read(webAudioRecorderFactoryProvider)();
-    final hasPermission = await recorder.hasPermission();
-    if (!hasPermission) {
-      await recorder.dispose();
-      state = const RecordingState(microphoneRefused: true);
-      return false;
-    }
+    if (_webRecorder == null && !await _askWeb()) return false;
+    final recorder = _webRecorder!;
 
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     _webPendingKey = 'web_record_$timestamp';
@@ -556,8 +573,6 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       RecordConfig(encoder: encoder, device: device),
       path: '',
     );
-
-    _webRecorder = recorder;
 
     // The elapsed counter is a plain Timer and the waveform is fed by the
     // microphone stream, not by the recorder — both keep looking healthy long
