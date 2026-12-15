@@ -17,7 +17,8 @@ import '../../../../core/errors/app_exception.dart'
         NetworkException,
         ParseException,
         TimeoutException,
-        UnauthorizedException;
+        UnauthorizedException,
+        ValidationException;
 import '../../../../core/network/authenticated_client.dart';
 import '../../../../core/network/error_boundary.dart';
 import '../../../../core/network/response_decoder.dart';
@@ -502,7 +503,7 @@ class SyncEngineImpl implements SyncEngine {
           onNameAnswered();
           return _UploadOutcome.failed;
         }
-        _throwIfStopped(id, attempt);
+        await _throwIfStoppedKeeping(id, attempt, sender, created.id);
         serverId = created.id;
         final createdFlags = created.flags;
 
@@ -694,7 +695,7 @@ class SyncEngineImpl implements SyncEngine {
         beforeEach: () => _throwIfSenderLeft(sender),
       );
       _throwIfSenderLeft(sender);
-      _throwIfStopped(recording.id, attempt);
+      await _throwIfStoppedKeeping(recording.id, attempt, sender, own?.id);
       if (own != null &&
           await _recordingRepo.getRecordingByServerId(own.id) == null) {
         await _oweDetails(recording.id, detailsToChange(body, own), sender);
@@ -720,8 +721,27 @@ class SyncEngineImpl implements SyncEngine {
     }
   }
 
+  Future<void> _throwIfStoppedKeeping(
+    String id,
+    Object attempt,
+    String sender,
+    String? serverId,
+  ) async {
+    if (identical(_attempts[id], attempt)) return;
+    if (serverId != null) {
+      await _abandonedCreates.add((
+        localId: id,
+        serverId: serverId,
+        userId: sender,
+        at: _now(),
+      ));
+    }
+    throw const _UploadStopped();
+  }
+
   Future<void> _keepAbandonedCreate(
     String localId,
+    String sender,
     http.Response response,
   ) async {
     if (response.statusCode != 200 && response.statusCode != 201) return;
@@ -736,6 +756,7 @@ class SyncEngineImpl implements SyncEngine {
     await _abandonedCreates.add((
       localId: localId,
       serverId: serverId,
+      userId: sender,
       at: _now(),
     ));
   }
@@ -745,6 +766,7 @@ class SyncEngineImpl implements SyncEngine {
     if (sender == null) return;
     for (final abandoned in await _abandonedCreates.all()) {
       if (_now().difference(abandoned.at) < _undoWindow) continue;
+      if (abandoned.userId != null && abandoned.userId != sender) continue;
       final row = await _recordingRepo.getRecordingById(abandoned.localId);
       if (row != null) {
         if (row.serverId == abandoned.serverId) {
@@ -766,6 +788,10 @@ class SyncEngineImpl implements SyncEngine {
           await guard(() => _recordingApi.deleteRecording(abandoned.serverId));
         }
         await _abandonedCreates.remove(abandoned.localId);
+      } on ValidationException catch (e) {
+        if (e.statusCode == 404) {
+          await _abandonedCreates.remove(abandoned.localId);
+        }
       } on AppException catch (e) {
         _log.info(
           'abandoned create ${abandoned.serverId} stays for a later round',
@@ -808,7 +834,7 @@ class SyncEngineImpl implements SyncEngine {
         rethrow;
       }
       if (!identical(_attempts[recording.id], attempt)) {
-        await _keepAbandonedCreate(recording.id, response);
+        await _keepAbandonedCreate(recording.id, sender, response);
         throw const _UploadStopped();
       }
       return response;
