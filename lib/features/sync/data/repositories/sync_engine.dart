@@ -17,7 +17,8 @@ import '../../../../core/errors/app_exception.dart'
         NetworkException,
         ParseException,
         TimeoutException,
-        UnauthorizedException;
+        UnauthorizedException,
+        ValidationException;
 import '../../../../core/network/authenticated_client.dart';
 import '../../../../core/network/error_boundary.dart';
 import '../../../../core/network/response_decoder.dart';
@@ -502,7 +503,7 @@ class SyncEngineImpl implements SyncEngine {
           onNameAnswered();
           return _UploadOutcome.failed;
         }
-        _throwIfStopped(id, attempt);
+        await _throwIfStoppedKeeping(id, attempt, created.id);
         serverId = created.id;
         final createdFlags = created.flags;
 
@@ -694,7 +695,7 @@ class SyncEngineImpl implements SyncEngine {
         beforeEach: () => _throwIfSenderLeft(sender),
       );
       _throwIfSenderLeft(sender);
-      _throwIfStopped(recording.id, attempt);
+      await _throwIfStoppedKeeping(recording.id, attempt, own?.id);
       if (own != null &&
           await _recordingRepo.getRecordingByServerId(own.id) == null) {
         await _oweDetails(recording.id, detailsToChange(body, own), sender);
@@ -718,6 +719,22 @@ class SyncEngineImpl implements SyncEngine {
       }
       title = renamed;
     }
+  }
+
+  Future<void> _throwIfStoppedKeeping(
+    String id,
+    Object attempt,
+    String? serverId,
+  ) async {
+    if (identical(_attempts[id], attempt)) return;
+    if (serverId != null) {
+      await _abandonedCreates.add((
+        localId: id,
+        serverId: serverId,
+        at: _now(),
+      ));
+    }
+    throw const _UploadStopped();
   }
 
   Future<void> _keepAbandonedCreate(
@@ -765,6 +782,9 @@ class SyncEngineImpl implements SyncEngine {
           if (held.userId != sender) continue;
           await guard(() => _recordingApi.deleteRecording(abandoned.serverId));
         }
+        await _abandonedCreates.remove(abandoned.localId);
+      } on ValidationException catch (e) {
+        if (e.statusCode != 404) continue;
         await _abandonedCreates.remove(abandoned.localId);
       } on AppException catch (e) {
         _log.info(
