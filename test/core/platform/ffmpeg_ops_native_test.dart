@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/platform/ffmpeg_ops_native.dart';
 
+import '../../support/system_ffmpeg.dart';
+
 void main() {
   late Directory tmp;
 
@@ -75,5 +77,17 @@ void main() {
 
       expect(ok, isFalse);
     });
+  });
+
+  test('a loud voice the app finishes has no frame an iPhone refuses, and '
+      'keeps its length', () async {
+    final voice = '${tmp.path}/voice.wav';
+    final out = '${tmp.path}/voice.m4a';
+    await writeLoudVoice(voice, seconds: 20);
+
+    expect(await compressToM4a(voice, out, runner: runSystemFFmpeg), isTrue);
+
+    expect(await largestFrameBytes(out), lessThanOrEqualTo(768));
+    expect(await measuredDurationSeconds(out), closeTo(20, 0.064));
   });
 }
