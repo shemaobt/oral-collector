@@ -49,6 +49,7 @@ void main() {
   late LocalRecordingRepository repo;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     repo = LocalRecordingRepository(db);
   });
