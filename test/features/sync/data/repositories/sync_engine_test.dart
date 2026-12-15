@@ -2022,10 +2022,10 @@ void main() {
     }
 
     group('a person change while a create is retried', () {
-      late List<String> requested;
+      late List<String> underAnother;
 
       setUp(() {
-        requested = [];
+        underAnother = [];
       });
 
       Future<void> expectWaitsForOwner(
@@ -2034,7 +2034,7 @@ void main() {
       ) async {
         var created = 0;
         answer = (request) {
-          requested.add('${request.method} ${request.url.path}');
+          if (signedIn != 'A') underAnother.add(request.url.path);
           if (request.method == 'POST' &&
               request.url.path == '/api/oc/recordings') {
             created++;
@@ -2056,6 +2056,7 @@ void main() {
 
         final a = await repo.getRecordingById('a');
         expect(created, 1);
+        if (changeAt == 'POST') expect(underAnother, isEmpty);
         expect((a!.uploadStatus, a.retryCount), ('local', 0));
 
         await engineFor('A').processQueue();
