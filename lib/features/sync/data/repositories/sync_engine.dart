@@ -891,13 +891,13 @@ class SyncEngineImpl implements SyncEngine {
       )) {
         continue;
       }
-      if (!audioAllowed && owesAudio(row)) continue;
 
       final stillOnline = await _connectivity.isOnline;
       if (!stillOnline || _signedInUserId() != userId) return;
 
       if (await _pushPendingMetadata(
         row,
+        audioAllowed: audioAllowed,
         deleteAfterUpload: deleteAfterUpload,
       )) {
         return;
@@ -909,10 +909,11 @@ class SyncEngineImpl implements SyncEngine {
   /// give up for this pass; the rest of [processQueue] carries on regardless.
   Future<bool> _pushPendingMetadata(
     LocalRecording row, {
+    required bool audioAllowed,
     required bool deleteAfterUpload,
   }) async {
     try {
-      final sent = await _sendOwedFields(row.id);
+      final sent = await _sendOwedFields(row.id, audioAllowed: audioAllowed);
       if (sent != null && sent.fields.contains(PendingMetadataField.audio)) {
         await _sendOwedAudio(sent.row, deleteAfterUpload: deleteAfterUpload);
       }
@@ -966,9 +967,11 @@ class SyncEngineImpl implements SyncEngine {
   }
 
   Future<({LocalRecording row, Set<PendingMetadataField> fields})?>
-  _sendOwedFields(String id) async {
+  _sendOwedFields(String id, {required bool audioAllowed}) async {
     final row = await _recordingRepo.getRecordingById(id);
-    if (row == null || row.metadataSyncStatus != MetadataSyncStatus.pending) {
+    if (row == null ||
+        row.metadataSyncStatus != MetadataSyncStatus.pending ||
+        !audioAllowed && owesAudio(row)) {
       return null;
     }
     final owed = decodePendingMetadataFields(row.pendingMetadataJson);

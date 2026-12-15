@@ -521,6 +521,30 @@ void main() {
       client.close();
     });
 
+    test(
+      'audio owed by a recording further down the queue waits for Wi-Fi',
+      () async {
+        await seedVerified(id: 'rec-0', serverId: 'srv-0');
+        await markPending('rec-0', {PendingMetadataField.cleaningStatus});
+        await seedVerified(title: 'Old');
+        await markPending('rec-1', {PendingMetadataField.title});
+        when(() => connectivity.isOnWifi).thenAnswer((_) async => false);
+        final log = _PatchLog();
+        final client = MockClient((request) async {
+          log.paths.add(request.url.path);
+          log.bodies.add(jsonDecode(request.body) as Map<String, dynamic>);
+          await markPending('rec-1', {PendingMetadataField.audio});
+          return http.Response('{}', 200);
+        });
+
+        await buildEngine(client).processQueue(wifiOnly: true);
+
+        expect(log.paths, ['/api/oc/recordings/srv-0']);
+        expect(owesAudio(await row()), isTrue);
+        client.close();
+      },
+    );
+
     test('a field nobody touched mid-flight is still settled', () async {
       // The compare is per field: a racing rename must not keep an unrelated
       // cleaning edit owed and re-sent forever.
