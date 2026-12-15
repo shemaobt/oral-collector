@@ -171,6 +171,7 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         authRepositoryProvider.overrideWithValue(authRepo),
         connectivityServiceProvider.overrideWithValue(connectivity),
+        databaseFileExistsProvider.overrideWithValue(() async => true),
       ],
     );
     addTearDown(container.dispose);
