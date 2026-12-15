@@ -33,7 +33,7 @@ import 'reduced_quality_notice.dart';
 import 'scrolling_waveform.dart';
 import 'undo_discard.dart';
 
-enum _Phase { idle, checking, counting, leaving }
+enum _Phase { idle, checking, counting }
 
 class RecordingStep extends ConsumerStatefulWidget {
   const RecordingStep({
@@ -58,7 +58,8 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   bool _wasBackgrounded = false;
   bool _showBackgroundResumeBanner = false;
   Timer? _backgroundBannerTimer;
-  late _Phase _phase = _opensToCount ? _Phase.checking : _Phase.idle;
+  _Phase _phase = _Phase.idle;
+  late bool _opening = _opensToCount;
 
   @override
   void initState() {
@@ -78,7 +79,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   void didUpdateWidget(RecordingStep oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.startsAtOnce || oldWidget.startsAtOnce) return;
-    if (_phase == _Phase.idle && _opensToCount) _phase = _Phase.checking;
+    _opening = _opensToCount;
     Future.microtask(() {
       if (mounted) _startUnlessBlocked();
     });
@@ -94,12 +95,11 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
         ModalRoute.isCurrentOf(context) != false) {
       _startOnce();
     } else {
-      setState(() => _phase = _Phase.idle);
+      setState(() => _opening = false);
     }
   }
 
   void _startOnce() {
-    _phase = _Phase.idle;
     final notifier = ref.read(recordingSessionNotifierProvider.notifier);
     unawaited(
       _handleRecordTap(notifier, ref.read(recordingSessionNotifierProvider)),
@@ -226,6 +226,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     RecordingSessionNotifier notifier,
     RecordingState recState,
   ) async {
+    _opening = false;
     if (recState.isRecording || recState.isPaused) return;
     if (_phase != _Phase.idle) return;
     setState(() => _phase = _Phase.checking);
@@ -262,18 +263,17 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     return false;
   }
 
-  Future<void> _record() async {
-    if (_phase != _Phase.counting) return;
-    if (!_stillWanted()) return setState(() => _phase = _Phase.idle);
+  Future<bool> _record() async {
+    if (_phase != _Phase.counting || !_stillWanted()) return false;
     final notifier = ref.read(recordingSessionNotifierProvider.notifier);
-    setState(() => _phase = _Phase.leaving);
     unawaited(HapticFeedback.mediumImpact());
-    await notifier.startRecording(
+    final started = await notifier.startRecording(
       widget.genreId,
       widget.subcategoryId,
       stillWanted: _stillWanted,
     );
     _openBlockedScreenIfRefused(notifier);
+    return started;
   }
 
   bool _stillWanted() =>
@@ -387,7 +387,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
       fit: StackFit.expand,
       children: [
         _buildScreen(context),
-        if (_phase == _Phase.checking)
+        if (_opening || _phase == _Phase.checking)
           ColoredBox(color: background)
         else if (_phase != _Phase.idle)
           RecordingCountdown(

@@ -65,7 +65,6 @@ import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/hand_cut_rect.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
-import 'package:oral_collector/shared/widgets/record_button.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1306,11 +1305,6 @@ void main() {
       ).thenAnswer((_) async => true);
     });
 
-    Future<void> counted(WidgetTester tester) async {
-      await tester.pump(const Duration(seconds: 4));
-      await tester.pump(const Duration(seconds: 1));
-    }
-
     Future<ProviderContainer> tapDisc(
       WidgetTester tester, {
       Project? activeProject = _project,
@@ -1339,7 +1333,7 @@ void main() {
       await tester.tap(find.byType(RoundButton));
       await tester.pump();
       await tester.pump();
-      await counted(tester);
+      await tester.pump(const Duration(seconds: 5));
       return app;
     }
 
@@ -1610,7 +1604,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      await counted(tester);
+      await tester.pump(const Duration(seconds: 5));
 
       expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
       expect(await sessions(), hasLength(1));
@@ -1797,7 +1791,7 @@ void main() {
         await tester.tap(find.text('Record'));
         await tester.pump();
         await tester.pump();
-        await counted(tester);
+        await tester.pump(const Duration(seconds: 5));
 
         expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
         expect(await sessions(), hasLength(1));
@@ -1819,19 +1813,19 @@ void main() {
       });
     });
 
-    testWidgets('a tap on the record button while the disc is still starting '
+    testWidgets('a tap on the screen while the disc is still starting '
         'starts one recording, not two', (tester) async {
       final storage = _Storage(Completer());
       final app = await tapDisc(tester, storage: storage);
 
       await tester.pump(const Duration(seconds: 1));
       expect(app.read(recordingSessionNotifierProvider).isRecording, isFalse);
-      await tester.tap(find.byType(RecordButton), warnIfMissed: false);
+      await tester.tap(find.byType(RecordingStep));
       await tester.pump();
       storage.answer.complete(_roomy);
       await tester.pump();
       await tester.pump();
-      await counted(tester);
+      await tester.pump(const Duration(seconds: 5));
 
       expect(await sessions(), hasLength(1));
       await leave(tester, app);
@@ -1850,7 +1844,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       permission.complete(true);
       await tester.pump(const Duration(seconds: 1));
-      await counted(tester);
+      await tester.pump(const Duration(seconds: 5));
 
       expect(await sessions(), hasLength(1));
       expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
@@ -1870,7 +1864,7 @@ void main() {
       permission.complete(true);
       await tester.pump(const Duration(seconds: 1));
 
-      await counted(tester);
+      await tester.pump(const Duration(seconds: 5));
 
       expect(app.read(recordingSessionNotifierProvider).isInProgress, isFalse);
       expect(await sessions(), isEmpty);
@@ -1988,19 +1982,18 @@ void main() {
       });
     }
 
-    for (final web in [true]) {
-      testWidgets('Minimize before the start goes Home from /record '
-          '(web: $web)', (tester) async {
-        final app = await idleAt(tester, '/record', web: web);
+    testWidgets('Minimize before the start goes Home from /record on the web', (
+      tester,
+    ) async {
+      final app = await idleAt(tester, '/record', web: true);
 
-        await tester.tap(find.text('Minimize'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('Minimize'));
+      await tester.pumpAndSettle();
 
-        expect(tester.takeException(), isNull);
-        expect(find.byType(HomeScreen), findsOneWidget);
-        await leave(tester, app);
-      });
-    }
+      expect(tester.takeException(), isNull);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      await leave(tester, app);
+    });
   });
 
   testWidgets('idle state allows tab navigation without snackbar or dialog', (

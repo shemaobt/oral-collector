@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/input_device_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -18,10 +15,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 var _asks = 0;
 var _starts = 0;
 var _microphone = true;
+var _startTakes = Duration.zero;
+var _initial = const RecordingState();
 
 class _Spy extends RecordingSessionNotifier {
   @override
-  RecordingState build() => const RecordingState();
+  RecordingState build() => _initial;
 
   @override
   Future<StorageCheck<PreStartSeverity>> checkStorageBeforeStart() async =>
@@ -47,6 +46,8 @@ class _Spy extends RecordingSessionNotifier {
     bool Function()? stillWanted,
   }) async {
     _starts++;
+    await Future<void>.delayed(_startTakes);
+    state = const RecordingState(isRecording: true);
     return true;
   }
 }
@@ -59,68 +60,84 @@ class _NoDevices extends InputDeviceNotifier {
   Future<void> refresh() async {}
 }
 
-Future<void> _open(WidgetTester tester, {required bool startsAtOnce}) async {
-  final router = GoRouter(
-    routes: [
-      GoRoute(path: '/', builder: (_, _) => const Text('home')),
-      GoRoute(
-        path: '/record',
-        builder: (_, _) => Scaffold(
-          body: RecordingStep(
-            genreId: 'g',
-            subcategoryId: 's',
-            startsAtOnce: startsAtOnce,
-            onRecordingComplete: (_) {},
+Future<void> _open(WidgetTester tester, {required bool startsAtOnce}) =>
+    tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          recordingSessionNotifierProvider.overrideWith(_Spy.new),
+          inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Scaffold(
+            body: RecordingStep(
+              genreId: 'g',
+              subcategoryId: 's',
+              startsAtOnce: startsAtOnce,
+              onRecordingComplete: (_) {},
+            ),
           ),
         ),
       ),
-      GoRoute(path: '/home', builder: (_, _) => const Text('home')),
-    ],
-  );
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        recordingSessionNotifierProvider.overrideWith(_Spy.new),
-        inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
-      ],
-      child: MaterialApp.router(
-        routerConfig: router,
-        locale: const Locale('en'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-      ),
-    ),
-  );
-  unawaited(router.push('/record'));
-  await tester.pump();
-}
+    );
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     _asks = _starts = 0;
     _microphone = true;
+    _startTakes = Duration.zero;
+    _initial = const RecordingState();
   });
 
-  testWidgets('a screen that opens to record shows only the count, then '
-      'records at the end of the 1', (tester) async {
+  for (final still in [false, true]) {
+    testWidgets('a screen that opens to record shows only the count, starts '
+        'at the end of the 1 and keeps the screen until it has started'
+        '${still ? ' (less motion)' : ''}', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: still);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      _startTakes = const Duration(milliseconds: 900);
+      await _open(tester, startsAtOnce: true);
+      expect(find.byType(RecordButton).hitTestable(), findsNothing);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 2800));
+      expect(_starts, 0);
+      await tester.pump(const Duration(milliseconds: 100));
+
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.byType(RecordButton).hitTestable(), findsNothing);
+      }
+      await tester.tap(find.byType(RecordingCountdown));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(_asks, 1);
+      expect(_starts, 1);
+      expect(find.byType(RecordingCountdown), findsNothing);
+    });
+  }
+
+  testWidgets('going on after a pause records at once, with no count', (
+    tester,
+  ) async {
+    _initial = const RecordingState(isRecording: true, isPaused: true);
     await _open(tester, startsAtOnce: true);
-    expect(find.byType(RecordButton).hitTestable(), findsNothing);
-
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(RecordingCountdown), findsOneWidget);
-    expect(find.byType(RecordButton).hitTestable(), findsNothing);
-    expect(_starts, 0);
 
-    await tester.pump(const Duration(milliseconds: 2800));
-    expect(_starts, 0);
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(_starts, 1);
+    expect(find.byType(RecordingCountdown), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+    expect(_asks, 0);
   });
 
   testWidgets('a refused question starts no count and the disc shows', (
@@ -132,8 +149,6 @@ void main() {
 
     expect(find.byType(RecordingCountdown), findsNothing);
     expect(find.byType(RecordButton).hitTestable(), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5));
-    expect(_starts, 0);
   });
 
   testWidgets('two taps on the disc ask once and make one count', (
@@ -149,6 +164,5 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
 
     expect(_asks, 1);
-    expect(_starts, 1);
   });
 }

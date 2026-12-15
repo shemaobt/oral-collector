@@ -13,7 +13,6 @@ import 'package:oral_collector/features/home/presentation/notifiers/home_state.d
 import 'package:oral_collector/features/home/presentation/notifiers/latest_recordings_provider.dart';
 import 'package:oral_collector/features/profile/presentation/profile_screen.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
-import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
 import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
@@ -120,22 +119,6 @@ Future<void> _visitHomeAndComeBack(WidgetTester tester) async {
 Future<void> _tapTab(WidgetTester tester, String label) async {
   await tester.tap(find.bySemanticsLabel('$label tab'));
   await settle(tester);
-}
-
-class _NoMicrophone extends RecordingSessionNotifier {
-  @override
-  RecordingState build() => const RecordingState();
-
-  @override
-  Future<StorageCheck<PreStartSeverity>> checkStorageBeforeStart() async =>
-      const StorageCheck(
-        severity: PreStartSeverity.ok,
-        freeBytes: 1 << 40,
-        estimatedSeconds: 1 << 20,
-      );
-
-  @override
-  Future<bool> askBeforeStart() async => false;
 }
 
 Future<ProviderContainer> _pump(
@@ -370,9 +353,7 @@ void main() {
     final app = await _pump(
       tester,
       at: '/home',
-      overrides: [
-        recordingSessionNotifierProvider.overrideWith(_NoMicrophone.new),
-      ],
+      overrides: [isWebPlatformProvider.overrideWithValue(true)],
     );
     app.read(pendingRecoveryProvider.notifier).state = const PendingRecovery(
       result: RecordingResult(filePath: 'left', durationSeconds: 5),
@@ -387,7 +368,6 @@ void main() {
     app.read(routerProvider).go('/record');
     await settle(tester);
 
-    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('Minimize'));
     await settle(tester);
 
