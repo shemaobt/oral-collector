@@ -2052,18 +2052,68 @@ void main() {
           );
         };
 
+        final before = await repo.getRecordingById('a');
+
         await engineFor('A').processQueue();
 
         final a = await repo.getRecordingById('a');
         expect(created, 1);
         expect(underAnother, isEmpty);
-        expect((a!.uploadStatus, a.retryCount), ('local', 0));
+        expect(
+          (a!.uploadStatus, a.retryCount, a.lastRetryAt),
+          ('local', 0, before!.lastRetryAt),
+        );
 
         await engineFor('A').processQueue();
 
         expect(created, 2);
         expect((await repo.getRecordingById('a'))!.uploadStatus, 'uploaded');
       }
+
+      test('a holder found as the person changes is not adopted', () async {
+        await repo.updateRecording(
+          'a',
+          LocalRecordingsCompanion(
+            automaticTitle: const Value('a'),
+            fileSizeBytes: const Value(1),
+            lastRetryAt: Value(DateTime(2024)),
+          ),
+        );
+        answer = (request) {
+          if (signedIn != 'A') underAnother.add(request.url.path);
+          if (request.method == 'POST') return http.Response('{}', 409);
+          signedIn = 'B';
+          return http.Response(
+            jsonEncode([
+              {
+                'id': 'srv-own',
+                'project_id': 'proj-1',
+                'genre_id': 'genre-1',
+                'user_id': 'A',
+                'title': 'a',
+                'duration_seconds': 60.0,
+                'file_size_bytes': 1,
+                'format': 'm4a',
+                'gcs_url': null,
+                'upload_status': 'local',
+                'cleaning_status': 'none',
+                'recorded_at': DateTime(2024).toUtc().toIso8601String(),
+                'review_flags': [],
+              },
+            ]),
+            200,
+          );
+        };
+
+        await engineFor('A').processQueue();
+
+        final a = await repo.getRecordingById('a');
+        expect(underAnother, isEmpty);
+        expect(
+          (a!.serverId, a.uploadStatus, a.retryCount, a.lastRetryAt),
+          (null, 'local', 0, DateTime(2024)),
+        );
+      });
 
       for (final changeAt in ['POST', 'GET']) {
         test('storyteller not found, changed at the $changeAt', () async {
