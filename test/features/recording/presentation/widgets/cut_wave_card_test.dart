@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oral_collector/core/theme/app_colors.dart';
@@ -743,6 +745,186 @@ void main() {
       expect(seeks.single, closeTo(at(72), 0.01));
       expect(starts, isEmpty);
       expect(ends, isEmpty);
+    });
+  });
+
+  group('dragging a disc', () {
+    late ValueNotifier<ExcludeRangeDraft> stretch;
+    late ValueNotifier<double> cutStart;
+
+    Future<void> pumpHosted(
+      WidgetTester tester, {
+      ExcludeRangeDraft? marking,
+    }) async {
+      stretch = ValueNotifier(marking ?? (start: 0.0, end: 1.0));
+      cutStart = ValueNotifier(0);
+      await pumpAtTextScale(tester, child: const Text('base'));
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push(
+          CupertinoPageRoute<void>(
+            builder: (_) => Scaffold(
+              body: ListenableBuilder(
+                listenable: Listenable.merge([stretch, cutStart]),
+                builder: (_, _) => CutWaveCard(
+                  bars: bars,
+                  playheadFraction: stretch.value.start,
+                  onSeek: (_) {},
+                  total: const Duration(seconds: 192),
+                  start: cutStart.value,
+                  end: 1,
+                  kept: const Duration(seconds: 192),
+                  onStartChanged: (f) => cutStart.value = f,
+                  onEndChanged: (_) {},
+                  marking: marking == null ? null : stretch.value,
+                  markedLength: const Duration(seconds: 22),
+                  onMarkingChanged: (m) => stretch.value = m,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    bool shown(WidgetTester tester, Key key) => tester
+        .widget<Visibility>(
+          find.ancestor(of: find.byKey(key), matching: find.byType(Visibility)),
+        )
+        .visible;
+
+    Future<TestGesture> holdEndDiscAtRightEdge(WidgetTester tester) async {
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
+      final disc = tester.getCenter(find.byKey(kStretchEndDiscKey));
+      final gesture = await tester.startGesture(disc);
+      for (var x = disc.dx; x < wave.right - 4; x += 10) {
+        await gesture.moveTo(Offset(x, disc.dy));
+      }
+      await gesture.moveTo(Offset(wave.right + 10, disc.dy));
+      return gesture;
+    }
+
+    for (final zoom in ['2×', '4×']) {
+      testWidgets('at $zoom the view follows the end disc dragged outward, '
+          'and letting go leaves both where they are', (tester) async {
+        await pumpHosted(tester, marking: (start: at(60), end: at(75)));
+        await tester.tap(find.text(zoom));
+        await tester.pumpAndSettle();
+        final offset = scrollPosition(tester).pixels;
+        final end = stretch.value.end;
+
+        final gesture = await holdEndDiscAtRightEdge(tester);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(
+          scrollPosition(tester).pixels,
+          greaterThan(offset),
+          reason: zoom,
+        );
+        expect(stretch.value.end, greaterThan(end), reason: zoom);
+        expect(shown(tester, kStretchEndDiscKey), isTrue, reason: zoom);
+
+        await gesture.up();
+        await tester.pump();
+        final released = scrollPosition(tester).pixels;
+        final releasedEnd = stretch.value.end;
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(scrollPosition(tester).pixels, released, reason: zoom);
+        expect(stretch.value.end, releasedEnd, reason: zoom);
+        expect(shown(tester, kStretchEndDiscKey), isTrue, reason: zoom);
+      });
+    }
+
+    testWidgets('at 4× the view stops at the recording\'s end', (tester) async {
+      await pumpHosted(tester, marking: (start: at(150), end: at(185)));
+      await tester.tap(find.text('4×'));
+      await tester.pumpAndSettle();
+
+      final gesture = await holdEndDiscAtRightEdge(tester);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 10));
+      await gesture.up();
+
+      expect(stretch.value.end, closeTo(1, 0.01));
+      expect(
+        scrollPosition(tester).pixels,
+        closeTo(scrollPosition(tester).maxScrollExtent, 0.5),
+      );
+    });
+
+    testWidgets('in «Cortar» at 4× the view follows the start disc and stays '
+        'there after letting go', (tester) async {
+      await pumpHosted(tester);
+      await tester.tap(find.text('4×'));
+      await tester.pumpAndSettle();
+      final wave = tester.getRect(find.byType(SingleChildScrollView));
+      final disc = tester.getCenter(find.byKey(kCutStartDiscKey));
+
+      final gesture = await tester.startGesture(disc);
+      for (var x = disc.dx; x < wave.right - 4; x += 10) {
+        await gesture.moveTo(Offset(x, disc.dy));
+      }
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await gesture.up();
+      final released = scrollPosition(tester).pixels;
+      cutStart.value += 0.001;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(released, greaterThan(0));
+      expect(scrollPosition(tester).pixels, released);
+      expect(shown(tester, kCutStartDiscKey), isTrue);
+    });
+
+    testWidgets('at 1× the view does not move', (tester) async {
+      await pumpHosted(tester, marking: (start: at(60), end: at(75)));
+
+      final gesture = await holdEndDiscAtRightEdge(tester);
+      await tester.pump(const Duration(seconds: 1));
+      await gesture.up();
+
+      expect(scrollPosition(tester).pixels, 0);
+      expect(stretch.value.end, greaterThan(at(75)));
+    });
+
+    testWidgets('on a drag from any point of the start disc, even the '
+        'outermost, the disc moves and the screen is not left', (tester) async {
+      await pumpHosted(tester);
+      final disc = tester.getRect(find.byKey(kCutStartDiscKey));
+
+      for (final x in [1.0, 3.0, 19.0]) {
+        cutStart.value = 0;
+        await tester.pump();
+        final gesture = await tester.startGesture(Offset(x, disc.center.dy));
+        for (var i = 1; i <= 8; i++) {
+          await gesture.moveBy(const Offset(10, 0));
+        }
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        expect(cutStart.value, greaterThan(0.05), reason: 'x=$x');
+        expect(find.byType(CutWaveCard), findsOneWidget, reason: 'x=$x');
+        expect(find.text('base'), findsNothing, reason: 'x=$x');
+      }
+    });
+
+    testWidgets('the back gesture from the edge, away from the discs, still '
+        'goes back', (tester) async {
+      await pumpHosted(tester);
+
+      final gesture = await tester.startGesture(const Offset(2, 400));
+      for (var i = 1; i <= 20; i++) {
+        await gesture.moveBy(const Offset(15, 0));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CutWaveCard), findsNothing);
+      expect(find.text('base'), findsOneWidget);
     });
   });
 }
