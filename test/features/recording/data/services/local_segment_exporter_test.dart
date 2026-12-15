@@ -382,20 +382,27 @@ void main() {
       );
     });
 
-    test('an edit whose source cannot be read writes nothing', () async {
+    test('a split that cannot read its source fails before writing its '
+        'first piece, reading it once', () async {
       final before = dir.listSync().map((f) => f.path).toSet();
+      var reads = 0;
 
       await expectLater(
         export(
           recording,
-          const [SegmentExportSpec(startSeconds: 0, endSeconds: 20)],
-          gainDb: 6,
-          boostOnly: true,
-          readFormat: _unreadable,
+          const [
+            SegmentExportSpec(startSeconds: 0, endSeconds: 8),
+            SegmentExportSpec(startSeconds: 8, endSeconds: 8.6),
+          ],
+          readFormat: (path) async {
+            reads++;
+            return null;
+          },
         ),
         throwsException,
       );
       expect(dir.listSync().map((f) => f.path).toSet(), before);
+      expect(reads, 1);
     });
 
     test('a plain cut still works when the source cannot be read', () async {
