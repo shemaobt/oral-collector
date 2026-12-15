@@ -111,6 +111,7 @@ class _FakeApiRepo implements RecordingApiRepository {
   Completer<void>? holdGet;
   Map<String, Object?> lastUpdate = const {};
   Map<String, dynamic> lastBody = const {};
+  final server = <String, Map<String, dynamic>>{};
 
   @override
   Future<UpdateRecordingOutcome> updateRecording(
@@ -141,6 +142,7 @@ class _FakeApiRepo implements RecordingApiRepository {
     if (updateError != null) throw updateError!;
     if (updateCalls > 1 && laterError != null) throw laterError!;
     serverCleaning = request.cleaningStatus ?? serverCleaning;
+    server.putIfAbsent(serverId, () => {}).addAll(request.toJson());
     return (success: updateResult, reviewFlags: updateReviewFlags);
   }
 
@@ -2400,6 +2402,69 @@ void main() {
         (await repo.getRecordingById(recordingId))!.cleaningStatus,
         'needs_cleaning',
       );
+    });
+  });
+
+  group('the queue sends what the recording holds when it gets to it', () {
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+    });
+
+    Future<void> owe(
+      String id,
+      LocalRecordingsCompanion older,
+      Set<PendingMetadataField> fields,
+    ) async {
+      await repo.updateRecording(id, older);
+      await repo.markMetadataPending(id, fields, editedBy: 'u1');
+    }
+
+    Future<LocalRecordingEntity> now() async =>
+        (await repo.getRecordingEntityById(recordingId))!;
+
+    test('an edit to a recording still waiting in the queue is not '
+        'overwritten by the copy the queue read', () async {
+      await seed(uploadStatus: 'verified', serverId: 'srv-1');
+      await owe(
+        recordingId,
+        const LocalRecordingsCompanion(title: Value('Older')),
+        {PendingMetadataField.title},
+      );
+      await repo.insertRecording(
+        LocalRecordingsCompanion(
+          id: const Value('rec-0'),
+          projectId: const Value('proj'),
+          genreId: const Value('genre-1'),
+          userId: const Value('u1'),
+          serverId: const Value('srv-0'),
+          title: const Value('First in line'),
+          durationSeconds: const Value(30),
+          fileSizeBytes: const Value(1000),
+          format: const Value('m4a'),
+          localFilePath: const Value('/audio/rec-0.m4a'),
+          uploadStatus: const Value('verified'),
+          recordedAt: Value(DateTime.utc(2026, 5, 1)),
+          createdAt: Value(DateTime.utc(2000)),
+        ),
+      );
+      await repo.markMetadataPending('rec-0', {
+        PendingMetadataField.cleaningStatus,
+      }, editedBy: 'u1');
+      final held = Completer<void>();
+      final api = _FakeApiRepo()..holdNext = held;
+      final c = makeContainer(isOnline: true, api: api, engine: drainTo(api));
+      await drain(c);
+      expect(api.server, isEmpty);
+
+      await notifierOf(
+        c,
+      ).saveDetails(await now(), title: 'Newer', description: 'initial');
+      held.complete();
+      await waitUntil(() => api.server.containsKey('srv-0'));
+      await pumpEventQueue();
+
+      expect(api.server['srv-1']!['title'], 'Newer');
     });
   });
 
