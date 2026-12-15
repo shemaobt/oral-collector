@@ -50,6 +50,7 @@ void main() {
         secureStorageProvider.overrideWithValue(storage),
         authRepositoryProvider.overrideWithValue(repo),
         connectivityServiceProvider.overrideWithValue(connectivity),
+        databaseFileExistsProvider.overrideWithValue(() async => true),
       ],
     );
     addTearDown(container.dispose);

@@ -3,6 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oral_collector/core/auth/auth_notifier.dart';
+import 'package:oral_collector/core/auth/providers.dart';
 import 'package:oral_collector/core/providers/secure_storage_provider.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
@@ -39,6 +40,7 @@ void main() {
       overrides: [
         secureStorageProvider.overrideWithValue(storage),
         connectivityServiceProvider.overrideWithValue(connectivity),
+        databaseFileExistsProvider.overrideWithValue(() async => true),
       ],
     );
     addTearDown(container.dispose);

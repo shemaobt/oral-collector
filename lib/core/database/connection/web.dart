@@ -5,3 +5,5 @@ import 'package:drift/web.dart';
 QueryExecutor openConnection() {
   return WebDatabase('oral_collector');
 }
+
+Future<bool> databaseFileExists() async => true;
