@@ -801,7 +801,7 @@ void main() {
       for (var x = disc.dx; x < wave.right - 4; x += 10) {
         await gesture.moveTo(Offset(x, disc.dy));
       }
-      await gesture.moveTo(Offset(wave.right + 10, disc.dy));
+      await gesture.moveTo(Offset(wave.right + 20, disc.dy));
       return gesture;
     }
 
@@ -825,6 +825,12 @@ void main() {
         );
         expect(stretch.value.end, greaterThan(end), reason: zoom);
         expect(shown(tester, kStretchEndDiscKey), isTrue, reason: zoom);
+        expect(
+          tester.getCenter(find.byKey(kStretchEndDiscKey)).dx,
+          lessThanOrEqualTo(
+            tester.getRect(find.byType(SingleChildScrollView)).right + 16,
+          ),
+        );
 
         await gesture.up();
         await tester.pump();

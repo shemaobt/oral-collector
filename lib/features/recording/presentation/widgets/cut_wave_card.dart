@@ -41,15 +41,23 @@ const _discGap = kRangeDiscSize + 2;
 const _dashWidth = 2.0;
 const _dash = 4.0;
 const _edgeScrollSpeed = 600.0;
+const _backStrip = 24.0;
 
 typedef _DiscSpot = ({double centre, double left, double width});
 typedef WavePart = ({double start, double end, bool out});
 
 class _GrabbingDrag extends HorizontalDragGestureRecognizer {
+  _GrabbingDrag(this.screenWidth);
+
+  final double screenWidth;
+
   @override
   void addAllowedPointer(PointerDownEvent event) {
     super.addAllowedPointer(event);
-    resolve(GestureDisposition.accepted);
+    final x = event.position.dx;
+    if (x < _backStrip || x > screenWidth - _backStrip) {
+      resolve(GestureDisposition.accepted);
+    }
   }
 }
 
@@ -178,7 +186,10 @@ class _CutWaveCardState extends State<CutWaveCard>
 
   double _fractionAt(Offset global, bool rtl) {
     final box = _content.currentContext!.findRenderObject()! as RenderBox;
-    final f = box.globalToLocal(global).dx / box.size.width;
+    final view = _viewport.currentContext!.findRenderObject()! as RenderBox;
+    final left = view.localToGlobal(Offset.zero).dx;
+    final x = global.dx.clamp(left, left + view.size.width);
+    final f = box.globalToLocal(Offset(x, global.dy)).dx / box.size.width;
     return rtl ? 1 - f : f;
   }
 
@@ -253,7 +264,7 @@ class _CutWaveCardState extends State<CutWaveCard>
             gestures: {
               _GrabbingDrag:
                   GestureRecognizerFactoryWithHandlers<_GrabbingDrag>(
-                    _GrabbingDrag.new,
+                    () => _GrabbingDrag(MediaQuery.sizeOf(context).width),
                     (r) => r
                       ..dragStartBehavior = DragStartBehavior.down
                       ..onStart = (d) {
