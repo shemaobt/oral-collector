@@ -191,7 +191,11 @@ class LocalRecordingRepository {
     String? secondaryGenreId,
     String? secondarySubcategoryId,
     String? secondaryRegisterId,
+    bool leaveSecondary = false,
   }) {
+    Value<String?> secondary(String? value) => leaveSecondary
+        ? const Value.absent()
+        : Value(clearSecondary ? null : value);
     return updateRecording(
       id,
       LocalRecordingsCompanion(
@@ -200,15 +204,9 @@ class LocalRecordingRepository {
         registerId: registerId != null
             ? Value(registerId)
             : const Value.absent(),
-        secondaryGenreId: clearSecondary
-            ? const Value(null)
-            : Value(secondaryGenreId),
-        secondarySubcategoryId: clearSecondary
-            ? const Value(null)
-            : Value(secondarySubcategoryId),
-        secondaryRegisterId: clearSecondary
-            ? const Value(null)
-            : Value(secondaryRegisterId),
+        secondaryGenreId: secondary(secondaryGenreId),
+        secondarySubcategoryId: secondary(secondarySubcategoryId),
+        secondaryRegisterId: secondary(secondaryRegisterId),
       ),
     );
   }
@@ -221,7 +219,10 @@ class LocalRecordingRepository {
     String? secondaryGenreId,
     String? secondarySubcategoryId,
     String? secondaryRegisterId,
+    bool leaveSecondary = false,
   }) {
+    Value<String?> secondary(String? value) =>
+        leaveSecondary ? const Value.absent() : Value(value);
     return updateRecording(
       id,
       LocalRecordingsCompanion(
@@ -230,9 +231,9 @@ class LocalRecordingRepository {
         registerId: registerId != null
             ? Value(registerId)
             : const Value.absent(),
-        secondaryGenreId: Value(secondaryGenreId),
-        secondarySubcategoryId: Value(secondarySubcategoryId),
-        secondaryRegisterId: Value(secondaryRegisterId),
+        secondaryGenreId: secondary(secondaryGenreId),
+        secondarySubcategoryId: secondary(secondarySubcategoryId),
+        secondaryRegisterId: secondary(secondaryRegisterId),
       ),
     );
   }

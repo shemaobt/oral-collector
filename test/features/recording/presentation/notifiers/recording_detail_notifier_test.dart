@@ -2117,6 +2117,42 @@ void main() {
   });
 
   group('classify', () {
+    test('a classification from a copy older than the phone\'s keeps the '
+        'second classification the phone holds', () async {
+      final opened = await seed(
+        serverId: 'srv-1',
+        secondaryGenreId: 'sg-older',
+        secondaryRegisterId: 'sr-1',
+      );
+      await repo.updateSecondaryClassification(
+        recordingId,
+        genreId: 'sg-newer',
+        registerId: 'sr-1',
+      );
+      final c = makeContainer();
+
+      await notifierOf(c).classify(
+        opened,
+        const ClassifyResult(
+          genreId: 'genre-2',
+          secondaryGenreId: 'sg-older',
+          secondaryRegisterId: 'sr-1',
+        ),
+      );
+      await notifierOf(c).moveCategory(
+        opened,
+        const MoveCategoryResult(
+          genreId: 'genre-3',
+          subcategoryId: 'sub-3',
+          secondaryGenreId: 'sg-older',
+          secondaryRegisterId: 'sr-1',
+        ),
+      );
+
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect((row.genreId, row.secondaryGenreId), ('genre-3', 'sg-newer'));
+    });
+
     test('does not send the second classification the person left alone, '
         'which the server may hold newer', () async {
       final recording = await seed(
@@ -2330,10 +2366,8 @@ void main() {
     test('a classification', () async {
       final recording = await seed(uploadStatus: 'verified', serverId: 'srv-1');
       final held = Completer<void>();
-      final c = makeContainer(
-        isOnline: true,
-        api: _FakeApiRepo()..holdNext = held,
-      );
+      final api = _FakeApiRepo()..holdNext = held;
+      final c = makeContainer(isOnline: true, api: api);
 
       await closeThePageWhileSending(
         c,
@@ -2346,21 +2380,21 @@ void main() {
 
       final row = (await repo.getRecordingById(recordingId))!;
       expect((row.genreId, row.subcategoryId), ('genre-2', 'sub-2'));
+      expect(api.lastUpdate['genreId'], 'genre-2');
     });
 
     test('a cleaning mark', () async {
       final recording = await seed(uploadStatus: 'verified', serverId: 'srv-1');
       final held = Completer<void>();
-      final c = makeContainer(
-        isOnline: true,
-        api: _FakeApiRepo()..holdNext = held,
-      );
+      final api = _FakeApiRepo()..holdNext = held;
+      final c = makeContainer(isOnline: true, api: api);
 
       await closeThePageWhileSending(
         c,
         held,
         () => notifierOf(c).toggleCleaningStatus(recording),
       );
+      expect(api.cleaningSent, ['needs_cleaning']);
 
       expect(
         (await repo.getRecordingById(recordingId))!.cleaningStatus,

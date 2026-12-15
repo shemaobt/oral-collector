@@ -984,6 +984,7 @@ class RecordingDetailNotifier
         secondaryGenreId: result.secondaryGenreId,
         secondarySubcategoryId: result.secondarySubcategoryId,
         secondaryRegisterId: result.secondaryRegisterId,
+        leaveSecondary: !secondaryChanged,
       );
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
@@ -1107,6 +1108,7 @@ class RecordingDetailNotifier
         secondaryGenreId: result.secondaryGenreId,
         secondarySubcategoryId: result.secondarySubcategoryId,
         secondaryRegisterId: result.secondaryRegisterId,
+        leaveSecondary: !secondaryChanged,
       );
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
