@@ -26,7 +26,13 @@ class MockConnectivity extends Mock implements ConnectivityService {}
 class MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
 class _KeepingServer {
-  _KeepingServer({this.loseAnswerOfCreate, this.answerFirstCreate});
+  _KeepingServer({
+    this.loseAnswerOfCreate,
+    this.answerFirstCreate,
+    this.neverGetsFirstCreate = false,
+  });
+
+  final bool neverGetsFirstCreate;
 
   var deletesRefused = false;
   int? getAnswers;
@@ -61,6 +67,9 @@ class _KeepingServer {
       if (_creates == 1 && answerFirstCreate != null) {
         firstCreateArrived.complete();
         await answerFirstCreate;
+        if (neverGetsFirstCreate) {
+          throw http.ClientException('connection closed');
+        }
       }
       final key = body['client_key'];
       final sent = recordings
@@ -656,5 +665,88 @@ void main() {
       expect(server.recordings.map((r) => r['id']), ['srv-1']);
       server.client.close();
     });
+  });
+
+  group('a recording deleted while its create is on the wire, answer lost', () {
+    const undoWindow = Duration(minutes: 1);
+
+    Future<(_KeepingServer, LocalRecording)> deletedAndAnswerLost({
+      bool serverGetsIt = true,
+    }) async {
+      await recordingRepo.insertRecording(
+        recording('rec-1', 'Ruth at the well'),
+      );
+      final answer = Completer<void>();
+      final server = _KeepingServer(
+        answerFirstCreate: answer.future,
+        loseAnswerOfCreate: 1,
+        neverGetsFirstCreate: !serverGetsIt,
+      );
+      final engine = engineOver(server);
+      final draining = engine.processQueue();
+      await server.firstCreateArrived.future;
+      final held = (await recordingRepo.getRecordingById('rec-1'))!;
+      engine.stopUpload('rec-1');
+      await recordingRepo.deleteRecording('rec-1');
+      answer.complete();
+      await draining;
+      return (server, held);
+    }
+
+    test('leaves nothing on the server once «Desfazer» can no longer be '
+        'tapped', () async {
+      final (server, _) = await deletedAndAnswerLost();
+      expect(server.recordings, hasLength(1));
+
+      clock = clock.add(undoWindow);
+      await engineOver(server).processQueue();
+
+      expect(server.recordings, isEmpty);
+      server.client.close();
+    });
+
+    test(
+      'is not removed from the server while «Desfazer» can be tapped',
+      () async {
+        final (server, _) = await deletedAndAnswerLost();
+
+        clock = clock.add(const Duration(seconds: 5));
+        await engineOver(server).processQueue();
+
+        expect(server.recordings, hasLength(1));
+        server.client.close();
+      },
+    );
+
+    test('and brought back is sent once, with its audio', () async {
+      final (server, held) = await deletedAndAnswerLost();
+      await recordingRepo.insertRecording(
+        held.copyWith(uploadStatus: 'local').toCompanion(false),
+      );
+
+      clock = clock.add(undoWindow);
+      await engineOver(server).processQueue();
+      await pastItsBackoff('rec-1');
+      await engineOver(server).processQueue();
+
+      expect(server.recordings.map((r) => (r['id'], r['gcs_url'])), [
+        ('srv-1', 'https://example/srv-1'),
+      ]);
+      server.client.close();
+    });
+
+    test(
+      'leaves nothing on the server when it never got the creation',
+      () async {
+        final (server, _) = await deletedAndAnswerLost(serverGetsIt: false);
+        expect(server.recordings, isEmpty);
+
+        clock = clock.add(undoWindow);
+        await engineOver(server).processQueue();
+
+        expect(server.recordings, isEmpty);
+        server.client.close();
+      },
+    );
   });
 }

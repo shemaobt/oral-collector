@@ -4,7 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 typedef AbandonedCreate = ({
   String localId,
-  String serverId,
+  String? serverId,
+  Map<String, dynamic>? body,
   String? userId,
   DateTime at,
 });
@@ -20,7 +21,8 @@ class AbandonedCreatesStore {
       for (final entry in (jsonDecode(held) as Map<String, dynamic>).entries)
         (
           localId: entry.key,
-          serverId: entry.value['serverId'] as String,
+          serverId: entry.value['serverId'] as String?,
+          body: entry.value['body'] as Map<String, dynamic>?,
           userId: entry.value['userId'] as String?,
           at: DateTime.parse(entry.value['at'] as String),
         ),
@@ -30,6 +32,7 @@ class AbandonedCreatesStore {
   Future<void> add(AbandonedCreate create) => _write(
     (held) => held[create.localId] = {
       'serverId': create.serverId,
+      'body': create.body,
       'userId': create.userId,
       'at': create.at.toIso8601String(),
     },
