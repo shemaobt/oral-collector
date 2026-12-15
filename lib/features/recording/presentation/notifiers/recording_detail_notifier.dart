@@ -230,13 +230,11 @@ class RecordingDetailNotifier
         }
       }
 
-      final entity = recording == null
-          ? (deletedOnServer ? null : state.recording)
-          : entityShownTo(recording, viewer);
+      final entity = _toShow(recording, deletedOnServer, viewer);
       state = state.copyWith(
         recording: entity,
         clearRecording: entity == null,
-        heldOnPhone: recording == null ? null : heldOnPhone,
+        heldOnPhone: heldOnPhone,
         isLoading: false,
         isRefreshing: false,
         isGone: entity == null && deletedOnServer,
@@ -259,6 +257,15 @@ class RecordingDetailNotifier
       if (_disposed) return;
       state = state.copyWith(isLoading: false, isRefreshing: false);
     }
+  }
+
+  LocalRecordingEntity? _toShow(
+    LocalRecording? answer,
+    bool deletedOnServer,
+    String? viewer,
+  ) {
+    if (answer != null) return entityShownTo(answer, viewer);
+    return deletedOnServer ? null : state.recording;
   }
 
   Future<({LocalRecording? recording, bool deletedOnServer})>
