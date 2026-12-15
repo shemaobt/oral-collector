@@ -169,12 +169,14 @@ class _SyncSpy {
 }
 
 class _SyncNotifier extends SyncNotifier {
-  _SyncNotifier(this._online, this._spy);
+  _SyncNotifier(this._online, this._spy, {this.wifiOnly = true});
   final bool _online;
+  final bool wifiOnly;
   final _SyncSpy _spy;
 
   @override
-  SyncState build() => SyncState(isOnline: _online);
+  SyncState build() =>
+      SyncState(isOnline: _online, autoUploadWifiOnly: wifiOnly);
   void goOnline() => state = state.copyWith(isOnline: true);
   @override
   Future<void> processQueue() async => _spy.processQueueCalls++;
@@ -443,6 +445,7 @@ void main() {
     bool liveRow = false,
     SyncEngine? engine,
     ConnectivityService? connectivity,
+    bool wifiOnly = true,
     RecordingFileImporter? importer,
   }) {
     final container = ProviderContainer(
@@ -459,7 +462,11 @@ void main() {
         recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
         if (engine == null)
           syncNotifierProvider.overrideWith(
-            () => _SyncNotifier(isOnline, syncSpy ?? _SyncSpy()),
+            () => _SyncNotifier(
+              isOnline,
+              syncSpy ?? _SyncSpy(),
+              wifiOnly: wifiOnly,
+            ),
           )
         else ...[
           syncEngineProvider.overrideWithValue(engine),
@@ -1117,9 +1124,7 @@ void main() {
         final api = _FakeApiRepo();
         final spy = _SyncSpy();
         final c = makeContainer(isOnline: true, api: api, syncSpy: spy);
-
         final result = await notifierOf(c).setStoryteller(recording, leilani());
-
         expect(result, RecordingMutationResult.success);
         expect(api.updateCalls, 0);
         final row = (await repo.getRecordingById(recordingId))!;
@@ -1156,7 +1161,6 @@ void main() {
           syncSpy: spy,
         );
         final notifier = notifierOf(c);
-
         final picked = await notifier.setStoryteller(recording, leilani());
         final saved = await notifier.saveDetails(
           recording,
@@ -1164,11 +1168,32 @@ void main() {
           description: 'initial',
           storyteller: leilani(),
         );
-
         expect(picked, RecordingMutationResult.savedLocallyOnly);
         expect(saved, RecordingMutationResult.savedLocallyOnly);
         expect(spy.processQueueCalls, 0);
       });
+
+      test(
+        'on mobile data with Wi-Fi only off, is kicked and not held',
+        () async {
+          final recording = await seed(serverId: 'srv-1');
+          await storeStoryteller();
+          final spy = _SyncSpy();
+          final c = makeContainer(
+            isOnline: true,
+            connectivity: _MobileData(),
+            wifiOnly: false,
+            syncSpy: spy,
+          );
+
+          final result = await notifierOf(
+            c,
+          ).setStoryteller(recording, leilani());
+
+          expect(result, RecordingMutationResult.success);
+          expect(spy.processQueueCalls, 1);
+        },
+      );
 
       test('a details save sends the other edits and holds the link', () async {
         final recording = await seed(
