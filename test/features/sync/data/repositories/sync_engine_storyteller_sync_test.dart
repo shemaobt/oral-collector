@@ -403,7 +403,10 @@ void main() {
           if (path.contains('/confirm-upload')) {
             return http.Response(jsonEncode({'gcs_url': 'https://x/f'}), 200);
           }
-          return http.Response('', 200);
+          if (request.url.host == 'storage.googleapis.com') {
+            return http.Response('', 200);
+          }
+          return http.Response('Not Found', 404);
         });
 
         await buildEngine(httpClient).processQueue();
@@ -416,32 +419,49 @@ void main() {
         httpClient.close();
       });
 
-      test('is not sent again right after failing', () async {
-        await failedBefore('stl_just_failed', tries: 9, ago: Duration.zero);
-        final posted = <String>[];
-        final httpClient = MockClient((request) async {
-          posted.add(request.url.path);
-          return http.Response(jsonEncode({'id': 'srv'}), 201);
+      test('is not sent again in the round right after it fails', () async {
+        await failedBefore(
+          'stl_again',
+          tries: 9,
+          ago: const Duration(minutes: 2),
+        );
+        var posts = 0;
+        final httpClient = MockClient((_) async {
+          posts++;
+          return http.Response('boom', 500);
         });
+        final engine = buildEngine(httpClient);
 
-        await buildEngine(httpClient).processQueue();
+        await engine.processQueue();
+        await engine.processQueue();
 
-        expect(posted, isEmpty);
+        expect(posts, 1);
         httpClient.close();
       });
     });
 
-    test('a sign-in the server no longer accepts spends no try', () async {
+    test('a sign-in the server no longer accepts spends no try, and it is '
+        'sent once the session is back', () async {
       await storytellerRepo.insertLocal(
         makeStoryteller(id: 'stl_expired'),
         syncStatus: 'local',
       );
-      final httpClient = MockClient((_) async => http.Response('', 401));
+      var accepted = false;
+      final httpClient = MockClient(
+        (_) async => accepted
+            ? http.Response(jsonEncode({'id': 'srv-expired'}), 201)
+            : http.Response('', 401),
+      );
+      final engine = buildEngine(httpClient);
 
-      await buildEngine(httpClient).processQueue();
+      await engine.processQueue();
+      final waiting = await storytellerRepo.getRowById('stl_expired');
+      accepted = true;
+      await engine.processQueue();
 
-      final row = await storytellerRepo.getRowById('stl_expired');
-      expect((row!.syncStatus, row.retryCount), ('local', 0));
+      expect((waiting!.syncStatus, waiting.retryCount), ('local', 0));
+      final sent = await storytellerRepo.getRowById('stl_expired');
+      expect(sent!.syncStatus, 'synced');
       httpClient.close();
     });
 

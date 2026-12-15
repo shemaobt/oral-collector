@@ -175,9 +175,10 @@ class LocalStorytellerRepository {
     return rows > 0;
   }
 
-  Future<void> putBack(String id, String syncStatus) async {
-    await (_db.update(_db.localStorytellers)..where((tbl) => tbl.id.equals(id)))
-        .write(LocalStorytellersCompanion(syncStatus: Value(syncStatus)));
+  Future<void> putBack(LocalStoryteller row) async {
+    await (_db.update(_db.localStorytellers)
+          ..where((tbl) => tbl.id.equals(row.id)))
+        .write(LocalStorytellersCompanion(syncStatus: Value(row.syncStatus)));
   }
 
   Future<void> markUploaded(String localId, String serverId) async {

@@ -813,7 +813,7 @@ class SyncEngineImpl implements SyncEngine {
 
         if (response.statusCode == 401) {
           _log.info('storytellers wait for a session');
-          await _storytellerRepo.putBack(row.id, row.syncStatus);
+          await _storytellerRepo.putBack(row);
           return;
         }
         if (response.statusCode != 201 && response.statusCode != 200) {
