@@ -2312,6 +2312,63 @@ void main() {
     );
   });
 
+  group('an answer given as the page closes is kept', () {
+    Future<void> closeThePageWhileSending(
+      ProviderContainer c,
+      Completer<void> held,
+      Future<RecordingMutationResult> Function() answer,
+    ) async {
+      final page = c.listen(recordingDetailProvider(recordingId), (_, _) {});
+      final saving = answer();
+      await pumpEventQueue();
+      page.close();
+      await pumpEventQueue();
+      held.complete();
+      expect(await saving, RecordingMutationResult.success);
+    }
+
+    test('a classification', () async {
+      final recording = await seed(uploadStatus: 'verified', serverId: 'srv-1');
+      final held = Completer<void>();
+      final c = makeContainer(
+        isOnline: true,
+        api: _FakeApiRepo()..holdNext = held,
+      );
+
+      await closeThePageWhileSending(
+        c,
+        held,
+        () => notifierOf(c).classify(
+          recording,
+          const ClassifyResult(genreId: 'genre-2', subcategoryId: 'sub-2'),
+        ),
+      );
+
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect((row.genreId, row.subcategoryId), ('genre-2', 'sub-2'));
+    });
+
+    test('a cleaning mark', () async {
+      final recording = await seed(uploadStatus: 'verified', serverId: 'srv-1');
+      final held = Completer<void>();
+      final c = makeContainer(
+        isOnline: true,
+        api: _FakeApiRepo()..holdNext = held,
+      );
+
+      await closeThePageWhileSending(
+        c,
+        held,
+        () => notifierOf(c).toggleCleaningStatus(recording),
+      );
+
+      expect(
+        (await repo.getRecordingById(recordingId))!.cleaningStatus,
+        'needs_cleaning',
+      );
+    });
+  });
+
   group('saveSecondary', () {
     test('clears the secondary classification when values are null', () async {
       final recording = await seed(

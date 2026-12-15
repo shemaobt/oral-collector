@@ -437,6 +437,11 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> _tellStoryteller(
     LocalRecordingEntity recording,
     String? storytellerId,
+  ) => _whileAlive(() => _writeStoryteller(recording, storytellerId));
+
+  Future<RecordingMutationResult> _writeStoryteller(
+    LocalRecordingEntity recording,
+    String? storytellerId,
   ) async {
     // The same gate as the other mutations: a recording the server has never
     // seen owes it nothing — the storyteller rides along on the upload's create
@@ -501,6 +506,22 @@ class RecordingDetailNotifier
   }
 
   Future<RecordingMutationResult> saveDetails(
+    LocalRecordingEntity recording, {
+    required String title,
+    required String description,
+    Storyteller? storyteller,
+    Set<PendingMetadataField>? tried,
+  }) => _whileAlive(
+    () => _saveDetails(
+      recording,
+      title: title,
+      description: description,
+      storyteller: storyteller,
+      tried: tried,
+    ),
+  );
+
+  Future<RecordingMutationResult> _saveDetails(
     LocalRecordingEntity recording, {
     required String title,
     required String description,
@@ -832,6 +853,11 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> _writeCleaningStatus(
     LocalRecordingEntity recording,
     String newStatus,
+  ) => _whileAlive(() => _saveCleaningStatus(recording, newStatus));
+
+  Future<RecordingMutationResult> _saveCleaningStatus(
+    LocalRecordingEntity recording,
+    String newStatus,
   ) async {
     // `serverId`, not `uploadStatus` — the same gate the other four mutations
     // use. The two agreed only because `markAsUploaded` writes the status and
@@ -903,6 +929,11 @@ class RecordingDetailNotifier
   }
 
   Future<RecordingMutationResult> moveCategory(
+    LocalRecordingEntity recording,
+    MoveCategoryResult result,
+  ) => _whileAlive(() => _moveCategory(recording, result));
+
+  Future<RecordingMutationResult> _moveCategory(
     LocalRecordingEntity recording,
     MoveCategoryResult result,
   ) async {
@@ -1010,6 +1041,11 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> classify(
     LocalRecordingEntity recording,
     ClassifyResult result,
+  ) => _whileAlive(() => _classify(recording, result));
+
+  Future<RecordingMutationResult> _classify(
+    LocalRecordingEntity recording,
+    ClassifyResult result,
   ) async {
     final hasServerId =
         recording.serverId != null && recording.serverId!.isNotEmpty;
@@ -1109,6 +1145,11 @@ class RecordingDetailNotifier
     return saved;
   }
 
+  Future<T> _whileAlive<T>(Future<T> Function() write) {
+    final alive = ref.keepAlive();
+    return write().whenComplete(alive.close);
+  }
+
   static (String?, String?, String?) _secondaryOf(
     LocalRecordingEntity recording,
   ) => (
@@ -1126,16 +1167,13 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> saveSecondary(
     LocalRecordingEntity recording,
     SecondaryValues? values,
-  ) {
-    final alive = ref.keepAlive();
+  ) => _whileAlive(() {
     final write = _secondaryWrites.then(
       (_) => _writeSecondary(recording, values),
     );
-    _secondaryWrites = write
-        .then<void>((_) {}, onError: (_) {})
-        .whenComplete(alive.close);
+    _secondaryWrites = write.then<void>((_) {}, onError: (_) {});
     return write;
-  }
+  });
 
   Future<RecordingMutationResult> _writeSecondary(
     LocalRecordingEntity recording,
