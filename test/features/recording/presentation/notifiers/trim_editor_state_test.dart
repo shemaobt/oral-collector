@@ -182,14 +182,48 @@ void main() {
       expect(result, {'0.205000': 'gA'});
     });
 
-    test('drops an override whose nearest segment midpoint moves beyond the '
-        'threshold', () {
+    test('dividing a part in the middle gives both pieces its override', () {
       final result = remapTaxonomyBySig(
         const {'0.500000': 'gA'},
         const [0.0, 1.0],
         const [0.0, 0.5, 1.0],
       );
-      // Splitting moves both new midpoints (0.25, 0.75) > 0.02 from old 0.5.
+      expect(result, {'0.250000': 'gA', '0.750000': 'gA'});
+    });
+
+    test('dividing a part near one end gives both pieces its override', () {
+      final result = remapTaxonomyBySig(
+        const {'0.500000': 'gA'},
+        const [0.0, 1.0],
+        const [0.0, 0.05, 1.0],
+      );
+      expect(result, {'0.025000': 'gA', '0.525000': 'gA'});
+    });
+
+    test('dividing a part with none gives two with none', () {
+      final result = remapTaxonomyBySig(
+        const {'0.150000': 'gA'},
+        const [0.0, 0.3, 1.0],
+        const [0.0, 0.3, 0.65, 1.0],
+      );
+      expect(result, {'0.150000': 'gA'});
+    });
+
+    test('dividing one part changes no other part', () {
+      final result = remapTaxonomyBySig(
+        const {'0.150000': 'gA', '0.650000': 'gB'},
+        const [0.0, 0.3, 1.0],
+        const [0.0, 0.3, 0.6, 1.0],
+      );
+      expect(result, {'0.150000': 'gA', '0.450000': 'gB', '0.800000': 'gB'});
+    });
+
+    test('taking a division away drops the override of the merged part', () {
+      final result = remapTaxonomyBySig(
+        const {'0.650000': 'gA'},
+        const [0.0, 0.3, 1.0],
+        const [0.0, 1.0],
+      );
       expect(result, isEmpty);
     });
 

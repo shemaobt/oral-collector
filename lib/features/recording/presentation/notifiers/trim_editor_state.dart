@@ -349,7 +349,8 @@ Set<int> remapExcludedSegments(
 
 /// Remaps per-segment taxonomy overrides from the old segmentation onto the new
 /// one by nearest segment midpoint. Used when split points change so a small
-/// edit keeps a segment's overrides while a re-split drops them.
+/// edit keeps a segment's overrides. Dividing a part gives both pieces the
+/// overrides of the part they were inside.
 ///
 /// The match tolerance is capped at half the receiving segment's own width, not
 /// only at [_maxRemapDistance]. That cap is what makes "small edit" mean
@@ -366,6 +367,7 @@ Map<String, String?> remapTaxonomyBySig(
   final result = <String, String?>{};
   final previousSegCount = previousBoundaries.length - 1;
   final newSegCount = newBoundaries.length - 1;
+  final dividing = newSegCount > previousSegCount;
   final previousMids = <double>[
     for (var i = 0; i < previousSegCount; i++)
       (previousBoundaries[i] + previousBoundaries[i + 1]) / 2.0,
@@ -373,6 +375,17 @@ Map<String, String?> remapTaxonomyBySig(
 
   for (var j = 0; j < newSegCount; j++) {
     final newMid = (newBoundaries[j] + newBoundaries[j + 1]) / 2.0;
+    if (dividing) {
+      for (var i = 0; i < previousSegCount; i++) {
+        final oldSig = _sig(previousMids[i]);
+        if (newMid > previousBoundaries[i] &&
+            newMid < previousBoundaries[i + 1] &&
+            previous.containsKey(oldSig)) {
+          result[_sig(newMid)] = previous[oldSig];
+        }
+      }
+      continue;
+    }
     final halfWidth = (newBoundaries[j + 1] - newBoundaries[j]) / 2.0;
     final tolerance = halfWidth < _maxRemapDistance
         ? halfWidth
