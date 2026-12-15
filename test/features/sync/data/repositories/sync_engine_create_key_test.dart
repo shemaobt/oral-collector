@@ -152,9 +152,11 @@ void main() {
   late MockSecureStorage storage;
   late Directory tempDir;
   var clock = DateTime(2026, 11, 18, 12);
+  var signedInNow = 'user-a';
 
   setUp(() {
     clock = DateTime(2026, 11, 18, 12);
+    signedInNow = 'user-a';
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     recordingRepo = LocalRecordingRepository(db);
@@ -177,7 +179,7 @@ void main() {
   SyncEngineImpl engineOver(
     _KeepingServer server, {
     LocalRecordingRepository? repo,
-    String signedIn = 'user-a',
+    String? signedIn,
   }) {
     final authClient = AuthenticatedClient(
       client: server.client,
@@ -189,7 +191,7 @@ void main() {
       connectivity: connectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
-      signedInUserId: () => signedIn,
+      signedInUserId: () => signedIn ?? signedInNow,
       now: () => clock,
     );
   }
@@ -423,6 +425,7 @@ void main() {
   group('a recording deleted while its create is on the wire', () {
     Future<(_KeepingServer, SyncEngineImpl, LocalRecording)> deletedOnTheWire({
       required bool alreadyHasAudio,
+      bool signedOutMeanwhile = false,
     }) async {
       await recordingRepo.insertRecording(
         recording('rec-1', 'Ruth at the well'),
@@ -435,6 +438,7 @@ void main() {
       final held = (await recordingRepo.getRecordingById('rec-1'))!;
       engine.stopUpload('rec-1');
       await recordingRepo.deleteRecording('rec-1');
+      if (signedOutMeanwhile) signedInNow = 'user-b';
       answer.complete();
       await draining;
       if (alreadyHasAudio) {
@@ -606,6 +610,24 @@ void main() {
         server.client.close();
       },
     );
+
+    test('is kept for the person who sent it when they signed out while it '
+        'was on the wire', () async {
+      final (server, engine, _) = await deletedOnTheWire(
+        alreadyHasAudio: false,
+        signedOutMeanwhile: true,
+      );
+      clock = clock.add(undoWindow);
+      server.getAnswers = 404;
+      await engine.processQueue();
+      server.getAnswers = null;
+      signedInNow = 'user-a';
+
+      await engine.processQueue();
+
+      expect(server.recordings, isEmpty);
+      server.client.close();
+    });
 
     test('is removed in a later round, also after a restart, when the '
         'connection fell first', () async {

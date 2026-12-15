@@ -503,7 +503,7 @@ class SyncEngineImpl implements SyncEngine {
           onNameAnswered();
           return _UploadOutcome.failed;
         }
-        await _throwIfStoppedKeeping(id, attempt, created.id);
+        await _throwIfStoppedKeeping(id, attempt, sender, created.id);
         serverId = created.id;
         final createdFlags = created.flags;
 
@@ -695,7 +695,7 @@ class SyncEngineImpl implements SyncEngine {
         beforeEach: () => _throwIfSenderLeft(sender),
       );
       _throwIfSenderLeft(sender);
-      await _throwIfStoppedKeeping(recording.id, attempt, own?.id);
+      await _throwIfStoppedKeeping(recording.id, attempt, sender, own?.id);
       if (own != null &&
           await _recordingRepo.getRecordingByServerId(own.id) == null) {
         await _oweDetails(recording.id, detailsToChange(body, own), sender);
@@ -724,6 +724,7 @@ class SyncEngineImpl implements SyncEngine {
   Future<void> _throwIfStoppedKeeping(
     String id,
     Object attempt,
+    String sender,
     String? serverId,
   ) async {
     if (identical(_attempts[id], attempt)) return;
@@ -731,7 +732,7 @@ class SyncEngineImpl implements SyncEngine {
       await _abandonedCreates.add((
         localId: id,
         serverId: serverId,
-        userId: _signedInUserId(),
+        userId: sender,
         at: _now(),
       ));
     }
@@ -740,6 +741,7 @@ class SyncEngineImpl implements SyncEngine {
 
   Future<void> _keepAbandonedCreate(
     String localId,
+    String sender,
     http.Response response,
   ) async {
     if (response.statusCode != 200 && response.statusCode != 201) return;
@@ -754,7 +756,7 @@ class SyncEngineImpl implements SyncEngine {
     await _abandonedCreates.add((
       localId: localId,
       serverId: serverId,
-      userId: _signedInUserId(),
+      userId: sender,
       at: _now(),
     ));
   }
@@ -832,7 +834,7 @@ class SyncEngineImpl implements SyncEngine {
         rethrow;
       }
       if (!identical(_attempts[recording.id], attempt)) {
-        await _keepAbandonedCreate(recording.id, response);
+        await _keepAbandonedCreate(recording.id, sender, response);
         throw const _UploadStopped();
       }
       return response;
