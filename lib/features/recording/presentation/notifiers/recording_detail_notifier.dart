@@ -555,31 +555,10 @@ class RecordingDetailNotifier
 
     if (titleChanged) {
       try {
-        final titleResult = await _oneSender(recording.id, () async {
-          final result = await saveRecordingTitle(
-            recordingId: recording.id,
-            currentTitle: null,
-            serverId: recording.serverId,
-            newTitle: title,
-            isWeb: kIsWeb,
-            isOnline: isOnline,
-            apiRepo: _apiRepo,
-            localRepo: localRepo,
-          );
-          if (result != SaveTitleResult.noChange &&
-              result != SaveTitleResult.emptyRejected &&
-              !(serverOnly && result == SaveTitleResult.savedLocallyOnly)) {
-            // The use-case reports `saved` both for a write the server took
-            // and for one that never needed it (no server copy). Settling
-            // either way is right: the second is a no-op on a row that owes
-            // nothing, and it is what clears a title owed from an earlier
-            // offline rename.
-            await _settleOutbox(recording.id, const {
-              PendingMetadataField.title,
-            }, owed: result == SaveTitleResult.savedLocallyOnly);
-          }
-          return result;
-        });
+        final titleResult = await _oneSender(
+          recording.id,
+          () => _sendTitle(recording, title, isOnline, serverOnly),
+        );
         outcomes.add(switch (titleResult) {
           SaveTitleResult.savedLocallyOnly =>
             RecordingMutationResult.savedLocallyOnly,
@@ -675,6 +654,36 @@ class RecordingDetailNotifier
     }
     if (owed != null) outcomes.add(owed);
     return saved();
+  }
+
+  Future<SaveTitleResult> _sendTitle(
+    LocalRecordingEntity recording,
+    String title,
+    bool isOnline,
+    bool serverOnly,
+  ) async {
+    final result = await saveRecordingTitle(
+      recordingId: recording.id,
+      currentTitle: null,
+      serverId: recording.serverId,
+      newTitle: title,
+      isWeb: kIsWeb,
+      isOnline: isOnline,
+      apiRepo: _apiRepo,
+      localRepo: kIsWeb ? null : _localRepo,
+    );
+    if (result != SaveTitleResult.noChange &&
+        result != SaveTitleResult.emptyRejected &&
+        !(serverOnly && result == SaveTitleResult.savedLocallyOnly)) {
+      // The use-case reports `saved` both for a write the server took and for
+      // one that never needed it (no server copy). Settling either way is
+      // right: the second is a no-op on a row that owes nothing, and it is
+      // what clears a title owed from an earlier offline rename.
+      await _settleOutbox(recording.id, const {
+        PendingMetadataField.title,
+      }, owed: result == SaveTitleResult.savedLocallyOnly);
+    }
+    return result;
   }
 
   bool _changed(
