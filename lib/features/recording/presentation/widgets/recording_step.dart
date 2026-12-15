@@ -459,9 +459,13 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
         MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
 
     return PopScope<Object?>(
-      canPop: !isFinalizingOrError && !nothingBeneath,
+      canPop:
+          !isFinalizingOrError &&
+          !nothingBeneath &&
+          !(_phase == _Phase.counting && _countFromDisc),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop || isFinalizingOrError) return;
+        if (_phase == _Phase.counting) return _cancelCount();
         context.go('/home');
       },
       child: SizedBox.expand(

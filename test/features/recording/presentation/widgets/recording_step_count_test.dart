@@ -175,19 +175,28 @@ void main() {
       },
     ),
   ];
-  for (final (name, cancel) in cancels) {
-    testWidgets('$name cancels the count, records nothing and goes back to '
-        'where the person was', (tester) async {
-      await _open(tester, startsAtOnce: true);
-      await tester.pump(const Duration(milliseconds: 1500));
+  for (final fromDisc in [false, true]) {
+    for (final (name, cancel) in cancels) {
+      testWidgets('$name cancels a count that came from '
+          '${fromDisc ? 'the ready disc' : 'the bar'}: records nothing and '
+          'stays where the person was', (tester) async {
+        await _open(tester, startsAtOnce: !fromDisc);
+        await tester.pump(const Duration(milliseconds: 100));
+        if (fromDisc) await tester.tap(find.byType(RecordButton));
+        await tester.pump(const Duration(milliseconds: 1500));
 
-      await cancel(tester);
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pump(const Duration(seconds: 5));
+        await cancel(tester);
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 5));
 
-      expect(_starts, 0);
-      expect(find.text('start'), findsOneWidget);
-    });
+        expect(_starts, 0);
+        expect(find.text('start'), fromDisc ? findsNothing : findsOneWidget);
+        expect(
+          find.byType(RecordButton).hitTestable(),
+          fromDisc ? findsOneWidget : findsNothing,
+        );
+      });
+    }
   }
 
   testWidgets('a brief inactive state does not cancel the count', (
