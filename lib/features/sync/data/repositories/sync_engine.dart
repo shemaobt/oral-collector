@@ -913,7 +913,10 @@ class SyncEngineImpl implements SyncEngine {
     required bool deleteAfterUpload,
   }) async {
     try {
-      final sent = await _sendOwedFields(row.id, audioAllowed: audioAllowed);
+      final sent = await _recordingRepo.sendingMetadataOf(
+        row.id,
+        () => _sendOwedFields(row.id, audioAllowed: audioAllowed),
+      );
       if (sent != null && sent.fields.contains(PendingMetadataField.audio)) {
         await _sendOwedAudio(sent.row, deleteAfterUpload: deleteAfterUpload);
       }

@@ -1823,8 +1823,9 @@ void main() {
       expect(api.cleaningSent, ['needs_cleaning']);
       await notifierOf(c).load();
 
-      await notifierOf(c).undoCleaningMark();
+      final undoing = notifierOf(c).undoCleaningMark();
       markArrives.complete();
+      await undoing;
       await pumpEventQueue(times: 200);
 
       expect(api.serverCleaning, 'none');
@@ -2405,11 +2406,21 @@ void main() {
     });
   });
 
-  group('the queue sends what the recording holds when it gets to it', () {
+  group('an edit made while the queue is sending is what the server keeps', () {
     setUp(() {
       TestWidgetsFlutterBinding.ensureInitialized();
       SharedPreferences.setMockInitialValues({});
     });
+
+    const longer = 'a description with enough letters to be kept';
+    final storyteller = Storyteller(
+      id: 'st-newer',
+      projectId: 'proj',
+      name: 'Ana',
+      sex: StorytellerSex.female,
+      externalAcceptanceConfirmed: false,
+      createdAt: DateTime.utc(2026, 1, 1),
+    );
 
     Future<void> owe(
       String id,
@@ -2422,6 +2433,91 @@ void main() {
 
     Future<LocalRecordingEntity> now() async =>
         (await repo.getRecordingEntityById(recordingId))!;
+
+    final cases =
+        <
+          (
+            String,
+            String,
+            Object,
+            LocalRecordingsCompanion,
+            Set<PendingMetadataField>,
+            Future<void> Function(
+              RecordingDetailNotifier,
+              LocalRecordingEntity,
+            ),
+          )
+        >[
+          (
+            'title',
+            'title',
+            'Newer',
+            const LocalRecordingsCompanion(title: Value('Older')),
+            {PendingMetadataField.title},
+            (n, r) => n.saveDetails(r, title: 'Newer', description: 'initial'),
+          ),
+          (
+            'description',
+            'description',
+            longer,
+            const LocalRecordingsCompanion(description: Value('older words')),
+            {PendingMetadataField.description},
+            (n, r) => n.saveDetails(r, title: 'Story', description: longer),
+          ),
+          (
+            'storyteller',
+            'storyteller_id',
+            'st-newer',
+            const LocalRecordingsCompanion(storytellerId: Value('st-older')),
+            {PendingMetadataField.storyteller},
+            (n, r) => n.setStoryteller(r, storyteller),
+          ),
+          (
+            'genre',
+            'genre_id',
+            'genre-newer',
+            const LocalRecordingsCompanion(genreId: Value('genre-older')),
+            {PendingMetadataField.genre},
+            (n, r) => n.classify(
+              r,
+              const ClassifyResult(
+                genreId: 'genre-newer',
+                subcategoryId: 'sub-1',
+              ),
+            ),
+          ),
+          (
+            'second classification',
+            'secondary_genre_id',
+            'sg-newer',
+            const LocalRecordingsCompanion(secondaryGenreId: Value('sg-older')),
+            {PendingMetadataField.secondary},
+            (n, r) => n.saveSecondary(
+              r,
+              const SecondaryValues(genreId: 'sg-newer', registerId: 'sr-1'),
+            ),
+          ),
+        ];
+
+    for (final (name, key, newer, older, fields, edit) in cases) {
+      test(name, () async {
+        await seed(uploadStatus: 'verified', serverId: 'srv-1');
+        await owe(recordingId, older, fields);
+        final held = Completer<void>();
+        final api = _FakeApiRepo()..holdNext = held;
+        final c = makeContainer(isOnline: true, api: api, engine: drainTo(api));
+        await drain(c);
+        expect(api.updateCalls, 1);
+
+        final editing = edit(notifierOf(c), await now());
+        await pumpEventQueue();
+        held.complete();
+        await editing;
+        await pumpEventQueue();
+
+        expect(api.server['srv-1']![key], newer);
+      });
+    }
 
     test('an edit to a recording still waiting in the queue is not '
         'overwritten by the copy the queue read', () async {

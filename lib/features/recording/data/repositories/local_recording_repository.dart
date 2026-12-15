@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 
 import '../../../../core/config/upload_retry_policy.dart';
@@ -42,6 +44,22 @@ class LocalRecordingRepository {
   final AppDatabase _db;
 
   LocalRecordingRepository(this._db);
+
+  final _metadataSenders = <String, Future<void>>{};
+
+  Future<T> sendingMetadataOf<T>(String id, Future<T> Function() send) {
+    final sending = (_metadataSenders[id] ?? Future<void>.value()).then(
+      (_) => send(),
+    );
+    final done = sending.then<void>((_) {}, onError: (Object _) {});
+    _metadataSenders[id] = done;
+    unawaited(
+      done.whenComplete(() {
+        if (identical(_metadataSenders[id], done)) _metadataSenders.remove(id);
+      }),
+    );
+    return sending;
+  }
 
   Future<void> insertRecording(LocalRecordingsCompanion data) async {
     await _db.into(_db.localRecordings).insert(data);
