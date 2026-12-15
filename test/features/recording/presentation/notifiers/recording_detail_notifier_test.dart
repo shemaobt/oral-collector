@@ -169,14 +169,14 @@ class _SyncSpy {
 }
 
 class _SyncNotifier extends SyncNotifier {
-  _SyncNotifier(this._online, this._spy, {this.wifiOnly = true});
+  _SyncNotifier(this._online, this._spy, [this._wifiOnly = true]);
   final bool _online;
-  final bool wifiOnly;
+  final bool _wifiOnly;
   final _SyncSpy _spy;
 
   @override
   SyncState build() =>
-      SyncState(isOnline: _online, autoUploadWifiOnly: wifiOnly);
+      SyncState(isOnline: _online, autoUploadWifiOnly: _wifiOnly);
   void goOnline() => state = state.copyWith(isOnline: true);
   @override
   Future<void> processQueue() async => _spy.processQueueCalls++;
@@ -462,11 +462,7 @@ void main() {
         recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
         if (engine == null)
           syncNotifierProvider.overrideWith(
-            () => _SyncNotifier(
-              isOnline,
-              syncSpy ?? _SyncSpy(),
-              wifiOnly: wifiOnly,
-            ),
+            () => _SyncNotifier(isOnline, syncSpy ?? _SyncSpy(), wifiOnly),
           )
         else ...[
           syncEngineProvider.overrideWithValue(engine),
