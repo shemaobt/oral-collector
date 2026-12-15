@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:http/http.dart' as http show ClientException, Response;
 import 'package:logging/logging.dart';
 
@@ -114,6 +115,8 @@ class SyncEngineImpl implements SyncEngine {
   bool _isProcessing = false;
   bool _createLeftEditsOwed = false;
   final _attempts = <String, Object>{};
+  final _onWire = <String, ({Map<String, dynamic> body, String sender})>{};
+  Future<void> _saving = Future.value();
   DateTime? _lastSentAt;
 
   SyncEngineImpl({
@@ -173,7 +176,11 @@ class SyncEngineImpl implements SyncEngine {
       final online = await _connectivity.isOnline;
       if (!online) return;
 
-      await _removeAbandonedCreates();
+      try {
+        await _removeAbandonedCreates();
+      } on PlatformException catch (e) {
+        _log.warning('abandoned creates not read', e);
+      }
 
       // Above the Wi-Fi gate on purpose (ENG-403): that preference exists to
       // keep megabytes of audio off a metered connection, and a metadata PATCH
@@ -350,7 +357,29 @@ class SyncEngineImpl implements SyncEngine {
   static void _noOp() {}
 
   @override
-  void stopUpload(String recordingId) => _attempts.remove(recordingId);
+  void stopUpload(String recordingId) {
+    _attempts.remove(recordingId);
+    final wire = _onWire[recordingId];
+    if (wire == null) return;
+    async.unawaited(
+      _keepAbandoned((
+        localId: recordingId,
+        serverId: null,
+        body: wire.body,
+        userId: wire.sender,
+        at: _now(),
+      )),
+    );
+  }
+
+  Future<void> _keepAbandoned(AbandonedCreate abandoned) =>
+      _saving = _saving.then((_) async {
+        try {
+          await _abandonedCreates.add(abandoned);
+        } on PlatformException catch (e) {
+          _log.warning('abandoned create ${abandoned.localId} not saved', e);
+        }
+      });
 
   void _throwIfSenderLeft(String sender) {
     if (sender != _signedInUserId()) throw const _SenderLeft();
@@ -729,9 +758,10 @@ class SyncEngineImpl implements SyncEngine {
   ) async {
     if (identical(_attempts[id], attempt)) return;
     if (serverId != null) {
-      await _abandonedCreates.add((
+      await _keepAbandoned((
         localId: id,
         serverId: serverId,
+        body: null,
         userId: sender,
         at: _now(),
       ));
@@ -753,39 +783,59 @@ class SyncEngineImpl implements SyncEngine {
     } on AppException {
       return;
     }
-    await _abandonedCreates.add((
+    await _keepAbandoned((
       localId: localId,
       serverId: serverId,
+      body: null,
       userId: sender,
       at: _now(),
     ));
   }
 
+  Future<String?> _askForAbandonedId(AbandonedCreate abandoned) async {
+    try {
+      final answer = decodeObject(
+        await guard(
+          () => _client
+              .post('/api/oc/recordings', body: abandoned.body!)
+              .timeout(_apiTimeout),
+        ),
+      );
+      return readString(answer, 'id');
+    } on AppException catch (e) {
+      _log.info('abandoned create ${abandoned.localId} asked again later', e);
+      return null;
+    }
+  }
+
   Future<void> _removeAbandonedCreates() async {
     final sender = _signedInUserId();
     if (sender == null) return;
+    await _saving;
     for (final abandoned in await _abandonedCreates.all()) {
       if (_now().difference(abandoned.at) < _undoWindow) continue;
       if (abandoned.userId != null && abandoned.userId != sender) continue;
       final row = await _recordingRepo.getRecordingById(abandoned.localId);
       if (row != null) {
-        if (row.serverId == abandoned.serverId) {
+        if (row.serverId != null &&
+            (abandoned.serverId == null ||
+                row.serverId == abandoned.serverId)) {
           await _abandonedCreates.remove(abandoned.localId);
         }
         continue;
       }
-      if (await _recordingRepo.getRecordingByServerId(abandoned.serverId) !=
-          null) {
+      final serverId =
+          abandoned.serverId ?? await _askForAbandonedId(abandoned);
+      if (serverId == null) continue;
+      if (await _recordingRepo.getRecordingByServerId(serverId) != null) {
         await _abandonedCreates.remove(abandoned.localId);
         continue;
       }
       try {
-        final held = await guard(
-          () => _recordingApi.getRecording(abandoned.serverId),
-        );
+        final held = await guard(() => _recordingApi.getRecording(serverId));
         if (held.gcsUrl == null) {
           if (held.userId != sender) continue;
-          await guard(() => _recordingApi.deleteRecording(abandoned.serverId));
+          await guard(() => _recordingApi.deleteRecording(serverId));
         }
         await _abandonedCreates.remove(abandoned.localId);
       } on ValidationException catch (e) {
@@ -793,10 +843,7 @@ class SyncEngineImpl implements SyncEngine {
           await _abandonedCreates.remove(abandoned.localId);
         }
       } on AppException catch (e) {
-        _log.info(
-          'abandoned create ${abandoned.serverId} stays for a later round',
-          e,
-        );
+        _log.info('abandoned create $serverId stays for a later round', e);
       }
     }
   }
@@ -825,6 +872,10 @@ class SyncEngineImpl implements SyncEngine {
       _throwIfStopped(recording.id, attempt);
       _throwIfSenderLeft(sender);
       final http.Response response;
+      _onWire[recording.id] = (
+        body: {...body}..remove('title'),
+        sender: sender,
+      );
       try {
         response = await _client
             .post('/api/oc/recordings', body: body)
@@ -832,6 +883,8 @@ class SyncEngineImpl implements SyncEngine {
       } catch (_) {
         _throwIfStopped(recording.id, attempt);
         rethrow;
+      } finally {
+        _onWire.remove(recording.id);
       }
       if (!identical(_attempts[recording.id], attempt)) {
         await _keepAbandonedCreate(recording.id, sender, response);
