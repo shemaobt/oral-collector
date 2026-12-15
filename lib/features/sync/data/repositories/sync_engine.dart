@@ -731,6 +731,7 @@ class SyncEngineImpl implements SyncEngine {
       await _abandonedCreates.add((
         localId: id,
         serverId: serverId,
+        userId: _signedInUserId(),
         at: _now(),
       ));
     }
@@ -753,6 +754,7 @@ class SyncEngineImpl implements SyncEngine {
     await _abandonedCreates.add((
       localId: localId,
       serverId: serverId,
+      userId: _signedInUserId(),
       at: _now(),
     ));
   }
@@ -762,6 +764,7 @@ class SyncEngineImpl implements SyncEngine {
     if (sender == null) return;
     for (final abandoned in await _abandonedCreates.all()) {
       if (_now().difference(abandoned.at) < _undoWindow) continue;
+      if (abandoned.userId != null && abandoned.userId != sender) continue;
       final row = await _recordingRepo.getRecordingById(abandoned.localId);
       if (row != null) {
         if (row.serverId == abandoned.serverId) {
@@ -784,8 +787,9 @@ class SyncEngineImpl implements SyncEngine {
         }
         await _abandonedCreates.remove(abandoned.localId);
       } on ValidationException catch (e) {
-        if (e.statusCode != 404) continue;
-        await _abandonedCreates.remove(abandoned.localId);
+        if (e.statusCode == 404) {
+          await _abandonedCreates.remove(abandoned.localId);
+        }
       } on AppException catch (e) {
         _log.info(
           'abandoned create ${abandoned.serverId} stays for a later round',

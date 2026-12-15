@@ -29,6 +29,7 @@ class _KeepingServer {
   _KeepingServer({this.loseAnswerOfCreate, this.answerFirstCreate});
 
   var deletesRefused = false;
+  int? getAnswers;
   var conflictOnReplay = false;
   Future<void> Function()? onListing;
   var gets = 0;
@@ -109,6 +110,7 @@ class _KeepingServer {
     final edited = RegExp(r'^/api/oc/recordings/([^/]+)$').firstMatch(path);
     if (request.method == 'GET' && edited != null) {
       gets++;
+      if (getAnswers case final status?) return http.Response('', status);
       final held = _byId(edited.group(1)!);
       return held == null ? http.Response('', 404) : _json(held, 200);
     }
@@ -175,6 +177,7 @@ void main() {
   SyncEngineImpl engineOver(
     _KeepingServer server, {
     LocalRecordingRepository? repo,
+    String signedIn = 'user-a',
   }) {
     final authClient = AuthenticatedClient(
       client: server.client,
@@ -186,7 +189,7 @@ void main() {
       connectivity: connectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
-      signedInUserId: () => 'user-a',
+      signedInUserId: () => signedIn,
       now: () => clock,
     );
   }
@@ -567,6 +570,42 @@ void main() {
       expect(server.gets, asked);
       server.client.close();
     });
+
+    test(
+      'is kept when the server refuses to say whether it is still there',
+      () async {
+        final (server, engine, _) = await deletedOnTheWire(
+          alreadyHasAudio: false,
+        );
+        server.getAnswers = 422;
+        clock = clock.add(undoWindow);
+        await engine.processQueue();
+
+        server.getAnswers = null;
+        await engine.processQueue();
+
+        expect(server.recordings, isEmpty);
+        server.client.close();
+      },
+    );
+
+    test(
+      "is kept for the person who sent it while someone else is signed in",
+      () async {
+        final (server, engine, _) = await deletedOnTheWire(
+          alreadyHasAudio: false,
+        );
+        clock = clock.add(undoWindow);
+        server.getAnswers = 404;
+        await engineOver(server, signedIn: 'user-b').processQueue();
+        server.getAnswers = null;
+
+        await engine.processQueue();
+
+        expect(server.recordings, isEmpty);
+        server.client.close();
+      },
+    );
 
     test('is removed in a later round, also after a restart, when the '
         'connection fell first', () async {

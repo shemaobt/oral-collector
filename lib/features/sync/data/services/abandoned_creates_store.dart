@@ -2,7 +2,12 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-typedef AbandonedCreate = ({String localId, String serverId, DateTime at});
+typedef AbandonedCreate = ({
+  String localId,
+  String serverId,
+  String? userId,
+  DateTime at,
+});
 
 class AbandonedCreatesStore {
   static const _key = 'com.shema.oralCollector.abandoned_server_creates';
@@ -16,6 +21,7 @@ class AbandonedCreatesStore {
         (
           localId: entry.key,
           serverId: entry.value['serverId'] as String,
+          userId: entry.value['userId'] as String?,
           at: DateTime.parse(entry.value['at'] as String),
         ),
     ];
@@ -24,6 +30,7 @@ class AbandonedCreatesStore {
   Future<void> add(AbandonedCreate create) => _write(
     (held) => held[create.localId] = {
       'serverId': create.serverId,
+      'userId': create.userId,
       'at': create.at.toIso8601String(),
     },
   );
