@@ -35,6 +35,7 @@ class _KeepingServer {
   final recordings = <Map<String, dynamic>>[];
   final uploads = <(String, int)>[];
   var _creates = 0;
+  var _made = 0;
 
   Map<String, dynamic>? _byId(String id) =>
       recordings.where((r) => r['id'] == id).firstOrNull;
@@ -67,7 +68,7 @@ class _KeepingServer {
       if (sent != null) return _json(sent, 200);
       final made = {
         ...body,
-        'id': 'srv-${recordings.length + 1}',
+        'id': 'srv-${++_made}',
         'user_id': 'user-a',
         'upload_status': 'local',
         'cleaning_status': 'pending',
@@ -123,8 +124,10 @@ void main() {
   late MockConnectivity connectivity;
   late MockSecureStorage storage;
   late Directory tempDir;
+  var clock = DateTime(2026, 11, 18, 12);
 
   setUp(() {
+    clock = DateTime(2026, 11, 18, 12);
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     recordingRepo = LocalRecordingRepository(db);
@@ -143,8 +146,6 @@ void main() {
     tempDir.deleteSync(recursive: true);
     await db.close();
   });
-
-  var clock = DateTime(2026, 11, 18, 12);
 
   SyncEngineImpl engineOver(_KeepingServer server) {
     final authClient = AuthenticatedClient(
@@ -458,6 +459,22 @@ void main() {
       ]);
       server.client.close();
     });
+
+    test(
+      "is not removed from the server when it is another person's",
+      () async {
+        final (server, engine, _) = await deletedOnTheWire(
+          alreadyHasAudio: false,
+        );
+        server.recordings.single['user_id'] = 'user-b';
+
+        clock = clock.add(undoWindow);
+        await engine.processQueue();
+
+        expect(server.recordings.map((r) => r['id']), ['srv-1']);
+        server.client.close();
+      },
+    );
 
     test('is removed in a later round, also after a restart, when the '
         'connection fell first', () async {

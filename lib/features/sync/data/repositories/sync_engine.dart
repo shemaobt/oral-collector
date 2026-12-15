@@ -107,7 +107,7 @@ class SyncEngineImpl implements SyncEngine {
   static const int _automaticTitleRefusals = 3;
   static const Duration _undoWindow = Duration(seconds: 30);
 
-  final _abandonedCreates = AbandonedCreatesStore();
+  final AbandonedCreatesStore _abandonedCreates;
 
   final Random _random = Random();
   bool _isProcessing = false;
@@ -123,8 +123,10 @@ class SyncEngineImpl implements SyncEngine {
     required RecordingApiRepository recordingApi,
     required String? Function() signedInUserId,
     UploadDownloader? uploadDownloader,
+    AbandonedCreatesStore? abandonedCreates,
     DateTime Function() now = DateTime.now,
-  }) : _recordingRepo = recordingRepo,
+  }) : _abandonedCreates = abandonedCreates ?? AbandonedCreatesStore(),
+       _recordingRepo = recordingRepo,
        _now = now,
        _signedInUserId = signedInUserId,
        _storytellerRepo = storytellerRepo,
@@ -500,7 +502,14 @@ class SyncEngineImpl implements SyncEngine {
           onNameAnswered();
           return _UploadOutcome.failed;
         }
-        _throwIfStopped(id, attempt);
+        if (!identical(_attempts[id], attempt)) {
+          await _abandonedCreates.add((
+            localId: id,
+            serverId: created.id,
+            at: _now(),
+          ));
+          throw const _UploadStopped();
+        }
         serverId = created.id;
         final createdFlags = created.flags;
 
@@ -743,7 +752,15 @@ class SyncEngineImpl implements SyncEngine {
     if (sender == null) return;
     for (final abandoned in await _abandonedCreates.all()) {
       if (_now().difference(abandoned.at) < _undoWindow) continue;
-      if (await _recordingRepo.getRecordingById(abandoned.localId) != null) {
+      final row = await _recordingRepo.getRecordingById(abandoned.localId);
+      if (row != null) {
+        if (row.serverId == abandoned.serverId) {
+          await _abandonedCreates.remove(abandoned.localId);
+        }
+        continue;
+      }
+      if (await _recordingRepo.getRecordingByServerId(abandoned.serverId) !=
+          null) {
         await _abandonedCreates.remove(abandoned.localId);
         continue;
       }

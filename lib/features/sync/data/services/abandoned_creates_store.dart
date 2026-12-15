@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 typedef AbandonedCreate = ({String localId, String serverId, DateTime at});
 
 class AbandonedCreatesStore {
-  static const _key = 'abandoned_server_creates';
+  static const _key = 'com.shema.oralCollector.abandoned_server_creates';
 
   Future<List<AbandonedCreate>> all() async {
     final prefs = await SharedPreferences.getInstance();
