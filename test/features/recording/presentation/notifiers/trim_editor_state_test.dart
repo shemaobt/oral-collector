@@ -220,8 +220,8 @@ void main() {
 
     test('taking a division away drops the override of the merged part', () {
       final result = remapTaxonomyBySig(
-        const {'0.250000': 'gA'},
-        const [0.0, 0.5, 1.0],
+        const {'0.650000': 'gA'},
+        const [0.0, 0.3, 1.0],
         const [0.0, 1.0],
       );
       expect(result, isEmpty);
