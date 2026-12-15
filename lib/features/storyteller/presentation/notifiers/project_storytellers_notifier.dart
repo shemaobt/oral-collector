@@ -187,8 +187,9 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
         }
         updated = (await _local.getById(id))!;
       } else {
+        final sentAs = row?.serverId;
         updated = await _api.update(
-          id,
+          sentAs ?? id,
           name: name,
           sex: sex,
           age: age,
@@ -196,6 +197,12 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
           dialect: dialect,
         );
         await _local.insertLocal(updated, syncStatus: 'synced');
+        if (sentAs != null && sentAs != id) {
+          await _local.delete(id);
+          await ref
+              .read(localRecordingRepositoryProvider)
+              .reassignStorytellerId(fromId: id, toId: updated.id);
+        }
       }
       final next =
           state.storytellers.map((s) => s.id == id ? updated : s).toList()
