@@ -37,6 +37,31 @@ void main() {
     );
   }
 
+  group('the id a storyteller can be sent as', () {
+    const localId = 'stl_1795065034097_b202a0';
+
+    test('is none while it waits to be sent', () async {
+      await repo.insertLocal(makeStoryteller(id: localId));
+
+      expect(await repo.sendableId(localId), isNull);
+    });
+
+    test('is its server id once sent', () async {
+      await repo.insertLocal(makeStoryteller(id: localId));
+      await repo.markUploaded(localId, 'srv-1');
+
+      expect(await repo.sendableId(localId), 'srv-1');
+    });
+
+    test('is none for a local id whose row is gone', () async {
+      expect(await repo.sendableId(localId), isNull);
+    });
+
+    test('is the id itself for a server id the phone never held', () async {
+      expect(await repo.sendableId('srv-9'), 'srv-9');
+    });
+  });
+
   group('reading rows back', () {
     test('a storyteller keeps who created it', () async {
       await repo.insertLocal(
