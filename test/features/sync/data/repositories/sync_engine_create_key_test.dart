@@ -19,6 +19,7 @@ import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart'
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/failing_preferences.dart';
 import '../../../../support/sync_engine_api.dart';
 
 class MockConnectivity extends Mock implements ConnectivityService {}
@@ -35,6 +36,7 @@ class _KeepingServer {
   final bool neverGetsFirstCreate;
 
   var deletesRefused = false;
+  final createBodies = <Map<String, dynamic>>[];
   int? getAnswers;
   var conflictOnReplay = false;
   Future<void> Function()? onListing;
@@ -64,6 +66,7 @@ class _KeepingServer {
         : jsonDecode(request.body) as Map<String, dynamic>;
     if (request.method == 'POST' && path == '/api/oc/recordings') {
       _creates++;
+      createBodies.add(body);
       if (_creates == 1 && answerFirstCreate != null) {
         firstCreateArrived.complete();
         await answerFirstCreate;
@@ -732,6 +735,57 @@ void main() {
       expect(server.recordings.map((r) => (r['id'], r['gcs_url'])), [
         ('srv-1', 'https://example/srv-1'),
       ]);
+      server.client.close();
+    });
+
+    test('is asked for again without its title', () async {
+      final (server, _) = await deletedAndAnswerLost();
+
+      clock = clock.add(undoWindow);
+      await engineOver(server).processQueue();
+
+      expect(server.createBodies, hasLength(2));
+      expect(server.createBodies.last, isNot(contains('title')));
+      expect(server.createBodies.last['client_key'], 'rec-1');
+      server.client.close();
+    });
+
+    test('is not asked for again while someone else is signed in', () async {
+      final (server, _) = await deletedAndAnswerLost();
+
+      clock = clock.add(undoWindow);
+      await engineOver(server, signedIn: 'user-b').processQueue();
+
+      expect(server.createBodies, hasLength(1));
+      server.client.close();
+    });
+
+    test('is still removed when deleted again before it was sent', () async {
+      final (server, held) = await deletedAndAnswerLost();
+      await recordingRepo.insertRecording(
+        held.copyWith(uploadStatus: 'local').toCompanion(false),
+      );
+      when(() => connectivity.isOnWifi).thenAnswer((_) async => false);
+      clock = clock.add(undoWindow);
+      await engineOver(server).processQueue(wifiOnly: true);
+      await recordingRepo.deleteRecording('rec-1');
+
+      await engineOver(server).processQueue();
+
+      expect(server.recordings, isEmpty);
+      server.client.close();
+    });
+
+    test('failing to save it does not stop the queue', () async {
+      final heal = FailingPreferences.install(unreadable: true);
+      final (server, _) = await deletedAndAnswerLost();
+      heal();
+      await recordingRepo.insertRecording(recording('rec-2', 'Naomi returns'));
+
+      await engineOver(server).processQueue();
+
+      final row = await recordingRepo.getRecordingById('rec-2');
+      expect(row!.uploadStatus, 'uploaded');
       server.client.close();
     });
 

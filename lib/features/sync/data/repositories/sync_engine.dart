@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:http/http.dart' as http show ClientException, Response;
 import 'package:logging/logging.dart';
 
@@ -175,7 +176,11 @@ class SyncEngineImpl implements SyncEngine {
       final online = await _connectivity.isOnline;
       if (!online) return;
 
-      await _removeAbandonedCreates();
+      try {
+        await _removeAbandonedCreates();
+      } on PlatformException catch (e) {
+        _log.warning('abandoned creates not read', e);
+      }
 
       // Above the Wi-Fi gate on purpose (ENG-403): that preference exists to
       // keep megabytes of audio off a metered connection, and a metadata PATCH
@@ -356,8 +361,8 @@ class SyncEngineImpl implements SyncEngine {
     _attempts.remove(recordingId);
     final wire = _onWire[recordingId];
     if (wire == null) return;
-    _saving = _saving.then(
-      (_) => _abandonedCreates.add((
+    async.unawaited(
+      _keepAbandoned((
         localId: recordingId,
         serverId: null,
         body: wire.body,
@@ -366,6 +371,15 @@ class SyncEngineImpl implements SyncEngine {
       )),
     );
   }
+
+  Future<void> _keepAbandoned(AbandonedCreate abandoned) =>
+      _saving = _saving.then((_) async {
+        try {
+          await _abandonedCreates.add(abandoned);
+        } on PlatformException catch (e) {
+          _log.warning('abandoned create ${abandoned.localId} not saved', e);
+        }
+      });
 
   void _throwIfSenderLeft(String sender) {
     if (sender != _signedInUserId()) throw const _SenderLeft();
@@ -744,8 +758,7 @@ class SyncEngineImpl implements SyncEngine {
   ) async {
     if (identical(_attempts[id], attempt)) return;
     if (serverId != null) {
-      await _saving;
-      await _abandonedCreates.add((
+      await _keepAbandoned((
         localId: id,
         serverId: serverId,
         body: null,
@@ -770,8 +783,7 @@ class SyncEngineImpl implements SyncEngine {
     } on AppException {
       return;
     }
-    await _saving;
-    await _abandonedCreates.add((
+    await _keepAbandoned((
       localId: localId,
       serverId: serverId,
       body: null,
