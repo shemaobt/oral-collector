@@ -31,6 +31,8 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../../support/sync_engine_api.dart';
 
 class _MockConnectivity extends Mock implements ConnectivityService {}
@@ -55,6 +57,7 @@ void main() {
   late _MockSecureStorage storage;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     repo = LocalRecordingRepository(db);
     connectivity = _MockConnectivity();

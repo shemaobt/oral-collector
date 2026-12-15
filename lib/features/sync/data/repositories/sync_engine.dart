@@ -19,6 +19,7 @@ import '../../../../core/errors/app_exception.dart'
         TimeoutException,
         UnauthorizedException;
 import '../../../../core/network/authenticated_client.dart';
+import '../../../../core/network/error_boundary.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/serialization/safe_read.dart';
@@ -38,6 +39,7 @@ import '../../../storyteller/domain/entities/storyteller.dart';
 import '../../domain/repositories/connectivity_service.dart';
 import '../../domain/repositories/sync_engine.dart';
 import '../pending_metadata_request.dart';
+import '../services/abandoned_creates_store.dart';
 import '../services/resumable_upload_service.dart';
 import '../services/upload_downloader.dart';
 
@@ -103,6 +105,9 @@ class SyncEngineImpl implements SyncEngine {
 
   static const Duration _apiTimeout = Duration(seconds: 30);
   static const int _automaticTitleRefusals = 3;
+  static const Duration _undoWindow = Duration(seconds: 30);
+
+  final AbandonedCreatesStore _abandonedCreates;
 
   final Random _random = Random();
   bool _isProcessing = false;
@@ -118,8 +123,10 @@ class SyncEngineImpl implements SyncEngine {
     required RecordingApiRepository recordingApi,
     required String? Function() signedInUserId,
     UploadDownloader? uploadDownloader,
+    AbandonedCreatesStore? abandonedCreates,
     DateTime Function() now = DateTime.now,
-  }) : _recordingRepo = recordingRepo,
+  }) : _abandonedCreates = abandonedCreates ?? AbandonedCreatesStore(),
+       _recordingRepo = recordingRepo,
        _now = now,
        _signedInUserId = signedInUserId,
        _storytellerRepo = storytellerRepo,
@@ -164,6 +171,8 @@ class SyncEngineImpl implements SyncEngine {
     try {
       final online = await _connectivity.isOnline;
       if (!online) return;
+
+      await _removeAbandonedCreates();
 
       // Above the Wi-Fi gate on purpose (ENG-403): that preference exists to
       // keep megabytes of audio off a metered connection, and a metadata PATCH
@@ -711,6 +720,61 @@ class SyncEngineImpl implements SyncEngine {
     }
   }
 
+  Future<void> _keepAbandonedCreate(
+    String localId,
+    http.Response response,
+  ) async {
+    if (response.statusCode != 200 && response.statusCode != 201) return;
+    final String serverId;
+    try {
+      serverId = readString(decodeObject(response), 'id');
+    } on FormatException {
+      return;
+    } on AppException {
+      return;
+    }
+    await _abandonedCreates.add((
+      localId: localId,
+      serverId: serverId,
+      at: _now(),
+    ));
+  }
+
+  Future<void> _removeAbandonedCreates() async {
+    final sender = _signedInUserId();
+    if (sender == null) return;
+    for (final abandoned in await _abandonedCreates.all()) {
+      if (_now().difference(abandoned.at) < _undoWindow) continue;
+      final row = await _recordingRepo.getRecordingById(abandoned.localId);
+      if (row != null) {
+        if (row.serverId == abandoned.serverId) {
+          await _abandonedCreates.remove(abandoned.localId);
+        }
+        continue;
+      }
+      if (await _recordingRepo.getRecordingByServerId(abandoned.serverId) !=
+          null) {
+        await _abandonedCreates.remove(abandoned.localId);
+        continue;
+      }
+      try {
+        final held = await guard(
+          () => _recordingApi.getRecording(abandoned.serverId),
+        );
+        if (held.gcsUrl == null) {
+          if (held.userId != sender) continue;
+          await guard(() => _recordingApi.deleteRecording(abandoned.serverId));
+        }
+        await _abandonedCreates.remove(abandoned.localId);
+      } on AppException catch (e) {
+        _log.info(
+          'abandoned create ${abandoned.serverId} stays for a later round',
+          e,
+        );
+      }
+    }
+  }
+
   Future<bool> _audioOwed(String id) async {
     final row = await _recordingRepo.getRecordingById(id);
     return row != null && owesAudio(row);
@@ -734,13 +798,20 @@ class SyncEngineImpl implements SyncEngine {
     Future<http.Response> post() async {
       _throwIfStopped(recording.id, attempt);
       _throwIfSenderLeft(sender);
+      final http.Response response;
       try {
-        return await _client
+        response = await _client
             .post('/api/oc/recordings', body: body)
             .timeout(_apiTimeout);
-      } finally {
+      } catch (_) {
         _throwIfStopped(recording.id, attempt);
+        rethrow;
       }
+      if (!identical(_attempts[recording.id], attempt)) {
+        await _keepAbandonedCreate(recording.id, response);
+        throw const _UploadStopped();
+      }
+      return response;
     }
 
     final response = await post();
