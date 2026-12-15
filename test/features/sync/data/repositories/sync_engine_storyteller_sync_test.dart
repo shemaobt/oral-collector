@@ -440,28 +440,37 @@ void main() {
       });
     });
 
-    test('a sign-in the server no longer accepts spends no try, and it is '
-        'sent once the session is back', () async {
+    test('a sign-in the server no longer accepts stops the storytellers, '
+        'spends no try, and they are sent once the session is back', () async {
       await storytellerRepo.insertLocal(
-        makeStoryteller(id: 'stl_expired'),
-        syncStatus: 'local',
+        makeStoryteller(id: 'stl_expired', name: 'Expired'),
+      );
+      await storytellerRepo.insertLocal(
+        makeStoryteller(id: 'stl_next', name: 'Next'),
       );
       var accepted = false;
-      final httpClient = MockClient(
-        (_) async => accepted
-            ? http.Response(jsonEncode({'id': 'srv-expired'}), 201)
-            : http.Response('', 401),
-      );
+      var refused = 0;
+      final httpClient = MockClient((request) async {
+        if (!accepted) {
+          refused++;
+          return http.Response('', 401);
+        }
+        final name = (jsonDecode(request.body) as Map)['name'];
+        return http.Response(jsonEncode({'id': 'srv-$name'}), 201);
+      });
       final engine = buildEngine(httpClient);
 
       await engine.processQueue();
-      final waiting = await storytellerRepo.getRowById('stl_expired');
+      final waiting = await storytellerRepo.getPendingSyncs();
       accepted = true;
       await engine.processQueue();
 
-      expect((waiting!.syncStatus, waiting.retryCount), ('local', 0));
-      final sent = await storytellerRepo.getRowById('stl_expired');
-      expect(sent!.syncStatus, 'synced');
+      expect(refused, 1);
+      expect(
+        {for (final r in waiting) r.id: (r.syncStatus, r.retryCount)},
+        {'stl_expired': ('local', 0), 'stl_next': ('local', 0)},
+      );
+      expect(await storytellerRepo.getPendingSyncs(), isEmpty);
       httpClient.close();
     });
 
