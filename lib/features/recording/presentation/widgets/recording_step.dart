@@ -120,7 +120,9 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   void dispose() {
     if (_covering) {
       final cover = _cover;
-      Future.microtask(() => cover.state = false);
+      Future.microtask(() {
+        if (cover.mounted) cover.state = false;
+      });
     }
     _backgroundBannerTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
