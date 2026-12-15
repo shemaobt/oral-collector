@@ -47,9 +47,7 @@ typedef _DiscSpot = ({double centre, double left, double width});
 typedef WavePart = ({double start, double end, bool out});
 
 class _GrabbingDrag extends HorizontalDragGestureRecognizer {
-  _GrabbingDrag(this.screenWidth);
-
-  final double screenWidth;
+  double screenWidth = 0;
 
   @override
   void addAllowedPointer(PointerDownEvent event) {
@@ -121,7 +119,9 @@ class _CutWaveCardState extends State<CutWaveCard>
   Duration _lastTick = Duration.zero;
   Offset _finger = Offset.zero;
   VoidCallback? _followFinger;
-  double? _pinnedPlayhead;
+  bool _pinned = false;
+  Key? _activeDisc;
+  double _activeFraction = 0;
   int _zoomIndex = 0;
   double _grab = 0;
   bool _framed = false;
@@ -143,10 +143,10 @@ class _CutWaveCardState extends State<CutWaveCard>
       _frame(marking, content, viewport);
     }
     if (marking != null) return;
-    if (_pinnedPlayhead == widget.playheadFraction) return;
-    _pinnedPlayhead = null;
     final x = widget.playheadFraction * content;
-    if (x >= _scroll.offset && x <= _scroll.offset + viewport) return;
+    final seen = x >= _scroll.offset && x <= _scroll.offset + viewport;
+    if (seen) _pinned = false;
+    if (seen || _pinned) return;
     _scroll.jumpTo((x - viewport / 2).clamp(0.0, content - viewport));
   }
 
@@ -186,15 +186,12 @@ class _CutWaveCardState extends State<CutWaveCard>
 
   double _fractionAt(Offset global, bool rtl) {
     final box = _content.currentContext!.findRenderObject()! as RenderBox;
-    final view = _viewport.currentContext!.findRenderObject()! as RenderBox;
-    final left = view.localToGlobal(Offset.zero).dx;
-    final x = global.dx.clamp(left, left + view.size.width);
-    final f = box.globalToLocal(Offset(x, global.dy)).dx / box.size.width;
+    final f = box.globalToLocal(global).dx / box.size.width;
     return rtl ? 1 - f : f;
   }
 
   void _scrollAtEdge(Duration elapsed) {
-    final seconds = (elapsed - _lastTick).inMicroseconds / 1e6;
+    final seconds = math.min((elapsed - _lastTick).inMicroseconds / 1e6, 0.05);
     _lastTick = elapsed;
     final box = _viewport.currentContext!.findRenderObject()! as RenderBox;
     final left = box.localToGlobal(Offset.zero).dx;
@@ -207,6 +204,11 @@ class _CutWaveCardState extends State<CutWaveCard>
         : 0.0;
     if (push == 0) return;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final width = box.size.width;
+    final line =
+        _lineX(_activeFraction, width * waveZooms[_zoomIndex], width, rtl) -
+        _inset;
+    if (push > 0 ? line < width - 2 * zone : line > 2 * zone) return;
     final delta = push.clamp(-1.0, 1.0) * _edgeScrollSpeed * seconds;
     _scroll.jumpTo(
       (_scroll.offset + (rtl ? -delta : delta)).clamp(
@@ -227,7 +229,7 @@ class _CutWaveCardState extends State<CutWaveCard>
   void _stopFollowing() {
     _edgeScroll.stop();
     _followFinger = null;
-    _pinnedPlayhead = widget.playheadFraction;
+    _pinned = true;
   }
 
   Widget _disc({
@@ -244,8 +246,15 @@ class _CutWaveCardState extends State<CutWaveCard>
     final offset = _scroll.hasClients ? _scroll.offset : 0.0;
     final fromStart = fraction * content - offset;
     final inView = fromStart >= 0 && fromStart <= viewport;
-    void moveDisc() =>
-        onChanged?.call((_fractionAt(_finger, rtl) - _grab).clamp(0.0, 1.0));
+    if (_activeDisc == key) _activeFraction = fraction;
+    void moveDisc() {
+      final from = _scroll.offset / content;
+      final to = (_scroll.offset + viewport) / content;
+      onChanged?.call(
+        (_fractionAt(_finger, rtl) - _grab).clamp(from, to).clamp(0.0, 1.0),
+      );
+    }
+
     return Positioned(
       left: spot.left,
       bottom: 0,
@@ -264,12 +273,15 @@ class _CutWaveCardState extends State<CutWaveCard>
             gestures: {
               _GrabbingDrag:
                   GestureRecognizerFactoryWithHandlers<_GrabbingDrag>(
-                    () => _GrabbingDrag(MediaQuery.sizeOf(context).width),
+                    _GrabbingDrag.new,
                     (r) => r
+                      ..screenWidth = MediaQuery.sizeOf(context).width
                       ..dragStartBehavior = DragStartBehavior.down
                       ..onStart = (d) {
                         HapticFeedback.selectionClick();
                         _grab = _fractionAt(d.globalPosition, rtl) - fraction;
+                        _activeDisc = key;
+                        _activeFraction = fraction;
                         _startFollowing(d.globalPosition, moveDisc);
                       }
                       ..onUpdate = (d) {
@@ -703,7 +715,7 @@ class _CutWaveCardState extends State<CutWaveCard>
               onChanged: (index) => setState(() {
                 _zoomIndex = index;
                 _framed = false;
-                _pinnedPlayhead = null;
+                _pinned = false;
               }),
             ),
           ),

@@ -755,10 +755,11 @@ void main() {
     Future<void> pumpHosted(
       WidgetTester tester, {
       ExcludeRangeDraft? marking,
+      Locale locale = const Locale('en'),
     }) async {
       stretch = ValueNotifier(marking ?? (start: 0.0, end: 1.0));
       cutStart = ValueNotifier(0);
-      await pumpAtTextScale(tester, child: const Text('base'));
+      await pumpAtTextScale(tester, locale: locale, child: const Text('base'));
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
       unawaited(
         navigator.push(
@@ -794,16 +795,27 @@ void main() {
         )
         .visible;
 
-    Future<TestGesture> holdEndDiscAtRightEdge(WidgetTester tester) async {
+    Future<TestGesture> holdDiscAtEdge(
+      WidgetTester tester,
+      Key key, {
+      bool right = true,
+    }) async {
       final wave = tester.getRect(find.byType(SingleChildScrollView));
-      final disc = tester.getCenter(find.byKey(kStretchEndDiscKey));
+      final disc = tester.getCenter(find.byKey(key));
+      final side = right ? 1.0 : -1.0;
       final gesture = await tester.startGesture(disc);
-      for (var x = disc.dx; x < wave.right - 4; x += 10) {
+      final edge = right ? wave.right : wave.left;
+      for (var x = disc.dx; (edge - 4 * side - x) * side > 0; x += 10 * side) {
         await gesture.moveTo(Offset(x, disc.dy));
       }
-      await gesture.moveTo(Offset(wave.right + 20, disc.dy));
+      await gesture.moveTo(Offset(edge + 20 * side, disc.dy));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       return gesture;
     }
+
+    Future<TestGesture> holdEndDiscAtRightEdge(WidgetTester tester) =>
+        holdDiscAtEdge(tester, kStretchEndDiscKey);
 
     for (final zoom in ['2×', '4×']) {
       testWidgets('at $zoom the view follows the end disc dragged outward, '
@@ -854,7 +866,7 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       await gesture.up();
 
-      expect(stretch.value.end, closeTo(1, 0.01));
+      expect(stretch.value.end, closeTo(1, 1e-3));
       expect(
         scrollPosition(tester).pixels,
         closeTo(scrollPosition(tester).maxScrollExtent, 0.5),
@@ -878,12 +890,88 @@ void main() {
       await gesture.up();
       final released = scrollPosition(tester).pixels;
       cutStart.value += 0.001;
+      stretch.value = (start: 0.002, end: 1.0);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
       expect(released, greaterThan(0));
       expect(scrollPosition(tester).pixels, released);
       expect(shown(tester, kCutStartDiscKey), isTrue);
+    });
+
+    for (final (name, locale, key, right) in [
+      (
+        'start disc to the left edge',
+        const Locale('en'),
+        kStretchStartDiscKey,
+        false,
+      ),
+      (
+        'end disc to the left edge in Arabic',
+        const Locale('ar'),
+        kStretchEndDiscKey,
+        false,
+      ),
+      (
+        'start disc to the right edge in Arabic',
+        const Locale('ar'),
+        kStretchStartDiscKey,
+        true,
+      ),
+    ]) {
+      testWidgets('at 4× the $name follows the disc outward', (tester) async {
+        await pumpHosted(
+          tester,
+          locale: locale,
+          marking: (start: at(100), end: at(115)),
+        );
+        await tester.tap(find.text('4×'));
+        await tester.pumpAndSettle();
+        final before = scrollPosition(tester).pixels;
+        final mark = stretch.value;
+        final rtl = locale.languageCode == 'ar';
+        final isStart = key == kStretchStartDiscKey;
+
+        final gesture = await holdDiscAtEdge(tester, key, right: right);
+
+        expect(
+          scrollPosition(tester).pixels,
+          right != rtl ? greaterThan(before) : lessThan(before),
+        );
+        expect(
+          isStart ? stretch.value.start : stretch.value.end,
+          isStart ? lessThan(mark.start) : greaterThan(mark.end),
+        );
+        expect(shown(tester, key), isTrue);
+        await gesture.up();
+      });
+    }
+
+    testWidgets('a frame a second long moves the view at most 30 dp', (
+      tester,
+    ) async {
+      await pumpHosted(tester, marking: (start: at(60), end: at(75)));
+      await tester.tap(find.text('4×'));
+      await tester.pumpAndSettle();
+      final before = scrollPosition(tester).pixels;
+
+      final gesture = await holdEndDiscAtRightEdge(tester);
+
+      expect(scrollPosition(tester).pixels - before, inInclusiveRange(1, 30));
+      await gesture.up();
+    });
+
+    testWidgets('a disc stopped by a bound stops the view too', (tester) async {
+      await pumpHosted(tester, marking: (start: at(60), end: at(75)));
+      await tester.tap(find.text('4×'));
+      await tester.pumpAndSettle();
+      final before = scrollPosition(tester).pixels;
+
+      final gesture = await holdDiscAtEdge(tester, kStretchStartDiscKey);
+
+      expect(scrollPosition(tester).pixels, before);
+      expect(shown(tester, kStretchStartDiscKey), isTrue);
+      await gesture.up();
     });
 
     testWidgets('at 1× the view does not move', (tester) async {
@@ -894,7 +982,7 @@ void main() {
       await gesture.up();
 
       expect(scrollPosition(tester).pixels, 0);
-      expect(stretch.value.end, greaterThan(at(75)));
+      expect(stretch.value.end, closeTo(1, 1e-3));
     });
 
     testWidgets('on a drag from any point of the start disc, even the '
