@@ -216,20 +216,16 @@ void main() {
       expect(pending.single.retryCount, 3);
     });
 
-    test(
-      'storyteller with retryCount>=5 does NOT appear in getPendingSyncs',
-      () async {
-        final s = makeStoryteller(id: 'stl_max');
-        await repo.insertLocal(s, syncStatus: 'local');
+    test('a storyteller that failed many times is still pending', () async {
+      await repo.insertLocal(makeStoryteller(id: 'stl_max'));
 
-        for (var i = 0; i < 5; i++) {
-          await repo.markFailed('stl_max');
-        }
+      for (var i = 0; i < 50; i++) {
+        await repo.markFailed('stl_max');
+      }
 
-        final pending = await repo.getPendingSyncs();
-        expect(pending, isEmpty);
-      },
-    );
+      final pending = await repo.getPendingSyncs();
+      expect(pending.single.id, 'stl_max');
+    });
   });
 
   group('markUploading', () {
