@@ -2021,6 +2021,75 @@ void main() {
       });
     }
 
+    group('a person change while a create is retried', () {
+      late List<String> requested;
+
+      setUp(() {
+        requested = [];
+      });
+
+      Future<void> expectWaitsForOwner(
+        String changeAt,
+        http.Response Function(http.Request) refuse,
+      ) async {
+        var created = 0;
+        answer = (request) {
+          requested.add('${request.method} ${request.url.path}');
+          if (request.method == 'POST' &&
+              request.url.path == '/api/oc/recordings') {
+            created++;
+            if (created == 1) {
+              if (changeAt == 'POST') signedIn = 'B';
+              return refuse(request);
+            }
+            return http.Response(jsonEncode({'id': 'srv-a'}), 201);
+          }
+          if (request.method == 'GET' && changeAt == 'GET') signedIn = 'B';
+          if (request.method == 'GET') return refuse(request);
+          return http.Response(
+            jsonEncode({'upload_url': 'https://gcs.test/a'}),
+            200,
+          );
+        };
+
+        await engineFor('A').processQueue();
+
+        final a = await repo.getRecordingById('a');
+        expect(created, 1);
+        expect((a!.uploadStatus, a.retryCount), ('local', 0));
+
+        await engineFor('A').processQueue();
+
+        expect(created, 2);
+        expect((await repo.getRecordingById('a'))!.uploadStatus, 'uploaded');
+      }
+
+      for (final changeAt in ['POST', 'GET']) {
+        test('storyteller not found, changed at the $changeAt', () async {
+          await repo.setStoryteller('a', storytellerId: 'srv-t');
+          await expectWaitsForOwner(
+            changeAt,
+            (request) => request.method == 'GET'
+                ? http.Response(jsonEncode([]), 200)
+                : http.Response('{"code":"NOT_FOUND"}', 404),
+          );
+        });
+
+        test('title already taken, changed at the $changeAt', () async {
+          await repo.updateRecording(
+            'a',
+            const LocalRecordingsCompanion(automaticTitle: Value('a')),
+          );
+          await expectWaitsForOwner(
+            changeAt,
+            (request) => request.method == 'GET'
+                ? http.Response(jsonEncode([]), 200)
+                : http.Response('{}', 409),
+          );
+        });
+      }
+    });
+
     test('one recording by id is sent only for its owner', () async {
       final b = await repo.getRecordingById('b');
       final engine = engineFor('A');
