@@ -911,47 +911,10 @@ class SyncEngineImpl implements SyncEngine {
     LocalRecording row, {
     required bool deleteAfterUpload,
   }) async {
-    final owed = decodePendingMetadataFields(row.pendingMetadataJson);
-    if (owed.isEmpty) {
-      // Queued but owing nothing: a row written by a build whose field names
-      // this one does not know. Clearing it beats reselecting it every pass.
-      await _recordingRepo.clearPendingMetadataFields(
-        row.id,
-        PendingMetadataField.values.toSet(),
-      );
-      return false;
-    }
-
-    final (row: sendRow, :fields) = await readyToSend(
-      row,
-      owed,
-      _storytellerRepo,
-    );
-    if (fields.isEmpty) return false;
-
     try {
-      final outcome = await _recordingApi
-          .updateRecording(
-            row.serverId!,
-            buildPendingMetadataRequest(sendRow, fields),
-          )
-          .timeout(_apiTimeout);
-      if (!outcome.success) {
-        await _recordingRepo.markMetadataSyncFailed(row.id);
-        return false;
-      }
-      // Compare-and-clear against the row the request was built from: an edit
-      // that landed while the PATCH was in flight must stay owed, or the server
-      // keeps the older value and the device the newer one with nothing left to
-      // reconcile them.
-      final settled = fields.difference({PendingMetadataField.audio});
-      await _recordingRepo.clearPushedMetadataFields(row.id, settled, row);
-      final flags = outcome.reviewFlags;
-      if (flags != null) {
-        await _recordingRepo.updateReviewFlags(row.id, flags);
-      }
-      if (fields.contains(PendingMetadataField.audio)) {
-        await _sendOwedAudio(row, deleteAfterUpload: deleteAfterUpload);
+      final sent = await _sendOwedFields(row.id);
+      if (sent != null && sent.fields.contains(PendingMetadataField.audio)) {
+        await _sendOwedAudio(sent.row, deleteAfterUpload: deleteAfterUpload);
       }
     } on ForbiddenException catch (e) {
       // Insisting cannot grant permission, and offering a retry would advertise
@@ -1000,6 +963,53 @@ class SyncEngineImpl implements SyncEngine {
       await _recordingRepo.markMetadataSyncFailed(row.id);
     }
     return false;
+  }
+
+  Future<({LocalRecording row, Set<PendingMetadataField> fields})?>
+  _sendOwedFields(String id) async {
+    final row = await _recordingRepo.getRecordingById(id);
+    if (row == null || row.metadataSyncStatus != MetadataSyncStatus.pending) {
+      return null;
+    }
+    final owed = decodePendingMetadataFields(row.pendingMetadataJson);
+    if (owed.isEmpty) {
+      // Queued but owing nothing: a row written by a build whose field names
+      // this one does not know. Clearing it beats reselecting it every pass.
+      await _recordingRepo.clearPendingMetadataFields(
+        row.id,
+        PendingMetadataField.values.toSet(),
+      );
+      return null;
+    }
+
+    final (row: sendRow, :fields) = await readyToSend(
+      row,
+      owed,
+      _storytellerRepo,
+    );
+    if (fields.isEmpty) return null;
+
+    final outcome = await _recordingApi
+        .updateRecording(
+          row.serverId!,
+          buildPendingMetadataRequest(sendRow, fields),
+        )
+        .timeout(_apiTimeout);
+    if (!outcome.success) {
+      await _recordingRepo.markMetadataSyncFailed(row.id);
+      return null;
+    }
+    // Compare-and-clear against the row the request was built from: an edit
+    // that landed while the PATCH was in flight must stay owed, or the server
+    // keeps the older value and the device the newer one with nothing left to
+    // reconcile them.
+    final settled = fields.difference({PendingMetadataField.audio});
+    await _recordingRepo.clearPushedMetadataFields(row.id, settled, row);
+    final flags = outcome.reviewFlags;
+    if (flags != null) {
+      await _recordingRepo.updateReviewFlags(row.id, flags);
+    }
+    return (row: row, fields: fields);
   }
 
   Future<void> _sendOwedAudio(
