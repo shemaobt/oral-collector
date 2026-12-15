@@ -1770,9 +1770,10 @@ void main() {
           ),
           ('discourse', 'public-speech', 'ceremonial'),
         );
-        expect(api.sent.last.secondaryGenreId, 'discourse');
-        expect(api.sent.last.secondarySubcategoryId, 'public-speech');
-        expect(api.sent.last.secondaryRegisterId, 'ceremonial');
+        expect(
+          api.sent.last.toJson().keys,
+          isNot(contains('secondary_genre_id')),
+        );
         expect(api.sent.last.registerId, 'formal');
         await tester.pump(const Duration(seconds: 1));
         expect(find.text(l10n.recording_fichaComplete), findsNothing);

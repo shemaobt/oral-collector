@@ -91,9 +91,7 @@ void main() {
         genreId: 'genre-2',
         subcategoryId: 'sub-2',
         clearSecondary: false,
-        secondaryGenreId: 'sg-2',
-        secondarySubcategoryId: 'ss-2',
-        secondaryRegisterId: 'sr-2',
+        secondary: (genreId: 'sg-2', subcategoryId: 'ss-2', registerId: 'sr-2'),
       );
       final row = await repo.getRecordingById('rec-1');
       expect(row!.genreId, 'genre-2');

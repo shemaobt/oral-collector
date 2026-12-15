@@ -188,10 +188,13 @@ class LocalRecordingRepository {
     required String? subcategoryId,
     required bool clearSecondary,
     String? registerId,
-    String? secondaryGenreId,
-    String? secondarySubcategoryId,
-    String? secondaryRegisterId,
+    ({String? genreId, String? subcategoryId, String? registerId})? secondary,
   }) {
+    Value<String?> write(String? value) => clearSecondary
+        ? const Value(null)
+        : secondary == null
+        ? const Value.absent()
+        : Value(value);
     return updateRecording(
       id,
       LocalRecordingsCompanion(
@@ -200,15 +203,9 @@ class LocalRecordingRepository {
         registerId: registerId != null
             ? Value(registerId)
             : const Value.absent(),
-        secondaryGenreId: clearSecondary
-            ? const Value(null)
-            : Value(secondaryGenreId),
-        secondarySubcategoryId: clearSecondary
-            ? const Value(null)
-            : Value(secondarySubcategoryId),
-        secondaryRegisterId: clearSecondary
-            ? const Value(null)
-            : Value(secondaryRegisterId),
+        secondaryGenreId: write(secondary?.genreId),
+        secondarySubcategoryId: write(secondary?.subcategoryId),
+        secondaryRegisterId: write(secondary?.registerId),
       ),
     );
   }
@@ -221,7 +218,10 @@ class LocalRecordingRepository {
     String? secondaryGenreId,
     String? secondarySubcategoryId,
     String? secondaryRegisterId,
+    bool leaveSecondary = false,
   }) {
+    Value<String?> secondary(String? value) =>
+        leaveSecondary ? const Value.absent() : Value(value);
     return updateRecording(
       id,
       LocalRecordingsCompanion(
@@ -230,9 +230,9 @@ class LocalRecordingRepository {
         registerId: registerId != null
             ? Value(registerId)
             : const Value.absent(),
-        secondaryGenreId: Value(secondaryGenreId),
-        secondarySubcategoryId: Value(secondarySubcategoryId),
-        secondaryRegisterId: Value(secondaryRegisterId),
+        secondaryGenreId: secondary(secondaryGenreId),
+        secondarySubcategoryId: secondary(secondarySubcategoryId),
+        secondaryRegisterId: secondary(secondaryRegisterId),
       ),
     );
   }

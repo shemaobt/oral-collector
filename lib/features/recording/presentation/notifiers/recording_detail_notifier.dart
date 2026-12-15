@@ -437,6 +437,11 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> _tellStoryteller(
     LocalRecordingEntity recording,
     String? storytellerId,
+  ) => _whileAlive(() => _writeStoryteller(recording, storytellerId));
+
+  Future<RecordingMutationResult> _writeStoryteller(
+    LocalRecordingEntity recording,
+    String? storytellerId,
   ) async {
     // The same gate as the other mutations: a recording the server has never
     // seen owes it nothing — the storyteller rides along on the upload's create
@@ -501,6 +506,22 @@ class RecordingDetailNotifier
   }
 
   Future<RecordingMutationResult> saveDetails(
+    LocalRecordingEntity recording, {
+    required String title,
+    required String description,
+    Storyteller? storyteller,
+    Set<PendingMetadataField>? tried,
+  }) => _whileAlive(
+    () => _saveDetails(
+      recording,
+      title: title,
+      description: description,
+      storyteller: storyteller,
+      tried: tried,
+    ),
+  );
+
+  Future<RecordingMutationResult> _saveDetails(
     LocalRecordingEntity recording, {
     required String title,
     required String description,
@@ -832,6 +853,11 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> _writeCleaningStatus(
     LocalRecordingEntity recording,
     String newStatus,
+  ) => _whileAlive(() => _saveCleaningStatus(recording, newStatus));
+
+  Future<RecordingMutationResult> _saveCleaningStatus(
+    LocalRecordingEntity recording,
+    String newStatus,
   ) async {
     // `serverId`, not `uploadStatus` — the same gate the other four mutations
     // use. The two agreed only because `markAsUploaded` writes the status and
@@ -905,16 +931,30 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> moveCategory(
     LocalRecordingEntity recording,
     MoveCategoryResult result,
+  ) => _whileAlive(() => _moveCategory(recording, result));
+
+  Future<RecordingMutationResult> _moveCategory(
+    LocalRecordingEntity recording,
+    MoveCategoryResult result,
   ) async {
+    final secondaryChanged = result.clearSecondary
+        ? _hasSecondary(recording)
+        : _secondaryOf(recording) !=
+              (
+                result.secondaryGenreId,
+                result.secondarySubcategoryId,
+                result.secondaryRegisterId,
+              );
+    final changed = secondaryChanged ? result : null;
     final write = await _pushMetadata(
       recording.serverId ?? recording.id,
       UpdateRecordingRequest(
         genreId: result.genreId,
         subcategoryId: result.subcategoryId ?? kUnclassifiedSubcategoryId,
         registerId: result.registerId,
-        secondaryGenreId: result.secondaryGenreId,
-        secondarySubcategoryId: result.secondarySubcategoryId,
-        secondaryRegisterId: result.secondaryRegisterId,
+        secondaryGenreId: changed?.secondaryGenreId,
+        secondarySubcategoryId: changed?.secondarySubcategoryId,
+        secondaryRegisterId: changed?.secondaryRegisterId,
         clearSecondary: result.clearSecondary,
       ),
     );
@@ -938,9 +978,13 @@ class RecordingDetailNotifier
         subcategoryId: result.subcategoryId,
         registerId: result.registerId,
         clearSecondary: result.clearSecondary,
-        secondaryGenreId: result.secondaryGenreId,
-        secondarySubcategoryId: result.secondarySubcategoryId,
-        secondaryRegisterId: result.secondaryRegisterId,
+        secondary: secondaryChanged
+            ? (
+                genreId: result.secondaryGenreId,
+                subcategoryId: result.secondarySubcategoryId,
+                registerId: result.secondaryRegisterId,
+              )
+            : null,
       );
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
@@ -953,7 +997,7 @@ class RecordingDetailNotifier
           PendingMetadataField.genre,
           PendingMetadataField.subcategory,
           if (result.registerId != null) PendingMetadataField.register,
-          PendingMetadataField.secondary,
+          if (secondaryChanged) PendingMetadataField.secondary,
         }, owed: localOnly);
         if (_disposed) return saved;
       }
@@ -998,6 +1042,11 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> classify(
     LocalRecordingEntity recording,
     ClassifyResult result,
+  ) => _whileAlive(() => _classify(recording, result));
+
+  Future<RecordingMutationResult> _classify(
+    LocalRecordingEntity recording,
+    ClassifyResult result,
   ) async {
     final hasServerId =
         recording.serverId != null && recording.serverId!.isNotEmpty;
@@ -1007,6 +1056,14 @@ class RecordingDetailNotifier
         result.secondaryRegisterId == null &&
         (recording.secondaryGenreId != null ||
             recording.secondaryRegisterId != null);
+    final secondaryChanged =
+        _secondaryOf(recording) !=
+        (
+          result.secondaryGenreId,
+          result.secondarySubcategoryId,
+          result.secondaryRegisterId,
+        );
+    final changed = secondaryChanged ? result : null;
 
     // The gate stays `hasServerId`, not uploadStatus: a recording the server
     // has never seen owes it nothing, so skipping the call is not a fallback
@@ -1020,9 +1077,9 @@ class RecordingDetailNotifier
           genreId: result.genreId,
           subcategoryId: result.subcategoryId ?? kUnclassifiedSubcategoryId,
           registerId: result.registerId,
-          secondaryGenreId: result.secondaryGenreId,
-          secondarySubcategoryId: result.secondarySubcategoryId,
-          secondaryRegisterId: result.secondaryRegisterId,
+          secondaryGenreId: changed?.secondaryGenreId,
+          secondarySubcategoryId: changed?.secondarySubcategoryId,
+          secondaryRegisterId: changed?.secondaryRegisterId,
           clearSecondary: clearSecondary,
         ),
       );
@@ -1048,15 +1105,16 @@ class RecordingDetailNotifier
         secondaryGenreId: result.secondaryGenreId,
         secondarySubcategoryId: result.secondarySubcategoryId,
         secondaryRegisterId: result.secondaryRegisterId,
+        leaveSecondary: !secondaryChanged,
       );
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
       if (_disposed) return saved;
-      const classification = {
+      final classification = {
         PendingMetadataField.genre,
         PendingMetadataField.subcategory,
         PendingMetadataField.register,
-        PendingMetadataField.secondary,
+        if (secondaryChanged) PendingMetadataField.secondary,
       };
       if (hasServerId) {
         await _settleOutbox(recording.id, classification, owed: localOnly);
@@ -1086,22 +1144,35 @@ class RecordingDetailNotifier
     return saved;
   }
 
+  Future<T> _whileAlive<T>(Future<T> Function() write) {
+    final alive = ref.keepAlive();
+    return write().whenComplete(alive.close);
+  }
+
+  static (String?, String?, String?) _secondaryOf(
+    LocalRecordingEntity recording,
+  ) => (
+    recording.secondaryGenreId,
+    recording.secondarySubcategoryId,
+    recording.secondaryRegisterId,
+  );
+
+  static bool _hasSecondary(LocalRecordingEntity recording) =>
+      _secondaryOf(recording) != (null, null, null);
+
   /// Persists (or clears, when [values] is null) the secondary classification.
   Future<void> _secondaryWrites = Future.value();
 
   Future<RecordingMutationResult> saveSecondary(
     LocalRecordingEntity recording,
     SecondaryValues? values,
-  ) {
-    final alive = ref.keepAlive();
+  ) => _whileAlive(() {
     final write = _secondaryWrites.then(
       (_) => _writeSecondary(recording, values),
     );
-    _secondaryWrites = write
-        .then<void>((_) {}, onError: (_) {})
-        .whenComplete(alive.close);
+    _secondaryWrites = write.then<void>((_) {}, onError: (_) {});
     return write;
-  }
+  });
 
   Future<RecordingMutationResult> _writeSecondary(
     LocalRecordingEntity recording,

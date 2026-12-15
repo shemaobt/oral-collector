@@ -393,6 +393,7 @@ void main() {
     String? subcategoryId = 'sub-1',
     String? registerId = 'reg-1',
     String? secondaryGenreId,
+    String? secondarySubcategoryId,
     String? secondaryRegisterId,
     String? storytellerId,
     String? serverId,
@@ -414,6 +415,7 @@ void main() {
         subcategoryId: Value(subcategoryId),
         registerId: Value(registerId),
         secondaryGenreId: Value(secondaryGenreId),
+        secondarySubcategoryId: Value(secondarySubcategoryId),
         secondaryRegisterId: Value(secondaryRegisterId),
         storytellerId: Value(storytellerId),
         userId: Value(userId),
@@ -1981,6 +1983,7 @@ void main() {
       final recording = await seed(
         registerId: 'casual',
         secondaryGenreId: 'genre-1',
+        secondarySubcategoryId: 'sub-1',
         secondaryRegisterId: 'formal',
         uploadStatus: 'verified',
         serverId: 'srv-1',
@@ -2070,7 +2073,11 @@ void main() {
       );
       expect(
         (api.lastUpdate['registerId'], api.lastUpdate['secondaryGenreId']),
-        (null, 'genre-3'),
+        (null, null),
+      );
+      expect(
+        (await repo.getRecordingById(recordingId))!.secondaryGenreId,
+        'genre-3',
       );
 
       await notifierOf(c).saveClassification(
@@ -2110,6 +2117,69 @@ void main() {
   });
 
   group('classify', () {
+    test('a classification from a copy older than the phone\'s keeps the '
+        'second classification the phone holds', () async {
+      final opened = await seed(
+        serverId: 'srv-1',
+        secondaryGenreId: 'sg-older',
+        secondaryRegisterId: 'sr-1',
+      );
+      await repo.updateSecondaryClassification(
+        recordingId,
+        genreId: 'sg-newer',
+        registerId: 'sr-1',
+      );
+      final c = makeContainer();
+
+      await notifierOf(c).classify(
+        opened,
+        const ClassifyResult(
+          genreId: 'genre-2',
+          secondaryGenreId: 'sg-older',
+          secondaryRegisterId: 'sr-1',
+        ),
+      );
+      await notifierOf(c).moveCategory(
+        opened,
+        const MoveCategoryResult(
+          genreId: 'genre-3',
+          subcategoryId: 'sub-3',
+          secondaryGenreId: 'sg-older',
+          secondaryRegisterId: 'sr-1',
+        ),
+      );
+
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect((row.genreId, row.secondaryGenreId), ('genre-3', 'sg-newer'));
+    });
+
+    test('does not send the second classification the person left alone, '
+        'which the server may hold newer', () async {
+      final recording = await seed(
+        serverId: 'srv-1',
+        secondaryGenreId: 'sg-stale',
+        secondaryRegisterId: 'sr-stale',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+
+      await notifierOf(c).classify(
+        recording,
+        const ClassifyResult(
+          genreId: 'genre-2',
+          subcategoryId: 'sub-2',
+          secondaryGenreId: 'sg-stale',
+          secondaryRegisterId: 'sr-stale',
+        ),
+      );
+
+      expect(api.lastBody['genre_id'], 'genre-2');
+      expect(
+        api.lastBody.keys.where((k) => k.startsWith('secondary_')),
+        isEmpty,
+      );
+    });
+
     test('a genre without a kind sends the no-kind sentinel', () async {
       final recording = await seed(subcategoryId: 'sub-1', serverId: 'srv-1');
       final api = _FakeApiRepo();
@@ -2276,6 +2346,61 @@ void main() {
       (await repo.getRecordingById(recordingId))!.secondaryGenreId,
       'newer',
     );
+  });
+
+  group('an answer given as the page closes is kept', () {
+    Future<void> closeThePageWhileSending(
+      ProviderContainer c,
+      Completer<void> held,
+      Future<RecordingMutationResult> Function() answer,
+    ) async {
+      final page = c.listen(recordingDetailProvider(recordingId), (_, _) {});
+      final saving = answer();
+      await pumpEventQueue();
+      page.close();
+      await pumpEventQueue();
+      held.complete();
+      expect(await saving, RecordingMutationResult.success);
+    }
+
+    test('a classification', () async {
+      final recording = await seed(uploadStatus: 'verified', serverId: 'srv-1');
+      final held = Completer<void>();
+      final api = _FakeApiRepo()..holdNext = held;
+      final c = makeContainer(isOnline: true, api: api);
+
+      await closeThePageWhileSending(
+        c,
+        held,
+        () => notifierOf(c).classify(
+          recording,
+          const ClassifyResult(genreId: 'genre-2', subcategoryId: 'sub-2'),
+        ),
+      );
+
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect((row.genreId, row.subcategoryId), ('genre-2', 'sub-2'));
+      expect(api.lastUpdate['genreId'], 'genre-2');
+    });
+
+    test('a cleaning mark', () async {
+      final recording = await seed(uploadStatus: 'verified', serverId: 'srv-1');
+      final held = Completer<void>();
+      final api = _FakeApiRepo()..holdNext = held;
+      final c = makeContainer(isOnline: true, api: api);
+
+      await closeThePageWhileSending(
+        c,
+        held,
+        () => notifierOf(c).toggleCleaningStatus(recording),
+      );
+      expect(api.cleaningSent, ['needs_cleaning']);
+
+      expect(
+        (await repo.getRecordingById(recordingId))!.cleaningStatus,
+        'needs_cleaning',
+      );
+    });
   });
 
   group('saveSecondary', () {
