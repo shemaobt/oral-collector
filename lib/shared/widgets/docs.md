@@ -90,6 +90,11 @@ Path: @/lib/shared/widgets
 - [recording_clock.dart](recording_clock.dart) is the recording time in brush
   numbers (`formatClock`, hours only from one hour on), `count` colour, `secondary`
   when `paused`, `height` 72 unless asked. It is `tabular`.
+- [recording_countdown.dart](recording_countdown.dart) is the 3, 2, 1 before a
+  recording: a full-screen plain background with only the number, one second
+  each, growing in; `onStart` runs when the 1 ends and the number rises as it
+  does, and the screen stays until its answer, then `onGone`. With less motion
+  the numbers change with no animation and the time is the same.
 - [sound_strokes.dart](sound_strokes.dart) paints the kit's strokes of sound
   in `color` behind its `child` (a disc of `diameter`) while `sounding`: a box
   138% of the disc, centred, under the child, no taps, no semantics, still. Not
