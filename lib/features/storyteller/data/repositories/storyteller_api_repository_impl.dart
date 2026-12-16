@@ -89,6 +89,18 @@ class StorytellerApiRepositoryImpl implements StorytellerRepository {
   }
 
   @override
+  Future<Storyteller> edit(
+    String storytellerId,
+    Map<String, dynamic> fields,
+  ) async {
+    final response = await _client.patch(
+      '/api/oc/storytellers/$storytellerId',
+      body: fields,
+    );
+    return Storyteller.fromJson(decodeObject(response));
+  }
+
+  @override
   Future<void> delete(String storytellerId) async {
     final response = await _client.delete(
       '/api/oc/storytellers/$storytellerId',
