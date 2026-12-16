@@ -580,7 +580,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       path: '',
     );
 
-    // The elapsed counter is a plain Timer and the waveform is fed by the
+    // The elapsed time is a stopwatch and the waveform is fed by the
     // microphone stream, not by the recorder — both keep looking healthy long
     // after capture has ended. Watching the recorder itself is the only way to
     // tell the person now instead of at stop, when there is nothing left.
