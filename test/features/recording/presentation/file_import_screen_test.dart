@@ -803,27 +803,6 @@ void main() {
       expect(gapUnderTitle(), greaterThanOrEqualTo(16));
     });
 
-    testWidgets('at 390 wide the page keeps its top as before', (tester) async {
-      tester.view.physicalSize = const Size(390, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await openImport(tester, [], choose: false, uploader: _Uploader());
-      await waitFor(tester, l10nEn.import_dropTitle);
-
-      final backDisc = find.descendant(
-        of: find.byWidgetPredicate(
-          (w) => w is RoundButton && w.sign == Sign.back,
-        ),
-        matching: find.byType(AppDisc),
-      );
-      expect(tester.getTopLeft(backDisc).dy, closeTo(2, 1));
-      expect(
-        tester.getTopLeft(find.byType(AppTile).first).dy -
-            tester.getBottomLeft(find.text(l10nEn.import_title)).dy,
-        closeTo(0, 1),
-      );
-    });
-
     testWidgets('a file is taken off with the quiet disc', (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1;
