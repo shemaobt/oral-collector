@@ -3353,4 +3353,21 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get tips_homeMessage =>
       'Presim maikrofon. Rekoding bai stat bihain long 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'Wanem i stap yet long mekim';
+
+  @override
+  String get tips_recordingsMessage =>
+      'Insait long “I no pinis” i gat ol rekoding i nidim yu yet.';
+
+  @override
+  String get tips_recordingTitle => 'Harim long wanem hap yu laik';
+
+  @override
+  String get tips_recordingMessage =>
+      'Presim wev na saun bai go het long dispela hap.';
+
+  @override
+  String get tips_showAgain => 'Lukim gen ol tip';
 }

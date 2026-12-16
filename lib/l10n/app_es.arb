@@ -955,5 +955,10 @@
   "forcedUpdate_title": "Actualiza para continuar",
   "forcedUpdate_message": "Esta versión ya no funciona. Tus grabaciones siguen aquí.",
   "tips_homeTitle": "Graba por aquí",
-  "tips_homeMessage": "Toca el micrófono. La grabación empieza después del 3, 2, 1."
+  "tips_homeMessage": "Toca el micrófono. La grabación empieza después del 3, 2, 1.",
+  "tips_recordingsTitle": "Lo que falta hacer",
+  "tips_recordingsMessage": "En «Falta algo» están las grabaciones que todavía te necesitan.",
+  "tips_recordingTitle": "Escucha desde cualquier punto",
+  "tips_recordingMessage": "Toca la onda y el audio sigue desde ahí.",
+  "tips_showAgain": "Ver los consejos otra vez"
 }

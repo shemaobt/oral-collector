@@ -3409,4 +3409,20 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get tips_homeMessage =>
       'Toque no microfone. A gravação começa depois do 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'O que falta fazer';
+
+  @override
+  String get tips_recordingsMessage =>
+      'Em «Falta algo» estão as gravações que ainda precisam de você.';
+
+  @override
+  String get tips_recordingTitle => 'Ouça de qualquer ponto';
+
+  @override
+  String get tips_recordingMessage => 'Toque na onda e o áudio continua dali.';
+
+  @override
+  String get tips_showAgain => 'Ver as dicas de novo';
 }

@@ -5347,6 +5347,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap the microphone. Recording starts after the 3, 2, 1.'**
   String get tips_homeMessage;
+
+  /// No description provided for @tips_recordingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left to do'**
+  String get tips_recordingsTitle;
+
+  /// No description provided for @tips_recordingsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“Missing something” holds the recordings that still need you.'**
+  String get tips_recordingsMessage;
+
+  /// No description provided for @tips_recordingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen from anywhere'**
+  String get tips_recordingTitle;
+
+  /// No description provided for @tips_recordingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the wave and the audio goes on from there.'**
+  String get tips_recordingMessage;
+
+  /// No description provided for @tips_showAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the tips again'**
+  String get tips_showAgain;
 }
 
 class _AppLocalizationsDelegate

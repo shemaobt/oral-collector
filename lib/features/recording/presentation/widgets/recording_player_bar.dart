@@ -7,7 +7,10 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_shell.dart';
 import '../../../../shared/widgets/app_tile.dart';
+import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/clay_bar.dart';
+import '../../../screen_tips/presentation/screen_tip_for.dart';
+import '../../../screen_tips/presentation/seen_tips_notifier.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../notifiers/recording_player_notifier.dart';
 import '../notifiers/recording_player_state.dart';
@@ -61,7 +64,13 @@ class RecordingPlayerBar extends ConsumerWidget {
       );
     }
 
-    final controls = RecordingPlayerControls(recordingId: recording.id);
+    final controls = ScreenTipFor(
+      tip: TipPlace.recording,
+      sign: Sign.play,
+      title: l10n.tips_recordingTitle,
+      message: l10n.tips_recordingMessage,
+      child: RecordingPlayerControls(recordingId: recording.id),
+    );
     final spaceKeyWorks =
         ref.watch(isWebPlatformProvider) &&
         MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;

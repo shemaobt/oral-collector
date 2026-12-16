@@ -7,6 +7,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/input_d
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/input_device_picker_sheet.dart';
+import 'package:oral_collector/features/screen_tips/presentation/seen_tips_notifier.dart';
 import 'package:oral_collector/shared/widgets/app_window.dart';
 import 'package:oral_collector/shared/widgets/theme_mode_picker_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -84,6 +85,42 @@ void main() {
       expect(tester.widget<Text>(heading).style?.fontSize, 30);
     });
   }
+
+  testWidgets('«Show the tips again» forgets which tips were seen', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'screen_tips_seen': ['home', 'recordings', 'recording'],
+    });
+    await pumpAtTextScale(
+      tester,
+      overrides: [inputDeviceNotifierProvider.overrideWith(_NoDevices.new)],
+      child: const DeviceGroup(),
+    );
+    final app = ProviderScope.containerOf(
+      tester.element(find.byType(DeviceGroup)),
+    );
+    await app.read(seenTipsProvider.notifier).restore();
+
+    await tester.tap(find.text('Show the tips again'));
+    await tester.pumpAndSettle();
+    await app.read(seenTipsProvider.notifier).restore();
+
+    expect(app.read(seenTipsProvider), isEmpty);
+  });
+
+  testWidgets('on the web there is no «Show the tips again»', (tester) async {
+    await pumpAtTextScale(
+      tester,
+      overrides: [
+        inputDeviceNotifierProvider.overrideWith(_NoDevices.new),
+        isWebPlatformProvider.overrideWithValue(true),
+      ],
+      child: const DeviceGroup(),
+    );
+
+    expect(find.text('Show the tips again'), findsNothing);
+  });
 
   testWidgets('on a short wide window «Microphone» scrolls to its end', (
     tester,

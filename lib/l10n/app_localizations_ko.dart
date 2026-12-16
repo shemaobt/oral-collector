@@ -3206,4 +3206,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tips_homeMessage => '마이크를 누르세요. 3, 2, 1 다음에 녹음이 시작됩니다.';
+
+  @override
+  String get tips_recordingsTitle => '남은 할 일';
+
+  @override
+  String get tips_recordingsMessage => '“빠진 정보”에는 아직 손볼 녹음이 있습니다.';
+
+  @override
+  String get tips_recordingTitle => '원하는 곳부터 듣기';
+
+  @override
+  String get tips_recordingMessage => '파형을 누르면 그 지점부터 이어서 재생됩니다.';
+
+  @override
+  String get tips_showAgain => '도움말 다시 보기';
 }

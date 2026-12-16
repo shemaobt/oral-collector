@@ -3193,4 +3193,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tips_homeMessage => '点一下麦克风。倒数 3、2、1 之后开始录音。';
+
+  @override
+  String get tips_recordingsTitle => '还要做什么';
+
+  @override
+  String get tips_recordingsMessage => '“缺少信息”里是还需要您处理的录音。';
+
+  @override
+  String get tips_recordingTitle => '从任意位置收听';
+
+  @override
+  String get tips_recordingMessage => '点一下波形，声音就从那里继续播放。';
+
+  @override
+  String get tips_showAgain => '再次查看提示';
 }

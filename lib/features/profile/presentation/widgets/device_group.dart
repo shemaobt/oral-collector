@@ -17,6 +17,7 @@ import '../../../../shared/widgets/theme_mode_picker_sheet.dart';
 import '../../../recording/presentation/notifiers/input_device_notifier.dart';
 import '../../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../../recording/presentation/widgets/input_device_picker_sheet.dart';
+import '../../../screen_tips/presentation/seen_tips_notifier.dart';
 
 const double _headerGap = 6;
 const double _nextSize = 14;
@@ -125,6 +126,15 @@ class _DeviceGroupState extends ConsumerState<DeviceGroup> {
                 state: next,
               ),
             ),
+            if (!ref.watch(isWebPlatformProvider))
+              Pressable(
+                onTap: () => ref.read(seenTipsProvider.notifier).showAgain(),
+                child: AppRow(
+                  kind: AppRowKind.status,
+                  lead: const BrushSign(Sign.again),
+                  title: l10n.tips_showAgain,
+                ),
+              ),
           ],
         ),
       ],

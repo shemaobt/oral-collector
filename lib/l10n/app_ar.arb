@@ -955,5 +955,10 @@
   "forcedUpdate_title": "حدّث للمتابعة",
   "forcedUpdate_message": "هذا الإصدار لم يعد يعمل. تبقى تسجيلاتك هنا.",
   "tips_homeTitle": "سجّل من هنا",
-  "tips_homeMessage": "المس الميكروفون. يبدأ التسجيل بعد العدّ 3، 2، 1."
+  "tips_homeMessage": "المس الميكروفون. يبدأ التسجيل بعد العدّ 3، 2، 1.",
+  "tips_recordingsTitle": "ما بقي عليك",
+  "tips_recordingsMessage": "في «ينقصه شيء» التسجيلات التي ما زالت تحتاج إليك.",
+  "tips_recordingTitle": "استمع من أي موضع",
+  "tips_recordingMessage": "المس الموجة فيتابع الصوت من هناك.",
+  "tips_showAgain": "عرض النصائح مرة أخرى"
 }

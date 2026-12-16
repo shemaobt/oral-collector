@@ -3442,4 +3442,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tips_homeMessage =>
       'Touchez le micro. L’enregistrement commence après le 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'Ce qu’il reste à faire';
+
+  @override
+  String get tips_recordingsMessage =>
+      '« À compléter » réunit les enregistrements qui ont encore besoin de vous.';
+
+  @override
+  String get tips_recordingTitle => 'Écoutez à partir de n’importe où';
+
+  @override
+  String get tips_recordingMessage =>
+      'Touchez l’onde et le son reprend à cet endroit.';
+
+  @override
+  String get tips_showAgain => 'Revoir les astuces';
 }

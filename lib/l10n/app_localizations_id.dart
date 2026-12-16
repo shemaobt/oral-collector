@@ -3354,4 +3354,21 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get tips_homeMessage =>
       'Ketuk mikrofon. Rekaman dimulai setelah hitungan 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'Yang masih harus dilakukan';
+
+  @override
+  String get tips_recordingsMessage =>
+      'Di “Belum lengkap” ada rekaman yang masih memerlukan Anda.';
+
+  @override
+  String get tips_recordingTitle => 'Dengarkan dari mana saja';
+
+  @override
+  String get tips_recordingMessage =>
+      'Ketuk gelombang dan audio berlanjut dari situ.';
+
+  @override
+  String get tips_showAgain => 'Lihat tips lagi';
 }

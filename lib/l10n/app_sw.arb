@@ -955,5 +955,10 @@
   "forcedUpdate_title": "Sasisha ili kuendelea",
   "forcedUpdate_message": "Toleo hili halifanyi kazi tena. Rekodi zako zinabaki hapa.",
   "tips_homeTitle": "Rekodi hapa",
-  "tips_homeMessage": "Gusa maikrofoni. Kurekodi kunaanza baada ya 3, 2, 1."
+  "tips_homeMessage": "Gusa maikrofoni. Kurekodi kunaanza baada ya 3, 2, 1.",
+  "tips_recordingsTitle": "Yaliyobaki kufanya",
+  "tips_recordingsMessage": "Katika “Kinakosekana” kuna rekodi ambazo bado zinakuhitaji.",
+  "tips_recordingTitle": "Sikiliza kutoka popote",
+  "tips_recordingMessage": "Gusa wimbi na sauti itaendelea kutoka hapo.",
+  "tips_showAgain": "Ona vidokezo tena"
 }
