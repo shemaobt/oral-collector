@@ -82,7 +82,11 @@ void main() {
         syncNotifierProvider.overrideWith(_QuietSyncNotifier.new),
         joinedAudioExporterProvider.overrideWithValue((request) {
           joinRequest = request;
-          return exportJoinedKeptRanges(request, runner: runSystemFFmpeg);
+          return exportJoinedKeptRanges(
+            request,
+            runner: runSystemFFmpeg,
+            readFormat: readSystemAudioFormat,
+          );
         }),
         localSegmentExporterProvider.overrideWithValue((request) {
           exportRequest = request;
