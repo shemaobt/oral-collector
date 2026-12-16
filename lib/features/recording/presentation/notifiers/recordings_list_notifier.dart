@@ -1154,18 +1154,32 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     if (!online || state.view == RecordingsView.waiting) {
       return state.withFilter(filter).shownRecordings.length;
     }
+    final local = await _loadLocal(projectId);
+    if (local == null) return null;
     try {
-      return await _apiRepo.countRecordings(
+      final onServer = await _apiRepo.countRecordings(
         projectId,
         anyReviewFlag: state.view == RecordingsView.missing,
         filter: filter,
         search: state.searchQuery,
       );
+      final onlyHere = state
+          .withFilter(filter)
+          .copyWith(recordings: local.where(_unknownToServer).toList());
+      return onServer + onlyHere.shownRecordings.length;
     } catch (e, st) {
       _reportUnexpected(e, st);
       return null;
     }
   }
+
+  static bool _unknownToServer(LocalRecordingEntity r) =>
+      (r.serverId ?? '').isEmpty ||
+      (r.gcsUrl ?? '').isEmpty &&
+          !serverHasRecording(
+            serverId: r.serverId,
+            uploadStatus: r.uploadStatus,
+          );
 
   /// Puts every retryable failure back in the upload queue. Returns how many
   /// rows moved.
