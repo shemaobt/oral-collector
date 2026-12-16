@@ -23,7 +23,7 @@ Path: @/lib/core/observability
 - Default behavior of the reporter is intentionally identical to before (Noop
   drops everything); reporting is additive and zero-cost until a real adapter
   replaces the default. See
-  [/docs/adr/0006-pluggable-error-reporter-telemetry.md](../../../docs/adr/0006-pluggable-error-reporter-telemetry.md)
+  [/docs/adr/ADR-0006-observability.md](../../../docs/adr/ADR-0006-observability.md)
   for the reporter and
   [/docs/adr/ADR-0010-logging-facade.md](../../../docs/adr/ADR-0010-logging-facade.md)
   for the logging facade.
