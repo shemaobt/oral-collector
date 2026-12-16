@@ -953,5 +953,7 @@
   "updateNotice_message": "Sudah ada di toko. Rekaman Anda tetap di sini.",
   "updateNotice_update": "Perbarui",
   "forcedUpdate_title": "Perbarui untuk melanjutkan",
-  "forcedUpdate_message": "Versi ini tidak berfungsi lagi. Rekaman Anda tetap di sini."
+  "forcedUpdate_message": "Versi ini tidak berfungsi lagi. Rekaman Anda tetap di sini.",
+  "tips_homeTitle": "Rekam di sini",
+  "tips_homeMessage": "Ketuk mikrofon. Rekaman dimulai setelah hitungan 3, 2, 1."
 }

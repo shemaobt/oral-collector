@@ -3187,4 +3187,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get forcedUpdate_message => '此版本已无法使用。您的录音仍保留在这里。';
+
+  @override
+  String get tips_homeTitle => '在这里录音';
+
+  @override
+  String get tips_homeMessage => '点一下麦克风。倒数 3、2、1 之后开始录音。';
 }

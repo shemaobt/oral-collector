@@ -3378,4 +3378,11 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get forcedUpdate_message =>
       'Toleo hili halifanyi kazi tena. Rekodi zako zinabaki hapa.';
+
+  @override
+  String get tips_homeTitle => 'Rekodi hapa';
+
+  @override
+  String get tips_homeMessage =>
+      'Gusa maikrofoni. Kurekodi kunaanza baada ya 3, 2, 1.';
 }

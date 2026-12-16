@@ -3435,4 +3435,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get forcedUpdate_message =>
       'Cette version ne fonctionne plus. Vos enregistrements restent ici.';
+
+  @override
+  String get tips_homeTitle => 'Enregistrez ici';
+
+  @override
+  String get tips_homeMessage =>
+      'Touchez le micro. L’enregistrement commence après le 3, 2, 1.';
 }

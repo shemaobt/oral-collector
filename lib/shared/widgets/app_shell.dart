@@ -17,6 +17,8 @@ import '../../features/recording/presentation/notifiers/recording_session_state.
 import '../../features/recording/presentation/save_recording/save_recording_notifier.dart';
 import '../../features/recording/presentation/widgets/leave_recording_dialog.dart';
 import '../../features/recording/presentation/widgets/reduced_quality_notice.dart';
+import '../../features/screen_tips/presentation/screen_tip_for.dart';
+import '../../features/screen_tips/presentation/seen_tips_notifier.dart';
 import '../../features/sync/presentation/notifiers/sync_notifier.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_shell/floating_nav_bar.dart';
@@ -377,6 +379,14 @@ class _AppShellState extends ConsumerState<AppShell> {
         ),
         bottomNavigationBar: barShown
             ? FloatingNavBar(
+                wrapRecord: (disc) => ScreenTipFor(
+                  tip: TipPlace.home,
+                  sign: Sign.mic,
+                  title: l10n.tips_homeTitle,
+                  message: l10n.tips_homeMessage,
+                  enabled: _section == ShellTab.home && !recordOff,
+                  child: disc,
+                ),
                 tabs: mobileTabs,
                 selectedIndex: _indexOfSection(mobileTabs, _section, 0),
                 onTabTapped: (index) => _navigateToTab(mobileTabs[index]),

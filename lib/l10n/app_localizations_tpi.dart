@@ -3346,4 +3346,11 @@ class AppLocalizationsTpi extends AppLocalizations {
   @override
   String get forcedUpdate_message =>
       'Dispela vesen i no wok moa. Ol rekoding bilong yu i stap yet hia.';
+
+  @override
+  String get tips_homeTitle => 'Rekodim long hia';
+
+  @override
+  String get tips_homeMessage =>
+      'Presim maikrofon. Rekoding bai stat bihain long 3, 2, 1.';
 }

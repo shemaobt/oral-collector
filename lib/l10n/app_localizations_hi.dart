@@ -3363,4 +3363,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get forcedUpdate_message =>
       'यह संस्करण अब काम नहीं करता। आपकी रिकॉर्डिंग यहीं रहेंगी।';
+
+  @override
+  String get tips_homeTitle => 'यहाँ से रिकॉर्ड करें';
+
+  @override
+  String get tips_homeMessage =>
+      'माइक्रोफ़ोन पर टैप करें। रिकॉर्डिंग 3, 2, 1 के बाद शुरू होती है।';
 }

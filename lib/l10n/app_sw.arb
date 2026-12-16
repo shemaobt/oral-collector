@@ -953,5 +953,7 @@
   "updateNotice_message": "Tayari liko dukani. Rekodi zako zinabaki hapa.",
   "updateNotice_update": "Sasisha",
   "forcedUpdate_title": "Sasisha ili kuendelea",
-  "forcedUpdate_message": "Toleo hili halifanyi kazi tena. Rekodi zako zinabaki hapa."
+  "forcedUpdate_message": "Toleo hili halifanyi kazi tena. Rekodi zako zinabaki hapa.",
+  "tips_homeTitle": "Rekodi hapa",
+  "tips_homeMessage": "Gusa maikrofoni. Kurekodi kunaanza baada ya 3, 2, 1."
 }
