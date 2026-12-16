@@ -125,6 +125,7 @@ void main() {
             sex: StorytellerSex.female,
             age: 42,
             externalAcceptanceConfirmed: true,
+            key: newLocalStorytellerId(),
           );
       return created!;
     }
@@ -181,6 +182,7 @@ void main() {
           location: 'Aracaju',
           dialect: 'Nordestino',
           externalAcceptanceConfirmed: true,
+          key: newLocalStorytellerId(),
         );
 
         expect(created, isNotNull);
@@ -198,6 +200,7 @@ void main() {
             externalAcceptanceConfirmed: any(
               named: 'externalAcceptanceConfirmed',
             ),
+            clientKey: any(named: 'clientKey'),
           ),
         );
       },
@@ -213,6 +216,7 @@ void main() {
         name: 'Carlos',
         sex: StorytellerSex.male,
         externalAcceptanceConfirmed: true,
+        key: newLocalStorytellerId(),
       );
 
       final state = container.read(projectStorytellersNotifierProvider);
@@ -231,6 +235,7 @@ void main() {
           name: 'Of A',
           sex: StorytellerSex.male,
           externalAcceptanceConfirmed: true,
+          key: newLocalStorytellerId(),
         );
 
         (container.read(authNotifierProvider.notifier) as _SignedInAsA)
@@ -251,6 +256,7 @@ void main() {
         name: 'Ana',
         sex: StorytellerSex.female,
         externalAcceptanceConfirmed: true,
+        key: newLocalStorytellerId(),
       );
 
       final repo = container.read(localStorytellerRepositoryProvider);
@@ -274,6 +280,7 @@ void main() {
           name: 'Persistente',
           sex: StorytellerSex.female,
           externalAcceptanceConfirmed: true,
+          key: newLocalStorytellerId(),
         );
 
         container.invalidate(projectStorytellersNotifierProvider);
@@ -310,6 +317,7 @@ void main() {
           name: 'Pending Delete',
           sex: StorytellerSex.male,
           externalAcceptanceConfirmed: true,
+          key: newLocalStorytellerId(),
         );
 
         final ok = await notifier.delete(created!.id);

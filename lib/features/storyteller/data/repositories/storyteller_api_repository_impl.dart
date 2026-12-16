@@ -47,8 +47,10 @@ class StorytellerApiRepositoryImpl implements StorytellerRepository {
     String? location,
     String? dialect,
     required bool externalAcceptanceConfirmed,
+    required String clientKey,
   }) async {
     final body = <String, dynamic>{
+      'client_key': clientKey,
       'name': name,
       'sex': sex.toWire(),
       'external_acceptance_confirmed': externalAcceptanceConfirmed,

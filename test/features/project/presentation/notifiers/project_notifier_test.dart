@@ -273,14 +273,19 @@ void main() {
     'the project just created stays active when the refresh after it fails',
     () async {
       when(
-        () => repo.createProject(name: 'Novo', languageId: 'l1'),
+        () =>
+            repo.createProject(name: 'Novo', languageId: 'l1', clientKey: 'k'),
       ).thenAnswer((_) async => _project('new'));
       when(() => repo.listProjects()).thenThrow(Exception('offline'));
       when(() => repo.listLanguages()).thenAnswer((_) async => [_kaingang]);
       final container = makeContainer(FakeProjectCache());
       final notifier = container.read(projectNotifierProvider.notifier);
 
-      await notifier.createProject(name: 'Novo', languageId: 'l1');
+      await notifier.createProject(
+        name: 'Novo',
+        languageId: 'l1',
+        clientKey: 'k',
+      );
       await notifier.fetchProjects();
 
       expect(
@@ -310,7 +315,11 @@ void main() {
       final notifier = container.read(projectNotifierProvider.notifier);
       await notifier.fetchProjects();
       when(
-        () => repo.createProject(name: 'Terena', languageId: 'ter'),
+        () => repo.createProject(
+          name: 'Terena',
+          languageId: 'ter',
+          clientKey: 'k',
+        ),
       ).thenThrow(const app.TimeoutException());
       return notifier;
     }
@@ -327,6 +336,7 @@ void main() {
       final failure = await notifier.createProject(
         name: 'Terena',
         languageId: 'ter',
+        clientKey: 'k',
       );
 
       final state = container.read(projectNotifierProvider);
@@ -352,6 +362,7 @@ void main() {
         final failure = await notifier.createProject(
           name: 'Terena',
           languageId: 'ter',
+          clientKey: 'k',
         );
 
         var state = container.read(projectNotifierProvider);
@@ -361,11 +372,16 @@ void main() {
         expect(state.activeProject?.id, 'p-old');
 
         when(
-          () => repo.createProject(name: 'Terena', languageId: 'ter'),
+          () => repo.createProject(
+            name: 'Terena',
+            languageId: 'ter',
+            clientKey: 'k',
+          ),
         ).thenAnswer((_) async => terena);
         final retried = await notifier.createProject(
           name: 'Terena',
           languageId: 'ter',
+          clientKey: 'k',
         );
 
         state = container.read(projectNotifierProvider);
@@ -382,6 +398,7 @@ void main() {
       final failure = await notifier.createProject(
         name: 'Terena',
         languageId: 'ter',
+        clientKey: 'k',
       );
 
       final state = container.read(projectNotifierProvider);
@@ -400,7 +417,11 @@ void main() {
       final container = makeContainer(FakeProjectCache());
       final notifier = await listedBefore(container, [_project('a')]);
       when(
-        () => repo.createProject(name: 'Terena', languageId: 'ter'),
+        () => repo.createProject(
+          name: 'Terena',
+          languageId: 'ter',
+          clientKey: 'k',
+        ),
       ).thenThrow(const app.NetworkException());
       when(
         () => repo.listProjects(),
@@ -409,6 +430,7 @@ void main() {
       final failure = await notifier.createProject(
         name: 'Terena',
         languageId: 'ter',
+        clientKey: 'k',
       );
 
       final state = container.read(projectNotifierProvider);
@@ -421,7 +443,11 @@ void main() {
       final container = makeContainer(FakeProjectCache());
       final notifier = await listedBefore(container, [_project('a')]);
       when(
-        () => repo.createProject(name: 'Terena', languageId: 'ter'),
+        () => repo.createProject(
+          name: 'Terena',
+          languageId: 'ter',
+          clientKey: 'k',
+        ),
       ).thenThrow(const app.ServerException(statusCode: 500));
       when(
         () => repo.listProjects(),
@@ -430,6 +456,7 @@ void main() {
       final failure = await notifier.createProject(
         name: 'Terena',
         languageId: 'ter',
+        clientKey: 'k',
       );
 
       expect(failure, isA<app.ServerException>());
@@ -450,7 +477,11 @@ void main() {
       final notifier = container.read(projectNotifierProvider.notifier);
       await tester.pump();
       when(
-        () => repo.createProject(name: 'Terena', languageId: 'ter'),
+        () => repo.createProject(
+          name: 'Terena',
+          languageId: 'ter',
+          clientKey: 'k',
+        ),
       ).thenThrow(const app.TimeoutException());
       when(
         () => repo.listProjects(),
@@ -459,6 +490,7 @@ void main() {
       final failure = await notifier.createProject(
         name: 'Terena',
         languageId: 'ter',
+        clientKey: 'k',
       );
 
       expect(failure, isA<app.TimeoutException>());
@@ -471,12 +503,20 @@ void main() {
       (tester) async {
         final container = makeContainer(FakeProjectCache());
         final notifier = await listedBefore(container, [_project('a')]);
-        await notifier.createProject(name: 'Terena', languageId: 'ter');
+        await notifier.createProject(
+          name: 'Terena',
+          languageId: 'ter',
+          clientKey: 'k',
+        );
         when(
           () => repo.listProjects(),
         ).thenAnswer((_) async => [_project('a'), terena]);
         when(
-          () => repo.createProject(name: 'Terena', languageId: 'ter'),
+          () => repo.createProject(
+            name: 'Terena',
+            languageId: 'ter',
+            clientKey: 'k',
+          ),
         ).thenAnswer(
           (_) async =>
               const Project(id: 'p-twice', name: 'Terena', languageId: 'ter'),
@@ -485,6 +525,7 @@ void main() {
         final failure = await notifier.createProject(
           name: 'Terena',
           languageId: 'ter',
+          clientKey: 'k',
         );
 
         expect(failure, isNull);
@@ -492,7 +533,11 @@ void main() {
         expect(state.projects.map((p) => p.id), ['a', 'p-new']);
         expect(state.activeProject?.id, 'p-new');
 
-        await notifier.createProject(name: 'Terena', languageId: 'ter');
+        await notifier.createProject(
+          name: 'Terena',
+          languageId: 'ter',
+          clientKey: 'k',
+        );
 
         state = container.read(projectNotifierProvider);
         expect(state.projects.map((p) => p.id), ['a', 'p-new', 'p-twice']);
@@ -507,14 +552,23 @@ void main() {
       when(
         () => repo.listProjects(),
       ).thenThrow(http.ClientException('offline'));
-      await notifier.createProject(name: 'Terena', languageId: 'ter');
+      await notifier.createProject(
+        name: 'Terena',
+        languageId: 'ter',
+        clientKey: 'k',
+      );
       when(
-        () => repo.createProject(name: 'Terena', languageId: 'ter'),
+        () => repo.createProject(
+          name: 'Terena',
+          languageId: 'ter',
+          clientKey: 'k',
+        ),
       ).thenAnswer((_) async => terena);
 
       final failure = await notifier.createProject(
         name: 'Terena',
         languageId: 'ter',
+        clientKey: 'k',
       );
 
       expect(failure, isA<app.NetworkException>());
@@ -529,7 +583,11 @@ void main() {
       final notifier = await listedBefore(container, [_project('a')]);
       final answer = Completer<Project>();
       when(
-        () => repo.createProject(name: 'Terena', languageId: 'ter'),
+        () => repo.createProject(
+          name: 'Terena',
+          languageId: 'ter',
+          clientKey: 'k',
+        ),
       ).thenAnswer((_) => answer.future);
       when(
         () => repo.listProjects(),
@@ -538,6 +596,7 @@ void main() {
       final creating = notifier.createProject(
         name: 'Terena',
         languageId: 'ter',
+        clientKey: 'k',
       );
       await notifier.fetchProjects();
       answer.completeError(const app.TimeoutException());

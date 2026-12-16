@@ -139,6 +139,35 @@ void main() {
       },
     );
 
+    test('a storyteller whose answer was lost is sent again with the same '
+        'key, and the list shows one', () async {
+      await storytellerRepo.insertLocal(
+        makeStoryteller(id: 'stl_lost', name: 'João'),
+      );
+      final keys = <Object?>[];
+      final httpClient = MockClient((request) async {
+        keys.add((jsonDecode(request.body) as Map)['client_key']);
+        if (keys.length == 1) throw const SocketException('answer lost');
+        return http.Response(jsonEncode({'id': 'srv-joao'}), 200);
+      });
+      final engine = buildEngine(httpClient);
+
+      await engine.processQueue();
+      await (db.update(
+        db.localStorytellers,
+      )..where((t) => t.id.equals('stl_lost'))).write(
+        LocalStorytellersCompanion(lastRetryAt: Value(DateTime(2000))),
+      );
+      await engine.processQueue();
+
+      expect(keys, ['stl_lost', 'stl_lost']);
+      expect(
+        await storytellerRepo.getByProject('proj-1', 'user-a'),
+        hasLength(1),
+      );
+      httpClient.close();
+    });
+
     test('a storyteller deleted before its turn is not sent', () async {
       await storytellerRepo.insertLocal(
         makeStoryteller(id: 'stl_a', name: 'A'),

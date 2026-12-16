@@ -13,6 +13,7 @@ abstract class StorytellerRepository {
     String? location,
     String? dialect,
     required bool externalAcceptanceConfirmed,
+    required String clientKey,
   });
 
   Future<Storyteller> update(

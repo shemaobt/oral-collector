@@ -116,6 +116,7 @@ void main() {
         name: any(named: 'name'),
         languageId: any(named: 'languageId'),
         description: any(named: 'description'),
+        clientKey: any(named: 'clientKey'),
       ),
     ).thenAnswer((_) async => _created);
     await openSheet(tester);
@@ -129,6 +130,7 @@ void main() {
         name: 'Terena · Atos',
         languageId: 'ter',
         description: null,
+        clientKey: any(named: 'clientKey'),
       ),
     ).called(1);
     final state = container.read(projectNotifierProvider);
@@ -154,6 +156,7 @@ void main() {
         name: any(named: 'name'),
         languageId: any(named: 'languageId'),
         description: any(named: 'description'),
+        clientKey: any(named: 'clientKey'),
       ),
     );
     expect(closed, isEmpty);
@@ -173,6 +176,7 @@ void main() {
         name: any(named: 'name'),
         languageId: any(named: 'languageId'),
         description: any(named: 'description'),
+        clientKey: any(named: 'clientKey'),
       ),
     ).thenThrow(refusal);
     await openSheet(tester);
@@ -193,6 +197,73 @@ void main() {
     );
   });
 
+  List<Object?> sentKeys() => verify(
+    () => repo.createProject(
+      name: any(named: 'name'),
+      languageId: any(named: 'languageId'),
+      description: any(named: 'description'),
+      clientKey: captureAny(named: 'clientKey'),
+    ),
+  ).captured;
+
+  testWidgets('«Create» tapped again after an error sends the same key', (
+    tester,
+  ) async {
+    var tries = 0;
+    when(
+      () => repo.createProject(
+        name: any(named: 'name'),
+        languageId: any(named: 'languageId'),
+        description: any(named: 'description'),
+        clientKey: any(named: 'clientKey'),
+      ),
+    ).thenAnswer((_) async {
+      if (++tries == 1) throw const ServerException(statusCode: 500);
+      return _created;
+    });
+    await openSheet(tester);
+    await fill(tester);
+
+    await tester.tap(find.text(_l10n.project_createProject));
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(const Duration(seconds: 30));
+    await tester.tap(find.text(_l10n.project_createProject));
+    await tester.pumpAndSettle();
+
+    final [first, second] = sentKeys();
+    expect(first, isA<String>());
+    expect(second, first);
+    expect(closed, [true]);
+  });
+
+  testWidgets('two new projects, one after the other, have different keys', (
+    tester,
+  ) async {
+    when(
+      () => repo.createProject(
+        name: any(named: 'name'),
+        languageId: any(named: 'languageId'),
+        description: any(named: 'description'),
+        clientKey: any(named: 'clientKey'),
+      ),
+    ).thenAnswer((_) async => _created);
+    await openSheet(tester);
+    await fill(tester);
+    await tester.tap(find.text(_l10n.project_createProject));
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(const Duration(seconds: 30));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await fill(tester);
+    await tester.tap(find.text(_l10n.project_createProject));
+    await tester.pumpAndSettle();
+
+    final [first, second] = sentKeys();
+    expect(first, isA<String>());
+    expect(second, isA<String>());
+    expect(second, isNot(first));
+  });
+
   testWidgets('a create found after no answer closes, though another read '
       'failed meanwhile', (tester) async {
     final held = Completer<Project>();
@@ -201,6 +272,7 @@ void main() {
         name: any(named: 'name'),
         languageId: any(named: 'languageId'),
         description: any(named: 'description'),
+        clientKey: any(named: 'clientKey'),
       ),
     ).thenAnswer((_) => held.future);
     when(() => repo.listProjects()).thenAnswer((_) async => []);
@@ -230,6 +302,7 @@ void main() {
         name: any(named: 'name'),
         languageId: any(named: 'languageId'),
         description: any(named: 'description'),
+        clientKey: any(named: 'clientKey'),
       ),
     ).thenAnswer((_) => held.future);
     await openSheet(tester);
