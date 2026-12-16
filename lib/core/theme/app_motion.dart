@@ -28,6 +28,13 @@ abstract final class MotionScale {
   static const Duration checkRun = Duration(milliseconds: 1100);
   static const Curve sheetRise = Cubic(.2, 1.25, .3, 1);
   static const Color scrim = Color.fromRGBO(20, 16, 11, .44);
+  static const Color spotScrim = Color.fromRGBO(20, 16, 11, .58);
+  static const Color spotRing = Color(0xFFF2D8C2);
+  static const Duration spotBeat = Duration(milliseconds: 1600);
+  static const double spotCloseFrom = 2.2;
+  static const Offset spotGrowRound = Offset(.18, .22);
+  static const Offset spotGrowWide = Offset(.04, .3);
+  static const double spotArriveScale = .9;
   static const Curve noticeJump = Cubic(.2, 1.6, .4, 1);
   static const double noticeDrop = 44;
   static const Duration noticeStay = Duration(milliseconds: 3000);
