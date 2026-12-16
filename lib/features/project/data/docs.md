@@ -163,6 +163,6 @@ Path: @/lib/features/project/data
 - **A project is created with its key (ENG-3690).** `createProject` sends
   `client_key`, made when the creation sheet opens and kept until it closes, so
   «Criar» tapped again after an error is answered with the project the server
-  already created (ENG-3662); two sheets make two keys.
+  already created (ENG-3662), as it was first sent; two sheets make two keys.
 
 Created and maintained by Nori.
