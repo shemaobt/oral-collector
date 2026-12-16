@@ -3370,4 +3370,21 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get tips_homeMessage =>
       'माइक्रोफ़ोन पर टैप करें। रिकॉर्डिंग 3, 2, 1 के बाद शुरू होती है।';
+
+  @override
+  String get tips_recordingsTitle => 'क्या करना बाकी है';
+
+  @override
+  String get tips_recordingsMessage =>
+      '“कुछ बाकी” में वे रिकॉर्डिंग हैं जिन्हें अभी आपकी ज़रूरत है।';
+
+  @override
+  String get tips_recordingTitle => 'कहीं से भी सुनें';
+
+  @override
+  String get tips_recordingMessage =>
+      'तरंग पर टैप करें और ऑडियो वहीं से चलता है।';
+
+  @override
+  String get tips_showAgain => 'सुझाव फिर से देखें';
 }

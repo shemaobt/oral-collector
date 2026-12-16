@@ -1000,5 +1000,10 @@
   "forcedUpdate_title": "请更新后继续",
   "forcedUpdate_message": "此版本已无法使用。您的录音仍保留在这里。",
   "tips_homeTitle": "在这里录音",
-  "tips_homeMessage": "点一下麦克风。倒数 3、2、1 之后开始录音。"
+  "tips_homeMessage": "点一下麦克风。倒数 3、2、1 之后开始录音。",
+  "tips_recordingsTitle": "还要做什么",
+  "tips_recordingsMessage": "“缺少信息”里是还需要您处理的录音。",
+  "tips_recordingTitle": "从任意位置收听",
+  "tips_recordingMessage": "点一下波形，声音就从那里继续播放。",
+  "tips_showAgain": "再次查看提示"
 }

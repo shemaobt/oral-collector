@@ -11,6 +11,7 @@ import '../../../../shared/widgets/needs_you_block.dart';
 import '../../../../shared/widgets/progress_beads.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/quiet_line.dart';
+import '../../../../shared/widgets/screen_tip.dart';
 import '../../../../shared/widgets/status_banner.dart';
 import '../../../../shared/widgets/still_rows.dart';
 import '../../../../shared/widgets/todo_mark.dart';
@@ -175,7 +176,36 @@ class _Floating extends StatelessWidget {
           tone: HandCutButtonTone.quiet,
           onPressed: () => _question(context),
         ),
+        const _Tip(),
       ],
+    );
+  }
+}
+
+class _Tip extends StatefulWidget {
+  const _Tip();
+
+  @override
+  State<_Tip> createState() => _TipState();
+}
+
+class _TipState extends State<_Tip> {
+  bool _due = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return ScreenTip(
+      due: _due,
+      sign: Sign.mic,
+      title: 'Grave por aqui',
+      message: 'Toque no microfone. A gravação começa depois do 3, 2, 1.',
+      button: 'Entendi',
+      onClosed: () => setState(() => _due = false),
+      child: AppButton(
+        label: 'Dica',
+        tone: HandCutButtonTone.quiet,
+        onPressed: () => setState(() => _due = true),
+      ),
     );
   }
 }

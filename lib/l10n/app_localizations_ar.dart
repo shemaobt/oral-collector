@@ -3467,4 +3467,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tips_homeMessage =>
       'المس الميكروفون. يبدأ التسجيل بعد العدّ 3، 2، 1.';
+
+  @override
+  String get tips_recordingsTitle => 'ما بقي عليك';
+
+  @override
+  String get tips_recordingsMessage =>
+      'في «ينقصه شيء» التسجيلات التي ما زالت تحتاج إليك.';
+
+  @override
+  String get tips_recordingTitle => 'استمع من أي موضع';
+
+  @override
+  String get tips_recordingMessage => 'المس الموجة فيتابع الصوت من هناك.';
+
+  @override
+  String get tips_showAgain => 'عرض النصائح مرة أخرى';
 }

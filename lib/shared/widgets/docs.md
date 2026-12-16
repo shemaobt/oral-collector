@@ -214,6 +214,11 @@ Path: @/lib/shared/widgets
   same shape shifted by `shadowOffset` (default 3 right, 4 down; 2 and 3 for
   small pieces), no blur, in physical directions so RTL does not flip it. Colours
   come from the caller; only pressable pieces pass a shadow.
+- [screen_tip.dart](screen_tip.dart) wraps the control it points at: while
+  `due`, and only with the control whole on screen and nothing on top of its
+  page, it opens over the whole app a dark ground with an opening around the
+  control, a pulsing outline and a balloon. The button, a tap outside the
+  balloon and the system back close it and call `onClosed`.
 - [app_rule.dart](app_rule.dart) is the kit's 1 px rule in the border colour,
   full width; it separates rows inside a sheet or card.
 - `RoundButtonSize.player` (`DiscSize.player`) is a disc of 52, for the play

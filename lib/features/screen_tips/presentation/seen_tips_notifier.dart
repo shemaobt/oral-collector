@@ -6,7 +6,9 @@ import '../../../core/platform/blocked_storage.dart';
 const _kSeenTipsKey = 'screen_tips_seen';
 
 enum TipPlace {
-  home('home');
+  home('home'),
+  recordings('recordings'),
+  recording('recording');
 
   const TipPlace(this.key);
 
@@ -36,6 +38,16 @@ class SeenTipsNotifier extends Notifier<Set<String>?> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(_kSeenTipsKey, seen.toList());
+    } on Object catch (error) {
+      if (!isBlockedStorage(error)) rethrow;
+    }
+  }
+
+  Future<void> showAgain() async {
+    state = {};
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_kSeenTipsKey);
     } on Object catch (error) {
       if (!isBlockedStorage(error)) rethrow;
     }

@@ -1799,5 +1799,10 @@
   "forcedUpdate_title": "Update to continue",
   "forcedUpdate_message": "This version no longer works. Your recordings stay here.",
   "tips_homeTitle": "Record here",
-  "tips_homeMessage": "Tap the microphone. Recording starts after the 3, 2, 1."
+  "tips_homeMessage": "Tap the microphone. Recording starts after the 3, 2, 1.",
+  "tips_recordingsTitle": "What is left to do",
+  "tips_recordingsMessage": "“Missing something” holds the recordings that still need you.",
+  "tips_recordingTitle": "Listen from anywhere",
+  "tips_recordingMessage": "Tap the wave and the audio goes on from there.",
+  "tips_showAgain": "Show the tips again"
 }

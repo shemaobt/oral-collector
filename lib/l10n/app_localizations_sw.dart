@@ -3385,4 +3385,21 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get tips_homeMessage =>
       'Gusa maikrofoni. Kurekodi kunaanza baada ya 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'Yaliyobaki kufanya';
+
+  @override
+  String get tips_recordingsMessage =>
+      'Katika “Kinakosekana” kuna rekodi ambazo bado zinakuhitaji.';
+
+  @override
+  String get tips_recordingTitle => 'Sikiliza kutoka popote';
+
+  @override
+  String get tips_recordingMessage =>
+      'Gusa wimbi na sauti itaendelea kutoka hapo.';
+
+  @override
+  String get tips_showAgain => 'Ona vidokezo tena';
 }

@@ -85,8 +85,18 @@ class _ScreenTipState extends State<ScreenTip> {
     return box.localToGlobal(Offset.zero) & box.size;
   }
 
+  bool get _isFading {
+    var fading = false;
+    context.visitAncestorElements((element) {
+      final widget = element.widget;
+      fading = widget is FadeTransition && widget.opacity.value < 1;
+      return !fading;
+    });
+    return fading;
+  }
+
   bool get _isInFront {
-    var clear = TickerMode.valuesOf(context).enabled;
+    var clear = TickerMode.valuesOf(context).enabled && !_isFading;
     BuildContext inside = context;
     for (var route = ModalRoute.of(inside); route != null;) {
       final uncovered = _covering.noneLeftAbove(route);

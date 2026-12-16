@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oral_collector/shared/widgets/app_shell/tab_fade.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/screen_tip.dart';
 
@@ -141,6 +142,26 @@ void main() {
 
     expect(find.text(_title), findsNothing);
     expect(closed, 0);
+  });
+
+  testWidgets('it waits for the tab it is on to fade in', (tester) async {
+    Widget tabs(int index) => MaterialApp(
+      home: TabFade(
+        currentIndex: index,
+        children: [
+          const SizedBox(),
+          Center(child: tipped()),
+        ],
+      ),
+    );
+    await tester.pumpWidget(tabs(0));
+    await tester.pumpWidget(tabs(1));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(find.text(_title), findsNothing);
+
+    await leave(tester);
+    expect(find.text(_title), findsOneWidget);
   });
 
   testWidgets('it leaves unread when it stops being due', (tester) async {

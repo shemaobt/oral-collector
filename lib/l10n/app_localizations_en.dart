@@ -3383,4 +3383,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tips_homeMessage =>
       'Tap the microphone. Recording starts after the 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'What is left to do';
+
+  @override
+  String get tips_recordingsMessage =>
+      '“Missing something” holds the recordings that still need you.';
+
+  @override
+  String get tips_recordingTitle => 'Listen from anywhere';
+
+  @override
+  String get tips_recordingMessage =>
+      'Tap the wave and the audio goes on from there.';
+
+  @override
+  String get tips_showAgain => 'Show the tips again';
 }
