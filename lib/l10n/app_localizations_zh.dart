@@ -3172,4 +3172,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_fichaSign => '信息';
+
+  @override
+  String get updateNotice_title => '有新版本';
+
+  @override
+  String get updateNotice_message => '已在应用商店上架。您的录音仍保留在这里。';
+
+  @override
+  String get updateNotice_update => '更新';
 }

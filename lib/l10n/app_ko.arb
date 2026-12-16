@@ -948,5 +948,8 @@
   "recording_needRemoveSecondary": "다른 분류 빼기",
   "recording_needEditAgain": "다시 편집",
   "recording_fichaIncomplete": "정보가 덜 채워짐",
-  "recording_fichaSign": "정보"
+  "recording_fichaSign": "정보",
+  "updateNotice_title": "새 버전이 있습니다",
+  "updateNotice_message": "이미 스토어에 있습니다. 녹음은 그대로 남아 있습니다.",
+  "updateNotice_update": "업데이트"
 }

@@ -3361,4 +3361,14 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'Maelezo';
+
+  @override
+  String get updateNotice_title => 'Kuna toleo jipya';
+
+  @override
+  String get updateNotice_message =>
+      'Tayari liko dukani. Rekodi zako zinabaki hapa.';
+
+  @override
+  String get updateNotice_update => 'Sasisha';
 }

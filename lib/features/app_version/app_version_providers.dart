@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/env.dart';
 import '../../core/providers/http_client_provider.dart';
@@ -19,3 +20,8 @@ final storeBuildsProvider = FutureProvider<StoreBuilds?>((ref) async {
     defaultTargetPlatform,
   );
 });
+
+final openStoreListingProvider = Provider<Future<bool> Function(Uri)>(
+  (_) =>
+      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+);

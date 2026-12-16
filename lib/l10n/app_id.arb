@@ -948,5 +948,8 @@
   "recording_needRemoveSecondary": "Hapus yang lain",
   "recording_needEditAgain": "Edit lagi",
   "recording_fichaIncomplete": "Data belum lengkap",
-  "recording_fichaSign": "Data"
+  "recording_fichaSign": "Data",
+  "updateNotice_title": "Ada versi baru",
+  "updateNotice_message": "Sudah ada di toko. Rekaman Anda tetap di sini.",
+  "updateNotice_update": "Perbarui"
 }

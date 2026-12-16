@@ -993,5 +993,8 @@
   "recording_needRemoveSecondary": "去掉另一个",
   "recording_needEditAgain": "再次编辑",
   "recording_fichaIncomplete": "信息不完整",
-  "recording_fichaSign": "信息"
+  "recording_fichaSign": "信息",
+  "updateNotice_title": "有新版本",
+  "updateNotice_message": "已在应用商店上架。您的录音仍保留在这里。",
+  "updateNotice_update": "更新"
 }

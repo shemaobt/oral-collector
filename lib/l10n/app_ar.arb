@@ -948,5 +948,8 @@
   "recording_needRemoveSecondary": "أزل الآخر",
   "recording_needEditAgain": "عدّل مرة أخرى",
   "recording_fichaIncomplete": "البيانات غير مكتملة",
-  "recording_fichaSign": "البيانات"
+  "recording_fichaSign": "البيانات",
+  "updateNotice_title": "يتوفر إصدار جديد",
+  "updateNotice_message": "إنه متوفر الآن في المتجر. تبقى تسجيلاتك هنا.",
+  "updateNotice_update": "تحديث"
 }
