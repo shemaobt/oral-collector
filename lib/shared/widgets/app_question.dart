@@ -7,6 +7,7 @@ import '../../core/theme/app_radii.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/context_tokens.dart';
+import 'app_disc.dart';
 
 const double _width = 340;
 const double _gap = 10;
@@ -182,42 +183,129 @@ Widget _card(
   String title,
   Widget body,
   List<Widget> Function(BuildContext) actionsBuilder,
+) => _frame(
+  context,
+  child: SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          title,
+          style: Theme.of(
+            context,
+          ).textTheme.headlineLarge?.copyWith(fontSize: 30),
+        ),
+        const SizedBox(height: _gap),
+        body,
+        const SizedBox(height: _gap * 2),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: _gap,
+          runSpacing: _gap,
+          children: actionsBuilder(context),
+        ),
+      ],
+    ),
+  ),
+);
+
+Widget _frame(BuildContext context, {double top = 0, required Widget child}) =>
+    Padding(
+      padding: EdgeInsets.fromLTRB(SpacingScale.s16, top, SpacingScale.s16, 0),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _width),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.of(context).card,
+            borderRadius: BorderRadius.circular(RadiusScale.r24),
+            boxShadow: QuestionShadows.of(context),
+          ),
+          child: Material(type: MaterialType.transparency, child: child),
+        ),
+      ),
+    );
+
+const double _crestRing = 8;
+
+Future<T?> showAppCrestedQuestion<T>({
+  required BuildContext context,
+  required AppDisc crest,
+  required String title,
+  required String message,
+  required List<Widget> Function(BuildContext) actionsBuilder,
+}) => showAppDialog<T>(
+  context: context,
+  builder: (c) => _crestedCard(c, crest, title, message, actionsBuilder),
+);
+
+Widget _crestedCard(
+  BuildContext context,
+  AppDisc crest,
+  String title,
+  String message,
+  List<Widget> Function(BuildContext) actionsBuilder,
 ) {
   final AppColorSet colors = AppColors.of(context);
   final TextTheme text = Theme.of(context).textTheme;
-  return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: SpacingScale.s16),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _width),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.card,
-          borderRadius: BorderRadius.circular(RadiusScale.r24),
-          boxShadow: QuestionShadows.of(context),
+  return _frame(
+    context,
+    top: crest.size.diameter / 2,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: Alignment.bottomCenter,
+          heightFactor: 0.5,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(color: colors.card, spreadRadius: _crestRing),
+              ],
+            ),
+            child: crest,
+          ),
         ),
-        child: Material(
-          type: MaterialType.transparency,
+        Flexible(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
+            padding: const EdgeInsets.fromLTRB(
+              SpacingScale.s24,
+              SpacingScale.s20,
+              SpacingScale.s24,
+              SpacingScale.s12,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(title, style: text.headlineLarge?.copyWith(fontSize: 30)),
-                const SizedBox(height: _gap),
-                body,
-                const SizedBox(height: _gap * 2),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: _gap,
-                  runSpacing: _gap,
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: text.headlineLarge?.copyWith(fontSize: 38),
+                ),
+                const SizedBox(height: SpacingScale.s8),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: text.bodyMedium?.copyWith(
+                    fontSize: 17,
+                    color: colors.secondary,
+                  ),
+                ),
+                const SizedBox(height: SpacingScale.s20),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: SpacingScale.s4,
                   children: actionsBuilder(context),
                 ),
               ],
             ),
           ),
         ),
-      ),
+      ],
     ),
   );
 }
