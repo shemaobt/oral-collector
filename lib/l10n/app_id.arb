@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "terbaru",
   "paraSalvar_continue": "Lanjutkan merekam",
   "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_noSpace": "Tidak ada ruang di perangkat. Kosongkan ruang dan coba lagi.",
   "paraSalvar_title": "Untuk disimpan",
   "paraSalvar_sentence": "Rekaman tetap di perangkat ini sampai Anda menyebutkan siapa yang menceritakannya.",
   "paraSalvar_sentenceWeb": "Rekaman tetap di peramban ini sampai Anda menyebutkan siapa yang menceritakannya.",

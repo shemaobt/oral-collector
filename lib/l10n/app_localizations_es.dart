@@ -3255,6 +3255,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'No hay espacio en el dispositivo. Libera espacio e inténtalo de nuevo.';
+
+  @override
   String get paraSalvar_title => 'Por guardar';
 
   @override

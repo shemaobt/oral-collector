@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "nupela tru",
   "paraSalvar_continue": "Go het long rekodim",
   "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_noSpace": "I no gat spes long fon. Rausim sampela samting na traim gen.",
   "paraSalvar_title": "Long seivim",
   "paraSalvar_sentence": "Ol i stap long dispela masin inap yu tok husat i stori.",
   "paraSalvar_sentenceWeb": "Ol i stap long dispela brausa inap yu tok husat i stori.",

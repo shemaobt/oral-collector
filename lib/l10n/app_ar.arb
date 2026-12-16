@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "الأحدث",
   "paraSalvar_continue": "متابعة التسجيل",
   "paraSalvar_when": "{day}، {time}",
+  "paraSalvar_noSpace": "لا توجد مساحة على الجهاز. أفرغ بعض المساحة وحاول مرة أخرى.",
   "paraSalvar_title": "للحفظ",
   "paraSalvar_sentence": "تبقى على هذا الجهاز حتى تقول من رواها.",
   "paraSalvar_sentenceWeb": "تبقى في هذا المتصفح حتى تقول من رواها.",

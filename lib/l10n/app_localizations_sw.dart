@@ -3230,6 +3230,10 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'Hakuna nafasi kwenye kifaa. Futa vitu ili upate nafasi, kisha ujaribu tena.';
+
+  @override
   String get paraSalvar_title => 'Za kuhifadhi';
 
   @override

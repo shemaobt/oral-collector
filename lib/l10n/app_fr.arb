@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "la plus récente",
   "paraSalvar_continue": "Continuer l'enregistrement",
   "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_noSpace": "Plus d'espace sur l'appareil. Libérez de l'espace et réessayez.",
   "paraSalvar_title": "À enregistrer",
   "paraSalvar_sentence": "Elles restent sur cet appareil jusqu'à ce que vous disiez qui les a racontées.",
   "paraSalvar_sentenceWeb": "Elles restent dans ce navigateur jusqu'à ce que vous disiez qui les a racontées.",

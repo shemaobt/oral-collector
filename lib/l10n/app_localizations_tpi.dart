@@ -3198,6 +3198,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'I no gat spes long fon. Rausim sampela samting na traim gen.';
+
+  @override
   String get paraSalvar_title => 'Long seivim';
 
   @override

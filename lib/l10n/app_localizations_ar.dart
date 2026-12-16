@@ -3316,6 +3316,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'لا توجد مساحة على الجهاز. أفرغ بعض المساحة وحاول مرة أخرى.';
+
+  @override
   String get paraSalvar_title => 'للحفظ';
 
   @override

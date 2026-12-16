@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "la más reciente",
   "paraSalvar_continue": "Continuar grabando",
   "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_noSpace": "No hay espacio en el dispositivo. Libera espacio e inténtalo de nuevo.",
   "paraSalvar_title": "Por guardar",
   "paraSalvar_sentence": "Se quedan en este dispositivo hasta que digas quién las contó.",
   "paraSalvar_sentenceWeb": "Se quedan en este navegador hasta que digas quién las contó.",

@@ -1725,6 +1725,10 @@
       }
     }
   },
+  "paraSalvar_noSpace": "No space on the device. Free up space and try again.",
+  "@paraSalvar_noSpace": {
+    "description": "Shown over the «Para salvar» sheet when saving a kept recording failed because the device has too little free space for the join."
+  },
   "paraSalvar_title": "To save",
   "paraSalvar_sentence": "They stay on this device until you say who told them.",
   "paraSalvar_sentenceWeb": "They stay in this browser until you say who told them.",

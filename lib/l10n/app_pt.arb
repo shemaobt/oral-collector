@@ -922,6 +922,7 @@
   "paraSalvar_mostRecent": "a mais recente",
   "paraSalvar_continue": "Continuar gravando",
   "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_noSpace": "Sem espaço no aparelho. Libere espaço e tente de novo.",
   "paraSalvar_title": "Para salvar",
   "paraSalvar_sentence": "Ficam guardadas neste aparelho até você dizer quem contou.",
   "paraSalvar_sentenceWeb": "Ficam guardadas neste navegador até você dizer quem contou.",
