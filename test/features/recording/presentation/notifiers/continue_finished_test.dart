@@ -883,12 +883,28 @@ void main() {
   group('going on from a finished recording, a write fails', () {
     String piece(int index) => SegmentPaths.forSegment(docs.path, 's1', index);
 
+    Future<void> savedUpTo(Duration audio) async {
+      final reached = Completer<void>();
+      final listening = container.listen(
+        recordingSessionNotifierProvider.select((s) => s.lastCheckpointAt),
+        (_, saved) {
+          if (saved != null && saved >= audio && !reached.isCompleted) {
+            reached.complete();
+          }
+        },
+        fireImmediately: true,
+      );
+      await reached.future;
+      listening.close();
+    }
+
     Future<String> dieWhileGoingOnWithAFailedWrite() async {
       final head = await keepFinished('recording_s1.m4a', const []);
       await tone(head);
       container.dispose();
       container = start(diskFull: true, failingAppend: 1);
       await goOnFor(121);
+      await savedUpTo(const Duration(seconds: 120));
       addTearDown(container.dispose);
       container = start();
       await container.read(recoveryCoordinatorProvider).scanOnStartup();
