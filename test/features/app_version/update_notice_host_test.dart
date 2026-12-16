@@ -266,8 +266,13 @@ void main() {
       expect(find.text(_forced), findsOneWidget);
     });
 
-    testWidgets('Início under it takes no touch and no focus', (tester) async {
+    testWidgets('Início under it takes no touch, focus or screen reader', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
       await _open(tester, builds: blocked);
+      expect(find.semantics.byLabel('Início'), findsNothing);
+      semantics.dispose();
       final inicio = Focus.of(tester.element(find.text('Início')));
 
       await tester.tapAt(tester.getCenter(find.text('Início')));
@@ -299,25 +304,23 @@ void main() {
       expect(find.text(_forced), findsOneWidget);
     });
 
-    testWidgets('a live recording is never covered, and blocks once it stops', (
-      tester,
-    ) async {
-      await _open(
-        tester,
-        builds: blocked,
-        recording: const RecordingState(isRecording: true),
-      );
-      expect(find.text(_forced), findsNothing);
+    for (final live in [
+      const RecordingState(isRecording: true),
+      const RecordingState(finalizationStage: FinalizationStage.finalizing),
+    ]) {
+      testWidgets(
+        'a recording is never covered, and is blocked once it stops',
+        (tester) async {
+          await _open(tester, builds: blocked, recording: live);
+          expect(find.text(_forced), findsNothing);
 
-      final container = ProviderScope.containerOf(
-        tester.element(find.text('Início')),
-      );
-      (container.read(recordingSessionNotifierProvider.notifier) as _Recording)
-          .stop();
-      await tester.pumpAndSettle();
+          _session.stop();
+          await tester.pumpAndSettle();
 
-      expect(find.text(_forced), findsOneWidget);
-    });
+          expect(find.text(_forced), findsOneWidget);
+        },
+      );
+    }
 
     testWidgets('its button stays reachable on 375x667 at 2x', (tester) async {
       tester.view.physicalSize = const Size(375, 667);
