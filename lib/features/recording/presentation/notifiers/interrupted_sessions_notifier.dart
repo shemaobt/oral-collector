@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
@@ -257,7 +258,7 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     final sources = [?head, ...validPaths];
     if (outcome == null) {
       await ref.read(recoveryCoordinatorProvider).refresh();
-      throw SaveFailed(noSpace: await _lacksSpaceFor(sources));
+      throw SaveFailed(noSpace: await _lacksSpaceFor(head, validPaths));
     }
     if (head != null) {
       final joined = outcome.result;
@@ -272,7 +273,7 @@ class InterruptedSessionsNotifier extends Notifier<void> {
         if (!sources.contains(joined.filePath)) {
           await _deleteFileSafe(joined.filePath);
         }
-        throw SaveFailed(noSpace: await _lacksSpaceFor(sources));
+        throw SaveFailed(noSpace: await _lacksSpaceFor(head, validPaths));
       }
       for (final source in {head, ...validPaths}..remove(joined.filePath)) {
         await _deleteFileSafe(source);
@@ -288,24 +289,29 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     return outcome.result;
   }
 
-  Future<bool> _lacksSpaceFor(List<String> sources) async {
+  Future<bool> _lacksSpaceFor(String? head, List<String> pieces) async {
     final int free;
     try {
       free =
           (await ref.read(storageGuardProvider).checkBeforeStart()).freeBytes;
-    } on Exception {
+    } on PlatformException {
       return false;
     }
     if (free <= 0) return false;
-    var needed = 0;
-    for (final source in sources.map(File.new)) {
+    final piecesBytes = _bytesOf(pieces.where((path) => path != head));
+    return free < 2 * _bytesOf([?head]) + 3 * piecesBytes;
+  }
+
+  int _bytesOf(Iterable<String> paths) {
+    var bytes = 0;
+    for (final file in paths.map(File.new)) {
       try {
-        needed += source.lengthSync();
+        bytes += file.lengthSync();
       } on FileSystemException {
         continue;
       }
     }
-    return free < needed;
+    return bytes;
   }
 
   /// A gravação que o navegador guardou, aberta a partir da âncora.

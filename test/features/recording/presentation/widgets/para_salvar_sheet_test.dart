@@ -76,10 +76,14 @@ class _Phone extends InterruptedSessionsNotifier {
   final _refusing = <String>{};
   var _throwsOnceBack = false;
   SaveFailed? failing;
+  Future<void> joining = Future.value();
 
   @override
   Future<RecordingResult?> save(String sessionId) async {
-    if (failing case final failed?) throw failed;
+    if (failing case final failed?) {
+      await joining;
+      throw failed;
+    }
     await _saving.future;
     return RecordingResult(filePath: sessionId, durationSeconds: 1);
   }
@@ -425,6 +429,28 @@ void main() {
       },
     );
   }
+
+  testWidgets('a «Salvar» that fails after the sheet was closed still says '
+      'so', (tester) async {
+    await _open(tester);
+    final join = Completer<void>();
+    (_app(tester).read(interruptedSessionsNotifierProvider.notifier) as _Phone)
+      ..failing = const SaveFailed(noSpace: true)
+      ..joining = join.future;
+
+    await tester.tap(find.text('Salvar').first);
+    await tester.pump();
+    Navigator.of(tester.element(find.text('3:12'))).pop();
+    await tester.pumpAndSettle();
+    join.complete();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Sem espaço no aparelho. Libere espaço e tente de novo.'),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(seconds: 10));
+  });
 
   for (final (name, made, row) in [
     ('another project', 'a', 'hoje, 14:32 · a mais recente · Kwanga'),

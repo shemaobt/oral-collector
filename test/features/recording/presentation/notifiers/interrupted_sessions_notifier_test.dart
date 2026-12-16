@@ -17,6 +17,7 @@ import 'package:oral_collector/features/recording/data/services/recording_finali
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_disk.dart';
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
+import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
@@ -91,6 +92,12 @@ void main() {
           recordingSessionRepositoryProvider.overrideWithValue(repo),
           recordingFinalizationServiceProvider.overrideWithValue(service),
           recoveryCoordinatorProvider.overrideWithValue(coordinator),
+          storageGuardProvider.overrideWithValue(
+            StorageGuard(
+              freeBytes: () async =>
+                  throw PlatformException(code: 'no free space reading'),
+            ),
+          ),
         ],
       );
 

@@ -1029,6 +1029,14 @@ void main() {
         () => start(diskFull: true, freeBytes: 1000),
         true,
       ),
+      'with room for twice the recording but not for all the join writes, '
+          'says there is no space': (
+        () => start(
+          diskFull: true,
+          freeBytes: 2 * before.values.fold(0, (sum, b) => sum + b.length),
+        ),
+        true,
+      ),
       'where the free space reads as none, says it could not save': (
         () => start(diskFull: true, freeBytes: 0),
         false,

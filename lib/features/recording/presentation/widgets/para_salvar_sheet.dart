@@ -80,14 +80,13 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
   Future<void> _save(InterruptedSession session) async {
     final project = ref.read(keptProjectProvider(session.projectId));
     if (project != null && refusedWhileRecording(context, ref)) return;
+    final l10n = AppLocalizations.of(context);
+    final notice = quickNoticeOf(context);
     final RecordingResult? result;
     try {
       result = await _sessions.save(session.sessionId);
     } on SaveFailed catch (failed) {
-      if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
-      showQuickNotice(
-        context,
+      notice.show(
         failed.noSpace
             ? l10n.paraSalvar_noSpace
             : l10n.projectSettings_saveFailed,
