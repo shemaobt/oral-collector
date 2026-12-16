@@ -86,7 +86,11 @@ void main() {
         }),
         localSegmentExporterProvider.overrideWithValue((request) {
           exportRequest = request;
-          return exportLocalSegments(request, runner: runSystemFFmpeg);
+          return exportLocalSegments(
+            request,
+            runner: runSystemFFmpeg,
+            readFormat: readSystemAudioFormat,
+          );
         }),
       ],
     );

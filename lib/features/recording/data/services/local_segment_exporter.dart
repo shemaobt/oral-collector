@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/platform/audio_format.dart';
 import '../../../../core/platform/ffmpeg_ops.dart' as ffmpeg;
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../domain/audible_gain.dart';
@@ -98,6 +99,7 @@ Future<List<SplitSegmentSpec>> exportLocalSegments(
   DateTime Function() clock = DateTime.now,
   Future<String> Function() documentsDirectoryPath =
       _defaultDocumentsDirectoryPath,
+  AudioFormatReader readFormat = ffmpeg.readAudioFormat,
 }) async {
   final ExportLocalSegmentsRequest(
     :sourceFilePath,
@@ -107,6 +109,13 @@ Future<List<SplitSegmentSpec>> exportLocalSegments(
     :originalTitle,
     :parentGenreId,
   ) = request;
+  bool encodes(SegmentExportSpec seg) =>
+      boostOnly ||
+      seg.removed.isNotEmpty ||
+      segmentNeedsReencode(segmentSeconds: seg.keptSeconds, gainDb: gainDb);
+  final bitRate = segments.any(encodes)
+      ? await readAacBitRate(sourceFilePath, readFormat)
+      : null;
   final dirPath = await documentsDirectoryPath();
   final now = clock();
   final keptTotal = segments.length;
@@ -118,28 +127,25 @@ Future<List<SplitSegmentSpec>> exportLocalSegments(
     final outputPath = '$dirPath/split_${now.millisecondsSinceEpoch}_$k.m4a';
 
     final String command;
-    if (boostOnly) {
+    if (!encodes(seg)) {
+      command =
+          '-y -i "$sourceFilePath" -ss ${seg.startSeconds} -to ${seg.endSeconds} '
+          '-c copy "$outputPath"';
+    } else if (boostOnly) {
       command =
           '-y -i "$sourceFilePath" '
           '-af "volume=${gainDb.toStringAsFixed(2)}dB" '
-          '-c:a aac -b:a 128k "$outputPath"';
+          '-c:a aac -b:a $bitRate "$outputPath"';
     } else if (seg.removed.isNotEmpty) {
       command =
           '-y -i "$sourceFilePath" '
           '-filter_complex "${keptRangesFilter(seg.kept, gainDb)}" '
-          '-map "[out]" -c:a aac -b:a 128k "$outputPath"';
-    } else if (segmentNeedsReencode(
-      segmentSeconds: segDuration,
-      gainDb: gainDb,
-    )) {
-      command =
-          '-y -i "$sourceFilePath" -ss ${seg.startSeconds} -to ${seg.endSeconds} '
-          '-af "volume=${gainDb.toStringAsFixed(2)}dB" '
-          '-c:a aac -b:a 128k "$outputPath"';
+          '-map "[out]" -c:a aac -b:a $bitRate "$outputPath"';
     } else {
       command =
           '-y -i "$sourceFilePath" -ss ${seg.startSeconds} -to ${seg.endSeconds} '
-          '-c copy "$outputPath"';
+          '-af "volume=${gainDb.toStringAsFixed(2)}dB" '
+          '-c:a aac -b:a $bitRate "$outputPath"';
     }
 
     final success = await runner(command);

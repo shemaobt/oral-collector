@@ -174,7 +174,11 @@ void main() {
           return exportJoinedKeptRanges(request, runner: joinRunner);
         }),
         localSegmentExporterProvider.overrideWithValue(
-          (request) => exportLocalSegments(request, runner: runSystemFFmpeg),
+          (request) => exportLocalSegments(
+            request,
+            runner: runSystemFFmpeg,
+            readFormat: readSystemAudioFormat,
+          ),
         ),
       ],
     );
