@@ -951,5 +951,7 @@
   "recording_fichaSign": "정보",
   "updateNotice_title": "새 버전이 있습니다",
   "updateNotice_message": "이미 스토어에 있습니다. 녹음은 그대로 남아 있습니다.",
-  "updateNotice_update": "업데이트"
+  "updateNotice_update": "업데이트",
+  "forcedUpdate_title": "계속하려면 업데이트하세요",
+  "forcedUpdate_message": "이 버전은 더 이상 작동하지 않습니다. 녹음은 그대로 남아 있습니다."
 }

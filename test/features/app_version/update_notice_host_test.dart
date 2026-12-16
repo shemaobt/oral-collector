@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:oral_collector/core/l10n/localizations_delegates.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/app_version/app_version_providers.dart';
+import 'package:oral_collector/features/app_version/data/store_listing.dart';
 import 'package:oral_collector/features/app_version/domain/store_builds.dart';
 import 'package:oral_collector/features/app_version/presentation/update_notice_host.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
@@ -14,6 +16,7 @@ import 'package:oral_collector/features/recording/presentation/notifiers/recordi
 import 'package:oral_collector/l10n/app_localizations.dart';
 
 const _title = 'There is a new version';
+const _forced = 'Update to continue';
 const _build = 2000100;
 
 late _Recording _session;
@@ -40,7 +43,13 @@ Future<({GoRouter router, List<Uri> opened})> _open(
   final router = GoRouter(
     initialLocation: at,
     routes: [
-      GoRoute(path: '/home', builder: (_, _) => const Text('Início')),
+      GoRoute(
+        path: '/home',
+        builder: (c, _) => TextButton(
+          onPressed: () => c.push('/record'),
+          child: const Text('Início'),
+        ),
+      ),
       GoRoute(path: '/record', builder: (_, _) => const Text('Gravando')),
     ],
   );
@@ -98,6 +107,7 @@ void main() {
     await _open(tester, builds: null);
 
     expect(find.text(_title), findsNothing);
+    expect(find.text(_forced), findsNothing);
   });
 
   testWidgets('away from Início it waits, and shows on arriving there', (
@@ -206,5 +216,125 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(_title), findsNothing);
+  });
+
+  group('below the oldest accepted build', () {
+    const blocked = StoreBuilds(newest: _build + 5, minimum: _build + 1);
+
+    testWidgets('a minimum of 0 never blocks, however old the build', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        builds: const StoreBuilds(newest: 9999999, minimum: 0),
+      );
+
+      expect(find.text(_forced), findsNothing);
+    });
+
+    testWidgets('a build equal to the minimum is not blocked', (tester) async {
+      await _open(
+        tester,
+        builds: const StoreBuilds(newest: _build, minimum: _build),
+      );
+
+      expect(find.text(_forced), findsNothing);
+    });
+
+    testWidgets('the screen takes the place of Início, without the question', (
+      tester,
+    ) async {
+      await _open(tester, builds: blocked);
+
+      expect(find.text(_forced), findsOneWidget);
+      expect(
+        find.text('This version no longer works. Your recordings stay here.'),
+        findsOneWidget,
+      );
+      expect(find.text(_title), findsNothing);
+    });
+
+    testWidgets('its one button opens the app\'s own listing and it stays', (
+      tester,
+    ) async {
+      final app = await _open(tester, builds: blocked);
+
+      await tester.tap(find.text('Update'));
+      await tester.pumpAndSettle();
+
+      expect(app.opened, [storeListingUri(defaultTargetPlatform)]);
+      expect(find.text(_forced), findsOneWidget);
+    });
+
+    testWidgets('Início under it takes no touch, focus or screen reader', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _open(tester, builds: blocked);
+      expect(find.semantics.byLabel('Início'), findsNothing);
+      semantics.dispose();
+      final inicio = Focus.of(tester.element(find.text('Início')));
+
+      await tester.tapAt(tester.getCenter(find.text('Início')));
+      inicio.requestFocus();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Gravando'), findsNothing);
+      expect(inicio.hasFocus, isFalse);
+      expect(find.text(_forced), findsOneWidget);
+    });
+
+    testWidgets('a change of page under it never removes it', (tester) async {
+      final app = await _open(tester, builds: blocked);
+
+      app.router.go('/record');
+      await tester.pumpAndSettle();
+      expect(find.text(_forced), findsOneWidget);
+    });
+
+    testWidgets('away from Início it waits, and blocks on arriving there', (
+      tester,
+    ) async {
+      final app = await _open(tester, builds: blocked, at: '/record');
+      expect(find.text(_forced), findsNothing);
+
+      app.router.go('/home');
+      await tester.pumpAndSettle();
+
+      expect(find.text(_forced), findsOneWidget);
+    });
+
+    for (final live in [
+      const RecordingState(isRecording: true),
+      const RecordingState(finalizationStage: FinalizationStage.finalizing),
+    ]) {
+      testWidgets(
+        'a recording is never covered, and is blocked once it stops',
+        (tester) async {
+          await _open(tester, builds: blocked, recording: live);
+          expect(find.text(_forced), findsNothing);
+
+          _session.stop();
+          await tester.pumpAndSettle();
+
+          expect(find.text(_forced), findsOneWidget);
+        },
+      );
+    }
+
+    testWidgets('its button stays reachable on 375x667 at 2x', (tester) async {
+      tester.view.physicalSize = const Size(375, 667);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final app = await _open(tester, builds: blocked);
+
+      await tester.ensureVisible(find.text('Update'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Update'));
+
+      expect(app.opened, [storeListingUri(defaultTargetPlatform)]);
+    });
   });
 }

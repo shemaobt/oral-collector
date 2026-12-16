@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../app_version_providers.dart';
 import '../domain/store_builds.dart';
+import 'forced_update.dart';
 import 'update_notice.dart';
 
 const _home = '/home';
@@ -25,6 +26,7 @@ class UpdateNoticeHost extends ConsumerStatefulWidget {
 
 class _UpdateNoticeHostState extends ConsumerState<UpdateNoticeHost> {
   bool _told = false;
+  bool _blocked = false;
 
   GoRouterDelegate get _delegate => widget.router.routerDelegate;
 
@@ -59,15 +61,16 @@ class _UpdateNoticeHostState extends ConsumerState<UpdateNoticeHost> {
     if (_told || !mounted) return;
     final builds = ref.read(storeBuildsProvider).valueOrNull;
     final context = _delegate.navigatorKey.currentContext;
-    if (context == null ||
-        builds == null ||
-        !isBehindNewest(ref.read(appBuildProvider), builds) ||
-        !_isOnInicio ||
-        _isRecording) {
+    if (context == null || builds == null || !_isOnInicio || _isRecording) {
       return;
     }
-    _told = true;
-    showUpdateNotice(context);
+    final build = ref.read(appBuildProvider);
+    if (isBelowMinimum(build, builds)) {
+      setState(() => _told = _blocked = true);
+    } else if (isBehindNewest(build, builds)) {
+      _told = true;
+      showUpdateNotice(context);
+    }
   }
 
   @override
@@ -79,6 +82,12 @@ class _UpdateNoticeHostState extends ConsumerState<UpdateNoticeHost> {
       ),
       (_, _) => _tellWhenDue(),
     );
-    return widget.child;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ExcludeFocus(excluding: _blocked, child: widget.child),
+        if (_blocked) const ForcedUpdateScreen(),
+      ],
+    );
   }
 }

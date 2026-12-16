@@ -16,3 +16,6 @@ class StoreBuilds {
 
 bool isBehindNewest(int build, StoreBuilds builds) =>
     build > 0 && build < builds.newest;
+
+bool isBelowMinimum(int build, StoreBuilds builds) =>
+    build > 0 && build < builds.minimum;

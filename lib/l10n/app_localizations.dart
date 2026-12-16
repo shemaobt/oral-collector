@@ -5323,6 +5323,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update'**
   String get updateNotice_update;
+
+  /// No description provided for @forcedUpdate_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to continue'**
+  String get forcedUpdate_title;
+
+  /// No description provided for @forcedUpdate_message.
+  ///
+  /// In en, this message translates to:
+  /// **'This version no longer works. Your recordings stay here.'**
+  String get forcedUpdate_message;
 }
 
 class _AppLocalizationsDelegate

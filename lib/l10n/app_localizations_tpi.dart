@@ -3339,4 +3339,11 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get updateNotice_update => 'Apdetim';
+
+  @override
+  String get forcedUpdate_title => 'Apdetim bilong go het';
+
+  @override
+  String get forcedUpdate_message =>
+      'Dispela vesen i no wok moa. Ol rekoding bilong yu i stap yet hia.';
 }

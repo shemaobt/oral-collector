@@ -958,5 +958,7 @@
   "recording_fichaSign": "Ficha",
   "updateNotice_title": "Há uma versão nova",
   "updateNotice_message": "Ela já está na loja. Suas gravações continuam aqui.",
-  "updateNotice_update": "Atualizar"
+  "updateNotice_update": "Atualizar",
+  "forcedUpdate_title": "Atualize para continuar",
+  "forcedUpdate_message": "Esta versão não funciona mais. Suas gravações continuam aqui."
 }

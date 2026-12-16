@@ -3356,4 +3356,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get updateNotice_update => 'अपडेट करें';
+
+  @override
+  String get forcedUpdate_title => 'जारी रखने के लिए अपडेट करें';
+
+  @override
+  String get forcedUpdate_message =>
+      'यह संस्करण अब काम नहीं करता। आपकी रिकॉर्डिंग यहीं रहेंगी।';
 }

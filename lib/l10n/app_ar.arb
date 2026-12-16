@@ -951,5 +951,7 @@
   "recording_fichaSign": "البيانات",
   "updateNotice_title": "يتوفر إصدار جديد",
   "updateNotice_message": "إنه متوفر الآن في المتجر. تبقى تسجيلاتك هنا.",
-  "updateNotice_update": "تحديث"
+  "updateNotice_update": "تحديث",
+  "forcedUpdate_title": "حدّث للمتابعة",
+  "forcedUpdate_message": "هذا الإصدار لم يعد يعمل. تبقى تسجيلاتك هنا."
 }

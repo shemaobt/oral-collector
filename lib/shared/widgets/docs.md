@@ -452,6 +452,7 @@ Path: @/lib/shared/widgets
   **`showAppCrestedQuestion`** opens the same question with an `AppDisc` crest
   half over its top edge and its title and line centred, the caller's buttons
   stacked across its width.
+- **`AppCover`** ([app_cover.dart](app_cover.dart)) covers the whole app on the page's ground, edge to edge: nothing under it takes a touch or reaches a screen reader. Its child sits in the middle, 32 from the sides inside the safe area, and scrolls if it overflows.
 
 - **`ProgressBeads`** ([progress_beads.dart](progress_beads.dart)) shows an
   upload as ten hand-cut beads in a 140 × 10 strip, one every 14, whole beads

@@ -3428,4 +3428,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updateNotice_update => 'Mettre à jour';
+
+  @override
+  String get forcedUpdate_title => 'Mettez à jour pour continuer';
+
+  @override
+  String get forcedUpdate_message =>
+      'Cette version ne fonctionne plus. Vos enregistrements restent ici.';
 }

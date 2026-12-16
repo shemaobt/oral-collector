@@ -3340,4 +3340,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get updateNotice_update => 'Perbarui';
+
+  @override
+  String get forcedUpdate_title => 'Perbarui untuk melanjutkan';
+
+  @override
+  String get forcedUpdate_message =>
+      'Versi ini tidak berfungsi lagi. Rekaman Anda tetap di sini.';
 }

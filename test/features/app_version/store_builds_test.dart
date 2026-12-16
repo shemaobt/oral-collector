@@ -72,6 +72,19 @@ void main() {
     });
   });
 
+  group('isBelowMinimum', () {
+    const builds = StoreBuilds(newest: 2000200, minimum: 2000100);
+
+    test('only a build below the minimum is below it', () {
+      expect(isBelowMinimum(2000099, builds), isTrue);
+      expect(isBelowMinimum(2000100, builds), isFalse);
+    });
+
+    test('a build made without a build number is never below it', () {
+      expect(isBelowMinimum(0, builds), isFalse);
+    });
+  });
+
   group('storeBuildsProvider', () {
     test('reads the builds of this phone\'s platform', () async {
       expect(

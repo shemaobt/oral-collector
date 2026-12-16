@@ -3194,4 +3194,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get updateNotice_update => '업데이트';
+
+  @override
+  String get forcedUpdate_title => '계속하려면 업데이트하세요';
+
+  @override
+  String get forcedUpdate_message => '이 버전은 더 이상 작동하지 않습니다. 녹음은 그대로 남아 있습니다.';
 }

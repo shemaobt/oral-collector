@@ -3369,4 +3369,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateNotice_update => 'Update';
+
+  @override
+  String get forcedUpdate_title => 'Update to continue';
+
+  @override
+  String get forcedUpdate_message =>
+      'This version no longer works. Your recordings stay here.';
 }
