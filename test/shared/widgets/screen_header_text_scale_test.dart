@@ -37,7 +37,7 @@ void main() {
       expect(find.text(_title), findsOneWidget);
     });
 
-    for (final (scale, height) in const [(1.0, 54.0), (1.3, 57.9)]) {
+    for (final (scale, height) in const [(1.0, 60.0), (1.3, 63.9)]) {
       testWidgets('the row is ${height}px at ${scale}x', (tester) async {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

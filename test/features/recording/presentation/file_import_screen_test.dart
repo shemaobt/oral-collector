@@ -820,7 +820,7 @@ void main() {
       expect(
         tester.getTopLeft(find.byType(AppTile).first).dy -
             tester.getBottomLeft(find.text(l10nEn.import_title)).dy,
-        closeTo(-6, 1),
+        closeTo(0, 1),
       );
     });
 

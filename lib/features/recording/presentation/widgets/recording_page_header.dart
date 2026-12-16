@@ -16,6 +16,7 @@ import 'recording_row.dart';
 
 const double _rowHeight = 48;
 const double _word = 15;
+const double _titleGap = 18;
 
 String recordingPageName(LocalRecordingEntity recording, String locale) {
   final title = recording.title?.trim() ?? '';
@@ -73,8 +74,10 @@ class RecordingPageHeader extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (onBack case final back?)
+        if (onBack case final back?) ...[
           RecordingPageTopRow(onBack: back, menu: menu),
+          const SizedBox(height: _titleGap),
+        ],
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Column(

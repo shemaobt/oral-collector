@@ -115,7 +115,7 @@ double _height(bool discRow, [TextScaler? scaler, int lines = 1]) {
     line * _maxHeaderTextScale,
   );
   final titleBlock = title * lines;
-  return _air +
+  return 2 * _air +
       (discRow
           ? _rowHeight + _titleGap + titleBlock
           : math.max(_rowHeight, titleBlock));
@@ -164,7 +164,7 @@ class _ScreenTop extends StatelessWidget {
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: _maxHeaderTextScale,
       child: Padding(
-        padding: const EdgeInsets.only(top: _air),
+        padding: const EdgeInsets.symmetric(vertical: _air),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
