@@ -107,9 +107,10 @@ class _Disk extends RecoveryDisk {
   }
 }
 
-class _SecondAppendFails extends RecordingSessionRepository {
-  _SecondAppendFails(super.db);
+class _AppendFails extends RecordingSessionRepository {
+  _AppendFails(super.db, this.failing);
 
+  final int failing;
   var _appends = 0;
 
   @override
@@ -118,7 +119,7 @@ class _SecondAppendFails extends RecordingSessionRepository {
     String path,
     double segmentDurationSeconds,
   ) async {
-    if (++_appends == 2) throw const FileSystemException('disk full');
+    if (++_appends == failing) throw const FileSystemException('disk full');
     await super.appendSegment(sessionId, path, segmentDurationSeconds);
   }
 }
@@ -180,24 +181,30 @@ void main() {
     bool compresses = true,
     String user = 'u1',
     bool diskFull = false,
+    bool realJoin = false,
+    int failingAppend = 2,
+    Set<String> undeletable = const {},
   }) => ProviderContainer(
     overrides: [
       if (diskFull)
         recordingSessionRepositoryProvider.overrideWith(
-          (ref) => _SecondAppendFails(db),
+          (ref) => _AppendFails(db, failingAppend),
         ),
       deleteFileProvider.overrideWithValue((path) async {
         final session = await (db.select(
           db.recordingSessions,
         )..where((t) => t.id.equals('s1'))).getSingleOrNull();
         anchorsWhenDeleting.add(session?.finalizedAudioPath);
+        if (undeletable.contains(path)) {
+          throw FileSystemException('cannot delete', path);
+        }
         await File(path).delete();
       }),
       appDatabaseProvider.overrideWithValue(db),
       isWebPlatformProvider.overrideWithValue(false),
       signedInAs(user),
       recordingFinalizationServiceProvider.overrideWithValue(
-        diskFull
+        diskFull && !realJoin
             ? _FullDisk()
             : RecordingFinalizationService(
                 concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg),
@@ -850,5 +857,117 @@ void main() {
         .save(id);
 
     expect(await measuredDurationSeconds(result!.filePath), closeTo(121, 0.2));
+  });
+
+  group('going on from a finished recording, a write fails', () {
+    String piece(int index) => SegmentPaths.forSegment(docs.path, 's1', index);
+
+    Future<String> dieWhileGoingOnWithAFailedWrite() async {
+      final head = await keepFinished('recording_s1.m4a', const []);
+      await tone(head);
+      container.dispose();
+      container = start(diskFull: true, failingAppend: 1);
+      await goOnFor(121);
+      addTearDown(container.dispose);
+      container = start();
+      await container.read(recoveryCoordinatorProvider).scanOnStartup();
+      return head;
+    }
+
+    test(
+      'a piece whose write failed, then one that was written, then a '
+      'restart: «Continuar» has every piece, in order, and deletes none',
+      () async {
+        final head = await dieWhileGoingOnWithAFailedWrite();
+
+        await notifier().loadInterruptedSession('s1');
+
+        final repo = container.read(recordingSessionRepositoryProvider);
+        final pieces = [piece(1), piece(2), piece(3)];
+        expect(repo.decodeSegmentPaths((await row())!), [head, ...pieces]);
+        for (final kept in pieces) {
+          expect(File(kept).lengthSync(), greaterThan(44), reason: kept);
+        }
+      },
+    );
+
+    test('a joined piece whose deletion failed is not attached again after a '
+        'restart', () async {
+      final head = await dieWhileGoingOnWithAFailedWrite();
+      final stuck = piece(1);
+      container.dispose();
+      container = start(undeletable: {stuck});
+      final result = await container
+          .read(interruptedSessionsNotifierProvider.notifier)
+          .save('s1');
+      expect(File(stuck).existsSync(), isTrue);
+
+      final next = start();
+      addTearDown(next.dispose);
+      await next.read(recoveryCoordinatorProvider).scanOnStartup();
+
+      final session = await next
+          .read(recordingSessionRepositoryProvider)
+          .getById('s1');
+      expect(session!.finalizedAudioPath, result!.filePath);
+      expect(jsonDecode(session.segmentPathsJson), isEmpty);
+      expect(File(head).existsSync(), isFalse);
+      expect(
+        next.read(interruptedSessionsProvider).single.totalDuration,
+        Duration(milliseconds: (result.durationSeconds * 1000).round()),
+      );
+    });
+
+    test('a stop that fails after a piece whose write failed, then «Salvar»: '
+        'the recording holds every piece', () async {
+      final head = await keepFinished('recording_s1.m4a', const []);
+      await tone(head);
+      container.dispose();
+      container = start(diskFull: true);
+      await goOnFor(121);
+      expect(await notifier().stopRecording(), isNull);
+      container.dispose();
+      container = start();
+
+      final result = await container
+          .read(interruptedSessionsNotifierProvider.notifier)
+          .save('s1');
+
+      expect(
+        await measuredDurationSeconds(result!.filePath),
+        closeTo(123, 0.3),
+      );
+    });
+
+    test('a last piece whose write failed, joined at the stop and not '
+        'deleted, is not attached again after a restart', () async {
+      final head = await keepFinished('recording_s1.m4a', const []);
+      await tone(head);
+      container.dispose();
+      container = start(
+        diskFull: true,
+        realJoin: true,
+        failingAppend: 3,
+        undeletable: {piece(3)},
+      );
+      await goOnFor(121);
+      final result = await notifier().stopRecording();
+      expect(File(piece(3)).existsSync(), isTrue);
+
+      final next = start();
+      addTearDown(next.dispose);
+      await next.read(recoveryCoordinatorProvider).scanOnStartup();
+
+      final session = await next
+          .read(recordingSessionRepositoryProvider)
+          .getById('s1');
+      expect(session!.finalizedAudioPath, result!.filePath);
+      expect(
+        next
+            .read(recordingSessionRepositoryProvider)
+            .decodeSegmentPaths(session),
+        isNot(contains(piece(3))),
+      );
+    });
   });
 }

@@ -214,7 +214,9 @@ class RecoveryCoordinator {
   Future<RecordingSession> attachUnlistedSegments(
     RecordingSession session,
   ) async {
-    if (session.finalizedAudioPath != null) return session;
+    if (session.finalizedAudioPath != null && !isContinued(session)) {
+      return session;
+    }
     final repo = _ref.read(recordingSessionRepositoryProvider);
     await _disk.repairInFlightSegments(session, repo);
     return await repo.getById(session.id) ?? session;
