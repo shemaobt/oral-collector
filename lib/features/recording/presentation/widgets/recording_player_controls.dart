@@ -48,10 +48,7 @@ class RecordingPlayerControls extends ConsumerWidget {
                 child: _WaveAndTime(
                   player: player,
                   length: length,
-                  onSeek: (position) {
-                    player.pause();
-                    notifier.seek(position);
-                  },
+                  onSeek: notifier.seek,
                 ),
               ),
             ],
