@@ -12,6 +12,7 @@ import 'package:oral_collector/features/project/data/project_cache.dart';
 import 'package:oral_collector/features/project/data/providers.dart';
 import 'package:oral_collector/features/project/domain/entities/language.dart';
 import 'package:oral_collector/features/project/domain/entities/project.dart';
+import 'package:oral_collector/features/project/domain/entities/project_update.dart';
 import 'package:oral_collector/features/project/domain/repositories/project_repository.dart';
 import 'package:oral_collector/features/project/presentation/create_project_dialog.dart';
 import 'package:oral_collector/features/project/presentation/notifiers/project_notifier.dart';
@@ -45,11 +46,15 @@ class _OfflineSync extends SyncNotifier {
 final _l10n = AppLocalizationsEn();
 const _terena = Language(id: 'ter', name: 'Terena', code: 'ter');
 const _created = Project(id: 'new', name: 'Terena · Atos', languageId: 'ter');
+const _kosraean = Language(id: 'kos', name: 'Kosraean', code: 'kos');
+const _retyped = Project(id: 'new', name: 'Kosrae · Atos', languageId: 'kos');
 
 void main() {
   late _MockProjectRepository repo;
   late ProviderContainer container;
   late List<bool?> closed;
+
+  setUpAll(() => registerFallbackValue(const ProjectUpdate()));
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -235,6 +240,81 @@ void main() {
     expect(second, first);
     expect(closed, [true]);
   });
+
+  group(
+    '«Create» again after no answer, with the name and language changed,',
+    () {
+      Future<void> createChangeAndCreateAgain(WidgetTester tester) async {
+        var tries = 0;
+        when(
+          () => repo.createProject(
+            name: any(named: 'name'),
+            languageId: any(named: 'languageId'),
+            description: any(named: 'description'),
+            clientKey: any(named: 'clientKey'),
+          ),
+        ).thenAnswer((_) async {
+          if (++tries == 1) throw const TimeoutException();
+          return _created;
+        });
+        await openSheet(tester);
+        container.read(projectNotifierProvider.notifier).setLanguages([
+          _terena,
+          _kosraean,
+        ]);
+        await fill(tester);
+        await tester.tap(find.text(_l10n.project_createProject));
+        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(const Duration(seconds: 30));
+        await tester.enterText(
+          find.byType(TextFormField).first,
+          'Kosrae · Atos',
+        );
+        await tester.tap(find.text('Terena'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Kosraean'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(_l10n.project_createProject));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('is one project with the new name and language', (
+        tester,
+      ) async {
+        when(
+          () => repo.updateProject('new', any()),
+        ).thenAnswer((_) async => _retyped);
+
+        await createChangeAndCreateAgain(tester);
+
+        final [update as ProjectUpdate] = verify(
+          () => repo.updateProject('new', captureAny()),
+        ).captured;
+        expect(update.toJson(), {
+          'name': 'Kosrae · Atos',
+          'language_id': 'kos',
+        });
+        expect(container.read(projectNotifierProvider).activeProject, _retyped);
+        expect(closed, [true]);
+      });
+
+      testWidgets('and the edit refused, keeps the sheet and does not say '
+          'created', (tester) async {
+        const refusal = ServerException(statusCode: 500);
+        when(() => repo.updateProject('new', any())).thenThrow(refusal);
+
+        await createChangeAndCreateAgain(tester);
+
+        expect(closed, isEmpty);
+        expect(find.text('Kosrae · Atos'), findsOneWidget);
+        expect(find.text(_l10n.project_created), findsNothing);
+        expect(
+          noticeFill(tester, friendlyErrorFor(refusal, _l10n)),
+          AppColors.light.error,
+        );
+      });
+    },
+  );
 
   testWidgets('two new projects, one after the other, have different keys', (
     tester,
