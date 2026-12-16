@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show TlsException;
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -33,6 +34,8 @@ Future<StoreBuilds?> fetchStoreBuilds(
   } on http.ClientException {
     return null;
   } on FormatException {
+    return null;
+  } on TlsException {
     return null;
   }
 }

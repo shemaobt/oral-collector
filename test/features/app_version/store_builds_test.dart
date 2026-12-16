@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HandshakeException;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:oral_collector/core/providers/http_client_provider.dart';
 import 'package:oral_collector/features/app_version/app_version_providers.dart';
+import 'package:oral_collector/features/app_version/data/store_listing.dart';
 import 'package:oral_collector/features/app_version/domain/store_builds.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 
@@ -90,12 +92,26 @@ void main() {
         ),
         isNull,
       );
+      expect(
+        await _read(
+          client: MockClient((_) async => throw const HandshakeException()),
+        ),
+        isNull,
+      );
     });
 
     test('an empty or malformed answer gives nothing', () async {
       expect(await _read(client: _serving(null)), isNull);
       expect(await _read(client: _serving({'ios': 'x'})), isNull);
       expect(await _read(client: _serving({'ios': _answer['ios']})), isNull);
+      expect(
+        await _read(
+          client: _serving({
+            'android': {'newest': 2000200, 'minimum': '7'},
+          }),
+        ),
+        isNull,
+      );
       expect(
         await _read(client: MockClient((_) async => http.Response('<', 200))),
         isNull,
