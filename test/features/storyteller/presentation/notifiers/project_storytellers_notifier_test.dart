@@ -104,7 +104,7 @@ void main() {
       location: 'Aracaju',
       dialect: 'Nordestino',
       externalAcceptanceConfirmed: true,
-      key: newLocalStorytellerId(),
+      clientKey: newLocalStorytellerId(),
     );
 
     test('returns and lists the server\'s storyteller, with nothing left to '

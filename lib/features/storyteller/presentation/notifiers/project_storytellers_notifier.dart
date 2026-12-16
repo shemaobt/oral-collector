@@ -100,7 +100,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
     String? location,
     String? dialect,
     required bool externalAcceptanceConfirmed,
-    required String key,
+    required String clientKey,
   }) async {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
@@ -114,10 +114,10 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
               location: location,
               dialect: dialect,
               externalAcceptanceConfirmed: externalAcceptanceConfirmed,
-              clientKey: key,
+              clientKey: clientKey,
             )
           : Storyteller(
-              id: key,
+              id: clientKey,
               projectId: projectId,
               name: name,
               sex: sex,

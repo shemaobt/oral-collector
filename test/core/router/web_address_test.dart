@@ -179,7 +179,7 @@ class _Server extends ProjectStorytellersNotifier {
     String? location,
     String? dialect,
     required bool externalAcceptanceConfirmed,
-    required String key,
+    required String clientKey,
   }) async {
     _stored.add(_storyteller('new', name));
     return null;
