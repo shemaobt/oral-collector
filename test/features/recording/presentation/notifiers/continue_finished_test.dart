@@ -1029,6 +1029,10 @@ void main() {
         () => start(diskFull: true, freeBytes: 1000),
         true,
       ),
+      'where the free space reads as none, says it could not save': (
+        () => start(diskFull: true, freeBytes: 0),
+        false,
+      ),
       'with space to spare, says it could not save': (
         () => start(diskFull: true),
         false,
@@ -1070,5 +1074,26 @@ void main() {
         );
       },
     );
+  });
+
+  test('«Salvar» that cannot keep the join of a recording with nothing new '
+      'keeps the finished file and says there is no space', () async {
+    final head = await keepFinished('recording_s1.m4a', const []);
+    await tone(head);
+    final audio = File(head).readAsBytesSync();
+    await container.read(recordingSessionRepositoryProvider).continueFrom(
+      's1',
+      [head],
+      2,
+    );
+    container.dispose();
+    container = start(keepFails: true, freeBytes: 1);
+
+    await expectLater(
+      container.read(interruptedSessionsNotifierProvider.notifier).save('s1'),
+      throwsA(isA<SaveFailed>().having((f) => f.noSpace, 'noSpace', isTrue)),
+    );
+
+    expect(File(head).readAsBytesSync(), audio);
   });
 }

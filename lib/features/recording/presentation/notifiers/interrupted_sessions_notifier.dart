@@ -269,7 +269,9 @@ class InterruptedSessionsNotifier extends Notifier<void> {
         );
       } on Exception catch (e, st) {
         _log.severe('keeping the join failed for ${session.id}', e, st);
-        await _deleteFileSafe(joined.filePath);
+        if (!sources.contains(joined.filePath)) {
+          await _deleteFileSafe(joined.filePath);
+        }
         throw SaveFailed(noSpace: await _lacksSpaceFor(sources));
       }
       for (final source in {head, ...validPaths}..remove(joined.filePath)) {
@@ -294,9 +296,14 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     } on Exception {
       return false;
     }
+    if (free <= 0) return false;
     var needed = 0;
     for (final source in sources.map(File.new)) {
-      if (source.existsSync()) needed += source.lengthSync();
+      try {
+        needed += source.lengthSync();
+      } on FileSystemException {
+        continue;
+      }
     }
     return free < needed;
   }
