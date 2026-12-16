@@ -56,6 +56,7 @@ import 'package:oral_collector/features/recording/presentation/save_recording/sa
 import 'package:oral_collector/features/recording/presentation/widgets/edit_recording_details_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
+import 'package:oral_collector/features/screen_tips/presentation/seen_tips_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -69,6 +70,7 @@ import 'package:oral_collector/shared/widgets/hand_cut_rect.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
 import 'package:oral_collector/shared/widgets/recording_countdown.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
+import 'package:oral_collector/shared/widgets/screen_tip/screen_tip_layer.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -77,6 +79,7 @@ import '../../support/pump_until.dart';
 import '../../support/refused_microphone.dart';
 import '../../support/reported_sessions.dart';
 import '../../support/router_app.dart';
+import '../../support/settle_tips.dart';
 import '../../support/system_back.dart';
 
 class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
@@ -595,6 +598,58 @@ void main() {
         );
       }
       expect(find.bySemanticsLabel(RegExp('Projects|Profile')), findsNothing);
+    });
+
+    testWidgets('the first tip points at the record disc, on Início only', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final router = _buildRouter();
+      await tester.pumpWidget(
+        _harness(recordingState: const RecordingState(), router: router),
+      );
+      router.go('/recordings');
+      await tester.pumpAndSettle();
+      final app = ProviderScope.containerOf(
+        tester.element(find.text('recordings page')),
+      );
+      await app.read(seenTipsProvider.notifier).restore();
+      await tester.pumpAndSettle();
+      expect(find.text('Record here'), findsNothing);
+
+      router.go('/home');
+      await settleTips(tester);
+
+      expect(find.text('Record here'), findsOneWidget);
+      expect(
+        tester.widget<ScreenTipLayer>(find.byType(ScreenTipLayer)).target,
+        tester.getRect(
+          find.descendant(
+            of: find.byType(FloatingNavBar),
+            matching: find.byType(RoundButton),
+          ),
+        ),
+      );
+    });
+
+    testWidgets('no tip on the record disc with no project chosen', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        _harness(
+          recordingState: const RecordingState(),
+          router: _buildRouter(),
+          activeProject: null,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await ProviderScope.containerOf(
+        tester.element(find.text('home page')),
+      ).read(seenTipsProvider.notifier).restore();
+      await settleTips(tester);
+
+      expect(find.text('Record here'), findsNothing);
     });
 
     testWidgets('the record disc stands 17 px above the pill middle line', (

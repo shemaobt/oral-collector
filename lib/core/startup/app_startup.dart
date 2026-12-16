@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/screen_tips/presentation/seen_tips_notifier.dart';
 import '../../shared/widgets/app_mark.dart';
 import '../../shared/widgets/entrance_glass.dart';
 import '../auth/auth_notifier.dart';
@@ -83,6 +84,7 @@ Future<void> runAppWithSavedTheme(
   Widget app,
 ) async {
   await container.read(themeModeProvider.notifier).restore();
+  await container.read(seenTipsProvider.notifier).restore();
   runApp(UncontrolledProviderScope(container: container, child: app));
 }
 

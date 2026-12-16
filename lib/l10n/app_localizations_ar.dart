@@ -3460,4 +3460,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get forcedUpdate_message =>
       'هذا الإصدار لم يعد يعمل. تبقى تسجيلاتك هنا.';
+
+  @override
+  String get tips_homeTitle => 'سجّل من هنا';
+
+  @override
+  String get tips_homeMessage =>
+      'المس الميكروفون. يبدأ التسجيل بعد العدّ 3، 2، 1.';
 }

@@ -14,10 +14,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:oral_collector/core/startup/app_startup.dart';
 import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/core/theme/theme_mode_provider.dart';
+import 'package:oral_collector/features/screen_tips/presentation/seen_tips_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
@@ -97,11 +97,16 @@ void main() {
     await tester.pump();
 
     expect(first.first, ThemeMode.dark);
+    expect(container.read(seenTipsProvider), {'home'});
   });
 }
 
 class _LateStore extends InMemorySharedPreferencesStore {
-  _LateStore(this._gate) : super.withData({'flutter.app_theme_mode': 'dark'});
+  _LateStore(this._gate)
+    : super.withData({
+        'flutter.app_theme_mode': 'dark',
+        'flutter.screen_tips_seen': ['home'],
+      });
 
   final Completer<void> _gate;
 

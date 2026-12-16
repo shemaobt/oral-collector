@@ -22,6 +22,7 @@ class FloatingNavBar extends StatelessWidget {
     required this.colors,
     this.recordOff = false,
     this.recording = false,
+    this.wrapRecord,
   }) : assert(tabs.length == 3);
 
   static const double height = 72;
@@ -53,9 +54,18 @@ class FloatingNavBar extends StatelessWidget {
   final AppColorSet colors;
   final bool recordOff;
   final bool recording;
+  final Widget Function(Widget disc)? wrapRecord;
 
   @override
   Widget build(BuildContext context) {
+    final disc = RoundButton.sign(
+      sign: _signs[1],
+      signSize: 32,
+      semanticLabel: _discLabel(AppLocalizations.of(context)),
+      size: RoundButtonSize.big,
+      tone: RoundButtonTone.record,
+      onPressed: recordOff ? null : () => onTabTapped(1),
+    );
     final pill = Padding(
       padding: EdgeInsets.fromLTRB(
         _sideMargin,
@@ -93,14 +103,7 @@ class FloatingNavBar extends StatelessWidget {
               diameter: RoundButtonSize.big.diameter,
               color: colors.mic,
               sounding: recording,
-              child: RoundButton.sign(
-                sign: _signs[1],
-                signSize: 32,
-                semanticLabel: _discLabel(AppLocalizations.of(context)),
-                size: RoundButtonSize.big,
-                tone: RoundButtonTone.record,
-                onPressed: recordOff ? null : () => onTabTapped(1),
-              ),
+              child: wrapRecord?.call(disc) ?? disc,
             ),
           ),
         ),

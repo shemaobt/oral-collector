@@ -5335,6 +5335,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This version no longer works. Your recordings stay here.'**
   String get forcedUpdate_message;
+
+  /// No description provided for @tips_homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record here'**
+  String get tips_homeTitle;
+
+  /// No description provided for @tips_homeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the microphone. Recording starts after the 3, 2, 1.'**
+  String get tips_homeMessage;
 }
 
 class _AppLocalizationsDelegate

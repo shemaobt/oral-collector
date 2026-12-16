@@ -3347,4 +3347,11 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get forcedUpdate_message =>
       'Versi ini tidak berfungsi lagi. Rekaman Anda tetap di sini.';
+
+  @override
+  String get tips_homeTitle => 'Rekam di sini';
+
+  @override
+  String get tips_homeMessage =>
+      'Ketuk mikrofon. Rekaman dimulai setelah hitungan 3, 2, 1.';
 }

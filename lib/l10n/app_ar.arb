@@ -953,5 +953,7 @@
   "updateNotice_message": "إنه متوفر الآن في المتجر. تبقى تسجيلاتك هنا.",
   "updateNotice_update": "تحديث",
   "forcedUpdate_title": "حدّث للمتابعة",
-  "forcedUpdate_message": "هذا الإصدار لم يعد يعمل. تبقى تسجيلاتك هنا."
+  "forcedUpdate_message": "هذا الإصدار لم يعد يعمل. تبقى تسجيلاتك هنا.",
+  "tips_homeTitle": "سجّل من هنا",
+  "tips_homeMessage": "المس الميكروفون. يبدأ التسجيل بعد العدّ 3، 2، 1."
 }

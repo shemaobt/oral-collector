@@ -3200,4 +3200,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get forcedUpdate_message => '이 버전은 더 이상 작동하지 않습니다. 녹음은 그대로 남아 있습니다.';
+
+  @override
+  String get tips_homeTitle => '여기에서 녹음하세요';
+
+  @override
+  String get tips_homeMessage => '마이크를 누르세요. 3, 2, 1 다음에 녹음이 시작됩니다.';
 }

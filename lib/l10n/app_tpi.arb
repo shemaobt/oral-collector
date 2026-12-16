@@ -953,5 +953,7 @@
   "updateNotice_message": "Em i stap pinis long stoa. Ol rekoding bilong yu i stap yet hia.",
   "updateNotice_update": "Apdetim",
   "forcedUpdate_title": "Apdetim bilong go het",
-  "forcedUpdate_message": "Dispela vesen i no wok moa. Ol rekoding bilong yu i stap yet hia."
+  "forcedUpdate_message": "Dispela vesen i no wok moa. Ol rekoding bilong yu i stap yet hia.",
+  "tips_homeTitle": "Rekodim long hia",
+  "tips_homeMessage": "Presim maikrofon. Rekoding bai stat bihain long 3, 2, 1."
 }

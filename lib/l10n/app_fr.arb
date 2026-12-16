@@ -953,5 +953,7 @@
   "updateNotice_message": "Elle est déjà dans la boutique. Vos enregistrements restent ici.",
   "updateNotice_update": "Mettre à jour",
   "forcedUpdate_title": "Mettez à jour pour continuer",
-  "forcedUpdate_message": "Cette version ne fonctionne plus. Vos enregistrements restent ici."
+  "forcedUpdate_message": "Cette version ne fonctionne plus. Vos enregistrements restent ici.",
+  "tips_homeTitle": "Enregistrez ici",
+  "tips_homeMessage": "Touchez le micro. L’enregistrement commence après le 3, 2, 1."
 }

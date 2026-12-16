@@ -960,5 +960,7 @@
   "updateNotice_message": "Ela já está na loja. Suas gravações continuam aqui.",
   "updateNotice_update": "Atualizar",
   "forcedUpdate_title": "Atualize para continuar",
-  "forcedUpdate_message": "Esta versão não funciona mais. Suas gravações continuam aqui."
+  "forcedUpdate_message": "Esta versão não funciona mais. Suas gravações continuam aqui.",
+  "tips_homeTitle": "Grave por aqui",
+  "tips_homeMessage": "Toque no microfone. A gravação começa depois do 3, 2, 1."
 }
