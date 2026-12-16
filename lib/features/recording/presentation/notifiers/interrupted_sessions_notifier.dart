@@ -297,21 +297,16 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     } on PlatformException {
       return false;
     }
-    if (free <= 0) return false;
-    final piecesBytes = _bytesOf(pieces.where((path) => path != head));
-    return free < 2 * _bytesOf([?head]) + 3 * piecesBytes;
-  }
-
-  int _bytesOf(Iterable<String> paths) {
-    var bytes = 0;
-    for (final file in paths.map(File.new)) {
+    var needed = 0.0;
+    for (final path in {?head, ...pieces}) {
       try {
-        bytes += file.lengthSync();
+        final bytes = File(path).lengthSync();
+        needed += path.toLowerCase().endsWith('.wav') ? 1.5 * bytes : bytes;
       } on FileSystemException {
         continue;
       }
     }
-    return bytes;
+    return free < needed;
   }
 
   /// A gravação que o navegador guardou, aberta a partir da âncora.

@@ -75,15 +75,13 @@ class _Phone extends InterruptedSessionsNotifier {
   final _trash = <InterruptedSession>[];
   final _refusing = <String>{};
   var _throwsOnceBack = false;
-  SaveFailed? failing;
-  Future<void> joining = Future.value();
+  SaveFailed? _failing;
+  Future<void> _joining = Future.value();
 
   @override
   Future<RecordingResult?> save(String sessionId) async {
-    if (failing case final failed?) {
-      await joining;
-      throw failed;
-    }
+    await _joining;
+    if (_failing case final failed?) throw failed;
     await _saving.future;
     return RecordingResult(filePath: sessionId, durationSeconds: 1);
   }
@@ -413,11 +411,10 @@ void main() {
                 'another reason'} says «$notice» and keeps the row',
       (tester) async {
         await _open(tester);
-        (_app(tester).read(interruptedSessionsNotifierProvider.notifier)
-                as _Phone)
-            .failing = SaveFailed(
-          noSpace: noSpace,
-        );
+        final phone =
+            _app(tester).read(interruptedSessionsNotifierProvider.notifier)
+                as _Phone;
+        phone._failing = SaveFailed(noSpace: noSpace);
 
         await tester.tap(find.text('Salvar').first);
         await tester.pumpAndSettle();
@@ -435,8 +432,8 @@ void main() {
     await _open(tester);
     final join = Completer<void>();
     (_app(tester).read(interruptedSessionsNotifierProvider.notifier) as _Phone)
-      ..failing = const SaveFailed(noSpace: true)
-      ..joining = join.future;
+      .._failing = const SaveFailed(noSpace: true)
+      .._joining = join.future;
 
     await tester.tap(find.text('Salvar').first);
     await tester.pump();

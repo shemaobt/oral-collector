@@ -1024,22 +1024,29 @@ void main() {
       return null;
     }
 
+    int room(int wavQuarters) => [
+      for (final MapEntry(key: path, value: bytes) in before.entries)
+        path.endsWith('.wav') ? bytes.length * wavQuarters ~/ 4 : bytes.length,
+    ].fold(0, (sum, size) => sum + size);
+
     final failures = {
       'with too little space, says there is no space': (
         () => start(diskFull: true, freeBytes: 1000),
         true,
       ),
-      'with room for twice the recording but not for all the join writes, '
-          'says there is no space': (
-        () => start(
-          diskFull: true,
-          freeBytes: 2 * before.values.fold(0, (sum, b) => sum + b.length),
-        ),
+      'with room for the recording but not for its compressed copy, says '
+          'there is no space': (
+        () => start(diskFull: true, freeBytes: room(5)),
         true,
       ),
-      'where the free space reads as none, says it could not save': (
-        () => start(diskFull: true, freeBytes: 0),
+      'with room for the recording and its compressed copy, says it could '
+          'not save': (
+        () => start(diskFull: true, freeBytes: room(7)),
         false,
+      ),
+      'where the free space reads as none, says there is no space': (
+        () => start(diskFull: true, freeBytes: 0),
+        true,
       ),
       'with space to spare, says it could not save': (
         () => start(diskFull: true),
