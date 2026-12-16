@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -122,6 +123,47 @@ void main() {
       ),
     ).thenAnswer((_) async => outcome);
   }
+
+  test('a second «Salvar» while the first one joins does not join again, '
+      'and one after it does', () async {
+    final joining = Completer<FinalizationOutcome?>();
+    when(
+      () => service.finalize(
+        sessionId: any(named: 'sessionId'),
+        segmentPaths: any(named: 'segmentPaths'),
+        totalDuration: any(named: 'totalDuration'),
+        deleteSources: any(named: 'deleteSources'),
+      ),
+    ).thenAnswer((_) => joining.future);
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(
+      interruptedSessionsNotifierProvider.notifier,
+    );
+
+    final first = notifier.save('s1');
+    final second = notifier.save('s1');
+    joining.complete(
+      FinalizationOutcome(
+        result: RecordingResult(
+          filePath: '${tmp.path}/out.m4a',
+          durationSeconds: 10,
+        ),
+      ),
+    );
+    await first;
+    expect(await second, isNull);
+    await notifier.save('s1');
+
+    verify(
+      () => service.finalize(
+        sessionId: 's1',
+        segmentPaths: any(named: 'segmentPaths'),
+        totalDuration: any(named: 'totalDuration'),
+        deleteSources: any(named: 'deleteSources'),
+      ),
+    ).called(2);
+  });
 
   test('finalize throws where free space cannot be measured: save fails '
       'without blaming space, and keeps the session recoverable', () async {

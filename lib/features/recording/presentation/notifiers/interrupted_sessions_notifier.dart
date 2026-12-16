@@ -197,7 +197,18 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     await ref.read(recoveryCoordinatorProvider).refresh();
   }
 
+  final _saving = <String>{};
+
   Future<RecordingResult?> save(String sessionId) async {
+    if (!_saving.add(sessionId)) return null;
+    try {
+      return await _saveOnce(sessionId);
+    } finally {
+      _saving.remove(sessionId);
+    }
+  }
+
+  Future<RecordingResult?> _saveOnce(String sessionId) async {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
     final stored = await sessionRepo.getById(sessionId);
     if (stored == null) return null;
