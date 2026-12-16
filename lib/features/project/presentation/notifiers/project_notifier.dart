@@ -144,6 +144,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
     required String name,
     required String languageId,
     String? description,
+    required String clientKey,
   }) async {
     final unanswered = _unanswered;
     final retried =
@@ -174,6 +175,7 @@ class ProjectNotifier extends Notifier<ProjectState> {
           name: name,
           languageId: languageId,
           description: description,
+          clientKey: clientKey,
         ),
       );
     } on Exception catch (e, st) {

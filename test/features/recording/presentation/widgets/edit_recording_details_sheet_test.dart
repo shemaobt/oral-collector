@@ -163,6 +163,7 @@ class _Saving extends _Storytellers {
     String? location,
     String? dialect,
     required bool externalAcceptanceConfirmed,
+    required String clientKey,
   }) async => Storyteller(
     id: 'st-new',
     projectId: projectId,

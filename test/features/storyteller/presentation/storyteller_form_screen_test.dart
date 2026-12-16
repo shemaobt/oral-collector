@@ -647,6 +647,37 @@ void main() {
     });
   }
 
+  testWidgets('on the web a save sent again after no connection carries the '
+      'same key', (tester) async {
+    final keys = <Object?>[];
+    await _openForm(
+      tester,
+      web: true,
+      server: _serverOver((request) async {
+        if (request.method == 'GET') return http.Response('[]', 200);
+        keys.add((jsonDecode(request.body) as Map)['client_key']);
+        if (keys.length == 1) {
+          throw http.ClientException('XMLHttpRequest error.');
+        }
+        return http.Response(jsonEncode(_iraci.toJson()), 201);
+      }),
+    );
+
+    await tester.enterText(_name, 'Dona Iraci');
+    await _tap(tester, 'Female');
+    await _tap(tester, _consent);
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 30));
+    await settle(tester);
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+
+    expect(keys, hasLength(2));
+    expect(keys.first, isA<String>());
+    expect(keys.last, keys.first);
+  });
+
   testWidgets('the close disc returns to the list and creates nothing', (
     tester,
   ) async {

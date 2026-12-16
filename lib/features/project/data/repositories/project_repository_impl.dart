@@ -71,8 +71,13 @@ class ProjectRepositoryImpl implements ProjectRepository {
     required String name,
     required String languageId,
     String? description,
+    required String clientKey,
   }) async {
-    final body = <String, dynamic>{'name': name, 'language_id': languageId};
+    final body = <String, dynamic>{
+      'name': name,
+      'language_id': languageId,
+      'client_key': clientKey,
+    };
     if (description != null) body['description'] = description;
 
     final response = await guard(

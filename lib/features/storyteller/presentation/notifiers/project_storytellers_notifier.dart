@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
@@ -102,6 +100,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
     String? location,
     String? dialect,
     required bool externalAcceptanceConfirmed,
+    required String clientKey,
   }) async {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
@@ -115,9 +114,10 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
               location: location,
               dialect: dialect,
               externalAcceptanceConfirmed: externalAcceptanceConfirmed,
+              clientKey: clientKey,
             )
           : Storyteller(
-              id: _newLocalStorytellerId(),
+              id: clientKey,
               projectId: projectId,
               name: name,
               sex: sex,
@@ -146,15 +146,6 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       state = state.copyWith(isMutating: false, error: e);
       return null;
     }
-  }
-
-  String _newLocalStorytellerId() {
-    final millis = DateTime.now().millisecondsSinceEpoch;
-    final rand = math.Random.secure()
-        .nextInt(0xFFFFFF)
-        .toRadixString(16)
-        .padLeft(6, '0');
-    return '$localStorytellerIdPrefix${millis}_$rand';
   }
 
   Future<Storyteller?> update(

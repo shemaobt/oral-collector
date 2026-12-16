@@ -12,6 +12,7 @@ abstract class ProjectRepository {
     required String name,
     required String languageId,
     String? description,
+    required String clientKey,
   });
   Future<Project> updateProject(String id, ProjectUpdate update);
   Future<List<Language>> listLanguages();

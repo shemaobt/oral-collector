@@ -160,5 +160,9 @@ Path: @/lib/features/project/data
 - **Provider override is the supported injection point.** Tests and any
   alternate backend swap the cache by overriding `projectCacheProvider`; nothing
   else in the app constructs `SharedPreferencesProjectCache` directly.
+- **A project is created with its key (ENG-3690).** `createProject` sends
+  `client_key`, made when the creation sheet opens and kept until it closes, so
+  «Criar» tapped again after an error is answered with the project the server
+  already created (ENG-3662), as it was first sent; two sheets make two keys.
 
 Created and maintained by Nori.

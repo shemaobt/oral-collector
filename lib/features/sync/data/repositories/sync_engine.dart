@@ -968,6 +968,7 @@ class SyncEngineImpl implements SyncEngine {
         if (current == null) continue;
 
         final body = <String, dynamic>{
+          'client_key': current.id,
           'name': current.name,
           'sex': current.sex,
           'external_acceptance_confirmed': current.externalAcceptanceConfirmed,
