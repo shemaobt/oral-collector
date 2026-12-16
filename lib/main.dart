@@ -24,6 +24,7 @@ import 'core/startup/font_licenses.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/screen_transition.dart';
 import 'core/theme/theme_mode_provider.dart';
+import 'features/app_version/presentation/update_notice_host.dart';
 import 'features/recording/data/providers.dart';
 import 'features/recording/data/services/recording_live_activity.dart';
 import 'features/recording/data/services/recording_notification.dart';
@@ -243,7 +244,9 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
       builder: (context, child) => ScreenTitle(
         router: router,
         isWeb: isWeb,
-        child: AppFrame(child: child!),
+        child: AppFrame(
+          child: UpdateNoticeHost(router: router, child: child!),
+        ),
       ),
     );
   }
