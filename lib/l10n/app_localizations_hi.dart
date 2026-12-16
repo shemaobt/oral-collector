@@ -3215,6 +3215,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'डिवाइस में जगह नहीं है। जगह खाली करें और फिर से कोशिश करें।';
+
+  @override
   String get paraSalvar_title => 'सहेजने के लिए';
 
   @override

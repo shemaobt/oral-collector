@@ -3199,6 +3199,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'Tidak ada ruang di perangkat. Kosongkan ruang dan coba lagi.';
+
+  @override
   String get paraSalvar_title => 'Untuk disimpan';
 
   @override

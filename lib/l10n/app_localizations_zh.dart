@@ -3050,6 +3050,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace => '设备空间不足。请释放空间后再试。';
+
+  @override
   String get paraSalvar_title => '待保存';
 
   @override

@@ -25,6 +25,12 @@ import '../../data/supported_audio_formats.dart';
 import 'recording_session_notifier.dart';
 import 'recording_session_state.dart';
 
+class SaveFailed implements Exception {
+  const SaveFailed({required this.noSpace});
+
+  final bool noSpace;
+}
+
 final interruptedSessionsNotifierProvider =
     NotifierProvider<InterruptedSessionsNotifier, void>(
       InterruptedSessionsNotifier.new,
@@ -248,17 +254,24 @@ class InterruptedSessionsNotifier extends Notifier<void> {
       _log.severe('finalize failed for ${session.id}', e, st);
     }
 
+    final sources = [?head, ...validPaths];
     if (outcome == null) {
       await ref.read(recoveryCoordinatorProvider).refresh();
-      return null;
+      throw SaveFailed(noSpace: await _lacksSpaceFor(sources));
     }
     if (head != null) {
       final joined = outcome.result;
-      await sessionRepo.keepJoined(
-        session.id,
-        filePath: joined.filePath,
-        durationSeconds: joined.durationSeconds,
-      );
+      try {
+        await sessionRepo.keepJoined(
+          session.id,
+          filePath: joined.filePath,
+          durationSeconds: joined.durationSeconds,
+        );
+      } on Exception catch (e, st) {
+        _log.severe('keeping the join failed for ${session.id}', e, st);
+        await _deleteFileSafe(joined.filePath);
+        throw SaveFailed(noSpace: await _lacksSpaceFor(sources));
+      }
       for (final source in {head, ...validPaths}..remove(joined.filePath)) {
         await _deleteFileSafe(source);
       }
@@ -271,6 +284,21 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     // cancelled/abandoned confirmation re-surfaces in the recovery banner
     // instead of silently losing the recording.
     return outcome.result;
+  }
+
+  Future<bool> _lacksSpaceFor(List<String> sources) async {
+    final int free;
+    try {
+      free =
+          (await ref.read(storageGuardProvider).checkBeforeStart()).freeBytes;
+    } on Exception {
+      return false;
+    }
+    var needed = 0;
+    for (final source in sources.map(File.new)) {
+      if (source.existsSync()) needed += source.lengthSync();
+    }
+    return free < needed;
   }
 
   /// A gravação que o navegador guardou, aberta a partir da âncora.

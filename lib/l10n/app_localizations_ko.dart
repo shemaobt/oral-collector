@@ -3062,6 +3062,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace => '기기에 공간이 없습니다. 공간을 확보한 뒤 다시 시도하세요.';
+
+  @override
   String get paraSalvar_title => '저장할 녹음';
 
   @override

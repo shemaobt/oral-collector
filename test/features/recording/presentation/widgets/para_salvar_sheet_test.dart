@@ -75,9 +75,11 @@ class _Phone extends InterruptedSessionsNotifier {
   final _trash = <InterruptedSession>[];
   final _refusing = <String>{};
   var _throwsOnceBack = false;
+  SaveFailed? failing;
 
   @override
   Future<RecordingResult?> save(String sessionId) async {
+    if (failing case final failed?) throw failed;
     await _saving.future;
     return RecordingResult(filePath: sessionId, durationSeconds: 1);
   }
@@ -397,6 +399,32 @@ void main() {
     expect(_app(tester).read(pendingRecoveryProvider), isNull);
     await tester.pump(const Duration(seconds: 10));
   });
+
+  for (final (noSpace, notice) in [
+    (true, 'Sem espaço no aparelho. Libere espaço e tente de novo.'),
+    (false, 'Não deu para salvar. Tente de novo.'),
+  ]) {
+    testWidgets(
+      'a «Salvar» that fails ${noSpace ? 'for lack of space' : 'for '
+                'another reason'} says «$notice» and keeps the row',
+      (tester) async {
+        await _open(tester);
+        (_app(tester).read(interruptedSessionsNotifierProvider.notifier)
+                as _Phone)
+            .failing = SaveFailed(
+          noSpace: noSpace,
+        );
+
+        await tester.tap(find.text('Salvar').first);
+        await tester.pumpAndSettle();
+
+        expect(find.text(notice), findsOneWidget);
+        expect(find.text('3:12'), findsOneWidget);
+        expect(_app(tester).read(pendingRecoveryProvider), isNull);
+        await tester.pump(const Duration(seconds: 10));
+      },
+    );
+  }
 
   for (final (name, made, row) in [
     ('another project', 'a', 'hoje, 14:32 · a mais recente · Kwanga'),

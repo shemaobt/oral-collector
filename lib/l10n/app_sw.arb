@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "ya hivi punde",
   "paraSalvar_continue": "Endelea kurekodi",
   "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_noSpace": "Hakuna nafasi kwenye kifaa. Futa vitu ili upate nafasi, kisha ujaribu tena.",
   "paraSalvar_title": "Za kuhifadhi",
   "paraSalvar_sentence": "Zinabaki kwenye kifaa hiki hadi useme nani alizisimulia.",
   "paraSalvar_sentenceWeb": "Zinabaki kwenye kivinjari hiki hadi useme nani alizisimulia.",

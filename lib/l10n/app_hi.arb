@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "सबसे नई",
   "paraSalvar_continue": "रिकॉर्डिंग जारी रखें",
   "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_noSpace": "डिवाइस में जगह नहीं है। जगह खाली करें और फिर से कोशिश करें।",
   "paraSalvar_title": "सहेजने के लिए",
   "paraSalvar_sentence": "ये इस डिवाइस पर तब तक रहेंगी जब तक आप नहीं बताते कि इन्हें किसने सुनाया।",
   "paraSalvar_sentenceWeb": "ये इस ब्राउज़र में तब तक रहेंगी जब तक आप नहीं बताते कि इन्हें किसने सुनाया।",

@@ -5102,6 +5102,12 @@ abstract class AppLocalizations {
   /// **'{day}, {time}'**
   String paraSalvar_when(String day, String time);
 
+  /// Shown over the «Para salvar» sheet when saving a kept recording failed because the device has too little free space for the join.
+  ///
+  /// In en, this message translates to:
+  /// **'No space on the device. Free up space and try again.'**
+  String get paraSalvar_noSpace;
+
   /// No description provided for @paraSalvar_title.
   ///
   /// In en, this message translates to:

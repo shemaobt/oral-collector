@@ -107,11 +107,26 @@ class _Disk extends RecoveryDisk {
   }
 }
 
-class _AppendFails extends RecordingSessionRepository {
-  _AppendFails(super.db, this.failing);
+class _Failing extends RecordingSessionRepository {
+  _Failing(super.db, {this.failing = 0, this.keepFails = false});
 
   final int failing;
+  final bool keepFails;
   var _appends = 0;
+
+  @override
+  Future<void> keepJoined(
+    String sessionId, {
+    required String filePath,
+    required double durationSeconds,
+  }) async {
+    if (keepFails) throw Exception('database or disk is full');
+    await super.keepJoined(
+      sessionId,
+      filePath: filePath,
+      durationSeconds: durationSeconds,
+    );
+  }
 
   @override
   Future<void> appendSegment(
@@ -184,11 +199,17 @@ void main() {
     bool realJoin = false,
     int failingAppend = 2,
     Set<String> undeletable = const {},
+    int freeBytes = 1 << 30,
+    bool keepFails = false,
   }) => ProviderContainer(
     overrides: [
-      if (diskFull)
+      if (diskFull || keepFails)
         recordingSessionRepositoryProvider.overrideWith(
-          (ref) => _AppendFails(db, failingAppend),
+          (ref) => _Failing(
+            db,
+            failing: diskFull ? failingAppend : 0,
+            keepFails: keepFails,
+          ),
         ),
       deleteFileProvider.overrideWithValue((path) async {
         final session = await (db.select(
@@ -214,7 +235,7 @@ void main() {
               ),
       ),
       storageGuardProvider.overrideWithValue(
-        StorageGuard(freeBytes: () async => 1 << 30),
+        StorageGuard(freeBytes: () async => freeBytes),
       ),
       recoveryCoordinatorProvider.overrideWith(
         (ref) => RecoveryCoordinator(ref, disk: disk),
@@ -969,5 +990,85 @@ void main() {
         isNot(contains(piece(3))),
       );
     });
+  });
+
+  group('«Salvar» on a kept recording whose join does not fit', () {
+    late String head;
+    late Map<String, List<int>> before;
+
+    Map<String, List<int>> files() => {
+      for (final f in docs.listSync().whereType<File>())
+        f.path: f.readAsBytesSync(),
+    };
+
+    setUp(() async {
+      head = await keepFinished('recording_s1.m4a', const []);
+      await tone(head);
+      await goOnFor(2);
+      addTearDown(container.dispose);
+      container = start();
+      await container.read(recoveryCoordinatorProvider).scanOnStartup();
+      before = files();
+    });
+
+    Future<Object?> saveOn(ProviderContainer phone) async {
+      container.dispose();
+      container = phone;
+      try {
+        await container
+            .read(interruptedSessionsNotifierProvider.notifier)
+            .save('s1');
+      } on SaveFailed catch (failed) {
+        return failed.noSpace;
+      }
+      return null;
+    }
+
+    final failures = {
+      'with too little space, says there is no space': (
+        () => start(diskFull: true, freeBytes: 1000),
+        true,
+      ),
+      'with space to spare, says it could not save': (
+        () => start(diskFull: true),
+        false,
+      ),
+      'that cannot keep the join, with too little space, says there is no '
+          'space': (
+        () => start(keepFails: true, freeBytes: 1000),
+        true,
+      ),
+    };
+    for (final MapEntry(key: name, value: (phone, noSpace))
+        in failures.entries) {
+      test('$name and keeps every file', () async {
+        expect(await saveOn(phone()), noSpace);
+
+        await container.read(recoveryCoordinatorProvider).refresh();
+        expect(
+          container.read(interruptedSessionsProvider).single.sessionId,
+          's1',
+        );
+        expect(files(), before);
+      });
+    }
+
+    test(
+      'after no space, with space again, saves the whole recording',
+      () async {
+        expect(await saveOn(start(diskFull: true, freeBytes: 1000)), isTrue);
+
+        container.dispose();
+        container = start();
+        final result = await container
+            .read(interruptedSessionsNotifierProvider.notifier)
+            .save('s1');
+
+        expect(
+          await measuredDurationSeconds(result!.filePath),
+          closeTo(4, 0.2),
+        );
+      },
+    );
   });
 }

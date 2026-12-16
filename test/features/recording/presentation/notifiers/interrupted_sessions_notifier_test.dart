@@ -116,8 +116,8 @@ void main() {
     ).thenAnswer((_) async => outcome);
   }
 
-  test('finalize throws: save does not rethrow, returns null, and keeps the '
-      'session recoverable', () async {
+  test('finalize throws where free space cannot be measured: save fails '
+      'without blaming space, and keeps the session recoverable', () async {
     stubFinalizeThrows(Exception('ffmpeg failed'));
 
     final container = makeContainer();
@@ -126,7 +126,10 @@ void main() {
       interruptedSessionsNotifierProvider.notifier,
     );
 
-    await expectLater(notifier.save('s1'), completion(isNull));
+    await expectLater(
+      notifier.save('s1'),
+      throwsA(isA<SaveFailed>().having((f) => f.noSpace, 'noSpace', isFalse)),
+    );
     verifyNever(() => repo.markRecovered(any()));
     verifyNever(
       () => repo.recoverWithFinalizedAudio(
@@ -231,8 +234,8 @@ void main() {
     expect(File(keep).existsSync(), isTrue);
   });
 
-  test('finalize returns null without throwing: keeps the session recoverable '
-      'instead of marking it recovered', () async {
+  test('finalize returns null without throwing: save fails and keeps the '
+      'session recoverable instead of marking it recovered', () async {
     stubFinalizeReturns(null);
 
     final container = makeContainer();
@@ -241,7 +244,7 @@ void main() {
       interruptedSessionsNotifierProvider.notifier,
     );
 
-    expect(await notifier.save('s1'), isNull);
+    await expectLater(notifier.save('s1'), throwsA(isA<SaveFailed>()));
     verifyNever(() => repo.markRecovered(any()));
     verifyNever(
       () => repo.recoverWithFinalizedAudio(
