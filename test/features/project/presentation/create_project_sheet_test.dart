@@ -320,11 +320,12 @@ void main() {
       languageId: 'ter',
       description: 'B',
     );
-    when(() => repo.listProjects()).thenAnswer((_) async => [lookalike]);
+    when(() => repo.listProjects()).thenAnswer((_) async => []);
     when(() => repo.listLanguages()).thenAnswer((_) async => [_terena]);
     answerAfter([const TimeoutException(), const TimeoutException()]);
     await openSheet(tester);
     await container.read(projectNotifierProvider.notifier).fetchProjects();
+    when(() => repo.listProjects()).thenAnswer((_) async => [lookalike]);
     await fill(tester);
 
     await tester.tap(find.text(_l10n.project_createProject));
@@ -333,13 +334,7 @@ void main() {
     verifyNever(() => repo.updateProject(any(), any()));
     expect(closed, isEmpty);
     expect(find.text(_l10n.project_created), findsNothing);
-    expect(
-      container
-          .read(projectNotifierProvider)
-          .projects
-          .map((p) => (p.id, p.description)),
-      [('theirs', 'B')],
-    );
+    expect(container.read(projectNotifierProvider).projects, isEmpty);
   });
 
   group(

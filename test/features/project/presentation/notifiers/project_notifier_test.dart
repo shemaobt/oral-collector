@@ -345,6 +345,37 @@ void main() {
     });
   }
 
+  testWidgets('a refresh during the create does not list it twice', (
+    tester,
+  ) async {
+    const created = Project(id: 'p-new', name: 'Terena', languageId: 'ter');
+    when(() => repo.listProjects()).thenAnswer((_) async => [_project('a')]);
+    when(() => repo.listLanguages()).thenAnswer((_) async => []);
+    final notifier = makeContainer(
+      FakeProjectCache(),
+    ).read(projectNotifierProvider.notifier);
+    await notifier.fetchProjects();
+    final answer = Completer<Project>();
+    when(
+      () =>
+          repo.createProject(name: 'Terena', languageId: 'ter', clientKey: 'k'),
+    ).thenAnswer((_) => answer.future);
+    when(
+      () => repo.listProjects(),
+    ).thenAnswer((_) async => [_project('a'), created]);
+
+    final creating = notifier.createProject(
+      name: 'Terena',
+      languageId: 'ter',
+      clientKey: 'k',
+    );
+    await notifier.fetchProjects();
+    answer.complete(created);
+    await creating;
+
+    expect(notifier.state.projects.map((p) => p.id), ['a', 'p-new']);
+  });
+
   test('a saved edit changes only the name and the description', () async {
     const listed = Project(
       id: 'p1',
