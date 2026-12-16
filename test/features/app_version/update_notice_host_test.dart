@@ -16,6 +16,8 @@ import 'package:oral_collector/l10n/app_localizations.dart';
 const _title = 'There is a new version';
 const _build = 2000100;
 
+late _Recording _session;
+
 class _Recording extends RecordingSessionNotifier {
   _Recording(this._initial);
 
@@ -48,7 +50,7 @@ Future<({GoRouter router, List<Uri> opened})> _open(
       overrides: [
         appBuildProvider.overrideWithValue(_build),
         recordingSessionNotifierProvider.overrideWith(
-          () => _Recording(recording),
+          () => _session = _Recording(recording),
         ),
         storeBuildsProvider.overrideWith((_) => answer ?? Future.value(builds)),
         openStoreListingProvider.overrideWithValue((uri) async {
@@ -166,25 +168,25 @@ void main() {
     expect(find.text(_title), findsNothing);
   });
 
-  testWidgets('a live recording on Início waits until it stops', (
-    tester,
-  ) async {
-    await _open(
+  for (final (what, live) in [
+    ('in progress', const RecordingState(isRecording: true)),
+    (
+      'being saved',
+      const RecordingState(finalizationStage: FinalizationStage.finalizing),
+    ),
+  ]) {
+    testWidgets('a recording $what on Início waits until it stops', (
       tester,
-      builds: behind,
-      recording: const RecordingState(isRecording: true),
-    );
-    expect(find.text(_title), findsNothing);
+    ) async {
+      await _open(tester, builds: behind, recording: live);
+      expect(find.text(_title), findsNothing);
 
-    final container = ProviderScope.containerOf(
-      tester.element(find.text('Início')),
-    );
-    (container.read(recordingSessionNotifierProvider.notifier) as _Recording)
-        .stop();
-    await tester.pumpAndSettle();
+      _session.stop();
+      await tester.pumpAndSettle();
 
-    expect(find.text(_title), findsOneWidget);
-  });
+      expect(find.text(_title), findsOneWidget);
+    });
+  }
 
   testWidgets('a host gone before its frame tells nothing', (tester) async {
     final answer = Completer<StoreBuilds?>();
