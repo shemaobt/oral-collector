@@ -54,3 +54,33 @@ Future<double> measuredMeanVolumeDb(String path) async {
   if (match == null) throw StateError('no volume measured for $path');
   return double.parse(match.group(1)!);
 }
+
+const loudVoice =
+    "aevalsrc='0.54*(2*mod(t*(130+25*sin(2*PI*3*t)),1)-1)':s=16000,"
+    'tremolo=f=4:d=0.8';
+
+Future<void> writeLoudVoice(String path, {required int seconds}) async {
+  final ok = await runSystemFFmpeg(
+    '-y -f lavfi -i "$loudVoice" -t $seconds -ac 1 -ar 16000 "$path"',
+  );
+  if (!ok) throw StateError('could not generate $path');
+}
+
+Future<int> largestFrameBytes(String path) async {
+  final result = await Process.run('ffprobe', [
+    '-v',
+    'error',
+    '-select_streams',
+    'a',
+    '-show_entries',
+    'packet=size',
+    '-of',
+    'csv=p=0',
+    path,
+  ]);
+  return (result.stdout as String)
+      .split('\n')
+      .map((line) => int.tryParse(line.split(',').first.trim()))
+      .whereType<int>()
+      .reduce((a, b) => a > b ? a : b);
+}
