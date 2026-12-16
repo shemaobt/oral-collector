@@ -428,7 +428,8 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   Widget build(BuildContext context) {
     final background = AppColors.of(context).background;
     final covering =
-        (_opening || _phase != _Phase.idle) && TickerMode.of(context);
+        (_opening || _phase != _Phase.idle) &&
+        TickerMode.valuesOf(context).enabled;
     if (covering != _covering) {
       _covering = covering;
       WidgetsBinding.instance.addPostFrameCallback((_) {

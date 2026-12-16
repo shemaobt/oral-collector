@@ -7,6 +7,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1658,16 +1659,27 @@ void main() {
         final app = await loadedAtRecord(tester, size: const Size(1280, 800));
         expect(find.byType(WebSidebar).hitTestable(), findsOneWidget);
 
+        final semantics = tester.ensureSemantics();
+        expect(find.semantics.byLabel('Recordings tab'), findsOneWidget);
+
         await tapGravar(tester);
         expect(find.byType(WebSidebar).hitTestable(), findsNothing);
         await tester.pump(const Duration(seconds: 2));
         expect(find.byType(WebSidebar).hitTestable(), findsNothing);
+        expect(find.semantics.byLabel('Recordings tab'), findsNothing);
+        for (var i = 0; i < 8; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          final focus = FocusManager.instance.primaryFocus?.context;
+          expect(focus?.findAncestorWidgetOfExactType<WebSidebar>(), isNull);
+        }
 
         if (cancel) await tester.tap(find.byType(RecordingCountdown));
         await tester.pump(const Duration(seconds: 5));
         await tester.pump(const Duration(seconds: 1));
         await tester.pump(const Duration(seconds: 1));
         expect(find.byType(WebSidebar).hitTestable(), findsOneWidget);
+        expect(find.semantics.byLabel('Recordings tab'), findsOneWidget);
+        semantics.dispose();
         await leave(tester, app);
       });
     }
