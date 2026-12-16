@@ -787,11 +787,13 @@ Path: @/lib/features/recording/data/repositories
   segment file with audio whose name the session does not declare, and places
   it by the index in its name, so the list stays in recording order.
   For a session with a finished file `lastSegmentIndex` says how far the
-  finished file reaches (ENG-3679): only a name above it is attached, and a
+  finished file reaches (ENG-3679): only a name above it is attached, by the
+  repair and by the stop that reads pieces back from the disk, and a
   recording that goes on numbers its pieces above it. Every join raises it to
-  the highest piece joined, and nothing else moves it, so a piece recorded
-  while going on always comes back, even when its write failed, and a joined
-  piece whose deletion failed is never attached again. A file the list names twice (as the old
+  the highest piece it joined, whether the list held that piece or not; it
+  never goes down, and an append does not move it. So a piece recorded while
+  going on comes back even when its write failed, and a joined piece whose
+  deletion failed is not attached again. A file the list names twice (as the old
   repair left it) is listed once, and its time counted once. For the same
   reason a resumed
   recording numbers its next segment after the highest index among the files

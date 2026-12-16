@@ -944,6 +944,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         sessionResult.sessionId,
         filePath: result.filePath,
         durationSeconds: result.durationSeconds,
+        joined: sessionResult.segmentPaths,
       );
       if (head != null) {
         await _dropSourcesOf(result, [head, ...sessionResult.segmentPaths]);

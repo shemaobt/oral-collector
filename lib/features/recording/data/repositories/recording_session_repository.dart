@@ -162,8 +162,15 @@ class RecordingSessionRepository {
     String sessionId, {
     required String filePath,
     required double durationSeconds,
+    List<String> joined = const [],
   }) async {
-    await _anchorThen(sessionId, filePath, durationSeconds, 'completed');
+    await _anchorThen(
+      sessionId,
+      filePath,
+      durationSeconds,
+      'completed',
+      joined,
+    );
   }
 
   /// The same, for a session that ends by being recovered rather than stopped
@@ -175,8 +182,15 @@ class RecordingSessionRepository {
     String sessionId, {
     required String filePath,
     required double durationSeconds,
+    List<String> joined = const [],
   }) async {
-    await _anchorThen(sessionId, filePath, durationSeconds, 'recovered');
+    await _anchorThen(
+      sessionId,
+      filePath,
+      durationSeconds,
+      'recovered',
+      joined,
+    );
   }
 
   Future<void> _anchorThen(
@@ -184,6 +198,7 @@ class RecordingSessionRepository {
     String filePath,
     double durationSeconds,
     String status,
+    List<String> joined,
   ) async {
     final session = await getById(sessionId);
     await (_db.update(
@@ -194,7 +209,7 @@ class RecordingSessionRepository {
         finalizedDurationSeconds: Value(durationSeconds),
         lastSegmentIndex: session == null
             ? const Value.absent()
-            : Value(_joinedUpTo(session)),
+            : Value(_joinedUpTo(session, joined)),
       ),
     );
     await _setStatus(sessionId, status);
@@ -239,7 +254,7 @@ class RecordingSessionRepository {
         finalizedDurationSeconds: Value(durationSeconds),
         segmentPathsJson: const Value('[]'),
         totalDurationSeconds: Value(durationSeconds),
-        lastSegmentIndex: Value(_joinedUpTo(session)),
+        lastSegmentIndex: Value(_joinedUpTo(session, const [])),
       ),
     );
   }
@@ -263,9 +278,12 @@ class RecordingSessionRepository {
     );
   }
 
-  int _joinedUpTo(RecordingSession session) => [
+  int _joinedUpTo(RecordingSession session, List<String> joined) => [
     session.lastSegmentIndex,
-    for (final path in _decodeSegments(session.segmentPathsJson))
+    for (final path in [
+      ..._decodeSegments(session.segmentPathsJson),
+      ...joined,
+    ])
       SegmentPaths.indexInName(path, session.id) ?? -1,
   ].reduce(max);
 

@@ -367,8 +367,8 @@ void main() {
           startedAt: DateTime(2026, 12, 3),
           status: const Value('active'),
           segmentPathsJson: Value(
-            '["${joined}","${SegmentPaths.forSegment(docs.path, 'kept', 1)}",'
-            '"${SegmentPaths.forSegment(docs.path, 'kept', 2)}","${stuck}"]',
+            '["$joined","${SegmentPaths.forSegment(docs.path, 'kept', 1)}",'
+            '"${SegmentPaths.forSegment(docs.path, 'kept', 2)}","$stuck"]',
           ),
           finalizedAudioPath: Value(joined),
         ),

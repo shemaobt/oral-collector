@@ -210,4 +210,35 @@ void main() {
 
     expect(result!.totalDuration, const Duration(milliseconds: 12500));
   });
+
+  test('a continued recording takes back its own pieces, never a piece its '
+      'finished file already holds', () async {
+    String piece(int i) => '${tmp.path}/rec_sess-c_00$i.wav';
+    final finished = '${tmp.path}/recording_sess-c.m4a';
+    for (final path in [finished, piece(3), piece(6), piece(7)]) {
+      await File(path).writeAsBytes([1]);
+    }
+    await db
+        .into(db.recordingSessions)
+        .insert(
+          RecordingSessionsCompanion.insert(
+            id: 'sess-c',
+            projectId: 'p1',
+            genreId: 'g1',
+            startedAt: DateTime(2025, 1, 1),
+            status: const Value('active'),
+            segmentPathsJson: Value('["$finished","${piece(6)}"]'),
+            finalizedAudioPath: Value(finished),
+            lastSegmentIndex: const Value(5),
+          ),
+        );
+
+    final result = await recoverSessionFromDisk(
+      repo: repo,
+      sessionId: 'sess-c',
+      documentsDir: tmp,
+    );
+
+    expect(result!.segmentPaths, [finished, piece(6), piece(7)]);
+  });
 }

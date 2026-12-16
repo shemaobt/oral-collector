@@ -181,6 +181,7 @@ void main() {
     bool compresses = true,
     String user = 'u1',
     bool diskFull = false,
+    bool realJoin = false,
     int failingAppend = 2,
     Set<String> undeletable = const {},
   }) => ProviderContainer(
@@ -203,7 +204,7 @@ void main() {
       isWebPlatformProvider.overrideWithValue(false),
       signedInAs(user),
       recordingFinalizationServiceProvider.overrideWithValue(
-        diskFull
+        diskFull && !realJoin
             ? _FullDisk()
             : RecordingFinalizationService(
                 concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg),
@@ -935,6 +936,37 @@ void main() {
       expect(
         await measuredDurationSeconds(result!.filePath),
         closeTo(123, 0.3),
+      );
+    });
+
+    test('a last piece whose write failed, joined at the stop and not '
+        'deleted, is not attached again after a restart', () async {
+      final head = await keepFinished('recording_s1.m4a', const []);
+      await tone(head);
+      container.dispose();
+      container = start(
+        diskFull: true,
+        realJoin: true,
+        failingAppend: 3,
+        undeletable: {piece(3)},
+      );
+      await goOnFor(121);
+      final result = await notifier().stopRecording();
+      expect(File(piece(3)).existsSync(), isTrue);
+
+      final next = start();
+      addTearDown(next.dispose);
+      await next.read(recoveryCoordinatorProvider).scanOnStartup();
+
+      final session = await next
+          .read(recordingSessionRepositoryProvider)
+          .getById('s1');
+      expect(session!.finalizedAudioPath, result!.filePath);
+      expect(
+        next
+            .read(recordingSessionRepositoryProvider)
+            .decodeSegmentPaths(session),
+        isNot(contains(piece(3))),
       );
     });
   });
