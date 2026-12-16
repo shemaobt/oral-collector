@@ -44,6 +44,7 @@ import '../pending_metadata_request.dart';
 import '../services/abandoned_creates_store.dart';
 import '../services/resumable_upload_service.dart';
 import '../services/upload_downloader.dart';
+import '../storyteller_fields_differing.dart';
 
 const List<Duration> _kBackoffLadder = [
   Duration(seconds: 5),
@@ -1002,6 +1003,21 @@ class SyncEngineImpl implements SyncEngine {
 
         final data = decodeObject(response);
         final serverId = readString(data, 'id');
+        final differing = storytellerFieldsDiffering(body, data);
+        if (differing.isNotEmpty) {
+          final edit = await _client
+              .patch('/api/oc/storytellers/$serverId', body: differing)
+              .timeout(_apiTimeout);
+          if (edit.statusCode == 401) {
+            await _storytellerRepo.putBack(row);
+            return anySent;
+          }
+          if (edit.statusCode != 200) {
+            _log.warning('storyteller ${row.id} edit failed: ${edit.body}');
+            await _storytellerRepo.markFailed(row.id);
+            continue;
+          }
+        }
         await _storytellerRepo.markUploaded(row.id, serverId);
         await _recordingRepo.reassignStorytellerId(
           fromId: row.id,
