@@ -22,6 +22,7 @@ var _microphone = true;
 var _startTakes = Duration.zero;
 var _initial = const RecordingState();
 var _blocked = false;
+var _severity = PreStartSeverity.ok;
 Completer<void>? _gate;
 final _atOnce = ValueNotifier(false);
 
@@ -31,8 +32,8 @@ class _Spy extends RecordingSessionNotifier {
 
   @override
   Future<StorageCheck<PreStartSeverity>> checkStorageBeforeStart() async =>
-      const StorageCheck(
-        severity: PreStartSeverity.ok,
+      StorageCheck(
+        severity: _severity,
         freeBytes: 1 << 40,
         estimatedSeconds: 1 << 20,
       );
@@ -129,6 +130,7 @@ void main() {
     _startTakes = Duration.zero;
     _initial = const RecordingState();
     _blocked = false;
+    _severity = PreStartSeverity.ok;
     _gate = null;
   });
 
@@ -226,6 +228,36 @@ void main() {
 
     expect(_starts, 0);
     expect(find.text('start'), findsOneWidget);
+  });
+
+  testWidgets('a tap just after the 1 does not leave the recording that '
+      'is starting', (tester) async {
+    await _open(tester, startsAtOnce: true);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 3000));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(find.byType(RecordingCountdown));
+    await tester.pump(const Duration(seconds: 2));
+
+    expect(find.text('start'), findsNothing);
+    expect(_starts, 1);
+  });
+
+  testWidgets('answering the low-space warning after coming back from the '
+      'background still counts', (tester) async {
+    _severity = PreStartSeverity.warn;
+    await _open(tester, startsAtOnce: true);
+    await tester.pump(const Duration(milliseconds: 500));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.tap(find.text('Record'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(seconds: 4));
+
+    expect(_starts, 1);
   });
 
   testWidgets('allowing the microphone on the blocked screen starts the '

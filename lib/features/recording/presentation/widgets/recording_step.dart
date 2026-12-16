@@ -34,7 +34,7 @@ import 'reduced_quality_notice.dart';
 import 'scrolling_waveform.dart';
 import 'undo_discard.dart';
 
-enum _Phase { idle, checking, counting }
+enum _Phase { idle, checking, counting, leaving }
 
 class RecordingStep extends ConsumerStatefulWidget {
   const RecordingStep({
@@ -266,6 +266,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     if (check.severity == PreStartSeverity.warn) {
       final proceed = await _showWarnDialog(check.estimatedSeconds);
       if (!mounted || proceed != true) return false;
+      _leftDuringCheck = false;
     }
 
     if (await notifier.askBeforeStart()) return true;
@@ -284,6 +285,7 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   Future<bool> _record() async {
     if (_phase != _Phase.counting || !_stillWanted()) return false;
     final notifier = ref.read(recordingSessionNotifierProvider.notifier);
+    setState(() => _phase = _Phase.leaving);
     unawaited(HapticFeedback.mediumImpact());
     final started = await notifier.startRecording(
       widget.genreId,
