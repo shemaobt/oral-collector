@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../../core/database/app_database.dart';
+import '../services/segment_paths.dart';
 
 bool isContinued(RecordingSession session) {
   final anchor = session.finalizedAudioPath;
@@ -136,7 +138,9 @@ class RecordingSessionRepository {
           session.totalDurationSeconds + segmentDurationSeconds,
         ),
         lastCheckpointAt: Value(DateTime.now()),
-        lastSegmentIndex: Value(session.lastSegmentIndex + 1),
+        lastSegmentIndex: session.finalizedAudioPath == null
+            ? Value(session.lastSegmentIndex + 1)
+            : const Value.absent(),
       ),
     );
   }
@@ -181,12 +185,16 @@ class RecordingSessionRepository {
     double durationSeconds,
     String status,
   ) async {
+    final session = await getById(sessionId);
     await (_db.update(
       _db.recordingSessions,
     )..where((t) => t.id.equals(sessionId))).write(
       RecordingSessionsCompanion(
         finalizedAudioPath: Value(filePath),
         finalizedDurationSeconds: Value(durationSeconds),
+        lastSegmentIndex: session == null
+            ? const Value.absent()
+            : Value(_joinedUpTo(session)),
       ),
     );
     await _setStatus(sessionId, status);
@@ -221,6 +229,8 @@ class RecordingSessionRepository {
     required String filePath,
     required double durationSeconds,
   }) async {
+    final session = await getById(sessionId);
+    if (session == null) return;
     await (_db.update(
       _db.recordingSessions,
     )..where((t) => t.id.equals(sessionId))).write(
@@ -229,7 +239,7 @@ class RecordingSessionRepository {
         finalizedDurationSeconds: Value(durationSeconds),
         segmentPathsJson: const Value('[]'),
         totalDurationSeconds: Value(durationSeconds),
-        lastSegmentIndex: const Value(-1),
+        lastSegmentIndex: Value(_joinedUpTo(session)),
       ),
     );
   }
@@ -239,16 +249,25 @@ class RecordingSessionRepository {
     List<String> segmentPaths,
     double durationSeconds,
   ) async {
+    final session = await getById(sessionId);
     await (_db.update(
       _db.recordingSessions,
     )..where((t) => t.id.equals(sessionId))).write(
       RecordingSessionsCompanion(
         segmentPathsJson: Value(jsonEncode(segmentPaths)),
         totalDurationSeconds: Value(durationSeconds),
-        lastSegmentIndex: Value(segmentPaths.length - 1),
+        lastSegmentIndex: Value(
+          max(session?.lastSegmentIndex ?? -1, segmentPaths.length - 1),
+        ),
       ),
     );
   }
+
+  int _joinedUpTo(RecordingSession session) => [
+    session.lastSegmentIndex,
+    for (final path in _decodeSegments(session.segmentPathsJson))
+      SegmentPaths.indexInName(path, session.id) ?? -1,
+  ].reduce(max);
 
   Future<void> _setStatus(String sessionId, String status) async {
     await (_db.update(_db.recordingSessions)

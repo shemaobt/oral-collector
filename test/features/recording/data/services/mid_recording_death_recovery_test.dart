@@ -327,4 +327,83 @@ void main() {
       segment(3),
     ]);
   });
+
+  final joins =
+      <
+        String,
+        Future<void> Function(
+          RecordingSessionRepository repo,
+          String id, {
+          required String filePath,
+          required double durationSeconds,
+        })
+      >{
+        'kept': (repo, id, {required filePath, required durationSeconds}) =>
+            repo.keepJoined(
+              id,
+              filePath: filePath,
+              durationSeconds: durationSeconds,
+            ),
+        'stopped': (repo, id, {required filePath, required durationSeconds}) =>
+            repo.completeWithFinalizedAudio(
+              id,
+              filePath: filePath,
+              durationSeconds: durationSeconds,
+            ),
+      };
+  for (final MapEntry(key: kind, value: join) in joins.entries) {
+    test('going on again from a $kind join whose piece could not be deleted '
+        'records above it, and a restart does not attach it again', () async {
+      final joined = '${docs.path}/recording_kept.m4a';
+      final stuck = SegmentPaths.forSegment(docs.path, 'kept', 3);
+      File(joined).writeAsBytesSync([1]);
+      File(stuck).writeAsBytesSync(Uint8List(44 + _bytesPerSecond));
+      await repo.insertSession(
+        RecordingSessionsCompanion.insert(
+          id: 'kept',
+          userId: const Value('user-a'),
+          projectId: 'proj-1',
+          genreId: 'genre-1',
+          startedAt: DateTime(2026, 12, 3),
+          status: const Value('active'),
+          segmentPathsJson: Value(
+            '["${joined}","${SegmentPaths.forSegment(docs.path, 'kept', 1)}",'
+            '"${SegmentPaths.forSegment(docs.path, 'kept', 2)}","${stuck}"]',
+          ),
+          finalizedAudioPath: Value(joined),
+        ),
+      );
+      await join(repo, 'kept', filePath: joined, durationSeconds: 4);
+      await repo.markActive('kept');
+      await repo.continueFrom('kept', [joined], 4);
+
+      final oneClosed = Completer<void>();
+      rec.onCheckpoint = (_) => oneClosed.complete();
+      await rec.startSession(
+        sessionId: 'kept',
+        amplitudeMapper: (_) => 0.0,
+        resumeFromPaths: [joined],
+        resumeFromDuration: const Duration(seconds: 4),
+      );
+      final chunk = Uint8List(_bytesPerSecond ~/ 10);
+      for (
+        var written = 0;
+        written < _bytesPerSecond;
+        written += chunk.length
+      ) {
+        pcm.add(chunk);
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+      }
+      await oneClosed.future;
+
+      await container.read(recoveryCoordinatorProvider).scanOnStartup();
+
+      expect(repo.decodeSegmentPaths((await repo.getById('kept'))!), [
+        joined,
+        SegmentPaths.forSegment(docs.path, 'kept', 4),
+      ]);
+      expect(File(stuck).lengthSync(), 44 + _bytesPerSecond);
+    });
+  }
 }
