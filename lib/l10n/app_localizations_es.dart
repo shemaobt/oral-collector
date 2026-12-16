@@ -3387,4 +3387,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'Ficha';
+
+  @override
+  String get updateNotice_title => 'Hay una versión nueva';
+
+  @override
+  String get updateNotice_message =>
+      'Ya está en la tienda. Tus grabaciones siguen aquí.';
+
+  @override
+  String get updateNotice_update => 'Actualizar';
 }

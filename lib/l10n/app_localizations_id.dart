@@ -3330,4 +3330,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'Data';
+
+  @override
+  String get updateNotice_title => 'Ada versi baru';
+
+  @override
+  String get updateNotice_message =>
+      'Sudah ada di toko. Rekaman Anda tetap di sini.';
+
+  @override
+  String get updateNotice_update => 'Perbarui';
 }

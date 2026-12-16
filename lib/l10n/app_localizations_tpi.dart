@@ -3329,4 +3329,14 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'Ol samting';
+
+  @override
+  String get updateNotice_title => 'I gat nupela vesen';
+
+  @override
+  String get updateNotice_message =>
+      'Em i stap pinis long stoa. Ol rekoding bilong yu i stap yet hia.';
+
+  @override
+  String get updateNotice_update => 'Apdetim';
 }

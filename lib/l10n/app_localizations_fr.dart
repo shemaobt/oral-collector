@@ -3418,4 +3418,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'Fiche';
+
+  @override
+  String get updateNotice_title => 'Une nouvelle version est disponible';
+
+  @override
+  String get updateNotice_message =>
+      'Elle est déjà dans la boutique. Vos enregistrements restent ici.';
+
+  @override
+  String get updateNotice_update => 'Mettre à jour';
 }

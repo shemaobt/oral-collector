@@ -1792,5 +1792,8 @@
   "recording_needRemoveSecondary": "Remove the other",
   "recording_needEditAgain": "Edit again",
   "recording_fichaIncomplete": "Details incomplete",
-  "recording_fichaSign": "Details"
+  "recording_fichaSign": "Details",
+  "updateNotice_title": "There is a new version",
+  "updateNotice_message": "It is already in the store. Your recordings stay here.",
+  "updateNotice_update": "Update"
 }

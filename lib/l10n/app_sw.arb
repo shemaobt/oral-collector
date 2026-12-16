@@ -948,5 +948,8 @@
   "recording_needRemoveSecondary": "Ondoa ule mwingine",
   "recording_needEditAgain": "Hariri tena",
   "recording_fichaIncomplete": "Maelezo hayajakamilika",
-  "recording_fichaSign": "Maelezo"
+  "recording_fichaSign": "Maelezo",
+  "updateNotice_title": "Kuna toleo jipya",
+  "updateNotice_message": "Tayari liko dukani. Rekodi zako zinabaki hapa.",
+  "updateNotice_update": "Sasisha"
 }

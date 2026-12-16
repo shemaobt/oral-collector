@@ -3443,4 +3443,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'البيانات';
+
+  @override
+  String get updateNotice_title => 'يتوفر إصدار جديد';
+
+  @override
+  String get updateNotice_message =>
+      'إنه متوفر الآن في المتجر. تبقى تسجيلاتك هنا.';
+
+  @override
+  String get updateNotice_update => 'تحديث';
 }

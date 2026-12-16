@@ -3346,4 +3346,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'विवरण';
+
+  @override
+  String get updateNotice_title => 'नया संस्करण उपलब्ध है';
+
+  @override
+  String get updateNotice_message =>
+      'यह स्टोर में आ चुका है। आपकी रिकॉर्डिंग यहीं रहेंगी।';
+
+  @override
+  String get updateNotice_update => 'अपडेट करें';
 }

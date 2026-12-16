@@ -5305,6 +5305,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Details'**
   String get recording_fichaSign;
+
+  /// No description provided for @updateNotice_title.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a new version'**
+  String get updateNotice_title;
+
+  /// No description provided for @updateNotice_message.
+  ///
+  /// In en, this message translates to:
+  /// **'It is already in the store. Your recordings stay here.'**
+  String get updateNotice_message;
+
+  /// No description provided for @updateNotice_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNotice_update;
 }
 
 class _AppLocalizationsDelegate

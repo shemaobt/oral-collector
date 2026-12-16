@@ -3185,4 +3185,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recording_fichaSign => '정보';
+
+  @override
+  String get updateNotice_title => '새 버전이 있습니다';
+
+  @override
+  String get updateNotice_message => '이미 스토어에 있습니다. 녹음은 그대로 남아 있습니다.';
+
+  @override
+  String get updateNotice_update => '업데이트';
 }

@@ -948,5 +948,8 @@
   "recording_needRemoveSecondary": "Quitar la otra",
   "recording_needEditAgain": "Editar de nuevo",
   "recording_fichaIncomplete": "Ficha incompleta",
-  "recording_fichaSign": "Ficha"
+  "recording_fichaSign": "Ficha",
+  "updateNotice_title": "Hay una versión nueva",
+  "updateNotice_message": "Ya está en la tienda. Tus grabaciones siguen aquí.",
+  "updateNotice_update": "Actualizar"
 }

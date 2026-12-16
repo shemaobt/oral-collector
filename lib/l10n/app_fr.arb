@@ -948,5 +948,8 @@
   "recording_needRemoveSecondary": "Retirer l'autre",
   "recording_needEditAgain": "Modifier à nouveau",
   "recording_fichaIncomplete": "Fiche incomplète",
-  "recording_fichaSign": "Fiche"
+  "recording_fichaSign": "Fiche",
+  "updateNotice_title": "Une nouvelle version est disponible",
+  "updateNotice_message": "Elle est déjà dans la boutique. Vos enregistrements restent ici.",
+  "updateNotice_update": "Mettre à jour"
 }
