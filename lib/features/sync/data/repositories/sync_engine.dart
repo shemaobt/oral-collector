@@ -38,6 +38,7 @@ import '../../../recording/domain/upload_refusal.dart';
 import '../../../recording/domain/upload_stop_cause.dart';
 import '../../../storyteller/data/repositories/local_storyteller_repository.dart';
 import '../../../storyteller/domain/entities/storyteller.dart';
+import '../../../storyteller/domain/storyteller_fields_differing.dart';
 import '../../domain/repositories/connectivity_service.dart';
 import '../../domain/repositories/sync_engine.dart';
 import '../pending_metadata_request.dart';
@@ -1002,6 +1003,21 @@ class SyncEngineImpl implements SyncEngine {
 
         final data = decodeObject(response);
         final serverId = readString(data, 'id');
+        final differing = storytellerFieldsDiffering(body, data);
+        if (differing.isNotEmpty) {
+          final edit = await _client
+              .patch('/api/oc/storytellers/$serverId', body: differing)
+              .timeout(_apiTimeout);
+          if (edit.statusCode == 401) {
+            await _storytellerRepo.putBack(row);
+            return anySent;
+          }
+          if (edit.statusCode != 200) {
+            _log.warning('storyteller ${row.id} edit failed: ${edit.body}');
+            await _storytellerRepo.markFailed(row.id);
+            continue;
+          }
+        }
         await _storytellerRepo.markUploaded(row.id, serverId);
         await _recordingRepo.reassignStorytellerId(
           fromId: row.id,
