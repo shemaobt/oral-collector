@@ -786,15 +786,11 @@ Path: @/lib/features/recording/data/repositories
   the one after it was attached a second time. The repair now attaches every
   segment file with audio whose name the session does not declare, and places
   it by the index in its name, so the list stays in recording order.
-  For a session with a finished file `lastSegmentIndex` says how far the
-  finished file reaches (ENG-3679): only a name above it is attached, by the
-  repair and by the stop that reads pieces back from the disk, and a
-  recording that goes on numbers its pieces above it. Every join raises it to
-  the highest piece it joined, whether the list held that piece or not; it
-  never goes down, and an append does not move it. So a piece recorded while
-  going on comes back even when its write failed, and a joined piece whose
-  deletion failed is not attached again. A file the list names twice (as the old
-  repair left it) is listed once, and its time counted once. For the same
+  With a finished file `lastSegmentIndex` is how far it reaches (ENG-3679):
+  only a piece above it is attached or read back, and going on numbers new
+  pieces above it. A join raises it to the highest piece joined; it never
+  goes down. A failed write comes back; a joined leftover does not. A file
+  the list names twice (as the old repair left it) is listed once, and its time counted once. For the same
   reason a resumed
   recording numbers its next segment after the highest index among the files
   it continues, not after their count: a list with a gap would otherwise

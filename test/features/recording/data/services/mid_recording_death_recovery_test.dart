@@ -328,29 +328,15 @@ void main() {
     ]);
   });
 
-  final joins =
-      <
-        String,
-        Future<void> Function(
-          RecordingSessionRepository repo,
-          String id, {
-          required String filePath,
-          required double durationSeconds,
-        })
-      >{
-        'kept': (repo, id, {required filePath, required durationSeconds}) =>
-            repo.keepJoined(
-              id,
-              filePath: filePath,
-              durationSeconds: durationSeconds,
-            ),
-        'stopped': (repo, id, {required filePath, required durationSeconds}) =>
-            repo.completeWithFinalizedAudio(
-              id,
-              filePath: filePath,
-              durationSeconds: durationSeconds,
-            ),
-      };
+  final joins = <String, Future<void> Function(String joined)>{
+    'kept': (joined) =>
+        repo.keepJoined('kept', filePath: joined, durationSeconds: 4),
+    'stopped': (joined) => repo.completeWithFinalizedAudio(
+      'kept',
+      filePath: joined,
+      durationSeconds: 4,
+    ),
+  };
   for (final MapEntry(key: kind, value: join) in joins.entries) {
     test('going on again from a $kind join whose piece could not be deleted '
         'records above it, and a restart does not attach it again', () async {
@@ -373,7 +359,7 @@ void main() {
           finalizedAudioPath: Value(joined),
         ),
       );
-      await join(repo, 'kept', filePath: joined, durationSeconds: 4);
+      await join(joined);
       await repo.markActive('kept');
       await repo.continueFrom('kept', [joined], 4);
 

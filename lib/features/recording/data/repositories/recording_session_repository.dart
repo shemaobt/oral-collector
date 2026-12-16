@@ -182,24 +182,17 @@ class RecordingSessionRepository {
     String sessionId, {
     required String filePath,
     required double durationSeconds,
-    List<String> joined = const [],
   }) async {
-    await _anchorThen(
-      sessionId,
-      filePath,
-      durationSeconds,
-      'recovered',
-      joined,
-    );
+    await _anchorThen(sessionId, filePath, durationSeconds, 'recovered');
   }
 
   Future<void> _anchorThen(
     String sessionId,
     String filePath,
     double durationSeconds,
-    String status,
-    List<String> joined,
-  ) async {
+    String status, [
+    List<String> joined = const [],
+  ]) async {
     final session = await getById(sessionId);
     await (_db.update(
       _db.recordingSessions,
