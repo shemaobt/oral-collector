@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +23,8 @@ class _Opening {
 
 Future<_Opening> _open(
   WidgetTester tester, {
-  required StoreBuilds? builds,
+  StoreBuilds? builds,
+  Future<StoreBuilds?>? answer,
   String at = '/home',
 }) async {
   final opened = <Uri>[];
@@ -37,7 +40,7 @@ Future<_Opening> _open(
     ProviderScope(
       overrides: [
         appBuildProvider.overrideWithValue(_build),
-        storeBuildsProvider.overrideWith((_) async => builds),
+        storeBuildsProvider.overrideWith((_) => answer ?? Future.value(builds)),
         openStoreListingProvider.overrideWithValue((uri) async {
           opened.add(uri);
           return true;
@@ -113,6 +116,43 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
 
+    expect(find.text(_title), findsNothing);
+  });
+
+  testWidgets(
+    'a page pushed over Início keeps it waiting until Início is back',
+    (tester) async {
+      final answer = Completer<StoreBuilds?>();
+      final app = await _open(tester, answer: answer.future);
+
+      unawaited(app.router.push('/record'));
+      await tester.pumpAndSettle();
+      answer.complete(behind);
+      await tester.pumpAndSettle();
+      expect(find.text('Gravando'), findsOneWidget);
+      expect(find.text(_title), findsNothing);
+
+      app.router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text(_title), findsOneWidget);
+    },
+  );
+
+  testWidgets('a sheet open on Início is never covered', (tester) async {
+    final answer = Completer<StoreBuilds?>();
+    final app = await _open(tester, answer: answer.future);
+
+    unawaited(
+      showModalBottomSheet<void>(
+        context: app.router.routerDelegate.navigatorKey.currentContext!,
+        builder: (_) => const Text('Form'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    answer.complete(behind);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Form'), findsOneWidget);
     expect(find.text(_title), findsNothing);
   });
 }

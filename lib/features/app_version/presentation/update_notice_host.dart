@@ -42,6 +42,10 @@ class _UpdateNoticeHostState extends ConsumerState<UpdateNoticeHost> {
   void _tellWhenDue() =>
       WidgetsBinding.instance.addPostFrameCallback((_) => _tellIfDue());
 
+  bool get _isOnInicio =>
+      _delegate.currentConfiguration.last.matchedLocation == _home &&
+      _delegate.navigatorKey.currentState?.canPop() == false;
+
   void _tellIfDue() {
     final builds = ref.read(storeBuildsProvider).valueOrNull;
     final context = _delegate.navigatorKey.currentContext;
@@ -50,7 +54,7 @@ class _UpdateNoticeHostState extends ConsumerState<UpdateNoticeHost> {
         context == null ||
         builds == null ||
         !isBehindNewest(ref.read(appBuildProvider), builds) ||
-        _delegate.currentConfiguration.uri.path != _home) {
+        !_isOnInicio) {
       return;
     }
     _told = true;
