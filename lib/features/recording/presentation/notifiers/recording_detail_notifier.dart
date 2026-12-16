@@ -186,6 +186,7 @@ class RecordingDetailNotifier
     try {
       LocalRecording? recording;
       var deletedOnServer = false;
+      var heldOnPhone = false;
       final isOnline = ref.read(syncNotifierProvider).isOnline;
       final viewer = ref.read(authNotifierProvider).currentUser?.id;
 
@@ -199,6 +200,7 @@ class RecordingDetailNotifier
         if (_disposed) return;
         recording ??= seen(await _localRepo.getRecordingByServerId(arg));
         if (_disposed) return;
+        heldOnPhone = recording != null;
 
         final current = recording;
         if (isOnline &&
@@ -210,6 +212,7 @@ class RecordingDetailNotifier
           if (!_needsUserRefresh(current)) {
             state = state.copyWith(
               recording: entityShownTo(current, viewer),
+              heldOnPhone: true,
               isLoading: false,
               isRefreshing: true,
             );
@@ -220,7 +223,7 @@ class RecordingDetailNotifier
           deletedOnServer = healed.deletedOnServer;
         }
 
-        if (isOnline && recording == null && !deletedOnServer) {
+        if (recording == null && !deletedOnServer) {
           try {
             (:recording, :deletedOnServer) = await _askServer();
             if (_disposed) return;
@@ -228,12 +231,11 @@ class RecordingDetailNotifier
         }
       }
 
-      final entity = recording == null
-          ? null
-          : entityShownTo(recording, viewer);
+      final entity = _toShow(recording, deletedOnServer, viewer);
       state = state.copyWith(
         recording: entity,
         clearRecording: entity == null,
+        heldOnPhone: heldOnPhone,
         isLoading: false,
         isRefreshing: false,
         isGone: entity == null && deletedOnServer,
@@ -256,6 +258,15 @@ class RecordingDetailNotifier
       if (_disposed) return;
       state = state.copyWith(isLoading: false, isRefreshing: false);
     }
+  }
+
+  LocalRecordingEntity? _toShow(
+    LocalRecording? answer,
+    bool deletedOnServer,
+    String? viewer,
+  ) {
+    if (answer != null) return entityShownTo(answer, viewer);
+    return deletedOnServer ? null : state.recording;
   }
 
   Future<({LocalRecording? recording, bool deletedOnServer})>

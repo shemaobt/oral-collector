@@ -18,6 +18,7 @@ class RecordingDetailState {
     this.isLoading = true,
     this.isRefreshing = false,
     this.isGone = false,
+    this.heldOnPhone = false,
     this.resolvedStoryteller,
   });
 
@@ -25,6 +26,7 @@ class RecordingDetailState {
   final bool isLoading;
   final bool isRefreshing;
   final bool isGone;
+  final bool heldOnPhone;
   final Storyteller? resolvedStoryteller;
 
   bool get couldNotLoad => !isLoading && recording == null && !isGone;
@@ -35,6 +37,7 @@ class RecordingDetailState {
     bool? isLoading,
     bool? isRefreshing,
     bool? isGone,
+    bool? heldOnPhone,
     Storyteller? resolvedStoryteller,
     bool clearStoryteller = false,
   }) {
@@ -43,6 +46,7 @@ class RecordingDetailState {
       isLoading: isLoading ?? this.isLoading,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       isGone: isGone ?? this.isGone,
+      heldOnPhone: heldOnPhone ?? this.heldOnPhone,
       resolvedStoryteller: clearStoryteller
           ? null
           : (resolvedStoryteller ?? this.resolvedStoryteller),
