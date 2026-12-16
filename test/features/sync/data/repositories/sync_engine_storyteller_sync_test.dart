@@ -173,12 +173,14 @@ void main() {
       late List<String> edits;
       late int editsToRefuse;
       late int refusal;
+      late Map<String, dynamic> serverAdds;
 
       MockClient server() {
         held = {};
         edits = [];
         editsToRefuse = 0;
         refusal = 500;
+        serverAdds = {};
         var answers = 0;
         return MockClient((request) async {
           final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -192,7 +194,7 @@ void main() {
           final key = body['client_key'] as String;
           final created = held.putIfAbsent(
             'srv-$key',
-            () => {...body, 'id': 'srv-$key'},
+            () => {...body, ...serverAdds, 'id': 'srv-$key'},
           );
           if (++answers == 1) throw const SocketException('answer lost');
           return http.Response(jsonEncode(created), 200);
@@ -257,6 +259,43 @@ void main() {
         final [after] = await storytellerRepo.getPendingSyncs();
         expect(after.retryCount, before.retryCount);
         expect(after.syncStatus, before.syncStatus);
+      });
+
+      test(
+        'with its place and age cleared reaches the server cleared',
+        () async {
+          Future<void> write(String? location, int? age) =>
+              (db.update(
+                db.localStorytellers,
+              )..where((t) => t.id.equals('stl_lost'))).write(
+                LocalStorytellersCompanion(
+                  location: Value(location),
+                  age: Value(age),
+                ),
+              );
+          final engine = buildEngine(server());
+          await write('Aracaju', 42);
+          await engine.processQueue();
+          await write(null, null);
+          await nextTry();
+          await engine.processQueue();
+
+          final [onServer] = held.values.toList();
+          expect(onServer['location'], isNull);
+          expect(onServer['age'], isNull);
+          expect(await storytellerRepo.getPendingSyncs(), isEmpty);
+        },
+      );
+
+      test('answered with an empty place for none sends no edit', () async {
+        final engine = buildEngine(server());
+        serverAdds = {'location': '', 'dialect': ''};
+        await engine.processQueue();
+        await nextTry();
+        await engine.processQueue();
+
+        expect(edits, isEmpty);
+        expect(await storytellerRepo.getPendingSyncs(), isEmpty);
       });
 
       test('and unchanged is sent again with no edit', () async {

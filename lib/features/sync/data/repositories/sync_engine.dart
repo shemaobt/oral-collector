@@ -38,13 +38,13 @@ import '../../../recording/domain/upload_refusal.dart';
 import '../../../recording/domain/upload_stop_cause.dart';
 import '../../../storyteller/data/repositories/local_storyteller_repository.dart';
 import '../../../storyteller/domain/entities/storyteller.dart';
+import '../../../storyteller/domain/storyteller_fields_differing.dart';
 import '../../domain/repositories/connectivity_service.dart';
 import '../../domain/repositories/sync_engine.dart';
 import '../pending_metadata_request.dart';
 import '../services/abandoned_creates_store.dart';
 import '../services/resumable_upload_service.dart';
 import '../services/upload_downloader.dart';
-import '../storyteller_fields_differing.dart';
 
 const List<Duration> _kBackoffLadder = [
   Duration(seconds: 5),
