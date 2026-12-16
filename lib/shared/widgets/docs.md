@@ -449,6 +449,9 @@ Path: @/lib/shared/widgets
   `base` rising `rise`, leaves in `fast` in place, and scrolls if it overflows. **`showAppDialog`** gives the
   same ground and motion to a child the caller builds (an `AlertDialog`); every
   question opens through one of the two.
+  **`showAppCrestedQuestion`** opens the same question with an `AppDisc` crest
+  half over its top edge and its title and line centred, the caller's buttons
+  stacked across its width.
 
 - **`ProgressBeads`** ([progress_beads.dart](progress_beads.dart)) shows an
   upload as ten hand-cut beads in a 140 × 10 strip, one every 14, whole beads
