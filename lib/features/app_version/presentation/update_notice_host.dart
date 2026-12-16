@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../app_version_providers.dart';
 import '../domain/store_builds.dart';
 import 'update_notice.dart';
@@ -42,19 +43,27 @@ class _UpdateNoticeHostState extends ConsumerState<UpdateNoticeHost> {
   void _tellWhenDue() =>
       WidgetsBinding.instance.addPostFrameCallback((_) => _tellIfDue());
 
-  bool get _isOnInicio =>
-      _delegate.currentConfiguration.last.matchedLocation == _home &&
-      _delegate.navigatorKey.currentState?.canPop() == false;
+  bool get _isOnInicio {
+    final matches = _delegate.currentConfiguration;
+    return matches.isNotEmpty &&
+        matches.last.matchedLocation == _home &&
+        _delegate.navigatorKey.currentState?.canPop() == false;
+  }
+
+  bool get _isRecording {
+    final session = ref.read(recordingSessionNotifierProvider);
+    return session.isInProgress || session.isFinalizing;
+  }
 
   void _tellIfDue() {
+    if (_told || !mounted) return;
     final builds = ref.read(storeBuildsProvider).valueOrNull;
     final context = _delegate.navigatorKey.currentContext;
-    if (_told ||
-        !mounted ||
-        context == null ||
+    if (context == null ||
         builds == null ||
         !isBehindNewest(ref.read(appBuildProvider), builds) ||
-        !_isOnInicio) {
+        !_isOnInicio ||
+        _isRecording) {
       return;
     }
     _told = true;
@@ -64,6 +73,12 @@ class _UpdateNoticeHostState extends ConsumerState<UpdateNoticeHost> {
   @override
   Widget build(BuildContext context) {
     ref.listen(storeBuildsProvider, (_, _) => _tellWhenDue());
+    ref.listen(
+      recordingSessionNotifierProvider.select(
+        (s) => s.isInProgress || s.isFinalizing,
+      ),
+      (_, _) => _tellWhenDue(),
+    );
     return widget.child;
   }
 }

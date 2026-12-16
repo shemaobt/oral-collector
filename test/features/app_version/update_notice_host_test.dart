@@ -9,23 +9,30 @@ import 'package:oral_collector/core/theme/app_theme.dart';
 import 'package:oral_collector/features/app_version/app_version_providers.dart';
 import 'package:oral_collector/features/app_version/domain/store_builds.dart';
 import 'package:oral_collector/features/app_version/presentation/update_notice_host.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 
 const _title = 'There is a new version';
 const _build = 2000100;
 
-class _Opening {
-  _Opening(this.router, this.opened);
+class _Recording extends RecordingSessionNotifier {
+  _Recording(this._initial);
 
-  final GoRouter router;
-  final List<Uri> opened;
+  final RecordingState _initial;
+
+  @override
+  RecordingState build() => _initial;
+
+  void stop() => state = const RecordingState();
 }
 
-Future<_Opening> _open(
+Future<({GoRouter router, List<Uri> opened})> _open(
   WidgetTester tester, {
   StoreBuilds? builds,
   Future<StoreBuilds?>? answer,
   String at = '/home',
+  RecordingState recording = const RecordingState(),
 }) async {
   final opened = <Uri>[];
   final router = GoRouter(
@@ -40,6 +47,9 @@ Future<_Opening> _open(
     ProviderScope(
       overrides: [
         appBuildProvider.overrideWithValue(_build),
+        recordingSessionNotifierProvider.overrideWith(
+          () => _Recording(recording),
+        ),
         storeBuildsProvider.overrideWith((_) => answer ?? Future.value(builds)),
         openStoreListingProvider.overrideWithValue((uri) async {
           opened.add(uri);
@@ -58,7 +68,7 @@ Future<_Opening> _open(
     ),
   );
   await tester.pumpAndSettle();
-  return _Opening(router, opened);
+  return (router: router, opened: opened);
 }
 
 void main() {
@@ -153,6 +163,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Form'), findsOneWidget);
+    expect(find.text(_title), findsNothing);
+  });
+
+  testWidgets('a live recording on Início waits until it stops', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      builds: behind,
+      recording: const RecordingState(isRecording: true),
+    );
+    expect(find.text(_title), findsNothing);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('Início')),
+    );
+    (container.read(recordingSessionNotifierProvider.notifier) as _Recording)
+        .stop();
+    await tester.pumpAndSettle();
+
+    expect(find.text(_title), findsOneWidget);
+  });
+
+  testWidgets('a host gone before its frame tells nothing', (tester) async {
+    final answer = Completer<StoreBuilds?>();
+    await _open(tester, answer: answer.future);
+
+    answer.complete(behind);
+    await tester.idle();
+    await tester.pumpWidget(const SizedBox());
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an unknown address tells nothing and does not break', (
+    tester,
+  ) async {
+    await _open(tester, builds: behind, at: '/nowhere');
+
+    expect(tester.takeException(), isNull);
     expect(find.text(_title), findsNothing);
   });
 }
