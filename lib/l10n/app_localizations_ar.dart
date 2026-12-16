@@ -3453,4 +3453,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateNotice_update => 'تحديث';
+
+  @override
+  String get forcedUpdate_title => 'حدّث للمتابعة';
+
+  @override
+  String get forcedUpdate_message =>
+      'هذا الإصدار لم يعد يعمل. تبقى تسجيلاتك هنا.';
 }

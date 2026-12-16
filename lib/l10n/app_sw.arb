@@ -951,5 +951,7 @@
   "recording_fichaSign": "Maelezo",
   "updateNotice_title": "Kuna toleo jipya",
   "updateNotice_message": "Tayari liko dukani. Rekodi zako zinabaki hapa.",
-  "updateNotice_update": "Sasisha"
+  "updateNotice_update": "Sasisha",
+  "forcedUpdate_title": "Sasisha ili kuendelea",
+  "forcedUpdate_message": "Toleo hili halifanyi kazi tena. Rekodi zako zinabaki hapa."
 }

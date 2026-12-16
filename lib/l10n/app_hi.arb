@@ -951,5 +951,7 @@
   "recording_fichaSign": "विवरण",
   "updateNotice_title": "नया संस्करण उपलब्ध है",
   "updateNotice_message": "यह स्टोर में आ चुका है। आपकी रिकॉर्डिंग यहीं रहेंगी।",
-  "updateNotice_update": "अपडेट करें"
+  "updateNotice_update": "अपडेट करें",
+  "forcedUpdate_title": "जारी रखने के लिए अपडेट करें",
+  "forcedUpdate_message": "यह संस्करण अब काम नहीं करता। आपकी रिकॉर्डिंग यहीं रहेंगी।"
 }

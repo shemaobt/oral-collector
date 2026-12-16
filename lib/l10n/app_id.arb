@@ -951,5 +951,7 @@
   "recording_fichaSign": "Data",
   "updateNotice_title": "Ada versi baru",
   "updateNotice_message": "Sudah ada di toko. Rekaman Anda tetap di sini.",
-  "updateNotice_update": "Perbarui"
+  "updateNotice_update": "Perbarui",
+  "forcedUpdate_title": "Perbarui untuk melanjutkan",
+  "forcedUpdate_message": "Versi ini tidak berfungsi lagi. Rekaman Anda tetap di sini."
 }

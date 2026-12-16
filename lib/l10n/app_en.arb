@@ -1795,5 +1795,7 @@
   "recording_fichaSign": "Details",
   "updateNotice_title": "There is a new version",
   "updateNotice_message": "It is already in the store. Your recordings stay here.",
-  "updateNotice_update": "Update"
+  "updateNotice_update": "Update",
+  "forcedUpdate_title": "Update to continue",
+  "forcedUpdate_message": "This version no longer works. Your recordings stay here."
 }

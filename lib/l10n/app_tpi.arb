@@ -951,5 +951,7 @@
   "recording_fichaSign": "Ol samting",
   "updateNotice_title": "I gat nupela vesen",
   "updateNotice_message": "Em i stap pinis long stoa. Ol rekoding bilong yu i stap yet hia.",
-  "updateNotice_update": "Apdetim"
+  "updateNotice_update": "Apdetim",
+  "forcedUpdate_title": "Apdetim bilong go het",
+  "forcedUpdate_message": "Dispela vesen i no wok moa. Ol rekoding bilong yu i stap yet hia."
 }

@@ -3181,4 +3181,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateNotice_update => '更新';
+
+  @override
+  String get forcedUpdate_title => '请更新后继续';
+
+  @override
+  String get forcedUpdate_message => '此版本已无法使用。您的录音仍保留在这里。';
 }

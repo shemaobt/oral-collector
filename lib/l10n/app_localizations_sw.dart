@@ -3371,4 +3371,11 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get updateNotice_update => 'Sasisha';
+
+  @override
+  String get forcedUpdate_title => 'Sasisha ili kuendelea';
+
+  @override
+  String get forcedUpdate_message =>
+      'Toleo hili halifanyi kazi tena. Rekodi zako zinabaki hapa.';
 }
