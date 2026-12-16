@@ -72,7 +72,7 @@ index.
 | [0003](ADR-0003-offline-persistence-contract.md) | Offline / persistence contract | Proposed | E4 |
 | [0004](ADR-0004-async-and-state-conventions.md) | Async & state conventions | Proposed | E5 |
 | [0005](ADR-0005-security-policy.md) | Security policy | Proposed | E6 |
-| [0006](ADR-0006-observability.md) | Observability | Proposed | E3 |
+| [0006](ADR-0006-observability.md) | Observability | Accepted | E3 |
 | [0007](ADR-0007-lint-baseline.md) | Strict lint baseline | Accepted | E1 |
 | [0008](ADR-0008-data-serialization.md) | Data serialization & safe-readers | Accepted | E8 |
 | [0009](ADR-0009-release-obfuscation.md) | Release obfuscation | Accepted | E6 |

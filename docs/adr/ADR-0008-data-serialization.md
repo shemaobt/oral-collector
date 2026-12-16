@@ -40,4 +40,4 @@ We will introduce hand-written **typed safe-readers** — no codegen — and mig
 
 ## Note on ADR file naming
 
-The accepted ADRs `0001-sealed-app-exception.md` and `0006-pluggable-error-reporter-telemetry.md` dropped the `ADR-` filename prefix mandated by ADR-0000 and are absent from its index. This ADR follows the documented `ADR-NNNN-` convention; harmonizing the two misnamed files and the index is a small follow-up, not in scope here.
+The accepted ADR `0001-sealed-app-exception.md` dropped the `ADR-` filename prefix mandated by ADR-0000 and is absent from its index. This ADR follows the documented `ADR-NNNN-` convention; harmonizing the misnamed file and the index is a small follow-up, not in scope here.
