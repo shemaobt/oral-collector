@@ -241,6 +241,107 @@ void main() {
     expect(closed, [true]);
   });
 
+  void answerAfter(List<Exception> failures) {
+    var tries = 0;
+    when(
+      () => repo.createProject(
+        name: any(named: 'name'),
+        languageId: any(named: 'languageId'),
+        description: any(named: 'description'),
+        clientKey: any(named: 'clientKey'),
+      ),
+    ).thenAnswer((_) async {
+      if (tries < failures.length) throw failures[tries++];
+      return _created;
+    });
+  }
+
+  for (final lost in [const TimeoutException(), const NetworkException()]) {
+    testWidgets('no answer (${lost.runtimeType}), then the second send '
+        'answers: the sheet closes on the project', (tester) async {
+      answerAfter([lost]);
+      await openSheet(tester);
+      await fill(tester);
+
+      await tester.tap(find.text(_l10n.project_createProject));
+      await tester.pumpAndSettle();
+
+      final [first, second] = sentKeys();
+      expect(second, first);
+      expect(closed, [true]);
+      final state = container.read(projectNotifierProvider);
+      expect(state.projects, [_created]);
+      expect(state.activeProject, _created);
+      expect(
+        noticeFill(tester, _l10n.project_created),
+        AppColors.light.primary,
+      );
+    });
+  }
+
+  testWidgets('both sends get no answer: the sheet keeps what was typed, and '
+      '«Create» again sends the same key', (tester) async {
+    answerAfter([const TimeoutException(), const TimeoutException()]);
+    await openSheet(tester);
+    await fill(tester);
+
+    await tester.tap(find.text(_l10n.project_createProject));
+    await tester.pumpAndSettle();
+
+    expect(closed, isEmpty);
+    expect(find.text('Terena · Atos'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 30));
+    await tester.tap(find.text(_l10n.project_createProject));
+    await tester.pumpAndSettle();
+
+    final keys = sentKeys();
+    expect(keys, hasLength(3));
+    expect(keys.toSet(), hasLength(1));
+    expect(closed, [true]);
+  });
+
+  testWidgets('a refusal is sent once', (tester) async {
+    answerAfter([const ServerException(statusCode: 500)]);
+    await openSheet(tester);
+    await fill(tester);
+
+    await tester.tap(find.text(_l10n.project_createProject));
+    await tester.pumpAndSettle();
+
+    expect(sentKeys(), hasLength(1));
+    expect(closed, isEmpty);
+  });
+
+  testWidgets('a project of the same name and language in the list is never '
+      'adopted nor edited', (tester) async {
+    const lookalike = Project(
+      id: 'theirs',
+      name: 'Terena · Atos',
+      languageId: 'ter',
+      description: 'B',
+    );
+    when(() => repo.listProjects()).thenAnswer((_) async => [lookalike]);
+    when(() => repo.listLanguages()).thenAnswer((_) async => [_terena]);
+    answerAfter([const TimeoutException(), const TimeoutException()]);
+    await openSheet(tester);
+    await container.read(projectNotifierProvider.notifier).fetchProjects();
+    await fill(tester);
+
+    await tester.tap(find.text(_l10n.project_createProject));
+    await tester.pumpAndSettle();
+
+    verifyNever(() => repo.updateProject(any(), any()));
+    expect(closed, isEmpty);
+    expect(find.text(_l10n.project_created), findsNothing);
+    expect(
+      container
+          .read(projectNotifierProvider)
+          .projects
+          .map((p) => (p.id, p.description)),
+      [('theirs', 'B')],
+    );
+  });
+
   group(
     '«Create» again after no answer, with the name and language changed,',
     () {
@@ -254,7 +355,7 @@ void main() {
             clientKey: any(named: 'clientKey'),
           ),
         ).thenAnswer((_) async {
-          if (++tries == 1) throw const TimeoutException();
+          if (++tries <= 2) throw const TimeoutException();
           return _created;
         });
         await openSheet(tester);
@@ -342,37 +443,6 @@ void main() {
     expect(first, isA<String>());
     expect(second, isA<String>());
     expect(second, isNot(first));
-  });
-
-  testWidgets('a create found after no answer closes, though another read '
-      'failed meanwhile', (tester) async {
-    final held = Completer<Project>();
-    when(
-      () => repo.createProject(
-        name: any(named: 'name'),
-        languageId: any(named: 'languageId'),
-        description: any(named: 'description'),
-        clientKey: any(named: 'clientKey'),
-      ),
-    ).thenAnswer((_) => held.future);
-    when(() => repo.listProjects()).thenAnswer((_) async => []);
-    when(() => repo.listLanguages()).thenAnswer((_) async => [_terena]);
-    await openSheet(tester);
-    final projects = container.read(projectNotifierProvider.notifier);
-    await projects.fetchProjects();
-    await fill(tester);
-    await tester.tap(find.text(_l10n.project_createProject));
-    await tester.pump();
-
-    when(() => repo.listLanguages()).thenThrow(const NetworkException());
-    await projects.fetchLanguages();
-    when(() => repo.listProjects()).thenAnswer((_) async => [_created]);
-    held.completeError(const TimeoutException());
-    await tester.pumpAndSettle();
-
-    expect(closed, [true]);
-    expect(container.read(projectNotifierProvider).activeProject, _created);
-    expect(noticeFill(tester, _l10n.project_created), AppColors.light.primary);
   });
 
   testWidgets('while it creates the sheet cannot be left', (tester) async {
