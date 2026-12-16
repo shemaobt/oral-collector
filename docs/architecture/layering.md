@@ -33,6 +33,9 @@ So "make every repo use `AuthenticatedClient`" is explicitly rejected for
 `auth_repository`. The only cleanup applied was wiring it to the shared
 `httpClientProvider` instead of constructing its own `http.Client`.
 
+`app_version` also reads the store builds over the plain `httpClientProvider`:
+the endpoint is public, and a 401 there must never start a token refresh.
+
 ## Notifier data access
 
 Notifiers read their **own feature's** repositories directly via that feature's
