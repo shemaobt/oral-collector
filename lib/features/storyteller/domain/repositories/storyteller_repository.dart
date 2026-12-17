@@ -25,5 +25,7 @@ abstract class StorytellerRepository {
     String? dialect,
   });
 
+  Future<Storyteller> edit(String storytellerId, Map<String, dynamic> fields);
+
   Future<void> delete(String storytellerId);
 }

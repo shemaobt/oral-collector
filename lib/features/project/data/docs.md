@@ -170,6 +170,7 @@ Path: @/lib/features/project/data
   same key. After a timeout or a lost connection the notifier sends the same
   creation once more by itself, with the same key, whose answer is the person's
   own project; if that send gets no answer either, the sheet shows the failure
-  and «Criar» again uses the same key. A refusal is not sent again.
+  and «Criar» again uses the same key. A refusal is not sent again. The web
+  storyteller form compares and edits its storyteller the same way.
 
 Created and maintained by Nori.

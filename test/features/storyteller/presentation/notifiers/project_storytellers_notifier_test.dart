@@ -83,6 +83,11 @@ void main() {
       notifier = container.read(projectStorytellersNotifierProvider.notifier);
     });
 
+    Storyteller answered(String id) => _makeStoryteller(
+      id,
+      'Maria',
+    ).copyWith(age: 42, location: 'Aracaju', dialect: 'Nordestino');
+
     When<Future<Storyteller>> whenSent() => when(
       () => api.create(
         projectId: 'proj-1',
@@ -109,7 +114,7 @@ void main() {
 
     test('returns and lists the server\'s storyteller, with nothing left to '
         'send', () async {
-      whenSent().thenAnswer((_) async => _makeStoryteller('srv-1', 'Maria'));
+      whenSent().thenAnswer((_) async => answered('srv-1'));
 
       final created = await create();
 
@@ -146,7 +151,7 @@ void main() {
 
       final creating = create();
       await notifier.fetch('proj-1');
-      answer.complete(_makeStoryteller('srv-1', 'Maria'));
+      answer.complete(answered('srv-1'));
 
       expect((await creating)?.id, 'srv-1');
       expect(container.read(projectStorytellersNotifierProvider).error, isNull);
@@ -162,7 +167,7 @@ void main() {
     test(
       'a refresh asked before the save does not wipe the new storyteller',
       () async {
-        whenSent().thenAnswer((_) async => _makeStoryteller('srv-1', 'Maria'));
+        whenSent().thenAnswer((_) async => answered('srv-1'));
         final asked = Completer<void>();
         final stale = Completer<List<Storyteller>>();
         when(() => api.listByProject('proj-1')).thenAnswer((_) {
@@ -190,7 +195,7 @@ void main() {
 
       final creating = create();
       await notifier.fetch('proj-1');
-      answer.complete(_makeStoryteller('srv-1', 'Maria'));
+      answer.complete(answered('srv-1'));
       await creating;
 
       expect(await listedAndKept(), ['srv-1', 'srv-1']);
@@ -205,7 +210,7 @@ void main() {
 
       final creating = create();
       await notifier.fetch('proj-2');
-      answer.complete(_makeStoryteller('srv-1', 'Maria'));
+      answer.complete(answered('srv-1'));
 
       expect((await creating)?.id, 'srv-1');
       final state = container.read(projectStorytellersNotifierProvider);

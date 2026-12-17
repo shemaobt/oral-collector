@@ -678,6 +678,94 @@ void main() {
     expect(keys.last, keys.first);
   });
 
+  testWidgets('on the web a storyteller renamed after no answer is saved '
+      'with the new name', (tester) async {
+    final edits = <Object?>[];
+    var posts = 0;
+    await _openForm(
+      tester,
+      web: true,
+      server: _serverOver((request) async {
+        if (request.method == 'GET') return http.Response('[]', 200);
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        if (request.method == 'PATCH') {
+          edits.add(body);
+          return http.Response(jsonEncode({..._iraci.toJson(), ...body}), 200);
+        }
+        if (++posts == 1) throw http.ClientException('XMLHttpRequest error.');
+        return http.Response(jsonEncode(_iraci.toJson()), 200);
+      }),
+    );
+
+    await tester.enterText(_name, 'Dona Iraci');
+    await _tap(tester, 'Female');
+    await _tap(tester, _consent);
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 30));
+    await settle(tester);
+    await tester.enterText(_name, 'Iraci Terena');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+
+    expect(edits, [
+      {'name': 'Iraci Terena'},
+    ]);
+    expect(find.byType(StorytellerFormScreen), findsNothing);
+  });
+
+  for (final (held, edits) in [
+    (
+      {'location': 'Aracaju', 'age': 42},
+      [
+        {'age': null, 'location': null},
+      ],
+    ),
+    (
+      {'sex': 'male'},
+      [
+        {'sex': 'female'},
+      ],
+    ),
+    ({'location': '', 'dialect': ''}, <Object>[]),
+  ]) {
+    testWidgets('on the web a storyteller held on the server as $held is '
+        'sent again as typed', (tester) async {
+      final sent = <Object?>[];
+      var posts = 0;
+      await _openForm(
+        tester,
+        web: true,
+        server: _serverOver((request) async {
+          if (request.method == 'GET') return http.Response('[]', 200);
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          final onServer = {..._iraci.toJson(), ...held};
+          if (request.method == 'PATCH') {
+            sent.add(body);
+            return http.Response(jsonEncode({...onServer, ...body}), 200);
+          }
+          if (++posts == 1) {
+            throw http.ClientException('XMLHttpRequest error.');
+          }
+          return http.Response(jsonEncode(onServer), 200);
+        }),
+      );
+
+      await tester.enterText(_name, 'Dona Iraci');
+      await _tap(tester, 'Female');
+      await _tap(tester, _consent);
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 30));
+      await settle(tester);
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+
+      expect(sent, edits);
+      expect(find.byType(StorytellerFormScreen), findsNothing);
+    });
+  }
+
   testWidgets('the close disc returns to the list and creates nothing', (
     tester,
   ) async {

@@ -11,6 +11,7 @@ import '../../data/providers.dart';
 import '../../data/repositories/local_storyteller_repository.dart';
 import '../../domain/entities/storyteller.dart';
 import '../../domain/repositories/storyteller_repository.dart';
+import '../../domain/storyteller_fields_differing.dart';
 import 'project_storytellers_state.dart';
 
 final projectStorytellersNotifierProvider =
@@ -105,29 +106,19 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
       final onWeb = ref.read(isWebPlatformProvider);
-      final created = onWeb
-          ? await _api.create(
-              projectId: projectId,
-              name: name,
-              sex: sex,
-              age: age,
-              location: location,
-              dialect: dialect,
-              externalAcceptanceConfirmed: externalAcceptanceConfirmed,
-              clientKey: clientKey,
-            )
-          : Storyteller(
-              id: clientKey,
-              projectId: projectId,
-              name: name,
-              sex: sex,
-              age: age,
-              location: location,
-              dialect: dialect,
-              externalAcceptanceConfirmed: externalAcceptanceConfirmed,
-              createdAt: DateTime.now(),
-              createdByUserId: _userId,
-            );
+      final typed = Storyteller(
+        id: clientKey,
+        projectId: projectId,
+        name: name,
+        sex: sex,
+        age: age,
+        location: location,
+        dialect: dialect,
+        externalAcceptanceConfirmed: externalAcceptanceConfirmed,
+        createdAt: DateTime.now(),
+        createdByUserId: _userId,
+      );
+      final created = onWeb ? await _sentAs(typed) : typed;
       if (onWeb) _savedOnWeb.add(created);
       await _local.insertLocal(created, syncStatus: onWeb ? 'synced' : 'local');
       final next = [
@@ -146,6 +137,24 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       state = state.copyWith(isMutating: false, error: e);
       return null;
     }
+  }
+
+  Future<Storyteller> _sentAs(Storyteller typed) async {
+    final answered = await _api.create(
+      projectId: typed.projectId,
+      name: typed.name,
+      sex: typed.sex,
+      age: typed.age,
+      location: typed.location,
+      dialect: typed.dialect,
+      externalAcceptanceConfirmed: typed.externalAcceptanceConfirmed,
+      clientKey: typed.id,
+    );
+    final differing = storytellerFieldsDiffering(
+      typed.toJson(),
+      answered.toJson(),
+    );
+    return differing.isEmpty ? answered : _api.edit(answered.id, differing);
   }
 
   Future<Storyteller?> update(
