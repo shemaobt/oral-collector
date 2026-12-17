@@ -155,6 +155,12 @@ class ProjectNotifier extends Notifier<ProjectState> {
         : null;
     final listedBefore = retried ?? _listedFromServer;
     state = state.copyWith(isLoading: true, clearError: true);
+    Future<Project> asTyped(Project created) => _asTyped(
+      created,
+      name: name,
+      languageId: languageId,
+      description: description,
+    );
 
     if (retried != null) {
       try {
@@ -171,11 +177,13 @@ class ProjectNotifier extends Notifier<ProjectState> {
 
     try {
       return await _adopt(
-        await _repo.createProject(
-          name: name,
-          languageId: languageId,
-          description: description,
-          clientKey: clientKey,
+        await asTyped(
+          await _repo.createProject(
+            name: name,
+            languageId: languageId,
+            description: description,
+            clientKey: clientKey,
+          ),
         ),
       );
     } on Exception catch (e, st) {
@@ -199,6 +207,23 @@ class ProjectNotifier extends Notifier<ProjectState> {
       }
       return _fail(e, st);
     }
+  }
+
+  Future<Project> _asTyped(
+    Project created, {
+    required String name,
+    required String languageId,
+    String? description,
+  }) async {
+    final describedOtherwise =
+        (created.description ?? '') != (description ?? '');
+    final update = ProjectUpdate(
+      name: created.name == name ? null : name,
+      languageId: created.languageId == languageId ? null : languageId,
+      description: describedOtherwise ? description : null,
+      clearDescription: describedOtherwise && description == null,
+    );
+    return update.isEmpty ? created : _repo.updateProject(created.id, update);
   }
 
   Set<String>? get _listedFromServer =>

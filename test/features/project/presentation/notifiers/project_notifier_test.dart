@@ -98,6 +98,15 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  List<Object?> editsAnswered(Project project) {
+    final sent = <Object?>[];
+    when(() => repo.updateProject(project.id, any())).thenAnswer((call) async {
+      sent.add((call.positionalArguments[1] as ProjectUpdate).toJson());
+      return project;
+    });
+    return sent;
+  }
+
   ProviderContainer makeContainer(ProjectCache cache) {
     final container = ProviderContainer(
       overrides: [
@@ -275,7 +284,9 @@ void main() {
       when(
         () =>
             repo.createProject(name: 'Novo', languageId: 'l1', clientKey: 'k'),
-      ).thenAnswer((_) async => _project('new'));
+      ).thenAnswer(
+        (_) async => const Project(id: 'new', name: 'Novo', languageId: 'l1'),
+      );
       when(() => repo.listProjects()).thenThrow(Exception('offline'));
       when(() => repo.listLanguages()).thenAnswer((_) async => [_kaingang]);
       final container = makeContainer(FakeProjectCache());
@@ -297,6 +308,44 @@ void main() {
       expect(prefs.getString('active_project_id'), 'new');
     },
   );
+
+  for (final (answered, edits) in [
+    (
+      const Project(
+        id: 'p-new',
+        name: 'T',
+        languageId: 'ter',
+        description: 'B',
+      ),
+      [
+        {'description': null},
+      ],
+    ),
+    (
+      const Project(id: 'p-new', name: 'T', languageId: 'ter', description: ''),
+      <Object>[],
+    ),
+  ]) {
+    test('a create answered with description "${answered.description}" for '
+        'none sends $edits', () async {
+      when(
+        () => repo.createProject(name: 'T', languageId: 'ter', clientKey: 'k'),
+      ).thenAnswer((_) async => answered);
+      final sent = editsAnswered(answered);
+      when(() => repo.listLanguages()).thenAnswer((_) async => []);
+      final notifier = makeContainer(
+        FakeProjectCache(),
+      ).read(projectNotifierProvider.notifier);
+
+      await notifier.createProject(
+        name: 'T',
+        languageId: 'ter',
+        clientKey: 'k',
+      );
+
+      expect(sent, edits);
+    });
+  }
 
   group('a create that gets no answer in time', () {
     const terena = Project(id: 'p-new', name: 'Terena', languageId: 'ter');
