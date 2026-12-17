@@ -167,6 +167,9 @@ Path: @/lib/features/project/data
   project differs from what the sheet holds (name, language or description
   changed after the error), the notifier sends the difference as an edit and
   only then says it was created; a failed edit keeps the sheet open, with the
-  same key.
+  same key. After a timeout or a lost connection the notifier sends the same
+  creation once more by itself, with the same key, whose answer is the person's
+  own project; if that send gets no answer either, the sheet shows the failure
+  and «Criar» again uses the same key. A refusal is not sent again.
 
 Created and maintained by Nori.
