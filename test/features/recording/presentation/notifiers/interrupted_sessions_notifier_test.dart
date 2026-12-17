@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -17,6 +18,7 @@ import 'package:oral_collector/features/recording/data/services/recording_finali
 import 'package:oral_collector/features/recording/data/services/recovery_coordinator.dart';
 import 'package:oral_collector/features/recording/data/services/recovery_disk.dart';
 import 'package:oral_collector/features/recording/data/services/segment_paths.dart';
+import 'package:oral_collector/features/recording/data/services/storage_guard.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/interrupted_sessions_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
@@ -91,6 +93,12 @@ void main() {
           recordingSessionRepositoryProvider.overrideWithValue(repo),
           recordingFinalizationServiceProvider.overrideWithValue(service),
           recoveryCoordinatorProvider.overrideWithValue(coordinator),
+          storageGuardProvider.overrideWithValue(
+            StorageGuard(
+              freeBytes: () async =>
+                  throw PlatformException(code: 'no free space reading'),
+            ),
+          ),
         ],
       );
 
@@ -116,8 +124,49 @@ void main() {
     ).thenAnswer((_) async => outcome);
   }
 
-  test('finalize throws: save does not rethrow, returns null, and keeps the '
-      'session recoverable', () async {
+  test('a second «Salvar» while the first one joins does not join again, '
+      'and one after it does', () async {
+    final joining = Completer<FinalizationOutcome?>();
+    when(
+      () => service.finalize(
+        sessionId: any(named: 'sessionId'),
+        segmentPaths: any(named: 'segmentPaths'),
+        totalDuration: any(named: 'totalDuration'),
+        deleteSources: any(named: 'deleteSources'),
+      ),
+    ).thenAnswer((_) => joining.future);
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(
+      interruptedSessionsNotifierProvider.notifier,
+    );
+
+    final first = notifier.save('s1');
+    final second = notifier.save('s1');
+    joining.complete(
+      FinalizationOutcome(
+        result: RecordingResult(
+          filePath: '${tmp.path}/out.m4a',
+          durationSeconds: 10,
+        ),
+      ),
+    );
+    await first;
+    expect(await second, isNull);
+    await notifier.save('s1');
+
+    verify(
+      () => service.finalize(
+        sessionId: 's1',
+        segmentPaths: any(named: 'segmentPaths'),
+        totalDuration: any(named: 'totalDuration'),
+        deleteSources: any(named: 'deleteSources'),
+      ),
+    ).called(2);
+  });
+
+  test('finalize throws where free space cannot be measured: save fails '
+      'without blaming space, and keeps the session recoverable', () async {
     stubFinalizeThrows(Exception('ffmpeg failed'));
 
     final container = makeContainer();
@@ -126,7 +175,10 @@ void main() {
       interruptedSessionsNotifierProvider.notifier,
     );
 
-    await expectLater(notifier.save('s1'), completion(isNull));
+    await expectLater(
+      notifier.save('s1'),
+      throwsA(isA<SaveFailed>().having((f) => f.noSpace, 'noSpace', isFalse)),
+    );
     verifyNever(() => repo.markRecovered(any()));
     verifyNever(
       () => repo.recoverWithFinalizedAudio(
@@ -231,8 +283,8 @@ void main() {
     expect(File(keep).existsSync(), isTrue);
   });
 
-  test('finalize returns null without throwing: keeps the session recoverable '
-      'instead of marking it recovered', () async {
+  test('finalize returns null without throwing: save fails and keeps the '
+      'session recoverable instead of marking it recovered', () async {
     stubFinalizeReturns(null);
 
     final container = makeContainer();
@@ -241,7 +293,7 @@ void main() {
       interruptedSessionsNotifierProvider.notifier,
     );
 
-    expect(await notifier.save('s1'), isNull);
+    await expectLater(notifier.save('s1'), throwsA(isA<SaveFailed>()));
     verifyNever(() => repo.markRecovered(any()));
     verifyNever(
       () => repo.recoverWithFinalizedAudio(

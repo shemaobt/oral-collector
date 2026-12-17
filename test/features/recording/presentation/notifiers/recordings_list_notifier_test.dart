@@ -859,7 +859,10 @@ void main() {
 
       expect(read(container).isRefreshing, isFalse);
       expect(read(container).fetchFailed, isTrue);
-      expect(read(container).recordings.map((r) => r.id), ['l-1']);
+      expect(
+        read(container).recordings.map((r) => r.id),
+        unorderedEquals(['srv-1', 'l-1']),
+      );
     });
   });
 
@@ -4860,6 +4863,64 @@ void main() {
 
     int? preview(ProviderContainer c) =>
         c.read(recordingsListNotifierProvider).previewCount;
+
+    setUp(
+      () => when(
+        () => local.getAllRecordings('proj-1'),
+      ).thenAnswer((_) async => []),
+    );
+
+    LocalRecording clean(
+      String id, {
+      String? serverId,
+      String? gcsUrl,
+      String uploadStatus = 'local',
+    }) => _makeRecording(id).copyWith(
+      cleaningStatus: 'needs_cleaning',
+      serverId: Value(serverId),
+      gcsUrl: Value(gcsUrl),
+      uploadStatus: uploadStatus,
+    );
+
+    Future<int?> countedOnline(List<LocalRecording> rows) async {
+      when(
+        () => local.getAllRecordings('proj-1'),
+      ).thenAnswer((_) async => rows);
+      serverCounts(narrativa, () async => 3);
+      final container = makeContainer(online: true);
+      addTearDown(container.dispose);
+      await container
+          .read(recordingsListNotifierProvider.notifier)
+          .previewFilter(narrativa);
+      return preview(container);
+    }
+
+    test('online, the ones not sent that match add to the server', () async {
+      final count = await countedOnline([
+        clean('r1'),
+        clean('r2'),
+        _makeRecording('r3'),
+      ]);
+
+      expect(count, 5);
+    });
+
+    test('online, one the server also counts is counted once', () async {
+      final count = await countedOnline([
+        clean('r1', serverId: 's1', gcsUrl: 'g', uploadStatus: 'uploaded'),
+        clean('r2', serverId: 's2', gcsUrl: 'g'),
+      ]);
+
+      expect(count, 3);
+    });
+
+    test('online, one whose audio never arrived still adds', () async {
+      final count = await countedOnline([
+        clean('r1', serverId: 's1', uploadStatus: 'failed'),
+      ]);
+
+      expect(count, 4);
+    });
 
     void onDevice() => when(() => local.getAllRecordings('proj-1')).thenAnswer(
       (_) async => [

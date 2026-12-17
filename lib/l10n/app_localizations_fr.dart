@@ -3285,6 +3285,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'Plus d\'espace sur l\'appareil. Libérez de l\'espace et réessayez.';
+
+  @override
   String get paraSalvar_title => 'À enregistrer';
 
   @override
@@ -3414,4 +3418,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'Fiche';
+
+  @override
+  String get updateNotice_title => 'Une nouvelle version est disponible';
+
+  @override
+  String get updateNotice_message =>
+      'Elle est déjà dans la boutique. Vos enregistrements restent ici.';
+
+  @override
+  String get updateNotice_update => 'Mettre à jour';
+
+  @override
+  String get forcedUpdate_title => 'Mettez à jour pour continuer';
+
+  @override
+  String get forcedUpdate_message =>
+      'Cette version ne fonctionne plus. Vos enregistrements restent ici.';
+
+  @override
+  String get tips_homeTitle => 'Enregistrez ici';
+
+  @override
+  String get tips_homeMessage =>
+      'Touchez le micro. L’enregistrement commence après le 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'Ce qu’il reste à faire';
+
+  @override
+  String get tips_recordingsMessage =>
+      '« À compléter » réunit les enregistrements qui ont encore besoin de vous.';
+
+  @override
+  String get tips_recordingTitle => 'Écoutez à partir de n’importe où';
+
+  @override
+  String get tips_recordingMessage =>
+      'Touchez l’onde et le son reprend à cet endroit.';
+
+  @override
+  String get tips_showAgain => 'Revoir les astuces';
 }

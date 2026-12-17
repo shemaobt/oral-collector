@@ -1,6 +1,9 @@
 import '../../../../core/serialization/safe_read.dart';
+import '../../../../shared/utils/client_key.dart';
 
 const localStorytellerIdPrefix = 'stl_';
+
+String newLocalStorytellerId() => '$localStorytellerIdPrefix${newClientKey()}';
 
 enum StorytellerSex {
   male('male'),

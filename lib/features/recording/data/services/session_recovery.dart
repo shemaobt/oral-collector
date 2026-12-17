@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../repositories/recording_session_repository.dart';
+import 'segment_paths.dart';
 import 'segmented_recorder.dart';
 
 Future<SegmentedRecordingResult?> recoverSessionFromDisk({
@@ -14,10 +15,16 @@ Future<SegmentedRecordingResult?> recoverSessionFromDisk({
   if (session == null) return null;
 
   final dbPaths = repo.decodeSegmentPaths(session);
-  final orphans = _findOrphanSegments(
-    documentsDir: documentsDir,
-    sessionId: sessionId,
-  );
+  final orphans =
+      _findOrphanSegments(
+        documentsDir: documentsDir,
+        sessionId: sessionId,
+      ).where(
+        (path) =>
+            session.finalizedAudioPath == null ||
+            (SegmentPaths.indexInName(path, sessionId) ?? -1) >
+                session.lastSegmentIndex,
+      );
 
   final head = isContinued(session) ? dbPaths.first : null;
   final pieces = <String>{...dbPaths, ...orphans}.where(exists).toList()

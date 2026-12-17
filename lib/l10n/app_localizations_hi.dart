@@ -3215,6 +3215,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'डिवाइस में जगह नहीं है। जगह खाली करें और फिर से कोशिश करें।';
+
+  @override
   String get paraSalvar_title => 'सहेजने के लिए';
 
   @override
@@ -3342,4 +3346,45 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'विवरण';
+
+  @override
+  String get updateNotice_title => 'नया संस्करण उपलब्ध है';
+
+  @override
+  String get updateNotice_message =>
+      'यह स्टोर में आ चुका है। आपकी रिकॉर्डिंग यहीं रहेंगी।';
+
+  @override
+  String get updateNotice_update => 'अपडेट करें';
+
+  @override
+  String get forcedUpdate_title => 'जारी रखने के लिए अपडेट करें';
+
+  @override
+  String get forcedUpdate_message =>
+      'यह संस्करण अब काम नहीं करता। आपकी रिकॉर्डिंग यहीं रहेंगी।';
+
+  @override
+  String get tips_homeTitle => 'यहाँ से रिकॉर्ड करें';
+
+  @override
+  String get tips_homeMessage =>
+      'माइक्रोफ़ोन पर टैप करें। रिकॉर्डिंग 3, 2, 1 के बाद शुरू होती है।';
+
+  @override
+  String get tips_recordingsTitle => 'क्या करना बाकी है';
+
+  @override
+  String get tips_recordingsMessage =>
+      '“कुछ बाकी” में वे रिकॉर्डिंग हैं जिन्हें अभी आपकी ज़रूरत है।';
+
+  @override
+  String get tips_recordingTitle => 'कहीं से भी सुनें';
+
+  @override
+  String get tips_recordingMessage =>
+      'तरंग पर टैप करें और ऑडियो वहीं से चलता है।';
+
+  @override
+  String get tips_showAgain => 'सुझाव फिर से देखें';
 }

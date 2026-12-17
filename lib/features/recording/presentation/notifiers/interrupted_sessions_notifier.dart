@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
@@ -24,6 +25,12 @@ import '../../data/services/session_audio.dart';
 import '../../data/supported_audio_formats.dart';
 import 'recording_session_notifier.dart';
 import 'recording_session_state.dart';
+
+class SaveFailed implements Exception {
+  const SaveFailed({required this.noSpace});
+
+  final bool noSpace;
+}
 
 final interruptedSessionsNotifierProvider =
     NotifierProvider<InterruptedSessionsNotifier, void>(
@@ -190,7 +197,18 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     await ref.read(recoveryCoordinatorProvider).refresh();
   }
 
+  final _saving = <String>{};
+
   Future<RecordingResult?> save(String sessionId) async {
+    if (!_saving.add(sessionId)) return null;
+    try {
+      return await _saveOnce(sessionId);
+    } finally {
+      _saving.remove(sessionId);
+    }
+  }
+
+  Future<RecordingResult?> _saveOnce(String sessionId) async {
     final sessionRepo = ref.read(recordingSessionRepositoryProvider);
     final stored = await sessionRepo.getById(sessionId);
     if (stored == null) return null;
@@ -248,17 +266,26 @@ class InterruptedSessionsNotifier extends Notifier<void> {
       _log.severe('finalize failed for ${session.id}', e, st);
     }
 
+    final sources = [?head, ...validPaths];
     if (outcome == null) {
       await ref.read(recoveryCoordinatorProvider).refresh();
-      return null;
+      throw SaveFailed(noSpace: await _lacksSpaceFor(head, validPaths));
     }
     if (head != null) {
       final joined = outcome.result;
-      await sessionRepo.keepJoined(
-        session.id,
-        filePath: joined.filePath,
-        durationSeconds: joined.durationSeconds,
-      );
+      try {
+        await sessionRepo.keepJoined(
+          session.id,
+          filePath: joined.filePath,
+          durationSeconds: joined.durationSeconds,
+        );
+      } on Exception catch (e, st) {
+        _log.severe('keeping the join failed for ${session.id}', e, st);
+        if (!sources.contains(joined.filePath)) {
+          await _deleteFileSafe(joined.filePath);
+        }
+        throw SaveFailed(noSpace: await _lacksSpaceFor(head, validPaths));
+      }
       for (final source in {head, ...validPaths}..remove(joined.filePath)) {
         await _deleteFileSafe(source);
       }
@@ -271,6 +298,26 @@ class InterruptedSessionsNotifier extends Notifier<void> {
     // cancelled/abandoned confirmation re-surfaces in the recovery banner
     // instead of silently losing the recording.
     return outcome.result;
+  }
+
+  Future<bool> _lacksSpaceFor(String? head, List<String> pieces) async {
+    final int free;
+    try {
+      free =
+          (await ref.read(storageGuardProvider).checkBeforeStart()).freeBytes;
+    } on PlatformException {
+      return false;
+    }
+    var needed = 0.0;
+    for (final path in {?head, ...pieces}) {
+      try {
+        final bytes = File(path).lengthSync();
+        needed += path.toLowerCase().endsWith('.wav') ? 1.5 * bytes : bytes;
+      } on FileSystemException {
+        continue;
+      }
+    }
+    return free < needed;
   }
 
   /// A gravação que o navegador guardou, aberta a partir da âncora.

@@ -4,7 +4,6 @@ import '../../../../core/database/app_database.dart';
 import '../../domain/entities/storyteller.dart';
 
 const _pendingStatuses = ['local', 'failed', 'uploading'];
-const _maxRetries = 5;
 
 class LocalStorytellerRepository {
   final AppDatabase _db;
@@ -92,6 +91,14 @@ class LocalStorytellerRepository {
     )..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
   }
 
+  Future<String?> sendableId(String id) async {
+    final row = await getRowById(id);
+    if (row == null) return id.startsWith(localStorytellerIdPrefix) ? null : id;
+    final sentAs = row.serverId;
+    if (sentAs != null && sentAs.isNotEmpty) return sentAs;
+    return row.syncStatus == 'synced' ? id : null;
+  }
+
   Future<void> delete(String id) async {
     await (_db.delete(
       _db.localStorytellers,
@@ -161,12 +168,9 @@ class LocalStorytellerRepository {
   }
 
   Future<List<LocalStoryteller>> getPendingSyncs() async {
-    return (_db.select(_db.localStorytellers)..where(
-          (tbl) =>
-              tbl.syncStatus.isIn(_pendingStatuses) &
-              tbl.retryCount.isSmallerThanValue(_maxRetries),
-        ))
-        .get();
+    return (_db.select(
+      _db.localStorytellers,
+    )..where((tbl) => tbl.syncStatus.isIn(_pendingStatuses))).get();
   }
 
   Future<bool> markUploading(String id) async {
@@ -177,6 +181,12 @@ class LocalStorytellerRepository {
           const LocalStorytellersCompanion(syncStatus: Value('uploading')),
         );
     return rows > 0;
+  }
+
+  Future<void> putBack(LocalStoryteller row) async {
+    await (_db.update(_db.localStorytellers)
+          ..where((tbl) => tbl.id.equals(row.id)))
+        .write(LocalStorytellersCompanion(syncStatus: Value(row.syncStatus)));
   }
 
   Future<void> markUploaded(String localId, String serverId) async {

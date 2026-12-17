@@ -171,10 +171,18 @@ void main() {
         ),
         joinedAudioExporterProvider.overrideWithValue((request) {
           joinRequest = request;
-          return exportJoinedKeptRanges(request, runner: joinRunner);
+          return exportJoinedKeptRanges(
+            request,
+            runner: joinRunner,
+            readFormat: readSystemAudioFormat,
+          );
         }),
         localSegmentExporterProvider.overrideWithValue(
-          (request) => exportLocalSegments(request, runner: runSystemFFmpeg),
+          (request) => exportLocalSegments(
+            request,
+            runner: runSystemFFmpeg,
+            readFormat: readSystemAudioFormat,
+          ),
         ),
       ],
     );

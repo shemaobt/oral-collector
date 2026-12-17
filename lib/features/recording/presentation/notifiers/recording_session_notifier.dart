@@ -98,6 +98,10 @@ final recordingForegroundServiceProvider = Provider<RecordingForegroundService>(
 /// `kIsWeb` is always false.
 final isWebPlatformProvider = Provider<bool>((_) => kIsWeb);
 
+final webStopwatchProvider = Provider<Stopwatch Function()>(
+  (_) => Stopwatch.new,
+);
+
 final leaveWarningProvider = Provider<void Function(bool)>(
   (_) => setLeaveWarning,
 );
@@ -147,6 +151,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   /// estarem escritos.
   String? _webSessionId;
   Timer? _elapsedTimer;
+  Stopwatch? _webStopwatch;
   StreamController<double>? _webAmplitudeController;
   StreamSubscription<Amplitude>? _webAmplitudeSub;
   StreamSubscription<RecordState>? _webStateSub;
@@ -504,25 +509,43 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     return free == null || free >= StorageGuard.kRefuseThresholdBytes;
   }
 
+  Future<bool> askBeforeStart() async {
+    _microphoneBlocked = false;
+    if (ref.read(isWebPlatformProvider)) return _askWeb();
+    final recorder = AudioRecorder();
+    try {
+      _microphoneBlocked = !await recorder.hasPermission();
+    } finally {
+      await recorder.dispose();
+    }
+    return !_microphoneBlocked;
+  }
+
+  Future<bool> _askWeb() async {
+    if (!await _browserCanKeepAudio()) {
+      state = const RecordingState(browserCannotKeepAudio: true);
+      return false;
+    }
+    await _disposeWebRecorder();
+    final recorder = ref.read(webAudioRecorderFactoryProvider)();
+    if (!await recorder.hasPermission()) {
+      await recorder.dispose();
+      state = const RecordingState(microphoneRefused: true);
+      return false;
+    }
+    _webRecorder = recorder;
+    if (state.microphoneRefused) state = const RecordingState();
+    return true;
+  }
+
   Future<bool> _startWeb(
     String genreId,
     String subcategoryId,
     String? projectId,
     AmplitudeMapper mapper,
   ) async {
-    if (!await _browserCanKeepAudio()) {
-      state = const RecordingState(browserCannotKeepAudio: true);
-      return false;
-    }
-
-    await _disposeWebRecorder();
-    final recorder = ref.read(webAudioRecorderFactoryProvider)();
-    final hasPermission = await recorder.hasPermission();
-    if (!hasPermission) {
-      await recorder.dispose();
-      state = const RecordingState(microphoneRefused: true);
-      return false;
-    }
+    if (_webRecorder == null && !await _askWeb()) return false;
+    final recorder = _webRecorder!;
 
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     _webPendingKey = 'web_record_$timestamp';
@@ -557,9 +580,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       path: '',
     );
 
-    _webRecorder = recorder;
-
-    // The elapsed counter is a plain Timer and the waveform is fed by the
+    // The elapsed time is a stopwatch and the waveform is fed by the
     // microphone stream, not by the recorder — both keep looking healthy long
     // after capture has ended. Watching the recorder itself is the only way to
     // tell the person now instead of at stop, when there is nothing left.
@@ -587,6 +608,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       sessionId: sessionId,
     );
 
+    _webStopwatch = ref.read(webStopwatchProvider)()..start();
     _startElapsedTimer();
     return true;
   }
@@ -612,7 +634,8 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       await _segRecorder?.pause();
     }
     _elapsedTimer?.cancel();
-    state = state.copyWith(isPaused: true);
+    _webStopwatch?.stop();
+    state = state.copyWith(isPaused: true, elapsed: _webStopwatch?.elapsed);
     _pushPlatformUpdate();
   }
 
@@ -645,6 +668,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     } else {
       await _segRecorder?.resume();
     }
+    _webStopwatch?.start();
     _startElapsedTimer();
     state = state.copyWith(isPaused: false);
     _pushPlatformUpdate();
@@ -774,7 +798,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       final elapsed = state.elapsed;
 
       if (ref.read(isWebPlatformProvider)) {
-        return await _stopWeb(elapsed);
+        return await _stopWeb();
       }
       return await _stopNative(elapsed);
     } finally {
@@ -920,6 +944,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
         sessionResult.sessionId,
         filePath: result.filePath,
         durationSeconds: result.durationSeconds,
+        joined: sessionResult.segmentPaths,
       );
       if (head != null) {
         await _dropSourcesOf(result, [head, ...sessionResult.segmentPaths]);
@@ -1031,10 +1056,8 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     );
   }
 
-  Future<RecordingResult?> _stopWeb(
-    Duration fallbackElapsed, {
-    bool discarding = false,
-  }) async {
+  Future<RecordingResult?> _stopWeb({bool discarding = false}) async {
+    final elapsed = _webStopwatch?.elapsed ?? Duration.zero;
     final recorder = _webRecorder;
     final pendingKey = _webPendingKey;
     final sessionId = _webSessionId;
@@ -1110,7 +1133,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
       return null;
     }
 
-    final durationSeconds = fallbackElapsed.inMilliseconds / 1000.0;
+    final durationSeconds = elapsed.inMilliseconds / 1000.0;
     if (sessionId != null) {
       // Os bytes já estão no armazenamento; só agora a linha aponta para eles,
       // na mesma ordem que o aparelho segue (ENG-420). No navegador a âncora é
@@ -1311,7 +1334,7 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
     Discarded? trashed;
 
     if (ref.read(isWebPlatformProvider)) {
-      final kept = await _stopWeb(state.elapsed, discarding: true);
+      final kept = await _stopWeb(discarding: true);
       if (kept?.sessionId case final sessionId?) {
         await ref
             .read(recordingSessionRepositoryProvider)
@@ -1385,12 +1408,10 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
 
   void _startElapsedTimer() {
     _elapsedTimer?.cancel();
-    final countsElapsed = ref.read(isWebPlatformProvider);
     _elapsedTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (countsElapsed) {
-        state = state.copyWith(
-          elapsed: state.elapsed + const Duration(seconds: 1),
-        );
+      final stopwatch = _webStopwatch;
+      if (stopwatch != null) {
+        state = state.copyWith(elapsed: stopwatch.elapsed);
       }
       _pushPlatformUpdate();
     });

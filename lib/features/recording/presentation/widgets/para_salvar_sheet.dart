@@ -24,6 +24,7 @@ import '../../../project/presentation/notifiers/project_notifier.dart';
 import '../../data/services/recovery_coordinator.dart';
 import '../notifiers/interrupted_sessions_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
+import '../notifiers/recording_session_state.dart';
 import 'finish_recording_first.dart';
 import 'para_salvar_row.dart';
 import 'undo_discard.dart';
@@ -79,7 +80,20 @@ class _ParaSalvarSheetState extends ConsumerState<ParaSalvarSheet> {
   Future<void> _save(InterruptedSession session) async {
     final project = ref.read(keptProjectProvider(session.projectId));
     if (project != null && refusedWhileRecording(context, ref)) return;
-    final result = await _sessions.save(session.sessionId);
+    final l10n = AppLocalizations.of(context);
+    final notice = quickNoticeOf(context);
+    final RecordingResult? result;
+    try {
+      result = await _sessions.save(session.sessionId);
+    } on SaveFailed catch (failed) {
+      notice.show(
+        failed.noSpace
+            ? l10n.paraSalvar_noSpace
+            : l10n.projectSettings_saveFailed,
+        tone: QuickNoticeTone.failed,
+      );
+      return;
+    }
     if (!mounted || result == null || _gone.contains(session.sessionId)) {
       return;
     }

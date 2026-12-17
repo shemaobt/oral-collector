@@ -90,6 +90,11 @@ Path: @/lib/shared/widgets
 - [recording_clock.dart](recording_clock.dart) is the recording time in brush
   numbers (`formatClock`, hours only from one hour on), `count` colour, `secondary`
   when `paused`, `height` 72 unless asked. It is `tabular`.
+- [recording_countdown.dart](recording_countdown.dart) is the 3, 2, 1 before a
+  recording: a full-screen plain background with only the number, one second
+  each, growing in; `onStart` runs when the 1 ends and the number rises as it
+  does, and the screen stays until its answer, then `onGone`. With less motion
+  the numbers change with no animation and the time is the same.
 - [sound_strokes.dart](sound_strokes.dart) paints the kit's strokes of sound
   in `color` behind its `child` (a disc of `diameter`) while `sounding`: a box
   138% of the disc, centred, under the child, no taps, no semantics, still. Not
@@ -209,6 +214,11 @@ Path: @/lib/shared/widgets
   same shape shifted by `shadowOffset` (default 3 right, 4 down; 2 and 3 for
   small pieces), no blur, in physical directions so RTL does not flip it. Colours
   come from the caller; only pressable pieces pass a shadow.
+- [screen_tip.dart](screen_tip.dart) wraps the control it points at: while
+  `due`, and only with the control whole on screen and nothing on top of its
+  page, it opens over the whole app a dark ground with an opening around the
+  control, a pulsing outline and a balloon. The button, a tap outside the
+  balloon and the system back close it and call `onClosed`.
 - [app_rule.dart](app_rule.dart) is the kit's 1 px rule in the border colour,
   full width; it separates rows inside a sheet or card.
 - `RoundButtonSize.player` (`DiscSize.player`) is a disc of 52, for the play
@@ -444,6 +454,10 @@ Path: @/lib/shared/widgets
   `base` rising `rise`, leaves in `fast` in place, and scrolls if it overflows. **`showAppDialog`** gives the
   same ground and motion to a child the caller builds (an `AlertDialog`); every
   question opens through one of the two.
+  **`showAppCrestedQuestion`** opens the same question with an `AppDisc` crest
+  half over its top edge and its title and line centred, the caller's buttons
+  stacked across its width.
+- **`AppCover`** ([app_cover.dart](app_cover.dart)) covers the whole app on the page's ground, edge to edge: nothing under it takes a touch or reaches a screen reader. Its child sits in the middle, 32 from the sides inside the safe area, and scrolls if it overflows.
 
 - **`ProgressBeads`** ([progress_beads.dart](progress_beads.dart)) shows an
   upload as ten hand-cut beads in a 140 × 10 strip, one every 14, whole beads

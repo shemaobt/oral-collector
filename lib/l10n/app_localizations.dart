@@ -5102,6 +5102,12 @@ abstract class AppLocalizations {
   /// **'{day}, {time}'**
   String paraSalvar_when(String day, String time);
 
+  /// Shown over the «Para salvar» sheet when saving a kept recording failed because the device has too little free space for the join.
+  ///
+  /// In en, this message translates to:
+  /// **'No space on the device. Free up space and try again.'**
+  String get paraSalvar_noSpace;
+
   /// No description provided for @paraSalvar_title.
   ///
   /// In en, this message translates to:
@@ -5299,6 +5305,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Details'**
   String get recording_fichaSign;
+
+  /// No description provided for @updateNotice_title.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a new version'**
+  String get updateNotice_title;
+
+  /// No description provided for @updateNotice_message.
+  ///
+  /// In en, this message translates to:
+  /// **'It is already in the store. Your recordings stay here.'**
+  String get updateNotice_message;
+
+  /// No description provided for @updateNotice_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNotice_update;
+
+  /// No description provided for @forcedUpdate_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to continue'**
+  String get forcedUpdate_title;
+
+  /// No description provided for @forcedUpdate_message.
+  ///
+  /// In en, this message translates to:
+  /// **'This version no longer works. Your recordings stay here.'**
+  String get forcedUpdate_message;
+
+  /// No description provided for @tips_homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record here'**
+  String get tips_homeTitle;
+
+  /// No description provided for @tips_homeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the microphone. Recording starts after the 3, 2, 1.'**
+  String get tips_homeMessage;
+
+  /// No description provided for @tips_recordingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left to do'**
+  String get tips_recordingsTitle;
+
+  /// No description provided for @tips_recordingsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“Missing something” holds the recordings that still need you.'**
+  String get tips_recordingsMessage;
+
+  /// No description provided for @tips_recordingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen from anywhere'**
+  String get tips_recordingTitle;
+
+  /// No description provided for @tips_recordingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the wave and the audio goes on from there.'**
+  String get tips_recordingMessage;
+
+  /// No description provided for @tips_showAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the tips again'**
+  String get tips_showAgain;
 }
 
 class _AppLocalizationsDelegate

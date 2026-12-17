@@ -3230,6 +3230,10 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'Hakuna nafasi kwenye kifaa. Futa vitu ili upate nafasi, kisha ujaribu tena.';
+
+  @override
   String get paraSalvar_title => 'Za kuhifadhi';
 
   @override
@@ -3357,4 +3361,45 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'Maelezo';
+
+  @override
+  String get updateNotice_title => 'Kuna toleo jipya';
+
+  @override
+  String get updateNotice_message =>
+      'Tayari liko dukani. Rekodi zako zinabaki hapa.';
+
+  @override
+  String get updateNotice_update => 'Sasisha';
+
+  @override
+  String get forcedUpdate_title => 'Sasisha ili kuendelea';
+
+  @override
+  String get forcedUpdate_message =>
+      'Toleo hili halifanyi kazi tena. Rekodi zako zinabaki hapa.';
+
+  @override
+  String get tips_homeTitle => 'Rekodi hapa';
+
+  @override
+  String get tips_homeMessage =>
+      'Gusa maikrofoni. Kurekodi kunaanza baada ya 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'Yaliyobaki kufanya';
+
+  @override
+  String get tips_recordingsMessage =>
+      'Katika “Kinakosekana” kuna rekodi ambazo bado zinakuhitaji.';
+
+  @override
+  String get tips_recordingTitle => 'Sikiliza kutoka popote';
+
+  @override
+  String get tips_recordingMessage =>
+      'Gusa wimbi na sauti itaendelea kutoka hapo.';
+
+  @override
+  String get tips_showAgain => 'Ona vidokezo tena';
 }

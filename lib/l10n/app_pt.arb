@@ -922,6 +922,7 @@
   "paraSalvar_mostRecent": "a mais recente",
   "paraSalvar_continue": "Continuar gravando",
   "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_noSpace": "Sem espaço no aparelho. Libere espaço e tente de novo.",
   "paraSalvar_title": "Para salvar",
   "paraSalvar_sentence": "Ficam guardadas neste aparelho até você dizer quem contou.",
   "paraSalvar_sentenceWeb": "Ficam guardadas neste navegador até você dizer quem contou.",
@@ -954,5 +955,17 @@
   "recording_needRemoveSecondary": "Tirar a outra",
   "recording_needEditAgain": "Editar de novo",
   "recording_fichaIncomplete": "Ficha incompleta",
-  "recording_fichaSign": "Ficha"
+  "recording_fichaSign": "Ficha",
+  "updateNotice_title": "Há uma versão nova",
+  "updateNotice_message": "Ela já está na loja. Suas gravações continuam aqui.",
+  "updateNotice_update": "Atualizar",
+  "forcedUpdate_title": "Atualize para continuar",
+  "forcedUpdate_message": "Esta versão não funciona mais. Suas gravações continuam aqui.",
+  "tips_homeTitle": "Grave por aqui",
+  "tips_homeMessage": "Toque no microfone. A gravação começa depois do 3, 2, 1.",
+  "tips_recordingsTitle": "O que falta fazer",
+  "tips_recordingsMessage": "Em «Falta algo» estão as gravações que ainda precisam de você.",
+  "tips_recordingTitle": "Ouça de qualquer ponto",
+  "tips_recordingMessage": "Toque na onda e o áudio continua dali.",
+  "tips_showAgain": "Ver as dicas de novo"
 }

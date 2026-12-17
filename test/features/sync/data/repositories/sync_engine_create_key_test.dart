@@ -19,6 +19,7 @@ import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart'
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../support/failing_preferences.dart';
 import '../../../../support/sync_engine_api.dart';
 
 class MockConnectivity extends Mock implements ConnectivityService {}
@@ -26,14 +27,27 @@ class MockConnectivity extends Mock implements ConnectivityService {}
 class MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
 class _KeepingServer {
-  _KeepingServer({this.loseAnswerOfCreate, this.answerFirstCreate});
+  _KeepingServer({
+    this.loseAnswerOfCreate,
+    this.answerFirstCreate,
+    this.neverGetsFirstCreate = false,
+  });
 
+  final bool neverGetsFirstCreate;
+
+  var deletesRefused = false;
+  final createBodies = <Map<String, dynamic>>[];
+  int? getAnswers;
+  var conflictOnReplay = false;
+  Future<void> Function()? onListing;
+  var gets = 0;
   final int? loseAnswerOfCreate;
   final Future<void>? answerFirstCreate;
   final firstCreateArrived = Completer<void>();
   final recordings = <Map<String, dynamic>>[];
   final uploads = <(String, int)>[];
   var _creates = 0;
+  var _made = 0;
 
   Map<String, dynamic>? _byId(String id) =>
       recordings.where((r) => r['id'] == id).firstOrNull;
@@ -52,9 +66,13 @@ class _KeepingServer {
         : jsonDecode(request.body) as Map<String, dynamic>;
     if (request.method == 'POST' && path == '/api/oc/recordings') {
       _creates++;
+      createBodies.add(body);
       if (_creates == 1 && answerFirstCreate != null) {
         firstCreateArrived.complete();
         await answerFirstCreate;
+        if (neverGetsFirstCreate) {
+          throw http.ClientException('connection closed');
+        }
       }
       final key = body['client_key'];
       final sent = recordings
@@ -63,10 +81,11 @@ class _KeepingServer {
                 key != null && r['client_key'] == key && r['gcs_url'] == null,
           )
           .firstOrNull;
+      if (sent != null && conflictOnReplay) return _json({}, 409);
       if (sent != null) return _json(sent, 200);
       final made = {
         ...body,
-        'id': 'srv-${recordings.length + 1}',
+        'id': 'srv-${++_made}',
         'user_id': 'user-a',
         'upload_status': 'local',
         'cleaning_status': 'pending',
@@ -83,6 +102,10 @@ class _KeepingServer {
         'content_type': 'audio/mp4',
       }, 200);
     }
+    if (request.method == 'GET' && path == '/api/oc/recordings') {
+      await onListing?.call();
+      return _json(recordings, 200);
+    }
     final confirmed = RegExp(
       r'^/api/oc/recordings/([^/]+)/confirm-upload$',
     ).firstMatch(path);
@@ -97,12 +120,39 @@ class _KeepingServer {
       return _json({'gcs_url': held['gcs_url']}, 200);
     }
     final edited = RegExp(r'^/api/oc/recordings/([^/]+)$').firstMatch(path);
+    if (request.method == 'GET' && edited != null) {
+      gets++;
+      if (getAnswers case final status?) return http.Response('', status);
+      final held = _byId(edited.group(1)!);
+      return held == null ? http.Response('', 404) : _json(held, 200);
+    }
+    if (request.method == 'DELETE' && edited != null) {
+      if (deletesRefused) throw http.ClientException('connection closed');
+      recordings.removeWhere((r) => r['id'] == edited.group(1));
+      return http.Response('', 204);
+    }
     if (request.method == 'PATCH' && edited != null) {
       final held = _byId(edited.group(1)!)!..addAll(body);
       return _json(held, 200);
     }
     return http.Response('Not Found', 404);
   });
+}
+
+class _DeletingOnLookup extends LocalRecordingRepository {
+  _DeletingOnLookup(super.db, this.onFirstLookup);
+
+  final Future<void> Function() onFirstLookup;
+  var _done = false;
+
+  @override
+  Future<LocalRecording?> getRecordingByServerId(String serverId) async {
+    if (!_done) {
+      _done = true;
+      await onFirstLookup();
+    }
+    return super.getRecordingByServerId(serverId);
+  }
 }
 
 void main() {
@@ -113,8 +163,12 @@ void main() {
   late MockConnectivity connectivity;
   late MockSecureStorage storage;
   late Directory tempDir;
+  var clock = DateTime(2026, 11, 18, 12);
+  var signedInNow = 'user-a';
 
   setUp(() {
+    clock = DateTime(2026, 11, 18, 12);
+    signedInNow = 'user-a';
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     recordingRepo = LocalRecordingRepository(db);
@@ -134,18 +188,23 @@ void main() {
     await db.close();
   });
 
-  SyncEngineImpl engineOver(_KeepingServer server) {
+  SyncEngineImpl engineOver(
+    _KeepingServer server, {
+    LocalRecordingRepository? repo,
+    String? signedIn,
+  }) {
     final authClient = AuthenticatedClient(
       client: server.client,
       storage: storage,
     );
     return SyncEngineImpl(
-      recordingRepo: recordingRepo,
+      recordingRepo: repo ?? recordingRepo,
       storytellerRepo: LocalStorytellerRepository(db),
       connectivity: connectivity,
       client: authClient,
       recordingApi: apiRepoFor(authClient),
-      signedInUserId: () => 'user-a',
+      signedInUserId: () => signedIn ?? signedInNow,
+      now: () => clock,
     );
   }
 
@@ -373,5 +432,375 @@ void main() {
     final row = await recordingRepo.getRecordingById('rec-1');
     expect((row!.uploadStatus, row.retryCount), ('local', 0));
     server.client.close();
+  });
+
+  group('a recording deleted while its create is on the wire', () {
+    Future<(_KeepingServer, SyncEngineImpl, LocalRecording)> deletedOnTheWire({
+      required bool alreadyHasAudio,
+      bool signedOutMeanwhile = false,
+    }) async {
+      await recordingRepo.insertRecording(
+        recording('rec-1', 'Ruth at the well'),
+      );
+      final answer = Completer<void>();
+      final server = _KeepingServer(answerFirstCreate: answer.future);
+      final engine = engineOver(server);
+      final draining = engine.processQueue();
+      await server.firstCreateArrived.future;
+      final held = (await recordingRepo.getRecordingById('rec-1'))!;
+      engine.stopUpload('rec-1');
+      await recordingRepo.deleteRecording('rec-1');
+      if (signedOutMeanwhile) signedInNow = 'user-b';
+      answer.complete();
+      await draining;
+      if (alreadyHasAudio) {
+        server.recordings.single['gcs_url'] = 'https://example/srv-1';
+        server.recordings.single['upload_status'] = 'uploaded';
+      }
+      return (server, engine, held);
+    }
+
+    const undoWindow = Duration(minutes: 1);
+
+    test('leaves nothing on the server once «Desfazer» can no longer be '
+        'tapped', () async {
+      final (server, engine, _) = await deletedOnTheWire(
+        alreadyHasAudio: false,
+      );
+
+      clock = clock.add(undoWindow);
+      await engine.processQueue();
+
+      expect(server.recordings, isEmpty);
+      server.client.close();
+    });
+
+    test(
+      'is not removed from the server while «Desfazer» can be tapped',
+      () async {
+        final (server, engine, _) = await deletedOnTheWire(
+          alreadyHasAudio: false,
+        );
+
+        clock = clock.add(const Duration(seconds: 5));
+        await engine.processQueue();
+
+        expect(server.recordings.map((r) => r['id']), ['srv-1']);
+        server.client.close();
+      },
+    );
+
+    test('and brought back is sent once, with its audio', () async {
+      final (server, engine, held) = await deletedOnTheWire(
+        alreadyHasAudio: false,
+      );
+      await recordingRepo.insertRecording(
+        held.copyWith(uploadStatus: 'local').toCompanion(false),
+      );
+
+      clock = clock.add(undoWindow);
+      await engine.processQueue();
+
+      expect(server.recordings.map((r) => (r['id'], r['gcs_url'])), [
+        ('srv-1', 'https://example/srv-1'),
+      ]);
+      server.client.close();
+    });
+
+    test(
+      "is not removed from the server when it is another person's",
+      () async {
+        final (server, engine, _) = await deletedOnTheWire(
+          alreadyHasAudio: false,
+        );
+        server.recordings.single['user_id'] = 'user-b';
+
+        clock = clock.add(undoWindow);
+        await engine.processQueue();
+
+        expect(server.recordings.map((r) => r['id']), ['srv-1']);
+        server.client.close();
+      },
+    );
+
+    test('is removed too when it was deleted after the server handed back '
+        'the entry it already held', () async {
+      await recordingRepo.insertRecording(
+        recording('rec-1', 'Ruth at the well'),
+      );
+      final server = _KeepingServer(loseAnswerOfCreate: 1);
+      await engineOver(server).processQueue();
+      await pastItsBackoff('rec-1');
+      late final SyncEngineImpl engine;
+      final deletingRepo = _DeletingOnLookup(db, () async {
+        engine.stopUpload('rec-1');
+        await recordingRepo.deleteRecording('rec-1');
+      });
+      engine = engineOver(server, repo: deletingRepo);
+      await engine.processQueue();
+      expect(server.recordings, hasLength(1));
+
+      clock = clock.add(undoWindow);
+      await engine.processQueue();
+
+      expect(server.recordings, isEmpty);
+      server.client.close();
+    });
+
+    test('is removed too when it was deleted while the server was asked for '
+        'the entry that holds the title', () async {
+      await recordingRepo.insertRecording(
+        recording('rec-1', 'Ruth at the well'),
+      );
+      final server = _KeepingServer(loseAnswerOfCreate: 1);
+      await engineOver(server).processQueue();
+      await pastItsBackoff('rec-1');
+      server.conflictOnReplay = true;
+      final engine = engineOver(server);
+      server.onListing = () async {
+        server.onListing = null;
+        engine.stopUpload('rec-1');
+        await recordingRepo.deleteRecording('rec-1');
+      };
+      await engine.processQueue();
+      expect(server.recordings, hasLength(1));
+
+      clock = clock.add(undoWindow);
+      await engine.processQueue();
+
+      expect(server.recordings, isEmpty);
+      server.client.close();
+    });
+
+    test('is let go once the server says the entry is gone', () async {
+      final (server, engine, _) = await deletedOnTheWire(
+        alreadyHasAudio: false,
+      );
+      server.recordings.clear();
+      clock = clock.add(undoWindow);
+      await engine.processQueue();
+      final asked = server.gets;
+
+      await engine.processQueue();
+
+      expect(server.gets, asked);
+      server.client.close();
+    });
+
+    test(
+      'is kept when the server refuses to say whether it is still there',
+      () async {
+        final (server, engine, _) = await deletedOnTheWire(
+          alreadyHasAudio: false,
+        );
+        server.getAnswers = 422;
+        clock = clock.add(undoWindow);
+        await engine.processQueue();
+
+        server.getAnswers = null;
+        await engine.processQueue();
+
+        expect(server.recordings, isEmpty);
+        server.client.close();
+      },
+    );
+
+    test(
+      "is kept for the person who sent it while someone else is signed in",
+      () async {
+        final (server, engine, _) = await deletedOnTheWire(
+          alreadyHasAudio: false,
+        );
+        clock = clock.add(undoWindow);
+        server.getAnswers = 404;
+        await engineOver(server, signedIn: 'user-b').processQueue();
+        server.getAnswers = null;
+
+        await engine.processQueue();
+
+        expect(server.recordings, isEmpty);
+        server.client.close();
+      },
+    );
+
+    test('is kept for the person who sent it when they signed out while it '
+        'was on the wire', () async {
+      final (server, engine, _) = await deletedOnTheWire(
+        alreadyHasAudio: false,
+        signedOutMeanwhile: true,
+      );
+      clock = clock.add(undoWindow);
+      server.getAnswers = 404;
+      await engine.processQueue();
+      server.getAnswers = null;
+      signedInNow = 'user-a';
+
+      await engine.processQueue();
+
+      expect(server.recordings, isEmpty);
+      server.client.close();
+    });
+
+    test('is removed in a later round, also after a restart, when the '
+        'connection fell first', () async {
+      final (server, engine, _) = await deletedOnTheWire(
+        alreadyHasAudio: false,
+      );
+      server.deletesRefused = true;
+      clock = clock.add(undoWindow);
+      await engine.processQueue();
+      expect(server.recordings, hasLength(1));
+
+      server.deletesRefused = false;
+      await engineOver(server).processQueue();
+
+      expect(server.recordings, isEmpty);
+      server.client.close();
+    });
+
+    test('is not removed from the server when the entry already has its '
+        'audio', () async {
+      final (server, engine, _) = await deletedOnTheWire(alreadyHasAudio: true);
+
+      clock = clock.add(undoWindow);
+      await engine.processQueue();
+
+      expect(server.recordings.map((r) => r['id']), ['srv-1']);
+      server.client.close();
+    });
+  });
+
+  group('a recording deleted while its create is on the wire, answer lost', () {
+    const undoWindow = Duration(minutes: 1);
+
+    Future<(_KeepingServer, LocalRecording)> deletedAndAnswerLost({
+      bool serverGetsIt = true,
+    }) async {
+      await recordingRepo.insertRecording(
+        recording('rec-1', 'Ruth at the well'),
+      );
+      final answer = Completer<void>();
+      final server = _KeepingServer(
+        answerFirstCreate: answer.future,
+        loseAnswerOfCreate: 1,
+        neverGetsFirstCreate: !serverGetsIt,
+      );
+      final engine = engineOver(server);
+      final draining = engine.processQueue();
+      await server.firstCreateArrived.future;
+      final held = (await recordingRepo.getRecordingById('rec-1'))!;
+      engine.stopUpload('rec-1');
+      await recordingRepo.deleteRecording('rec-1');
+      answer.complete();
+      await draining;
+      return (server, held);
+    }
+
+    test('leaves nothing on the server once «Desfazer» can no longer be '
+        'tapped', () async {
+      final (server, _) = await deletedAndAnswerLost();
+      expect(server.recordings, hasLength(1));
+
+      clock = clock.add(undoWindow);
+      await engineOver(server).processQueue();
+
+      expect(server.recordings, isEmpty);
+      server.client.close();
+    });
+
+    test(
+      'is not removed from the server while «Desfazer» can be tapped',
+      () async {
+        final (server, _) = await deletedAndAnswerLost();
+
+        clock = clock.add(const Duration(seconds: 5));
+        await engineOver(server).processQueue();
+
+        expect(server.recordings, hasLength(1));
+        server.client.close();
+      },
+    );
+
+    test('and brought back is sent once, with its audio', () async {
+      final (server, held) = await deletedAndAnswerLost();
+      await recordingRepo.insertRecording(
+        held.copyWith(uploadStatus: 'local').toCompanion(false),
+      );
+
+      clock = clock.add(undoWindow);
+      await engineOver(server).processQueue();
+      await pastItsBackoff('rec-1');
+      await engineOver(server).processQueue();
+
+      expect(server.recordings.map((r) => (r['id'], r['gcs_url'])), [
+        ('srv-1', 'https://example/srv-1'),
+      ]);
+      server.client.close();
+    });
+
+    test('is asked for again without its title', () async {
+      final (server, _) = await deletedAndAnswerLost();
+
+      clock = clock.add(undoWindow);
+      await engineOver(server).processQueue();
+
+      expect(server.createBodies, hasLength(2));
+      expect(server.createBodies.last, isNot(contains('title')));
+      expect(server.createBodies.last['client_key'], 'rec-1');
+      server.client.close();
+    });
+
+    test('is not asked for again while someone else is signed in', () async {
+      final (server, _) = await deletedAndAnswerLost();
+
+      clock = clock.add(undoWindow);
+      await engineOver(server, signedIn: 'user-b').processQueue();
+
+      expect(server.createBodies, hasLength(1));
+      server.client.close();
+    });
+
+    test('is still removed when deleted again before it was sent', () async {
+      final (server, held) = await deletedAndAnswerLost();
+      await recordingRepo.insertRecording(
+        held.copyWith(uploadStatus: 'local').toCompanion(false),
+      );
+      when(() => connectivity.isOnWifi).thenAnswer((_) async => false);
+      clock = clock.add(undoWindow);
+      await engineOver(server).processQueue(wifiOnly: true);
+      await recordingRepo.deleteRecording('rec-1');
+
+      await engineOver(server).processQueue();
+
+      expect(server.recordings, isEmpty);
+      server.client.close();
+    });
+
+    test('failing to save it does not stop the queue', () async {
+      final heal = FailingPreferences.install(unreadable: true);
+      final (server, _) = await deletedAndAnswerLost();
+      heal();
+      await recordingRepo.insertRecording(recording('rec-2', 'Naomi returns'));
+
+      await engineOver(server).processQueue();
+
+      final row = await recordingRepo.getRecordingById('rec-2');
+      expect(row!.uploadStatus, 'uploaded');
+      server.client.close();
+    });
+
+    test(
+      'leaves nothing on the server when it never got the creation',
+      () async {
+        final (server, _) = await deletedAndAnswerLost(serverGetsIt: false);
+        expect(server.recordings, isEmpty);
+
+        clock = clock.add(undoWindow);
+        await engineOver(server).processQueue();
+
+        expect(server.recordings, isEmpty);
+        server.client.close();
+      },
+    );
   });
 }

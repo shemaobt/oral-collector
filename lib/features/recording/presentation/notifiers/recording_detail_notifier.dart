@@ -19,6 +19,7 @@ import '../../../project/presentation/notifiers/stats_notifier.dart';
 import '../../../storyteller/data/providers.dart' as storyteller_providers;
 import '../../../storyteller/domain/entities/storyteller.dart';
 import '../../../sync/data/pending_metadata_request.dart';
+import '../../../sync/data/providers.dart' as sync_providers;
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/recording_heal_companion.dart';
@@ -185,6 +186,7 @@ class RecordingDetailNotifier
     try {
       LocalRecording? recording;
       var deletedOnServer = false;
+      var heldOnPhone = false;
       final isOnline = ref.read(syncNotifierProvider).isOnline;
       final viewer = ref.read(authNotifierProvider).currentUser?.id;
 
@@ -198,6 +200,7 @@ class RecordingDetailNotifier
         if (_disposed) return;
         recording ??= seen(await _localRepo.getRecordingByServerId(arg));
         if (_disposed) return;
+        heldOnPhone = recording != null;
 
         final current = recording;
         if (isOnline &&
@@ -209,6 +212,7 @@ class RecordingDetailNotifier
           if (!_needsUserRefresh(current)) {
             state = state.copyWith(
               recording: entityShownTo(current, viewer),
+              heldOnPhone: true,
               isLoading: false,
               isRefreshing: true,
             );
@@ -219,7 +223,7 @@ class RecordingDetailNotifier
           deletedOnServer = healed.deletedOnServer;
         }
 
-        if (isOnline && recording == null && !deletedOnServer) {
+        if (recording == null && !deletedOnServer) {
           try {
             (:recording, :deletedOnServer) = await _askServer();
             if (_disposed) return;
@@ -227,12 +231,11 @@ class RecordingDetailNotifier
         }
       }
 
-      final entity = recording == null
-          ? null
-          : entityShownTo(recording, viewer);
+      final entity = _toShow(recording, deletedOnServer, viewer);
       state = state.copyWith(
         recording: entity,
         clearRecording: entity == null,
+        heldOnPhone: heldOnPhone,
         isLoading: false,
         isRefreshing: false,
         isGone: entity == null && deletedOnServer,
@@ -255,6 +258,15 @@ class RecordingDetailNotifier
       if (_disposed) return;
       state = state.copyWith(isLoading: false, isRefreshing: false);
     }
+  }
+
+  LocalRecordingEntity? _toShow(
+    LocalRecording? answer,
+    bool deletedOnServer,
+    String? viewer,
+  ) {
+    if (answer != null) return entityShownTo(answer, viewer);
+    return deletedOnServer ? null : state.recording;
   }
 
   Future<({LocalRecording? recording, bool deletedOnServer})>
@@ -436,6 +448,16 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> _tellStoryteller(
     LocalRecordingEntity recording,
     String? storytellerId,
+  ) => _whileAlive(
+    () => _oneSender(
+      recording.id,
+      () => _writeStoryteller(recording, storytellerId),
+    ),
+  );
+
+  Future<RecordingMutationResult> _writeStoryteller(
+    LocalRecordingEntity recording,
+    String? storytellerId,
   ) async {
     // The same gate as the other mutations: a recording the server has never
     // seen owes it nothing — the storyteller rides along on the upload's create
@@ -443,14 +465,26 @@ class RecordingDetailNotifier
     final hasServerId =
         recording.serverId != null && recording.serverId!.isNotEmpty;
 
+    final sendable = storytellerId == null
+        ? null
+        : await ref
+              .read(storyteller_providers.localStorytellerRepositoryProvider)
+              .sendableId(storytellerId);
+    final unsent = storytellerId != null && sendable == null;
+    final waitsForStoryteller = unsent && hasServerId;
+    final heldBack = waitsForStoryteller && !await _canSendNow();
+    if (waitsForStoryteller && await _isServerOnly(recording.id)) {
+      return RecordingMutationResult.failed;
+    }
+
     List<ReviewFlag>? serverFlags;
     var localOnly = false;
-    if (kIsWeb || hasServerId) {
+    if ((kIsWeb || hasServerId) && !unsent) {
       final write = await _pushMetadata(
         recording.serverId ?? recording.id,
         // An empty id asks for "no storyteller"; a null would be omitted and
         // leave the server's copy standing.
-        UpdateRecordingRequest(storytellerId: storytellerId ?? ''),
+        UpdateRecordingRequest(storytellerId: sendable ?? ''),
       );
       final refusal = _refusal(write.status);
       if (refusal != null) return refusal;
@@ -461,14 +495,14 @@ class RecordingDetailNotifier
         return RecordingMutationResult.failed;
       }
     }
-    final saved = localOnly
+    final saved = localOnly || heldBack
         ? RecordingMutationResult.savedLocallyOnly
         : RecordingMutationResult.success;
 
     if (!kIsWeb) {
       await _localRepo.setStoryteller(
         recording.id,
-        storytellerId: storytellerId,
+        storytellerId: sendable ?? storytellerId,
       );
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
@@ -476,15 +510,34 @@ class RecordingDetailNotifier
       if (hasServerId) {
         await _settleOutbox(recording.id, const {
           PendingMetadataField.storyteller,
-        }, owed: localOnly);
+        }, owed: localOnly || waitsForStoryteller);
         if (_disposed) return saved;
       }
+    }
+    if (waitsForStoryteller && !heldBack) {
+      unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
     }
     await load();
     return saved;
   }
 
   Future<RecordingMutationResult> saveDetails(
+    LocalRecordingEntity recording, {
+    required String title,
+    required String description,
+    Storyteller? storyteller,
+    Set<PendingMetadataField>? tried,
+  }) => _whileAlive(
+    () => _saveDetails(
+      recording,
+      title: title,
+      description: description,
+      storyteller: storyteller,
+      tried: tried,
+    ),
+  );
+
+  Future<RecordingMutationResult> _saveDetails(
     LocalRecordingEntity recording, {
     required String title,
     required String description,
@@ -513,15 +566,9 @@ class RecordingDetailNotifier
 
     if (titleChanged) {
       try {
-        final titleResult = await saveRecordingTitle(
-          recordingId: recording.id,
-          currentTitle: null,
-          serverId: recording.serverId,
-          newTitle: title,
-          isWeb: kIsWeb,
-          isOnline: isOnline,
-          apiRepo: _apiRepo,
-          localRepo: localRepo,
+        final titleResult = await _oneSender(
+          recording.id,
+          () => _sendTitle(recording, title, isOnline, serverOnly),
         );
         outcomes.add(switch (titleResult) {
           SaveTitleResult.savedLocallyOnly =>
@@ -535,14 +582,6 @@ class RecordingDetailNotifier
         if (_disposed) return saved();
         if (titleResult != SaveTitleResult.noChange &&
             titleResult != SaveTitleResult.emptyRejected) {
-          // The use-case reports `saved` both for a write the server took and
-          // for one that never needed it (no server copy). Settling either way
-          // is right: the second is a no-op on a row that owes nothing, and it
-          // is what clears a title owed from an earlier offline rename.
-          await _settleOutbox(recording.id, const {
-            PendingMetadataField.title,
-          }, owed: titleResult == SaveTitleResult.savedLocallyOnly);
-          if (_disposed) return saved();
           _showTitle(title);
         }
       } on ForbiddenException {
@@ -562,7 +601,10 @@ class RecordingDetailNotifier
           recording.storytellerId,
           tried,
         )) {
-      final result = await setStoryteller(recording, storyteller);
+      final result = await _oneSender(
+        recording.id,
+        () => _writeStoryteller(recording, storyteller.id),
+      );
       outcomes.add(result);
       if (_disposed ||
           result.index >= RecordingMutationResult.forbidden.index ||
@@ -573,15 +615,24 @@ class RecordingDetailNotifier
 
     if (descriptionChanged) {
       try {
-        final descriptionResult = await saveRecordingDescription(
-          recordingId: recording.id,
-          serverId: recording.serverId,
-          description: description,
-          isWeb: kIsWeb,
-          isOnline: ref.read(syncNotifierProvider).isOnline,
-          apiRepo: _apiRepo,
-          localRepo: localRepo,
-        );
+        final descriptionResult = await _oneSender(recording.id, () async {
+          final result = await saveRecordingDescription(
+            recordingId: recording.id,
+            serverId: recording.serverId,
+            description: description,
+            isWeb: kIsWeb,
+            isOnline: ref.read(syncNotifierProvider).isOnline,
+            apiRepo: _apiRepo,
+            localRepo: localRepo,
+          );
+          final localOnly = result == SaveDescriptionResult.savedLocallyOnly;
+          if (!(serverOnly && localOnly)) {
+            await _settleOutbox(recording.id, const {
+              PendingMetadataField.description,
+            }, owed: localOnly);
+          }
+          return result;
+        });
         final descriptionLocalOnly =
             descriptionResult == SaveDescriptionResult.savedLocallyOnly;
         outcomes.add(switch (descriptionResult) {
@@ -594,10 +645,6 @@ class RecordingDetailNotifier
           return RecordingMutationResult.failed;
         }
         if (_disposed) return saved();
-        await _settleOutbox(recording.id, const {
-          PendingMetadataField.description,
-        }, owed: descriptionLocalOnly);
-        if (_disposed) return saved();
       } on ForbiddenException {
         return RecordingMutationResult.forbidden;
       }
@@ -608,13 +655,46 @@ class RecordingDetailNotifier
     );
     if (_disposed) return saved();
 
-    final owed = await _sendOwedDetails(recording.id);
+    final owed = await _oneSender(
+      recording.id,
+      () => _sendOwedDetails(recording.id),
+    );
     if (_disposed) return saved();
     if (titleChanged || descriptionChanged || owed != null) {
       await load();
     }
     if (owed != null) outcomes.add(owed);
     return saved();
+  }
+
+  Future<SaveTitleResult> _sendTitle(
+    LocalRecordingEntity recording,
+    String title,
+    bool isOnline,
+    bool serverOnly,
+  ) async {
+    final result = await saveRecordingTitle(
+      recordingId: recording.id,
+      currentTitle: null,
+      serverId: recording.serverId,
+      newTitle: title,
+      isWeb: kIsWeb,
+      isOnline: isOnline,
+      apiRepo: _apiRepo,
+      localRepo: kIsWeb ? null : _localRepo,
+    );
+    if (result != SaveTitleResult.noChange &&
+        result != SaveTitleResult.emptyRejected &&
+        !(serverOnly && result == SaveTitleResult.savedLocallyOnly)) {
+      // The use-case reports `saved` both for a write the server took and for
+      // one that never needed it (no server copy). Settling either way is
+      // right: the second is a no-op on a row that owes nothing, and it is
+      // what clears a title owed from an earlier offline rename.
+      await _settleOutbox(recording.id, const {
+        PendingMetadataField.title,
+      }, owed: result == SaveTitleResult.savedLocallyOnly);
+    }
+    return result;
   }
 
   bool _changed(
@@ -627,6 +707,15 @@ class RecordingDetailNotifier
         (tried?.contains(field) ?? false) || typed != (opened ?? '').trim();
     if (changed) tried?.add(field);
     return changed;
+  }
+
+  Future<bool> _canSendNow() async {
+    final sync = ref.read(syncNotifierProvider);
+    return sync.isOnline &&
+        (!sync.autoUploadWifiOnly ||
+            await ref
+                .read(sync_providers.connectivityServiceProvider)
+                .isOnWifi);
   }
 
   Future<bool> _isServerOnly(String id) async =>
@@ -675,10 +764,16 @@ class RecordingDetailNotifier
       return RecordingMutationResult.savedLocallyOnly;
     }
     final row = (await _localRepo.getRecordingById(id))!;
+    final (row: sendRow, :fields) = await readyToSend(
+      row,
+      owed,
+      ref.read(storyteller_providers.localStorytellerRepositoryProvider),
+    );
+    if (fields.isEmpty) return null;
     try {
       final outcome = await _apiRepo.updateRecording(
         serverId,
-        buildPendingMetadataRequest(row, owed),
+        buildPendingMetadataRequest(sendRow, fields),
       );
       if (_disposed) return null;
       if (!outcome.success) {
@@ -687,7 +782,7 @@ class RecordingDetailNotifier
       }
       await _localRepo.clearPushedMetadataFields(
         id,
-        owed.difference({PendingMetadataField.audio}),
+        fields.difference({PendingMetadataField.audio}),
         row,
       );
       await _storeReviewFlags(id, outcome.reviewFlags);
@@ -801,6 +896,16 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> _writeCleaningStatus(
     LocalRecordingEntity recording,
     String newStatus,
+  ) => _whileAlive(
+    () => _oneSender(
+      recording.id,
+      () => _saveCleaningStatus(recording, newStatus),
+    ),
+  );
+
+  Future<RecordingMutationResult> _saveCleaningStatus(
+    LocalRecordingEntity recording,
+    String newStatus,
   ) async {
     // `serverId`, not `uploadStatus` — the same gate the other four mutations
     // use. The two agreed only because `markAsUploaded` writes the status and
@@ -874,16 +979,32 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> moveCategory(
     LocalRecordingEntity recording,
     MoveCategoryResult result,
+  ) => _whileAlive(
+    () => _oneSender(recording.id, () => _moveCategory(recording, result)),
+  );
+
+  Future<RecordingMutationResult> _moveCategory(
+    LocalRecordingEntity recording,
+    MoveCategoryResult result,
   ) async {
+    final secondaryChanged = result.clearSecondary
+        ? _hasSecondary(recording)
+        : _secondaryOf(recording) !=
+              (
+                result.secondaryGenreId,
+                result.secondarySubcategoryId,
+                result.secondaryRegisterId,
+              );
+    final changed = secondaryChanged ? result : null;
     final write = await _pushMetadata(
       recording.serverId ?? recording.id,
       UpdateRecordingRequest(
         genreId: result.genreId,
         subcategoryId: result.subcategoryId ?? kUnclassifiedSubcategoryId,
         registerId: result.registerId,
-        secondaryGenreId: result.secondaryGenreId,
-        secondarySubcategoryId: result.secondarySubcategoryId,
-        secondaryRegisterId: result.secondaryRegisterId,
+        secondaryGenreId: changed?.secondaryGenreId,
+        secondarySubcategoryId: changed?.secondarySubcategoryId,
+        secondaryRegisterId: changed?.secondaryRegisterId,
         clearSecondary: result.clearSecondary,
       ),
     );
@@ -907,9 +1028,13 @@ class RecordingDetailNotifier
         subcategoryId: result.subcategoryId,
         registerId: result.registerId,
         clearSecondary: result.clearSecondary,
-        secondaryGenreId: result.secondaryGenreId,
-        secondarySubcategoryId: result.secondarySubcategoryId,
-        secondaryRegisterId: result.secondaryRegisterId,
+        secondary: secondaryChanged
+            ? (
+                genreId: result.secondaryGenreId,
+                subcategoryId: result.secondarySubcategoryId,
+                registerId: result.secondaryRegisterId,
+              )
+            : null,
       );
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
@@ -922,7 +1047,7 @@ class RecordingDetailNotifier
           PendingMetadataField.genre,
           PendingMetadataField.subcategory,
           if (result.registerId != null) PendingMetadataField.register,
-          PendingMetadataField.secondary,
+          if (secondaryChanged) PendingMetadataField.secondary,
         }, owed: localOnly);
         if (_disposed) return saved;
       }
@@ -967,6 +1092,13 @@ class RecordingDetailNotifier
   Future<RecordingMutationResult> classify(
     LocalRecordingEntity recording,
     ClassifyResult result,
+  ) => _whileAlive(
+    () => _oneSender(recording.id, () => _classify(recording, result)),
+  );
+
+  Future<RecordingMutationResult> _classify(
+    LocalRecordingEntity recording,
+    ClassifyResult result,
   ) async {
     final hasServerId =
         recording.serverId != null && recording.serverId!.isNotEmpty;
@@ -976,6 +1108,14 @@ class RecordingDetailNotifier
         result.secondaryRegisterId == null &&
         (recording.secondaryGenreId != null ||
             recording.secondaryRegisterId != null);
+    final secondaryChanged =
+        _secondaryOf(recording) !=
+        (
+          result.secondaryGenreId,
+          result.secondarySubcategoryId,
+          result.secondaryRegisterId,
+        );
+    final changed = secondaryChanged ? result : null;
 
     // The gate stays `hasServerId`, not uploadStatus: a recording the server
     // has never seen owes it nothing, so skipping the call is not a fallback
@@ -989,9 +1129,9 @@ class RecordingDetailNotifier
           genreId: result.genreId,
           subcategoryId: result.subcategoryId ?? kUnclassifiedSubcategoryId,
           registerId: result.registerId,
-          secondaryGenreId: result.secondaryGenreId,
-          secondarySubcategoryId: result.secondarySubcategoryId,
-          secondaryRegisterId: result.secondaryRegisterId,
+          secondaryGenreId: changed?.secondaryGenreId,
+          secondarySubcategoryId: changed?.secondarySubcategoryId,
+          secondaryRegisterId: changed?.secondaryRegisterId,
           clearSecondary: clearSecondary,
         ),
       );
@@ -1017,15 +1157,16 @@ class RecordingDetailNotifier
         secondaryGenreId: result.secondaryGenreId,
         secondarySubcategoryId: result.secondarySubcategoryId,
         secondaryRegisterId: result.secondaryRegisterId,
+        leaveSecondary: !secondaryChanged,
       );
       if (_disposed) return saved;
       await _storeReviewFlags(recording.id, serverFlags);
       if (_disposed) return saved;
-      const classification = {
+      final classification = {
         PendingMetadataField.genre,
         PendingMetadataField.subcategory,
         PendingMetadataField.register,
-        PendingMetadataField.secondary,
+        if (secondaryChanged) PendingMetadataField.secondary,
       };
       if (hasServerId) {
         await _settleOutbox(recording.id, classification, owed: localOnly);
@@ -1055,22 +1196,38 @@ class RecordingDetailNotifier
     return saved;
   }
 
+  Future<T> _whileAlive<T>(Future<T> Function() write) {
+    final alive = ref.keepAlive();
+    return write().whenComplete(alive.close);
+  }
+
+  Future<T> _oneSender<T>(String id, Future<T> Function() send) =>
+      kIsWeb ? send() : _localRepo.sendingMetadataOf(id, send);
+
+  static (String?, String?, String?) _secondaryOf(
+    LocalRecordingEntity recording,
+  ) => (
+    recording.secondaryGenreId,
+    recording.secondarySubcategoryId,
+    recording.secondaryRegisterId,
+  );
+
+  static bool _hasSecondary(LocalRecordingEntity recording) =>
+      _secondaryOf(recording) != (null, null, null);
+
   /// Persists (or clears, when [values] is null) the secondary classification.
   Future<void> _secondaryWrites = Future.value();
 
   Future<RecordingMutationResult> saveSecondary(
     LocalRecordingEntity recording,
     SecondaryValues? values,
-  ) {
-    final alive = ref.keepAlive();
+  ) => _whileAlive(() {
     final write = _secondaryWrites.then(
-      (_) => _writeSecondary(recording, values),
+      (_) => _oneSender(recording.id, () => _writeSecondary(recording, values)),
     );
-    _secondaryWrites = write
-        .then<void>((_) {}, onError: (_) {})
-        .whenComplete(alive.close);
+    _secondaryWrites = write.then<void>((_) {}, onError: (_) {});
     return write;
-  }
+  });
 
   Future<RecordingMutationResult> _writeSecondary(
     LocalRecordingEntity recording,

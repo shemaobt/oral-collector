@@ -119,6 +119,26 @@ void main() {
     });
   });
 
+  group('createProject', () {
+    test('sends its key with the project', () async {
+      when(
+        () => client.post('/api/projects', body: any(named: 'body')),
+      ).thenAnswer(
+        (_) async => http.Response(
+          jsonEncode({'id': 'p-1', 'name': 'A', 'language_id': 'l-1'}),
+          201,
+        ),
+      );
+
+      await repo.createProject(name: 'A', languageId: 'l-1', clientKey: 'k-1');
+
+      final [body] = verify(
+        () => client.post('/api/projects', body: captureAny(named: 'body')),
+      ).captured;
+      expect(body, {'name': 'A', 'language_id': 'l-1', 'client_key': 'k-1'});
+    });
+  });
+
   group('listProjects', () {
     test('returns the parsed list on a 200 array body', () async {
       when(() => client.get('/api/oc/projects')).thenAnswer(

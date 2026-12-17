@@ -2021,6 +2021,126 @@ void main() {
       });
     }
 
+    group('a person change while a create is retried', () {
+      late List<String> underAnother;
+
+      setUp(() {
+        underAnother = [];
+      });
+
+      Future<void> expectWaitsForOwner(
+        String changeAt,
+        http.Response Function(http.Request) refuse,
+      ) async {
+        var created = 0;
+        answer = (request) {
+          if (signedIn != 'A') underAnother.add(request.url.path);
+          if (request.method == 'POST' &&
+              request.url.path == '/api/oc/recordings') {
+            created++;
+            if (created == 1) {
+              if (changeAt == 'POST') signedIn = 'B';
+              return refuse(request);
+            }
+            return http.Response(jsonEncode({'id': 'srv-a'}), 201);
+          }
+          if (request.method == 'GET' && changeAt == 'GET') signedIn = 'B';
+          if (request.method == 'GET') return refuse(request);
+          return http.Response(
+            jsonEncode({'upload_url': 'https://gcs.test/a'}),
+            200,
+          );
+        };
+
+        final before = await repo.getRecordingById('a');
+
+        await engineFor('A').processQueue();
+
+        final a = await repo.getRecordingById('a');
+        expect(created, 1);
+        expect(underAnother, isEmpty);
+        expect(
+          (a!.uploadStatus, a.retryCount, a.lastRetryAt),
+          ('local', 0, before!.lastRetryAt),
+        );
+
+        await engineFor('A').processQueue();
+
+        expect(created, 2);
+        expect((await repo.getRecordingById('a'))!.uploadStatus, 'uploaded');
+      }
+
+      test('a holder found as the person changes is not adopted', () async {
+        await repo.updateRecording(
+          'a',
+          LocalRecordingsCompanion(
+            automaticTitle: const Value('a'),
+            fileSizeBytes: const Value(1),
+            lastRetryAt: Value(DateTime(2024)),
+          ),
+        );
+        answer = (request) {
+          if (signedIn != 'A') underAnother.add(request.url.path);
+          if (request.method == 'POST') return http.Response('{}', 409);
+          signedIn = 'B';
+          return http.Response(
+            jsonEncode([
+              {
+                'id': 'srv-own',
+                'project_id': 'proj-1',
+                'genre_id': 'genre-1',
+                'user_id': 'A',
+                'title': 'a',
+                'duration_seconds': 60.0,
+                'file_size_bytes': 1,
+                'format': 'm4a',
+                'gcs_url': null,
+                'upload_status': 'local',
+                'cleaning_status': 'none',
+                'recorded_at': DateTime(2024).toUtc().toIso8601String(),
+                'review_flags': [],
+              },
+            ]),
+            200,
+          );
+        };
+
+        await engineFor('A').processQueue();
+
+        final a = await repo.getRecordingById('a');
+        expect(underAnother, isEmpty);
+        expect(
+          (a!.serverId, a.uploadStatus, a.retryCount, a.lastRetryAt),
+          (null, 'local', 0, DateTime(2024)),
+        );
+      });
+
+      for (final changeAt in ['POST', 'GET']) {
+        test('storyteller not found, changed at the $changeAt', () async {
+          await repo.setStoryteller('a', storytellerId: 'srv-t');
+          await expectWaitsForOwner(
+            changeAt,
+            (request) => request.method == 'GET'
+                ? http.Response(jsonEncode([]), 200)
+                : http.Response('{"code":"NOT_FOUND"}', 404),
+          );
+        });
+
+        test('title already taken, changed at the $changeAt', () async {
+          await repo.updateRecording(
+            'a',
+            const LocalRecordingsCompanion(automaticTitle: Value('a')),
+          );
+          await expectWaitsForOwner(
+            changeAt,
+            (request) => request.method == 'GET'
+                ? http.Response(jsonEncode([]), 200)
+                : http.Response('{}', 409),
+          );
+        });
+      }
+    });
+
     test('one recording by id is sent only for its owner', () async {
       final b = await repo.getRecordingById('b');
       final engine = engineFor('A');

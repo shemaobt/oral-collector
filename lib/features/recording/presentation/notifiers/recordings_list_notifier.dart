@@ -427,7 +427,10 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _serverOffset = 0;
       _answered = question;
       state = state.copyWith(
-        recordings: _withoutDeleted(local ?? state.recordings, gen),
+        recordings: _withoutDeleted(
+          held ? _heldWithDevice(local) : local ?? state.recordings,
+          gen,
+        ),
         isLoading: false,
         isRefreshing: false,
         hasMore: false,
@@ -438,6 +441,19 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
         searchAnswered: '',
       );
     }
+  }
+
+  List<LocalRecordingEntity> _heldWithDevice(
+    List<LocalRecordingEntity>? local,
+  ) {
+    final shown = {
+      for (final r in state.recordings) ...[r.id, ?r.serverId],
+    };
+    return [
+      ...state.recordings,
+      for (final r in local ?? const <LocalRecordingEntity>[])
+        if (!shown.contains(r.id) && !shown.contains(r.serverId)) r,
+    ]..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
   }
 
   bool get _onWeb => ref.read(isWebPlatformProvider);
@@ -1138,18 +1154,32 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     if (!online || state.view == RecordingsView.waiting) {
       return state.withFilter(filter).shownRecordings.length;
     }
+    final local = await _loadLocal(projectId);
+    if (local == null) return null;
     try {
-      return await _apiRepo.countRecordings(
+      final onServer = await _apiRepo.countRecordings(
         projectId,
         anyReviewFlag: state.view == RecordingsView.missing,
         filter: filter,
         search: state.searchQuery,
       );
+      final onlyHere = state
+          .withFilter(filter)
+          .copyWith(recordings: local.where(_unknownToServer).toList());
+      return onServer + onlyHere.shownRecordings.length;
     } catch (e, st) {
       _reportUnexpected(e, st);
       return null;
     }
   }
+
+  static bool _unknownToServer(LocalRecordingEntity r) =>
+      (r.serverId ?? '').isEmpty ||
+      (r.gcsUrl ?? '').isEmpty &&
+          !serverHasRecording(
+            serverId: r.serverId,
+            uploadStatus: r.uploadStatus,
+          );
 
   /// Puts every retryable failure back in the upload queue. Returns how many
   /// rows moved.

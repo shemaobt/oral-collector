@@ -43,6 +43,7 @@ import 'package:oral_collector/features/recording/presentation/widgets/recording
 import 'package:oral_collector/features/recording/presentation/widgets/recording_page_header.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_player_bar.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_player_controls.dart';
+import 'package:oral_collector/features/screen_tips/presentation/seen_tips_notifier.dart';
 import 'package:oral_collector/features/storyteller/domain/entities/storyteller.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_notifier.dart';
 import 'package:oral_collector/features/storyteller/presentation/notifiers/project_storytellers_state.dart';
@@ -52,10 +53,12 @@ import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.d
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_button.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
+import 'package:oral_collector/shared/widgets/screen_tip/screen_tip_layer.dart';
 import 'package:oral_collector/shared/widgets/still_rows.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/pump_until.dart';
+import '../../../support/settle_tips.dart';
 import '../../../support/signed_in.dart';
 import '../../../support/text_scale.dart';
 import '../../../support/wide_page.dart';
@@ -421,6 +424,22 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
     }
   }
+
+  testWidgets('its tip points at the player', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await pumpLoaded(tester);
+    await ProviderScope.containerOf(
+      tester.element(find.byType(RecordingPlayerBar)),
+    ).read(seenTipsProvider.notifier).restore();
+    await settleTips(tester);
+
+    expect(find.text('Listen from anywhere'), findsOneWidget);
+    expect(
+      tester.widget<ScreenTipLayer>(find.byType(ScreenTipLayer)).target,
+      tester.getRect(find.byType(RecordingPlayerControls)),
+    );
+    await unmount(tester);
+  });
 
   testWidgets(
     'the page names both classifications by the genre\'s short name',
@@ -1517,6 +1536,20 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('a recording only on the server never offers «Trocar o áudio»', (
+    tester,
+  ) async {
+    final api = _AnsweringApi(null);
+    await pumpScreen(tester, api: api, sync: _OnlineSyncNotifier.new);
+    await settle(tester);
+
+    await openMenu(tester);
+
+    expect(find.text(l10n.recording_menuMarkCleaning), findsOneWidget);
+    expect(find.text(l10n.recording_menuReplaceAudio), findsNothing);
+    await unmount(tester);
+  });
+
   testWidgets('a picker that fails says the audio was not replaced', (
     tester,
   ) async {
@@ -1770,9 +1803,10 @@ void main() {
           ),
           ('discourse', 'public-speech', 'ceremonial'),
         );
-        expect(api.sent.last.secondaryGenreId, 'discourse');
-        expect(api.sent.last.secondarySubcategoryId, 'public-speech');
-        expect(api.sent.last.secondaryRegisterId, 'ceremonial');
+        expect(
+          api.sent.last.toJson().keys,
+          isNot(contains('secondary_genre_id')),
+        );
         expect(api.sent.last.registerId, 'formal');
         await tester.pump(const Duration(seconds: 1));
         expect(find.text(l10n.recording_fichaComplete), findsNothing);

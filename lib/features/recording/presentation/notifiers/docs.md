@@ -311,8 +311,8 @@ Path: @/lib/features/recording/presentation/notifiers
     bullet).
   - **Editing mutations**: `setSplitPoints` (re-derives boundaries and
     remaps per-segment taxonomy via the top-level `remapTaxonomyBySig`
-    so a small edit keeps a segment's overrides while a re-split drops
-    them; a part taken out follows the part, not its position: a moved
+    so a small edit keeps a segment's overrides and a divided part gives
+    both pieces its overrides; a part taken out follows the part, not its position: a moved
     division keeps removals by order, and after a division is added or
     taken back a part is out only when all the audio it covers was out, so
     a division never changes which audio is kept), `divideAt` (at the
@@ -876,8 +876,9 @@ Path: @/lib/features/recording/presentation/notifiers
   because they can both still read `true` in the window before the first call
   flips them.
 - **Nothing else in the recording screen can tell you capture died, so the
-  notifier watches the recorder itself (ENG-408).** On web the elapsed counter is a
-  plain `Timer.periodic` and never consults the recorder, and the waveform is
+  notifier watches the recorder itself (ENG-408).** On web the elapsed time is a
+  `Stopwatch` (`webStopwatchProvider`, stopped while paused) that a
+  `Timer.periodic` only repaints; neither consults the recorder, and the waveform is
   fed by the microphone stream through an `AudioContext` analyser, not by the
   `MediaRecorder`. Both keep looking healthy after capture has ended, which is
   how someone can watch a counter climb to eighteen minutes over a recorder that

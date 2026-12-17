@@ -350,7 +350,11 @@ void main() {
   testWidgets('a new entry into Record leaves no question for the tabs', (
     tester,
   ) async {
-    final app = await _pump(tester, at: '/home');
+    final app = await _pump(
+      tester,
+      at: '/home',
+      overrides: [isWebPlatformProvider.overrideWithValue(true)],
+    );
     app.read(pendingRecoveryProvider.notifier).state = const PendingRecovery(
       result: RecordingResult(filePath: 'left', durationSeconds: 5),
       sessionId: 'left',

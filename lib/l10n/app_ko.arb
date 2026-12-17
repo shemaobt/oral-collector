@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "가장 최근",
   "paraSalvar_continue": "녹음 계속",
   "paraSalvar_when": "{day} {time}",
+  "paraSalvar_noSpace": "기기에 공간이 없습니다. 공간을 확보한 뒤 다시 시도하세요.",
   "paraSalvar_title": "저장할 녹음",
   "paraSalvar_sentence": "누가 이야기했는지 알려 줄 때까지 이 기기에 남아 있어요.",
   "paraSalvar_sentenceWeb": "누가 이야기했는지 알려 줄 때까지 이 브라우저에 남아 있어요.",
@@ -947,5 +948,17 @@
   "recording_needRemoveSecondary": "다른 분류 빼기",
   "recording_needEditAgain": "다시 편집",
   "recording_fichaIncomplete": "정보가 덜 채워짐",
-  "recording_fichaSign": "정보"
+  "recording_fichaSign": "정보",
+  "updateNotice_title": "새 버전이 있습니다",
+  "updateNotice_message": "이미 스토어에 있습니다. 녹음은 그대로 남아 있습니다.",
+  "updateNotice_update": "업데이트",
+  "forcedUpdate_title": "계속하려면 업데이트하세요",
+  "forcedUpdate_message": "이 버전은 더 이상 작동하지 않습니다. 녹음은 그대로 남아 있습니다.",
+  "tips_homeTitle": "여기에서 녹음하세요",
+  "tips_homeMessage": "마이크를 누르세요. 3, 2, 1 다음에 녹음이 시작됩니다.",
+  "tips_recordingsTitle": "남은 할 일",
+  "tips_recordingsMessage": "“빠진 정보”에는 아직 손볼 녹음이 있습니다.",
+  "tips_recordingTitle": "원하는 곳부터 듣기",
+  "tips_recordingMessage": "파형을 누르면 그 지점부터 이어서 재생됩니다.",
+  "tips_showAgain": "도움말 다시 보기"
 }

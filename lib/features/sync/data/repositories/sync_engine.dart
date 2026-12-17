@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:http/http.dart' as http show ClientException, Response;
 import 'package:logging/logging.dart';
 
@@ -17,8 +18,10 @@ import '../../../../core/errors/app_exception.dart'
         NetworkException,
         ParseException,
         TimeoutException,
-        UnauthorizedException;
+        UnauthorizedException,
+        ValidationException;
 import '../../../../core/network/authenticated_client.dart';
+import '../../../../core/network/error_boundary.dart';
 import '../../../../core/network/response_decoder.dart';
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/serialization/safe_read.dart';
@@ -35,9 +38,11 @@ import '../../../recording/domain/upload_refusal.dart';
 import '../../../recording/domain/upload_stop_cause.dart';
 import '../../../storyteller/data/repositories/local_storyteller_repository.dart';
 import '../../../storyteller/domain/entities/storyteller.dart';
+import '../../../storyteller/domain/storyteller_fields_differing.dart';
 import '../../domain/repositories/connectivity_service.dart';
 import '../../domain/repositories/sync_engine.dart';
 import '../pending_metadata_request.dart';
+import '../services/abandoned_creates_store.dart';
 import '../services/resumable_upload_service.dart';
 import '../services/upload_downloader.dart';
 
@@ -80,6 +85,10 @@ class _UploadStopped {
   const _UploadStopped();
 }
 
+class _SenderLeft {
+  const _SenderLeft();
+}
+
 class SyncEngineImpl implements SyncEngine {
   static final _log = Logger('SyncEngine');
 
@@ -99,11 +108,16 @@ class SyncEngineImpl implements SyncEngine {
 
   static const Duration _apiTimeout = Duration(seconds: 30);
   static const int _automaticTitleRefusals = 3;
+  static const Duration _undoWindow = Duration(seconds: 30);
+
+  final AbandonedCreatesStore _abandonedCreates;
 
   final Random _random = Random();
   bool _isProcessing = false;
   bool _createLeftEditsOwed = false;
   final _attempts = <String, Object>{};
+  final _onWire = <String, ({Map<String, dynamic> body, String sender})>{};
+  Future<void> _saving = Future.value();
   DateTime? _lastSentAt;
 
   SyncEngineImpl({
@@ -114,8 +128,10 @@ class SyncEngineImpl implements SyncEngine {
     required RecordingApiRepository recordingApi,
     required String? Function() signedInUserId,
     UploadDownloader? uploadDownloader,
+    AbandonedCreatesStore? abandonedCreates,
     DateTime Function() now = DateTime.now,
-  }) : _recordingRepo = recordingRepo,
+  }) : _abandonedCreates = abandonedCreates ?? AbandonedCreatesStore(),
+       _recordingRepo = recordingRepo,
        _now = now,
        _signedInUserId = signedInUserId,
        _storytellerRepo = storytellerRepo,
@@ -161,6 +177,12 @@ class SyncEngineImpl implements SyncEngine {
       final online = await _connectivity.isOnline;
       if (!online) return;
 
+      try {
+        await _removeAbandonedCreates();
+      } on PlatformException catch (e) {
+        _log.warning('abandoned creates not read', e);
+      }
+
       // Above the Wi-Fi gate on purpose (ENG-403): that preference exists to
       // keep megabytes of audio off a metered connection, and a metadata PATCH
       // is a few hundred bytes. The product rule is that an edit goes up when
@@ -173,7 +195,12 @@ class SyncEngineImpl implements SyncEngine {
 
       if (!audioAllowed) return;
 
-      await _processPendingStorytellers();
+      if (await _processPendingStorytellers()) {
+        await _processPendingMetadata(
+          audioAllowed: audioAllowed,
+          deleteAfterUpload: deleteAfterUpload,
+        );
+      }
 
       await _recordingRepo.requeueFilesBackOf(_signedInUserId());
       final pending = await _recordingRepo.getPendingUploadsOf(
@@ -331,7 +358,33 @@ class SyncEngineImpl implements SyncEngine {
   static void _noOp() {}
 
   @override
-  void stopUpload(String recordingId) => _attempts.remove(recordingId);
+  void stopUpload(String recordingId) {
+    _attempts.remove(recordingId);
+    final wire = _onWire[recordingId];
+    if (wire == null) return;
+    async.unawaited(
+      _keepAbandoned((
+        localId: recordingId,
+        serverId: null,
+        body: wire.body,
+        userId: wire.sender,
+        at: _now(),
+      )),
+    );
+  }
+
+  Future<void> _keepAbandoned(AbandonedCreate abandoned) =>
+      _saving = _saving.then((_) async {
+        try {
+          await _abandonedCreates.add(abandoned);
+        } on PlatformException catch (e) {
+          _log.warning('abandoned create ${abandoned.localId} not saved', e);
+        }
+      });
+
+  void _throwIfSenderLeft(String sender) {
+    if (sender != _signedInUserId()) throw const _SenderLeft();
+  }
 
   void _throwIfStopped(String id, Object attempt) {
     if (!identical(_attempts[id], attempt)) throw const _UploadStopped();
@@ -368,6 +421,9 @@ class SyncEngineImpl implements SyncEngine {
         onNameAnswered: onNameAnswered,
       );
     } on _UploadStopped {
+      return _UploadOutcome.skipped;
+    } on _SenderLeft {
+      await _putBack(queued);
       return _UploadOutcome.skipped;
     } finally {
       if (identical(_attempts[id], attempt)) _attempts.remove(id);
@@ -477,7 +533,7 @@ class SyncEngineImpl implements SyncEngine {
           onNameAnswered();
           return _UploadOutcome.failed;
         }
-        _throwIfStopped(id, attempt);
+        await _throwIfStoppedKeeping(id, attempt, sender, created.id);
         serverId = created.id;
         final createdFlags = created.flags;
 
@@ -512,7 +568,7 @@ class SyncEngineImpl implements SyncEngine {
         onNameAnswered();
       }
 
-      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
+      _throwIfSenderLeft(sender);
       final uploadResult = await _uploadService.upload(
         recordingId: id,
         serverId: serverId,
@@ -534,7 +590,7 @@ class SyncEngineImpl implements SyncEngine {
 
       if (!uploadResult.success) throw uploadResult.failure;
 
-      if (await _senderLeft(queued, sender)) return _UploadOutcome.skipped;
+      _throwIfSenderLeft(sender);
       final confirmBody = <String, dynamic>{};
       if (uploadResult.clientCrc32c != null) {
         confirmBody['crc32c'] = uploadResult.clientCrc32c;
@@ -639,7 +695,7 @@ class SyncEngineImpl implements SyncEngine {
     var title = recording.title;
     for (var refusals = 1; ; refusals++) {
       body['title'] = title;
-      final response = await _postCreate(recording, body, attempt);
+      final response = await _postCreate(recording, body, attempt, sender);
       if (response.statusCode != 409) {
         final data = decodeObject(response);
         if (response.statusCode == 200) {
@@ -666,8 +722,10 @@ class SyncEngineImpl implements SyncEngine {
           recordedAt: recording.recordedAt,
           fileSizeBytes: recording.fileSizeBytes,
         ),
+        beforeEach: () => _throwIfSenderLeft(sender),
       );
-      _throwIfStopped(recording.id, attempt);
+      _throwIfSenderLeft(sender);
+      await _throwIfStoppedKeeping(recording.id, attempt, sender, own?.id);
       if (own != null &&
           await _recordingRepo.getRecordingByServerId(own.id) == null) {
         await _oweDetails(recording.id, detailsToChange(body, own), sender);
@@ -693,6 +751,104 @@ class SyncEngineImpl implements SyncEngine {
     }
   }
 
+  Future<void> _throwIfStoppedKeeping(
+    String id,
+    Object attempt,
+    String sender,
+    String? serverId,
+  ) async {
+    if (identical(_attempts[id], attempt)) return;
+    if (serverId != null) {
+      await _keepAbandoned((
+        localId: id,
+        serverId: serverId,
+        body: null,
+        userId: sender,
+        at: _now(),
+      ));
+    }
+    throw const _UploadStopped();
+  }
+
+  Future<void> _keepAbandonedCreate(
+    String localId,
+    String sender,
+    http.Response response,
+  ) async {
+    if (response.statusCode != 200 && response.statusCode != 201) return;
+    final String serverId;
+    try {
+      serverId = readString(decodeObject(response), 'id');
+    } on FormatException {
+      return;
+    } on AppException {
+      return;
+    }
+    await _keepAbandoned((
+      localId: localId,
+      serverId: serverId,
+      body: null,
+      userId: sender,
+      at: _now(),
+    ));
+  }
+
+  Future<String?> _askForAbandonedId(AbandonedCreate abandoned) async {
+    try {
+      final answer = decodeObject(
+        await guard(
+          () => _client
+              .post('/api/oc/recordings', body: abandoned.body!)
+              .timeout(_apiTimeout),
+        ),
+      );
+      return readString(answer, 'id');
+    } on AppException catch (e) {
+      _log.info('abandoned create ${abandoned.localId} asked again later', e);
+      return null;
+    }
+  }
+
+  Future<void> _removeAbandonedCreates() async {
+    final sender = _signedInUserId();
+    if (sender == null) return;
+    await _saving;
+    for (final abandoned in await _abandonedCreates.all()) {
+      if (_now().difference(abandoned.at) < _undoWindow) continue;
+      if (abandoned.userId != null && abandoned.userId != sender) continue;
+      final row = await _recordingRepo.getRecordingById(abandoned.localId);
+      if (row != null) {
+        if (row.serverId != null &&
+            (abandoned.serverId == null ||
+                row.serverId == abandoned.serverId)) {
+          await _abandonedCreates.remove(abandoned.localId);
+        }
+        continue;
+      }
+      final serverId =
+          abandoned.serverId ?? await _askForAbandonedId(abandoned);
+      if (serverId == null) continue;
+      if (await _recordingRepo.getRecordingByServerId(serverId) != null) {
+        await _abandonedCreates.remove(abandoned.localId);
+        continue;
+      }
+      try {
+        final held = await guard(() => _recordingApi.getRecording(serverId));
+        if (held.gcsUrl == null) {
+          if (held.userId != sender) continue;
+          await guard(() => _recordingApi.deleteRecording(serverId));
+        }
+        await _abandonedCreates.remove(abandoned.localId);
+      } on ValidationException catch (e) {
+        if (e.statusCode == 404) {
+          await _abandonedCreates.remove(abandoned.localId);
+        }
+      } on AppException catch (e) {
+        _log.info('abandoned create $serverId stays for a later round', e);
+      }
+    }
+  }
+
   Future<bool> _audioOwed(String id) async {
     final row = await _recordingRepo.getRecordingById(id);
     return row != null && owesAudio(row);
@@ -711,23 +867,42 @@ class SyncEngineImpl implements SyncEngine {
     LocalRecording recording,
     Map<String, dynamic> body,
     Object attempt,
+    String sender,
   ) async {
     Future<http.Response> post() async {
       _throwIfStopped(recording.id, attempt);
+      _throwIfSenderLeft(sender);
+      final http.Response response;
+      _onWire[recording.id] = (
+        body: {...body}..remove('title'),
+        sender: sender,
+      );
       try {
-        return await _client
+        response = await _client
             .post('/api/oc/recordings', body: body)
             .timeout(_apiTimeout);
-      } finally {
+      } catch (_) {
         _throwIfStopped(recording.id, attempt);
+        rethrow;
+      } finally {
+        _onWire.remove(recording.id);
       }
+      if (!identical(_attempts[recording.id], attempt)) {
+        await _keepAbandonedCreate(recording.id, sender, response);
+        throw const _UploadStopped();
+      }
+      return response;
     }
 
     final response = await post();
     final storytellerId = body['storyteller_id'];
     if (response.statusCode != 404 ||
         storytellerId is! String ||
-        await _projectHasStoryteller(recording.projectId, storytellerId)) {
+        await _projectHasStoryteller(
+          recording.projectId,
+          storytellerId,
+          sender,
+        )) {
       return response;
     }
     await _recordingRepo.dropStoryteller(recording.id, {
@@ -738,7 +913,12 @@ class SyncEngineImpl implements SyncEngine {
     return post();
   }
 
-  Future<bool> _projectHasStoryteller(String projectId, String id) async {
+  Future<bool> _projectHasStoryteller(
+    String projectId,
+    String id,
+    String sender,
+  ) async {
+    _throwIfSenderLeft(sender);
     try {
       final response = await _client
           .get('/api/oc/projects/$projectId/storytellers')
@@ -762,12 +942,6 @@ class SyncEngineImpl implements SyncEngine {
   Value<String> _storedFlags(List<ReviewFlag>? flags) =>
       flags == null ? const Value.absent() : Value(encodeReviewFlags(flags));
 
-  Future<bool> _senderLeft(LocalRecording queued, String sender) async {
-    if (sender == _signedInUserId()) return false;
-    await _putBack(queued);
-    return true;
-  }
-
   Future<void> _putBack(LocalRecording queued) =>
       _recordingRepo.updateRecording(
         queued.id,
@@ -778,15 +952,16 @@ class SyncEngineImpl implements SyncEngine {
         ),
       );
 
-  Future<void> _processPendingStorytellers() async {
+  Future<bool> _processPendingStorytellers() async {
     final userId = _signedInUserId();
-    if (userId == null) return;
+    if (userId == null) return false;
+    var anySent = false;
     final pending = await _storytellerRepo.getPendingSyncs();
     for (final row in pending.where((r) => r.createdByUserId == userId)) {
       if (_isWithinBackoffWindow(row.retryCount, row.lastRetryAt)) continue;
 
       final stillOnline = await _connectivity.isOnline;
-      if (!stillOnline || _signedInUserId() != userId) return;
+      if (!stillOnline || _signedInUserId() != userId) return anySent;
 
       try {
         if (!await _storytellerRepo.markUploading(row.id)) continue;
@@ -794,6 +969,7 @@ class SyncEngineImpl implements SyncEngine {
         if (current == null) continue;
 
         final body = <String, dynamic>{
+          'client_key': current.id,
           'name': current.name,
           'sex': current.sex,
           'external_acceptance_confirmed': current.externalAcceptanceConfirmed,
@@ -811,6 +987,11 @@ class SyncEngineImpl implements SyncEngine {
             )
             .timeout(_apiTimeout);
 
+        if (response.statusCode == 401) {
+          _log.info('storytellers wait for a session');
+          await _storytellerRepo.putBack(row);
+          return anySent;
+        }
         if (response.statusCode != 201 && response.statusCode != 200) {
           _log.warning(
             'storyteller ${row.id} failed '
@@ -822,11 +1003,27 @@ class SyncEngineImpl implements SyncEngine {
 
         final data = decodeObject(response);
         final serverId = readString(data, 'id');
+        final differing = storytellerFieldsDiffering(body, data);
+        if (differing.isNotEmpty) {
+          final edit = await _client
+              .patch('/api/oc/storytellers/$serverId', body: differing)
+              .timeout(_apiTimeout);
+          if (edit.statusCode == 401) {
+            await _storytellerRepo.putBack(row);
+            return anySent;
+          }
+          if (edit.statusCode != 200) {
+            _log.warning('storyteller ${row.id} edit failed: ${edit.body}');
+            await _storytellerRepo.markFailed(row.id);
+            continue;
+          }
+        }
         await _storytellerRepo.markUploaded(row.id, serverId);
         await _recordingRepo.reassignStorytellerId(
           fromId: row.id,
           toId: serverId,
         );
+        anySent = true;
       } on async.TimeoutException catch (e) {
         _log.warning('timeout syncing storyteller ${row.id}', e);
         await _storytellerRepo.markFailed(row.id);
@@ -838,6 +1035,7 @@ class SyncEngineImpl implements SyncEngine {
         await _storytellerRepo.markFailed(row.id);
       }
     }
+    return anySent;
   }
 
   @override
@@ -878,13 +1076,13 @@ class SyncEngineImpl implements SyncEngine {
       )) {
         continue;
       }
-      if (!audioAllowed && owesAudio(row)) continue;
 
       final stillOnline = await _connectivity.isOnline;
       if (!stillOnline || _signedInUserId() != userId) return;
 
       if (await _pushPendingMetadata(
         row,
+        audioAllowed: audioAllowed,
         deleteAfterUpload: deleteAfterUpload,
       )) {
         return;
@@ -896,42 +1094,16 @@ class SyncEngineImpl implements SyncEngine {
   /// give up for this pass; the rest of [processQueue] carries on regardless.
   Future<bool> _pushPendingMetadata(
     LocalRecording row, {
+    required bool audioAllowed,
     required bool deleteAfterUpload,
   }) async {
-    final fields = decodePendingMetadataFields(row.pendingMetadataJson);
-    if (fields.isEmpty) {
-      // Queued but owing nothing: a row written by a build whose field names
-      // this one does not know. Clearing it beats reselecting it every pass.
-      await _recordingRepo.clearPendingMetadataFields(
-        row.id,
-        PendingMetadataField.values.toSet(),
-      );
-      return false;
-    }
-
     try {
-      final outcome = await _recordingApi
-          .updateRecording(
-            row.serverId!,
-            buildPendingMetadataRequest(row, fields),
-          )
-          .timeout(_apiTimeout);
-      if (!outcome.success) {
-        await _recordingRepo.markMetadataSyncFailed(row.id);
-        return false;
-      }
-      // Compare-and-clear against the row the request was built from: an edit
-      // that landed while the PATCH was in flight must stay owed, or the server
-      // keeps the older value and the device the newer one with nothing left to
-      // reconcile them.
-      final settled = fields.difference({PendingMetadataField.audio});
-      await _recordingRepo.clearPushedMetadataFields(row.id, settled, row);
-      final flags = outcome.reviewFlags;
-      if (flags != null) {
-        await _recordingRepo.updateReviewFlags(row.id, flags);
-      }
-      if (fields.contains(PendingMetadataField.audio)) {
-        await _sendOwedAudio(row, deleteAfterUpload: deleteAfterUpload);
+      final sent = await _recordingRepo.sendingMetadataOf(
+        row.id,
+        () => _sendOwedFields(row.id, audioAllowed: audioAllowed),
+      );
+      if (sent != null && sent.fields.contains(PendingMetadataField.audio)) {
+        await _sendOwedAudio(sent.row, deleteAfterUpload: deleteAfterUpload);
       }
     } on ForbiddenException catch (e) {
       // Insisting cannot grant permission, and offering a retry would advertise
@@ -980,6 +1152,55 @@ class SyncEngineImpl implements SyncEngine {
       await _recordingRepo.markMetadataSyncFailed(row.id);
     }
     return false;
+  }
+
+  Future<({LocalRecording row, Set<PendingMetadataField> fields})?>
+  _sendOwedFields(String id, {required bool audioAllowed}) async {
+    final row = await _recordingRepo.getRecordingById(id);
+    if (row == null ||
+        row.metadataSyncStatus != MetadataSyncStatus.pending ||
+        !audioAllowed && owesAudio(row)) {
+      return null;
+    }
+    final owed = decodePendingMetadataFields(row.pendingMetadataJson);
+    if (owed.isEmpty) {
+      // Queued but owing nothing: a row written by a build whose field names
+      // this one does not know. Clearing it beats reselecting it every pass.
+      await _recordingRepo.clearPendingMetadataFields(
+        row.id,
+        PendingMetadataField.values.toSet(),
+      );
+      return null;
+    }
+
+    final (row: sendRow, :fields) = await readyToSend(
+      row,
+      owed,
+      _storytellerRepo,
+    );
+    if (fields.isEmpty) return null;
+
+    final outcome = await _recordingApi
+        .updateRecording(
+          row.serverId!,
+          buildPendingMetadataRequest(sendRow, fields),
+        )
+        .timeout(_apiTimeout);
+    if (!outcome.success) {
+      await _recordingRepo.markMetadataSyncFailed(row.id);
+      return null;
+    }
+    // Compare-and-clear against the row the request was built from: an edit
+    // that landed while the PATCH was in flight must stay owed, or the server
+    // keeps the older value and the device the newer one with nothing left to
+    // reconcile them.
+    final settled = fields.difference({PendingMetadataField.audio});
+    await _recordingRepo.clearPushedMetadataFields(row.id, settled, row);
+    final flags = outcome.reviewFlags;
+    if (flags != null) {
+      await _recordingRepo.updateReviewFlags(row.id, flags);
+    }
+    return (row: row, fields: fields);
   }
 
   Future<void> _sendOwedAudio(

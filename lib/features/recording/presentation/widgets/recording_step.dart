@@ -19,9 +19,11 @@ import '../../../../shared/widgets/brush_sign.dart';
 import '../../../../shared/widgets/quick_notice.dart';
 import '../../../../shared/widgets/record_button.dart';
 import '../../../../shared/widgets/recording_clock.dart';
+import '../../../../shared/widgets/recording_countdown.dart';
 import '../../../../shared/widgets/round_button.dart';
 import '../../../../shared/widgets/status_banner.dart';
 import '../../data/services/storage_guard.dart';
+import '../microphone_blocked_screen.dart';
 import '../notifiers/input_device_notifier.dart';
 import '../notifiers/recording_session_notifier.dart';
 import '../notifiers/recording_session_state.dart';
@@ -31,6 +33,8 @@ import 'para_salvar_sheet.dart';
 import 'reduced_quality_notice.dart';
 import 'scrolling_waveform.dart';
 import 'undo_discard.dart';
+
+enum _Phase { idle, checking, counting, leaving }
 
 class RecordingStep extends ConsumerStatefulWidget {
   const RecordingStep({
@@ -55,12 +59,18 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   bool _wasBackgrounded = false;
   bool _showBackgroundResumeBanner = false;
   Timer? _backgroundBannerTimer;
-  bool _starting = false;
+  _Phase _phase = _Phase.idle;
+  late bool _opening = _opensToCount;
+  bool _countFromDisc = false;
+  bool _leftDuringCheck = false;
+  bool _covering = false;
+  late final StateController<bool> _cover;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _cover = ref.read(countCoverProvider.notifier);
     Future.microtask(() {
       if (!mounted) return;
       ref
@@ -75,27 +85,45 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
   void didUpdateWidget(RecordingStep oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.startsAtOnce || oldWidget.startsAtOnce) return;
+    _opening = _opensToCount;
     Future.microtask(() {
       if (mounted) _startUnlessBlocked();
     });
+  }
+
+  bool get _opensToCount {
+    final recState = ref.read(recordingSessionNotifierProvider);
+    return widget.startsAtOnce && !recState.isInProgress;
   }
 
   void _startUnlessBlocked() {
     if (!ref.read(recordingSessionNotifierProvider).hasFinalizationError &&
         ModalRoute.isCurrentOf(context) != false) {
       _startOnce();
+    } else {
+      setState(() => _opening = false);
     }
   }
 
   void _startOnce() {
     final notifier = ref.read(recordingSessionNotifierProvider.notifier);
     unawaited(
-      _handleRecordTap(notifier, ref.read(recordingSessionNotifierProvider)),
+      _handleRecordTap(
+        notifier,
+        ref.read(recordingSessionNotifierProvider),
+        fromDisc: false,
+      ),
     );
   }
 
   @override
   void dispose() {
+    if (_covering) {
+      final cover = _cover;
+      Future.microtask(() {
+        if (cover.mounted) cover.state = false;
+      });
+    }
     _backgroundBannerTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -112,6 +140,8 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
     if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
       _wasBackgrounded = true;
+      _leftDuringCheck = _phase == _Phase.checking;
+      _cancelCount();
     }
     if (state != AppLifecycleState.resumed) return;
     final wasBackgrounded = _wasBackgrounded;
@@ -212,41 +242,81 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
 
   Future<void> _handleRecordTap(
     RecordingSessionNotifier notifier,
-    RecordingState recState,
-  ) async {
-    if (recState.isRecording || recState.isPaused || _starting) return;
-    _starting = true;
+    RecordingState recState, {
+    bool fromDisc = true,
+  }) async {
+    _opening = false;
+    if (recState.isRecording || recState.isPaused) return;
+    if (_phase != _Phase.idle) return;
+    setState(() => _phase = _Phase.checking);
+    _countFromDisc = fromDisc;
+    _leftDuringCheck = false;
+    var count = false;
     try {
-      await _start(notifier);
+      count = await _canCount(notifier);
     } finally {
-      _starting = false;
+      if (mounted) {
+        final left = count && _leftDuringCheck;
+        setState(() => _phase = count && !left ? _Phase.counting : _Phase.idle);
+        if (left) _goBack();
+      }
     }
   }
 
-  Future<void> _start(RecordingSessionNotifier notifier) async {
+  Future<bool> _canCount(RecordingSessionNotifier notifier) async {
     final check = await notifier.checkStorageBeforeStart();
-    if (!mounted) return;
+    if (!mounted) return false;
 
     if (check.severity == PreStartSeverity.refuse) {
       await _showRefuseDialog();
-      return;
+      return false;
     }
 
     if (check.severity == PreStartSeverity.warn) {
       final proceed = await _showWarnDialog(check.estimatedSeconds);
-      if (!mounted || proceed != true) return;
+      if (!mounted || proceed != true) return false;
+      _leftDuringCheck = false;
     }
 
+    if (await notifier.askBeforeStart()) return true;
+    if (!mounted) return false;
+    if (notifier.isMicrophoneBlocked()) {
+      await context.push<void>('/microphone-blocked');
+      _leftDuringCheck = false;
+      return mounted && await ref.read(microphoneAllowedProvider)();
+    }
+    if (ref.read(recordingSessionNotifierProvider).browserCannotKeepAudio) {
+      await _showCannotKeepNotice();
+    }
+    return false;
+  }
+
+  Future<bool> _record() async {
+    if (_phase != _Phase.counting || !_stillWanted()) return false;
+    final notifier = ref.read(recordingSessionNotifierProvider.notifier);
+    setState(() => _phase = _Phase.leaving);
     unawaited(HapticFeedback.mediumImpact());
-    await notifier.startRecording(
+    final started = await notifier.startRecording(
       widget.genreId,
       widget.subcategoryId,
       stillWanted: _stillWanted,
     );
     _openBlockedScreenIfRefused(notifier);
-    if (_stillWanted() &&
-        ref.read(recordingSessionNotifierProvider).browserCannotKeepAudio) {
-      await _showCannotKeepNotice();
+    return started;
+  }
+
+  void _cancelCount() {
+    if (_phase != _Phase.counting) return;
+    setState(() => _phase = _Phase.idle);
+    _goBack();
+  }
+
+  void _goBack() {
+    if (_countFromDisc) return;
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(ref.read(recordOriginProvider) ?? '/home');
     }
   }
 
@@ -356,6 +426,36 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
 
   @override
   Widget build(BuildContext context) {
+    final background = AppColors.of(context).background;
+    final covering =
+        (_opening || _phase != _Phase.idle) &&
+        TickerMode.valuesOf(context).enabled;
+    if (covering != _covering) {
+      _covering = covering;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _cover.state = covering;
+      });
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _buildScreen(context),
+        if (_opening || _phase == _Phase.checking)
+          ColoredBox(color: background)
+        else if (_phase != _Phase.idle)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _cancelCount,
+            child: RecordingCountdown(
+              onStart: _record,
+              onGone: () => setState(() => _phase = _Phase.idle),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = AppColors.of(context);
     final recState = ref.watch(recordingSessionNotifierProvider);
@@ -379,9 +479,13 @@ class _RecordingStepState extends ConsumerState<RecordingStep>
         MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
 
     return PopScope<Object?>(
-      canPop: !isFinalizingOrError && !nothingBeneath,
+      canPop:
+          !isFinalizingOrError &&
+          !nothingBeneath &&
+          !(_phase == _Phase.counting && _countFromDisc),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop || isFinalizingOrError) return;
+        if (_phase == _Phase.counting) return _cancelCount();
         context.go('/home');
       },
       child: SizedBox.expand(

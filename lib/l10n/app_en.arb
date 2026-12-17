@@ -1725,6 +1725,10 @@
       }
     }
   },
+  "paraSalvar_noSpace": "No space on the device. Free up space and try again.",
+  "@paraSalvar_noSpace": {
+    "description": "Shown over the «Para salvar» sheet when saving a kept recording failed because the device has too little free space for the join."
+  },
   "paraSalvar_title": "To save",
   "paraSalvar_sentence": "They stay on this device until you say who told them.",
   "paraSalvar_sentenceWeb": "They stay in this browser until you say who told them.",
@@ -1788,5 +1792,17 @@
   "recording_needRemoveSecondary": "Remove the other",
   "recording_needEditAgain": "Edit again",
   "recording_fichaIncomplete": "Details incomplete",
-  "recording_fichaSign": "Details"
+  "recording_fichaSign": "Details",
+  "updateNotice_title": "There is a new version",
+  "updateNotice_message": "It is already in the store. Your recordings stay here.",
+  "updateNotice_update": "Update",
+  "forcedUpdate_title": "Update to continue",
+  "forcedUpdate_message": "This version no longer works. Your recordings stay here.",
+  "tips_homeTitle": "Record here",
+  "tips_homeMessage": "Tap the microphone. Recording starts after the 3, 2, 1.",
+  "tips_recordingsTitle": "What is left to do",
+  "tips_recordingsMessage": "“Missing something” holds the recordings that still need you.",
+  "tips_recordingTitle": "Listen from anywhere",
+  "tips_recordingMessage": "Tap the wave and the audio goes on from there.",
+  "tips_showAgain": "Show the tips again"
 }

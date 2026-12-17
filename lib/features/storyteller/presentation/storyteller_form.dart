@@ -75,6 +75,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
   final _ageCtrl = TextEditingController();
   final _locationCtrl = TextEditingController();
   final _dialectCtrl = TextEditingController();
+  final _clientKey = newLocalStorytellerId();
 
   StorytellerSex? _sex;
   bool _acceptanceChecked = false;
@@ -192,6 +193,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
           location: loc.isEmpty ? null : loc,
           dialect: dia.isEmpty ? null : dia,
           externalAcceptanceConfirmed: _acceptanceChecked,
+          clientKey: _clientKey,
         );
       }
       if (!mounted) return;

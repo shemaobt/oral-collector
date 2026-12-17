@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oral_collector/shared/widgets/app_disc.dart';
 import 'package:oral_collector/shared/widgets/app_question.dart';
 
 void main() {
@@ -252,5 +253,75 @@ void main() {
       await ask(t, keyboard: 0);
       expect(t.getCenter(find.byType(TextField)).dy, closeTo(320, 80));
     });
+  });
+
+  group('with a crest', () {
+    Future<void> openCrested(WidgetTester t) async {
+      answer = null;
+      await t.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) => TextButton(
+              onPressed: () async {
+                answer = await showAppCrestedQuestion<String>(
+                  context: c,
+                  crest: const AppDisc(size: DiscSize.huge, child: SizedBox()),
+                  title: 'Há uma versão nova',
+                  message:
+                      'Ela já está na loja. Suas gravações continuam aqui.',
+                  actionsBuilder: (ctx) => [
+                    for (final b in ['Atualizar', 'Agora não'])
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, b),
+                        child: Text(b),
+                      ),
+                  ],
+                );
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.text('open'));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('the crest sits on the card top edge, half over it', (t) async {
+      await openCrested(t);
+      final crest = t.getRect(find.byType(AppDisc));
+      final card = t.getRect(
+        find
+            .ancestor(of: find.byType(AppDisc), matching: find.byType(Material))
+            .first,
+      );
+      expect(crest.center.dy, closeTo(card.top, 0.5));
+    });
+
+    for (final (screen, scale) in [
+      (const Size(375, 667), 2.0),
+      (const Size(667, 375), 1.0),
+    ]) {
+      testWidgets('both answers stay reachable on $screen at ${scale}x', (
+        t,
+      ) async {
+        t.view.physicalSize = screen;
+        t.view.devicePixelRatio = 1;
+        t.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        await openCrested(t);
+
+        await t.ensureVisible(find.text('Agora não'));
+        await t.pumpAndSettle();
+        expect(
+          t.getRect(find.text('Agora não')).bottom,
+          lessThanOrEqualTo(screen.height),
+        );
+        await t.tap(find.text('Agora não'));
+        await t.pumpAndSettle();
+        expect(answer, 'Agora não');
+      });
+    }
   });
 }

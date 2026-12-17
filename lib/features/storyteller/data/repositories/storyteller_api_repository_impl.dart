@@ -47,8 +47,10 @@ class StorytellerApiRepositoryImpl implements StorytellerRepository {
     String? location,
     String? dialect,
     required bool externalAcceptanceConfirmed,
+    required String clientKey,
   }) async {
     final body = <String, dynamic>{
+      'client_key': clientKey,
       'name': name,
       'sex': sex.toWire(),
       'external_acceptance_confirmed': externalAcceptanceConfirmed,
@@ -82,6 +84,18 @@ class StorytellerApiRepositoryImpl implements StorytellerRepository {
     final response = await _client.patch(
       '/api/oc/storytellers/$storytellerId',
       body: body,
+    );
+    return Storyteller.fromJson(decodeObject(response));
+  }
+
+  @override
+  Future<Storyteller> edit(
+    String storytellerId,
+    Map<String, dynamic> fields,
+  ) async {
+    final response = await _client.patch(
+      '/api/oc/storytellers/$storytellerId',
+      body: fields,
     );
     return Storyteller.fromJson(decodeObject(response));
   }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/platform/file_ops.dart' as file_ops;
+import '../../core/router/navigation.dart';
 import '../../core/router/tab_visits.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
@@ -16,6 +17,8 @@ import '../../features/recording/presentation/notifiers/recording_session_state.
 import '../../features/recording/presentation/save_recording/save_recording_notifier.dart';
 import '../../features/recording/presentation/widgets/leave_recording_dialog.dart';
 import '../../features/recording/presentation/widgets/reduced_quality_notice.dart';
+import '../../features/screen_tips/presentation/screen_tip_for.dart';
+import '../../features/screen_tips/presentation/seen_tips_notifier.dart';
 import '../../features/sync/presentation/notifiers/sync_notifier.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_shell/floating_nav_bar.dart';
@@ -215,6 +218,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     _tapping = branch != shell.currentIndex;
     if (tab.tab == ShellTab.record) {
       ref.read(takeAskedProvider.notifier).state = true;
+      ref.read(recordOriginProvider.notifier).state = GoRouter.of(
+        context,
+      ).routerDelegate.currentConfiguration.uri.toString();
     }
     shell.goBranch(
       branch,
@@ -303,6 +309,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       ),
     );
 
+    final covered = ref.watch(countCoverProvider);
+
     if (isWide) {
       return _hosted(
         Scaffold(
@@ -310,16 +318,31 @@ class _AppShellState extends ConsumerState<AppShell> {
             menuWidth: WebSidebar.width,
             child: Row(
               children: [
-                WebSidebar(
-                  tabs: tabs,
-                  selectedIndex: selectedIndex,
-                  onTabTapped: (index) => _navigateToTab(tabs[index]),
-                  onRecord: () => _navigateToTab(AppShell._recordTab(l10n)),
-                  recordOff: recordOff,
-                  elapsed: elapsed,
-                  onOpenProfile: () =>
-                      _navigateToTab(AppShell._profileTab(l10n)),
-                  profileSelected: _section == ShellTab.profile,
+                Stack(
+                  children: [
+                    ExcludeFocus(
+                      excluding: covered,
+                      child: ExcludeSemantics(
+                        excluding: covered,
+                        child: WebSidebar(
+                          tabs: tabs,
+                          selectedIndex: selectedIndex,
+                          onTabTapped: (index) => _navigateToTab(tabs[index]),
+                          onRecord: () =>
+                              _navigateToTab(AppShell._recordTab(l10n)),
+                          recordOff: recordOff,
+                          elapsed: elapsed,
+                          onOpenProfile: () =>
+                              _navigateToTab(AppShell._profileTab(l10n)),
+                          profileSelected: _section == ShellTab.profile,
+                        ),
+                      ),
+                    ),
+                    if (covered)
+                      Positioned.fill(
+                        child: ColoredBox(color: colors.background),
+                      ),
+                  ],
                 ),
                 Expanded(
                   child: Semantics(container: true, child: _shellWithVisits()),
@@ -356,6 +379,14 @@ class _AppShellState extends ConsumerState<AppShell> {
         ),
         bottomNavigationBar: barShown
             ? FloatingNavBar(
+                wrapRecord: (disc) => ScreenTipFor(
+                  tip: TipPlace.home,
+                  sign: Sign.mic,
+                  title: l10n.tips_homeTitle,
+                  message: l10n.tips_homeMessage,
+                  enabled: _section == ShellTab.home && !recordOff,
+                  child: disc,
+                ),
                 tabs: mobileTabs,
                 selectedIndex: _indexOfSection(mobileTabs, _section, 0),
                 onTabTapped: (index) => _navigateToTab(mobileTabs[index]),

@@ -3050,6 +3050,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace => '设备空间不足。请释放空间后再试。';
+
+  @override
   String get paraSalvar_title => '待保存';
 
   @override
@@ -3169,4 +3172,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recording_fichaSign => '信息';
+
+  @override
+  String get updateNotice_title => '有新版本';
+
+  @override
+  String get updateNotice_message => '已在应用商店上架。您的录音仍保留在这里。';
+
+  @override
+  String get updateNotice_update => '更新';
+
+  @override
+  String get forcedUpdate_title => '请更新后继续';
+
+  @override
+  String get forcedUpdate_message => '此版本已无法使用。您的录音仍保留在这里。';
+
+  @override
+  String get tips_homeTitle => '在这里录音';
+
+  @override
+  String get tips_homeMessage => '点一下麦克风。倒数 3、2、1 之后开始录音。';
+
+  @override
+  String get tips_recordingsTitle => '还要做什么';
+
+  @override
+  String get tips_recordingsMessage => '“缺少信息”里是还需要您处理的录音。';
+
+  @override
+  String get tips_recordingTitle => '从任意位置收听';
+
+  @override
+  String get tips_recordingMessage => '点一下波形，声音就从那里继续播放。';
+
+  @override
+  String get tips_showAgain => '再次查看提示';
 }

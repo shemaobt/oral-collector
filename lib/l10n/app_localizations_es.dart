@@ -3255,6 +3255,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'No hay espacio en el dispositivo. Libera espacio e inténtalo de nuevo.';
+
+  @override
   String get paraSalvar_title => 'Por guardar';
 
   @override
@@ -3383,4 +3387,45 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'Ficha';
+
+  @override
+  String get updateNotice_title => 'Hay una versión nueva';
+
+  @override
+  String get updateNotice_message =>
+      'Ya está en la tienda. Tus grabaciones siguen aquí.';
+
+  @override
+  String get updateNotice_update => 'Actualizar';
+
+  @override
+  String get forcedUpdate_title => 'Actualiza para continuar';
+
+  @override
+  String get forcedUpdate_message =>
+      'Esta versión ya no funciona. Tus grabaciones siguen aquí.';
+
+  @override
+  String get tips_homeTitle => 'Graba por aquí';
+
+  @override
+  String get tips_homeMessage =>
+      'Toca el micrófono. La grabación empieza después del 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'Lo que falta hacer';
+
+  @override
+  String get tips_recordingsMessage =>
+      'En «Falta algo» están las grabaciones que todavía te necesitan.';
+
+  @override
+  String get tips_recordingTitle => 'Escucha desde cualquier punto';
+
+  @override
+  String get tips_recordingMessage =>
+      'Toca la onda y el audio sigue desde ahí.';
+
+  @override
+  String get tips_showAgain => 'Ver los consejos otra vez';
 }

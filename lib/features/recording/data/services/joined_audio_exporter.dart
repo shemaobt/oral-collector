@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/platform/audio_format.dart';
 import '../../../../core/platform/ffmpeg_ops.dart' as ffmpeg;
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/platform/file_source.dart';
@@ -52,14 +53,16 @@ Future<EditedAudio> exportJoinedKeptRanges(
   DateTime Function() clock = DateTime.now,
   Future<String> Function() documentsDirectoryPath =
       _defaultDocumentsDirectoryPath,
+  AudioFormatReader readFormat = ffmpeg.readAudioFormat,
 }) async {
+  final bitRate = await readAacBitRate(request.sourceFilePath, readFormat);
   final dirPath = await documentsDirectoryPath();
   final outputPath = '$dirPath/joined_${clock().millisecondsSinceEpoch}.m4a';
   final ok = await runner(
     '-y -i "${request.sourceFilePath}" '
     '-filter_complex "${keptRangesFilter(request.keptRanges, request.gainDb)}" '
     '-map "[out]" '
-    '-c:a aac -b:a 128k "$outputPath"',
+    '-c:a aac -b:a $bitRate "$outputPath"',
   );
   if (!ok) throw Exception('FFmpeg failed joining the kept parts');
 

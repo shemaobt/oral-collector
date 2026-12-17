@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../shared/utils/client_key.dart';
 import '../../../shared/utils/error_helpers.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_choice.dart';
@@ -46,6 +47,7 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _clientKey = newClientKey();
 
   Language? _selectedLanguage;
   bool _isSubmitting = false;
@@ -104,6 +106,7 @@ class _CreateProjectSheetState extends ConsumerState<_CreateProjectSheet> {
           name: _nameController.text.trim(),
           languageId: language.id,
           description: description.isEmpty ? null : description,
+          clientKey: _clientKey,
         );
 
     if (error != null) {

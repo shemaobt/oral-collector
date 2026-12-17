@@ -960,6 +960,7 @@
   "paraSalvar_mostRecent": "最新",
   "paraSalvar_continue": "继续录音",
   "paraSalvar_when": "{day} {time}",
+  "paraSalvar_noSpace": "设备空间不足。请释放空间后再试。",
   "paraSalvar_title": "待保存",
   "paraSalvar_sentence": "在你说明是谁讲述之前，它们会留在这台设备上。",
   "paraSalvar_sentenceWeb": "在你说明是谁讲述之前，它们会留在这个浏览器里。",
@@ -992,5 +993,17 @@
   "recording_needRemoveSecondary": "去掉另一个",
   "recording_needEditAgain": "再次编辑",
   "recording_fichaIncomplete": "信息不完整",
-  "recording_fichaSign": "信息"
+  "recording_fichaSign": "信息",
+  "updateNotice_title": "有新版本",
+  "updateNotice_message": "已在应用商店上架。您的录音仍保留在这里。",
+  "updateNotice_update": "更新",
+  "forcedUpdate_title": "请更新后继续",
+  "forcedUpdate_message": "此版本已无法使用。您的录音仍保留在这里。",
+  "tips_homeTitle": "在这里录音",
+  "tips_homeMessage": "点一下麦克风。倒数 3、2、1 之后开始录音。",
+  "tips_recordingsTitle": "还要做什么",
+  "tips_recordingsMessage": "“缺少信息”里是还需要您处理的录音。",
+  "tips_recordingTitle": "从任意位置收听",
+  "tips_recordingMessage": "点一下波形，声音就从那里继续播放。",
+  "tips_showAgain": "再次查看提示"
 }

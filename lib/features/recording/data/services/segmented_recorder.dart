@@ -118,6 +118,10 @@ class SegmentedRecorder {
       for (final path in resumeFromPaths)
         SegmentPaths.indexInName(path, sessionId) ?? -1,
     ].reduce(max);
+    _segIdx = max(
+      _segIdx,
+      (await _sessionRepo.getById(sessionId))?.lastSegmentIndex ?? -1,
+    );
     _cumulativeFinalized = resumeFromDuration;
     _resumedFrom = resumeFromDuration;
     _bytesWritten = 0;

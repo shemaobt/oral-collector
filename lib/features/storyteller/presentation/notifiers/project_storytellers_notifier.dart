@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
@@ -13,6 +11,7 @@ import '../../data/providers.dart';
 import '../../data/repositories/local_storyteller_repository.dart';
 import '../../domain/entities/storyteller.dart';
 import '../../domain/repositories/storyteller_repository.dart';
+import '../../domain/storyteller_fields_differing.dart';
 import 'project_storytellers_state.dart';
 
 final projectStorytellersNotifierProvider =
@@ -102,32 +101,24 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
     String? location,
     String? dialect,
     required bool externalAcceptanceConfirmed,
+    required String clientKey,
   }) async {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
       final onWeb = ref.read(isWebPlatformProvider);
-      final created = onWeb
-          ? await _api.create(
-              projectId: projectId,
-              name: name,
-              sex: sex,
-              age: age,
-              location: location,
-              dialect: dialect,
-              externalAcceptanceConfirmed: externalAcceptanceConfirmed,
-            )
-          : Storyteller(
-              id: _newLocalStorytellerId(),
-              projectId: projectId,
-              name: name,
-              sex: sex,
-              age: age,
-              location: location,
-              dialect: dialect,
-              externalAcceptanceConfirmed: externalAcceptanceConfirmed,
-              createdAt: DateTime.now(),
-              createdByUserId: _userId,
-            );
+      final typed = Storyteller(
+        id: clientKey,
+        projectId: projectId,
+        name: name,
+        sex: sex,
+        age: age,
+        location: location,
+        dialect: dialect,
+        externalAcceptanceConfirmed: externalAcceptanceConfirmed,
+        createdAt: DateTime.now(),
+        createdByUserId: _userId,
+      );
+      final created = onWeb ? await _sentAs(typed) : typed;
       if (onWeb) _savedOnWeb.add(created);
       await _local.insertLocal(created, syncStatus: onWeb ? 'synced' : 'local');
       final next = [
@@ -148,13 +139,22 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
     }
   }
 
-  String _newLocalStorytellerId() {
-    final millis = DateTime.now().millisecondsSinceEpoch;
-    final rand = math.Random.secure()
-        .nextInt(0xFFFFFF)
-        .toRadixString(16)
-        .padLeft(6, '0');
-    return '$localStorytellerIdPrefix${millis}_$rand';
+  Future<Storyteller> _sentAs(Storyteller typed) async {
+    final answered = await _api.create(
+      projectId: typed.projectId,
+      name: typed.name,
+      sex: typed.sex,
+      age: typed.age,
+      location: typed.location,
+      dialect: typed.dialect,
+      externalAcceptanceConfirmed: typed.externalAcceptanceConfirmed,
+      clientKey: typed.id,
+    );
+    final differing = storytellerFieldsDiffering(
+      typed.toJson(),
+      answered.toJson(),
+    );
+    return differing.isEmpty ? answered : _api.edit(answered.id, differing);
   }
 
   Future<Storyteller?> update(
@@ -187,8 +187,9 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
         }
         updated = (await _local.getById(id))!;
       } else {
+        final sentAs = row?.serverId;
         updated = await _api.update(
-          id,
+          sentAs ?? id,
           name: name,
           sex: sex,
           age: age,
@@ -196,6 +197,12 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
           dialect: dialect,
         );
         await _local.insertLocal(updated, syncStatus: 'synced');
+        if (sentAs != null && sentAs != id) {
+          await _local.delete(id);
+          await ref
+              .read(localRecordingRepositoryProvider)
+              .reassignStorytellerId(fromId: id, toId: updated.id);
+        }
       }
       final next =
           state.storytellers.map((s) => s.id == id ? updated : s).toList()

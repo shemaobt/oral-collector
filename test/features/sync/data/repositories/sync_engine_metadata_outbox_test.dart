@@ -31,6 +31,8 @@ import 'package:oral_collector/features/storyteller/domain/entities/storyteller.
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../../support/sync_engine_api.dart';
 
 class _MockConnectivity extends Mock implements ConnectivityService {}
@@ -55,6 +57,7 @@ void main() {
   late _MockSecureStorage storage;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     repo = LocalRecordingRepository(db);
     connectivity = _MockConnectivity();
@@ -521,6 +524,30 @@ void main() {
       client.close();
     });
 
+    test(
+      'audio owed by a recording further down the queue waits for Wi-Fi',
+      () async {
+        await seedVerified(id: 'rec-0', serverId: 'srv-0');
+        await markPending('rec-0', {PendingMetadataField.cleaningStatus});
+        await seedVerified(title: 'Old');
+        await markPending('rec-1', {PendingMetadataField.title});
+        when(() => connectivity.isOnWifi).thenAnswer((_) async => false);
+        final log = _PatchLog();
+        final client = MockClient((request) async {
+          log.paths.add(request.url.path);
+          log.bodies.add(jsonDecode(request.body) as Map<String, dynamic>);
+          await markPending('rec-1', {PendingMetadataField.audio});
+          return http.Response('{}', 200);
+        });
+
+        await buildEngine(client).processQueue(wifiOnly: true);
+
+        expect(log.paths, ['/api/oc/recordings/srv-0']);
+        expect(owesAudio(await row()), isTrue);
+        client.close();
+      },
+    );
+
     test('a field nobody touched mid-flight is still settled', () async {
       // The compare is per field: a racing rename must not keep an unrelated
       // cleaning edit owed and re-sent forever.
@@ -748,5 +775,111 @@ void main() {
       expect((await row()).metadataSyncStatus, MetadataSyncStatus.pending);
       client.close();
     });
+  });
+
+  group('a link to a storyteller still on the phone', () {
+    const localId = 'stl_1795065034097_b202a0';
+    const serverStorytellerId = '4c038139-9d2e-4f6a-b1c4-7e2f0a9d3b51';
+
+    Future<void> seedUnsentStoryteller() =>
+        LocalStorytellerRepository(db).insertLocal(
+          Storyteller(
+            id: localId,
+            projectId: 'proj',
+            name: 'Leilani Kahale',
+            sex: StorytellerSex.female,
+            externalAcceptanceConfirmed: true,
+            createdAt: DateTime.utc(2026, 5, 1),
+            createdByUserId: 'user-a',
+          ),
+        );
+
+    (MockClient, _PatchLog) phoneAndServer() {
+      final log = _PatchLog();
+      final client = MockClient((request) async {
+        if (request.method == 'POST' &&
+            request.url.path == '/api/oc/projects/proj/storytellers') {
+          return http.Response('{"id": "$serverStorytellerId"}', 201);
+        }
+        if (request.method != 'PATCH') {
+          return http.Response('Not Found', 404);
+        }
+        log.paths.add(request.url.path);
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        log.bodies.add(body);
+        return body['storyteller_id'] == localId
+            ? http.Response('{"detail": "Storyteller not found"}', 404)
+            : http.Response('{}', 200);
+      });
+      return (client, log);
+    }
+
+    test('goes up with the real id once the storyteller is sent', () async {
+      await seedUnsentStoryteller();
+      await seedVerified(storytellerId: localId);
+      await markPending('rec-1', {PendingMetadataField.storyteller});
+
+      final (client, log) = phoneAndServer();
+      await buildEngine(client).processQueue();
+
+      expect(log.only, {'storyteller_id': serverStorytellerId});
+      expect((await row()).storytellerId, serverStorytellerId);
+      client.close();
+    });
+
+    test('goes up at once when its storyteller was sent but the recording '
+        'was not yet rewritten', () async {
+      await seedUnsentStoryteller();
+      await LocalStorytellerRepository(
+        db,
+      ).markUploaded(localId, serverStorytellerId);
+      await seedVerified(storytellerId: localId);
+      await markPending('rec-1', {PendingMetadataField.storyteller});
+
+      final (client, log) = phoneAndServer();
+      await buildEngine(client).processQueue();
+
+      expect(log.only, {'storyteller_id': serverStorytellerId});
+      client.close();
+    });
+
+    test('waits without spending a try while only mobile data is on', () async {
+      when(() => connectivity.isOnWifi).thenAnswer((_) async => false);
+      await seedUnsentStoryteller();
+      await seedVerified(storytellerId: localId);
+      await markPending('rec-1', {PendingMetadataField.storyteller});
+
+      final (client, log) = phoneAndServer();
+      await buildEngine(client).processQueue(wifiOnly: true);
+
+      expect(log.count, 0);
+      final r = await row();
+      expect(r.metadataSyncStatus, MetadataSyncStatus.pending);
+      expect(r.metadataRetryCount, 0);
+      client.close();
+    });
+
+    test(
+      'does not hold back the other edits owed to the same recording',
+      () async {
+        await seedUnsentStoryteller();
+        await seedVerified(storytellerId: localId, cleaningStatus: 'cleaned');
+        await markPending('rec-1', {
+          PendingMetadataField.storyteller,
+          PendingMetadataField.cleaningStatus,
+        });
+        when(() => connectivity.isOnWifi).thenAnswer((_) async => false);
+
+        final (client, log) = phoneAndServer();
+        await buildEngine(client).processQueue(wifiOnly: true);
+
+        expect(log.only, {'cleaning_status': 'cleaned'});
+        final r = await row();
+        expect(decodePendingMetadataFields(r.pendingMetadataJson), {
+          PendingMetadataField.storyteller,
+        });
+        client.close();
+      },
+    );
   });
 }

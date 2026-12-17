@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "الأحدث",
   "paraSalvar_continue": "متابعة التسجيل",
   "paraSalvar_when": "{day}، {time}",
+  "paraSalvar_noSpace": "لا توجد مساحة على الجهاز. أفرغ بعض المساحة وحاول مرة أخرى.",
   "paraSalvar_title": "للحفظ",
   "paraSalvar_sentence": "تبقى على هذا الجهاز حتى تقول من رواها.",
   "paraSalvar_sentenceWeb": "تبقى في هذا المتصفح حتى تقول من رواها.",
@@ -947,5 +948,17 @@
   "recording_needRemoveSecondary": "أزل الآخر",
   "recording_needEditAgain": "عدّل مرة أخرى",
   "recording_fichaIncomplete": "البيانات غير مكتملة",
-  "recording_fichaSign": "البيانات"
+  "recording_fichaSign": "البيانات",
+  "updateNotice_title": "يتوفر إصدار جديد",
+  "updateNotice_message": "إنه متوفر الآن في المتجر. تبقى تسجيلاتك هنا.",
+  "updateNotice_update": "تحديث",
+  "forcedUpdate_title": "حدّث للمتابعة",
+  "forcedUpdate_message": "هذا الإصدار لم يعد يعمل. تبقى تسجيلاتك هنا.",
+  "tips_homeTitle": "سجّل من هنا",
+  "tips_homeMessage": "المس الميكروفون. يبدأ التسجيل بعد العدّ 3، 2، 1.",
+  "tips_recordingsTitle": "ما بقي عليك",
+  "tips_recordingsMessage": "في «ينقصه شيء» التسجيلات التي ما زالت تحتاج إليك.",
+  "tips_recordingTitle": "استمع من أي موضع",
+  "tips_recordingMessage": "المس الموجة فيتابع الصوت من هناك.",
+  "tips_showAgain": "عرض النصائح مرة أخرى"
 }

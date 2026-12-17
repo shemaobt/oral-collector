@@ -69,6 +69,27 @@ class _FakeInputDeviceNotifier extends InputDeviceNotifier {
   Future<void> refresh() async {}
 }
 
+class _FakeStopwatch extends Fake implements Stopwatch {
+  _FakeStopwatch(this.now);
+
+  final Duration Function() now;
+  Duration _banked = Duration.zero;
+  Duration? _since;
+
+  @override
+  Duration get elapsed =>
+      _banked + (_since == null ? Duration.zero : now() - _since!);
+
+  @override
+  void start() => _since ??= now();
+
+  @override
+  void stop() {
+    _banked = elapsed;
+    _since = null;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -85,6 +106,7 @@ void main() {
   late WebFileStore storage;
   int? freeBytes;
   var recordersBuilt = 0;
+  var time = Duration.zero;
   var appleBrowser = false;
   var canRecord = {AudioEncoder.aacLc, AudioEncoder.opus};
 
@@ -98,6 +120,7 @@ void main() {
     storage = WebFileStore(newIdbFactoryMemory());
     freeBytes = null;
     recordersBuilt = 0;
+    time = Duration.zero;
     appleBrowser = false;
     canRecord = {AudioEncoder.aacLc, AudioEncoder.opus};
 
@@ -124,6 +147,9 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         signedInAs('user-a'),
         isWebPlatformProvider.overrideWithValue(true),
+        webStopwatchProvider.overrideWithValue(
+          () => _FakeStopwatch(() => time),
+        ),
         isAppleBrowserProvider.overrideWith((_) => appleBrowser),
         webAudioRecorderFactoryProvider.overrideWithValue(() {
           recordersBuilt++;
@@ -181,6 +207,132 @@ void main() {
     expect(recordersBuilt, 0);
     expect(await db.select(db.recordingSessions).get(), isEmpty);
   }
+
+  group('the duration is the time really recorded', () {
+    RecordingSessionNotifier notifier() =>
+        container.read(recordingSessionNotifierProvider.notifier);
+    Duration shown() =>
+        container.read(recordingSessionNotifierProvider).elapsed;
+    void pass(int seconds) => time += Duration(seconds: seconds);
+
+    test('a take whose page froze for 50 s keeps its real length', () async {
+      await startWebRecording();
+      pass(50);
+
+      final result = await stopWebRecording();
+
+      expect(result.durationSeconds, 50);
+      final row = await db.select(db.recordingSessions).getSingle();
+      expect(row.finalizedDurationSeconds, 50);
+    });
+
+    test('neither of two pauses counts', () async {
+      await startWebRecording();
+      pass(10);
+      await notifier().pauseRecording();
+      expect(shown(), const Duration(seconds: 10));
+      pass(100);
+      await notifier().resumeRecording();
+      pass(20);
+      await notifier().pauseRecording();
+      pass(100);
+      await notifier().resumeRecording();
+      pass(5);
+
+      final result = await stopWebRecording();
+
+      expect(result.durationSeconds, 35);
+    });
+
+    test('the clock on screen catches up when the page returns', () async {
+      await startWebRecording();
+      pass(50);
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+
+      expect(shown(), const Duration(seconds: 50));
+    });
+
+    test('a discarded take keeps its real length', () async {
+      await startWebRecording();
+      pass(50);
+
+      await http.runWithClient(
+        notifier().discardRecording,
+        () => MockClient((_) async => http.Response.bytes(audioBytes(), 200)),
+      );
+
+      final row = await db.select(db.recordingSessions).getSingle();
+      addTearDown(() {
+        final leftover = File(row.finalizedAudioPath!);
+        if (leftover.existsSync()) leftover.deleteSync();
+      });
+      expect(row.finalizedDurationSeconds, 50);
+    });
+  });
+
+  group('asking before the start', () {
+    Future<bool> ask() => container
+        .read(recordingSessionNotifierProvider.notifier)
+        .askBeforeStart();
+
+    test(
+      'leaves no session, and the start does not ask the browser again',
+      () async {
+        expect(await ask(), isTrue);
+        expect(await db.select(db.recordingSessions).get(), isEmpty);
+
+        await startWebRecording();
+
+        expect(recordersBuilt, 1);
+        verify(() => recorder.hasPermission()).called(1);
+      },
+    );
+
+    test(
+      'a refused microphone is answered before anything is created',
+      () async {
+        when(() => recorder.hasPermission()).thenAnswer((_) async => false);
+
+        expect(await ask(), isFalse);
+
+        expect(
+          container.read(recordingSessionNotifierProvider).microphoneRefused,
+          isTrue,
+        );
+        expect(await db.select(db.recordingSessions).get(), isEmpty);
+      },
+    );
+
+    test('allowing the microphone after a refusal clears the notice', () async {
+      when(() => recorder.hasPermission()).thenAnswer((_) async => false);
+      expect(await ask(), isFalse);
+
+      when(() => recorder.hasPermission()).thenAnswer((_) async => true);
+      expect(await ask(), isTrue);
+
+      expect(
+        container.read(recordingSessionNotifierProvider).microphoneRefused,
+        isFalse,
+      );
+    });
+
+    test(
+      'a browser that cannot keep the audio is answered before the count',
+      () async {
+        freeBytes = 50 * 1024 * 1024 - 1;
+
+        expect(await ask(), isFalse);
+
+        expect(
+          container
+              .read(recordingSessionNotifierProvider)
+              .browserCannotKeepAudio,
+          isTrue,
+        );
+        expect(recordersBuilt, 0);
+      },
+    );
+  });
 
   test('a storage that refuses the test file starts nothing and is not '
       'reported as a fault', () async {

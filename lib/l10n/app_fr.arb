@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "la plus récente",
   "paraSalvar_continue": "Continuer l'enregistrement",
   "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_noSpace": "Plus d'espace sur l'appareil. Libérez de l'espace et réessayez.",
   "paraSalvar_title": "À enregistrer",
   "paraSalvar_sentence": "Elles restent sur cet appareil jusqu'à ce que vous disiez qui les a racontées.",
   "paraSalvar_sentenceWeb": "Elles restent dans ce navigateur jusqu'à ce que vous disiez qui les a racontées.",
@@ -947,5 +948,17 @@
   "recording_needRemoveSecondary": "Retirer l'autre",
   "recording_needEditAgain": "Modifier à nouveau",
   "recording_fichaIncomplete": "Fiche incomplète",
-  "recording_fichaSign": "Fiche"
+  "recording_fichaSign": "Fiche",
+  "updateNotice_title": "Une nouvelle version est disponible",
+  "updateNotice_message": "Elle est déjà dans la boutique. Vos enregistrements restent ici.",
+  "updateNotice_update": "Mettre à jour",
+  "forcedUpdate_title": "Mettez à jour pour continuer",
+  "forcedUpdate_message": "Cette version ne fonctionne plus. Vos enregistrements restent ici.",
+  "tips_homeTitle": "Enregistrez ici",
+  "tips_homeMessage": "Touchez le micro. L’enregistrement commence après le 3, 2, 1.",
+  "tips_recordingsTitle": "Ce qu’il reste à faire",
+  "tips_recordingsMessage": "« À compléter » réunit les enregistrements qui ont encore besoin de vous.",
+  "tips_recordingTitle": "Écoutez à partir de n’importe où",
+  "tips_recordingMessage": "Touchez l’onde et le son reprend à cet endroit.",
+  "tips_showAgain": "Revoir les astuces"
 }

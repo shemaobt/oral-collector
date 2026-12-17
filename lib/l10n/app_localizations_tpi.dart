@@ -3198,6 +3198,10 @@ class AppLocalizationsTpi extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'I no gat spes long fon. Rausim sampela samting na traim gen.';
+
+  @override
   String get paraSalvar_title => 'Long seivim';
 
   @override
@@ -3325,4 +3329,45 @@ class AppLocalizationsTpi extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'Ol samting';
+
+  @override
+  String get updateNotice_title => 'I gat nupela vesen';
+
+  @override
+  String get updateNotice_message =>
+      'Em i stap pinis long stoa. Ol rekoding bilong yu i stap yet hia.';
+
+  @override
+  String get updateNotice_update => 'Apdetim';
+
+  @override
+  String get forcedUpdate_title => 'Apdetim bilong go het';
+
+  @override
+  String get forcedUpdate_message =>
+      'Dispela vesen i no wok moa. Ol rekoding bilong yu i stap yet hia.';
+
+  @override
+  String get tips_homeTitle => 'Rekodim long hia';
+
+  @override
+  String get tips_homeMessage =>
+      'Presim maikrofon. Rekoding bai stat bihain long 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'Wanem i stap yet long mekim';
+
+  @override
+  String get tips_recordingsMessage =>
+      'Insait long “I no pinis” i gat ol rekoding i nidim yu yet.';
+
+  @override
+  String get tips_recordingTitle => 'Harim long wanem hap yu laik';
+
+  @override
+  String get tips_recordingMessage =>
+      'Presim wev na saun bai go het long dispela hap.';
+
+  @override
+  String get tips_showAgain => 'Lukim gen ol tip';
 }

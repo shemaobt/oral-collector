@@ -107,10 +107,26 @@ class _Disk extends RecoveryDisk {
   }
 }
 
-class _SecondAppendFails extends RecordingSessionRepository {
-  _SecondAppendFails(super.db);
+class _Failing extends RecordingSessionRepository {
+  _Failing(super.db, {this.failing = 0, this.keepFails = false});
 
+  final int failing;
+  final bool keepFails;
   var _appends = 0;
+
+  @override
+  Future<void> keepJoined(
+    String sessionId, {
+    required String filePath,
+    required double durationSeconds,
+  }) async {
+    if (keepFails) throw Exception('database or disk is full');
+    await super.keepJoined(
+      sessionId,
+      filePath: filePath,
+      durationSeconds: durationSeconds,
+    );
+  }
 
   @override
   Future<void> appendSegment(
@@ -118,7 +134,7 @@ class _SecondAppendFails extends RecordingSessionRepository {
     String path,
     double segmentDurationSeconds,
   ) async {
-    if (++_appends == 2) throw const FileSystemException('disk full');
+    if (++_appends == failing) throw const FileSystemException('disk full');
     await super.appendSegment(sessionId, path, segmentDurationSeconds);
   }
 }
@@ -180,24 +196,36 @@ void main() {
     bool compresses = true,
     String user = 'u1',
     bool diskFull = false,
+    bool realJoin = false,
+    int failingAppend = 2,
+    Set<String> undeletable = const {},
+    int freeBytes = 1 << 30,
+    bool keepFails = false,
   }) => ProviderContainer(
     overrides: [
-      if (diskFull)
+      if (diskFull || keepFails)
         recordingSessionRepositoryProvider.overrideWith(
-          (ref) => _SecondAppendFails(db),
+          (ref) => _Failing(
+            db,
+            failing: diskFull ? failingAppend : 0,
+            keepFails: keepFails,
+          ),
         ),
       deleteFileProvider.overrideWithValue((path) async {
         final session = await (db.select(
           db.recordingSessions,
         )..where((t) => t.id.equals('s1'))).getSingleOrNull();
         anchorsWhenDeleting.add(session?.finalizedAudioPath);
+        if (undeletable.contains(path)) {
+          throw FileSystemException('cannot delete', path);
+        }
         await File(path).delete();
       }),
       appDatabaseProvider.overrideWithValue(db),
       isWebPlatformProvider.overrideWithValue(false),
       signedInAs(user),
       recordingFinalizationServiceProvider.overrideWithValue(
-        diskFull
+        diskFull && !realJoin
             ? _FullDisk()
             : RecordingFinalizationService(
                 concat: RecordingConcatService(ffmpegExec: runSystemFFmpeg),
@@ -207,7 +235,7 @@ void main() {
               ),
       ),
       storageGuardProvider.overrideWithValue(
-        StorageGuard(freeBytes: () async => 1 << 30),
+        StorageGuard(freeBytes: () async => freeBytes),
       ),
       recoveryCoordinatorProvider.overrideWith(
         (ref) => RecoveryCoordinator(ref, disk: disk),
@@ -850,5 +878,253 @@ void main() {
         .save(id);
 
     expect(await measuredDurationSeconds(result!.filePath), closeTo(121, 0.2));
+  });
+
+  group('going on from a finished recording, a write fails', () {
+    String piece(int index) => SegmentPaths.forSegment(docs.path, 's1', index);
+
+    Future<void> savedUpTo(Duration audio) async {
+      final reached = Completer<void>();
+      final listening = container.listen(
+        recordingSessionNotifierProvider.select((s) => s.lastCheckpointAt),
+        (_, saved) {
+          if (saved != null && saved >= audio && !reached.isCompleted) {
+            reached.complete();
+          }
+        },
+        fireImmediately: true,
+      );
+      await reached.future;
+      listening.close();
+    }
+
+    Future<String> dieWhileGoingOnWithAFailedWrite() async {
+      final head = await keepFinished('recording_s1.m4a', const []);
+      await tone(head);
+      container.dispose();
+      container = start(diskFull: true, failingAppend: 1);
+      await goOnFor(121);
+      await savedUpTo(const Duration(seconds: 120));
+      addTearDown(container.dispose);
+      container = start();
+      await container.read(recoveryCoordinatorProvider).scanOnStartup();
+      return head;
+    }
+
+    test(
+      'a piece whose write failed, then one that was written, then a '
+      'restart: «Continuar» has every piece, in order, and deletes none',
+      () async {
+        final head = await dieWhileGoingOnWithAFailedWrite();
+
+        await notifier().loadInterruptedSession('s1');
+
+        final repo = container.read(recordingSessionRepositoryProvider);
+        final pieces = [piece(1), piece(2), piece(3)];
+        expect(repo.decodeSegmentPaths((await row())!), [head, ...pieces]);
+        for (final kept in pieces) {
+          expect(File(kept).lengthSync(), greaterThan(44), reason: kept);
+        }
+      },
+    );
+
+    test('a joined piece whose deletion failed is not attached again after a '
+        'restart', () async {
+      final head = await dieWhileGoingOnWithAFailedWrite();
+      final stuck = piece(1);
+      container.dispose();
+      container = start(undeletable: {stuck});
+      final result = await container
+          .read(interruptedSessionsNotifierProvider.notifier)
+          .save('s1');
+      expect(File(stuck).existsSync(), isTrue);
+
+      final next = start();
+      addTearDown(next.dispose);
+      await next.read(recoveryCoordinatorProvider).scanOnStartup();
+
+      final session = await next
+          .read(recordingSessionRepositoryProvider)
+          .getById('s1');
+      expect(session!.finalizedAudioPath, result!.filePath);
+      expect(jsonDecode(session.segmentPathsJson), isEmpty);
+      expect(File(head).existsSync(), isFalse);
+      expect(
+        next.read(interruptedSessionsProvider).single.totalDuration,
+        Duration(milliseconds: (result.durationSeconds * 1000).round()),
+      );
+    });
+
+    test('a stop that fails after a piece whose write failed, then «Salvar»: '
+        'the recording holds every piece', () async {
+      final head = await keepFinished('recording_s1.m4a', const []);
+      await tone(head);
+      container.dispose();
+      container = start(diskFull: true);
+      await goOnFor(121);
+      expect(await notifier().stopRecording(), isNull);
+      container.dispose();
+      container = start();
+
+      final result = await container
+          .read(interruptedSessionsNotifierProvider.notifier)
+          .save('s1');
+
+      expect(
+        await measuredDurationSeconds(result!.filePath),
+        closeTo(123, 0.3),
+      );
+    });
+
+    test('a last piece whose write failed, joined at the stop and not '
+        'deleted, is not attached again after a restart', () async {
+      final head = await keepFinished('recording_s1.m4a', const []);
+      await tone(head);
+      container.dispose();
+      container = start(
+        diskFull: true,
+        realJoin: true,
+        failingAppend: 3,
+        undeletable: {piece(3)},
+      );
+      await goOnFor(121);
+      final result = await notifier().stopRecording();
+      expect(File(piece(3)).existsSync(), isTrue);
+
+      final next = start();
+      addTearDown(next.dispose);
+      await next.read(recoveryCoordinatorProvider).scanOnStartup();
+
+      final session = await next
+          .read(recordingSessionRepositoryProvider)
+          .getById('s1');
+      expect(session!.finalizedAudioPath, result!.filePath);
+      expect(
+        next
+            .read(recordingSessionRepositoryProvider)
+            .decodeSegmentPaths(session),
+        isNot(contains(piece(3))),
+      );
+    });
+  });
+
+  group('«Salvar» on a kept recording whose join does not fit', () {
+    late String head;
+    late Map<String, List<int>> before;
+
+    Map<String, List<int>> files() => {
+      for (final f in docs.listSync().whereType<File>())
+        f.path: f.readAsBytesSync(),
+    };
+
+    setUp(() async {
+      head = await keepFinished('recording_s1.m4a', const []);
+      await tone(head);
+      await goOnFor(2);
+      addTearDown(container.dispose);
+      container = start();
+      await container.read(recoveryCoordinatorProvider).scanOnStartup();
+      before = files();
+    });
+
+    Future<Object?> saveOn(ProviderContainer phone) async {
+      container.dispose();
+      container = phone;
+      try {
+        await container
+            .read(interruptedSessionsNotifierProvider.notifier)
+            .save('s1');
+      } on SaveFailed catch (failed) {
+        return failed.noSpace;
+      }
+      return null;
+    }
+
+    int room(int wavQuarters) => [
+      for (final MapEntry(key: path, value: bytes) in before.entries)
+        path.endsWith('.wav') ? bytes.length * wavQuarters ~/ 4 : bytes.length,
+    ].fold(0, (sum, size) => sum + size);
+
+    final failures = {
+      'with too little space, says there is no space': (
+        () => start(diskFull: true, freeBytes: 1000),
+        true,
+      ),
+      'with room for the recording but not for its compressed copy, says '
+          'there is no space': (
+        () => start(diskFull: true, freeBytes: room(5)),
+        true,
+      ),
+      'with room for the recording and its compressed copy, says it could '
+          'not save': (
+        () => start(diskFull: true, freeBytes: room(7)),
+        false,
+      ),
+      'where the free space reads as none, says there is no space': (
+        () => start(diskFull: true, freeBytes: 0),
+        true,
+      ),
+      'with space to spare, says it could not save': (
+        () => start(diskFull: true),
+        false,
+      ),
+      'that cannot keep the join, with too little space, says there is no '
+          'space': (
+        () => start(keepFails: true, freeBytes: 1000),
+        true,
+      ),
+    };
+    for (final MapEntry(key: name, value: (phone, noSpace))
+        in failures.entries) {
+      test('$name and keeps every file', () async {
+        expect(await saveOn(phone()), noSpace);
+
+        await container.read(recoveryCoordinatorProvider).refresh();
+        expect(
+          container.read(interruptedSessionsProvider).single.sessionId,
+          's1',
+        );
+        expect(files(), before);
+      });
+    }
+
+    test(
+      'after no space, with space again, saves the whole recording',
+      () async {
+        expect(await saveOn(start(diskFull: true, freeBytes: 1000)), isTrue);
+
+        container.dispose();
+        container = start();
+        final result = await container
+            .read(interruptedSessionsNotifierProvider.notifier)
+            .save('s1');
+
+        expect(
+          await measuredDurationSeconds(result!.filePath),
+          closeTo(4, 0.2),
+        );
+      },
+    );
+  });
+
+  test('«Salvar» that cannot keep the join of a recording with nothing new '
+      'keeps the finished file and says there is no space', () async {
+    final head = await keepFinished('recording_s1.m4a', const []);
+    await tone(head);
+    final audio = File(head).readAsBytesSync();
+    await container.read(recordingSessionRepositoryProvider).continueFrom(
+      's1',
+      [head],
+      2,
+    );
+    container.dispose();
+    container = start(keepFails: true, freeBytes: 1);
+
+    await expectLater(
+      container.read(interruptedSessionsNotifierProvider.notifier).save('s1'),
+      throwsA(isA<SaveFailed>().having((f) => f.noSpace, 'noSpace', isTrue)),
+    );
+
+    expect(File(head).readAsBytesSync(), audio);
   });
 }

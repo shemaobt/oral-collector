@@ -3316,6 +3316,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'لا توجد مساحة على الجهاز. أفرغ بعض المساحة وحاول مرة أخرى.';
+
+  @override
   String get paraSalvar_title => 'للحفظ';
 
   @override
@@ -3439,4 +3443,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'البيانات';
+
+  @override
+  String get updateNotice_title => 'يتوفر إصدار جديد';
+
+  @override
+  String get updateNotice_message =>
+      'إنه متوفر الآن في المتجر. تبقى تسجيلاتك هنا.';
+
+  @override
+  String get updateNotice_update => 'تحديث';
+
+  @override
+  String get forcedUpdate_title => 'حدّث للمتابعة';
+
+  @override
+  String get forcedUpdate_message =>
+      'هذا الإصدار لم يعد يعمل. تبقى تسجيلاتك هنا.';
+
+  @override
+  String get tips_homeTitle => 'سجّل من هنا';
+
+  @override
+  String get tips_homeMessage =>
+      'المس الميكروفون. يبدأ التسجيل بعد العدّ 3، 2، 1.';
+
+  @override
+  String get tips_recordingsTitle => 'ما بقي عليك';
+
+  @override
+  String get tips_recordingsMessage =>
+      'في «ينقصه شيء» التسجيلات التي ما زالت تحتاج إليك.';
+
+  @override
+  String get tips_recordingTitle => 'استمع من أي موضع';
+
+  @override
+  String get tips_recordingMessage => 'المس الموجة فيتابع الصوت من هناك.';
+
+  @override
+  String get tips_showAgain => 'عرض النصائح مرة أخرى';
 }

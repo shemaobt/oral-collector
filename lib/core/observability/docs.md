@@ -23,7 +23,7 @@ Path: @/lib/core/observability
 - Default behavior of the reporter is intentionally identical to before (Noop
   drops everything); reporting is additive and zero-cost until a real adapter
   replaces the default. See
-  [/docs/adr/0006-pluggable-error-reporter-telemetry.md](../../../docs/adr/0006-pluggable-error-reporter-telemetry.md)
+  [/docs/adr/ADR-0006-observability.md](../../../docs/adr/ADR-0006-observability.md)
   for the reporter and
   [/docs/adr/ADR-0010-logging-facade.md](../../../docs/adr/ADR-0010-logging-facade.md)
   for the logging facade.
@@ -63,7 +63,7 @@ Path: @/lib/core/observability
   repositories route each `parseList` skip into the reporter via the
   `parseSkipSink` adapter, so a record dropped by ADR-0008 skip-and-log becomes
   observable. It reports at `ErrorLevel.warning` (a dropped row is non-fatal
-  degradation), distinct from the `fatal` global hooks, with the parseList
+  degradation), distinct from the global hooks (`error` for `FlutterError.onError`, `fatal` for `PlatformDispatcher.onError` and the zone), with the parseList
   `context` string and the offending element index attached. The adapter also
   keeps the local `developer.log` trace, so debug visibility is unchanged and the
   change is additive/zero-cost under the Noop default. See
@@ -154,7 +154,9 @@ Path: @/lib/core/observability
   [/lib/core/util/docs.md](../util/docs.md); see ADR-0004), but `compute`
   propagates an isolate failure back through the caller's `Future`, so those
   errors surface at the awaiting call site rather than escaping to the global
-  handlers. A fire-and-forget isolate would not be covered.
+  handlers. The two `flutter_foreground_task` entry points (recording and upload)
+  run in their own isolate, install no hooks, and their errors do not reach the
+  reporter.
 - **The app-root `ProviderContainer` is never disposed** — intentional, it lives
   for the process lifetime.
 - **The logging→reporter bridge runs synchronously inside every `Logger` call,
@@ -168,9 +170,9 @@ Path: @/lib/core/observability
   before attaching its own, so re-wiring (or a test harness calling it per case)
   cannot stack duplicate handlers on the process-global `Logger.root`.
 - **`debugPrint` is not a release no-op.** It prints in every build mode; only
-  `dart:developer log()` is silenced by the VM under AOT/release. Both the global
-  hooks and the logging facade route through `developer.log` for exactly that
-  reason, so no diagnostics leak to the production console.
+  `dart:developer log()` is silenced by the VM under AOT/release. The global hooks' own echo and the logging facade route through `developer.log`
+  for that reason. `FlutterError.presentError`, kept by `FlutterError.onError`,
+  still prints to the console in release.
 - **Raw `print` / `debugPrint` is banned outside this directory and `test/`.**
   The `avoid_raw_print` rule in [/packages/obt_lints/](../../../packages/obt_lints)
   (ENG-190, closing an ADR-0010 follow-up) flags any no-receiver

@@ -7,6 +7,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,12 +49,14 @@ import 'package:oral_collector/features/recording/presentation/notifiers/interru
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_detail_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_state.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recordings_list_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/recordings_list_screen.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_form.dart';
 import 'package:oral_collector/features/recording/presentation/save_recording/save_recording_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/edit_recording_details_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
+import 'package:oral_collector/features/screen_tips/presentation/seen_tips_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -65,8 +68,9 @@ import 'package:oral_collector/shared/widgets/app_shell/web_sidebar.dart';
 import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/hand_cut_rect.dart';
 import 'package:oral_collector/shared/widgets/pressable.dart';
-import 'package:oral_collector/shared/widgets/record_button.dart';
+import 'package:oral_collector/shared/widgets/recording_countdown.dart';
 import 'package:oral_collector/shared/widgets/round_button.dart';
+import 'package:oral_collector/shared/widgets/screen_tip/screen_tip_layer.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -75,6 +79,7 @@ import '../../support/pump_until.dart';
 import '../../support/refused_microphone.dart';
 import '../../support/reported_sessions.dart';
 import '../../support/router_app.dart';
+import '../../support/settle_tips.dart';
 import '../../support/system_back.dart';
 
 class _FakeRecordingSessionNotifier extends RecordingSessionNotifier {
@@ -593,6 +598,58 @@ void main() {
         );
       }
       expect(find.bySemanticsLabel(RegExp('Projects|Profile')), findsNothing);
+    });
+
+    testWidgets('the first tip points at the record disc, on Início only', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final router = _buildRouter();
+      await tester.pumpWidget(
+        _harness(recordingState: const RecordingState(), router: router),
+      );
+      router.go('/recordings');
+      await tester.pumpAndSettle();
+      final app = ProviderScope.containerOf(
+        tester.element(find.text('recordings page')),
+      );
+      await app.read(seenTipsProvider.notifier).restore();
+      await tester.pumpAndSettle();
+      expect(find.text('Record here'), findsNothing);
+
+      router.go('/home');
+      await settleTips(tester);
+
+      expect(find.text('Record here'), findsOneWidget);
+      expect(
+        tester.widget<ScreenTipLayer>(find.byType(ScreenTipLayer)).target,
+        tester.getRect(
+          find.descendant(
+            of: find.byType(FloatingNavBar),
+            matching: find.byType(RoundButton),
+          ),
+        ),
+      );
+    });
+
+    testWidgets('no tip on the record disc with no project chosen', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        _harness(
+          recordingState: const RecordingState(),
+          router: _buildRouter(),
+          activeProject: null,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await ProviderScope.containerOf(
+        tester.element(find.text('home page')),
+      ).read(seenTipsProvider.notifier).restore();
+      await settleTips(tester);
+
+      expect(find.text('Record here'), findsNothing);
     });
 
     testWidgets('the record disc stands 17 px above the pill middle line', (
@@ -1334,6 +1391,8 @@ void main() {
       await tester.tap(find.byType(RoundButton));
       await tester.pump();
       await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump(const Duration(seconds: 1));
       return app;
     }
 
@@ -1546,10 +1605,11 @@ void main() {
     Future<ProviderContainer> loadedAtRecord(
       WidgetTester tester, {
       Size size = const Size(390, 844),
+      String at = '/record',
     }) async {
       final app = await pumpApp(
         tester,
-        at: '/record',
+        at: at,
         size: size,
         overrides: [
           projectNotifierProvider.overrideWith(() => _Projects(_project)),
@@ -1604,11 +1664,80 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
 
       expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
       expect(await sessions(), hasLength(1));
       await leave(tester, app);
     });
+
+    Future<void> tapGravar(WidgetTester tester) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(WebSidebar),
+          matching: find.byType(AppButton),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('on the web a cancelled count returns to the page it came '
+        'from, with its filter', (tester) async {
+      final app = await loadedAtRecord(
+        tester,
+        size: const Size(1280, 800),
+        at: '/recordings',
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await app
+          .read(recordingsListNotifierProvider.notifier)
+          .setGenreFilter('g1', refresh: false);
+
+      await tapGravar(tester);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.byType(RecordingCountdown));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RecordingsListScreen), findsOneWidget);
+      expect(app.read(recordingsListNotifierProvider).activeFilterCount, 1);
+      expect(await sessions(), isEmpty);
+      await leave(tester, app);
+    });
+
+    for (final cancel in [false, true]) {
+      testWidgets('on a wide window the side bar is out of reach from the '
+          'tap until the recording ${cancel ? 'is cancelled' : 'starts'}', (
+        tester,
+      ) async {
+        final app = await loadedAtRecord(tester, size: const Size(1280, 800));
+        expect(find.byType(WebSidebar).hitTestable(), findsOneWidget);
+
+        final semantics = tester.ensureSemantics();
+        expect(find.semantics.byLabel('Recordings tab'), findsOneWidget);
+
+        await tapGravar(tester);
+        expect(find.byType(WebSidebar).hitTestable(), findsNothing);
+        await tester.pump(const Duration(seconds: 2));
+        expect(find.byType(WebSidebar).hitTestable(), findsNothing);
+        expect(find.semantics.byLabel('Recordings tab'), findsNothing);
+        for (var i = 0; i < 8; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          final focus = FocusManager.instance.primaryFocus?.context;
+          expect(focus?.findAncestorWidgetOfExactType<WebSidebar>(), isNull);
+        }
+
+        if (cancel) await tester.tap(find.byType(RecordingCountdown));
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(WebSidebar).hitTestable(), findsOneWidget);
+        expect(find.semantics.byLabel('Recordings tab'), findsOneWidget);
+        semantics.dispose();
+        await leave(tester, app);
+      });
+    }
 
     testWidgets('on the web a tap does not carry over to a later address', (
       tester,
@@ -1790,6 +1919,7 @@ void main() {
         await tester.tap(find.text('Record'));
         await tester.pump();
         await tester.pump();
+        await tester.pump(const Duration(seconds: 5));
 
         expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
         expect(await sessions(), hasLength(1));
@@ -1811,18 +1941,19 @@ void main() {
       });
     });
 
-    testWidgets('a tap on the record button while the disc is still starting '
+    testWidgets('a tap on the screen while the disc is still starting '
         'starts one recording, not two', (tester) async {
       final storage = _Storage(Completer());
       final app = await tapDisc(tester, storage: storage);
 
       await tester.pump(const Duration(seconds: 1));
       expect(app.read(recordingSessionNotifierProvider).isRecording, isFalse);
-      await tester.tap(find.byType(RecordButton));
+      await tester.tap(find.byType(RecordingStep));
       await tester.pump();
       storage.answer.complete(_roomy);
       await tester.pump();
       await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
 
       expect(await sessions(), hasLength(1));
       await leave(tester, app);
@@ -1841,6 +1972,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       permission.complete(true);
       await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 5));
 
       expect(await sessions(), hasLength(1));
       expect(app.read(recordingSessionNotifierProvider).isRecording, isTrue);
@@ -1860,17 +1992,10 @@ void main() {
       permission.complete(true);
       await tester.pump(const Duration(seconds: 1));
 
-      bool recording() =>
-          app.read(recordingSessionNotifierProvider).isInProgress;
-      // The discard awaits root-zone futures the fake clock never drains.
-      for (var hop = 0; hop < 10 && recording(); hop++) {
-        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-        await tester.pump();
-      }
+      await tester.pump(const Duration(seconds: 5));
 
-      expect(recording(), isFalse);
-      expect((await sessions()).map((s) => s.status), ['discarded']);
-      verify(() => recorder.dispose()).called(1);
+      expect(app.read(recordingSessionNotifierProvider).isInProgress, isFalse);
+      expect(await sessions(), isEmpty);
       await leave(tester, app);
     });
 
@@ -1985,19 +2110,18 @@ void main() {
       });
     }
 
-    for (final web in [true, false]) {
-      testWidgets('Minimize before the start goes Home from /record '
-          '(web: $web)', (tester) async {
-        final app = await idleAt(tester, '/record', web: web);
+    testWidgets('Minimize before the start goes Home from /record on the web', (
+      tester,
+    ) async {
+      final app = await idleAt(tester, '/record', web: true);
 
-        await tester.tap(find.text('Minimize'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('Minimize'));
+      await tester.pumpAndSettle();
 
-        expect(tester.takeException(), isNull);
-        expect(find.byType(HomeScreen), findsOneWidget);
-        await leave(tester, app);
-      });
-    }
+      expect(tester.takeException(), isNull);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      await leave(tester, app);
+    });
   });
 
   testWidgets('idle state allows tab navigation without snackbar or dialog', (

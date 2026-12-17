@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "terbaru",
   "paraSalvar_continue": "Lanjutkan merekam",
   "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_noSpace": "Tidak ada ruang di perangkat. Kosongkan ruang dan coba lagi.",
   "paraSalvar_title": "Untuk disimpan",
   "paraSalvar_sentence": "Rekaman tetap di perangkat ini sampai Anda menyebutkan siapa yang menceritakannya.",
   "paraSalvar_sentenceWeb": "Rekaman tetap di peramban ini sampai Anda menyebutkan siapa yang menceritakannya.",
@@ -947,5 +948,17 @@
   "recording_needRemoveSecondary": "Hapus yang lain",
   "recording_needEditAgain": "Edit lagi",
   "recording_fichaIncomplete": "Data belum lengkap",
-  "recording_fichaSign": "Data"
+  "recording_fichaSign": "Data",
+  "updateNotice_title": "Ada versi baru",
+  "updateNotice_message": "Sudah ada di toko. Rekaman Anda tetap di sini.",
+  "updateNotice_update": "Perbarui",
+  "forcedUpdate_title": "Perbarui untuk melanjutkan",
+  "forcedUpdate_message": "Versi ini tidak berfungsi lagi. Rekaman Anda tetap di sini.",
+  "tips_homeTitle": "Rekam di sini",
+  "tips_homeMessage": "Ketuk mikrofon. Rekaman dimulai setelah hitungan 3, 2, 1.",
+  "tips_recordingsTitle": "Yang masih harus dilakukan",
+  "tips_recordingsMessage": "Di “Belum lengkap” ada rekaman yang masih memerlukan Anda.",
+  "tips_recordingTitle": "Dengarkan dari mana saja",
+  "tips_recordingMessage": "Ketuk gelombang dan audio berlanjut dari situ.",
+  "tips_showAgain": "Lihat tips lagi"
 }

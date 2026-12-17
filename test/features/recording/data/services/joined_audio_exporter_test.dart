@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/platform/ffmpeg_ops.dart';
 import 'package:oral_collector/features/recording/data/services/joined_audio_exporter.dart';
 
 import '../../../../support/system_ffmpeg.dart';
@@ -34,7 +35,58 @@ void main() {
       return runSystemFFmpeg(command);
     },
     documentsDirectoryPath: () async => dir.path,
+    readFormat: readSystemAudioFormat,
   );
+
+  test('pieces of a loud voice joined and made louder play to their end on '
+      'an iPhone', () async {
+    final voice = '${dir.path}/voice.wav';
+    final recording = '${dir.path}/voice.m4a';
+    await writeLoudVoice(voice, seconds: 20);
+    await compressToM4a(voice, recording, runner: runSystemFFmpeg);
+
+    final joined = await exportJoinedKeptRanges(
+      JoinKeptRangesRequest(
+        sourceFilePath: recording,
+        keptRanges: const [
+          KeptRange(startSeconds: 0, endSeconds: 6),
+          KeptRange(startSeconds: 9, endSeconds: 20),
+        ],
+        gainDb: 6,
+      ),
+      runner: runSystemFFmpeg,
+      documentsDirectoryPath: () async => dir.path,
+      readFormat: readSystemAudioFormat,
+    );
+
+    expect(
+      await largestFrameBytes(joined.localFilePath),
+      lessThanOrEqualTo(768),
+    );
+    expect(
+      await measuredDurationSeconds(joined.localFilePath),
+      closeTo(17, 0.064),
+    );
+  });
+
+  test('a join whose source cannot be read writes nothing', () async {
+    final before = dir.listSync().map((f) => f.path).toSet();
+
+    await expectLater(
+      exportJoinedKeptRanges(
+        JoinKeptRangesRequest(
+          sourceFilePath: source,
+          keptRanges: const [KeptRange(startSeconds: 0, endSeconds: 20)],
+          gainDb: 0,
+        ),
+        runner: runSystemFFmpeg,
+        documentsDirectoryPath: () async => dir.path,
+        readFormat: (_) async => null,
+      ),
+      throwsA(isA<Exception>()),
+    );
+    expect(dir.listSync().map((f) => f.path).toSet(), before);
+  });
 
   test('a join applies the gain in the same single re-encode', () async {
     final plainCommands = <String>[];
@@ -77,6 +129,7 @@ void main() {
           return false;
         },
         documentsDirectoryPath: () async => dir.path,
+        readFormat: readSystemAudioFormat,
       ),
       throwsA(isA<Exception>()),
     );
@@ -93,6 +146,7 @@ void main() {
       ),
       runner: runSystemFFmpeg,
       documentsDirectoryPath: () async => dir.path,
+      readFormat: readSystemAudioFormat,
     );
   }
 

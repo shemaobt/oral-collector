@@ -915,6 +915,7 @@
   "paraSalvar_mostRecent": "ya hivi punde",
   "paraSalvar_continue": "Endelea kurekodi",
   "paraSalvar_when": "{day}, {time}",
+  "paraSalvar_noSpace": "Hakuna nafasi kwenye kifaa. Futa vitu ili upate nafasi, kisha ujaribu tena.",
   "paraSalvar_title": "Za kuhifadhi",
   "paraSalvar_sentence": "Zinabaki kwenye kifaa hiki hadi useme nani alizisimulia.",
   "paraSalvar_sentenceWeb": "Zinabaki kwenye kivinjari hiki hadi useme nani alizisimulia.",
@@ -947,5 +948,17 @@
   "recording_needRemoveSecondary": "Ondoa ule mwingine",
   "recording_needEditAgain": "Hariri tena",
   "recording_fichaIncomplete": "Maelezo hayajakamilika",
-  "recording_fichaSign": "Maelezo"
+  "recording_fichaSign": "Maelezo",
+  "updateNotice_title": "Kuna toleo jipya",
+  "updateNotice_message": "Tayari liko dukani. Rekodi zako zinabaki hapa.",
+  "updateNotice_update": "Sasisha",
+  "forcedUpdate_title": "Sasisha ili kuendelea",
+  "forcedUpdate_message": "Toleo hili halifanyi kazi tena. Rekodi zako zinabaki hapa.",
+  "tips_homeTitle": "Rekodi hapa",
+  "tips_homeMessage": "Gusa maikrofoni. Kurekodi kunaanza baada ya 3, 2, 1.",
+  "tips_recordingsTitle": "Yaliyobaki kufanya",
+  "tips_recordingsMessage": "Katika “Kinakosekana” kuna rekodi ambazo bado zinakuhitaji.",
+  "tips_recordingTitle": "Sikiliza kutoka popote",
+  "tips_recordingMessage": "Gusa wimbi na sauti itaendelea kutoka hapo.",
+  "tips_showAgain": "Ona vidokezo tena"
 }

@@ -186,6 +186,16 @@ void main() {
     expect(result!.durationSeconds, closeTo(6, 0.5));
   });
 
+  test('time passing with no audio written does not move the screen\'s '
+      'time', () async {
+    await startNative();
+
+    await feed(2);
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
+
+    expect(shown(), '00:00:02');
+  });
+
   test('the screen\'s time stands still while paused', () async {
     await startNative();
 

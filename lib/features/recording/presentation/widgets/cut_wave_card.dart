@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart' show DragStartBehavior;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -39,9 +40,24 @@ const _areaHeight = _lineReach + _bandHeight + _discBelow;
 const _discGap = kRangeDiscSize + 2;
 const _dashWidth = 2.0;
 const _dash = 4.0;
+const _edgeScrollSpeed = 600.0;
+const _backStrip = 24.0;
 
 typedef _DiscSpot = ({double centre, double left, double width});
 typedef WavePart = ({double start, double end, bool out});
+
+class _GrabbingDrag extends HorizontalDragGestureRecognizer {
+  double screenWidth = 0;
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    final x = event.position.dx;
+    if (x < _backStrip || x > screenWidth - _backStrip) {
+      resolve(GestureDisposition.accepted);
+    }
+  }
+}
 
 List<double> peaksForWidth(List<double> bars, double width) {
   final count = math.min(bars.length, (width / _barPitch).floor());
@@ -94,21 +110,31 @@ class CutWaveCard extends StatefulWidget {
   State<CutWaveCard> createState() => _CutWaveCardState();
 }
 
-class _CutWaveCardState extends State<CutWaveCard> {
+class _CutWaveCardState extends State<CutWaveCard>
+    with SingleTickerProviderStateMixin {
   final _scroll = ScrollController();
   final _content = GlobalKey();
+  final _viewport = GlobalKey();
+  late final Ticker _edgeScroll = createTicker(_scrollAtEdge);
+  Duration _lastTick = Duration.zero;
+  Offset _finger = Offset.zero;
+  VoidCallback? _followFinger;
+  bool _pinned = false;
+  Key? _activeDisc;
+  double _activeFraction = 0;
   int _zoomIndex = 0;
   double _grab = 0;
   bool _framed = false;
 
   @override
   void dispose() {
+    _edgeScroll.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
   void _keepPlayheadInView(double viewport) {
-    if (!_scroll.hasClients) return;
+    if (!_scroll.hasClients || _edgeScroll.isActive) return;
     final content = viewport * waveZooms[_zoomIndex];
     final marking = widget.marking;
     if (marking == null) _framed = false;
@@ -118,7 +144,9 @@ class _CutWaveCardState extends State<CutWaveCard> {
     }
     if (marking != null) return;
     final x = widget.playheadFraction * content;
-    if (x >= _scroll.offset && x <= _scroll.offset + viewport) return;
+    final seen = x >= _scroll.offset && x <= _scroll.offset + viewport;
+    if (seen) _pinned = false;
+    if (seen || _pinned) return;
     _scroll.jumpTo((x - viewport / 2).clamp(0.0, content - viewport));
   }
 
@@ -162,6 +190,48 @@ class _CutWaveCardState extends State<CutWaveCard> {
     return rtl ? 1 - f : f;
   }
 
+  void _scrollAtEdge(Duration elapsed) {
+    final seconds = math.min((elapsed - _lastTick).inMicroseconds / 1e6, 0.05);
+    _lastTick = elapsed;
+    final box = _viewport.currentContext!.findRenderObject()! as RenderBox;
+    final left = box.localToGlobal(Offset.zero).dx;
+    final x = _finger.dx - left;
+    final zone = kRangeTouchSize;
+    final push = x > box.size.width - zone
+        ? (x - (box.size.width - zone)) / zone
+        : x < zone
+        ? (x - zone) / zone
+        : 0.0;
+    if (push == 0) return;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final width = box.size.width;
+    final line =
+        _lineX(_activeFraction, width * waveZooms[_zoomIndex], width, rtl) -
+        _inset;
+    if (push > 0 ? line < width - 2 * zone : line > 2 * zone) return;
+    final delta = push.clamp(-1.0, 1.0) * _edgeScrollSpeed * seconds;
+    _scroll.jumpTo(
+      (_scroll.offset + (rtl ? -delta : delta)).clamp(
+        0.0,
+        _scroll.position.maxScrollExtent,
+      ),
+    );
+    _followFinger?.call();
+  }
+
+  void _startFollowing(Offset finger, VoidCallback follow) {
+    _finger = finger;
+    _followFinger = follow;
+    _lastTick = Duration.zero;
+    _edgeScroll.start();
+  }
+
+  void _stopFollowing() {
+    _edgeScroll.stop();
+    _followFinger = null;
+    _pinned = true;
+  }
+
   Widget _disc({
     required Key key,
     required String label,
@@ -176,6 +246,15 @@ class _CutWaveCardState extends State<CutWaveCard> {
     final offset = _scroll.hasClients ? _scroll.offset : 0.0;
     final fromStart = fraction * content - offset;
     final inView = fromStart >= 0 && fromStart <= viewport;
+    if (_activeDisc == key) _activeFraction = fraction;
+    void moveDisc() {
+      final from = _scroll.offset / content;
+      final to = (_scroll.offset + viewport) / content;
+      onChanged?.call(
+        (_fractionAt(_finger, rtl) - _grab).clamp(from, to).clamp(0.0, 1.0),
+      );
+    }
+
     return Positioned(
       left: spot.left,
       bottom: 0,
@@ -189,16 +268,30 @@ class _CutWaveCardState extends State<CutWaveCard> {
         child: Semantics(
           container: true,
           label: label,
-          child: GestureDetector(
+          child: RawGestureDetector(
             behavior: HitTestBehavior.opaque,
-            dragStartBehavior: DragStartBehavior.down,
-            onHorizontalDragStart: (d) {
-              HapticFeedback.selectionClick();
-              _grab = _fractionAt(d.globalPosition, rtl) - fraction;
+            gestures: {
+              _GrabbingDrag:
+                  GestureRecognizerFactoryWithHandlers<_GrabbingDrag>(
+                    _GrabbingDrag.new,
+                    (r) => r
+                      ..screenWidth = MediaQuery.sizeOf(context).width
+                      ..dragStartBehavior = DragStartBehavior.down
+                      ..onStart = (d) {
+                        HapticFeedback.selectionClick();
+                        _grab = _fractionAt(d.globalPosition, rtl) - fraction;
+                        _activeDisc = key;
+                        _activeFraction = fraction;
+                        _startFollowing(d.globalPosition, moveDisc);
+                      }
+                      ..onUpdate = (d) {
+                        _finger = d.globalPosition;
+                        moveDisc();
+                      }
+                      ..onEnd = ((_) => _stopFollowing())
+                      ..onCancel = _stopFollowing,
+                  ),
             },
-            onHorizontalDragUpdate: (d) => onChanged?.call(
-              (_fractionAt(d.globalPosition, rtl) - _grab).clamp(0.0, 1.0),
-            ),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -399,6 +492,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
                           onDecrease: () => _seekBy(-_seekStep),
                           excludeSemantics: true,
                           child: SingleChildScrollView(
+                            key: _viewport,
                             controller: _scroll,
                             scrollDirection: Axis.horizontal,
                             physics: const NeverScrollableScrollPhysics(),
@@ -621,6 +715,7 @@ class _CutWaveCardState extends State<CutWaveCard> {
               onChanged: (index) => setState(() {
                 _zoomIndex = index;
                 _framed = false;
+                _pinned = false;
               }),
             ),
           ),

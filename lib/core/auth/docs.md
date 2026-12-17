@@ -155,6 +155,14 @@ Path: @/lib/core/auth
   first and drops the mark once they are gone; a sign-in drops it too, and fails
   if it cannot. A mark that cannot be written is reported and «Sair» still signs
   out; unreadable preferences at an opening restore as before.
+- **Nobody comes back without a password after leaving, deleting the account or
+  reinstalling (ENG-3681).** Deleting the account and an expired session leave
+  the same mark as «Sair» when the keychain refuses to clear. On the phone, an
+  opening with no database file is a fresh install (the iOS keychain outlives the
+  app, the database does not): the mark is written first, then the saved sign-in
+  is cleared. With the file, or when the folder cannot be read, the opening is
+  normal, so an update keeps people signed in. Nothing may query the database
+  before `restoreSession` ends, or it creates the file.
 - **Only the project roles follow the signed-in user, not a sign-out call
   (ENG-3088).** `RoleNotifier` watches `currentUser?.id` and rebuilds empty
   when it changes, and a fetch that returns after the user changed is dropped.

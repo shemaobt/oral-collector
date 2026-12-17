@@ -3226,6 +3226,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'No space on the device. Free up space and try again.';
+
+  @override
   String get paraSalvar_title => 'To save';
 
   @override
@@ -3355,4 +3359,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'Details';
+
+  @override
+  String get updateNotice_title => 'There is a new version';
+
+  @override
+  String get updateNotice_message =>
+      'It is already in the store. Your recordings stay here.';
+
+  @override
+  String get updateNotice_update => 'Update';
+
+  @override
+  String get forcedUpdate_title => 'Update to continue';
+
+  @override
+  String get forcedUpdate_message =>
+      'This version no longer works. Your recordings stay here.';
+
+  @override
+  String get tips_homeTitle => 'Record here';
+
+  @override
+  String get tips_homeMessage =>
+      'Tap the microphone. Recording starts after the 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'What is left to do';
+
+  @override
+  String get tips_recordingsMessage =>
+      '“Missing something” holds the recordings that still need you.';
+
+  @override
+  String get tips_recordingTitle => 'Listen from anywhere';
+
+  @override
+  String get tips_recordingMessage =>
+      'Tap the wave and the audio goes on from there.';
+
+  @override
+  String get tips_showAgain => 'Show the tips again';
 }

@@ -42,6 +42,8 @@ import '../../home/presentation/widgets/home_not_loaded.dart';
 import '../../home/presentation/widgets/project_switcher_sheet.dart';
 import '../../project/presentation/notifiers/project_load.dart';
 import '../../project/presentation/notifiers/project_notifier.dart';
+import '../../screen_tips/presentation/screen_tip_for.dart';
+import '../../screen_tips/presentation/seen_tips_notifier.dart';
 import '../../sync/presentation/notifiers/sync_notifier.dart';
 import '../domain/entities/local_recording_entity.dart';
 import '../domain/entities/review_pendency.dart';
@@ -995,21 +997,27 @@ class _ViewSelector extends ConsumerWidget {
         : RecordingsView.values;
     return Padding(
       padding: padding,
-      child: AppSelector(
-        labels: [
-          l10n.recordings_viewAll,
-          missing == 0
-              ? l10n.recordings_viewMissing
-              : l10n.recordings_viewMissingCount(missing),
-          if (views.contains(RecordingsView.waiting))
-            waiting == 0
-                ? l10n.recordings_viewWaiting
-                : l10n.recordings_viewWaitingCount(waiting),
-        ],
-        selectedIndex: views.indexOf(state.view),
-        onChanged: (index) => ref
-            .read(recordingsListNotifierProvider.notifier)
-            .setView(views[index]),
+      child: ScreenTipFor(
+        tip: TipPlace.recordings,
+        sign: Sign.tag,
+        title: l10n.tips_recordingsTitle,
+        message: l10n.tips_recordingsMessage,
+        child: AppSelector(
+          labels: [
+            l10n.recordings_viewAll,
+            missing == 0
+                ? l10n.recordings_viewMissing
+                : l10n.recordings_viewMissingCount(missing),
+            if (views.contains(RecordingsView.waiting))
+              waiting == 0
+                  ? l10n.recordings_viewWaiting
+                  : l10n.recordings_viewWaitingCount(waiting),
+          ],
+          selectedIndex: views.indexOf(state.view),
+          onChanged: (index) => ref
+              .read(recordingsListNotifierProvider.notifier)
+              .setView(views[index]),
+        ),
       ),
     );
   }

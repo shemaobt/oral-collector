@@ -111,6 +111,7 @@ class _FakeApiRepo implements RecordingApiRepository {
   Completer<void>? holdGet;
   Map<String, Object?> lastUpdate = const {};
   Map<String, dynamic> lastBody = const {};
+  final server = <String, Map<String, dynamic>>{};
 
   @override
   Future<UpdateRecordingOutcome> updateRecording(
@@ -141,6 +142,7 @@ class _FakeApiRepo implements RecordingApiRepository {
     if (updateError != null) throw updateError!;
     if (updateCalls > 1 && laterError != null) throw laterError!;
     serverCleaning = request.cleaningStatus ?? serverCleaning;
+    server.putIfAbsent(serverId, () => {}).addAll(request.toJson());
     return (success: updateResult, reviewFlags: updateReviewFlags);
   }
 
@@ -169,13 +171,16 @@ class _SyncSpy {
 }
 
 class _SyncNotifier extends SyncNotifier {
-  _SyncNotifier(this._online, this._spy);
+  _SyncNotifier(this._online, this._spy, [this._wifiOnly = true]);
   final bool _online;
+  final bool _wifiOnly;
   final _SyncSpy _spy;
 
   @override
-  SyncState build() => SyncState(isOnline: _online);
+  SyncState build() =>
+      SyncState(isOnline: _online, autoUploadWifiOnly: _wifiOnly);
   void goOnline() => state = state.copyWith(isOnline: true);
+  void goOffline() => state = state.copyWith(isOnline: false);
   @override
   Future<void> processQueue() async => _spy.processQueueCalls++;
   @override
@@ -288,6 +293,11 @@ class _Wifi implements ConnectivityService {
   Stream<bool> get onConnectivityChanged => const Stream.empty();
 }
 
+class _MobileData extends _Wifi {
+  @override
+  Future<bool> get isOnWifi async => false;
+}
+
 class _NoForegroundService implements UploadForegroundService {
   @override
   Future<void> start({
@@ -386,6 +396,7 @@ void main() {
     String? subcategoryId = 'sub-1',
     String? registerId = 'reg-1',
     String? secondaryGenreId,
+    String? secondarySubcategoryId,
     String? secondaryRegisterId,
     String? storytellerId,
     String? serverId,
@@ -407,6 +418,7 @@ void main() {
         subcategoryId: Value(subcategoryId),
         registerId: Value(registerId),
         secondaryGenreId: Value(secondaryGenreId),
+        secondarySubcategoryId: Value(secondarySubcategoryId),
         secondaryRegisterId: Value(secondaryRegisterId),
         storytellerId: Value(storytellerId),
         userId: Value(userId),
@@ -437,11 +449,14 @@ void main() {
     String signedIn = 'u1',
     bool liveRow = false,
     SyncEngine? engine,
+    ConnectivityService? connectivity,
+    bool wifiOnly = true,
     RecordingFileImporter? importer,
   }) {
     final container = ProviderContainer(
       overrides: [
         signedInAs(signedIn),
+        connectivityServiceProvider.overrideWithValue(connectivity ?? _Wifi()),
         appDatabaseProvider.overrideWithValue(db),
         localRecordingRepositoryProvider.overrideWithValue(repo),
         // Avoid the Drift watch stream's pending Timer under flutter_test.
@@ -452,11 +467,10 @@ void main() {
         recordingApiRepositoryProvider.overrideWithValue(api ?? _FakeApiRepo()),
         if (engine == null)
           syncNotifierProvider.overrideWith(
-            () => _SyncNotifier(isOnline, syncSpy ?? _SyncSpy()),
+            () => _SyncNotifier(isOnline, syncSpy ?? _SyncSpy(), wifiOnly),
           )
         else ...[
           syncEngineProvider.overrideWithValue(engine),
-          connectivityServiceProvider.overrideWithValue(_Wifi()),
           uploadForegroundServiceProvider.overrideWithValue(
             _NoForegroundService(),
           ),
@@ -644,6 +658,89 @@ void main() {
 
       expect(stateOf(c).isGone, isTrue);
       expect(stateOf(c).couldNotLoad, isFalse);
+    });
+
+    group('a recording that is only on the server', () {
+      ServerRecording onServer() => ServerRecording(
+        id: recordingId,
+        projectId: 'proj',
+        genreId: 'genre-1',
+        title: 'Story',
+        durationSeconds: 30,
+        fileSizeBytes: 1000,
+        format: 'm4a',
+        uploadStatus: 'uploaded',
+        cleaningStatus: 'none',
+        userId: 'u1',
+        recordedAt: DateTime.utc(2026, 5, 1),
+      );
+
+      Future<(ProviderContainer, _FakeApiRepo)> opened({
+        bool online = true,
+      }) async {
+        final api = _FakeApiRepo(getRecordingResult: onServer());
+        final c = makeContainer(isOnline: online, api: api);
+        addTearDown(
+          c.listen(recordingDetailProvider(recordingId), (_, _) {}).close,
+        );
+        await notifierOf(c).load();
+        expect(stateOf(c).recording?.title, 'Story');
+        return (c, api);
+      }
+
+      test('is not held on the phone, one on the phone is', () async {
+        final (server, _) = await opened();
+        expect(stateOf(server).heldOnPhone, isFalse);
+
+        await seed();
+        final c = makeContainer();
+        await notifierOf(c).load();
+        expect(stateOf(c).heldOnPhone, isTrue);
+      });
+
+      test('a reload that fails leaves it on screen', () async {
+        final (c, api) = await opened();
+        api.getRecordingError = const ServerException(statusCode: 500);
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.title, 'Story');
+        expect(stateOf(c).couldNotLoad, isFalse);
+        expect(stateOf(c).isRefreshing, isFalse);
+      });
+
+      test('a reload with the phone offline leaves it on screen', () async {
+        final (c, api) = await opened();
+        (c.read(syncNotifierProvider.notifier) as _SyncNotifier).goOffline();
+        api.getRecordingError = const ServerException(statusCode: 500);
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.title, 'Story');
+      });
+
+      test('a reload the server answers with 404 takes it off', () async {
+        final (c, api) = await opened();
+        api.getRecordingError = const ValidationException(
+          code: 'client_404',
+          statusCode: 404,
+        );
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording, isNull);
+        expect(stateOf(c).isGone, isTrue);
+      });
+
+      test('opens while the phone has not yet learned it is online', () async {
+        final api = _FakeApiRepo(getRecordingResult: onServer());
+        final c = makeContainer(isOnline: false, api: api);
+
+        await notifierOf(c).load();
+
+        expect(stateOf(c).recording?.title, 'Story');
+        expect(stateOf(c).couldNotLoad, isFalse);
+      });
     });
 
     test('a reload keeps the recording on screen while it checks', () async {
@@ -1084,6 +1181,162 @@ void main() {
 
       expect((await repo.getRecordingById(recordingId))!.storytellerId, 'st-9');
       expect(api.lastUpdate['storytellerId'], 'st-9');
+    });
+
+    group('a storyteller still on the phone', () {
+      const localId = 'stl_1795065034097_b202a0';
+      const sentId = '4c038139-9d2e-4f6a-b1c4-7e2f0a9d3b51';
+
+      Storyteller leilani() => Storyteller(
+        id: localId,
+        projectId: 'proj',
+        name: 'Leilani Kahale',
+        sex: StorytellerSex.female,
+        externalAcceptanceConfirmed: true,
+        createdAt: DateTime.utc(2026, 1, 1),
+      );
+
+      Future<void> storeStoryteller({String? sentAs}) async {
+        final storytellers = LocalStorytellerRepository(db);
+        await storytellers.insertLocal(leilani());
+        if (sentAs != null) await storytellers.markUploaded(localId, sentAs);
+      }
+
+      test('is never sent to the server, and the link waits', () async {
+        final recording = await seed(serverId: 'srv-1');
+        await storeStoryteller();
+        final api = _FakeApiRepo();
+        final spy = _SyncSpy();
+        final c = makeContainer(isOnline: true, api: api, syncSpy: spy);
+        final result = await notifierOf(c).setStoryteller(recording, leilani());
+        expect(result, RecordingMutationResult.success);
+        expect(api.updateCalls, 0);
+        final row = (await repo.getRecordingById(recordingId))!;
+        expect(row.storytellerId, localId);
+        expect(row.pendingMetadataJson, contains('storyteller'));
+        expect(spy.processQueueCalls, 1);
+      });
+
+      test(
+        'offline, is saved on the phone only and nothing is kicked',
+        () async {
+          final recording = await seed(serverId: 'srv-1');
+          await storeStoryteller();
+          final spy = _SyncSpy();
+          final c = makeContainer(syncSpy: spy);
+
+          final result = await notifierOf(
+            c,
+          ).setStoryteller(recording, leilani());
+
+          expect(result, RecordingMutationResult.savedLocallyOnly);
+          expect(spy.processQueueCalls, 0);
+        },
+      );
+
+      test('on mobile data with Wi-Fi only, is saved on the phone only, from '
+          'the picker and from the details sheet', () async {
+        final recording = await seed(serverId: 'srv-1');
+        await storeStoryteller();
+        final spy = _SyncSpy();
+        final c = makeContainer(
+          isOnline: true,
+          connectivity: _MobileData(),
+          syncSpy: spy,
+        );
+        final notifier = notifierOf(c);
+        final picked = await notifier.setStoryteller(recording, leilani());
+        final saved = await notifier.saveDetails(
+          recording,
+          title: 'Story',
+          description: 'initial',
+          storyteller: leilani(),
+        );
+        expect(picked, RecordingMutationResult.savedLocallyOnly);
+        expect(saved, RecordingMutationResult.savedLocallyOnly);
+        expect(spy.processQueueCalls, 0);
+      });
+
+      test(
+        'on mobile data with Wi-Fi only off, is kicked and not held',
+        () async {
+          final recording = await seed(serverId: 'srv-1');
+          await storeStoryteller();
+          final spy = _SyncSpy();
+          final c = makeContainer(
+            isOnline: true,
+            connectivity: _MobileData(),
+            wifiOnly: false,
+            syncSpy: spy,
+          );
+
+          final result = await notifierOf(
+            c,
+          ).setStoryteller(recording, leilani());
+
+          expect(result, RecordingMutationResult.success);
+          expect(spy.processQueueCalls, 1);
+        },
+      );
+
+      test('a details save sends the other edits and holds the link', () async {
+        final recording = await seed(
+          serverId: 'srv-1',
+          cleaningStatus: 'needs_cleaning',
+        );
+        await repo.markMetadataPending(recordingId, {
+          PendingMetadataField.cleaningStatus,
+        }, editedBy: 'u1');
+        await storeStoryteller();
+        final api = _FakeApiRepo();
+        final c = makeContainer(isOnline: true, api: api);
+
+        await notifierOf(c).saveDetails(
+          recording,
+          title: 'Story',
+          description: 'a fresh note',
+          storyteller: leilani(),
+        );
+
+        expect(api.lastUpdate['cleaningStatus'], 'needs_cleaning');
+        expect(api.lastUpdate['storytellerId'], isNull);
+        final row = (await repo.getRecordingById(recordingId))!;
+        expect(row.storytellerId, localId);
+        expect(row.pendingMetadataJson, contains('storyteller'));
+      });
+
+      test(
+        'on a recording only the server has, fails and sends nothing',
+        () async {
+          final recording = await seed(serverId: 'srv-1');
+          await repo.deleteRecording(recordingId);
+          await storeStoryteller();
+          final api = _FakeApiRepo();
+          final c = makeContainer(isOnline: true, api: api);
+
+          final result = await notifierOf(
+            c,
+          ).setStoryteller(recording, leilani());
+
+          expect(result, RecordingMutationResult.failed);
+          expect(api.updateCalls, 0);
+        },
+      );
+
+      test('once sent, goes up with its real id', () async {
+        final recording = await seed(serverId: 'srv-1');
+        await storeStoryteller(sentAs: sentId);
+        final api = _FakeApiRepo();
+        final c = makeContainer(isOnline: true, api: api);
+
+        await notifierOf(c).setStoryteller(recording, leilani());
+
+        expect(api.lastUpdate['storytellerId'], sentId);
+        expect(
+          (await repo.getRecordingById(recordingId))!.storytellerId,
+          sentId,
+        );
+      });
     });
 
     test('clears the storyteller id when deselected', () async {
@@ -1654,8 +1907,9 @@ void main() {
       expect(api.cleaningSent, ['needs_cleaning']);
       await notifierOf(c).load();
 
-      await notifierOf(c).undoCleaningMark();
+      final undoing = notifierOf(c).undoCleaningMark();
       markArrives.complete();
+      await undoing;
       await pumpEventQueue(times: 200);
 
       expect(api.serverCleaning, 'none');
@@ -1816,6 +2070,7 @@ void main() {
       final recording = await seed(
         registerId: 'casual',
         secondaryGenreId: 'genre-1',
+        secondarySubcategoryId: 'sub-1',
         secondaryRegisterId: 'formal',
         uploadStatus: 'verified',
         serverId: 'srv-1',
@@ -1905,7 +2160,11 @@ void main() {
       );
       expect(
         (api.lastUpdate['registerId'], api.lastUpdate['secondaryGenreId']),
-        (null, 'genre-3'),
+        (null, null),
+      );
+      expect(
+        (await repo.getRecordingById(recordingId))!.secondaryGenreId,
+        'genre-3',
       );
 
       await notifierOf(c).saveClassification(
@@ -1945,6 +2204,69 @@ void main() {
   });
 
   group('classify', () {
+    test('a classification from a copy older than the phone\'s keeps the '
+        'second classification the phone holds', () async {
+      final opened = await seed(
+        serverId: 'srv-1',
+        secondaryGenreId: 'sg-older',
+        secondaryRegisterId: 'sr-1',
+      );
+      await repo.updateSecondaryClassification(
+        recordingId,
+        genreId: 'sg-newer',
+        registerId: 'sr-1',
+      );
+      final c = makeContainer();
+
+      await notifierOf(c).classify(
+        opened,
+        const ClassifyResult(
+          genreId: 'genre-2',
+          secondaryGenreId: 'sg-older',
+          secondaryRegisterId: 'sr-1',
+        ),
+      );
+      await notifierOf(c).moveCategory(
+        opened,
+        const MoveCategoryResult(
+          genreId: 'genre-3',
+          subcategoryId: 'sub-3',
+          secondaryGenreId: 'sg-older',
+          secondaryRegisterId: 'sr-1',
+        ),
+      );
+
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect((row.genreId, row.secondaryGenreId), ('genre-3', 'sg-newer'));
+    });
+
+    test('does not send the second classification the person left alone, '
+        'which the server may hold newer', () async {
+      final recording = await seed(
+        serverId: 'srv-1',
+        secondaryGenreId: 'sg-stale',
+        secondaryRegisterId: 'sr-stale',
+      );
+      final api = _FakeApiRepo();
+      final c = makeContainer(isOnline: true, api: api);
+
+      await notifierOf(c).classify(
+        recording,
+        const ClassifyResult(
+          genreId: 'genre-2',
+          subcategoryId: 'sub-2',
+          secondaryGenreId: 'sg-stale',
+          secondaryRegisterId: 'sr-stale',
+        ),
+      );
+
+      expect(api.lastBody['genre_id'], 'genre-2');
+      expect(
+        api.lastBody.keys.where((k) => k.startsWith('secondary_')),
+        isEmpty,
+      );
+    });
+
     test('a genre without a kind sends the no-kind sentinel', () async {
       final recording = await seed(subcategoryId: 'sub-1', serverId: 'srv-1');
       final api = _FakeApiRepo();
@@ -2111,6 +2433,219 @@ void main() {
       (await repo.getRecordingById(recordingId))!.secondaryGenreId,
       'newer',
     );
+  });
+
+  group('an answer given as the page closes is kept', () {
+    Future<void> closeThePageWhileSending(
+      ProviderContainer c,
+      Completer<void> held,
+      Future<RecordingMutationResult> Function() answer,
+    ) async {
+      final page = c.listen(recordingDetailProvider(recordingId), (_, _) {});
+      final saving = answer();
+      await pumpEventQueue();
+      page.close();
+      await pumpEventQueue();
+      held.complete();
+      expect(await saving, RecordingMutationResult.success);
+    }
+
+    test('a classification', () async {
+      final recording = await seed(uploadStatus: 'verified', serverId: 'srv-1');
+      final held = Completer<void>();
+      final api = _FakeApiRepo()..holdNext = held;
+      final c = makeContainer(isOnline: true, api: api);
+
+      await closeThePageWhileSending(
+        c,
+        held,
+        () => notifierOf(c).classify(
+          recording,
+          const ClassifyResult(genreId: 'genre-2', subcategoryId: 'sub-2'),
+        ),
+      );
+
+      final row = (await repo.getRecordingById(recordingId))!;
+      expect((row.genreId, row.subcategoryId), ('genre-2', 'sub-2'));
+      expect(api.lastUpdate['genreId'], 'genre-2');
+    });
+
+    test('a cleaning mark', () async {
+      final recording = await seed(uploadStatus: 'verified', serverId: 'srv-1');
+      final held = Completer<void>();
+      final api = _FakeApiRepo()..holdNext = held;
+      final c = makeContainer(isOnline: true, api: api);
+
+      await closeThePageWhileSending(
+        c,
+        held,
+        () => notifierOf(c).toggleCleaningStatus(recording),
+      );
+      expect(api.cleaningSent, ['needs_cleaning']);
+
+      expect(
+        (await repo.getRecordingById(recordingId))!.cleaningStatus,
+        'needs_cleaning',
+      );
+    });
+  });
+
+  group('an edit made while the queue is sending is what the server keeps', () {
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+    });
+
+    const longer = 'a description with enough letters to be kept';
+    final storyteller = Storyteller(
+      id: 'st-newer',
+      projectId: 'proj',
+      name: 'Ana',
+      sex: StorytellerSex.female,
+      externalAcceptanceConfirmed: false,
+      createdAt: DateTime.utc(2026, 1, 1),
+    );
+
+    Future<void> owe(
+      String id,
+      LocalRecordingsCompanion older,
+      Set<PendingMetadataField> fields,
+    ) async {
+      await repo.updateRecording(id, older);
+      await repo.markMetadataPending(id, fields, editedBy: 'u1');
+    }
+
+    Future<LocalRecordingEntity> now() async =>
+        (await repo.getRecordingEntityById(recordingId))!;
+
+    final cases =
+        <
+          (
+            String,
+            String,
+            Object,
+            LocalRecordingsCompanion,
+            Set<PendingMetadataField>,
+            Future<void> Function(
+              RecordingDetailNotifier,
+              LocalRecordingEntity,
+            ),
+          )
+        >[
+          (
+            'title',
+            'title',
+            'Newer',
+            const LocalRecordingsCompanion(title: Value('Older')),
+            {PendingMetadataField.title},
+            (n, r) => n.saveDetails(r, title: 'Newer', description: 'initial'),
+          ),
+          (
+            'description',
+            'description',
+            longer,
+            const LocalRecordingsCompanion(description: Value('older words')),
+            {PendingMetadataField.description},
+            (n, r) => n.saveDetails(r, title: 'Story', description: longer),
+          ),
+          (
+            'storyteller',
+            'storyteller_id',
+            'st-newer',
+            const LocalRecordingsCompanion(storytellerId: Value('st-older')),
+            {PendingMetadataField.storyteller},
+            (n, r) => n.setStoryteller(r, storyteller),
+          ),
+          (
+            'genre',
+            'genre_id',
+            'genre-newer',
+            const LocalRecordingsCompanion(genreId: Value('genre-older')),
+            {PendingMetadataField.genre},
+            (n, r) => n.classify(
+              r,
+              const ClassifyResult(
+                genreId: 'genre-newer',
+                subcategoryId: 'sub-1',
+              ),
+            ),
+          ),
+          (
+            'second classification',
+            'secondary_genre_id',
+            'sg-newer',
+            const LocalRecordingsCompanion(secondaryGenreId: Value('sg-older')),
+            {PendingMetadataField.secondary},
+            (n, r) => n.saveSecondary(
+              r,
+              const SecondaryValues(genreId: 'sg-newer', registerId: 'sr-1'),
+            ),
+          ),
+        ];
+
+    for (final (name, key, newer, older, fields, edit) in cases) {
+      test(name, () async {
+        await seed(uploadStatus: 'verified', serverId: 'srv-1');
+        await owe(recordingId, older, fields);
+        final held = Completer<void>();
+        final api = _FakeApiRepo()..holdNext = held;
+        final c = makeContainer(isOnline: true, api: api, engine: drainTo(api));
+        await drain(c);
+        expect(api.updateCalls, 1);
+
+        final editing = edit(notifierOf(c), await now());
+        await pumpEventQueue();
+        held.complete();
+        await editing;
+        await pumpEventQueue();
+
+        expect(api.server['srv-1']![key], newer);
+      });
+    }
+
+    test('an edit to a recording still waiting in the queue is not '
+        'overwritten by the copy the queue read', () async {
+      await seed(uploadStatus: 'verified', serverId: 'srv-1');
+      await owe(
+        recordingId,
+        const LocalRecordingsCompanion(title: Value('Older')),
+        {PendingMetadataField.title},
+      );
+      await repo.insertRecording(
+        LocalRecordingsCompanion(
+          id: const Value('rec-0'),
+          projectId: const Value('proj'),
+          genreId: const Value('genre-1'),
+          userId: const Value('u1'),
+          serverId: const Value('srv-0'),
+          title: const Value('First in line'),
+          durationSeconds: const Value(30),
+          fileSizeBytes: const Value(1000),
+          format: const Value('m4a'),
+          localFilePath: const Value('/audio/rec-0.m4a'),
+          uploadStatus: const Value('verified'),
+          recordedAt: Value(DateTime.utc(2026, 5, 1)),
+          createdAt: Value(DateTime.utc(2000)),
+        ),
+      );
+      await repo.markMetadataPending('rec-0', {
+        PendingMetadataField.cleaningStatus,
+      }, editedBy: 'u1');
+      final held = Completer<void>();
+      final api = _FakeApiRepo()..holdNext = held;
+      final c = makeContainer(isOnline: true, api: api, engine: drainTo(api));
+      await drain(c);
+      expect(api.server, isEmpty);
+
+      await notifierOf(
+        c,
+      ).saveDetails(await now(), title: 'Newer', description: 'initial');
+      held.complete();
+      await waitUntil(() => api.server.containsKey('srv-0'));
+      await pumpEventQueue();
+
+      expect(api.server['srv-1']!['title'], 'Newer');
+    });
   });
 
   group('saveSecondary', () {

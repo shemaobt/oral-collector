@@ -75,9 +75,13 @@ class _Phone extends InterruptedSessionsNotifier {
   final _trash = <InterruptedSession>[];
   final _refusing = <String>{};
   var _throwsOnceBack = false;
+  SaveFailed? _failing;
+  Future<void> _joining = Future.value();
 
   @override
   Future<RecordingResult?> save(String sessionId) async {
+    await _joining;
+    if (_failing case final failed?) throw failed;
     await _saving.future;
     return RecordingResult(filePath: sessionId, durationSeconds: 1);
   }
@@ -395,6 +399,53 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_app(tester).read(pendingRecoveryProvider), isNull);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  for (final (noSpace, notice) in [
+    (true, 'Sem espaço no aparelho. Libere espaço e tente de novo.'),
+    (false, 'Não deu para salvar. Tente de novo.'),
+  ]) {
+    testWidgets(
+      'a «Salvar» that fails ${noSpace ? 'for lack of space' : 'for '
+                'another reason'} says «$notice» and keeps the row',
+      (tester) async {
+        await _open(tester);
+        final phone =
+            _app(tester).read(interruptedSessionsNotifierProvider.notifier)
+                as _Phone;
+        phone._failing = SaveFailed(noSpace: noSpace);
+
+        await tester.tap(find.text('Salvar').first);
+        await tester.pumpAndSettle();
+
+        expect(find.text(notice), findsOneWidget);
+        expect(find.text('3:12'), findsOneWidget);
+        expect(_app(tester).read(pendingRecoveryProvider), isNull);
+        await tester.pump(const Duration(seconds: 10));
+      },
+    );
+  }
+
+  testWidgets('a «Salvar» that fails after the sheet was closed still says '
+      'so', (tester) async {
+    await _open(tester);
+    final join = Completer<void>();
+    (_app(tester).read(interruptedSessionsNotifierProvider.notifier) as _Phone)
+      .._failing = const SaveFailed(noSpace: true)
+      .._joining = join.future;
+
+    await tester.tap(find.text('Salvar').first);
+    await tester.pump();
+    Navigator.of(tester.element(find.text('3:12'))).pop();
+    await tester.pumpAndSettle();
+    join.complete();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Sem espaço no aparelho. Libere espaço e tente de novo.'),
+      findsOneWidget,
+    );
     await tester.pump(const Duration(seconds: 10));
   });
 

@@ -3199,6 +3199,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get paraSalvar_noSpace =>
+      'Tidak ada ruang di perangkat. Kosongkan ruang dan coba lagi.';
+
+  @override
   String get paraSalvar_title => 'Untuk disimpan';
 
   @override
@@ -3326,4 +3330,45 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recording_fichaSign => 'Data';
+
+  @override
+  String get updateNotice_title => 'Ada versi baru';
+
+  @override
+  String get updateNotice_message =>
+      'Sudah ada di toko. Rekaman Anda tetap di sini.';
+
+  @override
+  String get updateNotice_update => 'Perbarui';
+
+  @override
+  String get forcedUpdate_title => 'Perbarui untuk melanjutkan';
+
+  @override
+  String get forcedUpdate_message =>
+      'Versi ini tidak berfungsi lagi. Rekaman Anda tetap di sini.';
+
+  @override
+  String get tips_homeTitle => 'Rekam di sini';
+
+  @override
+  String get tips_homeMessage =>
+      'Ketuk mikrofon. Rekaman dimulai setelah hitungan 3, 2, 1.';
+
+  @override
+  String get tips_recordingsTitle => 'Yang masih harus dilakukan';
+
+  @override
+  String get tips_recordingsMessage =>
+      'Di “Belum lengkap” ada rekaman yang masih memerlukan Anda.';
+
+  @override
+  String get tips_recordingTitle => 'Dengarkan dari mana saja';
+
+  @override
+  String get tips_recordingMessage =>
+      'Ketuk gelombang dan audio berlanjut dari situ.';
+
+  @override
+  String get tips_showAgain => 'Lihat tips lagi';
 }

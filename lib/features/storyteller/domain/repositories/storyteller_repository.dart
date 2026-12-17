@@ -13,6 +13,7 @@ abstract class StorytellerRepository {
     String? location,
     String? dialect,
     required bool externalAcceptanceConfirmed,
+    required String clientKey,
   });
 
   Future<Storyteller> update(
@@ -23,6 +24,8 @@ abstract class StorytellerRepository {
     String? location,
     String? dialect,
   });
+
+  Future<Storyteller> edit(String storytellerId, Map<String, dynamic> fields);
 
   Future<void> delete(String storytellerId);
 }
