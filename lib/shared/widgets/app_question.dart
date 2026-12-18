@@ -227,7 +227,9 @@ Widget _frame(BuildContext context, {double top = 0, required Widget child}) =>
       ),
     );
 
-const double _crestRing = 8;
+const double _crestToTitle = 22;
+const double _buttonsToEdge = 14;
+const double _buttonsGap = 2;
 
 Future<T?> showAppCrestedQuestion<T>({
   required BuildContext context,
@@ -259,23 +261,15 @@ Widget _crestedCard(
         Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 0.5,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(color: colors.card, spreadRadius: _crestRing),
-              ],
-            ),
-            child: crest,
-          ),
+          child: crest,
         ),
         Flexible(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
               SpacingScale.s24,
-              SpacingScale.s20,
+              _crestToTitle,
               SpacingScale.s24,
-              SpacingScale.s12,
+              _buttonsToEdge,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -284,7 +278,10 @@ Widget _crestedCard(
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: text.headlineLarge?.copyWith(fontSize: 38),
+                  style: text.headlineLarge?.copyWith(
+                    fontSize: 38,
+                    height: 0.95,
+                  ),
                 ),
                 const SizedBox(height: SpacingScale.s8),
                 Text(
@@ -292,13 +289,14 @@ Widget _crestedCard(
                   textAlign: TextAlign.center,
                   style: text.bodyMedium?.copyWith(
                     fontSize: 17,
+                    height: 1.35,
                     color: colors.secondary,
                   ),
                 ),
                 const SizedBox(height: SpacingScale.s20),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: SpacingScale.s4,
+                  spacing: _buttonsGap,
                   children: actionsBuilder(context),
                 ),
               ],

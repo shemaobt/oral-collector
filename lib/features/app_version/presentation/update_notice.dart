@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_disc.dart';
 import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/app_word_button.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../app_version_providers.dart';
 import '../data/store_listing.dart';
@@ -20,6 +21,8 @@ Future<void> showUpdateNotice(BuildContext context) {
     context: context,
     crest: const AppDisc(
       size: DiscSize.huge,
+      tone: DiscTone.action,
+      pressable: true,
       child: BrushSign(Sign.import, size: 42),
     ),
     title: l10n.updateNotice_title,
@@ -32,9 +35,10 @@ Future<void> showUpdateNotice(BuildContext context) {
           openStoreListing(storeListingUri(defaultTargetPlatform));
         },
       ),
-      AppButton(
+      AppWordButton(
         label: l10n.common_notNow,
-        tone: HandCutButtonTone.quietOnCard,
+        quiet: true,
+        minHeight: 48,
         onPressed: () => Navigator.of(c).pop(),
       ),
     ],
