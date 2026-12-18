@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_disc.dart';
@@ -20,6 +21,8 @@ Future<void> showUpdateNotice(BuildContext context) {
     context: context,
     crest: const AppDisc(
       size: DiscSize.huge,
+      tone: DiscTone.action,
+      pressable: true,
       child: BrushSign(Sign.import, size: 42),
     ),
     title: l10n.updateNotice_title,
@@ -32,10 +35,16 @@ Future<void> showUpdateNotice(BuildContext context) {
           openStoreListing(storeListingUri(defaultTargetPlatform));
         },
       ),
-      AppButton(
-        label: l10n.common_notNow,
-        tone: HandCutButtonTone.quietOnCard,
+      TextButton(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.of(c).secondary,
+          textStyle: Theme.of(c).textTheme.labelLarge?.copyWith(
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         onPressed: () => Navigator.of(c).pop(),
+        child: Text(l10n.common_notNow),
       ),
     ],
   );
