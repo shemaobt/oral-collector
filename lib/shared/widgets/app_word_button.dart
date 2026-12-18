@@ -14,6 +14,8 @@ class AppWordButton extends StatelessWidget {
     this.small = false,
     this.padding,
     this.semanticLabel,
+    this.quiet = false,
+    this.minHeight,
   });
 
   final String label;
@@ -23,6 +25,8 @@ class AppWordButton extends StatelessWidget {
   final bool small;
   final EdgeInsetsGeometry? padding;
   final String? semanticLabel;
+  final bool quiet;
+  final double? minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -30,9 +34,9 @@ class AppWordButton extends StatelessWidget {
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        foregroundColor: c.error,
+        foregroundColor: quiet ? c.secondary : c.error,
         disabledForegroundColor: c.secondary,
-        minimumSize: Size(0, small ? 44 : 52),
+        minimumSize: Size(0, minHeight ?? (small ? 44 : 52)),
         padding:
             padding ??
             (small ? const EdgeInsets.symmetric(horizontal: 2) : null),

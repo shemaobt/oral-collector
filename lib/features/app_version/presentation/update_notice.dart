@@ -2,11 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_disc.dart';
 import '../../../shared/widgets/app_question.dart';
+import '../../../shared/widgets/app_word_button.dart';
 import '../../../shared/widgets/brush_sign.dart';
 import '../app_version_providers.dart';
 import '../data/store_listing.dart';
@@ -35,16 +35,11 @@ Future<void> showUpdateNotice(BuildContext context) {
           openStoreListing(storeListingUri(defaultTargetPlatform));
         },
       ),
-      TextButton(
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.of(c).secondary,
-          textStyle: Theme.of(c).textTheme.labelLarge?.copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+      AppWordButton(
+        label: l10n.common_notNow,
+        quiet: true,
+        minHeight: 48,
         onPressed: () => Navigator.of(c).pop(),
-        child: Text(l10n.common_notNow),
       ),
     ],
   );
