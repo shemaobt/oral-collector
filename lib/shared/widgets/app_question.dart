@@ -227,7 +227,6 @@ Widget _frame(BuildContext context, {double top = 0, required Widget child}) =>
       ),
     );
 
-const double _crestRing = 8;
 const double _crestToTitle = 22;
 const double _buttonsToEdge = 14;
 const double _buttonsGap = 2;
@@ -262,15 +261,7 @@ Widget _crestedCard(
         Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 0.5,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(color: colors.card, spreadRadius: _crestRing),
-              ],
-            ),
-            child: crest,
-          ),
+          child: crest,
         ),
         Flexible(
           child: SingleChildScrollView(
