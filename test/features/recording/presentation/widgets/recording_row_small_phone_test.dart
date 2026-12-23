@@ -29,6 +29,7 @@ const _phone = Size(360, 640);
 const _ahemToRoboto = 0.5;
 const _largestAndroidFont = 2.0;
 const _longName = 'Sebastião Fernandes dos Santos Albuquerque';
+final _now = DateTime(2026, 12, 22, 15);
 
 LocalRecordingEntity _recording({
   String? storytellerName,
@@ -55,7 +56,7 @@ LocalRecordingEntity _recording({
   uploadedBytes: 0,
   localFilePath: '/r.m4a',
   uploadStatus: status,
-  recordedAt: DateTime.now().subtract(const Duration(minutes: 8)),
+  recordedAt: _now.subtract(const Duration(minutes: 8)),
   createdAt: DateTime(2026, 1, 1),
 );
 
@@ -80,6 +81,7 @@ Future<void> _pump(
     onTap: () {},
     recording: recording,
     showsMissing: showsMissing,
+    now: () => _now,
   ),
 );
 
