@@ -29,12 +29,14 @@ class RecordingRow extends ConsumerWidget {
     required this.onTap,
     this.showsMissing = false,
     this.reason,
+    this.now = DateTime.now,
   });
 
   final LocalRecordingEntity recording;
   final VoidCallback onTap;
   final bool showsMissing;
   final String? reason;
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,7 +73,7 @@ class RecordingRow extends ConsumerWidget {
                     formatLength(r.durationSeconds),
                     formatWhen(
                       r.recordedAt,
-                      now: DateTime.now(),
+                      now: now(),
                       locale: locale,
                       l10n: l10n,
                     ),
