@@ -1,4 +1,5 @@
 import 'dart:async' as async;
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -72,6 +73,8 @@ Duration backoffWithJitter(int attempt, Random random) {
 /// decide whether to re-probe connectivity (only on [failed]).
 enum _UploadOutcome { uploaded, skipped, failed }
 
+enum _StorytellerSend { sent, waiting, noSession }
+
 class _StorytellerListUnread implements Exception {
   const _StorytellerListUnread(this.cause);
 
@@ -109,6 +112,7 @@ class SyncEngineImpl implements SyncEngine {
   static const Duration _apiTimeout = Duration(seconds: 30);
   static const int _automaticTitleRefusals = 3;
   static const Duration _undoWindow = Duration(seconds: 30);
+  static const Duration _refusedStorytellerWait = Duration(minutes: 15);
 
   final AbandonedCreatesStore _abandonedCreates;
 
@@ -117,6 +121,8 @@ class SyncEngineImpl implements SyncEngine {
   bool _createLeftEditsOwed = false;
   final _attempts = <String, Object>{};
   final _onWire = <String, ({Map<String, dynamic> body, String sender})>{};
+  final _storytellerSends = <String, Future<_StorytellerSend>>{};
+  final _refusedStorytellers = <String, ({String body, DateTime at})>{};
   Future<void> _saving = Future.value();
   DateTime? _lastSentAt;
 
@@ -180,7 +186,8 @@ class SyncEngineImpl implements SyncEngine {
       (await _storytellerRepo.getPendingSyncs()).any(
         (row) =>
             row.createdByUserId == userId &&
-            !_isWithinBackoffWindow(row.retryCount, row.lastRetryAt),
+            !_isWithinBackoffWindow(row.retryCount, row.lastRetryAt) &&
+            !_wasJustRefused(row),
       );
 
   Future<bool> _hasUploadDue(String userId) async {
@@ -1004,79 +1011,130 @@ class SyncEngineImpl implements SyncEngine {
       final stillOnline = await _connectivity.isOnline;
       if (!stillOnline || _signedInUserId() != userId) return anySent;
 
-      try {
-        if (!await _storytellerRepo.markUploading(row.id)) continue;
-        final current = await _storytellerRepo.getRowById(row.id);
-        if (current == null) continue;
-
-        final body = <String, dynamic>{
-          'client_key': current.id,
-          'name': current.name,
-          'sex': current.sex,
-          'external_acceptance_confirmed': current.externalAcceptanceConfirmed,
-          if (current.age != null) 'age': current.age,
-          if (current.location != null && current.location!.isNotEmpty)
-            'location': current.location,
-          if (current.dialect != null && current.dialect!.isNotEmpty)
-            'dialect': current.dialect,
-        };
-
-        final response = await _client
-            .post(
-              '/api/oc/projects/${current.projectId}/storytellers',
-              body: body,
-            )
-            .timeout(_apiTimeout);
-
-        if (response.statusCode == 401) {
-          _log.info('storytellers wait for a session');
-          await _storytellerRepo.putBack(row);
+      switch (await _sendStoryteller(row)) {
+        case _StorytellerSend.sent:
+          anySent = true;
+        case _StorytellerSend.noSession:
           return anySent;
-        }
-        if (response.statusCode != 201 && response.statusCode != 200) {
-          _log.warning(
-            'storyteller ${row.id} failed '
-            'with ${response.statusCode}: ${response.body}',
-          );
-          await _storytellerRepo.markFailed(row.id);
-          continue;
-        }
-
-        final data = decodeObject(response);
-        final serverId = readString(data, 'id');
-        final differing = storytellerFieldsDiffering(body, data);
-        if (differing.isNotEmpty) {
-          final edit = await _client
-              .patch('/api/oc/storytellers/$serverId', body: differing)
-              .timeout(_apiTimeout);
-          if (edit.statusCode == 401) {
-            await _storytellerRepo.putBack(row);
-            return anySent;
-          }
-          if (edit.statusCode != 200) {
-            _log.warning('storyteller ${row.id} edit failed: ${edit.body}');
-            await _storytellerRepo.markFailed(row.id);
-            continue;
-          }
-        }
-        await _storytellerRepo.markUploaded(row.id, serverId);
-        await _recordingRepo.reassignStorytellerId(
-          fromId: row.id,
-          toId: serverId,
-        );
-        anySent = true;
-      } on async.TimeoutException catch (e) {
-        _log.warning('timeout syncing storyteller ${row.id}', e);
-        await _storytellerRepo.markFailed(row.id);
-      } on SocketException catch (e) {
-        _log.warning('socket error syncing storyteller ${row.id}', e);
-        await _storytellerRepo.markFailed(row.id);
-      } on Exception catch (e) {
-        _log.warning('error syncing storyteller ${row.id}', e);
-        await _storytellerRepo.markFailed(row.id);
+        case _StorytellerSend.waiting:
       }
     }
     return anySent;
+  }
+
+  @override
+  Future<String?> sendStoryteller(String id) async {
+    final row = await _storytellerRepo.getRowById(id);
+    final waits =
+        row != null &&
+        row.serverId == null &&
+        row.createdByUserId == _signedInUserId();
+    if (waits && await _connectivity.isOnline) await _sendStoryteller(row);
+    return _storytellerRepo.sendableId(id);
+  }
+
+  Future<_StorytellerSend> _sendStoryteller(LocalStoryteller row) =>
+      _storytellerSends[row.id] ??= _postStoryteller(row).whenComplete(() {
+        _storytellerSends.remove(row.id);
+      });
+
+  Future<_StorytellerSend> _postStoryteller(LocalStoryteller row) async {
+    try {
+      if (!await _storytellerRepo.markUploading(row.id)) {
+        return await _storytellerRepo.sendableId(row.id) == null
+            ? _StorytellerSend.waiting
+            : _StorytellerSend.sent;
+      }
+      final current = await _storytellerRepo.getRowById(row.id);
+      if (current == null) return _StorytellerSend.waiting;
+
+      final body = _storytellerBody(current);
+      final response = await _client
+          .post(
+            '/api/oc/projects/${current.projectId}/storytellers',
+            body: body,
+          )
+          .timeout(_apiTimeout);
+
+      if (response.statusCode == 401) {
+        _log.info('storytellers wait for a session');
+        await _storytellerRepo.putBack(row);
+        return _StorytellerSend.noSession;
+      }
+      if (response.statusCode != 201 && response.statusCode != 200) {
+        _log.warning(
+          'storyteller ${row.id} failed '
+          'with ${response.statusCode}: ${response.body}',
+        );
+        _keepRefusal(current, response.statusCode);
+        await _storytellerRepo.markFailed(row.id);
+        return _StorytellerSend.waiting;
+      }
+
+      final data = decodeObject(response);
+      final serverId = readString(data, 'id');
+      final differing = storytellerFieldsDiffering(body, data);
+      if (differing.isNotEmpty) {
+        final edit = await _client
+            .patch('/api/oc/storytellers/$serverId', body: differing)
+            .timeout(_apiTimeout);
+        if (edit.statusCode == 401) {
+          await _storytellerRepo.putBack(row);
+          return _StorytellerSend.noSession;
+        }
+        if (edit.statusCode != 200) {
+          _log.warning('storyteller ${row.id} edit failed: ${edit.body}');
+          _keepRefusal(current, edit.statusCode);
+          await _storytellerRepo.markFailed(row.id);
+          return _StorytellerSend.waiting;
+        }
+      }
+      await _storytellerRepo.markUploaded(row.id, serverId);
+      await _recordingRepo.reassignStorytellerId(
+        fromId: row.id,
+        toId: serverId,
+      );
+      return _StorytellerSend.sent;
+    } on async.TimeoutException catch (e) {
+      _log.warning('timeout syncing storyteller ${row.id}', e);
+      await _storytellerRepo.markFailed(row.id);
+    } on SocketException catch (e) {
+      _log.warning('socket error syncing storyteller ${row.id}', e);
+      await _storytellerRepo.markFailed(row.id);
+    } on Exception catch (e) {
+      _log.warning('error syncing storyteller ${row.id}', e);
+      await _storytellerRepo.markFailed(row.id);
+    }
+    return _StorytellerSend.waiting;
+  }
+
+  Map<String, dynamic> _storytellerBody(LocalStoryteller row) => {
+    'client_key': row.id,
+    'name': row.name,
+    'sex': row.sex,
+    'external_acceptance_confirmed': row.externalAcceptanceConfirmed,
+    if (row.age != null) 'age': row.age,
+    if (row.location != null && row.location!.isNotEmpty)
+      'location': row.location,
+    if (row.dialect != null && row.dialect!.isNotEmpty) 'dialect': row.dialect,
+  };
+
+  void _keepRefusal(LocalStoryteller sent, int status) {
+    if (status < 400 || status >= 500 || status == 408 || status == 429) return;
+    _refusedStorytellers[sent.id] = (
+      body: jsonEncode(_storytellerBody(sent)),
+      at: _now(),
+    );
+  }
+
+  /// The same storyteller would be refused again, and on Android each try
+  /// raises the notification: the passes the app starts by itself wait longer.
+  /// An edited storyteller, or a pass started by anything else, does not.
+  bool _wasJustRefused(LocalStoryteller row) {
+    final refused = _refusedStorytellers[row.id];
+    return refused != null &&
+        _now().difference(refused.at).abs() < _refusedStorytellerWait &&
+        refused.body == jsonEncode(_storytellerBody(row));
   }
 
   @override

@@ -1187,8 +1187,9 @@ void main() {
       const localId = 'stl_1795065034097_b202a0';
       const sentId = '4c038139-9d2e-4f6a-b1c4-7e2f0a9d3b51';
 
-      Storyteller leilani() => Storyteller(
+      Storyteller leilani({String? createdBy}) => Storyteller(
         id: localId,
+        createdByUserId: createdBy,
         projectId: 'proj',
         name: 'Leilani Kahale',
         sex: StorytellerSex.female,
@@ -1322,6 +1323,83 @@ void main() {
           expect(api.updateCalls, 0);
         },
       );
+
+      group('on a recording only the server has', () {
+        late LocalRecordingEntity recording;
+        late List<String> posted;
+        var answer = 201;
+
+        setUp(() async {
+          TestWidgetsFlutterBinding.ensureInitialized();
+          SharedPreferences.setMockInitialValues({});
+          recording = await seed(serverId: 'srv-1');
+          await repo.deleteRecording(recordingId);
+          await LocalStorytellerRepository(
+            db,
+          ).insertLocal(leilani(createdBy: 'u1'));
+          posted = [];
+          answer = 201;
+        });
+
+        SyncEngineImpl engine(_FakeApiRepo api, ConnectivityService network) =>
+            SyncEngineImpl(
+              recordingRepo: repo,
+              storytellerRepo: LocalStorytellerRepository(db),
+              connectivity: network,
+              client: AuthenticatedClient(
+                client: MockClient((request) async {
+                  posted.add(request.url.path);
+                  return http.Response(jsonEncode({'id': sentId}), answer);
+                }),
+                storage: _Token(),
+              ),
+              recordingApi: api,
+              signedInUserId: () => 'u1',
+            );
+
+        Future<(RecordingMutationResult, _FakeApiRepo)> pick({
+          ConnectivityService? network,
+        }) async {
+          final api = _FakeApiRepo();
+          final on = network ?? _Wifi();
+          final c = makeContainer(
+            api: api,
+            engine: engine(api, on),
+            connectivity: on,
+          );
+          c.read(syncNotifierProvider);
+          await pumpEventQueue();
+          final result = await notifierOf(
+            c,
+          ).setStoryteller(recording, leilani());
+          return (result, api);
+        }
+
+        test('is sent first, and the recording takes its real id', () async {
+          final (result, api) = await pick();
+
+          expect(result, RecordingMutationResult.success);
+          expect(posted, ['/api/oc/projects/proj/storytellers']);
+          expect(api.lastUpdate['storytellerId'], sentId);
+        });
+
+        test('refused, the recording keeps what it had', () async {
+          answer = 422;
+          final (result, api) = await pick();
+
+          expect(result, RecordingMutationResult.failed);
+          expect(posted, hasLength(1));
+          expect(api.updateCalls, 0);
+        });
+
+        test('on mobile data with Wi-Fi only, sends nothing', () async {
+          final (result, api) = await pick(network: _MobileData());
+
+          expect(result, RecordingMutationResult.failed);
+          expect(posted, isEmpty);
+          expect(api.updateCalls, 0);
+        });
+      });
 
       test('once sent, goes up with its real id', () async {
         final recording = await seed(serverId: 'srv-1');

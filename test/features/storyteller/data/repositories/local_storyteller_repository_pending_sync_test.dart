@@ -60,6 +60,45 @@ void main() {
     test('is the id itself for a server id the phone never held', () async {
       expect(await repo.sendableId('srv-9'), 'srv-9');
     });
+
+    group('after the list came from the server', () {
+      setUp(() async {
+        await repo.insertLocal(makeStoryteller(id: localId, name: 'Rosa'));
+        await repo.insertLocal(makeStoryteller(id: 'stl_other', name: 'Ana'));
+        await repo.markUploaded(localId, 'srv-1');
+        await repo.markUploaded('stl_other', 'srv-2');
+        for (var refresh = 0; refresh < 2; refresh++) {
+          await repo.upsertAll([
+            makeStoryteller(id: 'srv-1', name: 'Rosa Lima'),
+            makeStoryteller(id: 'srv-2', name: 'Ana'),
+          ], 'proj-1');
+        }
+      });
+
+      test('is still the server id of that same person', () async {
+        expect(await repo.sendableId(localId), 'srv-1');
+        expect(await repo.sendableId('stl_other'), 'srv-2');
+      });
+
+      test('and each person is listed once', () async {
+        final listed = await repo.getByProject('proj-1', 'user-a');
+        expect(listed.map((s) => s.id), ['srv-2', 'srv-1']);
+        expect(await repo.getPendingSyncs(), isEmpty);
+      });
+
+      test('and the temporary id reads as the person is now', () async {
+        final names = await repo.namesByProject('proj-1', 'user-a');
+        expect(names[localId], 'Rosa Lima');
+        expect(names['srv-1'], 'Rosa Lima');
+        expect((await repo.getById(localId))?.id, 'srv-1');
+      });
+
+      test('and is none once the person is deleted', () async {
+        await repo.delete('srv-1');
+        expect(await repo.sendableId(localId), isNull);
+        expect(await repo.sendableId('stl_other'), 'srv-2');
+      });
+    });
   });
 
   group('reading rows back', () {

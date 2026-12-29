@@ -465,17 +465,25 @@ class RecordingDetailNotifier
     final hasServerId =
         recording.serverId != null && recording.serverId!.isNotEmpty;
 
-    final sendable = storytellerId == null
+    var sendable = storytellerId == null
         ? null
         : await ref
               .read(storyteller_providers.localStorytellerRepositoryProvider)
               .sendableId(storytellerId);
+    if (storytellerId != null &&
+        sendable == null &&
+        hasServerId &&
+        await _isServerOnly(recording.id)) {
+      if (await _canSendNow()) {
+        sendable = await ref
+            .read(sync_providers.syncEngineProvider)
+            .sendStoryteller(storytellerId);
+      }
+      if (sendable == null || _disposed) return RecordingMutationResult.failed;
+    }
     final unsent = storytellerId != null && sendable == null;
     final waitsForStoryteller = unsent && hasServerId;
     final heldBack = waitsForStoryteller && !await _canSendNow();
-    if (waitsForStoryteller && await _isServerOnly(recording.id)) {
-      return RecordingMutationResult.failed;
-    }
 
     List<ReviewFlag>? serverFlags;
     var localOnly = false;

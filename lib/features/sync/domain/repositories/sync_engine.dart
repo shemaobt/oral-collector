@@ -36,5 +36,9 @@ abstract class SyncEngine {
     void Function()? onNameAnswered,
   });
 
+  /// Sends the storyteller [id] now, when it is still only on the phone, and
+  /// answers the id the server knows it by: null while it has none.
+  Future<String?> sendStoryteller(String id);
+
   void stopUpload(String recordingId);
 }
