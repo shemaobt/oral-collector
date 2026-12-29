@@ -3,6 +3,11 @@ abstract class SyncEngine {
 
   /// When the last recording this engine sent reached the project.
   DateTime? get lastSentAt;
+
+  /// Whether a pass started now would have something of the signed-in person's
+  /// to send. Asks only the phone, never the network.
+  Future<bool> hasSomethingToSend();
+
   Future<void> processQueue({
     bool deleteAfterUpload = false,
     bool wifiOnly = false,

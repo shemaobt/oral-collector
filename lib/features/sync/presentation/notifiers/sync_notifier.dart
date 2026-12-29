@@ -68,6 +68,8 @@ class SyncNotifier extends Notifier<SyncState> {
   StreamSubscription<void>? _recordingsSub;
   bool _sawConnectivityEvent = false;
   bool _settingsTouched = false;
+  late Future<void> _settingsRead;
+  late Future<void> _connectivityRead;
   DateTime? _speedSampleTime;
   int _speedSampleBytes = 0;
   final Map<String, int> _fileProgress = {};
@@ -90,8 +92,8 @@ class SyncNotifier extends Notifier<SyncState> {
   @override
   SyncState build() {
     ref.onDispose(_cleanup);
-    _loadSettings();
-    _initConnectivity();
+    _settingsRead = _loadSettings();
+    _connectivityRead = _initConnectivity();
     _recordingsSub = _recordingRepo.watchChanges().listen(
       (_) => _refreshPendingCount(),
     );
@@ -162,6 +164,7 @@ class SyncNotifier extends Notifier<SyncState> {
     }
     _isProcessing = true;
     _askedWhileBusy = false;
+    _askedWhatWaitsWhileBusy = false;
     try {
       // An upload is running, so no verdict from an earlier blocked pass is
       // still true. processQueue bails on the shared guard without recomputing
@@ -212,7 +215,7 @@ class SyncNotifier extends Notifier<SyncState> {
       await _refreshPendingCount();
     } finally {
       _isProcessing = false;
-      if (_askedWhileBusy) unawaited(processQueue());
+      unawaited(_answerAsksMadeWhileBusy());
     }
   }
 
@@ -350,6 +353,7 @@ class SyncNotifier extends Notifier<SyncState> {
 
   bool _isProcessing = false;
   bool _askedWhileBusy = false;
+  bool _askedWhatWaitsWhileBusy = false;
 
   bool get _heldForWifi => state.blockReason == SyncBlockReason.wifiOnly;
 
@@ -374,12 +378,31 @@ class SyncNotifier extends Notifier<SyncState> {
     }
     _isProcessing = true;
     _askedWhileBusy = false;
+    _askedWhatWaitsWhileBusy = false;
     try {
       await _runQueue();
     } finally {
       _isProcessing = false;
     }
-    if (_askedWhileBusy) await processQueue();
+    await _answerAsksMadeWhileBusy();
+  }
+
+  Future<void> _answerAsksMadeWhileBusy() async {
+    if (_askedWhileBusy) return processQueue();
+    if (_askedWhatWaitsWhileBusy) return sendWhatWaits();
+  }
+
+  /// The pass the app starts by itself on Android, where every pass raises the
+  /// upload notification: with nothing to send there is no pass at all.
+  Future<void> sendWhatWaits() async {
+    await _settingsRead;
+    await _connectivityRead;
+    final waits = state.isOnline && await _syncEngine.hasSomethingToSend();
+    if (_isProcessing) {
+      _askedWhatWaitsWhileBusy = true;
+      return;
+    }
+    if (waits) await processQueue();
   }
 
   Future<void> _runQueue() async {

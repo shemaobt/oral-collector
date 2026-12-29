@@ -158,6 +158,63 @@ class SyncEngineImpl implements SyncEngine {
         elapsed < backoffWithJitter(retryCount, _random);
   }
 
+  // A row still in `uploading` is either in flight now or was reclaimed at
+  // startup (resetStuckUploading); the drain must not start a second attempt
+  // for it.
+  bool _isUploadDue(LocalRecording recording) =>
+      recording.retryCount < kMaxUploadRetries &&
+      recording.uploadStatus != 'uploading' &&
+      !_isWithinBackoffWindow(recording.retryCount, recording.lastRetryAt);
+
+  @override
+  Future<bool> hasSomethingToSend() async {
+    final userId = _signedInUserId();
+    if (userId == null) return false;
+    return await _recordingRepo.requeueFilesBackOf(userId) > 0 ||
+        await _hasStorytellerDue(userId) ||
+        await _hasUploadDue(userId) ||
+        await _hasEditDue(userId);
+  }
+
+  Future<bool> _hasStorytellerDue(String userId) async =>
+      (await _storytellerRepo.getPendingSyncs()).any(
+        (row) =>
+            row.createdByUserId == userId &&
+            !_isWithinBackoffWindow(row.retryCount, row.lastRetryAt),
+      );
+
+  Future<bool> _hasUploadDue(String userId) async {
+    final pending = await _recordingRepo.getPendingUploadsOf(userId);
+    for (final row in pending.where(_isUploadDue)) {
+      if (!await _waitsForStoryteller(row)) return true;
+    }
+    return false;
+  }
+
+  Future<bool> _waitsForStoryteller(LocalRecording row) async {
+    final storytellerId = row.storytellerId;
+    return (row.serverId ?? '').isEmpty &&
+        storytellerId != null &&
+        storytellerId.isNotEmpty &&
+        await _resolveStorytellerServerId(storytellerId) == null;
+  }
+
+  Future<bool> _hasEditDue(String userId) async {
+    final pending = await _recordingRepo.getPendingMetadataSyncsOf(userId);
+    for (final row in pending) {
+      if (_isWithinBackoffWindow(
+        row.metadataRetryCount,
+        row.metadataLastRetryAt,
+      )) {
+        continue;
+      }
+      final owed = decodePendingMetadataFields(row.pendingMetadataJson);
+      final (row: _, :fields) = await readyToSend(row, owed, _storytellerRepo);
+      if (owed.isEmpty || fields.isNotEmpty) return true;
+    }
+    return false;
+  }
+
   @override
   Future<void> processQueue({
     bool deleteAfterUpload = false,
@@ -207,23 +264,7 @@ class SyncEngineImpl implements SyncEngine {
         _signedInUserId(),
       );
 
-      final eligible = <LocalRecording>[];
-      for (final recording in pending) {
-        if (recording.retryCount >= kMaxUploadRetries) continue;
-        // A row still in `uploading` is either in flight now or was reclaimed
-        // at startup (resetStuckUploading); the drain must not start a second
-        // attempt for it.
-        if (recording.uploadStatus == 'uploading') continue;
-
-        if (_isWithinBackoffWindow(
-          recording.retryCount,
-          recording.lastRetryAt,
-        )) {
-          continue;
-        }
-
-        eligible.add(recording);
-      }
+      final eligible = pending.where(_isUploadDue).toList();
 
       if (maxConcurrency <= 1) {
         await _drainSerially(
