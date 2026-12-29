@@ -18,7 +18,6 @@ import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/observability/error_reporter.dart';
-import '../../../../core/platform/apple_browser.dart';
 import '../../../../core/platform/disk_space.dart' as disk_space;
 import '../../../../core/platform/file_ops.dart' as file_ops;
 import '../../../../core/platform/recording_active_flag.dart';
@@ -105,8 +104,6 @@ final webStopwatchProvider = Provider<Stopwatch Function()>(
 final leaveWarningProvider = Provider<void Function(bool)>(
   (_) => setLeaveWarning,
 );
-
-final isAppleBrowserProvider = Provider<bool>((_) => isAppleBrowser());
 
 /// Injectable web recorder, so a browser that ends capture on its own — the
 /// microphone taken by another tab or app, the default device changing — can
@@ -618,11 +615,8 @@ class RecordingSessionNotifier extends Notifier<RecordingState> {
   ) async {
     const aac = (encoder: AudioEncoder.aacLc, format: 'm4a');
     const opus = (encoder: AudioEncoder.opus, format: 'webm');
-    final (preferred, other) = ref.read(isAppleBrowserProvider)
-        ? (aac, opus)
-        : (opus, aac);
-    if (await recorder.isEncoderSupported(preferred.encoder)) return preferred;
-    return await recorder.isEncoderSupported(other.encoder) ? other : preferred;
+    if (await recorder.isEncoderSupported(aac.encoder)) return aac;
+    return await recorder.isEncoderSupported(opus.encoder) ? opus : aac;
   }
 
   Future<void> pauseRecording() async {

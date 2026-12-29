@@ -136,6 +136,9 @@ void main() {
     when(
       () => recorder.isEncoderSupported(AudioEncoder.opus),
     ).thenAnswer((_) async => true);
+    when(
+      () => recorder.isEncoderSupported(AudioEncoder.aacLc),
+    ).thenAnswer((_) async => false);
 
     // Desde o ENG-519 a captura no navegador abre uma linha de sessão, então
     // este caso passa pelo banco. Em memória, como os do aparelho.

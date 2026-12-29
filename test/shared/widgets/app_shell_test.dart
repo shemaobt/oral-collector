@@ -1361,6 +1361,9 @@ void main() {
       when(
         () => recorder.isEncoderSupported(AudioEncoder.opus),
       ).thenAnswer((_) async => true);
+      when(
+        () => recorder.isEncoderSupported(AudioEncoder.aacLc),
+      ).thenAnswer((_) async => false);
     });
 
     Future<ProviderContainer> tapDisc(

@@ -170,7 +170,7 @@ void main() {
     ).thenAnswer((_) async => 'https://recorder.invalid/captured-blob');
     when(() => recorder.dispose()).thenAnswer((_) async {});
     when(
-      () => recorder.isEncoderSupported(any()),
+      () => recorder.isEncoderSupported(AudioEncoder.opus),
     ).thenAnswer((_) async => true);
   });
 
@@ -183,8 +183,11 @@ void main() {
 
   ProviderContainer makeContainer({
     required bool isWeb,
-    bool appleBrowser = false,
+    bool canRecordAac = false,
   }) {
+    when(
+      () => recorder.isEncoderSupported(AudioEncoder.aacLc),
+    ).thenAnswer((_) async => canRecordAac);
     final container = ProviderContainer(
       overrides: [
         signedInAs('user-a'),
@@ -201,7 +204,6 @@ void main() {
           return 'blob:${playable.length}';
         }),
         isWebPlatformProvider.overrideWithValue(isWeb),
-        isAppleBrowserProvider.overrideWithValue(appleBrowser),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
         recoveryCoordinatorProvider.overrideWith(
@@ -280,8 +282,8 @@ void main() {
         expect(result.sessionId, offered.single.sessionId);
       });
 
-      test('one recorded in Safari is opened as m4a', () async {
-        final container = makeContainer(isWeb: true, appleBrowser: true);
+      test('one recorded in AAC is opened as m4a', () async {
+        final container = makeContainer(isWeb: true, canRecordAac: true);
         final producedKey = await captureAndAbandon(container);
 
         final offered = await nextLaunch(container);
