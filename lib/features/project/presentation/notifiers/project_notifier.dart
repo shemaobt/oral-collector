@@ -241,6 +241,11 @@ class ProjectNotifier extends Notifier<ProjectState> {
         activeProject: activeUpdated,
         isLoading: false,
       );
+      if (updatedList.any((p) => p.id == id)) {
+        await _cache
+            .write(updatedList, state.languages)
+            .onError<Object>(ref.read(errorReporterProvider).reportError);
+      }
     } on Exception catch (e, st) {
       ref.read(errorReporterProvider).reportError(e, st);
       state = state.copyWith(isLoading: false, error: e);
