@@ -46,11 +46,9 @@ void main() {
   // Desde o ENG-519 a captura no navegador abre uma linha de sessão, então
   // estes casos passam pelo banco. Em memória, como os do aparelho.
   late AppDatabase db;
-  late bool appleBrowser;
   late bool leaveAsks;
 
   setUp(() {
-    appleBrowser = false;
     leaveAsks = false;
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -81,7 +79,6 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         signedInAs('user-a'),
         isWebPlatformProvider.overrideWithValue(true),
-        isAppleBrowserProvider.overrideWith((_) => appleBrowser),
         webAudioRecorderFactoryProvider.overrideWithValue(() => recorder),
         inputDeviceNotifierProvider.overrideWith(_FakeInputDeviceNotifier.new),
         leaveWarningProvider.overrideWithValue((on) => leaveAsks = on),
@@ -263,8 +260,7 @@ void main() {
       );
     });
 
-    test('«Desfazer» gives a Safari recording back as m4a', () async {
-      appleBrowser = true;
+    test('«Desfazer» gives an AAC recording back as m4a', () async {
       final (:sessionId, :key) = await discard();
 
       final back = (await notifier().giveBackDiscarded(sessionId)).form;

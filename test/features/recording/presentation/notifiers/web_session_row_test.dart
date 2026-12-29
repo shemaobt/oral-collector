@@ -107,7 +107,6 @@ void main() {
   int? freeBytes;
   var recordersBuilt = 0;
   var time = Duration.zero;
-  var appleBrowser = false;
   var canRecord = {AudioEncoder.aacLc, AudioEncoder.opus};
 
   Uint8List audioBytes() => Uint8List.fromList([0x1a, 0x45, 0xdf, 0xa3, 0x01]);
@@ -121,7 +120,6 @@ void main() {
     freeBytes = null;
     recordersBuilt = 0;
     time = Duration.zero;
-    appleBrowser = false;
     canRecord = {AudioEncoder.aacLc, AudioEncoder.opus};
 
     when(() => recorder.hasPermission()).thenAnswer((_) async => true);
@@ -150,7 +148,6 @@ void main() {
         webStopwatchProvider.overrideWithValue(
           () => _FakeStopwatch(() => time),
         ),
-        isAppleBrowserProvider.overrideWith((_) => appleBrowser),
         webAudioRecorderFactoryProvider.overrideWithValue(() {
           recordersBuilt++;
           return recorder;
@@ -485,39 +482,22 @@ void main() {
     },
   );
 
-  for (final (browser, apple, possible, asked, kept) in [
+  for (final (browser, possible, asked, kept) in [
     (
-      'Safari',
-      true,
+      'a browser that can record AAC and Opus',
       {AudioEncoder.aacLc, AudioEncoder.opus},
       AudioEncoder.aacLc,
       'm4a',
     ),
     (
-      'another browser',
-      false,
-      {AudioEncoder.aacLc, AudioEncoder.opus},
-      AudioEncoder.opus,
-      'webm',
-    ),
-    (
-      'Safari that cannot record AAC',
-      true,
+      'a browser that can record only Opus',
       {AudioEncoder.opus},
       AudioEncoder.opus,
       'webm',
     ),
-    (
-      'another browser that cannot record Opus',
-      false,
-      {AudioEncoder.aacLc},
-      AudioEncoder.aacLc,
-      'm4a',
-    ),
   ]) {
     test('in $browser the recorder is asked for ${asked.name} and the audio '
         'is kept as $kept', () async {
-      appleBrowser = apple;
       canRecord = possible;
 
       await startWebRecording();
