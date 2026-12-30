@@ -338,6 +338,21 @@ class LocalRecordingRepository {
     return row.read(count) ?? 0;
   }
 
+  Future<int> countStoppedOf(String userId) async {
+    final count = _db.localRecordings.id.count();
+    final row =
+        await (_db.selectOnly(_db.localRecordings)
+              ..addColumns([count])
+              ..where(
+                _db.localRecordings.userId.equals(userId) &
+                    _db.localRecordings.uploadStatus.isIn(
+                      stoppedUploadStatuses,
+                    ),
+              ))
+            .getSingle();
+    return row.read(count) ?? 0;
+  }
+
   Future<int> countWebUploadingOf(String userId) async {
     final count = _db.localRecordings.id.count();
     final row =

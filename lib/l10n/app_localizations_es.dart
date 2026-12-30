@@ -1929,6 +1929,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profile_allSent => 'Todo enviado';
 
   @override
+  String profile_stoppedSending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grabaciones dejaron de enviarse',
+      one: '1 grabación dejó de enviarse',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profile_syncNow => 'Sincronizar Ahora';
 
   @override

@@ -464,6 +464,7 @@
   "profile_waitingToSend": "{count, plural, zero{{count} بانتظار الإرسال} one{{count} بانتظار الإرسال} two{{count} بانتظار الإرسال} few{{count} بانتظار الإرسال} many{{count} بانتظار الإرسال} other{{count} بانتظار الإرسال}}",
   "profile_sendingCount": "{count, plural, zero{جارٍ إرسال {count} تسجيل} one{جارٍ إرسال تسجيل واحد} two{جارٍ إرسال تسجيلين} few{جارٍ إرسال {count} تسجيلات} many{جارٍ إرسال {count} تسجيلًا} other{جارٍ إرسال {count} تسجيل}}",
   "profile_allSent": "تم إرسال كل شيء",
+  "profile_stoppedSending": "{count, plural, =1{توقف إرسال تسجيل واحد} other{توقف إرسال {count} من التسجيلات}}",
   "profile_syncNow": "مزامنة الآن",
   "profile_wifiOnly": "الرفع عبر Wi-Fi فقط",
   "profile_autoRemove": "حذف ما أُرسل من الجهاز",

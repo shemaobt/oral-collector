@@ -106,6 +106,7 @@ class SyncNotifier extends Notifier<SyncState> {
       authNotifierProvider.select((s) => s.currentUser?.id),
       (_, _) => _refreshPendingCount(),
     );
+    ref.listen(webSendsBusyProvider, (_, _) => _refreshPendingCount());
     return const SyncState();
   }
 
@@ -556,9 +557,10 @@ class SyncNotifier extends Notifier<SyncState> {
   /// holds would inflate it by a file that is never going up.
   Future<void> _refreshPendingCount() async {
     final userId = ref.read(authNotifierProvider).currentUser?.id;
-    final (pending, owingEdits) = await (
+    final (pending, owingEdits, stopped) = await (
       _recordingRepo.getPendingUploadsOf(userId),
       _recordingRepo.getPendingMetadataSyncsOf(userId),
+      _countStoppedOf(userId),
     ).wait;
     if (ref.read(authNotifierProvider).currentUser?.id != userId) return;
     final totalBytes = pending.fold(0, (sum, r) => sum + r.fileSizeBytes);
@@ -566,8 +568,19 @@ class SyncNotifier extends Notifier<SyncState> {
     state = state.copyWith(
       pendingCount: owing.length,
       pendingUploadCount: pending.length,
+      stoppedCount: stopped,
       totalQueueSizeBytes: totalBytes,
     );
+  }
+
+  Future<int> _countStoppedOf(String? userId) async {
+    if (userId == null) return 0;
+    if (!ref.read(isWebPlatformProvider)) {
+      return _recordingRepo.countStoppedOf(userId);
+    }
+    final rows = await _recordingRepo.getPendingWebUploads();
+    final busy = ref.read(webSendsBusyProvider);
+    return rows.where((r) => r.userId == userId && !busy.contains(r.id)).length;
   }
 
   void _cleanup() {

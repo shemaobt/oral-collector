@@ -18,6 +18,7 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/data/services/upload_foreground_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
@@ -60,17 +61,19 @@ void main() {
   late _MockConnectivity connectivity;
   late _MockSyncEngine engine;
 
-  ProviderContainer containerFor(String signedIn) => ProviderContainer(
-    overrides: [
-      signedInAs(signedIn),
-      connectivityServiceProvider.overrideWithValue(connectivity),
-      syncEngineProvider.overrideWithValue(engine),
-      localRecordingRepositoryProvider.overrideWithValue(repo),
-      uploadForegroundServiceProvider.overrideWithValue(
-        _NoopForegroundService(),
-      ),
-    ],
-  );
+  ProviderContainer containerFor(String signedIn, {bool web = false}) =>
+      ProviderContainer(
+        overrides: [
+          isWebPlatformProvider.overrideWithValue(web),
+          signedInAs(signedIn),
+          connectivityServiceProvider.overrideWithValue(connectivity),
+          syncEngineProvider.overrideWithValue(engine),
+          localRecordingRepositoryProvider.overrideWithValue(repo),
+          uploadForegroundServiceProvider.overrideWithValue(
+            _NoopForegroundService(),
+          ),
+        ],
+      );
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -376,5 +379,36 @@ void main() {
       await notifier();
       expect(pendingCount(), 2);
     });
+  });
+
+  int stoppedCount() => container.read(syncNotifierProvider).stoppedCount;
+
+  test('stopped sends are counted apart, the person\'s own only', () async {
+    await seed('gave-up', uploadStatus: 'failed_exhausted');
+    await seed('no-file', uploadStatus: 'failed_missing_file');
+    await seed('theirs', uploadStatus: 'failed_conflict', owner: 'b');
+    await seed('waiting', uploadStatus: 'local');
+
+    await notifier();
+
+    expect(stoppedCount(), 2);
+    expect(pendingCount(), 1);
+  });
+
+  test('on the web a send left unfinished is stopped, unless this tab is '
+      'running it', () async {
+    await seed('left', uploadStatus: 'web_uploading');
+    await seed('running', uploadStatus: 'web_uploading');
+    await seed('theirs', uploadStatus: 'web_uploading', owner: 'b');
+    container.dispose();
+    container = containerFor('a', web: true);
+    container.read(webSendsBusyProvider.notifier).hold('running');
+
+    await notifier();
+    expect(stoppedCount(), 1);
+
+    container.read(webSendsBusyProvider.notifier).release('running');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(stoppedCount(), 2);
   });
 }

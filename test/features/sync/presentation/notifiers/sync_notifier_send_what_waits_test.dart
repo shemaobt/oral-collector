@@ -681,6 +681,8 @@ class _NoRecordings extends Mock implements LocalRecordingRepository {
   Future<List<LocalRecording>> getPendingMetadataSyncsOf(
     String? userId,
   ) async => [];
+  @override
+  Future<int> countStoppedOf(String userId) async => 0;
 }
 
 Future<void> _until(Future<bool> Function() done) async {

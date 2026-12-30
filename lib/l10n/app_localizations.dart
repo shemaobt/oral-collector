@@ -2936,6 +2936,12 @@ abstract class AppLocalizations {
   /// **'All sent'**
   String get profile_allSent;
 
+  /// No description provided for @profile_stoppedSending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recording stopped sending} other{{count} recordings stopped sending}}'**
+  String profile_stoppedSending(int count);
+
   /// No description provided for @profile_syncNow.
   ///
   /// In en, this message translates to:

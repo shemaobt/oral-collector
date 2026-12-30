@@ -1825,6 +1825,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_allSent => '全部已发送';
 
   @override
+  String profile_stoppedSending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条录音停止发送',
+      one: '1 条录音停止发送',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profile_syncNow => '立即同步';
 
   @override

@@ -5,6 +5,7 @@ import 'package:oral_collector/features/profile/presentation/widgets/send_group.
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
 import 'package:oral_collector/shared/widgets/app_switch.dart';
+import 'package:oral_collector/shared/widgets/brush_sign.dart';
 import 'package:oral_collector/shared/widgets/progress_beads.dart';
 
 import '../../../../support/text_scale.dart';
@@ -115,6 +116,36 @@ void main() {
     }
   });
 
+  testWidgets('with some stopped and none waiting it says how many', (
+    tester,
+  ) async {
+    for (final (count, words) in [
+      (1, '1 gravação parou de enviar'),
+      (2, '2 gravações pararam de enviar'),
+    ]) {
+      await _pump(tester, SyncState(isOnline: true, stoppedCount: count));
+      expect(find.text(words), findsOneWidget);
+      expect(find.text('Tudo enviado'), findsNothing);
+      expect(
+        tester.widget<BrushSign>(find.byType(BrushSign).last).sign,
+        Sign.info,
+      );
+      expect(_sendNow, findsNothing);
+    }
+  });
+
+  testWidgets('with some waiting the stopped ones change nothing', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const SyncState(isOnline: true, pendingCount: 3, stoppedCount: 2),
+    );
+
+    expect(find.text('3 esperando envio'), findsOneWidget);
+    expect(find.textContaining('de enviar'), findsNothing);
+  });
+
   testWidgets('every language shows the share and an older last upload', (
     tester,
   ) async {
@@ -175,6 +206,7 @@ void main() {
       SyncState(isOnline: true, pendingCount: 3, lastSentAt: _lastSend),
       SyncState(pendingCount: 3, lastSentAt: _lastSend),
       const SyncState(isOnline: true, pendingCount: 3, uploadingId: 'r1'),
+      const SyncState(isOnline: true, stoppedCount: 12),
     ]) {
       await _pump(tester, state, scale: 2);
       expectNoOverflow(tester);

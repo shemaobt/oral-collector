@@ -1832,6 +1832,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_allSent => '모두 보냄';
 
   @override
+  String profile_stoppedSending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개의 전송이 멈췄습니다',
+      one: '녹음 1개의 전송이 멈췄습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profile_syncNow => '지금 동기화';
 
   @override

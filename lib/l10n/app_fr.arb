@@ -464,6 +464,7 @@
   "profile_waitingToSend": "{count, plural, one{{count} en attente d'envoi} other{{count} en attente d'envoi}}",
   "profile_sendingCount": "{count, plural, one{Envoi de {count} enregistrement} other{Envoi de {count} enregistrements}}",
   "profile_allSent": "Tout est envoyé",
+  "profile_stoppedSending": "{count, plural, =1{L’envoi d’1 enregistrement s’est arrêté} other{L’envoi de {count} enregistrements s’est arrêté}}",
   "profile_syncNow": "Synchroniser Maintenant",
   "profile_wifiOnly": "Téléverser uniquement en Wi-Fi",
   "profile_autoRemove": "Supprimer de l'appareil ce qui a été envoyé",

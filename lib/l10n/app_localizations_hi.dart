@@ -1911,6 +1911,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profile_allSent => 'सब भेज दिया गया';
 
   @override
+  String profile_stoppedSending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्डिंग का भेजना रुक गया',
+      one: '1 रिकॉर्डिंग का भेजना रुक गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profile_syncNow => 'अभी सिंक करें';
 
   @override
