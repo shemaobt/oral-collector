@@ -16,6 +16,7 @@ import '../../../recording/data/repositories/local_recording_repository.dart';
 import '../../../recording/domain/entities/pending_metadata_field.dart';
 import '../../../recording/domain/server_deletion_policy.dart';
 import '../../../recording/presentation/notifiers/recording_session_notifier.dart';
+import '../../../recording/presentation/notifiers/stopped_web_sends_provider.dart';
 import '../../data/providers.dart';
 import '../../data/services/upload_foreground_service.dart';
 import '../../domain/repositories/connectivity_service.dart';
@@ -557,10 +558,10 @@ class SyncNotifier extends Notifier<SyncState> {
   /// holds would inflate it by a file that is never going up.
   Future<void> _refreshPendingCount() async {
     final userId = ref.read(authNotifierProvider).currentUser?.id;
-    final (pending, owingEdits, stopped) = await (
+    final (pending, owingEdits, unfinished) = await (
       _recordingRepo.getPendingUploadsOf(userId),
       _recordingRepo.getPendingMetadataSyncsOf(userId),
-      _countStoppedOf(userId),
+      _countUnfinishedOf(userId),
     ).wait;
     if (ref.read(authNotifierProvider).currentUser?.id != userId) return;
     final totalBytes = pending.fold(0, (sum, r) => sum + r.fileSizeBytes);
@@ -568,19 +569,30 @@ class SyncNotifier extends Notifier<SyncState> {
     state = state.copyWith(
       pendingCount: owing.length,
       pendingUploadCount: pending.length,
-      stoppedCount: stopped,
+      stoppedCount: unfinished.stopped,
+      webSendingCount: unfinished.webSending,
       totalQueueSizeBytes: totalBytes,
     );
   }
 
-  Future<int> _countStoppedOf(String? userId) async {
-    if (userId == null) return 0;
+  Future<({int stopped, int webSending})> _countUnfinishedOf(
+    String? userId,
+  ) async {
+    if (userId == null) return (stopped: 0, webSending: 0);
     if (!ref.read(isWebPlatformProvider)) {
-      return _recordingRepo.countStoppedOf(userId);
+      final stopped = await _recordingRepo.countStoppedOf(userId);
+      return (stopped: stopped, webSending: 0);
     }
     final rows = await _recordingRepo.getPendingWebUploads();
     final busy = ref.read(webSendsBusyProvider);
-    return rows.where((r) => r.userId == userId && !busy.contains(r.id)).length;
+    final leaving = ref.read(webSendsLeavingProvider);
+    final own = rows.where((r) => r.userId == userId).toList();
+    return (
+      stopped: own.where((r) => !busy.contains(r.id)).length,
+      webSending: own
+          .where((r) => busy.contains(r.id) && !leaving.contains(r.id))
+          .length,
+    );
   }
 
   void _cleanup() {

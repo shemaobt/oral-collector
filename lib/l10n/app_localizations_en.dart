@@ -1920,8 +1920,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count recordings stopped sending',
-      one: '1 recording stopped sending',
+      other: '$count recordings were not sent',
+      one: '1 recording was not sent',
     );
     return '$_temp0';
   }

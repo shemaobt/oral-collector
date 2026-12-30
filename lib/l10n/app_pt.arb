@@ -512,7 +512,7 @@
   "profile_waitingToSend": "{count, plural, one{{count} esperando envio} other{{count} esperando envio}}",
   "profile_sendingCount": "{count, plural, one{Enviando {count} gravação} other{Enviando {count} gravações}}",
   "profile_allSent": "Tudo enviado",
-  "profile_stoppedSending": "{count, plural, =1{1 gravação parou de enviar} other{{count} gravações pararam de enviar}}",
+  "profile_stoppedSending": "{count, plural, =1{1 gravação não foi enviada} other{{count} gravações não foram enviadas}}",
   "profile_syncNow": "Enviar agora",
   "profile_wifiOnly": "Enviar só no Wi-Fi",
   "profile_autoRemove": "Apagar do aparelho o que já foi enviado",

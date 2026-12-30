@@ -464,7 +464,7 @@
   "profile_waitingToSend": "{count, plural, one{{count} inasubiri kutumwa} other{{count} zinasubiri kutumwa}}",
   "profile_sendingCount": "{count, plural, one{Inatuma rekodi {count}} other{Inatuma rekodi {count}}}",
   "profile_allSent": "Zote zimetumwa",
-  "profile_stoppedSending": "{count, plural, =1{Rekodi 1 imeacha kutumwa} other{Rekodi {count} zimeacha kutumwa}}",
+  "profile_stoppedSending": "{count, plural, =1{Rekodi 1 haikutumwa} other{Rekodi {count} hazikutumwa}}",
   "profile_syncNow": "Sawazisha Sasa",
   "profile_wifiOnly": "Pakia kupitia Wi-Fi pekee",
   "profile_autoRemove": "Futa kwenye kifaa zilizokwisha tumwa",

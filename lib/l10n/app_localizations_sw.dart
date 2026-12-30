@@ -1926,8 +1926,8 @@ class AppLocalizationsSw extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Rekodi $count zimeacha kutumwa',
-      one: 'Rekodi 1 imeacha kutumwa',
+      other: 'Rekodi $count hazikutumwa',
+      one: 'Rekodi 1 haikutumwa',
     );
     return '$_temp0';
   }

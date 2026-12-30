@@ -1955,8 +1955,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'L’envoi de $count enregistrements s’est arrêté',
-      one: 'L’envoi d’1 enregistrement s’est arrêté',
+      other: '$count enregistrements non envoyés',
+      one: '1 enregistrement non envoyé',
     );
     return '$_temp0';
   }

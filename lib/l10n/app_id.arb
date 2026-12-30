@@ -464,7 +464,7 @@
   "profile_waitingToSend": "{count, plural, other{{count} menunggu dikirim}}",
   "profile_sendingCount": "{count, plural, other{Mengirim {count} rekaman}}",
   "profile_allSent": "Semua terkirim",
-  "profile_stoppedSending": "{count, plural, =1{1 rekaman berhenti dikirim} other{{count} rekaman berhenti dikirim}}",
+  "profile_stoppedSending": "{count, plural, =1{1 rekaman tidak terkirim} other{{count} rekaman tidak terkirim}}",
   "profile_syncNow": "Sinkronkan Sekarang",
   "profile_wifiOnly": "Unggah hanya melalui Wi-Fi",
   "profile_autoRemove": "Hapus dari perangkat yang sudah terkirim",

@@ -492,7 +492,7 @@
   "profile_waitingToSend": "{count, plural, other{{count} 个等待发送}}",
   "profile_sendingCount": "{count, plural, other{正在发送 {count} 条录音}}",
   "profile_allSent": "全部已发送",
-  "profile_stoppedSending": "{count, plural, =1{1 条录音停止发送} other{{count} 条录音停止发送}}",
+  "profile_stoppedSending": "{count, plural, =1{1 条录音未发送} other{{count} 条录音未发送}}",
   "profile_syncNow": "立即同步",
   "profile_wifiOnly": "仅在 Wi-Fi 下上传",
   "profile_autoRemove": "从设备上删除已发送的录音",

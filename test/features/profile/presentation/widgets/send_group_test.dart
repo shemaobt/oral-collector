@@ -120,8 +120,8 @@ void main() {
     tester,
   ) async {
     for (final (count, words) in [
-      (1, '1 gravação parou de enviar'),
-      (2, '2 gravações pararam de enviar'),
+      (1, '1 gravação não foi enviada'),
+      (2, '2 gravações não foram enviadas'),
     ]) {
       await _pump(tester, SyncState(isOnline: true, stoppedCount: count));
       expect(find.text(words), findsOneWidget);
@@ -143,7 +143,28 @@ void main() {
     );
 
     expect(find.text('3 esperando envio'), findsOneWidget);
-    expect(find.textContaining('de enviar'), findsNothing);
+    expect(find.textContaining('enviada'), findsNothing);
+    expect(tester.widget<BrushSign>(find.byType(BrushSign).last).sign, Sign.up);
+  });
+
+  testWidgets('a send running in the browser reads as sending, with no '
+      'button', (tester) async {
+    for (final waiting in [0, 2]) {
+      await _pump(
+        tester,
+        SyncState(
+          isOnline: true,
+          pendingCount: waiting,
+          stoppedCount: 1,
+          webSendingCount: 1,
+        ),
+      );
+
+      expect(find.text('Enviando 1 gravação'), findsOneWidget);
+      expect(find.text('Tudo enviado'), findsNothing);
+      expect(find.byType(ProgressBeads), findsNothing);
+      expect(_sendNow, findsNothing);
+    }
   });
 
   testWidgets('every language shows the share and an older last upload', (

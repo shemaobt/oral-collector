@@ -2939,7 +2939,7 @@ abstract class AppLocalizations {
   /// No description provided for @profile_stoppedSending.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recording stopped sending} other{{count} recordings stopped sending}}'**
+  /// **'{count, plural, =1{1 recording was not sent} other{{count} recordings were not sent}}'**
   String profile_stoppedSending(int count);
 
   /// No description provided for @profile_syncNow.

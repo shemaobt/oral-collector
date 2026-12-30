@@ -1915,8 +1915,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count रिकॉर्डिंग का भेजना रुक गया',
-      one: '1 रिकॉर्डिंग का भेजना रुक गया',
+      other: '$count रिकॉर्डिंग नहीं भेजी गईं',
+      one: '1 रिकॉर्डिंग नहीं भेजी गई',
     );
     return '$_temp0';
   }

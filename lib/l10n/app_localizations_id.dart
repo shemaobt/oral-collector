@@ -1897,8 +1897,8 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rekaman berhenti dikirim',
-      one: '1 rekaman berhenti dikirim',
+      other: '$count rekaman tidak terkirim',
+      one: '1 rekaman tidak terkirim',
     );
     return '$_temp0';
   }

@@ -1906,8 +1906,8 @@ class AppLocalizationsTpi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rekoding i stop long go',
-      one: '1 rekoding i stop long go',
+      other: '$count rekoding i no salim',
+      one: '1 rekoding i no salim',
     );
     return '$_temp0';
   }

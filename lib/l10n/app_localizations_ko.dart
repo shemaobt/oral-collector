@@ -1836,8 +1836,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '녹음 $count개의 전송이 멈췄습니다',
-      one: '녹음 1개의 전송이 멈췄습니다',
+      other: '녹음 $count개 전송 안 됨',
+      one: '녹음 1개 전송 안 됨',
     );
     return '$_temp0';
   }

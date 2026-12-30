@@ -19,6 +19,7 @@ import 'package:oral_collector/features/recording/data/providers.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/domain/entities/pending_metadata_field.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/recording_session_notifier.dart';
+import 'package:oral_collector/features/recording/presentation/notifiers/stopped_web_sends_provider.dart';
 import 'package:oral_collector/features/sync/data/providers.dart';
 import 'package:oral_collector/features/sync/data/services/upload_foreground_service.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
@@ -381,6 +382,8 @@ void main() {
     });
   });
 
+  int webSendingCount() => container.read(syncNotifierProvider).webSendingCount;
+
   int stoppedCount() => container.read(syncNotifierProvider).stoppedCount;
 
   test('stopped sends are counted apart, the person\'s own only', () async {
@@ -406,9 +409,25 @@ void main() {
 
     await notifier();
     expect(stoppedCount(), 1);
+    expect(webSendingCount(), 1);
+    expect(pendingCount(), 0);
 
     container.read(webSendsBusyProvider.notifier).release('running');
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(stoppedCount(), 2);
+    expect(webSendingCount(), 0);
+  });
+
+  test('a send this tab is discarding is not being sent', () async {
+    await seed('leaving', uploadStatus: 'web_uploading');
+    container.dispose();
+    container = containerFor('a', web: true);
+    container.read(webSendsBusyProvider.notifier).hold('leaving');
+    container.read(webSendsLeavingProvider.notifier).add('leaving');
+
+    await notifier();
+
+    expect(webSendingCount(), 0);
+    expect(stoppedCount(), 0);
   });
 }

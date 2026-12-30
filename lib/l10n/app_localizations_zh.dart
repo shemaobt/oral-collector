@@ -1829,8 +1829,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 条录音停止发送',
-      one: '1 条录音停止发送',
+      other: '$count 条录音未发送',
+      one: '1 条录音未发送',
     );
     return '$_temp0';
   }

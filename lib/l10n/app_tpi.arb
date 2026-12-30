@@ -464,7 +464,7 @@
   "profile_waitingToSend": "{count, plural, other{{count} i wet long salim}}",
   "profile_sendingCount": "{count, plural, other{I salim {count} rekod}}",
   "profile_allSent": "Olgeta i go pinis",
-  "profile_stoppedSending": "{count, plural, =1{1 rekoding i stop long go} other{{count} rekoding i stop long go}}",
+  "profile_stoppedSending": "{count, plural, =1{1 rekoding i no salim} other{{count} rekoding i no salim}}",
   "profile_syncNow": "Singkim Nau",
   "profile_wifiOnly": "Salim long Wi-Fi tasol",
   "profile_autoRemove": "Rausim long masin ol samting i go pinis",

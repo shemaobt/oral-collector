@@ -2005,8 +2005,8 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'توقف إرسال $count من التسجيلات',
-      one: 'توقف إرسال تسجيل واحد',
+      other: 'لم يُرسل $count من التسجيلات',
+      one: 'لم يُرسل تسجيل واحد',
     );
     return '$_temp0';
   }
