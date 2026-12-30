@@ -1121,6 +1121,14 @@
     }
   },
   "profile_allSent": "All sent",
+  "profile_stoppedSending": "{count, plural, =1{1 recording was not sent} other{{count} recordings were not sent}}",
+  "@profile_stoppedSending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profile_syncNow": "Sync Now",
   "profile_wifiOnly": "Upload on Wi-Fi only",
   "profile_autoRemove": "Delete from the device what has been sent",

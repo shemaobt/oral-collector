@@ -9,6 +9,8 @@ class SyncState {
   final bool connectivityKnown;
   final int pendingCount;
   final int pendingUploadCount;
+  final int stoppedCount;
+  final int webSendingCount;
   final String? uploadingId;
   final int syncProgress;
   final DateTime? lastSyncAt;
@@ -26,6 +28,8 @@ class SyncState {
     this.connectivityKnown = false,
     this.pendingCount = 0,
     this.pendingUploadCount = 0,
+    this.stoppedCount = 0,
+    this.webSendingCount = 0,
     this.uploadingId,
     this.syncProgress = 0,
     this.lastSyncAt,
@@ -51,6 +55,8 @@ class SyncState {
     bool? connectivityKnown,
     int? pendingCount,
     int? pendingUploadCount,
+    int? stoppedCount,
+    int? webSendingCount,
     String? uploadingId,
     int? syncProgress,
     DateTime? lastSyncAt,
@@ -72,6 +78,8 @@ class SyncState {
       connectivityKnown: connectivityKnown ?? this.connectivityKnown,
       pendingCount: pendingCount ?? this.pendingCount,
       pendingUploadCount: pendingUploadCount ?? this.pendingUploadCount,
+      stoppedCount: stoppedCount ?? this.stoppedCount,
+      webSendingCount: webSendingCount ?? this.webSendingCount,
       uploadingId: clearUploadingId ? null : (uploadingId ?? this.uploadingId),
       syncProgress: syncProgress ?? this.syncProgress,
       lastSyncAt: clearLastSyncAt ? null : (lastSyncAt ?? this.lastSyncAt),

@@ -121,6 +121,9 @@ void main() {
       () => mockRecordingRepo.getPendingMetadataSyncsOf(any()),
     ).thenAnswer((_) async => []);
     when(
+      () => mockRecordingRepo.countStoppedOf(any()),
+    ).thenAnswer((_) async => 0);
+    when(
       () => mockRecordingRepo.watchChanges(),
     ).thenAnswer((_) => const Stream.empty());
     when(

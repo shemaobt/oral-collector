@@ -64,15 +64,26 @@ class SendGroup extends StatelessWidget {
     if (count > 0 && syncState.uploadingId != null) {
       return _sending(context, l10n);
     }
+    if (syncState.webSendingCount > 0) {
+      return AppRow(
+        kind: AppRowKind.status,
+        lead: const BrushSign(Sign.up),
+        title: l10n.profile_sendingCount(syncState.webSendingCount),
+      );
+    }
     final lastSend = syncState.lastSentAt;
     final online = syncState.isOnline;
+    final stopped = count == 0 ? syncState.stoppedCount : 0;
     return AppRow(
       kind: AppRowKind.status,
-      lead: BrushSign(switch (count) {
-        0 => Sign.check,
-        _ => online ? Sign.up : Sign.offline,
-      }),
+      lead: stopped > 0
+          ? BrushSign(Sign.info, color: AppColors.of(context).error)
+          : BrushSign(switch (count) {
+              0 => Sign.check,
+              _ => online ? Sign.up : Sign.offline,
+            }),
       title: switch (count) {
+        0 when stopped > 0 => l10n.profile_stoppedSending(stopped),
         0 => l10n.profile_allSent,
         _ when online => l10n.profile_waitingToSend(count),
         _ => l10n.home_waitingInternet(count),

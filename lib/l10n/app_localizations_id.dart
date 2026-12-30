@@ -1893,6 +1893,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get profile_allSent => 'Semua terkirim';
 
   @override
+  String profile_stoppedSending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekaman tidak terkirim',
+      one: '1 rekaman tidak terkirim',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profile_syncNow => 'Sinkronkan Sekarang';
 
   @override

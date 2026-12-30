@@ -2001,6 +2001,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_allSent => 'تم إرسال كل شيء';
 
   @override
+  String profile_stoppedSending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم يُرسل $count من التسجيلات',
+      one: 'لم يُرسل تسجيل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profile_syncNow => 'مزامنة الآن';
 
   @override

@@ -1902,6 +1902,17 @@ class AppLocalizationsTpi extends AppLocalizations {
   String get profile_allSent => 'Olgeta i go pinis';
 
   @override
+  String profile_stoppedSending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekoding i no salim',
+      one: '1 rekoding i no salim',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profile_syncNow => 'Singkim Nau';
 
   @override
