@@ -444,6 +444,7 @@
   "profile_deleteAccountTitle": "Rausim akaun bilong yu?",
   "profile_deleteAccountFailed": "I no inap rausim akaun. Traim gen.",
   "profile_deleteAccountWarning": "Dispela samting i stap oltaim na yu no inap senisim bek. Akaun bilong yu bai lus, tasol ol rekoding yu bin salim bai stap yet long ol projek bilong tok ples.",
+  "profile_deleteAccountUnsent": "{count, plural, other{{count} rekoding i no salim i go yet. Taim akaun i lus pinis, bai ol i no inap salim i go.}}",
   "profile_typeDelete": "Taitim {word} bilong orait",
   "profile_clearCacheTitle": "Mekim spes?",
   "profile_clearCacheMessage": "Dispela i rausim long masin ol rekoding i go pinis. Ol i no go yet bai i stap hia.",

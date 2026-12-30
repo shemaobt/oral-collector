@@ -1797,6 +1797,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'This action is permanent and cannot be undone. Your account will be deleted, but your uploaded recordings will be preserved for the language projects.';
 
   @override
+  String profile_deleteAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count recordings have not been sent. After the account is deleted they will not be sent.',
+      one:
+          '1 recording has not been sent. After the account is deleted it will not be sent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_typeDelete(String word) {
     return 'Type $word to confirm';
   }

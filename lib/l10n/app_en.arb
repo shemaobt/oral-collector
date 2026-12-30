@@ -1036,6 +1036,14 @@
   "profile_deleteAccountTitle": "Delete your account?",
   "profile_deleteAccountFailed": "Couldn't delete the account. Try again.",
   "profile_deleteAccountWarning": "This action is permanent and cannot be undone. Your account will be deleted, but your uploaded recordings will be preserved for the language projects.",
+  "profile_deleteAccountUnsent": "{count, plural, =1{1 recording has not been sent. After the account is deleted it will not be sent.} other{{count} recordings have not been sent. After the account is deleted they will not be sent.}}",
+  "@profile_deleteAccountUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profile_typeDelete": "Type {word} to confirm",
   "@profile_typeDelete": {
     "placeholders": {

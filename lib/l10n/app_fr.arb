@@ -444,6 +444,7 @@
   "profile_deleteAccountTitle": "Supprimer votre compte ?",
   "profile_deleteAccountFailed": "Impossible de supprimer le compte. Réessayez.",
   "profile_deleteAccountWarning": "Cette action est permanente et irréversible. Votre compte sera supprimé, mais vos enregistrements téléchargés seront conservés pour les projets linguistiques.",
+  "profile_deleteAccountUnsent": "{count, plural, =1{1 enregistrement n'a pas encore été envoyé. Après la suppression du compte, il ne sera pas envoyé.} other{{count} enregistrements n'ont pas encore été envoyés. Après la suppression du compte, ils ne seront pas envoyés.}}",
   "profile_typeDelete": "Tapez {word} pour confirmer",
   "profile_clearCacheTitle": "Libérer de l'espace ?",
   "profile_clearCacheMessage": "Supprime de l'appareil les enregistrements déjà envoyés. Ceux qui ne sont pas encore envoyés restent ici.",

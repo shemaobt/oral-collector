@@ -1778,6 +1778,17 @@ class AppLocalizationsId extends AppLocalizations {
       'Tindakan ini bersifat permanen dan tidak dapat dibatalkan. Akun Anda akan dihapus, tetapi rekaman yang telah diunggah akan dipertahankan untuk proyek bahasa.';
 
   @override
+  String profile_deleteAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count rekaman belum dikirim. Setelah akun dihapus, rekaman itu tidak akan dikirim.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_typeDelete(String word) {
     return 'Ketik $word untuk mengonfirmasi';
   }

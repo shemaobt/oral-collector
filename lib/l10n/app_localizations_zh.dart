@@ -1714,6 +1714,16 @@ class AppLocalizationsZh extends AppLocalizations {
       '此操作是永久性的，无法撤消。您的账户将被删除，但已上传的录音将为语言项目保留。';
 
   @override
+  String profile_deleteAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条录音尚未发送。账户删除后，它们将不会被发送。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_typeDelete(String word) {
     return '输入 $word 以确认';
   }

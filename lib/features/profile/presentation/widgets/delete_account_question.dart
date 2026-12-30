@@ -10,15 +10,25 @@ import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/app_labelled.dart';
 import '../../../../shared/widgets/app_question.dart';
 import '../../../../shared/widgets/quick_notice.dart';
+import '../../../recording/data/providers.dart';
 import '../../../recording/presentation/notifiers/recording_session_notifier.dart';
 import '../../../recording/presentation/widgets/finish_recording_first.dart';
 
 const double _fieldTopOnPhone = 6;
 const double _fieldTopOnWeb = 14;
 
+final _askingProvider = StateProvider<bool>((_) => false);
+
 Future<void> deleteAccount(BuildContext context, WidgetRef ref) async {
   if (refusedWhileRecording(context, ref)) return;
-  if (!await _asked(context, ref) || !context.mounted) return;
+  final asking = ref.read(_askingProvider.notifier);
+  if (asking.state) return;
+  asking.state = true;
+  try {
+    if (!await _asked(context, ref) || !context.mounted) return;
+  } finally {
+    asking.state = false;
+  }
   final router = GoRouter.of(context);
   final notice = quickNoticeOf(context);
   final failed = AppLocalizations.of(context).profile_deleteAccountFailed;
@@ -32,10 +42,19 @@ Future<void> deleteAccount(BuildContext context, WidgetRef ref) async {
 Future<bool> _asked(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final onWeb = ref.read(isWebPlatformProvider);
+  final userId = ref.read(authNotifierProvider).currentUser?.id;
+  final unsent = userId == null
+      ? 0
+      : await ref.read(localRecordingRepositoryProvider).countUnsentOf(userId);
+  if (!context.mounted) return false;
+  final warning = [
+    l10n.profile_deleteAccountWarning,
+    if (unsent > 0) l10n.profile_deleteAccountUnsent(unsent),
+  ].join('\n\n');
   if (!onWeb) {
     final goOn = await _ask(
       context,
-      message: l10n.profile_deleteAccountWarning,
+      message: warning,
       yes: (pop) => AppButton(
         label: l10n.common_continue,
         size: HandCutButtonSize.small,
@@ -50,7 +69,7 @@ Future<bool> _asked(BuildContext context, WidgetRef ref) async {
     context,
     body: _WordField(
       word: word,
-      warning: onWeb ? l10n.profile_deleteAccountWarning : null,
+      warning: onWeb ? warning : null,
       onChanged: (typed) =>
           matches.value = typed.trim().toUpperCase() == word.toUpperCase(),
     ),

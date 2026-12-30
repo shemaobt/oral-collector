@@ -444,6 +444,7 @@
   "profile_deleteAccountTitle": "حذف حسابك؟",
   "profile_deleteAccountFailed": "تعذّر حذف الحساب. حاول مرة أخرى.",
   "profile_deleteAccountWarning": "هذا الإجراء دائم ولا يمكن التراجع عنه. سيتم حذف حسابك، لكن تسجيلاتك المرفوعة ستبقى محفوظة لمشاريع اللغات.",
+  "profile_deleteAccountUnsent": "{count, plural, other{تسجيلات لم تُرسَل بعد: {count}. بعد حذف الحساب لن يتم إرسالها.}}",
   "profile_typeDelete": "اكتب {word} للتأكيد",
   "profile_clearCacheTitle": "تحرير المساحة؟",
   "profile_clearCacheMessage": "يحذف من الجهاز التسجيلات التي أُرسلت. أما التي لم تُرسل بعد فتبقى هنا.",

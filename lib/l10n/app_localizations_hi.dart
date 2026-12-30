@@ -1792,6 +1792,19 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह क्रिया स्थायी है और इसे पूर्ववत नहीं किया जा सकता। आपका खाता हटा दिया जाएगा, लेकिन आपकी अपलोड की गई रिकॉर्डिंग भाषा परियोजनाओं के लिए संरक्षित रहेंगी।';
 
   @override
+  String profile_deleteAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count रिकॉर्डिंग अभी तक भेजी नहीं गई हैं। खाता हटाने के बाद वे नहीं भेजी जाएँगी।',
+      one:
+          '1 रिकॉर्डिंग अभी तक भेजी नहीं गई है। खाता हटाने के बाद वह नहीं भेजी जाएगी।',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_typeDelete(String word) {
     return 'पुष्टि के लिए $word टाइप करें';
   }

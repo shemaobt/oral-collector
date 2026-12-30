@@ -492,6 +492,7 @@
   "profile_deleteAccountTitle": "Excluir sua conta?",
   "profile_deleteAccountFailed": "Não deu para excluir a conta. Tente de novo.",
   "profile_deleteAccountWarning": "Não dá para desfazer. Sua conta some, mas as gravações que você já enviou ficam nos projetos.",
+  "profile_deleteAccountUnsent": "{count, plural, =1{1 gravação ainda não foi enviada. Depois de apagar a conta, ela não será enviada.} other{{count} gravações ainda não foram enviadas. Depois de apagar a conta, elas não serão enviadas.}}",
   "profile_typeDelete": "Digite {word} para confirmar",
   "profile_clearCacheTitle": "Liberar espaço?",
   "profile_clearCacheMessage": "Apaga do aparelho as gravações que já foram enviadas. As que ainda não foram enviadas ficam aqui.",

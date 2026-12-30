@@ -1788,6 +1788,17 @@ class AppLocalizationsTpi extends AppLocalizations {
       'Dispela samting i stap oltaim na yu no inap senisim bek. Akaun bilong yu bai lus, tasol ol rekoding yu bin salim bai stap yet long ol projek bilong tok ples.';
 
   @override
+  String profile_deleteAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count rekoding i no salim i go yet. Taim akaun i lus pinis, bai ol i no inap salim i go.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_typeDelete(String word) {
     return 'Taitim $word bilong orait';
   }

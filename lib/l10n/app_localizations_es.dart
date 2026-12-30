@@ -1809,6 +1809,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esta acción es permanente y no se puede deshacer. Tu cuenta será eliminada, pero tus grabaciones subidas se conservarán para los proyectos de idiomas.';
 
   @override
+  String profile_deleteAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count grabaciones aún no se han enviado. Después de eliminar la cuenta, no se enviarán.',
+      one:
+          '1 grabación aún no se ha enviado. Después de eliminar la cuenta, no se enviará.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_typeDelete(String word) {
     return 'Escribe $word para confirmar';
   }
