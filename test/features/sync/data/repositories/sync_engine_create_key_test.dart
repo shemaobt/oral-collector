@@ -14,6 +14,7 @@ import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/network/authenticated_client.dart';
 import 'package:oral_collector/features/recording/data/local_recording_to_entity.dart';
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
+import 'package:oral_collector/features/recording/data/services/recording_split_persister.dart';
 import 'package:oral_collector/features/storyteller/data/repositories/local_storyteller_repository.dart';
 import 'package:oral_collector/features/sync/data/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/domain/repositories/connectivity_service.dart';
@@ -438,6 +439,7 @@ void main() {
     Future<(_KeepingServer, SyncEngineImpl, LocalRecording)> deletedOnTheWire({
       required bool alreadyHasAudio,
       bool signedOutMeanwhile = false,
+      bool byASplit = false,
     }) async {
       await recordingRepo.insertRecording(
         recording('rec-1', 'Ruth at the well'),
@@ -448,8 +450,20 @@ void main() {
       final draining = engine.processQueue();
       await server.firstCreateArrived.future;
       final held = (await recordingRepo.getRecordingById('rec-1'))!;
-      engine.stopUpload('rec-1');
-      await recordingRepo.deleteRecording('rec-1');
+      if (byASplit) {
+        await RecordingSplitPersister(
+          localRepo: recordingRepo,
+          stopUpload: engine.stopUpload,
+          triggerUpload: engine.processQueue,
+        ).persist(
+          parent: localRecordingToEntity(held),
+          segments: const [],
+          maker: 'user-a',
+        );
+      } else {
+        engine.stopUpload('rec-1');
+        await recordingRepo.deleteRecording('rec-1');
+      }
       if (signedOutMeanwhile) signedInNow = 'user-b';
       answer.complete();
       await draining;
@@ -462,18 +476,25 @@ void main() {
 
     const undoWindow = Duration(minutes: 1);
 
-    test('leaves nothing on the server once «Desfazer» can no longer be '
-        'tapped', () async {
-      final (server, engine, _) = await deletedOnTheWire(
-        alreadyHasAudio: false,
+    for (final byASplit in [false, true]) {
+      test(
+        'leaves nothing on the server once «Desfazer» can no longer be '
+        'tapped${byASplit ? ', also when a split deleted it' : ''}',
+        () async {
+          final (server, engine, _) = await deletedOnTheWire(
+            alreadyHasAudio: false,
+            byASplit: byASplit,
+          );
+
+          clock = clock.add(undoWindow);
+          await engine.processQueue();
+
+          expect(server.uploads, isEmpty);
+          expect(server.recordings, isEmpty);
+          server.client.close();
+        },
       );
-
-      clock = clock.add(undoWindow);
-      await engine.processQueue();
-
-      expect(server.recordings, isEmpty);
-      server.client.close();
-    });
+    }
 
     test(
       'is not removed from the server while «Desfazer» can be tapped',

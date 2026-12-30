@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
 import '../../domain/entities/local_recording_entity.dart';
-import '../../domain/repositories/recording_api_repository.dart';
 import '../repositories/local_recording_repository.dart';
 
-/// Post-FFmpeg pipeline of a trim/split save: writes the child rows,
+/// Post-FFmpeg pipeline of a trim/split save: stops sending the parent (a
+/// create still on the wire is undone later), writes the child rows,
 /// moves the parent to local trash (if a callback is provided), removes
 /// the parent locally and keeps its removal owed, then kicks the upload
 /// queue so the removal is asked and the new children start uploading
@@ -17,13 +17,13 @@ class RecordingSplitPersister {
   static final _log = Logger('RecordingSplitPersister');
 
   final LocalRecordingRepository localRepo;
-  final RecordingApiRepository apiRepo;
+  final void Function(String recordingId) stopUpload;
   final Future<void> Function() triggerUpload;
   final Future<void> Function(LocalRecordingEntity parent)? trashParent;
 
   const RecordingSplitPersister({
     required this.localRepo,
-    required this.apiRepo,
+    required this.stopUpload,
     required this.triggerUpload,
     this.trashParent,
   });
@@ -33,6 +33,8 @@ class RecordingSplitPersister {
     required List<SplitSegmentSpec> segments,
     required String? maker,
   }) async {
+    stopUpload(parent.id);
+
     // One transaction: insert the children and delete the parent row together,
     // so a failure can't leave orphaned children beside a surviving parent.
     final ids = await localRepo.splitRecordingReplacingParent(
@@ -63,7 +65,7 @@ class RecordingSplitPersister {
 typedef RecordingSplitPersisterFactory =
     RecordingSplitPersister Function({
       required LocalRecordingRepository localRepo,
-      required RecordingApiRepository apiRepo,
+      required void Function(String recordingId) stopUpload,
       required Future<void> Function() triggerUpload,
       Future<void> Function(LocalRecordingEntity parent)? trashParent,
     });
