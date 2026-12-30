@@ -1230,14 +1230,15 @@ class LocalRecordingRepository {
     return _db.transaction(() async {
       final row = await getRecordingById(parent.id);
       final serverId = row?.serverId ?? parent.serverId ?? '';
-      final unsentPartOf = row == null || acceptedOnce(row)
-          ? null
-          : row.splitFromId;
+      final origin = row == null || acceptedOnce(row) ? null : row.splitFromId;
+      final originWaits = origin != null && await _isRemovalOwed(origin);
       final ids = await _insertSplitChildren(
         parent,
         segments,
         owner,
-        originId: unsentPartOf ?? (serverId.isEmpty ? parent.id : serverId),
+        originId: originWaits
+            ? origin
+            : (serverId.isEmpty ? parent.id : serverId),
       );
       await (_db.delete(
         _db.localRecordings,
@@ -1252,6 +1253,10 @@ class LocalRecordingRepository {
       return ids;
     });
   }
+
+  Future<bool> _isRemovalOwed(String serverId) async => (await (_db.select(
+    _db.owedRemovals,
+  )..where((t) => t.serverId.equals(serverId))).get()).isNotEmpty;
 
   /// The removals of [userId] that wait for no part: none the phone still
   /// holds is off the server.

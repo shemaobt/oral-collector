@@ -133,7 +133,11 @@ void main() {
   });
 
   /// Divided from an editor opened before the recording had been sent.
-  Future<void> divide(String id, {List<String> parts = const []}) async {
+  Future<void> divide(
+    String id, {
+    List<String> parts = const [],
+    bool sent = true,
+  }) async {
     final isNew = await recordings.getRecordingById(id) == null;
     if (isNew) {
       await recordings.insertRecording(
@@ -148,7 +152,7 @@ void main() {
       );
     }
     final opened = (await recordings.getRecordingById(id))!;
-    if (isNew) {
+    if (isNew && sent) {
       await recordings.markAsUploaded(id, 'srv-$id', null, DateTime(2026));
     }
     late Future<void> pass;
@@ -170,9 +174,13 @@ void main() {
     return [...removalsAsked];
   }
 
-  Future<void> divideOffline(String id, {List<String> parts = const []}) async {
+  Future<void> divideOffline(
+    String id, {
+    List<String> parts = const [],
+    bool sent = true,
+  }) async {
     online = false;
-    await divide(id, parts: parts);
+    await divide(id, parts: parts, sent: sent);
     online = true;
   }
 
@@ -203,19 +211,33 @@ void main() {
   });
 
   const registered = LocalRecordingsCompanion(serverId: Value('srv-a'));
-  for (final (state, a, before, after) in [
-    ('never sent', const LocalRecordingsCompanion(), <String>[], ['srv-r1']),
-    ('registered without its audio', registered, ['srv-a'], ['srv-r1']),
+  for (final (state, sent, a, before, after) in [
+    (
+      'never sent',
+      true,
+      const LocalRecordingsCompanion(),
+      <String>[],
+      ['srv-r1'],
+    ),
+    ('registered without its audio', true, registered, ['srv-a'], ['srv-r1']),
     (
       'sent, with new audio waiting',
+      true,
       registered.copyWith(gcsUrl: const Value('gs://audio/srv-a')),
       ['srv-r1'],
       ['srv-a'],
     ),
+    (
+      'its original never sent and its confirmation lost',
+      false,
+      registered,
+      <String>[],
+      ['srv-a'],
+    ),
   ]) {
-    test('a part divided again when $state: no audio leaves the server before '
+    test('a part divided again, $state: no audio leaves the server before '
         'the pieces cut from it arrive', () async {
-      await divideOffline('r1', parts: ['a', 'b']);
+      await divideOffline('r1', parts: ['a', 'b'], sent: sent);
       await recordings.updateRecording('a', a);
       refusedParts = {'a2'};
 

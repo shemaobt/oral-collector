@@ -70,7 +70,7 @@ Two implementations write child rows independently — the Flutter client (`_sav
 | `cleaning_status` / `cleaningStatus` | **reset** | `'none'` / `CleaningStatus.NONE` — split children must be re-cleaned |
 | `cleaning_error` (server) | reset | `null` |
 | `splitting_status` (server-only column) | reset | `SplittingStatus.NONE` (children are not themselves being split). The client schema has no equivalent column. |
-| `splitFromId` / `split_from_id` | lineage | `parent.id` on server; on client the parent's `serverId`, else its local id; the pieces of a part whose audio never reached the server name that part's own origin, so the original's removal keeps waiting for them (ENG-4269). It may name a recording the server no longer has, or never had: the client deletes the parent. The create request sends it, which keeps the part out of the server's one-title-per-project rule (ENG-3117) |
+| `splitFromId` / `split_from_id` | lineage | `parent.id` on server; on client the parent's `serverId`, else its local id; the pieces of a part whose send was never confirmed name that part's own origin while its removal is owed, so it keeps waiting for them (ENG-4269). It may name a recording the server no longer has, or never had: the client deletes the parent. The create request sends it, which keeps the part out of the server's one-title-per-project rule (ENG-3117) |
 | `splitIndex` / `split_index` | lineage | `k` (zero-based index), on both |
 | `splitSegmentCount` / `split_segment_count` | lineage | `N` (total kept segments), on both |
 | `recordedAt` / `recorded_at` | inherit | parent.recordedAt |

@@ -297,7 +297,7 @@ Path: @/lib/features/recording/data/repositories
   [../../domain/entities/classification.dart](../../domain/entities/classification.dart).
   Every child is a part (ENG-3189): it keeps the parent's title and records
   `splitFromId` (the parent's `serverId`, else its local id; for a part whose
-  audio never reached the server, that part's own origin), `splitIndex` and
+  send was never confirmed, that part's own origin while its removal is owed), `splitIndex` and
   `splitSegmentCount`, which the sync engine sends on create so the server
   leaves it out of its one-title-per-project rule. `insertRecordingFromEdit`
   («Salvar como nova») shares the insert but writes no lineage: its row is not
