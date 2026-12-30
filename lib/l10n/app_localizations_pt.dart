@@ -1812,9 +1812,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count gravações ainda não foram enviadas. Depois de apagar a conta, elas não serão enviadas.',
+          '$count gravações ainda não foram enviadas. Depois de excluir a conta, elas não serão enviadas.',
       one:
-          '1 gravação ainda não foi enviada. Depois de apagar a conta, ela não será enviada.',
+          '1 gravação ainda não foi enviada. Depois de excluir a conta, ela não será enviada.',
     );
     return '$_temp0';
   }

@@ -69,10 +69,10 @@ const _warning =
     'Não dá para desfazer. Sua conta some, mas as gravações que você já '
     'enviou ficam nos projetos.';
 const _threeUnsent =
-    '3 gravações ainda não foram enviadas. Depois de apagar a conta, elas '
+    '3 gravações ainda não foram enviadas. Depois de excluir a conta, elas '
     'não serão enviadas.';
 const _oneUnsent =
-    '1 gravação ainda não foi enviada. Depois de apagar a conta, ela não '
+    '1 gravação ainda não foi enviada. Depois de excluir a conta, ela não '
     'será enviada.';
 
 void main() {
