@@ -11,6 +11,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
@@ -29,6 +30,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/trim_ed
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+
+import '../../../../support/signed_in.dart';
 
 const recordingId = 'rec-1';
 
@@ -245,6 +248,7 @@ void main() {
                 triggerUpload: triggerUpload,
               ),
         ),
+        authNotifierProvider.overrideWith(() => SignedInAs('ana')),
         if (useRealSplitPersister)
           recordingSplitPersisterProvider.overrideWithValue(
             ({
@@ -1185,7 +1189,9 @@ void main() {
           ('c1', 'By the river', 'teller-1', 'g1', 'sub1', 'reg1'),
         ]),
       );
-      expect(api.serverRecordings, isEmpty);
+      expect(await repo.owedRemovalsOf('ana'), [
+        const OwedRemoval(serverId: 'srv-1', userId: 'ana'),
+      ]);
       expect((outcome as TrimSaveSucceeded).keptCount, 2);
       expect(original.existsSync(), isFalse);
       expect(other.existsSync(), isTrue);

@@ -57,6 +57,9 @@ Path: @/lib/core/database
   `from17To18`, nullable, no back-fill): why the last upload attempt failed
   (`no_network`, `project_refused`, `other`). Rows from before v18 come out
   `null`, and the page says only that the send stopped.
+- ENG-4264 added the `OwedRemovals` table at v19 (`from18To19`, created empty):
+  the server id of each divided recording's original still to be removed from
+  the project, and the person who divided it.
 
 ### How it fits into the larger codebase
 
@@ -91,7 +94,7 @@ Path: @/lib/core/database
 ### Core Implementation
 
 - `AppDatabase` is annotated with `@DriftDatabase(tables: [...])` and exposes
-  the current `schemaVersion` (18). `AppDatabase.forTesting(e)` takes an
+  the current `schemaVersion` (19). `AppDatabase.forTesting(e)` takes an
   explicit executor and is the entry point the migration tests and an in-memory
   `NativeDatabase.memory()` use.
 - `MigrationStrategy` has two callbacks:

@@ -30,6 +30,7 @@ import '../../../../shared/utils/recording_description.dart';
 import '../../../../shared/utils/recording_title.dart';
 import '../../../recording/data/recording_file_path.dart';
 import '../../../recording/data/repositories/local_recording_repository.dart';
+import '../../../recording/data/services/owed_removal_sender.dart';
 import '../../../recording/domain/entities/pending_metadata_field.dart';
 import '../../../recording/domain/entities/review_flag.dart';
 import '../../../recording/domain/entities/server_recording.dart';
@@ -108,6 +109,7 @@ class SyncEngineImpl implements SyncEngine {
   /// server recomputes on every accepted write (ENG-403).
   final RecordingApiRepository _recordingApi;
   late final ResumableUploadService _uploadService;
+  late final OwedRemovalSender _owedRemovals;
 
   static const Duration _apiTimeout = Duration(seconds: 30);
   static const int _automaticTitleRefusals = 3;
@@ -144,6 +146,11 @@ class SyncEngineImpl implements SyncEngine {
        _connectivity = connectivity,
        _client = client,
        _recordingApi = recordingApi {
+    _owedRemovals = OwedRemovalSender(
+      localRepo: _recordingRepo,
+      apiRepo: _recordingApi,
+      signedInUserId: _signedInUserId,
+    );
     _uploadService = ResumableUploadService(
       client: _client,
       recordingRepo: _recordingRepo,
@@ -241,6 +248,7 @@ class SyncEngineImpl implements SyncEngine {
       final online = await _connectivity.isOnline;
       if (!online) return;
 
+      await _owedRemovals.run();
       try {
         await _removeAbandonedCreates();
       } on PlatformException catch (e) {
@@ -1146,6 +1154,7 @@ class SyncEngineImpl implements SyncEngine {
     _isProcessing = true;
     try {
       if (!await _connectivity.isOnline) return;
+      await _owedRemovals.run();
       await _processPendingMetadata(
         audioAllowed: false,
         deleteAfterUpload: false,

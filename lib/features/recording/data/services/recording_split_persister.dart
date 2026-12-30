@@ -9,10 +9,10 @@ import '../repositories/local_recording_repository.dart';
 
 /// Post-FFmpeg pipeline of a trim/split save: writes the child rows,
 /// moves the parent to local trash (if a callback is provided), removes
-/// the parent locally and best-effort remotely, then kicks the upload
-/// queue so the new children start uploading without the user having to
-/// interact further. Extracted from the trim editor so it can be tested
-/// without spinning up the widget.
+/// the parent locally and keeps its removal owed, then kicks the upload
+/// queue so the removal is asked and the new children start uploading
+/// without the user having to interact further. Extracted from the trim
+/// editor so it can be tested without spinning up the widget.
 class RecordingSplitPersister {
   static final _log = Logger('RecordingSplitPersister');
 
@@ -52,13 +52,6 @@ class RecordingSplitPersister {
       } on Object catch (e, st) {
         _log.warning('could not archive the audio ${parent.id} had', e, st);
       }
-    }
-
-    final serverId = parent.serverId;
-    if (serverId != null && serverId.isNotEmpty) {
-      try {
-        await apiRepo.deleteRecording(serverId);
-      } catch (_) {}
     }
 
     unawaited(triggerUpload());

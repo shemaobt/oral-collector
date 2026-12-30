@@ -148,7 +148,7 @@ void main() {
   });
 
   test(
-    'calls remote deleteRecording with the parent serverId when present',
+    'the split owes the removal of the parent it had on the server',
     () async {
       final parent = await seedParent(serverId: 'server-parent');
       final api = _FakeApiRepo();
@@ -160,26 +160,25 @@ void main() {
 
       await persister.persist(parent: parent, segments: [spec()], maker: 'A');
 
-      expect(api.deleteCalls, ['server-parent']);
+      expect(await repo.owedRemovalsOf('A'), [
+        const OwedRemoval(serverId: 'server-parent', userId: 'A'),
+      ]);
     },
   );
 
-  test(
-    'does not call remote deleteRecording when parent serverId is null',
-    () async {
-      final parent = await seedParent();
-      final api = _FakeApiRepo();
-      final persister = RecordingSplitPersister(
-        localRepo: repo,
-        apiRepo: api,
-        triggerUpload: () async {},
-      );
+  test('owes no removal when parent serverId is null', () async {
+    final parent = await seedParent();
+    final api = _FakeApiRepo();
+    final persister = RecordingSplitPersister(
+      localRepo: repo,
+      apiRepo: api,
+      triggerUpload: () async {},
+    );
 
-      await persister.persist(parent: parent, segments: [spec()], maker: 'A');
+    await persister.persist(parent: parent, segments: [spec()], maker: 'A');
 
-      expect(api.deleteCalls, isEmpty);
-    },
-  );
+    expect(await repo.owedRemovalsOf('A'), isEmpty);
+  });
 
   test('swallows remote-delete failures and still triggers upload + persists '
       'children locally', () async {
@@ -263,7 +262,7 @@ void main() {
       );
 
       expect(ids, ['c1', 'c2']);
-      expect(api.deleteCalls, ['server-parent']);
+      expect(await repo.owedRemovalsOf('A'), hasLength(1));
       expect(triggerCalls, 1);
     },
   );

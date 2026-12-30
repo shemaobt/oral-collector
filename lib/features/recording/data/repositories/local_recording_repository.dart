@@ -1206,12 +1206,28 @@ class LocalRecordingRepository {
         owner,
         asParts: true,
       );
+      final row = await getRecordingById(parent.id);
       await (_db.delete(
         _db.localRecordings,
       )..where((t) => t.id.equals(parent.id))).go();
+      final serverId = row?.serverId ?? parent.serverId ?? '';
+      if (serverId.isNotEmpty && owner != null) {
+        await _db
+            .into(_db.owedRemovals)
+            .insertOnConflictUpdate(
+              OwedRemoval(serverId: serverId, userId: owner),
+            );
+      }
       return ids;
     });
   }
+
+  Future<List<OwedRemoval>> owedRemovalsOf(String userId) => (_db.select(
+    _db.owedRemovals,
+  )..where((t) => t.userId.equals(userId))).get();
+
+  Future<void> settleRemoval(OwedRemoval owed) =>
+      _db.delete(_db.owedRemovals).delete(owed);
 
   Future<void> insertRecordingFromEdit({
     required LocalRecordingEntity parent,
