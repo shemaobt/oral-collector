@@ -29,7 +29,11 @@ echo "sent $2"
   );
 
   test('sends the newest build, whatever the app is called inside', () {
-    for (final (name, day) in [('oral_collector', 1), ('Oral Collector', 2)]) {
+    for (final (name, day) in [
+      ('A first by name', 1),
+      ('oral_collector', 2),
+      ('Oral Collector', 3),
+    ]) {
       File('${root.path}/build/ios/ipa/$name.ipa')
         ..createSync(recursive: true)
         ..setLastModifiedSync(DateTime(2026, 12, day));
