@@ -57,6 +57,7 @@ import 'package:oral_collector/features/recording/presentation/widgets/edit_reco
 import 'package:oral_collector/features/recording/presentation/widgets/para_salvar_sheet.dart';
 import 'package:oral_collector/features/recording/presentation/widgets/recording_step.dart';
 import 'package:oral_collector/features/screen_tips/presentation/seen_tips_notifier.dart';
+import 'package:oral_collector/features/sync/data/services/unowned_pending_claim.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 import 'package:oral_collector/l10n/app_localizations.dart';
@@ -1024,7 +1025,19 @@ void main() {
 
       await tester.runAsync(() async {
         await tester.tap(find.bySemanticsLabel('Home tab'));
-        await Future<void>.delayed(const Duration(milliseconds: 100));
+        if (busy != null) {
+          return Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        // Keeping it goes through the disk and the database, for as long as
+        // they take, and the list of what waits is read again once the claim
+        // of unowned recordings answers.
+        final slowest = DateTime.now().add(const Duration(seconds: 10));
+        while (app.read(pendingRecordingDecisionProvider) != null &&
+            DateTime.now().isBefore(slowest)) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        await app.read(unownedPendingClaimProvider.future);
+        await app.read(recoveryCoordinatorProvider).refresh();
       });
       await tester.pump();
 

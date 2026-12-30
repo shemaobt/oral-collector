@@ -5,6 +5,11 @@ import '../../domain/entities/storyteller.dart';
 
 const _pendingStatuses = ['local', 'failed', 'uploading'];
 
+/// A storyteller sent from this phone whose place in the list the server's own
+/// row has taken. The row stays because a draft, an open screen or a save in
+/// progress may still name its temporary id, and only this row says who that is.
+const replacedStorytellerStatus = 'replaced';
+
 class LocalStorytellerRepository {
   final AppDatabase _db;
 
@@ -27,11 +32,22 @@ class LocalStorytellerRepository {
           where: (tbl) => tbl.storytellerId.equals(row.id),
         );
       }
+      batch.update(
+        _db.localStorytellers,
+        const LocalStorytellersCompanion(
+          syncStatus: Value(replacedStorytellerStatus),
+        ),
+        where: (tbl) =>
+            tbl.projectId.equals(projectId) &
+            tbl.syncStatus.isNotIn(_pendingStatuses) &
+            tbl.serverId.isNotNull(),
+      );
       batch.deleteWhere(
         _db.localStorytellers,
         (tbl) =>
             tbl.projectId.equals(projectId) &
-            tbl.syncStatus.isNotIn(_pendingStatuses),
+            tbl.syncStatus.isNotIn(_pendingStatuses) &
+            tbl.serverId.isNull(),
       );
       batch.insertAll(
         _db.localStorytellers,
@@ -57,14 +73,24 @@ class LocalStorytellerRepository {
     String projectId,
     String? userId,
   ) async {
-    final rows = await (_db.select(
-      _db.localStorytellers,
-    )..where((tbl) => _visibleTo(tbl, projectId, userId))).get();
+    final rows =
+        await (_db.select(_db.localStorytellers)..where(
+              (tbl) =>
+                  _visibleTo(tbl, projectId, userId) |
+                  tbl.projectId.equals(projectId) &
+                      tbl.syncStatus.equals(replacedStorytellerStatus),
+            ))
+            .get();
+    final names = {
+      for (final row in rows)
+        if (row.syncStatus != replacedStorytellerStatus) ...{
+          row.id: row.name,
+          if (row.serverId case final serverId?) serverId: row.name,
+        },
+    };
     return {
-      for (final row in rows) ...{
-        row.id: row.name,
-        if (row.serverId case final serverId?) serverId: row.name,
-      },
+      for (final row in rows) row.id: names[row.serverId] ?? row.name,
+      ...names,
     };
   }
 
@@ -75,14 +101,19 @@ class LocalStorytellerRepository {
   ) {
     final sent = tbl.syncStatus.isNotIn(_pendingStatuses);
     return tbl.projectId.equals(projectId) &
+        tbl.syncStatus.equals(replacedStorytellerStatus).not() &
         (userId == null ? sent : sent | tbl.createdByUserId.equals(userId));
   }
 
   Future<Storyteller?> getById(String id) async {
-    final row = await (_db.select(
-      _db.localStorytellers,
-    )..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
-    return row == null ? null : _fromRow(row);
+    final row = await getRowById(id);
+    if (row == null) return null;
+    final serverId = row.serverId;
+    final current =
+        row.syncStatus == replacedStorytellerStatus && serverId != null
+        ? await getRowById(serverId)
+        : null;
+    return _fromRow(current ?? row);
   }
 
   Future<LocalStoryteller?> getRowById(String id) async {
@@ -102,7 +133,17 @@ class LocalStorytellerRepository {
   Future<void> delete(String id) async {
     await (_db.delete(
       _db.localStorytellers,
-    )..where((tbl) => tbl.id.equals(id))).go();
+    )..where((tbl) => tbl.id.equals(id) | tbl.serverId.equals(id))).go();
+  }
+
+  Future<void> markReplaced(String id) async {
+    await (_db.update(
+      _db.localStorytellers,
+    )..where((tbl) => tbl.id.equals(id))).write(
+      const LocalStorytellersCompanion(
+        syncStatus: Value(replacedStorytellerStatus),
+      ),
+    );
   }
 
   Future<bool> deleteUnsent(String id) async {
@@ -177,7 +218,7 @@ class LocalStorytellerRepository {
     final rows =
         await (_db.update(
           _db.localStorytellers,
-        )..where((tbl) => tbl.id.equals(id))).write(
+        )..where((tbl) => tbl.id.equals(id) & tbl.serverId.isNull())).write(
           const LocalStorytellersCompanion(syncStatus: Value('uploading')),
         );
     return rows > 0;

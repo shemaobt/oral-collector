@@ -175,7 +175,7 @@ void main() {
         stored.where((s) => s.name.startsWith('Leilani')).map((s) => s.name),
         ['Leilani Kahale-Ito'],
       );
-      expect(await storytellers.getRowById(temporaryId), isNull);
+      expect(await storytellers.sendableId(temporaryId), leilaniServerId);
       expect(
         container
             .read(projectStorytellersNotifierProvider)

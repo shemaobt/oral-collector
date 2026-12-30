@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -99,7 +100,10 @@ void main() {
     return f;
   }
 
-  SyncEngineImpl buildEngine(MockClient httpClient) {
+  SyncEngineImpl buildEngine(
+    MockClient httpClient, {
+    DateTime Function() now = DateTime.now,
+  }) {
     final authClient = AuthenticatedClient(
       client: httpClient,
       storage: mockStorage,
@@ -111,6 +115,7 @@ void main() {
       client: authClient,
       recordingApi: apiRepoFor(authClient),
       signedInUserId: () => 'user-a',
+      now: now,
     );
   }
 
@@ -331,4 +336,169 @@ void main() {
       httpClient.close();
     },
   );
+
+  group('with two storytellers created offline', () {
+    late List<String> tellersPosted;
+    late Map<String, String?> tellerOf;
+    late int tellerStatus;
+    Completer<void>? holdTeller;
+    late DateTime clock;
+
+    setUp(() async {
+      tellersPosted = [];
+      tellerOf = {};
+      tellerStatus = 201;
+      holdTeller = null;
+      clock = DateTime(2026, 12, 29, 9);
+      await seedLocalStoryteller('stl_a');
+      await seedLocalStoryteller('stl_b');
+    });
+
+    MockClient server() => MockClient((request) async {
+      final path = request.url.path;
+      if (path.endsWith('/storytellers')) {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        final key = body['client_key'] as String;
+        tellersPosted.add(key);
+        await holdTeller?.future;
+        return http.Response(jsonEncode({'id': 'srv-$key'}), tellerStatus);
+      }
+      if (path == '/api/oc/recordings') {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        final key = body['client_key'] as String;
+        tellerOf[key] = body['storyteller_id'] as String?;
+        return http.Response(jsonEncode({'id': 'srv-$key'}), 201);
+      }
+      return http.Response(
+        jsonEncode({'upload_url': 'https://s.test', 'content_type': 'a/b'}),
+        200,
+      );
+    });
+
+    Storyteller listed(String id) => Storyteller(
+      id: id,
+      projectId: 'proj-1',
+      name: id,
+      sex: StorytellerSex.male,
+      externalAcceptanceConfirmed: true,
+      createdAt: DateTime(2026, 1, 1),
+      createdByUserId: 'user-a',
+    );
+
+    test(
+      'a recording saved from a draft written before they were sent, and '
+      'after the list was refreshed, goes up with its own storyteller',
+      () async {
+        final engine = buildEngine(server(), now: () => clock);
+        await engine.processQueue();
+        await storytellerRepo.upsertAll([
+          listed('srv-stl_a'),
+          listed('srv-stl_b'),
+        ], 'proj-1');
+
+        await seedRecordingWithStoryteller(
+          recordingId: 'rec_b',
+          storytellerLocalId: 'stl_b',
+        );
+        await engine.processQueue();
+
+        expect(tellerOf, {'rec_b': 'srv-stl_b'});
+        expect(tellersPosted, ['stl_a', 'stl_b']);
+      },
+    );
+
+    test('one asked for while the pass is sending it is posted once', () async {
+      holdTeller = Completer<void>();
+      final engine = buildEngine(server(), now: () => clock);
+      final pass = engine.processQueue();
+      await pumpEventQueue();
+      final asked = engine.sendStoryteller('stl_a');
+      await pumpEventQueue();
+
+      holdTeller!.complete();
+
+      expect(await asked, 'srv-stl_a');
+      await pass;
+      expect(tellersPosted, ['stl_a', 'stl_b']);
+    });
+
+    test('one sent on request after the pass had listed it is not posted '
+        'again', () async {
+      final first = holdTeller = Completer<void>();
+      final engine = buildEngine(server(), now: () => clock);
+      final pass = engine.processQueue();
+      await pumpEventQueue();
+      holdTeller = null;
+      expect(await engine.sendStoryteller('stl_b'), 'srv-stl_b');
+
+      first.complete();
+      await pass;
+
+      expect(tellersPosted, ['stl_a', 'stl_b']);
+      expect((await storytellerRepo.getRowById('stl_b'))!.syncStatus, 'synced');
+    });
+
+    group('refused by the server', () {
+      Future<void> passTheUsualWait() => db
+          .update(db.localStorytellers)
+          .write(
+            LocalStorytellersCompanion(lastRetryAt: Value(DateTime(2000))),
+          );
+
+      late SyncEngineImpl engine;
+      setUp(() async {
+        await storytellerRepo.delete('stl_b');
+        await seedRecordingWithStoryteller(
+          recordingId: 'rec_a',
+          storytellerLocalId: 'stl_a',
+        );
+        tellerStatus = 422;
+        engine = buildEngine(server(), now: () => clock);
+        await engine.processQueue();
+        await passTheUsualWait();
+      });
+
+      test('starts no pass by itself for a quarter of an hour, and the '
+          'recording stays with its storyteller', () async {
+        expect(await engine.hasSomethingToSend(), isFalse);
+        clock = clock.add(const Duration(minutes: 14));
+        expect(await engine.hasSomethingToSend(), isFalse);
+        clock = clock.add(const Duration(minutes: 1));
+        expect(await engine.hasSomethingToSend(), isTrue);
+
+        final waiting = await recordingRepo.getRecordingById('rec_a');
+        expect(waiting!.uploadStatus, 'local');
+        expect(waiting.storytellerId, 'stl_a');
+        expect(waiting.retryCount, 0);
+        expect(tellerOf, isEmpty);
+      });
+
+      test('corrected, goes in the next pass with its recording', () async {
+        await storytellerRepo.updateUnsent('stl_a', name: 'Rosa');
+        expect(await engine.hasSomethingToSend(), isTrue);
+
+        tellerStatus = 201;
+        await engine.processQueue();
+
+        expect(tellerOf, {'rec_a': 'srv-stl_a'});
+      });
+
+      test('is tried again by a pass someone asks for', () async {
+        await engine.processQueue();
+        expect(tellersPosted, ['stl_a', 'stl_a']);
+      });
+    });
+
+    test('a server out of reach is no refusal', () async {
+      tellerStatus = 503;
+      final engine = buildEngine(server(), now: () => clock);
+      await engine.processQueue();
+      await db
+          .update(db.localStorytellers)
+          .write(
+            LocalStorytellersCompanion(lastRetryAt: Value(DateTime(2000))),
+          );
+      expect(await engine.hasSomethingToSend(), isTrue);
+    });
+  });
 }

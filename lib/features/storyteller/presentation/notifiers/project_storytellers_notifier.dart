@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_notifier.dart';
+import '../../../../core/database/app_database.dart' show LocalStoryteller;
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/observability/error_reporter.dart';
 import '../../../recording/data/providers.dart';
@@ -169,7 +170,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
     try {
       final row = await _local.getRowById(id);
       final Storyteller updated;
-      if (row != null && row.syncStatus != 'synced') {
+      if (_isUnsent(row)) {
         final kept = await _local.updateUnsent(
           id,
           name: name,
@@ -198,14 +199,16 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
         );
         await _local.insertLocal(updated, syncStatus: 'synced');
         if (sentAs != null && sentAs != id) {
-          await _local.delete(id);
+          await _local.markReplaced(id);
           await ref
               .read(localRecordingRepositoryProvider)
               .reassignStorytellerId(fromId: id, toId: updated.id);
         }
       }
       final next =
-          state.storytellers.map((s) => s.id == id ? updated : s).toList()
+          state.storytellers
+              .map((s) => s.id == id || s.id == updated.id ? updated : s)
+              .toList()
             ..sort(
               (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
             );
@@ -222,8 +225,10 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
     state = state.copyWith(isMutating: true, clearError: true);
     try {
       final row = await _local.getRowById(id);
-      final renamed = row == null && id.startsWith(localStorytellerIdPrefix);
-      final unsent = row != null && row.syncStatus != 'synced';
+      final renamed = row == null
+          ? id.startsWith(localStorytellerIdPrefix)
+          : row.syncStatus == replacedStorytellerStatus;
+      final unsent = _isUnsent(row);
       if (renamed || (unsent && !await _local.deleteUnsent(id))) {
         state = state.copyWith(isMutating: false);
         return false;
@@ -245,6 +250,9 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
       return false;
     }
   }
+
+  bool _isUnsent(LocalStoryteller? row) =>
+      row != null && row.serverId == null && row.syncStatus != 'synced';
 
   void _reportUnexpected(Object error, StackTrace stackTrace) {
     // 401 é sessão expirada esperada (tratada por refresh/login alhures);

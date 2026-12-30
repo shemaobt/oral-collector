@@ -465,17 +465,17 @@ class RecordingDetailNotifier
     final hasServerId =
         recording.serverId != null && recording.serverId!.isNotEmpty;
 
-    final sendable = storytellerId == null
-        ? null
-        : await ref
-              .read(storyteller_providers.localStorytellerRepositoryProvider)
-              .sendableId(storytellerId);
+    var sendable = await _sendableId(storytellerId);
+    if (storytellerId != null &&
+        sendable == null &&
+        hasServerId &&
+        await _isServerOnly(recording.id)) {
+      sendable = await _sendStorytellerNow(storytellerId);
+      if (sendable == null || _disposed) return RecordingMutationResult.failed;
+    }
     final unsent = storytellerId != null && sendable == null;
     final waitsForStoryteller = unsent && hasServerId;
     final heldBack = waitsForStoryteller && !await _canSendNow();
-    if (waitsForStoryteller && await _isServerOnly(recording.id)) {
-      return RecordingMutationResult.failed;
-    }
 
     List<ReviewFlag>? serverFlags;
     var localOnly = false;
@@ -500,25 +500,49 @@ class RecordingDetailNotifier
         : RecordingMutationResult.success;
 
     if (!kIsWeb) {
-      await _localRepo.setStoryteller(
+      await _keepStoryteller(
         recording.id,
-        storytellerId: sendable ?? storytellerId,
+        sendable ?? storytellerId,
+        serverFlags: serverFlags,
+        owed: hasServerId ? localOnly || waitsForStoryteller : null,
       );
       if (_disposed) return saved;
-      await _storeReviewFlags(recording.id, serverFlags);
-      if (_disposed) return saved;
-      if (hasServerId) {
-        await _settleOutbox(recording.id, const {
-          PendingMetadataField.storyteller,
-        }, owed: localOnly || waitsForStoryteller);
-        if (_disposed) return saved;
-      }
     }
     if (waitsForStoryteller && !heldBack) {
       unawaited(ref.read(syncNotifierProvider.notifier).processQueue());
     }
     await load();
     return saved;
+  }
+
+  Future<String?> _sendableId(String? storytellerId) async =>
+      storytellerId == null
+      ? null
+      : await ref
+            .read(storyteller_providers.localStorytellerRepositoryProvider)
+            .sendableId(storytellerId);
+
+  Future<String?> _sendStorytellerNow(String storytellerId) async =>
+      await _canSendNow()
+      ? await ref
+            .read(sync_providers.syncEngineProvider)
+            .sendStoryteller(storytellerId)
+      : null;
+
+  /// [owed] is null for a recording the server has never seen: it owes nothing.
+  Future<void> _keepStoryteller(
+    String recordingId,
+    String? storytellerId, {
+    required List<ReviewFlag>? serverFlags,
+    required bool? owed,
+  }) async {
+    await _localRepo.setStoryteller(recordingId, storytellerId: storytellerId);
+    if (_disposed) return;
+    await _storeReviewFlags(recordingId, serverFlags);
+    if (_disposed || owed == null) return;
+    await _settleOutbox(recordingId, const {
+      PendingMetadataField.storyteller,
+    }, owed: owed);
   }
 
   Future<RecordingMutationResult> saveDetails(
