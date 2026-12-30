@@ -13,10 +13,10 @@
 
 set -e
 cd "$(git rev-parse --show-toplevel)"
-IPA_PATH="build/ios/ipa/oral_collector.ipa"
+IPA_PATH="$(ls -t build/ios/ipa/*.ipa 2>/dev/null | head -1)"
 
 if [ ! -f "$IPA_PATH" ]; then
-  echo "Error: IPA not found at $IPA_PATH. Run: flutter build ipa --release"
+  echo "Error: no IPA in build/ios/ipa. Run: flutter build ipa --release"
   exit 1
 fi
 
