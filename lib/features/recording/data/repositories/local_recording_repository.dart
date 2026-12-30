@@ -338,6 +338,19 @@ class LocalRecordingRepository {
     return row.read(count) ?? 0;
   }
 
+  Future<int> countWebUploadingOf(String userId) async {
+    final count = _db.localRecordings.id.count();
+    final row =
+        await (_db.selectOnly(_db.localRecordings)
+              ..addColumns([count])
+              ..where(
+                _db.localRecordings.userId.equals(userId) &
+                    _db.localRecordings.uploadStatus.equals('web_uploading'),
+              ))
+            .getSingle();
+    return row.read(count) ?? 0;
+  }
+
   Stream<void> watchChanges() =>
       _db.tableUpdates(TableUpdateQuery.onTable(_db.localRecordings));
 

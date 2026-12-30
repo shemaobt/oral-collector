@@ -2816,6 +2816,12 @@ abstract class AppLocalizations {
   /// **'This action is permanent and cannot be undone. Your account will be deleted, but your uploaded recordings will be preserved for the language projects.'**
   String get profile_deleteAccountWarning;
 
+  /// No description provided for @profile_deleteAccountUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recording has not been sent. After the account is deleted it will not be sent.} other{{count} recordings have not been sent. After the account is deleted they will not be sent.}}'**
+  String profile_deleteAccountUnsent(int count);
+
   /// No description provided for @profile_typeDelete.
   ///
   /// In en, this message translates to:

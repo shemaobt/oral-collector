@@ -1807,6 +1807,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não dá para desfazer. Sua conta some, mas as gravações que você já enviou ficam nos projetos.';
 
   @override
+  String profile_deleteAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count gravações ainda não foram enviadas. Depois de excluir a conta, elas não serão enviadas.',
+      one:
+          '1 gravação ainda não foi enviada. Depois de excluir a conta, ela não será enviada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_typeDelete(String word) {
     return 'Digite $word para confirmar';
   }

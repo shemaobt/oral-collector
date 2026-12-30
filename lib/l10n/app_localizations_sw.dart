@@ -1805,6 +1805,18 @@ class AppLocalizationsSw extends AppLocalizations {
       'Kitendo hiki ni cha kudumu na hakiwezi kutenduliwa. Akaunti yako itafutwa, lakini rekodi zako zilizopakiwa zitahifadhiwa kwa miradi ya lugha.';
 
   @override
+  String profile_deleteAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rekodi $count bado hazijatumwa. Baada ya akaunti kufutwa, hazitatumwa.',
+      one: 'Rekodi 1 bado haijatumwa. Baada ya akaunti kufutwa, haitatumwa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_typeDelete(String word) {
     return 'Andika $word kuthibitisha';
   }
