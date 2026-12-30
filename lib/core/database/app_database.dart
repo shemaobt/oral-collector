@@ -162,6 +162,14 @@ class RecordingSessions extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+class OwedRemovals extends Table {
+  TextColumn get serverId => text()();
+  TextColumn get userId => text()();
+
+  @override
+  Set<Column> get primaryKey => {serverId, userId};
+}
+
 @DriftDatabase(
   tables: [
     LocalRecordings,
@@ -169,6 +177,7 @@ class RecordingSessions extends Table {
     LocalSubcategories,
     LocalStorytellers,
     RecordingSessions,
+    OwedRemovals,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -177,7 +186,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration =>
@@ -360,6 +369,9 @@ Future<void> _upgrade(Migrator m, int from, int to) => m.database.transaction(
           schema.localRecordings,
           schema.localRecordings.uploadStopCause,
         );
+      },
+      from18To19: (m, schema) async {
+        await m.createTable(schema.owedRemovals);
       },
     ),
   ),

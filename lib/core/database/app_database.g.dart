@@ -4832,6 +4832,221 @@ class RecordingSessionsCompanion extends UpdateCompanion<RecordingSession> {
   }
 }
 
+class $OwedRemovalsTable extends OwedRemovals
+    with TableInfo<$OwedRemovalsTable, OwedRemoval> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OwedRemovalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [serverId, userId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'owed_removals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OwedRemoval> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverIdMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {serverId, userId};
+  @override
+  OwedRemoval map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OwedRemoval(
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+    );
+  }
+
+  @override
+  $OwedRemovalsTable createAlias(String alias) {
+    return $OwedRemovalsTable(attachedDatabase, alias);
+  }
+}
+
+class OwedRemoval extends DataClass implements Insertable<OwedRemoval> {
+  final String serverId;
+  final String userId;
+  const OwedRemoval({required this.serverId, required this.userId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['server_id'] = Variable<String>(serverId);
+    map['user_id'] = Variable<String>(userId);
+    return map;
+  }
+
+  OwedRemovalsCompanion toCompanion(bool nullToAbsent) {
+    return OwedRemovalsCompanion(
+      serverId: Value(serverId),
+      userId: Value(userId),
+    );
+  }
+
+  factory OwedRemoval.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OwedRemoval(
+      serverId: serializer.fromJson<String>(json['serverId']),
+      userId: serializer.fromJson<String>(json['userId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'serverId': serializer.toJson<String>(serverId),
+      'userId': serializer.toJson<String>(userId),
+    };
+  }
+
+  OwedRemoval copyWith({String? serverId, String? userId}) => OwedRemoval(
+    serverId: serverId ?? this.serverId,
+    userId: userId ?? this.userId,
+  );
+  OwedRemoval copyWithCompanion(OwedRemovalsCompanion data) {
+    return OwedRemoval(
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OwedRemoval(')
+          ..write('serverId: $serverId, ')
+          ..write('userId: $userId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(serverId, userId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OwedRemoval &&
+          other.serverId == this.serverId &&
+          other.userId == this.userId);
+}
+
+class OwedRemovalsCompanion extends UpdateCompanion<OwedRemoval> {
+  final Value<String> serverId;
+  final Value<String> userId;
+  final Value<int> rowid;
+  const OwedRemovalsCompanion({
+    this.serverId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OwedRemovalsCompanion.insert({
+    required String serverId,
+    required String userId,
+    this.rowid = const Value.absent(),
+  }) : serverId = Value(serverId),
+       userId = Value(userId);
+  static Insertable<OwedRemoval> custom({
+    Expression<String>? serverId,
+    Expression<String>? userId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (serverId != null) 'server_id': serverId,
+      if (userId != null) 'user_id': userId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OwedRemovalsCompanion copyWith({
+    Value<String>? serverId,
+    Value<String>? userId,
+    Value<int>? rowid,
+  }) {
+    return OwedRemovalsCompanion(
+      serverId: serverId ?? this.serverId,
+      userId: userId ?? this.userId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OwedRemovalsCompanion(')
+          ..write('serverId: $serverId, ')
+          ..write('userId: $userId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4845,6 +5060,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $LocalStorytellersTable(this);
   late final $RecordingSessionsTable recordingSessions =
       $RecordingSessionsTable(this);
+  late final $OwedRemovalsTable owedRemovals = $OwedRemovalsTable(this);
   late final Index idxRecordingsProjectRecorded = Index(
     'idx_recordings_project_recorded',
     'CREATE INDEX idx_recordings_project_recorded ON local_recordings (project_id, recorded_at)',
@@ -4875,6 +5091,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localSubcategories,
     localStorytellers,
     recordingSessions,
+    owedRemovals,
     idxRecordingsProjectRecorded,
     idxRecordingsStatusRecorded,
     idxRecordingsServerId,
@@ -7082,6 +7299,149 @@ typedef $$RecordingSessionsTableProcessedTableManager =
       RecordingSession,
       PrefetchHooks Function()
     >;
+typedef $$OwedRemovalsTableCreateCompanionBuilder =
+    OwedRemovalsCompanion Function({
+      required String serverId,
+      required String userId,
+      Value<int> rowid,
+    });
+typedef $$OwedRemovalsTableUpdateCompanionBuilder =
+    OwedRemovalsCompanion Function({
+      Value<String> serverId,
+      Value<String> userId,
+      Value<int> rowid,
+    });
+
+class $$OwedRemovalsTableFilterComposer
+    extends Composer<_$AppDatabase, $OwedRemovalsTable> {
+  $$OwedRemovalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OwedRemovalsTableOrderingComposer
+    extends Composer<_$AppDatabase, $OwedRemovalsTable> {
+  $$OwedRemovalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OwedRemovalsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OwedRemovalsTable> {
+  $$OwedRemovalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+}
+
+class $$OwedRemovalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OwedRemovalsTable,
+          OwedRemoval,
+          $$OwedRemovalsTableFilterComposer,
+          $$OwedRemovalsTableOrderingComposer,
+          $$OwedRemovalsTableAnnotationComposer,
+          $$OwedRemovalsTableCreateCompanionBuilder,
+          $$OwedRemovalsTableUpdateCompanionBuilder,
+          (
+            OwedRemoval,
+            BaseReferences<_$AppDatabase, $OwedRemovalsTable, OwedRemoval>,
+          ),
+          OwedRemoval,
+          PrefetchHooks Function()
+        > {
+  $$OwedRemovalsTableTableManager(_$AppDatabase db, $OwedRemovalsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OwedRemovalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OwedRemovalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OwedRemovalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> serverId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OwedRemovalsCompanion(
+                serverId: serverId,
+                userId: userId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String serverId,
+                required String userId,
+                Value<int> rowid = const Value.absent(),
+              }) => OwedRemovalsCompanion.insert(
+                serverId: serverId,
+                userId: userId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OwedRemovalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OwedRemovalsTable,
+      OwedRemoval,
+      $$OwedRemovalsTableFilterComposer,
+      $$OwedRemovalsTableOrderingComposer,
+      $$OwedRemovalsTableAnnotationComposer,
+      $$OwedRemovalsTableCreateCompanionBuilder,
+      $$OwedRemovalsTableUpdateCompanionBuilder,
+      (
+        OwedRemoval,
+        BaseReferences<_$AppDatabase, $OwedRemovalsTable, OwedRemoval>,
+      ),
+      OwedRemoval,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7096,4 +7456,6 @@ class $AppDatabaseManager {
       $$LocalStorytellersTableTableManager(_db, _db.localStorytellers);
   $$RecordingSessionsTableTableManager get recordingSessions =>
       $$RecordingSessionsTableTableManager(_db, _db.recordingSessions);
+  $$OwedRemovalsTableTableManager get owedRemovals =>
+      $$OwedRemovalsTableTableManager(_db, _db.owedRemovals);
 }

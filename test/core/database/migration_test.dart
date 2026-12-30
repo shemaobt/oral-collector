@@ -24,18 +24,18 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
-  group('migrating a database at each historical version up to v18', () {
+  group('migrating a database at each historical version up to v19', () {
     // A user who skipped builds upgrades straight from their on-disk version to
-    // the current schema. drift runs onUpgrade(from, 18) once. The resulting
-    // schema must match the official v18 reference for every starting point —
+    // the current schema. drift runs onUpgrade(from, 19) once. The resulting
+    // schema must match the official v19 reference for every starting point —
     // indexes included, so a forgotten createIndex in onUpgrade fails here
     // (migrateAndValidate diffs indexes, not just tables and columns).
-    for (var from = 1; from < 18; from++) {
-      test('v$from -> v18 yields the expected v18 schema', () async {
+    for (var from = 1; from < 19; from++) {
+      test('v$from -> v19 yields the expected v19 schema', () async {
         final connection = await verifier.startAt(from);
         final db = AppDatabase.forTesting(connection);
         try {
-          await verifier.migrateAndValidate(db, 18);
+          await verifier.migrateAndValidate(db, 19);
         } finally {
           await db.close();
         }
@@ -48,7 +48,7 @@ void main() {
     // exactly on the next version's schema instead of running through to the
     // latest. migrateAndValidate diffs tables, columns and indexes, so every
     // single step is validated against its own snapshot in isolation.
-    for (var from = 1; from < 18; from++) {
+    for (var from = 1; from < 19; from++) {
       test(
         'v$from -> v${from + 1} yields the expected v${from + 1} schema',
         () async {
@@ -65,7 +65,7 @@ void main() {
   });
 
   test(
-    'preserves an un-uploaded recording across the full v1 -> v18 upgrade',
+    'preserves an un-uploaded recording across the full v1 -> v19 upgrade',
     () async {
       final schema = await verifier.schemaAt(1);
 
@@ -95,7 +95,7 @@ void main() {
       // Run the real migration to v18 on the app's database class.
       final db = AppDatabase.forTesting(schema.newConnection());
       try {
-        await verifier.migrateAndValidate(db, 18);
+        await verifier.migrateAndValidate(db, 19);
 
         final rows = await db.select(db.localRecordings).get();
         expect(rows, hasLength(1));
@@ -123,7 +123,7 @@ void main() {
     },
   );
 
-  test('preserves a storyteller across the v6 -> v18 upgrade', () async {
+  test('preserves a storyteller across the v6 -> v19 upgrade', () async {
     final schema = await verifier.schemaAt(6);
 
     // Seed a storyteller at v6 — the version where local_storytellers exists
@@ -147,7 +147,7 @@ void main() {
 
     final db = AppDatabase.forTesting(schema.newConnection());
     try {
-      await verifier.migrateAndValidate(db, 18);
+      await verifier.migrateAndValidate(db, 19);
 
       final rows = await db.select(db.localStorytellers).get();
       expect(rows, hasLength(1));
@@ -385,7 +385,7 @@ void main() {
 
     final db = AppDatabase.forTesting(schema.newConnection());
     try {
-      await verifier.migrateAndValidate(db, 18);
+      await verifier.migrateAndValidate(db, 19);
 
       final recordings = await db.select(db.localRecordings).get();
       expect(recordings, hasLength(rows.length));
@@ -439,7 +439,7 @@ void main() {
 
     final db = AppDatabase.forTesting(schema.newConnection());
     try {
-      await verifier.migrateAndValidate(db, 18);
+      await verifier.migrateAndValidate(db, 19);
 
       final after = await db.select(db.localRecordings).get();
       expect(after.map((r) => r.uploadedAt), everyElement(isNull));
@@ -454,7 +454,7 @@ void main() {
     }
   });
 
-  test('keeps every row and field, with no stop cause, across the v17 -> v18 '
+  test('keeps every row and field, with no stop cause, across the v17 -> v19 '
       'upgrade', () async {
     final schema = await verifier.schemaAt(17);
     final recordedAt = DateTime.fromMillisecondsSinceEpoch(1700000000 * 1000);
@@ -488,7 +488,7 @@ void main() {
 
     final db = AppDatabase.forTesting(schema.newConnection());
     try {
-      await verifier.migrateAndValidate(db, 18);
+      await verifier.migrateAndValidate(db, 19);
 
       final after = await db.select(db.localRecordings).get();
       expect(after.map((r) => r.uploadStopCause), everyElement(isNull));
