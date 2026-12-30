@@ -2083,6 +2083,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count membros',
       one: '1 membro',
+      zero: '0 membros',
     );
     return '$_temp0';
   }

@@ -30,6 +30,7 @@ Future<void> _show(
   bool failed = false,
   bool wide = false,
   VoidCallback? onRetry,
+  String code = 'pt',
 }) async {
   tester.view.physicalSize = kPhoneSize;
   tester.view.devicePixelRatio = 1;
@@ -37,7 +38,7 @@ Future<void> _show(
   await tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.lightTheme,
-      locale: const Locale('pt'),
+      locale: Locale(code),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -66,22 +67,26 @@ void main() {
         recordings: 124,
         seconds: 40200,
       ),
-      _project('Rute', members: 2),
+      _project('Rute', members: 3),
       _project('Jonas', language: 'Hiri Motu', members: 1, recordings: 1),
+      _project('Ester', language: 'Tok Pisin'),
     ]);
 
     expect(find.text('Todos os projetos'), findsOneWidget);
-    expect(find.text('3 projetos'), findsOneWidget);
+    expect(find.text('4 projetos'), findsOneWidget);
     final down = [
       'Atos',
       'Kosraean',
       '8 membros · 124 gravações · 11 h 10 min',
       'Rute',
       'Idioma desconhecido',
-      '2 membros · nenhuma gravação',
+      '3 membros · nenhuma gravação',
       'Jonas',
       'Hiri Motu',
       '1 membro · 1 gravação · 0 min',
+      'Ester',
+      'Tok Pisin',
+      '0 membros · nenhuma gravação',
     ].map((words) => tester.getTopLeft(find.text(words)).dy).toList();
     expect(down, [...down]..sort());
     expect(
@@ -89,6 +94,25 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final (code, none, one, three) in [
+    ('fr', '0 membre', '1 membre', '3 membres'),
+    ('hi', '0 सदस्य', '1 सदस्य', '3 सदस्य'),
+  ]) {
+    testWidgets('a project with no members never says it has one ($code)', (
+      tester,
+    ) async {
+      await _show(tester, [
+        _project('Ester'),
+        _project('Jonas', members: 1),
+        _project('Rute', members: 3),
+      ], code: code);
+
+      for (final members in [none, one, three]) {
+        expect(find.textContaining(RegExp('^$members ·')), findsOneWidget);
+      }
+    });
+  }
 
   testWidgets('with no project the phone says there is none yet', (
     tester,

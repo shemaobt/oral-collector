@@ -2067,6 +2067,7 @@ class AppLocalizationsHi extends AppLocalizations {
       locale: localeName,
       other: '$count सदस्य',
       one: '1 सदस्य',
+      zero: '0 सदस्य',
     );
     return '$_temp0';
   }

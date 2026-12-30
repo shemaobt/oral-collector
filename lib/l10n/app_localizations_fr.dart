@@ -2110,6 +2110,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count membres',
       one: '1 membre',
+      zero: '0 membre',
     );
     return '$_temp0';
   }
