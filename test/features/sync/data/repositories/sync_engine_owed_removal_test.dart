@@ -145,17 +145,20 @@ void main() {
     await divide('r1');
     reachable = true;
 
-    expect(await engine.hasSomethingToSend(), isTrue);
     expect(await askedInAPass(), ['srv-r1']);
     expect(await engine.hasSomethingToSend(), isFalse);
     expect(await askedInAPass(), isEmpty);
   });
 
-  test('the removal is still owed after the app is closed', () async {
-    await divideOffline('r1');
+  test('the removal is still owed after the app is closed, and starts a pass '
+      'by itself when it opens', () async {
+    reachable = false;
+    await divide('r1');
+    reachable = true;
     await db.close();
     openApp();
 
+    expect(await engine.hasSomethingToSend(), isTrue);
     expect(await askedInAPass(), ['srv-r1']);
   });
 
@@ -175,6 +178,7 @@ void main() {
       await divide('r1');
 
       expect(await askedInAPass(), ['srv-r1']);
+      expect(await engine.hasSomethingToSend(), status == 401);
       answers.clear();
       expect(await askedInAPass(), ['srv-r1']);
       expect(await askedInAPass(), isEmpty);
@@ -195,16 +199,24 @@ void main() {
     });
   }
 
-  test('a removal the server fails starts a pass by itself again only after '
-      'fifteen minutes', () async {
-    answers['srv-r1'] = 500;
-    await divide('r1');
+  for (final (failure, fail) in [
+    ('the server fails', () => answers['srv-r1'] = 500),
+    ('the server never answers', () => timesOut = 'srv-r1'),
+    ('the network has no internet', () => reachable = false),
+  ]) {
+    test('when $failure, what is owed starts a pass by itself again only after '
+        'fifteen minutes', () async {
+      await divideOffline('r1');
+      await divideOffline('r2');
+      fail();
+      await engine.processQueue();
 
-    now = now.add(const Duration(minutes: 14));
-    expect(await engine.hasSomethingToSend(), isFalse);
-    now = now.add(const Duration(minutes: 1));
-    expect(await engine.hasSomethingToSend(), isTrue);
-  });
+      now = now.add(const Duration(minutes: 14));
+      expect(await engine.hasSomethingToSend(), isFalse);
+      now = now.add(const Duration(minutes: 1));
+      expect(await engine.hasSomethingToSend(), isTrue);
+    });
+  }
 
   for (final status in [403, 500]) {
     test('a person who signs in while the server answers $status never runs '

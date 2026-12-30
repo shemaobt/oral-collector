@@ -28,6 +28,8 @@ import 'package:oral_collector/features/recording/domain/volume_step.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_notifier.dart';
 import 'package:oral_collector/features/recording/presentation/notifiers/trim_editor_state.dart';
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
+import 'package:oral_collector/features/sync/data/providers.dart';
+import 'package:oral_collector/features/sync/domain/repositories/sync_engine.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
 
@@ -166,6 +168,16 @@ class _FakePersister extends RecordingSplitPersister {
   }
 }
 
+class _StopSpy extends Fake implements SyncEngine {
+  _StopSpy(this._repo);
+  final LocalRecordingRepository _repo;
+  Future<LocalRecording?>? rowWhenStopped;
+
+  @override
+  void stopUpload(String recordingId) =>
+      rowWhenStopped = _repo.getRecordingById(recordingId);
+}
+
 class _FakeSyncNotifier extends SyncNotifier {
   @override
   SyncState build() => const SyncState();
@@ -228,6 +240,7 @@ void main() {
     _ExporterSpy? exporter,
     _FakePersister Function(_FakePersister)? capturePersister,
     bool useRealSplitPersister = false,
+    SyncEngine? engine,
     int asks = 3,
   }) {
     final container = ProviderContainer(
@@ -249,6 +262,7 @@ void main() {
               ),
         ),
         authNotifierProvider.overrideWith(() => SignedInAs('ana')),
+        if (engine != null) syncEngineProvider.overrideWithValue(engine),
         if (useRealSplitPersister)
           recordingSplitPersisterProvider.overrideWithValue(
             ({
@@ -1146,8 +1160,10 @@ void main() {
       await seed(serverId: 'srv-1', localFilePath: original.path);
       final api = _FakeApiRepo(serverRecordings: {'srv-1'});
       final exporter = _ExporterSpy.writing();
+      final engine = _StopSpy(repo);
       final c = makeContainer(
         api: api,
+        engine: engine,
         useRealSplitPersister: true,
         exporter: exporter,
       );
@@ -1189,6 +1205,7 @@ void main() {
           ('c1', 'By the river', 'teller-1', 'g1', 'sub1', 'reg1'),
         ]),
       );
+      expect((await engine.rowWhenStopped)?.id, recordingId);
       expect(await repo.owedRemovalsOf('ana'), [
         const OwedRemoval(serverId: 'srv-1', userId: 'ana'),
       ]);

@@ -11,7 +11,7 @@ import '../repositories/local_recording_repository.dart';
 /// made on this phone, and forgets each one the server settles.
 class OwedRemovalSender {
   static final _log = Logger('OwedRemovalSender');
-  static const _waitAfterAnswer = Duration(minutes: 15);
+  static const _waitAfterFailure = Duration(minutes: 15);
 
   OwedRemovalSender({
     required this.localRepo,
@@ -24,20 +24,21 @@ class OwedRemovalSender {
   final RecordingApiRepository apiRepo;
   final String? Function() signedInUserId;
   final DateTime Function() now;
-  final _answeredAt = <OwedRemoval, DateTime>{};
+  final _failedAt = <OwedRemoval, DateTime>{};
 
-  /// Whether a removal is worth a pass of its own. One the server has just
+  /// Whether a removal is worth a pass of its own. One that has just
   /// failed waits, but a pass started by anything else still asks for it.
   Future<bool> hasDue(String userId) async =>
       (await localRepo.owedRemovalsOf(userId)).any((owed) {
-        final at = _answeredAt[owed];
-        return at == null || now().difference(at).abs() >= _waitAfterAnswer;
+        final at = _failedAt[owed];
+        return at == null || now().difference(at).abs() >= _waitAfterFailure;
       });
 
   Future<void> run() async {
     final userId = signedInUserId();
     if (userId == null) return;
-    for (final owed in await localRepo.owedRemovalsOf(userId)) {
+    final all = await localRepo.owedRemovalsOf(userId);
+    for (final owed in all) {
       if (signedInUserId() != userId) return;
       try {
         await guard(() => apiRepo.deleteRecording(owed.serverId));
@@ -45,16 +46,23 @@ class OwedRemovalSender {
         _log.warning('removal of ${owed.serverId} refused for good', e);
       } on AppException catch (e) {
         _log.warning('removal of ${owed.serverId} stays owed', e);
-        if (e is NetworkException || e is UnauthorizedException) return;
-        if (e is! TimeoutException) _answeredAt[owed] = now();
+        if (e is UnauthorizedException) return;
+        if (e is NetworkException) return _wait(all);
+        _wait([owed]);
         continue;
       } on PlatformException catch (e) {
         _log.warning('removals not asked, session not read', e);
-        return;
+        return _wait(all);
       }
       // A 401 is sent again with whoever is signed in by then.
       if (signedInUserId() != userId) return;
       await localRepo.settleRemoval(owed);
+    }
+  }
+
+  void _wait(List<OwedRemoval> failed) {
+    for (final owed in failed) {
+      _failedAt[owed] = now();
     }
   }
 }
