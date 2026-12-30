@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/repositories/recording_api_repository.dart';
@@ -13,6 +14,8 @@ import '../repositories/local_recording_repository.dart';
 /// interact further. Extracted from the trim editor so it can be tested
 /// without spinning up the widget.
 class RecordingSplitPersister {
+  static final _log = Logger('RecordingSplitPersister');
+
   final LocalRecordingRepository localRepo;
   final RecordingApiRepository apiRepo;
   final Future<void> Function() triggerUpload;
@@ -44,7 +47,11 @@ class RecordingSplitPersister {
     // audio moved out from under a surviving row.
     final trash = trashParent;
     if (trash != null) {
-      await trash(parent);
+      try {
+        await trash(parent);
+      } on Object catch (e, st) {
+        _log.warning('could not archive the audio ${parent.id} had', e, st);
+      }
     }
 
     final serverId = parent.serverId;
