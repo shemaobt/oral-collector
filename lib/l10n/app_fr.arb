@@ -506,7 +506,7 @@
   "admin_unknownLanguage": "Langue inconnue",
   "admin_allProjects": "Tous les projets",
   "admin_projectCount": "{count, plural, =1{1 projet} other{{count} projets}}",
-  "admin_memberCount": "{count, plural, =1{1 membre} other{{count} membres}}",
+  "admin_memberCount": "{count, plural, =0{0 membres} =1{1 membre} other{{count} membres}}",
   "admin_recordingCount": "{count, plural, =1{1 enregistrement} other{{count} enregistrements}}",
   "admin_noRecordings": "aucun enregistrement",
   "admin_descriptionOptional": "Description (facultatif)",

@@ -506,7 +506,7 @@
   "admin_unknownLanguage": "अज्ञात भाषा",
   "admin_allProjects": "सभी प्रोजेक्ट",
   "admin_projectCount": "{count, plural, =1{1 प्रोजेक्ट} other{{count} प्रोजेक्ट}}",
-  "admin_memberCount": "{count, plural, =1{1 सदस्य} other{{count} सदस्य}}",
+  "admin_memberCount": "{count, plural, =0{0 सदस्य} =1{1 सदस्य} other{{count} सदस्य}}",
   "admin_recordingCount": "{count, plural, =1{1 रिकॉर्डिंग} other{{count} रिकॉर्डिंग}}",
   "admin_noRecordings": "कोई रिकॉर्डिंग नहीं",
   "admin_descriptionOptional": "विवरण (वैकल्पिक)",
