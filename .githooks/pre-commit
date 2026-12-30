@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -e
 cd "$(git rev-parse --show-toplevel)"
+# In a worktree git hands this hook a GIT_DIR, and Flutter, which asks git for its
+# own version, would read this project's: "0.0.0-unknown", and `pub get` fails.
+unset $(git rev-parse --local-env-vars)
 
 # This hook only ever runs on a developer machine, where the SDK is pinned by
 # FVM: an unprefixed `dart`/`flutter` is FVM's `stable` channel instead, and it
