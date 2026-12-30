@@ -300,6 +300,7 @@ class _Offline extends ProjectStorytellersNotifier {
     String? name,
     StorytellerSex? sex,
     int? age,
+    bool clearAge = false,
     String? location,
     String? dialect,
   }) async {
@@ -961,6 +962,72 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('Save')),
       isSemantics(isEnabled: true),
     );
+  });
+
+  group('the age of a storyteller aged 60', () {
+    final aged = _iraci.copyWith(age: 60);
+
+    Future<Map<String, dynamic>> saveOnServer(
+      WidgetTester tester, {
+      required Finder field,
+      required String typed,
+    }) async {
+      final sent = <String, dynamic>{};
+      var held = jsonDecode(_listedIraci) as Map<String, dynamic>;
+      held['age'] = 60;
+      final server = _serverOver((request) async {
+        if (request.method == 'GET') {
+          return http.Response(jsonEncode([held]), 200);
+        }
+        sent.addAll(jsonDecode(request.body) as Map<String, dynamic>);
+        held = {...held, ...sent};
+        return http.Response(jsonEncode(held), 200);
+      });
+      final (phone, app) = await _openEdit(tester, server, held: aged);
+
+      await tester.enterText(field, typed);
+      await _tap(tester, 'Save');
+
+      final listed = app.read(projectStorytellersNotifierProvider).storytellers;
+      final shown = sent.containsKey('age') ? sent['age'] : 60;
+      expect((await phone.getById('s1'))?.age, shown);
+      expect(listed.single.age, shown);
+      return sent;
+    }
+
+    testWidgets('emptied, is sent to the server as null', (tester) async {
+      final sent = await saveOnServer(tester, field: _age, typed: '');
+
+      expect(sent.containsKey('age'), isTrue);
+      expect(sent['age'], isNull);
+    });
+
+    testWidgets('untouched, stays when the name changes', (tester) async {
+      final sent = await saveOnServer(tester, field: _name, typed: 'Iraci T');
+
+      expect(sent['name'], 'Iraci T');
+      expect(sent['age'], 60);
+    });
+
+    testWidgets('emptied before the send, leaves the row with none', (
+      tester,
+    ) async {
+      final (phone, app) = await _openEdit(
+        tester,
+        _EmptyServer(),
+        syncStatus: 'local',
+        held: aged,
+      );
+
+      await tester.enterText(_age, '');
+      await _tap(tester, 'Save');
+
+      expect((await phone.getPendingSyncs()).single.age, isNull);
+      expect(
+        app.read(projectStorytellersNotifierProvider).storytellers.single.age,
+        isNull,
+      );
+    });
   });
 
   group('web window', () {

@@ -21,6 +21,7 @@ abstract class StorytellerRepository {
     String? name,
     StorytellerSex? sex,
     int? age,
+    bool clearAge = false,
     String? location,
     String? dialect,
   });

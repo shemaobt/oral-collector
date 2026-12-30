@@ -161,6 +161,7 @@ class LocalStorytellerRepository {
     String? name,
     StorytellerSex? sex,
     int? age,
+    bool clearAge = false,
     String? location,
     String? dialect,
   }) async {
@@ -173,7 +174,7 @@ class LocalStorytellerRepository {
               LocalStorytellersCompanion(
                 name: Value.absentIfNull(name),
                 sex: Value.absentIfNull(sex?.toWire()),
-                age: Value.absentIfNull(age),
+                age: clearAge ? const Value(null) : Value.absentIfNull(age),
                 location: Value.absentIfNull(location),
                 dialect: Value.absentIfNull(dialect),
               ),

@@ -163,6 +163,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
     String? name,
     StorytellerSex? sex,
     int? age,
+    bool clearAge = false,
     String? location,
     String? dialect,
   }) async {
@@ -176,6 +177,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
           name: name,
           sex: sex,
           age: age,
+          clearAge: clearAge,
           location: location,
           dialect: dialect,
         );
@@ -194,6 +196,7 @@ class ProjectStorytellersNotifier extends Notifier<ProjectStorytellersState> {
           name: name,
           sex: sex,
           age: age,
+          clearAge: clearAge,
           location: location,
           dialect: dialect,
         );
