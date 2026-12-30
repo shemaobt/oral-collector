@@ -181,6 +181,7 @@ class _StorytellerFormState extends ConsumerState<StorytellerForm> {
           name: name,
           sex: _sex,
           age: age,
+          clearAge: age == null && _existing?.age != null,
           location: loc.isEmpty ? '' : loc,
           dialect: dia.isEmpty ? '' : dia,
         );

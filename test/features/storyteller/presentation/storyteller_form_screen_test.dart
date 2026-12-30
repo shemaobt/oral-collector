@@ -300,6 +300,7 @@ class _Offline extends ProjectStorytellersNotifier {
     String? name,
     StorytellerSex? sex,
     int? age,
+    bool clearAge = false,
     String? location,
     String? dialect,
   }) async {
@@ -961,6 +962,99 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('Save')),
       isSemantics(isEnabled: true),
     );
+  });
+
+  group('the age of a storyteller aged 60', () {
+    final aged = _iraci.copyWith(age: 60);
+
+    Future<Map<String, dynamic>> saveOnServer(
+      WidgetTester tester, {
+      required Finder field,
+      required String typed,
+      bool phoneHasTheAge = true,
+    }) async {
+      final sent = <String, dynamic>{};
+      var held = jsonDecode(_listedIraci) as Map<String, dynamic>;
+      if (phoneHasTheAge) held['age'] = 60;
+      final server = _serverOver((request) async {
+        if (request.method == 'GET') {
+          return http.Response(jsonEncode([held]), 200);
+        }
+        sent.addAll(jsonDecode(request.body) as Map<String, dynamic>);
+        held = {...held, 'age': 60, ...sent};
+        return http.Response(jsonEncode(held), 200);
+      });
+      final (phone, app) = await _openEdit(
+        tester,
+        server,
+        held: phoneHasTheAge ? aged : _iraci,
+      );
+
+      await tester.enterText(field, typed);
+      await _tap(tester, 'Save');
+
+      final listed = app.read(projectStorytellersNotifierProvider).storytellers;
+      final shown = sent.containsKey('age') ? sent['age'] : 60;
+      expect((await phone.getById('s1'))?.age, shown);
+      expect(listed.single.age, shown);
+      return sent;
+    }
+
+    testWidgets('emptied, is sent to the server as null', (tester) async {
+      final sent = await saveOnServer(tester, field: _age, typed: '');
+
+      expect(sent.containsKey('age'), isTrue);
+      expect(sent['age'], isNull);
+    });
+
+    testWidgets('untouched, stays when the name changes', (tester) async {
+      final sent = await saveOnServer(tester, field: _name, typed: 'Iraci T');
+
+      expect(sent['name'], 'Iraci T');
+      expect(sent['age'], 60);
+    });
+
+    testWidgets('never seen by the phone, stays when the name changes', (
+      tester,
+    ) async {
+      final sent = await saveOnServer(
+        tester,
+        field: _name,
+        typed: 'Iraci T',
+        phoneHasTheAge: false,
+      );
+
+      expect(sent['name'], 'Iraci T');
+      expect(sent.containsKey('age'), isFalse);
+    });
+
+    for (final (what, field, typed, kept) in [
+      ('emptied before the send, leaves the row with none', _age, '', null),
+      (
+        'untouched before the send, stays when the name changes',
+        _name,
+        'T',
+        60,
+      ),
+    ]) {
+      testWidgets(what, (tester) async {
+        final (phone, app) = await _openEdit(
+          tester,
+          _EmptyServer(),
+          syncStatus: 'local',
+          held: aged,
+        );
+
+        await tester.enterText(field, typed);
+        await _tap(tester, 'Save');
+
+        expect((await phone.getPendingSyncs()).single.age, kept);
+        expect(
+          app.read(projectStorytellersNotifierProvider).storytellers.single.age,
+          kept,
+        );
+      });
+    }
   });
 
   group('web window', () {

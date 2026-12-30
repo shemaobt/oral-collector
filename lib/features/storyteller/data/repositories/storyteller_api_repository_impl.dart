@@ -71,13 +71,14 @@ class StorytellerApiRepositoryImpl implements StorytellerRepository {
     String? name,
     StorytellerSex? sex,
     int? age,
+    bool clearAge = false,
     String? location,
     String? dialect,
   }) async {
     final body = <String, dynamic>{
       if (name != null) 'name': name,
       if (sex != null) 'sex': sex.toWire(),
-      if (age != null) 'age': age,
+      if (age != null || clearAge) 'age': age,
       if (location != null) 'location': location,
       if (dialect != null) 'dialect': dialect,
     };
