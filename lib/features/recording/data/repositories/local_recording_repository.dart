@@ -1228,17 +1228,20 @@ class LocalRecordingRepository {
   }) async {
     _assertNoSecondaryCollision(parent, segments);
     return _db.transaction(() async {
+      final row = await getRecordingById(parent.id);
+      final serverId = row?.serverId ?? parent.serverId ?? '';
+      final unsentPartOf = row == null || acceptedOnce(row)
+          ? null
+          : row.splitFromId;
       final ids = await _insertSplitChildren(
         parent,
         segments,
         owner,
-        asParts: true,
+        originId: unsentPartOf ?? (serverId.isEmpty ? parent.id : serverId),
       );
-      final row = await getRecordingById(parent.id);
       await (_db.delete(
         _db.localRecordings,
       )..where((t) => t.id.equals(parent.id))).go();
-      final serverId = row?.serverId ?? parent.serverId ?? '';
       if (serverId.isNotEmpty && owner != null) {
         await _db
             .into(_db.owedRemovals)
@@ -1250,9 +1253,30 @@ class LocalRecordingRepository {
     });
   }
 
-  Future<List<OwedRemoval>> owedRemovalsOf(String userId) => (_db.select(
-    _db.owedRemovals,
-  )..where((t) => t.userId.equals(userId))).get();
+  /// The removals of [userId] that wait for no part: none the phone still
+  /// holds is off the server.
+  Future<List<OwedRemoval>> removalsToAskOf(String userId) {
+    final part = _db.localRecordings;
+    return (_db.select(_db.owedRemovals)..where(
+          (t) =>
+              t.userId.equals(userId) &
+              notExistsQuery(
+                _db.select(part)..where(
+                  (p) =>
+                      p.splitFromId.equalsExp(t.serverId) &
+                      p.uploadStatus.isNotIn(const ['uploaded', 'verified']),
+                ),
+              ),
+        ))
+        .get();
+  }
+
+  Stream<Set<String>> watchOwedOriginals(String? userId) {
+    if (userId == null) return Stream.value(const {});
+    return (_db.select(_db.owedRemovals)..where((t) => t.userId.equals(userId)))
+        .watch()
+        .map((owed) => {for (final o in owed) o.serverId});
+  }
 
   Future<void> settleRemoval(OwedRemoval owed) =>
       _db.delete(_db.owedRemovals).delete(owed);
@@ -1274,7 +1298,7 @@ class LocalRecordingRepository {
     LocalRecordingEntity parent,
     List<SplitSegmentSpec> segments,
     String? owner, {
-    bool asParts = false,
+    String? originId,
   }) async {
     final ids = <String>[];
     for (final (index, seg) in segments.indexed) {
@@ -1309,9 +1333,11 @@ class LocalRecordingRepository {
               uploadStatus: const Value('local'),
               cleaningStatus: const Value('none'),
               recordedAt: Value(parent.recordedAt),
-              splitFromId: Value(asParts ? parent.serverId ?? parent.id : null),
-              splitIndex: Value(asParts ? index : null),
-              splitSegmentCount: Value(asParts ? segments.length : null),
+              splitFromId: Value(originId),
+              splitIndex: Value(originId == null ? null : index),
+              splitSegmentCount: Value(
+                originId == null ? null : segments.length,
+              ),
             ),
           );
       ids.add(seg.id);

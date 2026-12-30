@@ -152,9 +152,7 @@ void main() {
 
       await persister.persist(parent: parent, segments: [spec()], maker: 'A');
 
-      expect(await repo.owedRemovalsOf('A'), [
-        const OwedRemoval(serverId: 'server-parent', userId: 'A'),
-      ]);
+      expect(await repo.watchOwedOriginals('A').first, {'server-parent'});
     },
   );
 
@@ -168,7 +166,7 @@ void main() {
 
     await persister.persist(parent: parent, segments: [spec()], maker: 'A');
 
-    expect(await repo.owedRemovalsOf('A'), isEmpty);
+    expect(await repo.watchOwedOriginals('A').first, isEmpty);
   });
 
   test('archives the parent via trashParent after the split has committed, '
@@ -228,7 +226,7 @@ void main() {
       );
 
       expect(ids, ['c1', 'c2']);
-      expect(await repo.owedRemovalsOf('A'), hasLength(1));
+      expect(await repo.watchOwedOriginals('A').first, hasLength(1));
       expect(triggerCalls, 1);
     },
   );

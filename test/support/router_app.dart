@@ -84,6 +84,10 @@ class FakeLocal implements LocalRecordingRepository {
       const [];
 
   @override
+  Stream<Set<String>> watchOwedOriginals(String? userId) =>
+      Stream.value(const {});
+
+  @override
   Future<int> countLocalNeedingDetails(String projectId, String userId) async =>
       0;
 

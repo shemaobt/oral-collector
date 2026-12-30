@@ -167,7 +167,7 @@ void main() {
     when(
       () => mockRepo.getPendingMetadataSyncsOf(any()),
     ).thenAnswer((_) async => <LocalRecording>[]);
-    when(() => mockRepo.owedRemovalsOf(any())).thenAnswer((_) async => []);
+    when(() => mockRepo.removalsToAskOf(any())).thenAnswer((_) async => []);
     when(
       () => mockStorytellerRepo.getRowById(any()),
     ).thenAnswer((_) async => null);

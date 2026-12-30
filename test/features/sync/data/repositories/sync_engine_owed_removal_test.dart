@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,6 +34,8 @@ void main() {
   late AuthenticatedClient client;
   late SyncEngineImpl engine;
   late List<String> removalsAsked;
+  late List<String> settledByServer;
+  late Set<String> refusedParts;
   late Map<String, int> answers;
   late bool online;
   late bool reachable;
@@ -40,6 +44,37 @@ void main() {
   String? timesOut;
   late bool wifi;
   late String signedIn;
+
+  http.Response answerToPart(http.Request request) {
+    final path = request.url.pathSegments;
+    if (path.last == 'confirm-upload') {
+      settledByServer.add('received ${path[path.length - 2]}');
+    }
+    final part = path.last == 'recordings'
+        ? (jsonDecode(request.body) as Map)['client_key']
+        : null;
+    if (refusedParts.contains(part)) return http.Response('{}', 422);
+    return http.Response(
+      jsonEncode({
+        'id': 'srv-$part',
+        'gcs_url': 'gs://audio',
+        'upload_url': 'https://storage.googleapis.com/part',
+        'content_type': 'audio/mp4',
+      }),
+      part == null ? 200 : 201,
+    );
+  }
+
+  SplitSegmentSpec segment(String id) {
+    final file = File('${dir.path}/$id.m4a')..writeAsBytesSync([1, 2, 3]);
+    return SplitSegmentSpec(
+      id: id,
+      title: id,
+      localFilePath: file.path,
+      durationSeconds: 5,
+      fileSizeBytes: 3,
+    );
+  }
 
   void openApp() {
     db = AppDatabase.forTesting(NativeDatabase(File('${dir.path}/app.db')));
@@ -55,8 +90,9 @@ void main() {
       storage: storage,
       client: MockClient((request) async {
         if (!reachable) throw const SocketException('no internet');
-        if (request.method != 'DELETE') return http.Response('', 500);
+        if (request.method != 'DELETE') return answerToPart(request);
         final id = request.url.pathSegments.last;
+        settledByServer.add('removed $id');
         removalsAsked.add(id);
         whileAsked?.call();
         if (id == timesOut) throw TimeoutException('no answer');
@@ -78,6 +114,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     dir = Directory.systemTemp.createTempSync('owed_removal');
     removalsAsked = [];
+    settledByServer = [];
+    refusedParts = {};
     answers = {};
     online = true;
     reachable = true;
@@ -95,18 +133,24 @@ void main() {
   });
 
   /// Divided from an editor opened before the recording had been sent.
-  Future<void> divide(String id) async {
-    await recordings.insertRecording(
-      LocalRecordingsCompanion.insert(
-        id: id,
-        projectId: 'p1',
-        genreId: 'g1',
-        localFilePath: '/audio/$id.m4a',
-        recordedAt: DateTime(2026, 12, 1),
-      ),
-    );
+  Future<void> divide(String id, {List<String> parts = const []}) async {
+    final isNew = await recordings.getRecordingById(id) == null;
+    if (isNew) {
+      await recordings.insertRecording(
+        LocalRecordingsCompanion.insert(
+          id: id,
+          projectId: 'p1',
+          genreId: 'g1',
+          localFilePath: '/audio/$id.m4a',
+          recordedAt: DateTime(2026, 12, 1),
+          description: const Value('Ruth 1:4, told aloud in Hawaiian.'),
+        ),
+      );
+    }
     final opened = (await recordings.getRecordingById(id))!;
-    await recordings.markAsUploaded(id, 'srv-$id', null, DateTime(2026));
+    if (isNew) {
+      await recordings.markAsUploaded(id, 'srv-$id', null, DateTime(2026));
+    }
     late Future<void> pass;
     await RecordingSplitPersister(
       localRepo: recordings,
@@ -114,7 +158,7 @@ void main() {
       triggerUpload: () => pass = engine.processQueue(),
     ).persist(
       parent: localRecordingToEntity(opened),
-      segments: const [],
+      segments: [for (final part in parts) segment(part)],
       maker: signedIn,
     );
     await pass;
@@ -126,18 +170,62 @@ void main() {
     return [...removalsAsked];
   }
 
-  Future<void> divideOffline(String id) async {
+  Future<void> divideOffline(String id, {List<String> parts = const []}) async {
     online = false;
-    await divide(id);
+    await divide(id, parts: parts);
     online = true;
   }
 
-  test('a split with internet removes the original at once', () async {
-    await divide('r1');
+  test('a split with internet removes the original in the same pass, once '
+      'every part is on the server', () async {
+    await divide('r1', parts: ['a', 'b']);
 
-    expect(removalsAsked, ['srv-r1']);
+    expect(settledByServer, [
+      'received srv-a',
+      'received srv-b',
+      'removed srv-r1',
+    ]);
     expect(await askedInAPass(), isEmpty);
   });
+
+  test('a part that stopped holds the removal, which starts no pass, until the '
+      'person deletes the part', () async {
+    refusedParts = {'b'};
+    await divide('r1', parts: ['a', 'b']);
+
+    expect(removalsAsked, isEmpty);
+    expect(await engine.hasSomethingToSend(), isFalse);
+    expect(await askedInAPass(), isEmpty);
+
+    await recordings.deleteRecording('b');
+    expect(await engine.hasSomethingToSend(), isTrue);
+    expect(await askedInAPass(), ['srv-r1']);
+  });
+
+  const registered = LocalRecordingsCompanion(serverId: Value('srv-a'));
+  for (final (state, a, before, after) in [
+    ('never sent', const LocalRecordingsCompanion(), <String>[], ['srv-r1']),
+    ('registered without its audio', registered, ['srv-a'], ['srv-r1']),
+    (
+      'sent, with new audio waiting',
+      registered.copyWith(gcsUrl: const Value('gs://audio/srv-a')),
+      ['srv-r1'],
+      ['srv-a'],
+    ),
+  ]) {
+    test('a part divided again when $state: no audio leaves the server before '
+        'the pieces cut from it arrive', () async {
+      await divideOffline('r1', parts: ['a', 'b']);
+      await recordings.updateRecording('a', a);
+      refusedParts = {'a2'};
+
+      await divide('a', parts: ['a1', 'a2']);
+      expect(removalsAsked, before);
+
+      await recordings.deleteRecording('a2');
+      expect(await askedInAPass(), after);
+    });
+  }
 
   test('a split with no internet is asked again by the next pass, and nothing '
       'is owed once the server accepts', () async {

@@ -101,6 +101,16 @@ final unsettledUploadsProvider = StreamProvider<Map<String, UnsettledUpload>>(
       ),
 );
 
+/// The server ids of the divided originals the signed-in person still owes the
+/// removal of. The server lists them until their parts are there.
+final owedOriginalsProvider = StreamProvider<Set<String>>(
+  (ref) => ref
+      .watch(localRecordingRepositoryProvider)
+      .watchOwedOriginals(
+        ref.watch(authNotifierProvider.select((s) => s.currentUser?.id)),
+      ),
+);
+
 final localRecordingStreamProvider =
     StreamProvider.family<LocalRecordingEntity?, String>((ref, id) {
       final repo = ref.watch(localRecordingRepositoryProvider);
