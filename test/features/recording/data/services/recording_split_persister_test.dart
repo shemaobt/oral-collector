@@ -9,6 +9,8 @@
 /// until the user opened them and edited a field.
 library;
 
+import 'dart:io';
+
 import 'package:drift/drift.dart'
     show
         ApplyInterceptor,
@@ -234,6 +236,37 @@ void main() {
     expect(parentRowGoneDuringTrash, isTrue);
     expect(await repo.getRecordingById(parent.id), isNull);
   });
+
+  test(
+    'a failed move of the original to the trash does not stop the split: '
+    'the ids come back, the removal is asked and the upload starts',
+    () async {
+      final parent = await seedParent(serverId: 'server-parent');
+      final api = _FakeApiRepo();
+      var triggerCalls = 0;
+      final persister = RecordingSplitPersister(
+        localRepo: repo,
+        apiRepo: api,
+        triggerUpload: () async {
+          triggerCalls++;
+        },
+        trashParent: (_) async => throw const FileSystemException('disk full'),
+      );
+
+      final ids = await persister.persist(
+        maker: 'A',
+        parent: parent,
+        segments: [
+          spec(id: 'c1'),
+          spec(id: 'c2'),
+        ],
+      );
+
+      expect(ids, ['c1', 'c2']);
+      expect(api.deleteCalls, ['server-parent']);
+      expect(triggerCalls, 1);
+    },
+  );
 
   test('returns the inserted child ids in order', () async {
     final parent = await seedParent();

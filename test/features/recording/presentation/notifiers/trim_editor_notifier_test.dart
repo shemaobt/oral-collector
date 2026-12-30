@@ -1195,6 +1195,35 @@ void main() {
       ], unorderedEquals(['in.m4a', 'in.m4a.json']));
     });
 
+    test('saved as parts, an original that cannot be moved to the trash still '
+        'ends as a success, so the parts screen shows no error', () async {
+      final docs = Directory.systemTemp.createTempSync('parts_no_trash_');
+      addTearDown(() => docs.deleteSync(recursive: true));
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const channel = MethodChannel('plugins.flutter.io/path_provider');
+      messenger.setMockMethodCallHandler(
+        channel,
+        (_) async => throw PlatformException(code: 'no-documents'),
+      );
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final original = File('${docs.path}/in.m4a')..writeAsBytesSync([1, 2]);
+      await seed(localFilePath: original.path);
+      final c = makeContainer(
+        exporter: _ExporterSpy.writing(),
+        useRealSplitPersister: true,
+      );
+      await notifierOf(c).load(isWeb: false);
+      notifierOf(c)
+        ..completeLoad(totalDuration: const Duration(minutes: 3))
+        ..divideAt(const Duration(seconds: 90));
+
+      final outcome = await notifierOf(c).saveParts(localeTag: 'en');
+
+      expect((outcome as TrimSaveSucceeded).keptCount, 2);
+      expect(original.existsSync(), isTrue);
+    });
+
     test('saved as parts, a stretch taken out stays inside its part', () async {
       await seed();
       final exporter = _ExporterSpy.writing();
