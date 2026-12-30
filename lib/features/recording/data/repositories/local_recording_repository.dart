@@ -1206,10 +1206,11 @@ class LocalRecordingRepository {
         owner,
         asParts: true,
       );
+      final row = await getRecordingById(parent.id);
       await (_db.delete(
         _db.localRecordings,
       )..where((t) => t.id.equals(parent.id))).go();
-      final serverId = parent.serverId ?? '';
+      final serverId = row?.serverId ?? parent.serverId ?? '';
       if (serverId.isNotEmpty && owner != null) {
         await _db
             .into(_db.owedRemovals)

@@ -57,6 +57,9 @@ Path: @/lib/core/database
   `from17To18`, nullable, no back-fill): why the last upload attempt failed
   (`no_network`, `project_refused`, `other`). Rows from before v18 come out
   `null`, and the page says only that the send stopped.
+- ENG-4264 added the `OwedRemovals` table at v19 (`from18To19`, created empty):
+  the server id of each divided recording's original still to be removed from
+  the project, and the person who divided it.
 
 ### How it fits into the larger codebase
 

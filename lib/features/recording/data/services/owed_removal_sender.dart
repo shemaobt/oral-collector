@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:logging/logging.dart';
 
 import '../../../../core/errors/app_exception.dart';
@@ -26,21 +27,20 @@ class OwedRemovalSender {
     for (final owed in await localRepo.owedRemovalsOf(userId)) {
       if (signedInUserId() != userId) return;
       try {
-        await _ask(owed.serverId);
-        await localRepo.settleRemoval(owed);
-      } on Exception catch (e) {
+        await guard(() => apiRepo.deleteRecording(owed.serverId));
+      } on ForbiddenException catch (e) {
+        _log.warning('removal of ${owed.serverId} refused for good', e);
+      } on AppException catch (e) {
         _log.warning('removal of ${owed.serverId} stays owed', e);
-        final onlyThisOne = e is ServerException || e is ValidationException;
-        if (!onlyThisOne) return;
+        if (e is NetworkException || e is UnauthorizedException) return;
+        continue;
+      } on PlatformException catch (e) {
+        _log.warning('removals not asked, session not read', e);
+        return;
       }
-    }
-  }
-
-  Future<void> _ask(String serverId) async {
-    try {
-      await guard(() => apiRepo.deleteRecording(serverId));
-    } on ForbiddenException catch (e) {
-      _log.warning('removal of $serverId refused for good', e);
+      // A 401 is sent again with whoever is signed in by then.
+      if (signedInUserId() != userId) return;
+      await localRepo.settleRemoval(owed);
     }
   }
 }

@@ -1,6 +1,6 @@
+import 'dart:async';
 import 'dart:io';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +34,9 @@ void main() {
   late List<String> removalsAsked;
   late Map<String, int> answers;
   late bool online;
+  late bool reachable;
+  void Function()? whileAsked;
+  String? timesOut;
   late bool wifi;
   late String signedIn;
 
@@ -50,10 +53,12 @@ void main() {
     client = AuthenticatedClient(
       storage: storage,
       client: MockClient((request) async {
-        if (!online) throw const SocketException('no internet');
+        if (!reachable) throw const SocketException('no internet');
         if (request.method != 'DELETE') return http.Response('', 500);
         final id = request.url.pathSegments.last;
         removalsAsked.add(id);
+        whileAsked?.call();
+        if (id == timesOut) throw TimeoutException('no answer');
         return http.Response('', answers[id] ?? 204);
       }),
     );
@@ -73,6 +78,9 @@ void main() {
     removalsAsked = [];
     answers = {};
     online = true;
+    reachable = true;
+    whileAsked = null;
+    timesOut = null;
     wifi = true;
     signedIn = 'ana';
     openApp();
@@ -83,6 +91,7 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
+  /// Divided from an editor opened before the recording had been sent.
   Future<void> divide(String id) async {
     await recordings.insertRecording(
       LocalRecordingsCompanion.insert(
@@ -91,19 +100,21 @@ void main() {
         genreId: 'g1',
         localFilePath: '/audio/$id.m4a',
         recordedAt: DateTime(2026, 12, 1),
-        serverId: Value('srv-$id'),
       ),
     );
+    final opened = (await recordings.getRecordingById(id))!;
+    await recordings.markAsUploaded(id, 'srv-$id', null, DateTime(2026));
+    late Future<void> pass;
     await RecordingSplitPersister(
       localRepo: recordings,
       apiRepo: apiRepoFor(client),
-      triggerUpload: () async {},
-      signedInUserId: () => signedIn,
+      triggerUpload: () => pass = engine.processQueue(),
     ).persist(
-      parent: localRecordingToEntity((await recordings.getRecordingById(id))!),
+      parent: localRecordingToEntity(opened),
       segments: const [],
       maker: signedIn,
     );
+    await pass;
   }
 
   Future<List<String>> askedInAPass({bool wifiOnly = false}) async {
@@ -118,13 +129,20 @@ void main() {
     online = true;
   }
 
+  test('a split with internet removes the original at once', () async {
+    await divide('r1');
+
+    expect(removalsAsked, ['srv-r1']);
+    expect(await askedInAPass(), isEmpty);
+  });
+
   test('a split with no internet is asked again by the next pass, and nothing '
       'is owed once the server accepts', () async {
-    await divideOffline('r1');
+    reachable = false;
+    await divide('r1');
+    reachable = true;
 
-    expect(await engine.hasSomethingToSend(), isTrue);
     expect(await askedInAPass(), ['srv-r1']);
-    expect(await engine.hasSomethingToSend(), isFalse);
     expect(await askedInAPass(), isEmpty);
   });
 
@@ -146,7 +164,7 @@ void main() {
     });
   }
 
-  for (final status in [401, 408, 429, 500, 503]) {
+  for (final status in [401, 408, 409, 429, 500]) {
     test('an answer of $status keeps the removal owed', () async {
       answers['srv-r1'] = status;
       await divide('r1');
@@ -158,26 +176,35 @@ void main() {
     });
   }
 
-  test('a removal the server fails on does not hold the next one', () async {
-    await divideOffline('r1');
-    await divideOffline('r2');
-    answers['srv-r1'] = 500;
+  for (final (failure, fail) in [
+    ('a conflict', () => answers['srv-r1'] = 409),
+    ('a timeout', () => timesOut = 'srv-r1'),
+  ]) {
+    test('$failure on one removal does not hold the next one', () async {
+      await divideOffline('r1');
+      await divideOffline('r2');
+      fail();
 
-    expect(await askedInAPass(), ['srv-r1', 'srv-r2']);
-    expect(await askedInAPass(), ['srv-r1']);
-  });
+      expect(await askedInAPass(), ['srv-r1', 'srv-r2']);
+      expect(await askedInAPass(), ['srv-r1']);
+    });
+  }
 
-  test('another person never runs the removal, and it runs when who divided '
-      'returns', () async {
-    await divideOffline('r1');
+  for (final status in [403, 500]) {
+    test('a person who signs in while the server answers $status never runs '
+        'the removals, and who divided still does on returning', () async {
+      await divideOffline('r1');
+      await divideOffline('r2');
+      answers['srv-r1'] = status;
+      whileAsked = () => signedIn = 'bia';
+      expect(await askedInAPass(), ['srv-r1']);
 
-    signedIn = 'bia';
-    expect(await engine.hasSomethingToSend(), isFalse);
-    expect(await askedInAPass(), isEmpty);
-
-    signedIn = 'ana';
-    expect(await askedInAPass(), ['srv-r1']);
-  });
+      whileAsked = null;
+      expect(await askedInAPass(), isEmpty);
+      signedIn = 'ana';
+      expect(await askedInAPass(), ['srv-r1', 'srv-r2']);
+    });
+  }
 
   test('mobile data holds the audio back, not the removal', () async {
     wifi = false;

@@ -149,7 +149,7 @@ class _FakePersister extends RecordingSplitPersister {
     required super.apiRepo,
     required super.triggerUpload,
     super.trashParent,
-  }) : super(signedInUserId: () => null);
+  });
 
   LocalRecordingEntity? persistedParent;
   List<SplitSegmentSpec>? persistedSegments;
@@ -248,8 +248,21 @@ void main() {
                 triggerUpload: triggerUpload,
               ),
         ),
+        authNotifierProvider.overrideWith(() => SignedInAs('ana')),
         if (useRealSplitPersister)
-          authNotifierProvider.overrideWith(() => SignedInAs('ana')),
+          recordingSplitPersisterProvider.overrideWithValue(
+            ({
+              required localRepo,
+              required apiRepo,
+              required triggerUpload,
+              trashParent,
+            }) => RecordingSplitPersister(
+              localRepo: localRepo,
+              apiRepo: apiRepo,
+              triggerUpload: triggerUpload,
+              trashParent: trashParent,
+            ),
+          ),
         if (capturePersister != null)
           recordingSplitPersisterProvider.overrideWithValue(
             ({
@@ -1176,7 +1189,9 @@ void main() {
           ('c1', 'By the river', 'teller-1', 'g1', 'sub1', 'reg1'),
         ]),
       );
-      expect(api.serverRecordings, isEmpty);
+      expect(await repo.owedRemovalsOf('ana'), [
+        const OwedRemoval(serverId: 'srv-1', userId: 'ana'),
+      ]);
       expect((outcome as TrimSaveSucceeded).keptCount, 2);
       expect(original.existsSync(), isFalse);
       expect(other.existsSync(), isTrue);
