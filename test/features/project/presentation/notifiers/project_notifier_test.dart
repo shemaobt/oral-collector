@@ -67,6 +67,14 @@ class _SlowFirstWrite extends FakeProjectCache {
   }
 }
 
+class _FullDisk extends FakeProjectCache {
+  _FullDisk({super.cached});
+
+  @override
+  Future<void> write(List<Project> projects, List<Language> languages) =>
+      Future.error(Exception('no space left'));
+}
+
 Project _project(String id) =>
     Project(id: id, name: 'name-$id', languageId: 'lang-$id');
 
@@ -424,6 +432,79 @@ void main() {
         [2, 3, 90, 4],
       );
     }
+  });
+
+  group('the copy the phone starts from', () {
+    final listed = _projectWithStorytellers().filledFrom(
+      null,
+      language: _kaingang,
+    );
+    const answered = Project(
+      id: 'p1',
+      name: 'New name',
+      description: 'New description',
+      languageId: 'l1',
+    );
+    const edit = ProjectUpdate(
+      name: 'New name',
+      description: 'New description',
+    );
+
+    test('after an edit it differs only in what was edited', () async {
+      editsAnswered(answered);
+      final cache = FakeProjectCache(
+        cached: ProjectCacheSnapshot(
+          projects: [_project('p0'), listed],
+          languages: const [_kaingang],
+        ),
+      );
+      final container = makeContainer(cache);
+      final notifier = container.read(projectNotifierProvider.notifier);
+      await notifier.waitForCache();
+
+      await notifier.updateProject('p1', edit);
+
+      expect(cache.written?.map((p) => p.toJson()), [
+        _project('p0').toJson(),
+        {
+          ...listed.toJson(),
+          'name': 'New name',
+          'description': 'New description',
+        },
+      ]);
+    });
+
+    test('an edit of a project it does not hold leaves it alone', () async {
+      editsAnswered(answered);
+      final cache = FakeProjectCache();
+      final notifier = makeContainer(
+        cache,
+      ).read(projectNotifierProvider.notifier);
+      await notifier.waitForCache();
+
+      await notifier.updateProject('p1', edit);
+
+      expect(cache.written, isNull);
+    });
+
+    test('an edit the server took is not a failure when the phone cannot '
+        'keep it', () async {
+      editsAnswered(answered);
+      final container = makeContainer(
+        _FullDisk(
+          cached: ProjectCacheSnapshot(projects: [listed], languages: const []),
+        ),
+      );
+      final notifier = container.read(projectNotifierProvider.notifier);
+      await notifier.waitForCache();
+
+      await notifier.updateProject('p1', edit);
+
+      final state = container.read(projectNotifierProvider);
+      expect(state.error, isNull);
+      expect(state.projects.single.name, 'New name');
+      expect(reported.errors, hasLength(1));
+    });
   });
 
   test('empty cache leaves state empty', () async {
