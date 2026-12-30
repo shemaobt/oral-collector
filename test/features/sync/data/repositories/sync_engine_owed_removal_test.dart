@@ -35,6 +35,7 @@ void main() {
   late Map<String, int> answers;
   late bool online;
   late bool reachable;
+  late DateTime now;
   void Function()? whileAsked;
   String? timesOut;
   late bool wifi;
@@ -69,6 +70,7 @@ void main() {
       client: client,
       recordingApi: apiRepoFor(client),
       signedInUserId: () => signedIn,
+      now: () => now,
     );
   }
 
@@ -79,6 +81,7 @@ void main() {
     answers = {};
     online = true;
     reachable = true;
+    now = DateTime(2026, 12, 30);
     whileAsked = null;
     timesOut = null;
     wifi = true;
@@ -107,7 +110,7 @@ void main() {
     late Future<void> pass;
     await RecordingSplitPersister(
       localRepo: recordings,
-      apiRepo: apiRepoFor(client),
+      stopUpload: engine.stopUpload,
       triggerUpload: () => pass = engine.processQueue(),
     ).persist(
       parent: localRecordingToEntity(opened),
@@ -142,7 +145,9 @@ void main() {
     await divide('r1');
     reachable = true;
 
+    expect(await engine.hasSomethingToSend(), isTrue);
     expect(await askedInAPass(), ['srv-r1']);
+    expect(await engine.hasSomethingToSend(), isFalse);
     expect(await askedInAPass(), isEmpty);
   });
 
@@ -190,6 +195,17 @@ void main() {
     });
   }
 
+  test('a removal the server fails starts a pass by itself again only after '
+      'fifteen minutes', () async {
+    answers['srv-r1'] = 500;
+    await divide('r1');
+
+    now = now.add(const Duration(minutes: 14));
+    expect(await engine.hasSomethingToSend(), isFalse);
+    now = now.add(const Duration(minutes: 1));
+    expect(await engine.hasSomethingToSend(), isTrue);
+  });
+
   for (final status in [403, 500]) {
     test('a person who signs in while the server answers $status never runs '
         'the removals, and who divided still does on returning', () async {
@@ -200,6 +216,7 @@ void main() {
       expect(await askedInAPass(), ['srv-r1']);
 
       whileAsked = null;
+      expect(await engine.hasSomethingToSend(), isFalse);
       expect(await askedInAPass(), isEmpty);
       signedIn = 'ana';
       expect(await askedInAPass(), ['srv-r1', 'srv-r2']);

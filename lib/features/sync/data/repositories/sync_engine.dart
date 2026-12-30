@@ -150,6 +150,7 @@ class SyncEngineImpl implements SyncEngine {
       localRepo: _recordingRepo,
       apiRepo: _recordingApi,
       signedInUserId: _signedInUserId,
+      now: _now,
     );
     _uploadService = ResumableUploadService(
       client: _client,
@@ -186,7 +187,8 @@ class SyncEngineImpl implements SyncEngine {
     return await _recordingRepo.requeueFilesBackOf(userId) > 0 ||
         await _hasStorytellerDue(userId) ||
         await _hasUploadDue(userId) ||
-        await _hasEditDue(userId);
+        await _hasEditDue(userId) ||
+        await _owedRemovals.hasDue(userId);
   }
 
   Future<bool> _hasStorytellerDue(String userId) async =>

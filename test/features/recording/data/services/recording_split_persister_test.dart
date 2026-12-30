@@ -26,12 +26,6 @@ import 'package:oral_collector/features/recording/data/local_recording_to_entity
 import 'package:oral_collector/features/recording/data/repositories/local_recording_repository.dart';
 import 'package:oral_collector/features/recording/data/services/recording_split_persister.dart';
 import 'package:oral_collector/features/recording/domain/entities/local_recording_entity.dart';
-import 'package:oral_collector/features/recording/domain/entities/recording_filter.dart';
-import 'package:oral_collector/features/recording/domain/entities/server_recording.dart';
-import 'package:oral_collector/features/recording/domain/entities/split_segment_request.dart';
-import 'package:oral_collector/features/recording/domain/entities/split_status.dart';
-import 'package:oral_collector/features/recording/domain/entities/update_recording_request.dart';
-import 'package:oral_collector/features/recording/domain/repositories/recording_api_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -91,7 +85,7 @@ void main() {
     final parent = await seedParent(serverId: 'srv-1', owner: 'B');
     final persister = RecordingSplitPersister(
       localRepo: repo,
-      apiRepo: _FakeApiRepo(),
+      stopUpload: (_) {},
       triggerUpload: () async {},
     );
 
@@ -116,11 +110,10 @@ void main() {
   test('persists children with uploadStatus=local, deletes the parent row, '
       'and kicks the upload queue exactly once', () async {
     final parent = await seedParent();
-    final api = _FakeApiRepo();
     var triggerCalls = 0;
     final persister = RecordingSplitPersister(
       localRepo: repo,
-      apiRepo: api,
+      stopUpload: (_) {},
       triggerUpload: () async {
         triggerCalls++;
       },
@@ -151,10 +144,9 @@ void main() {
     'the split owes the removal of the parent it had on the server',
     () async {
       final parent = await seedParent(serverId: 'server-parent');
-      final api = _FakeApiRepo();
       final persister = RecordingSplitPersister(
         localRepo: repo,
-        apiRepo: api,
+        stopUpload: (_) {},
         triggerUpload: () async {},
       );
 
@@ -168,10 +160,9 @@ void main() {
 
   test('owes no removal when parent serverId is null', () async {
     final parent = await seedParent();
-    final api = _FakeApiRepo();
     final persister = RecordingSplitPersister(
       localRepo: repo,
-      apiRepo: api,
+      stopUpload: (_) {},
       triggerUpload: () async {},
     );
 
@@ -180,39 +171,15 @@ void main() {
     expect(await repo.owedRemovalsOf('A'), isEmpty);
   });
 
-  test('swallows remote-delete failures and still triggers upload + persists '
-      'children locally', () async {
-    final parent = await seedParent(serverId: 'server-parent');
-    final api = _FakeApiRepo(deleteThrows: true);
-    var triggerCalls = 0;
-    final persister = RecordingSplitPersister(
-      localRepo: repo,
-      apiRepo: api,
-      triggerUpload: () async {
-        triggerCalls++;
-      },
-    );
-
-    await persister.persist(
-      maker: 'A',
-      parent: parent,
-      segments: [spec(id: 'c1')],
-    );
-
-    expect(await repo.getRecordingById('c1'), isNotNull);
-    expect(triggerCalls, 1);
-  });
-
   test('archives the parent via trashParent after the split has committed, '
       'when a callback is provided', () async {
     final parent = await seedParent();
-    final api = _FakeApiRepo();
     LocalRecordingEntity? trashedParent;
     bool childPresentDuringTrash = false;
     bool parentRowGoneDuringTrash = false;
     final persister = RecordingSplitPersister(
       localRepo: repo,
-      apiRepo: api,
+      stopUpload: (_) {},
       triggerUpload: () async {},
       trashParent: (p) async {
         trashedParent = p;
@@ -241,11 +208,10 @@ void main() {
     'the ids come back, the removal is asked and the upload starts',
     () async {
       final parent = await seedParent(serverId: 'server-parent');
-      final api = _FakeApiRepo();
       var triggerCalls = 0;
       final persister = RecordingSplitPersister(
         localRepo: repo,
-        apiRepo: api,
+        stopUpload: (_) {},
         triggerUpload: () async {
           triggerCalls++;
         },
@@ -269,10 +235,9 @@ void main() {
 
   test('returns the inserted child ids in order', () async {
     final parent = await seedParent();
-    final api = _FakeApiRepo();
     final persister = RecordingSplitPersister(
       localRepo: repo,
-      apiRepo: api,
+      stopUpload: (_) {},
       triggerUpload: () async {},
     );
 
@@ -318,7 +283,7 @@ void main() {
     );
     final persister = RecordingSplitPersister(
       localRepo: faultyRepo,
-      apiRepo: _FakeApiRepo(),
+      stopUpload: (_) {},
       triggerUpload: () async {},
     );
 
@@ -339,62 +304,6 @@ void main() {
     expect(await faultyRepo.getRecordingById('c2'), isNull);
     expect(await faultyRepo.getRecordingById('parent-1'), isNotNull);
   });
-}
-
-class _FakeApiRepo implements RecordingApiRepository {
-  _FakeApiRepo({this.deleteThrows = false});
-  final bool deleteThrows;
-  final List<String> deleteCalls = [];
-
-  @override
-  Future<void> deleteRecording(String serverId) async {
-    deleteCalls.add(serverId);
-    if (deleteThrows) throw Exception('remote delete failed');
-  }
-
-  @override
-  Future<ServerRecording> getRecording(String serverId) =>
-      throw UnimplementedError();
-
-  @override
-  Future<SignedDownload> downloadUrl(String serverId) =>
-      throw UnimplementedError();
-
-  @override
-  Future<int> countRecordings(
-    String projectId, {
-    bool anyReviewFlag = false,
-    RecordingFilter filter = noRecordingFilter,
-    String search = '',
-  }) => throw UnimplementedError();
-
-  @override
-  Future<List<ServerRecording>> listRecordings(
-    String projectId, {
-    int offset = 0,
-    int limit = 50,
-    String? title,
-    String? uploadStatus,
-    bool anyReviewFlag = false,
-    RecordingFilter filter = noRecordingFilter,
-    String search = '',
-  }) => throw UnimplementedError();
-
-  @override
-  Future<UpdateRecordingOutcome> updateRecording(
-    String serverId,
-    UpdateRecordingRequest request,
-  ) => throw UnimplementedError();
-
-  @override
-  Future<void> splitRecording({
-    required String serverId,
-    required List<SplitSegmentRequest> segments,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<SplitStatus> splitStatus(String serverId) =>
-      throw UnimplementedError();
 }
 
 /// Forces every delete against `local_recordings` to throw, so a test can

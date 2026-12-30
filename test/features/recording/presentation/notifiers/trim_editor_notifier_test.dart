@@ -146,7 +146,7 @@ class _ExporterSpy {
 class _FakePersister extends RecordingSplitPersister {
   _FakePersister({
     required super.localRepo,
-    required super.apiRepo,
+    required super.stopUpload,
     required super.triggerUpload,
     super.trashParent,
   });
@@ -253,12 +253,12 @@ void main() {
           recordingSplitPersisterProvider.overrideWithValue(
             ({
               required localRepo,
-              required apiRepo,
+              required stopUpload,
               required triggerUpload,
               trashParent,
             }) => RecordingSplitPersister(
               localRepo: localRepo,
-              apiRepo: apiRepo,
+              stopUpload: stopUpload,
               triggerUpload: triggerUpload,
               trashParent: trashParent,
             ),
@@ -267,13 +267,13 @@ void main() {
           recordingSplitPersisterProvider.overrideWithValue(
             ({
               required localRepo,
-              required apiRepo,
+              required stopUpload,
               required triggerUpload,
               trashParent,
             }) => capturePersister(
               _FakePersister(
                 localRepo: localRepo,
-                apiRepo: apiRepo,
+                stopUpload: stopUpload,
                 triggerUpload: triggerUpload,
                 trashParent: trashParent,
               ),

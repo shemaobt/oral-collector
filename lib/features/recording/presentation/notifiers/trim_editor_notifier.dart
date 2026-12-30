@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import '../../../../core/auth/auth_notifier.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/utils/recording_title.dart';
+import '../../../sync/data/providers.dart';
 import '../../../sync/presentation/notifiers/sync_notifier.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/local_recording_repository.dart';
@@ -617,7 +618,7 @@ class TrimEditorNotifier
     boostPersisterFactory: _boostPersisterFactory,
     saveAsNewPersisterFactory: ref.read(recordingSaveAsNewPersisterProvider),
     splitPersisterFactory: _persisterFactory,
-    apiRepo: _apiRepo,
+    stopUpload: ref.read(syncEngineProvider).stopUpload,
   );
 
   JoinKeptRangesRequest _joinRequest(
@@ -661,7 +662,7 @@ class _LocalSave {
     required this.boostPersisterFactory,
     required this.saveAsNewPersisterFactory,
     required this.splitPersisterFactory,
-    required this.apiRepo,
+    required this.stopUpload,
   });
 
   final LocalRecordingEntity recording;
@@ -672,7 +673,7 @@ class _LocalSave {
   final RecordingBoostPersisterFactory boostPersisterFactory;
   final RecordingSaveAsNewPersisterFactory saveAsNewPersisterFactory;
   final RecordingSplitPersisterFactory splitPersisterFactory;
-  final RecordingApiRepository apiRepo;
+  final void Function(String recordingId) stopUpload;
 
   // The recording keeps its identity and only its audio changes (ENG-402): its
   // own persister, never the split's, so no remote delete can reach a
@@ -697,7 +698,7 @@ class _LocalSave {
   Future<void> splitInto(List<SplitSegmentSpec> segments) =>
       splitPersisterFactory(
         localRepo: localRepo,
-        apiRepo: apiRepo,
+        stopUpload: stopUpload,
         triggerUpload: triggerUpload,
         trashParent: (parent) => RecordingTrash.putInTrash(
           sourcePath: parent.localFilePath,
