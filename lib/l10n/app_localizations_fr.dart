@@ -1829,6 +1829,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette action est permanente et irréversible. Votre compte sera supprimé, mais vos enregistrements téléchargés seront conservés pour les projets linguistiques.';
 
   @override
+  String profile_deleteAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count enregistrements n\'ont pas encore été envoyés. Après la suppression du compte, ils ne seront pas envoyés.',
+      one:
+          '1 enregistrement n\'a pas encore été envoyé. Après la suppression du compte, il ne sera pas envoyé.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_typeDelete(String word) {
     return 'Tapez $word pour confirmer';
   }

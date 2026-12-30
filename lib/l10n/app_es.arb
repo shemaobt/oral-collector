@@ -444,6 +444,7 @@
   "profile_deleteAccountTitle": "¿Eliminar tu cuenta?",
   "profile_deleteAccountFailed": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
   "profile_deleteAccountWarning": "Esta acción es permanente y no se puede deshacer. Tu cuenta será eliminada, pero tus grabaciones subidas se conservarán para los proyectos de idiomas.",
+  "profile_deleteAccountUnsent": "{count, plural, =1{1 grabación aún no se ha enviado. Después de eliminar la cuenta, no se enviará.} other{{count} grabaciones aún no se han enviado. Después de eliminar la cuenta, no se enviarán.}}",
   "profile_typeDelete": "Escribe {word} para confirmar",
   "profile_clearCacheTitle": "¿Liberar espacio?",
   "profile_clearCacheMessage": "Borra del aparato las grabaciones que ya se enviaron. Las que aún no se enviaron se quedan aquí.",

@@ -1867,6 +1867,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا الإجراء دائم ولا يمكن التراجع عنه. سيتم حذف حسابك، لكن تسجيلاتك المرفوعة ستبقى محفوظة لمشاريع اللغات.';
 
   @override
+  String profile_deleteAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تسجيلات لم تُرسَل بعد: $count. بعد حذف الحساب لن يتم إرسالها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_typeDelete(String word) {
     return 'اكتب $word للتأكيد';
   }

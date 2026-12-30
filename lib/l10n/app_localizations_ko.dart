@@ -1720,6 +1720,16 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 작업은 영구적이며 취소할 수 없습니다. 계정은 삭제되지만 업로드된 녹음은 언어 프로젝트를 위해 보존됩니다.';
 
   @override
+  String profile_deleteAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '녹음 $count개가 아직 전송되지 않았습니다. 계정을 삭제하면 전송되지 않습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String profile_typeDelete(String word) {
     return '확인하려면 $word를 입력하세요';
   }
