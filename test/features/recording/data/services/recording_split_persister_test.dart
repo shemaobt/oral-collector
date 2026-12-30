@@ -90,6 +90,7 @@ void main() {
   test('the pieces belong to who cut them, not to the author', () async {
     final parent = await seedParent(serverId: 'srv-1', owner: 'B');
     final persister = RecordingSplitPersister(
+      signedInUserId: () => 'A',
       localRepo: repo,
       apiRepo: _FakeApiRepo(),
       triggerUpload: () async {},
@@ -119,6 +120,7 @@ void main() {
     final api = _FakeApiRepo();
     var triggerCalls = 0;
     final persister = RecordingSplitPersister(
+      signedInUserId: () => 'A',
       localRepo: repo,
       apiRepo: api,
       triggerUpload: () async {
@@ -153,6 +155,7 @@ void main() {
       final parent = await seedParent(serverId: 'server-parent');
       final api = _FakeApiRepo();
       final persister = RecordingSplitPersister(
+        signedInUserId: () => 'A',
         localRepo: repo,
         apiRepo: api,
         triggerUpload: () async {},
@@ -161,6 +164,7 @@ void main() {
       await persister.persist(parent: parent, segments: [spec()], maker: 'A');
 
       expect(api.deleteCalls, ['server-parent']);
+      expect(await repo.owedRemovalsOf('A'), isEmpty);
     },
   );
 
@@ -170,6 +174,7 @@ void main() {
       final parent = await seedParent();
       final api = _FakeApiRepo();
       final persister = RecordingSplitPersister(
+        signedInUserId: () => 'A',
         localRepo: repo,
         apiRepo: api,
         triggerUpload: () async {},
@@ -181,12 +186,13 @@ void main() {
     },
   );
 
-  test('swallows remote-delete failures and still triggers upload + persists '
-      'children locally', () async {
+  test('keeps a failed remote delete owed by who divided, and still triggers '
+      'upload + persists children locally', () async {
     final parent = await seedParent(serverId: 'server-parent');
     final api = _FakeApiRepo(deleteThrows: true);
     var triggerCalls = 0;
     final persister = RecordingSplitPersister(
+      signedInUserId: () => 'A',
       localRepo: repo,
       apiRepo: api,
       triggerUpload: () async {
@@ -202,6 +208,9 @@ void main() {
 
     expect(await repo.getRecordingById('c1'), isNotNull);
     expect(triggerCalls, 1);
+    expect(await repo.owedRemovalsOf('A'), [
+      const OwedRemoval(serverId: 'server-parent', userId: 'A'),
+    ]);
   });
 
   test('archives the parent via trashParent after the split has committed, '
@@ -212,6 +221,7 @@ void main() {
     bool childPresentDuringTrash = false;
     bool parentRowGoneDuringTrash = false;
     final persister = RecordingSplitPersister(
+      signedInUserId: () => 'A',
       localRepo: repo,
       apiRepo: api,
       triggerUpload: () async {},
@@ -245,6 +255,7 @@ void main() {
       final api = _FakeApiRepo();
       var triggerCalls = 0;
       final persister = RecordingSplitPersister(
+        signedInUserId: () => 'A',
         localRepo: repo,
         apiRepo: api,
         triggerUpload: () async {
@@ -272,6 +283,7 @@ void main() {
     final parent = await seedParent();
     final api = _FakeApiRepo();
     final persister = RecordingSplitPersister(
+      signedInUserId: () => 'A',
       localRepo: repo,
       apiRepo: api,
       triggerUpload: () async {},
@@ -318,6 +330,7 @@ void main() {
       (await faultyRepo.getRecordingById('parent-1'))!,
     );
     final persister = RecordingSplitPersister(
+      signedInUserId: () => 'A',
       localRepo: faultyRepo,
       apiRepo: _FakeApiRepo(),
       triggerUpload: () async {},

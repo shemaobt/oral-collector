@@ -11,6 +11,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oral_collector/core/auth/auth_notifier.dart';
 import 'package:oral_collector/core/database/app_database.dart';
 import 'package:oral_collector/core/errors/app_exception.dart';
 import 'package:oral_collector/features/recording/data/providers.dart';
@@ -29,6 +30,8 @@ import 'package:oral_collector/features/recording/presentation/notifiers/trim_ed
 import 'package:oral_collector/features/recording/presentation/trim_edit_decision.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_notifier.dart';
 import 'package:oral_collector/features/sync/presentation/notifiers/sync_state.dart';
+
+import '../../../../support/signed_in.dart';
 
 const recordingId = 'rec-1';
 
@@ -146,7 +149,7 @@ class _FakePersister extends RecordingSplitPersister {
     required super.apiRepo,
     required super.triggerUpload,
     super.trashParent,
-  });
+  }) : super(signedInUserId: () => null);
 
   LocalRecordingEntity? persistedParent;
   List<SplitSegmentSpec>? persistedSegments;
@@ -246,19 +249,7 @@ void main() {
               ),
         ),
         if (useRealSplitPersister)
-          recordingSplitPersisterProvider.overrideWithValue(
-            ({
-              required localRepo,
-              required apiRepo,
-              required triggerUpload,
-              trashParent,
-            }) => RecordingSplitPersister(
-              localRepo: localRepo,
-              apiRepo: apiRepo,
-              triggerUpload: triggerUpload,
-              trashParent: trashParent,
-            ),
-          ),
+          authNotifierProvider.overrideWith(() => SignedInAs('ana')),
         if (capturePersister != null)
           recordingSplitPersisterProvider.overrideWithValue(
             ({

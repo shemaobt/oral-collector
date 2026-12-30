@@ -16,9 +16,10 @@ abstract class SyncEngine {
     onProgress,
   });
 
-  /// Drains the metadata outbox alone (ENG-403).
+  /// Drains the metadata outbox (ENG-403) and the owed removals of divided
+  /// recordings' originals, without the uploads.
   ///
-  /// [processQueue] already does this as its first queue; this exists for the
+  /// [processQueue] already does both first; this exists for the
   /// one caller that must skip the rest — `SyncNotifier._runQueue`, which
   /// returns before reaching the engine when the Wi-Fi-only preference holds
   /// the uploads back. That preference is about mobile data spent on audio, and

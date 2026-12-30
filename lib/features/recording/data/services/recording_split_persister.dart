@@ -3,15 +3,17 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import '../../../../core/auth/auth_notifier.dart';
 import '../../domain/entities/local_recording_entity.dart';
 import '../../domain/repositories/recording_api_repository.dart';
 import '../repositories/local_recording_repository.dart';
+import 'owed_removal_sender.dart';
 
 /// Post-FFmpeg pipeline of a trim/split save: writes the child rows,
 /// moves the parent to local trash (if a callback is provided), removes
-/// the parent locally and best-effort remotely, then kicks the upload
-/// queue so the new children start uploading without the user having to
-/// interact further. Extracted from the trim editor so it can be tested
+/// the parent locally and asks the server to remove it (a removal that fails
+/// stays owed, see [OwedRemovalSender]), then kicks the upload queue so the new
+/// children start uploading without the user having to interact further. Extracted from the trim editor so it can be tested
 /// without spinning up the widget.
 class RecordingSplitPersister {
   static final _log = Logger('RecordingSplitPersister');
@@ -20,11 +22,13 @@ class RecordingSplitPersister {
   final RecordingApiRepository apiRepo;
   final Future<void> Function() triggerUpload;
   final Future<void> Function(LocalRecordingEntity parent)? trashParent;
+  final String? Function() signedInUserId;
 
   const RecordingSplitPersister({
     required this.localRepo,
     required this.apiRepo,
     required this.triggerUpload,
+    required this.signedInUserId,
     this.trashParent,
   });
 
@@ -54,12 +58,11 @@ class RecordingSplitPersister {
       }
     }
 
-    final serverId = parent.serverId;
-    if (serverId != null && serverId.isNotEmpty) {
-      try {
-        await apiRepo.deleteRecording(serverId);
-      } catch (_) {}
-    }
+    await OwedRemovalSender(
+      localRepo: localRepo,
+      apiRepo: apiRepo,
+      signedInUserId: signedInUserId,
+    ).run();
 
     unawaited(triggerUpload());
 
@@ -79,5 +82,18 @@ typedef RecordingSplitPersisterFactory =
 /// in tests; the default forwards to the real constructor.
 final recordingSplitPersisterProvider =
     Provider<RecordingSplitPersisterFactory>(
-      (_) => RecordingSplitPersister.new,
+      (ref) =>
+          ({
+            required localRepo,
+            required apiRepo,
+            required triggerUpload,
+            trashParent,
+          }) => RecordingSplitPersister(
+            localRepo: localRepo,
+            apiRepo: apiRepo,
+            triggerUpload: triggerUpload,
+            trashParent: trashParent,
+            signedInUserId: () =>
+                ref.read(authNotifierProvider).currentUser?.id,
+          ),
     );
