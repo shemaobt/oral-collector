@@ -3430,6 +3430,41 @@ void main() {
         r.id,
     };
 
+    test('a divided original leaves the list with the split and stays out '
+        'after a refresh, while its removal waits', () async {
+      await onDevice('r1', uploadStatus: 'uploaded', serverId: 'srv-r1');
+      onServer(
+        anyMissing: false,
+        answer: () async => [
+          _makeServerRecording('srv-r1'),
+          _makeServerRecording('srv-other'),
+        ],
+      );
+      final c = viewsContainer();
+      addTearDown(c.dispose);
+      final list = c.read(recordingsListNotifierProvider.notifier);
+      await list.fetchRecordings();
+      expect(shownIds(c), {'srv-r1', 'srv-other'});
+
+      await realLocal.splitRecordingReplacingParent(
+        parent: (await realLocal.getRecordingEntityById('r1'))!,
+        segments: const [
+          SplitSegmentSpec(
+            id: 'part',
+            title: 'part',
+            localFilePath: '/nowhere/part.m4a',
+            durationSeconds: 5,
+            fileSizeBytes: 8,
+          ),
+        ],
+        owner: 'A',
+      );
+      await pumpUntil(() => !shownIds(c).contains('srv-r1'));
+      await list.fetchRecordings();
+
+      expect(shownIds(c), {'part', 'srv-other'});
+    });
+
     test('an audio replaced while a finished send is read again stays to be '
         'sent', () async {
       final slow = _SlowRead(db);

@@ -250,7 +250,6 @@ class SyncEngineImpl implements SyncEngine {
       final online = await _connectivity.isOnline;
       if (!online) return;
 
-      await _owedRemovals.run();
       try {
         await _removeAbandonedCreates();
       } on PlatformException catch (e) {
@@ -267,7 +266,10 @@ class SyncEngineImpl implements SyncEngine {
         deleteAfterUpload: deleteAfterUpload,
       );
 
-      if (!audioAllowed) return;
+      if (!audioAllowed) {
+        await _owedRemovals.run();
+        return;
+      }
 
       if (await _processPendingStorytellers()) {
         await _processPendingMetadata(
@@ -305,6 +307,7 @@ class SyncEngineImpl implements SyncEngine {
           deleteAfterUpload: deleteAfterUpload,
         );
       }
+      await _owedRemovals.run();
     } finally {
       _isProcessing = false;
     }

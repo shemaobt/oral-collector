@@ -125,6 +125,7 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
       _remarkDevice();
       unawaited(_rereadSettled(previous?.valueOrNull, next.valueOrNull));
     });
+    ref.listen(owedOriginalsProvider, (_, _) => _dropOwedOriginals());
     ref.listen(
       projectNotifierProvider.select((s) => s.activeProject?.id),
       (_, _) => unawaited(fetchRecordings()),
@@ -146,6 +147,17 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
 
   Map<String, UnsettledUpload> get _unsettled =>
       ref.read(unsettledUploadsProvider).valueOrNull ?? const {};
+
+  Set<String> get _owedOriginals =>
+      ref.read(owedOriginalsProvider).valueOrNull ?? const {};
+
+  void _dropOwedOriginals() {
+    final owed = _owedOriginals;
+    if (!state.recordings.any((r) => owed.contains(r.serverId))) return;
+    state = state.copyWith(
+      recordings: _withoutDeleted(state.recordings, _fetchGeneration),
+    );
+  }
 
   List<LocalRecordingEntity> _withDevice(List<LocalRecordingEntity> list) {
     final owed = _outbox;
@@ -784,11 +796,13 @@ class RecordingsListNotifier extends Notifier<RecordingsListState> {
     int gen,
   ) {
     _deletedAtGeneration.removeWhere((_, deletedAt) => deletedAt < gen);
-    if (_deletedAtGeneration.isEmpty) return list;
+    final owed = _owedOriginals;
+    if (_deletedAtGeneration.isEmpty && owed.isEmpty) return list;
     return [
       for (final r in list)
         if (!_deletedAtGeneration.containsKey(r.id) &&
-            !_deletedAtGeneration.containsKey(r.serverId))
+            !_deletedAtGeneration.containsKey(r.serverId) &&
+            !owed.contains(r.serverId))
           r,
     ];
   }

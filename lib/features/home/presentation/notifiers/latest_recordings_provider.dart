@@ -37,6 +37,7 @@ final latestRecordingsOfProvider = StreamProvider.autoDispose
       final userId = ref.watch(
         authNotifierProvider.select((s) => s.currentUser?.id),
       );
+      final owedOriginals = ref.watch(owedOriginalsProvider.future);
       final server = online ? _onServer(ref, projectId) : null;
       final names = await ref
           .read(localStorytellerRepositoryProvider)
@@ -50,7 +51,11 @@ final latestRecordingsOfProvider = StreamProvider.autoDispose
       if (answered == null && device.isEmpty) {
         throw const LatestRecordingsNotRead();
       }
-      yield _merged(device, answered ?? [], names);
+      final owed = await owedOriginals;
+      yield _merged(device, [
+        for (final s in answered ?? const <ServerRecording>[])
+          if (!owed.contains(s.id)) s,
+      ], names);
     });
 
 class LatestRecordingsNotRead implements Exception {

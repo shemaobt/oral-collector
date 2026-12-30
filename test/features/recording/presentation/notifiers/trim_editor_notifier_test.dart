@@ -1206,9 +1206,7 @@ void main() {
         ]),
       );
       expect((await engine.rowWhenStopped)?.id, recordingId);
-      expect(await repo.owedRemovalsOf('ana'), [
-        const OwedRemoval(serverId: 'srv-1', userId: 'ana'),
-      ]);
+      expect(await repo.watchOwedOriginals('ana').first, {'srv-1'});
       expect((outcome as TrimSaveSucceeded).keptCount, 2);
       expect(original.existsSync(), isFalse);
       expect(other.existsSync(), isTrue);

@@ -10,9 +10,10 @@ import '../repositories/local_recording_repository.dart';
 /// create still on the wire is undone later), writes the child rows,
 /// moves the parent to local trash (if a callback is provided), removes
 /// the parent locally and keeps its removal owed, then kicks the upload
-/// queue so the removal is asked and the new children start uploading
-/// without the user having to interact further. Extracted from the trim
-/// editor so it can be tested without spinning up the widget.
+/// queue so the new children start uploading, and the removal is asked once
+/// they are on the server, without the user having to interact further.
+/// Extracted from the trim editor so it can be tested without spinning up
+/// the widget.
 class RecordingSplitPersister {
   static final _log = Logger('RecordingSplitPersister');
 

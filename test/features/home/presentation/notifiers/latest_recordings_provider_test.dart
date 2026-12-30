@@ -217,6 +217,31 @@ void main() {
       ]);
     });
 
+    test('a divided original waiting to be removed gives way to its '
+        'part', () async {
+      final rows = LocalRecordingRepository(db);
+      await rows.splitRecordingReplacingParent(
+        parent: (await rows.getRecordingEntityById('sent'))!,
+        segments: const [
+          SplitSegmentSpec(
+            id: 'part',
+            title: 'part',
+            localFilePath: '/tmp/part.m4a',
+            durationSeconds: 5,
+            fileSizeBytes: 8,
+          ),
+        ],
+        owner: 'A',
+      );
+      final container = makeContainer();
+      answer('proj-1', [_onServer('s-sent', 5), _onServer('s-old', 2)]);
+
+      expect(
+        [for (final (id, _) in await settled(container)) id],
+        ['part', 'device-a', 'device-b', 's-old'],
+      );
+    });
+
     test('with no internet holds the device\'s, with its names', () async {
       final container = makeContainer(online: false);
 
