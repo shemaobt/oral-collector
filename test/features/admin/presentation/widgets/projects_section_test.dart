@@ -96,7 +96,7 @@ void main() {
   });
 
   for (final (code, none, one, three) in [
-    ('fr', '0 membres', '1 membre', '3 membres'),
+    ('fr', '0 membre', '1 membre', '3 membres'),
     ('hi', '0 सदस्य', '1 सदस्य', '3 सदस्य'),
   ]) {
     testWidgets('a project with no members never says it has one ($code)', (
