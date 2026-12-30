@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,12 +36,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
 
+import '../../../../support/failing_preferences.dart';
 import '../../../../support/sync_engine_api.dart';
 
 class _Network implements ConnectivityService {
   final changes = StreamController<bool>.broadcast();
   bool online = true;
   bool wifi = true;
+  bool broken = false;
   int asked = 0;
   Future<void>? firstAnswer;
 
@@ -50,6 +53,7 @@ class _Network implements ConnectivityService {
   Future<bool> get isOnline async {
     asked++;
     if (firstAnswer case final answer?) await answer;
+    if (broken) throw PlatformException(code: 'no answer');
     return online;
   }
 
@@ -71,6 +75,17 @@ class _SlowPreferences extends InMemorySharedPreferencesStore {
     await _read;
     return super.getAllWithParameters(parameters);
   }
+}
+
+class _Recordings extends LocalRecordingRepository {
+  _Recordings(super.db);
+  bool broken = false;
+
+  @override
+  Future<List<LocalRecording>> getPendingUploadsOf(String? userId) async =>
+      broken
+      ? throw StateError('database not open')
+      : super.getPendingUploadsOf(userId);
 }
 
 class _Storage extends Mock implements FlutterSecureStorage {}
@@ -120,7 +135,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late AppDatabase db;
-  late LocalRecordingRepository recordings;
+  late _Recordings recordings;
   late LocalStorytellerRepository storytellers;
   late Directory dir;
   late _Network network;
@@ -133,7 +148,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
-    recordings = LocalRecordingRepository(db);
+    recordings = _Recordings(db);
     storytellers = LocalStorytellerRepository(db);
     dir = Directory.systemTemp.createTempSync('send_what_waits');
     network = _Network();
@@ -168,7 +183,10 @@ void main() {
     );
   }
 
-  ProviderContainer open({RecordingState session = const RecordingState()}) {
+  ProviderContainer open({
+    RecordingState session = const RecordingState(),
+    SyncEngine? engine,
+  }) {
     final storage = _Storage();
     when(
       () => storage.read(key: any(named: 'key')),
@@ -185,15 +203,16 @@ void main() {
         uploadForegroundServiceProvider.overrideWithValue(notification),
         recordingSessionNotifierProvider.overrideWith(() => _Session(session)),
         syncEngineProvider.overrideWithValue(
-          SyncEngineImpl(
-            recordingRepo: recordings,
-            storytellerRepo: storytellers,
-            connectivity: network,
-            client: client,
-            recordingApi: apiRepoFor(client),
-            signedInUserId: () => 'user-a',
-            uploadDownloader: _Accepts(),
-          ),
+          engine ??
+              SyncEngineImpl(
+                recordingRepo: recordings,
+                storytellerRepo: storytellers,
+                connectivity: network,
+                client: client,
+                recordingApi: apiRepoFor(client),
+                signedInUserId: () => 'user-a',
+                uploadDownloader: _Accepts(),
+              ),
         ),
       ],
     );
@@ -405,6 +424,137 @@ void main() {
     expect(await statusOf('r1'), 'local');
   });
 
+  group('a first reading that failed costs only that reading:', () {
+    test('the network', () async {
+      await keep('r1');
+      network.broken = true;
+      final app = open();
+      await sync(app).sendWhatWaits();
+      expect(requests, isEmpty);
+
+      network.broken = false;
+      await sync(app).sendWhatWaits();
+
+      expect(await statusOf('r1'), 'uploaded');
+    });
+
+    test('the count of what waits', () async {
+      await keep('r1');
+      recordings.broken = true;
+      final app = open();
+      await sync(app).sendWhatWaits();
+      expect(requests, isEmpty);
+
+      recordings.broken = false;
+      await sync(app).sendWhatWaits();
+
+      expect(await statusOf('r1'), 'uploaded');
+    });
+
+    test('the saved choices, which the next ask still follows', () async {
+      SharedPreferences.setMockInitialValues({
+        'sync_auto_upload_wifi_only': false,
+        'sync_auto_remove_after_upload': false,
+      });
+      final heal = FailingPreferences.install(unreadable: true);
+      await keep('r1');
+      network.wifi = false;
+      final app = open();
+      await sync(app).sendWhatWaits();
+      expect(requests, isEmpty);
+
+      heal();
+      await sync(app).sendWhatWaits();
+
+      expect(await statusOf('r1'), 'uploaded');
+      expect(audioOf('r1').existsSync(), isTrue);
+    });
+  });
+
+  group('the look for what waits', () {
+    late _Engine engine;
+    late List<Completer<bool>> looks;
+
+    setUp(() {
+      engine = _Engine();
+      looks = [];
+      when(engine.hasSomethingToSend).thenAnswer((_) {
+        looks.add(Completer());
+        return looks.last.future;
+      });
+      when(() => _pass(engine)).thenAnswer((_) async {});
+      when(
+        () => engine.uploadSingle(
+          any(),
+          deleteAfterUpload: any(named: 'deleteAfterUpload'),
+          onProgress: any(named: 'onProgress'),
+          onNameAnswered: any(named: 'onNameAnswered'),
+        ),
+      ).thenAnswer((_) async {});
+    });
+
+    Future<ProviderContainer> opened({
+      RecordingState session = const RecordingState(),
+    }) async {
+      final app = open(session: session, engine: engine);
+      app.read(syncNotifierProvider);
+      await _until(() async => stateOf(app).isOnline);
+      return app;
+    }
+
+    test('is not made while a recording is being made', () async {
+      final app = await opened(session: const RecordingState(isPaused: true));
+
+      unawaited(sync(app).sendWhatWaits());
+      await pumpEventQueue();
+
+      expect(looks, isEmpty);
+    });
+
+    test('is not made while a pass runs, and is made once after it', () async {
+      final passEnds = Completer<void>();
+      when(() => _pass(engine)).thenAnswer((_) => passEnds.future);
+      final app = await opened();
+      final running = sync(app).processQueue();
+      await _until(() async => notification.shown == 1);
+
+      unawaited(sync(app).sendWhatWaits());
+      unawaited(sync(app).sendWhatWaits());
+      await pumpEventQueue();
+      expect(looks, isEmpty);
+
+      passEnds.complete();
+      await _until(() async => looks.isNotEmpty);
+      looks.single.complete(false);
+      await running;
+      expect(looks, hasLength(1));
+      expect(notification.shown, 1);
+    });
+
+    for (final (name, pass, shown) in [
+      ('a pass', (SyncNotifier sync) => sync.processQueue(), 1),
+      ('one recording sent', (SyncNotifier sync) => sync.syncOne('r1'), 0),
+    ]) {
+      test('is made again when $name began and ended during it', () async {
+        await keep('r1');
+        final app = await opened();
+        final ask = sync(app).sendWhatWaits();
+        await _until(() async => looks.isNotEmpty);
+        await pass(sync(app));
+
+        looks.single.complete(true);
+        await _until(
+          () async => looks.length == 2 || notification.shown > shown,
+        );
+        expect(notification.shown, shown);
+
+        looks.last.complete(false);
+        await ask;
+        expect(notification.shown, shown);
+      });
+    }
+  });
+
   test('a storyteller waiting alone is sent, with no recording made', () async {
     await keepStoryteller();
     final app = open();
@@ -479,14 +629,7 @@ void main() {
     final engine = _Engine();
     var waiting = false;
     when(engine.hasSomethingToSend).thenAnswer((_) async => waiting);
-    when(
-      () => engine.processQueue(
-        deleteAfterUpload: any(named: 'deleteAfterUpload'),
-        wifiOnly: any(named: 'wifiOnly'),
-        maxConcurrency: any(named: 'maxConcurrency'),
-        onProgress: any(named: 'onProgress'),
-      ),
-    ).thenAnswer((_) async => waiting = false);
+    when(() => _pass(engine)).thenAnswer((_) async => waiting = false);
     final app = ProviderContainer(
       overrides: [
         authNotifierProvider.overrideWith(_SignedIn.new),
@@ -521,6 +664,13 @@ void main() {
     app.dispose();
   });
 }
+
+Future<void> _pass(SyncEngine engine) => engine.processQueue(
+  deleteAfterUpload: any(named: 'deleteAfterUpload'),
+  wifiOnly: any(named: 'wifiOnly'),
+  maxConcurrency: any(named: 'maxConcurrency'),
+  onProgress: any(named: 'onProgress'),
+);
 
 class _NoRecordings extends Mock implements LocalRecordingRepository {
   @override
