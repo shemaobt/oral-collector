@@ -1,31 +1,41 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
+
+const _interval = Duration(seconds: 60);
+
 class BackgroundSyncService {
-  Timer? _webTimer;
-  bool _initialized = false;
+  Timer? _timer;
+  AppLifecycleListener? _lifecycle;
 
-  Future<void> initialize() async {
-    if (_initialized) return;
-    _initialized = true;
-    _startWebTimer();
+  void askEveryMinute(VoidCallback ask) {
+    _timer?.cancel();
+    _timer = Timer.periodic(_interval, (_) => ask());
   }
 
-  void _startWebTimer() {
-    _webTimer?.cancel();
-    _webTimer = Timer.periodic(const Duration(seconds: 60), (_) {
-      _onWebTimerTick();
-    });
+  void askNowAndEveryMinuteWhileShown(VoidCallback ask) {
+    dispose();
+    void begin() {
+      askEveryMinute(ask);
+      ask();
+    }
+
+    _lifecycle = AppLifecycleListener(
+      onShow: begin,
+      onHide: () => _timer?.cancel(),
+    );
+    if (_isShown) begin();
   }
 
-  void Function()? onWebSyncRequested;
-
-  void _onWebTimerTick() {
-    onWebSyncRequested?.call();
-  }
+  bool get _isShown => switch (WidgetsBinding.instance.lifecycleState) {
+    null || AppLifecycleState.resumed || AppLifecycleState.inactive => true,
+    _ => false,
+  };
 
   void dispose() {
-    _webTimer?.cancel();
-    _webTimer = null;
-    _initialized = false;
+    _timer?.cancel();
+    _timer = null;
+    _lifecycle?.dispose();
+    _lifecycle = null;
   }
 }

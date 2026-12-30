@@ -183,7 +183,7 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
         );
       }
 
-      await _initBackgroundSync();
+      _startBackgroundSync();
 
       if (!kIsWeb && platform.isIOSPlatform) {
         // iOS uploads run via background_downloader (URLSession background).
@@ -201,14 +201,17 @@ class _OralCollectorAppState extends ConsumerState<OralCollectorApp> {
     });
   }
 
-  Future<void> _initBackgroundSync() async {
+  void _startBackgroundSync() {
     final bgSync = ref.read(backgroundSyncServiceProvider);
-    await bgSync.initialize();
-
     if (kIsWeb || platform.isIOSPlatform) {
-      bgSync.onWebSyncRequested = () {
-        ref.read(syncNotifierProvider.notifier).processQueue();
-      };
+      bgSync.askEveryMinute(
+        () => unawaited(ref.read(syncNotifierProvider.notifier).processQueue()),
+      );
+    } else if (platform.isAndroidPlatform) {
+      bgSync.askNowAndEveryMinuteWhileShown(
+        () =>
+            unawaited(ref.read(syncNotifierProvider.notifier).sendWhatWaits()),
+      );
     }
   }
 

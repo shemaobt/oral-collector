@@ -68,6 +68,8 @@ class SyncNotifier extends Notifier<SyncState> {
   StreamSubscription<void>? _recordingsSub;
   bool _sawConnectivityEvent = false;
   bool _settingsTouched = false;
+  late Future<bool> _settingsRead;
+  late Future<bool> _connectivityRead;
   DateTime? _speedSampleTime;
   int _speedSampleBytes = 0;
   final Map<String, int> _fileProgress = {};
@@ -90,8 +92,13 @@ class SyncNotifier extends Notifier<SyncState> {
   @override
   SyncState build() {
     ref.onDispose(_cleanup);
-    _loadSettings();
-    _initConnectivity();
+    // Subscribe before the snapshot is asked for: onConnectivityChanged is a
+    // broadcast stream with no replay, so a flip during its await would be lost.
+    _connectivitySub = _connectivity.onConnectivityChanged.listen(
+      _onConnectivityChanged,
+    );
+    _settingsRead = _succeeds(_loadSettings);
+    _connectivityRead = _succeeds(_loadConnectivity);
     _recordingsSub = _recordingRepo.watchChanges().listen(
       (_) => _refreshPendingCount(),
     );
@@ -100,6 +107,24 @@ class SyncNotifier extends Notifier<SyncState> {
       (_, _) => _refreshPendingCount(),
     );
     return const SyncState();
+  }
+
+  Future<bool> _succeeds(Future<void> Function() read) async {
+    try {
+      await read();
+      return true;
+    } on Object catch (e, st) {
+      ref.read(errorReporterProvider).reportError(e, st);
+      return false;
+    }
+  }
+
+  Future<bool> _firstReadingsDone() async {
+    if (!await _settingsRead) _settingsRead = _succeeds(_loadSettings);
+    if (!await _connectivityRead) {
+      _connectivityRead = _succeeds(_loadConnectivity);
+    }
+    return await _settingsRead && await _connectivityRead;
   }
 
   Future<void> _loadSettings() async {
@@ -116,13 +141,7 @@ class SyncNotifier extends Notifier<SyncState> {
     );
   }
 
-  Future<void> _initConnectivity() async {
-    // Subscribe before awaiting the snapshot: onConnectivityChanged is a
-    // broadcast stream with no replay, so a flip during the await would be lost.
-    _connectivitySub = _connectivity.onConnectivityChanged.listen(
-      _onConnectivityChanged,
-    );
-
+  Future<void> _loadConnectivity() async {
     final online = await _connectivity.isOnline;
     // A live event during the await already set a fresher value; don't let the
     // now-stale snapshot clobber it.
@@ -160,8 +179,7 @@ class SyncNotifier extends Notifier<SyncState> {
       _askedWhileBusy = true;
       return;
     }
-    _isProcessing = true;
-    _askedWhileBusy = false;
+    _takeGuard();
     try {
       // An upload is running, so no verdict from an earlier blocked pass is
       // still true. processQueue bails on the shared guard without recomputing
@@ -212,7 +230,7 @@ class SyncNotifier extends Notifier<SyncState> {
       await _refreshPendingCount();
     } finally {
       _isProcessing = false;
-      if (_askedWhileBusy) unawaited(processQueue());
+      unawaited(_answerAsksMadeWhileBusy());
     }
   }
 
@@ -350,6 +368,15 @@ class SyncNotifier extends Notifier<SyncState> {
 
   bool _isProcessing = false;
   bool _askedWhileBusy = false;
+  bool _askedWhatWaitsWhileBusy = false;
+  int _sendsStarted = 0;
+
+  void _takeGuard() {
+    _isProcessing = true;
+    _askedWhileBusy = false;
+    _askedWhatWaitsWhileBusy = false;
+    _sendsStarted++;
+  }
 
   bool get _heldForWifi => state.blockReason == SyncBlockReason.wifiOnly;
 
@@ -372,14 +399,36 @@ class SyncNotifier extends Notifier<SyncState> {
       _askedWhileBusy = true;
       return;
     }
-    _isProcessing = true;
-    _askedWhileBusy = false;
+    _takeGuard();
     try {
       await _runQueue();
     } finally {
       _isProcessing = false;
     }
-    if (_askedWhileBusy) await processQueue();
+    await _answerAsksMadeWhileBusy();
+  }
+
+  Future<void> _answerAsksMadeWhileBusy() async {
+    if (_askedWhileBusy) return processQueue();
+    if (_askedWhatWaitsWhileBusy) return sendWhatWaits();
+  }
+
+  /// The pass the app starts by itself on Android, where every pass raises the
+  /// upload notification: with nothing to send there is no pass at all.
+  Future<void> sendWhatWaits() async {
+    if (!await _firstReadingsDone()) return;
+    if (_isProcessing) {
+      _askedWhatWaitsWhileBusy = true;
+      return;
+    }
+    if (ref.read(recordingSessionNotifierProvider).isInProgress) return;
+    if (!state.isOnline) return;
+
+    final sendsBefore = _sendsStarted;
+    final waits = await _syncEngine.hasSomethingToSend();
+    // A send that started during the look may have taken what it found.
+    if (_sendsStarted != sendsBefore) return sendWhatWaits();
+    if (waits) await processQueue();
   }
 
   Future<void> _runQueue() async {
