@@ -43,9 +43,11 @@ Future<bool> _asked(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final onWeb = ref.read(isWebPlatformProvider);
   final userId = ref.read(authNotifierProvider).currentUser?.id;
+  final rows = ref.read(localRecordingRepositoryProvider);
   final unsent = userId == null
       ? 0
-      : await ref.read(localRecordingRepositoryProvider).countUnsentOf(userId);
+      : await rows.countUnsentOf(userId) +
+            (onWeb ? await rows.countWebUploadingOf(userId) : 0);
   if (!context.mounted) return false;
   final warning = [
     l10n.profile_deleteAccountWarning,

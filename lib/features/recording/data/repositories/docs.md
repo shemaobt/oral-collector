@@ -500,6 +500,9 @@ Path: @/lib/features/recording/data/repositories
 - **`countUnsentOf(userId)` (ENG-3309) is what «Sair» warns about.** One
   person's rows the queue will still send plus their terminal failures;
   `web_uploading` rows and pending edits are not counted.
+- **`countWebUploadingOf(userId)` (ENG-4260) counts one person's
+  `web_uploading` rows, across projects.** «Excluir conta» adds it on the web,
+  where those rows are what was not sent; «Sair» does not.
 - **`claimUnowned` (ENG-3299) fills an empty owner with the signed-in
   person.** It never overwrites a set owner, and it skips rows the server
   holds, whose author the heal path fills from the server instead.

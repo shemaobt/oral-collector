@@ -41,6 +41,9 @@ class _AuthServer implements AuthRepository {
   }
 
   @override
+  Future<void> logout(String refreshToken) async {}
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName} not expected in test');
 }
@@ -87,19 +90,23 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<void> recorded(List<String> statuses, {String owner = 'A'}) async {
+  Future<void> recorded(
+    List<String> statuses, {
+    String owner = 'A',
+    String project = 'p1',
+  }) async {
     final repo = LocalRecordingRepository(db);
     for (final (index, status) in statuses.indexed) {
       await repo.insertRecording(
         LocalRecordingsCompanion(
-          id: Value('$owner-$index'),
+          id: Value('$owner-$project-$index'),
           userId: Value(owner),
-          projectId: const Value('p1'),
+          projectId: Value(project),
           genreId: const Value('g1'),
           durationSeconds: const Value(1),
           fileSizeBytes: const Value(1),
           format: const Value('m4a'),
-          localFilePath: Value('/r/$owner-$index.m4a'),
+          localFilePath: Value('/r/$owner-$project-$index.m4a'),
           uploadStatus: Value(status),
           recordedAt: Value(DateTime(2026)),
           createdAt: Value(DateTime(2026)),
@@ -243,14 +250,32 @@ void main() {
     expect(find.text('$_warning\n\n$_threeUnsent'), findsOneWidget);
   });
 
-  testWidgets('on the web the one question warns of the recording not sent', (
-    tester,
-  ) async {
-    await recorded(['local']);
+  testWidgets('on the web the one question also counts the person\'s own '
+      'unfinished browser sends, in every project', (tester) async {
+    await recorded(['web_uploading', 'web_uploading']);
+    await recorded(['web_uploading'], project: 'p2');
+    await recorded(['web_uploading'], owner: 'B');
     await profile(tester, web: true);
 
     expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('$_warning\n\n$_threeUnsent'), findsOneWidget);
+  });
+
+  testWidgets('on the web an unfinished browser send is warned of when '
+      'deleting the account and not when signing out', (tester) async {
+    await recorded(['web_uploading']);
+    final app = await profile(tester, web: true);
     expect(find.text('$_warning\n\n$_oneUnsent'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await _quiet(tester);
+
+    final signOut = find.text('Sair');
+    await tester.ensureVisible(signOut);
+    await tester.tap(signOut);
+    await _quiet(tester);
+
+    expect(app.read(authNotifierProvider).isAuthenticated, isFalse);
+    expect(path(app), '/login');
   });
 
   testWidgets('with nothing unsent the question reads as before', (
